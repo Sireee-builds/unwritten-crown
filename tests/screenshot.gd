@@ -4,6 +4,8 @@ extends Node
 ##   godot --path . res://tests/screenshot.tscn -- \
 ##       --scene=res://scenes/main_menu/main_menu.tscn --out=/tmp/menu.png --wait=2.5
 ## Optional: --focus=<unique node name> to focus a control before capture.
+## Optional: --setup=<name> runs ShotSetups.<name>(scene) first, to put the
+## scene into a particular state (see tests/shot_setups.gd).
 
 
 func _ready() -> void:
@@ -18,7 +20,11 @@ func _ready() -> void:
 	get_tree().root.add_child.call_deferred(stand_in)
 	await get_tree().process_frame
 	get_tree().current_scene = stand_in
+	if args.has("setup") and ShotSetups.new().has_method("before_" + args.setup):
+		ShotSetups.new().call("before_" + args.setup)
 	await SceneManager.change_scene(scene_path, 0.01)
+	if args.has("setup"):
+		await ShotSetups.new().call(args.setup, get_tree().current_scene)
 	if args.has("focus"):
 		var target := get_tree().current_scene.get_node_or_null("%" + args.focus) as Control
 		if target:

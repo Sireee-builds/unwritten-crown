@@ -58,3 +58,16 @@ static func footer(box: Container, back_text := "Back") -> Button:
 static func expand(control: Control) -> Control:
 	control.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	return control
+
+
+## One line describing a save slot from SaveManager.list_slots().
+static func save_slot_text(entry: Dictionary) -> String:
+	if not entry.exists:
+		return "Slot %d  ·  Empty" % entry.slot
+	if not entry.ok:
+		return "Slot %d  ·  %s" % [entry.slot, entry.error]
+	var s: Dictionary = entry.summary
+	var cls: String = GameData.get_class_data(str(s.get("class", ""))).get("name", "")
+	var who := "%s, Level %d %s" % [s.get("name", "Unnamed"), int(s.get("level", 1)), cls]
+	var when := Time.get_datetime_string_from_unix_time(entry.saved_at, true)
+	return "Slot %d  ·  %s  ·  Day %d  ·  %s" % [entry.slot, who.strip_edges(), int(s.get("day", 1)), when]

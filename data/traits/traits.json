@@ -1,0 +1,14 @@
+{
+ "_comment": "Personality traits (GDD section 6). The player picks two. Each modifier is a fraction applied by the system it names, so every trait is a modest, situational bonus.",
+ "pick_count": 2,
+ "traits": [
+  {"id": "brave", "name": "Brave", "summary": "Bonus against stronger enemies", "detail": "+10% damage against enemies of a higher level than you.", "modifiers": {"damage_vs_stronger": 0.10}},
+  {"id": "intelligent", "name": "Intelligent", "summary": "Improved experience from selected quests", "detail": "+15% EXP from quest rewards.", "modifiers": {"quest_exp": 0.15}},
+  {"id": "agile", "name": "Agile", "summary": "Improved evasion", "detail": "+5% chance to evade attacks.", "modifiers": {"evasion": 0.05}},
+  {"id": "disciplined", "name": "Disciplined", "summary": "Improved skill development", "detail": "Skills cool down 8% faster and gain mastery 10% faster.", "modifiers": {"cooldown_reduction": 0.08, "skill_exp": 0.10}},
+  {"id": "greedy", "name": "Greedy", "summary": "Improved gold rewards", "detail": "+15% gold from enemies, chests and quests.", "modifiers": {"gold_gain": 0.15}},
+  {"id": "charismatic", "name": "Charismatic", "summary": "Additional dialogue opportunities", "detail": "Unlocks extra dialogue choices and lowers shop prices by 5%.", "modifiers": {"dialogue_options": 1, "shop_discount": 0.05}},
+  {"id": "resourceful", "name": "Resourceful", "summary": "Improved resource gathering", "detail": "20% chance to gather an extra resource.", "modifiers": {"gather_bonus_chance": 0.20}},
+  {"id": "determined", "name": "Determined", "summary": "Small combat bonus at low HP", "detail": "+12% damage while below 30% HP.", "modifiers": {"low_hp_damage": 0.12}}
+ ]
+}

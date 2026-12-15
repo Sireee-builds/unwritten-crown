@@ -1,5 +1,5 @@
 extends Node
-## Automated checks for the project foundation.
+## Automated checks for the project foundation and character creation.
 ## Run headless from the project folder:
 ##   godot --headless --path . res://tests/test_runner.tscn
 ## Exits with code 0 when every check passes, 1 otherwise.
@@ -31,7 +31,13 @@ func _run() -> void:
 	_test_save_roundtrip()
 	_test_save_validation()
 	_test_scenes_instantiate()
+	_test_game_data()
+	_test_class_search()
+	_test_character_factory()
+	_test_character_art()
 	await _test_transitions()
+	await _test_character_creation()
+	await _test_begin_and_continue()
 	_clean()
 	print("\n%d passed, %d failed" % [_passed, _failed.size()])
 	for f in _failed:
@@ -177,7 +183,7 @@ func _test_save_validation() -> void:
 func _test_scenes_instantiate() -> void:
 	print("Scenes")
 	for path in [SceneManager.MAIN_MENU, SceneManager.CHARACTER_CREATION, SceneManager.LOAD_GAME,
-			SceneManager.SETTINGS, SceneManager.CREDITS, "res://scenes/ui/menu_background.tscn"]:
+			SceneManager.SETTINGS, SceneManager.CREDITS, SceneManager.WORLD, "res://scenes/ui/menu_background.tscn"]:
 		var packed := load(path) as PackedScene
 		check(packed != null and packed.can_instantiate(), "%s loads" % path.get_file())
 
@@ -196,6 +202,198 @@ func _test_transitions() -> void:
 	check(not await SceneManager.change_scene(SceneManager.CREDITS, 0.05), "a second transition is refused while one runs")
 	while SceneManager.is_transitioning():
 		await get_tree().process_frame
+
+
+const ELARA := {"presentation": "feminine", "hairstyle": "long", "hair_color": "auburn",
+	"skin_tone": "fair", "face": "gentle", "outfit": "traveler"}
+
+
+func _test_game_data() -> void:
+	print("Game data")
+	check(Array(GameData.class_ids()) == ["warrior", "archer", "mage", "assassin", "paladin"], "the five classes, in order")
+	var fields := ["name", "role", "description", "characteristics", "difficulty", "tags", "attributes", "growth",
+		"move_speed", "strengths", "weaknesses", "starting_weapon", "abilities", "playstyle"]
+	for c in GameData.classes():
+		var missing := fields.filter(func(f): return not c.has(f))
+		check(missing.is_empty(), "%s has every card field %s" % [c.id, "" if missing.is_empty() else str(missing)])
+		var attrs_ok := GameData.attribute_order().all(func(a): return c.attributes.has(a))
+		check(attrs_ok and c.attributes.size() == 12, "%s has all 12 attributes" % c.id)
+		check(c.abilities.size() == 3, "%s starts with three abilities" % c.id)
+		check(int(c.difficulty) >= 1 and int(c.difficulty) <= 5, "%s difficulty is 1 to 5" % c.id)
+	var weapons := GameData.classes().map(func(c): return c.starting_weapon.name)
+	check(weapons == ["Iron Sword", "Wooden Bow", "Apprentice Staff", "Rusted Daggers", "Training Mace"], "starting weapons match the design document")
+	check(GameData.traits().size() == 8 and GameData.trait_pick_count() == 2, "eight traits, pick two")
+	for t in GameData.traits():
+		var total := 0.0
+		for v in t.modifiers.values():
+			total += absf(float(v))
+		check(not t.modifiers.is_empty() and total <= 0.25 or t.id == "charismatic", "%s has a modest modifier" % t.id)
+	for field in GameData.APPEARANCE_KEYS:
+		check(GameData.appearance_options(field).size() >= 3, "appearance has %s choices" % field)
+	check(GameData.ramp("skin_tone", "deep").size() == 5 and GameData.ramp("hair_color", "copper").size() == 5, "colour ramps have five shades")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var random := GameData.random_appearance(rng)
+	check(GameData.APPEARANCE_KEYS.keys().all(func(f): return not GameData.appearance_option(f, random[f]).is_empty()), "random appearance uses real options")
+
+
+func _test_class_search() -> void:
+	print("Class search")
+	var ids := func(q: String) -> Array: return GameData.search_classes(q).map(func(c): return c.id)
+	check(ids.call("") .size() == 5, "an empty search shows every class")
+	check(ids.call("Archer") == ["archer"], "\"Archer\" finds the Archer card")
+	check(ids.call("arc")[0] == "archer", "a partial name finds the class")
+	check(ids.call("  MAGE ")[0] == "mage", "search ignores case and spaces")
+	var ranged: Array = ids.call("ranged")
+	check(ranged.has("archer") and ranged.has("mage") and not ranged.has("warrior"), "\"ranged\" finds Archer and Mage")
+	check(ids.call("heal")[0] == "paladin", "\"heal\" finds the Paladin")
+	check(ids.call("firebolt") == ["mage"], "ability names are searchable")
+	check(ids.call("daggers") == ["assassin"], "weapons are searchable")
+	var both: Array = ids.call("melee shield")
+	check(both[0] == "warrior" and not both.has("archer") and not both.has("mage"), "every word must match, best first")
+	check(ids.call("dragon").is_empty(), "no match returns nothing")
+
+
+func _test_character_factory() -> void:
+	print("Character")
+	check(CharacterFactory.name_error("Elara") == "", "a plain name is accepted")
+	check(CharacterFactory.name_error("Anne-Marie O'Day") == "", "hyphens, apostrophes and spaces are accepted")
+	check(CharacterFactory.name_error("Ýrsa") == "", "accented letters are accepted")
+	check(CharacterFactory.name_error(" ") != "", "a blank name is refused")
+	check(CharacterFactory.name_error("A") != "", "a one-letter name is refused")
+	check(CharacterFactory.name_error("X".repeat(17)) != "", "a name over 16 letters is refused")
+	check(CharacterFactory.name_error("R2D2") != "", "digits are refused")
+	check(CharacterFactory.clean_name("  Old   Tom ") == "Old Tom", "names are tidied")
+	check(CharacterFactory.validate("Elara", ELARA, "archer", ["agile", "brave"]) == "", "a full set of choices is valid")
+	check(CharacterFactory.validate("Elara", ELARA, "knight", ["agile", "brave"]) != "", "an unknown class is refused")
+	check(CharacterFactory.validate("Elara", ELARA, "archer", ["agile"]) != "", "one trait is not enough")
+	check(CharacterFactory.validate("Elara", ELARA, "archer", ["agile", "agile"]) != "", "the same trait twice is refused")
+	var bad := ELARA.duplicate()
+	bad.hairstyle = "mohawk"
+	check(CharacterFactory.validate("Elara", bad, "archer", ["agile", "brave"]) != "", "an unknown hairstyle is refused")
+	var ch := CharacterFactory.create(" Elara ", ELARA, "mage", ["intelligent", "disciplined"])
+	check(ch.name == "Elara" and ch.class == "mage" and ch.level == 1 and ch.exp == 0, "a level 1 mage named Elara")
+	check(ch.hp == 80 and ch.mp == 120 and ch.attributes.magic_attack == 16, "mage starting attributes")
+	check(ch.weapon == "apprentice_staff" and ch.abilities == ["firebolt", "ice_shard", "mana_shield"], "mage weapon and abilities")
+	check(is_equal_approx(ch.modifiers.quest_exp, 0.15) and is_equal_approx(ch.modifiers.cooldown_reduction, 0.08), "trait modifiers are applied")
+	check(ch.appearance == ELARA, "appearance is stored")
+	ch.attributes.hp = 1
+	check(GameData.get_class_data("mage").attributes.hp == 80, "a character does not change the class data")
+
+
+func _test_character_art() -> void:
+	print("Character art")
+	var missing := []
+	var count := 0
+	for kind in [CharacterView.Kind.SPRITE, CharacterView.Kind.PORTRAIT]:
+		for pres in GameData.appearance_options("presentation"):
+			for hair in GameData.appearance_options("hairstyle"):
+				for face in GameData.appearance_options("face"):
+					var app := {"presentation": pres.id, "hairstyle": hair.id, "face": face.id, "outfit": "farmhand"}
+					var looks: Array = GameData.appearance_options("outfit").map(func(o): return ["", o.id])
+					looks.append_array(GameData.class_ids() as Array)
+					for look in looks:
+						var cls := ""
+						if look is Array:
+							app.outfit = look[1]
+						else:
+							cls = look
+						for path in CharacterView.layer_paths(kind, app, cls):
+							count += 1
+							if not ResourceLoader.exists(path):
+								missing.append(path)
+	check(missing.is_empty(), "all %d layer files exist %s" % [count, "" if missing.is_empty() else str(missing.slice(0, 3))])
+	var view := CharacterView.new()
+	view.kind = CharacterView.Kind.SPRITE
+	view.pixel_scale = 2
+	add_child(view)
+	view.show_character(ELARA, "warrior")
+	check(view.get_child_count() == 8 and view.custom_minimum_size == Vector2(64, 96), "a sprite view stacks eight layers at the chosen scale")
+	view.set_frame(1)
+	check((view.get_child(2) as TextureRect).texture.region.position.x == 32, "the idle animation moves to frame two")
+	view.queue_free()
+
+
+func _test_character_creation() -> void:
+	print("Character creation")
+	await SceneManager.change_scene(SceneManager.CHARACTER_CREATION, 0.05)
+	var cc := get_tree().current_scene
+	check(cc.step == 0 and cc._name_edit.has_focus(), "creation opens on Appearance with the name focused")
+	cc._on_next()
+	check(cc.step == 0 and cc._status.text != "", "Next is refused without a name")
+	cc._name_edit.text = "Elara"
+	cc._on_name_changed("Elara")
+	var before: String = cc.appearance.hairstyle
+	cc._cycle("hairstyle", 1)
+	check(cc.appearance.hairstyle != before and cc._value_labels.hairstyle.text != "", "the hairstyle arrows change the hairstyle")
+	cc._cycle("hairstyle", -1)
+	check(cc.appearance.hairstyle == before, "and back again")
+	cc._on_next()
+	check(cc.step == 1, "a valid name moves on to Class")
+	cc._on_next()
+	check(cc.step == 1, "Next is refused without a class")
+	cc._search.text = "bow"
+	cc._on_search_changed("bow")
+	check(cc._class_buttons.archer.visible and not cc._class_buttons.warrior.visible, "searching filters the class list")
+	cc._on_search_submitted("bow")
+	check(cc.class_id == "archer" and cc._portrait.class_id == "archer", "Enter selects the first result and dresses the preview")
+	cc._on_next()
+	check(cc.step == 2, "moves on to Traits")
+	for t in ["brave", "greedy", "agile"]:
+		cc._trait_buttons[t].button_pressed = true
+	check(cc.chosen_traits == ["brave", "greedy"] and cc._trait_buttons.agile.disabled, "only two traits can be chosen")
+	cc._trait_buttons.brave.button_pressed = false
+	check(not cc._trait_buttons.agile.disabled, "deselecting frees a choice")
+	cc._trait_buttons.agile.button_pressed = true
+	cc._on_next()
+	check(cc.step == 3 and cc._next.text == "Begin Your Story", "moves on to the summary")
+	cc._on_back()
+	check(cc.step == 2, "Back returns a step")
+	cc._on_next()
+	cc._on_next()
+	await SceneManager.transition_finished
+	var world := get_tree().current_scene
+	check(world.scene_file_path == SceneManager.WORLD, "Begin enters the world")
+	var ch := GameManager.character
+	check(ch.name == "Elara" and ch.class == "archer" and ch.traits == ["greedy", "agile"], "the created character is the one chosen")
+	check(InventoryManager.gold == CharacterFactory.STARTING_GOLD and InventoryManager.count(&"bread") == 3, "the starting kit is handed out")
+	check(EventManager.get_flag(&"prologue_started") == true, "the prologue has begun")
+	check(world._narration.visible, "the opening narration plays")
+
+
+func _test_begin_and_continue() -> void:
+	print("Saving and continuing")
+	var world := get_tree().current_scene
+	world._narration.visible = false
+	var start: Vector2 = world._feet
+	Input.action_press("move_right")
+	for i in 10:
+		await get_tree().process_frame
+	Input.action_release("move_right")
+	check(world._feet.x > start.x and not world._player.flip, "walking right moves the player right")
+	Input.action_press("move_left")
+	for i in 400:
+		await get_tree().process_frame
+	Input.action_release("move_left")
+	check(world._feet.x == world.WALK_AREA.position.x and world._player.flip, "the player turns and stops at the edge")
+	world._feet = Vector2(500, 680)
+	world._save_to(1)
+	check(SaveManager.latest_slot() == 1, "saving from the pause menu writes the slot")
+	check(SaveManager.list_slots()[0].summary.class == "archer", "the slot remembers the class")
+	await SceneManager.change_scene(SceneManager.MAIN_MENU, 0.05)
+	GameManager.reset_state()
+	var menu := get_tree().current_scene
+	check(not menu.get_node("%Continue").disabled, "Continue is enabled once a save exists")
+	menu._on_continue()
+	await SceneManager.transition_finished
+	world = get_tree().current_scene
+	check(world.scene_file_path == SceneManager.WORLD and GameManager.character.name == "Elara", "Continue returns to the world")
+	check(world._feet == Vector2(500, 680), "the player stands where they saved")
+	check(world._narration_text.text.begins_with("Welcome back"), "a returning player is welcomed, not re-told the intro")
+	SaveManager.write_slot(2, {"summary": {}, "character": {}})
+	check(GameManager.continue_from_slot(2) != "", "a save without a character is refused")
+	await SceneManager.change_scene(SceneManager.MAIN_MENU, 0.05)
+	GameManager.reset_state()
 
 
 func _write(path: String, text: String) -> void:
