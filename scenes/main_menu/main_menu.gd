@@ -13,7 +13,7 @@ extends Control
 
 func _ready() -> void:
 	AudioManager.play_music(AudioManager.MUSIC_MAIN_THEME)
-	_version.text = "v%s  ·  Phase 1: Project Foundation" % GameManager.version()
+	_version.text = "v%s  ·  Phase 2: Character Creation" % GameManager.version()
 
 	var has_save := SaveManager.has_any_save()
 	_continue.disabled = not has_save
@@ -40,11 +40,9 @@ func _ready() -> void:
 
 func _on_continue() -> void:
 	var slot := SaveManager.latest_slot()
-	if slot > 0:
-		GameManager.load_from_slot(slot)
-	# The world arrives in Phase 3; until then a loaded game rests on the
-	# load screen, which reports what was loaded.
-	SceneManager.change_scene(SceneManager.LOAD_GAME)
+	# If the latest save cannot be loaded, the load screen explains why.
+	if slot <= 0 or GameManager.continue_from_slot(slot) != "":
+		SceneManager.change_scene(SceneManager.LOAD_GAME)
 
 
 func _play_intro() -> void:

@@ -10,6 +10,8 @@ const CHARACTER_CREATION := "res://scenes/character_creation/character_creation.
 const LOAD_GAME := "res://scenes/ui/load_game.tscn"
 const SETTINGS := "res://scenes/ui/settings_menu.tscn"
 const CREDITS := "res://scenes/ui/credits.tscn"
+## Where a new or loaded game begins. Phase 3 replaces it with the playable map.
+const WORLD := "res://scenes/maps/hometown/hometown.tscn"
 
 const FADE_TIME := 0.35
 

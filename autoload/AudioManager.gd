@@ -87,6 +87,8 @@ func play_sfx(id: StringName, pitch_variance := 0.0) -> void:
 	if stream == null:
 		push_warning("Unknown sound effect: %s" % id)
 		return
+	if DisplayServer.get_name() == "headless":
+		return  # nothing to hear, and a sound still playing at exit leaks
 	var player := _free_sfx_player()
 	player.stream = stream
 	player.pitch_scale = 1.0 + randf_range(-pitch_variance, pitch_variance)

@@ -5,8 +5,8 @@ From the game design document, Part XVIII. Each phase ends with a playable build
 | Phase | Scope | Status |
 |---|---|---|
 | 1 | Project foundation: project settings, folders, input actions, main menu, scene transitions, global managers | **Done** (`phase-1`) |
-| 2 | Character creation: name, appearance, searchable class selection, class information, traits, starting character data | Next |
-| 3 | Player movement and combat: 8-direction movement, collision, attack, dodge, HP and MP, damage, targeting, enemy AI, combat animations | |
+| 2 | Character creation: name, appearance, searchable class selection, class information, traits, starting character data | **Done** (`phase-2`) |
+| 3 | Player movement and combat: 8-direction movement, collision, attack, dodge, HP and MP, damage, targeting, enemy AI, combat animations | Next |
 | 4 | Progression: EXP, levelling, attributes and allocation, class growth, skill unlocks and cooldowns | |
 | 5 | Map 1, Greenfield Forest: environment, tilesets, sub-areas, enemies, farming, gathering, treasure, quests, boss | |
 | 6 | Inventory and equipment: item database, slots, weapons, armour, accessories, loot, rarity, blacksmith, merchants | |
@@ -25,3 +25,11 @@ The first playable release (MVP, GDD section 70) is reached at the end of Phase 
 - **Managers already in place:** SettingsManager, InputManager, AudioManager, SceneManager, TimeManager, EventManager, InventoryManager, QuestManager, SaveManager and GameManager. Time, inventory, quests and saving already work at a basic level and are covered by tests; later phases build on them instead of replacing them.
 - **Saves:** versioned JSON with validation. Damaged files, files from other games and saves from newer versions are rejected with a clear message.
 - **Main theme:** introduces the recurring motif (D–A–F–E–D) that later themes will build on.
+
+## Phase 2 notes
+
+- **Character art:** two sizes from the same layers and colour keys: the 32×48 in-game sprite (with a two-frame idle) and a 96×144 illustration used in the creator and on class cards. Three presentations, six hairstyles, eight hair colours, six skin tones, four faces, four starting outfits and five class looks; every combination is covered by a test.
+- **Classes:** the five classes from the design document, with level-1 attributes, per-level growth, movement speed, strengths, weaknesses, starting weapon, three starting abilities, playstyle and a 1–5 difficulty. Search matches names, roles, tags, weapons, abilities and descriptions, best match first.
+- **Traits:** each is a small, situational bonus stored as named modifiers (for example `evasion: 0.05`). Later phases read these when the matching system arrives: combat in Phase 3, quests in Phase 7, shops in Phase 8.
+- **Starting character:** name, appearance, class, traits, level 1, attributes, HP and MP, modifiers, weapon and abilities, plus 15 gold, 3 bread and 2 minor health potions.
+- **The hometown:** a placeholder for the world. It shows the HUD, plays the opening narration once, lets the player walk along the path, and saves from the pause menu. Continue and Load Game now return there. Phase 3 replaces it with the real tile map, collision and combat.
