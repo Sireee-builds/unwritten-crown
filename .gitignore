@@ -1,0 +1,11 @@
+# Godot 4
+.godot/
+/android/
+*.translation
+
+# Exports
+/build/
+/export/
+
+# Python asset tools
+__pycache__/

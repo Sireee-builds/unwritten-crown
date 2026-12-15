@@ -1,0 +1,51 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="The Unwritten Crown"
+config/description="A dark fantasy action RPG. No bloodline defines you. No throne awaits you. Your legacy is yours to write."
+config/version="0.1.0"
+run/main_scene="res://scenes/main_menu/main_menu.tscn"
+config/features=PackedStringArray("4.4", "GL Compatibility")
+boot_splash/bg_color=Color(0.0902, 0.098, 0.1176, 1)
+boot_splash/show_image=false
+config/icon="res://icon.png"
+
+[autoload]
+
+SettingsManager="*res://autoload/SettingsManager.gd"
+InputManager="*res://autoload/InputManager.gd"
+AudioManager="*res://autoload/AudioManager.gd"
+SceneManager="*res://autoload/SceneManager.gd"
+TimeManager="*res://autoload/TimeManager.gd"
+EventManager="*res://autoload/EventManager.gd"
+InventoryManager="*res://autoload/InventoryManager.gd"
+QuestManager="*res://autoload/QuestManager.gd"
+SaveManager="*res://autoload/SaveManager.gd"
+GameManager="*res://autoload/GameManager.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[gui]
+
+common/snap_controls_to_pixels=true
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0
+environment/defaults/default_clear_color=Color(0.0902, 0.098, 0.1176, 1)

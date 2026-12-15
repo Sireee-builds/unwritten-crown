@@ -1,0 +1,132 @@
+class_name UITheme
+extends RefCounted
+## Builds the game-wide UI theme in code from the palette and fonts.
+## Applied once to the root window by GameManager.
+##
+## Type variations (set `theme_type_variation` on a control):
+##   TitleLabel, HeadingLabel, TaglineLabel, MutedLabel  (Label)
+##   MainMenuButton                                      (Button)
+
+const FONT_TITLE := preload("res://assets/fonts/Cinzel-Bold.woff2")
+const FONT_HEADING := preload("res://assets/fonts/Cinzel-SemiBold.woff2")
+const FONT_BODY := preload("res://assets/fonts/Inter-Regular.woff2")
+const FONT_BODY_BOLD := preload("res://assets/fonts/Inter-SemiBold.woff2")
+
+
+static func build() -> Theme:
+	var t := Theme.new()
+	t.default_font = FONT_BODY
+	t.default_font_size = 18
+
+	# Labels
+	t.set_color("font_color", "Label", Palette.BONE)
+	_label_variation(t, "TitleLabel", FONT_TITLE, 46, Palette.SILVER)
+	t.set_color("font_shadow_color", "TitleLabel", Color(0, 0, 0, 0.75))
+	t.set_constant("shadow_offset_x", "TitleLabel", 0)
+	t.set_constant("shadow_offset_y", "TitleLabel", 3)
+	_label_variation(t, "HeadingLabel", FONT_HEADING, 30, Palette.SILVER)
+	_label_variation(t, "TaglineLabel", FONT_BODY, 17, Palette.BONE.darkened(0.12))
+	_label_variation(t, "MutedLabel", FONT_BODY, 15, Palette.MUTED_TEXT)
+	_label_variation(t, "GoldLabel", FONT_HEADING, 18, Palette.GOLD)
+
+	# Standard buttons: framed in silver, gold on focus
+	t.set_font("font", "Button", FONT_BODY_BOLD)
+	t.set_font_size("font_size", "Button", 17)
+	t.set_color("font_color", "Button", Palette.BONE)
+	t.set_color("font_hover_color", "Button", Palette.BONE)
+	t.set_color("font_focus_color", "Button", Palette.BONE)
+	t.set_color("font_pressed_color", "Button", Palette.GOLD)
+	t.set_color("font_disabled_color", "Button", Palette.DISABLED_TEXT)
+	t.set_stylebox("normal", "Button", _box(Palette.OBSIDIAN_RAISED, Palette.ASHEN, 1))
+	t.set_stylebox("hover", "Button", _box(Palette.OBSIDIAN_RAISED.lightened(0.05), Palette.SILVER, 1))
+	t.set_stylebox("pressed", "Button", _box(Palette.OBSIDIAN_DEEP, Palette.GOLD, 1))
+	t.set_stylebox("focus", "Button", _box(Color(0, 0, 0, 0), Palette.GOLD, 2))
+	t.set_stylebox("disabled", "Button", _box(Palette.OBSIDIAN.darkened(0.2), Palette.ASHEN.darkened(0.4), 1))
+
+	# Main menu buttons: bare text with a gold marker when focused
+	t.set_type_variation("MainMenuButton", "Button")
+	t.set_font("font", "MainMenuButton", FONT_HEADING)
+	t.set_font_size("font_size", "MainMenuButton", 24)
+	t.set_color("font_color", "MainMenuButton", Palette.BONE.darkened(0.08))
+	t.set_color("font_hover_color", "MainMenuButton", Palette.GOLD)
+	t.set_color("font_focus_color", "MainMenuButton", Palette.GOLD)
+	t.set_color("font_hover_pressed_color", "MainMenuButton", Palette.GOLD.lightened(0.2))
+	t.set_color("font_pressed_color", "MainMenuButton", Palette.GOLD.lightened(0.2))
+	t.set_color("font_disabled_color", "MainMenuButton", Palette.DISABLED_TEXT)
+	var bare := _box(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0, 0, Vector2(22, 6))
+	var marked := _box(Color(Palette.GOLD, 0.10), Palette.GOLD, 0, 0, Vector2(22, 6))
+	marked.border_width_left = 3
+	for state in ["normal", "disabled", "pressed"]:
+		t.set_stylebox(state, "MainMenuButton", bare)
+	t.set_stylebox("hover", "MainMenuButton", marked)
+	t.set_stylebox("hover_pressed", "MainMenuButton", marked)
+	t.set_stylebox("focus", "MainMenuButton", marked)
+	t.set_constant("h_separation", "MainMenuButton", 0)
+
+	# Panels
+	var panel := _box(Color(Palette.OBSIDIAN, 0.94), Palette.ASHEN, 1, 4, Vector2(28, 24))
+	panel.shadow_color = Color(0, 0, 0, 0.5)
+	panel.shadow_size = 18
+	t.set_stylebox("panel", "PanelContainer", panel)
+	t.set_stylebox("panel", "Panel", panel)
+
+	# Tabs
+	t.set_font("font", "TabContainer", FONT_HEADING)
+	t.set_font_size("font_size", "TabContainer", 18)
+	t.set_color("font_selected_color", "TabContainer", Palette.GOLD)
+	t.set_color("font_unselected_color", "TabContainer", Palette.MUTED_TEXT)
+	t.set_color("font_hovered_color", "TabContainer", Palette.BONE)
+	var tab_selected := _box(Palette.OBSIDIAN_RAISED, Palette.GOLD, 0, 2, Vector2(18, 8))
+	tab_selected.border_width_bottom = 2
+	t.set_stylebox("tab_selected", "TabContainer", tab_selected)
+	t.set_stylebox("tab_unselected", "TabContainer", _box(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0, 2, Vector2(18, 8)))
+	t.set_stylebox("tab_hovered", "TabContainer", _box(Color(Palette.BONE, 0.05), Color(0, 0, 0, 0), 0, 2, Vector2(18, 8)))
+	t.set_stylebox("tab_focus", "TabContainer", _box(Color(0, 0, 0, 0), Palette.GOLD, 1, 2))
+	t.set_stylebox("panel", "TabContainer", _box(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0, 0, Vector2(4, 16)))
+
+	# Sliders
+	var track := _box(Palette.OBSIDIAN_DEEP, Palette.ASHEN, 1, 3, Vector2(0, 3))
+	t.set_stylebox("slider", "HSlider", track)
+	var fill := _box(Palette.GOLD.darkened(0.25), Palette.GOLD.darkened(0.25), 1, 3, Vector2(0, 3))
+	t.set_stylebox("grabber_area", "HSlider", fill)
+	t.set_stylebox("grabber_area_highlight", "HSlider", _box(Palette.GOLD, Palette.GOLD, 1, 3, Vector2(0, 3)))
+	t.set_icon("grabber", "HSlider", _dot(14, Palette.BONE))
+	t.set_icon("grabber_highlight", "HSlider", _dot(14, Palette.GOLD))
+	t.set_stylebox("focus", "HSlider", _box(Color(0, 0, 0, 0), Palette.GOLD, 1, 3))
+
+	# Check buttons and scroll areas
+	t.set_color("font_color", "CheckButton", Palette.BONE)
+	t.set_stylebox("focus", "CheckButton", _box(Color(0, 0, 0, 0), Palette.GOLD, 1, 3))
+	t.set_stylebox("panel", "ScrollContainer", StyleBoxEmpty.new())
+	return t
+
+
+static func _label_variation(t: Theme, name: StringName, font: Font, size: int, color: Color) -> void:
+	t.set_type_variation(name, "Label")
+	t.set_font("font", name, font)
+	t.set_font_size("font_size", name, size)
+	t.set_color("font_color", name, color)
+
+
+static func _box(bg: Color, border: Color, border_width := 1, radius := 3, padding := Vector2(16, 8)) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = bg
+	box.border_color = border
+	box.set_border_width_all(border_width)
+	box.set_corner_radius_all(radius)
+	box.content_margin_left = padding.x
+	box.content_margin_right = padding.x
+	box.content_margin_top = padding.y
+	box.content_margin_bottom = padding.y
+	return box
+
+
+static func _dot(size: int, color: Color) -> ImageTexture:
+	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	var r := size / 2.0
+	for y in size:
+		for x in size:
+			var d := Vector2(x + 0.5 - r, y + 0.5 - r).length()
+			if d <= r - 0.5:
+				img.set_pixel(x, y, color if d < r - 2 else Palette.OBSIDIAN_DEEP)
+	return ImageTexture.create_from_image(img)
