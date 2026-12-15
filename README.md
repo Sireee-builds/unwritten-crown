@@ -8,7 +8,7 @@ A 2D dark fantasy action RPG made in **Godot 4** with **GDScript**. You begin as
 
 ## Status
 
-The game is built in phases (see [docs/ROADMAP.md](docs/ROADMAP.md)). Each finished phase is tagged in git (`phase-1`, `phase-2`, …).
+The game is built in phases (see [docs/ROADMAP.md](docs/ROADMAP.md)). Each finished phase is also kept as its own branch (`phase-1`, `phase-2`, …), so you can go back to any of them with `git checkout phase-1`.
 
 **Current: Phase 1, Project Foundation.** The project launches to the main menu, every menu screen works, scenes fade between each other, and the global managers are in place.
 

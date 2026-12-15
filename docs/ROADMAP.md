@@ -1,6 +1,6 @@
 # Development roadmap
 
-From the game design document, Part XVIII. Each phase ends with a playable build, a git tag, and a check by the project owner before the next phase starts.
+From the game design document, Part XVIII. Each phase ends with a playable build, a branch named after it, and a check by the project owner before the next phase starts.
 
 | Phase | Scope | Status |
 |---|---|---|
