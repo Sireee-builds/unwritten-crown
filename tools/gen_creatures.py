@@ -523,6 +523,18 @@ ICONS = {
 }
 
 
+def potion_icon():
+    """A red health potion in a round flask, for the quick-heal slot."""
+    L = icon_base(EMBER[3])
+    glass = L.mask_poly([(13, 6), (19, 6), (19, 12), (24, 16), (25, 22), (21, 27), (11, 27), (7, 22), (8, 16), (13, 12)])
+    L.fill(glass, lambda x, y: (70, 74, 84) if y < 15 else pick([(96, 24, 26), (150, 40, 38), (196, 70, 60)], 0.75 - (x - 7) / 22 - (y - 15) / 40, x, y))
+    line(L, 12, 5, 20, 5, (120, 86, 56), 2)  # cork
+    line(L, 10, 18, 10, 23, (240, 190, 180))  # glint
+    line(L, 12, 15, 20, 15, (214, 120, 104))  # surface
+    outline_solid(L)
+    return L.image()
+
+
 def main():
     save(green_slime(), "assets", "enemies", "green_slime.png")
     save(wild_boar(), "assets", "enemies", "wild_boar.png")
@@ -538,6 +550,7 @@ def main():
     save(ring(ARCANE), "assets", "fx", "ring_arcane.png")
     save(soft_shadow(), "assets", "fx", "shadow.png")
     save(dot(), "assets", "fx", "dot.png")
+    save(potion_icon(), "assets", "ui", "icons", "item", "potion.png")
     for aid, g in ICONS.items():
         save(icon(g), "assets", "ui", "icons", "ability", f"{aid}.png")
     print("wrote enemies, effects and", len(ICONS), "ability icons")

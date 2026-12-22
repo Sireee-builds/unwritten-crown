@@ -318,7 +318,7 @@ func _refresh_tracker() -> void:
 			var done: bool = i < counts.size() and counts[i] >= int(objs[i].count)
 			var n: int = counts[i] if i < counts.size() else 0
 			var text: String = "  %s  %d/%d" % [objs[i].label, n, int(objs[i].count)] if int(objs[i].count) > 1 else "  " + objs[i].label
-			_tracker.add_child(_outlined(text + ("  ✓" if done else ""), Palette.MUTED_TEXT if done else Palette.BONE))
+			_tracker.add_child(_outlined(text + ("  (done)" if done else ""), Palette.MUTED_TEXT if done else Palette.BONE))
 
 
 func _outlined(text: String, color: Color) -> Label:
@@ -360,7 +360,7 @@ func _build_skillbar() -> void:
 		var tex: Texture2D = load("res://assets/ui/icons/ability/%s.png" % a.get("id", "")) if not a.is_empty() else null
 		_add_slot(bar, tex, ["Q", "R", "F"][i], i)
 	_add_slot(bar, load("res://assets/ui/icons/trait/agile.png"), "Space", -2)
-	_add_slot(bar, null, "1", -3)
+	_add_slot(bar, load("res://assets/ui/icons/item/potion.png"), "1", -3)
 
 
 func _add_slot(bar: HBoxContainer, tex: Texture2D, key: String, index: int) -> void:
@@ -389,11 +389,6 @@ func _add_slot(bar: HBoxContainer, tex: Texture2D, key: String, index: int) -> v
 	extra.add_theme_font_size_override("font_size", 11)
 	extra.position = Vector2(26, 24)
 	stack.add_child(extra)
-	if index == -3:
-		var potion := _outlined("♥", HP_COLOR)
-		potion.add_theme_font_size_override("font_size", 22)
-		potion.position = Vector2(11, 4)
-		stack.add_child(potion)
 	_slots.append([panel, icon, shade, extra, index])
 
 
@@ -721,7 +716,7 @@ func toggle_journal() -> void:
 		for i in objs.size():
 			var n: int = counts[i] if i < counts.size() else 0
 			var done: bool = n >= int(objs[i].count)
-			_journal_box.add_child(UIBuild.label("    %s %s  %d / %d" % ["✓" if done else "•", objs[i].label, n, int(objs[i].count)], &"MutedLabel" if done else &""))
+			_journal_box.add_child(UIBuild.label("    %s %s  %d / %d" % ["[done]" if done else "-", objs[i].label, n, int(objs[i].count)], &"MutedLabel" if done else &""))
 		var r: Dictionary = def.get("rewards", {})
 		var rew := ["%d EXP" % int(r.get("exp", 0)), "%d gold" % int(r.get("gold", 0))]
 		for item_id in r.get("items", {}):
@@ -734,7 +729,7 @@ func toggle_journal() -> void:
 	if done.is_empty():
 		_journal_box.add_child(UIBuild.label("None yet.", &"MutedLabel"))
 	for id in done:
-		_journal_box.add_child(UIBuild.label("✓ " + str(QuestManager.definition(id).name), &"MutedLabel"))
+		_journal_box.add_child(UIBuild.label(str(QuestManager.definition(id).name), &"MutedLabel"))
 	_journal_box.add_child(UIBuild.label("Inventory", &"GoldLabel"))
 	var items := InventoryManager.items()
 	var names := []
