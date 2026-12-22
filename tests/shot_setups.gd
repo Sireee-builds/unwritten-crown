@@ -31,24 +31,104 @@ func creation_confirm(scene: Node) -> void:
 	scene._show_step(3)
 
 
-func before_hometown_new() -> void:
+func before_world_new() -> void:
 	GameManager.reset_state()
 	GameManager.character = CharacterFactory.create("Elara", {"presentation": "feminine", "hairstyle": "long",
 		"hair_color": "auburn", "skin_tone": "fair", "face": "gentle", "outfit": "traveler"}, "archer", ["agile", "resourceful"])
 	CharacterFactory.grant_starting_kit()
 
 
-func hometown_new(_scene: Node) -> void:
+## The opening: the intro narration over the village.
+func world_new(_scene: Node) -> void:
 	pass
 
 
-func before_hometown_menu() -> void:
-	before_hometown_new()
+func before_world_village() -> void:
+	before_world_new()
+	EventManager.set_flag(&"prologue_intro_seen")
 
 
-func hometown_menu(scene: Node) -> void:
-	scene._narration.visible = false
-	scene._toggle_menu()
+## Standing in Ashbrook's square with the elder and the hunter nearby.
+func world_village(scene: Node) -> void:
+	scene.player.position = Vector2(56.0 * 32, 59.6 * 32)
+	scene.camera.reset_smoothing()
+	scene.player.rig.face(Vector2.UP)
+
+
+func before_world_combat() -> void:
+	before_world_village()
+
+
+## Fighting a wolf pack in Wolf Territory with an active quest.
+func world_combat(scene: Node) -> void:
+	QuestManager.start(&"q002_first_blood")
+	QuestManager.record("kill", "green_slime", 3)
+	var p: Player = scene.player
+	var wolf: Enemy = null
+	for e in scene.get_tree().get_nodes_in_group("enemies"):
+		if e.id == "forest_wolf" and (wolf == null or e.position.x < wolf.position.x):
+			wolf = e
+	p.position = wolf.position + Vector2(-120, 6)
+	scene.camera.reset_smoothing()
+	await scene.get_tree().create_timer(0.9).timeout
+	var aim: Vector2 = (wolf.position - p.position).normalized()
+	p.basic_attack(aim)
+	await scene.get_tree().create_timer(0.25).timeout
+	p.use_ability(1, aim)
+	await scene.get_tree().create_timer(0.05).timeout
+
+
+func before_world_melee() -> void:
+	before_world_village()
+	GameManager.character = CharacterFactory.create("Elara", {"presentation": "feminine", "hairstyle": "long",
+		"hair_color": "auburn", "skin_tone": "fair", "face": "gentle", "outfit": "traveler"}, "warrior", ["brave", "determined"])
+
+
+## A warrior's heavy strike against slimes.
+func world_melee(scene: Node) -> void:
+	var p: Player = scene.player
+	var slime: Enemy = null
+	for e in scene.get_tree().get_nodes_in_group("enemies"):
+		if e.id == "green_slime":
+			slime = e
+			break
+	p.position = slime.position + Vector2(-26, 4)
+	scene.camera.reset_smoothing()
+	await scene.get_tree().create_timer(0.3).timeout
+	p.use_ability(0, (slime.position - p.position).normalized())
+	await scene.get_tree().create_timer(0.07).timeout
+
+
+func before_world_dialogue() -> void:
+	before_world_village()
+
+
+## The mother offering the first quest.
+func world_dialogue(scene: Node) -> void:
+	for n in scene.get_tree().get_nodes_in_group("npcs"):
+		if n.npc_id == "mother":
+			scene.player.position = n.position + Vector2(0, 28)
+			scene.camera.reset_smoothing()
+			n.interact(scene)
+
+
+func before_world_map() -> void:
+	before_world_village()
+
+
+func world_map(scene: Node) -> void:
+	scene.hud.toggle_map()
+
+
+func before_world_night() -> void:
+	before_world_village()
+	TimeManager.minute_of_day = 23 * 60
+
+
+## Ashbrook at night: lamplight and fireflies.
+func world_night(scene: Node) -> void:
+	scene.player.position = Vector2(54.0 * 32, 60.5 * 32)
+	scene.camera.reset_smoothing()
 
 
 func creation_paladin(scene: Node) -> void:

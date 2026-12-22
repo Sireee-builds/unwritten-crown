@@ -13,7 +13,7 @@ extends Control
 
 func _ready() -> void:
 	AudioManager.play_music(AudioManager.MUSIC_MAIN_THEME)
-	_version.text = "v%s  ·  Phase 2: Character Creation" % GameManager.version()
+	_version.text = "v%s  ·  Phase 3: Greenfield, Combat and Quests" % GameManager.version()
 
 	var has_save := SaveManager.has_any_save()
 	_continue.disabled = not has_save

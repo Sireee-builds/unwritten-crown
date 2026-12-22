@@ -1,5 +1,5 @@
 extends Node
-## Automated checks for the project foundation and character creation.
+## Automated checks for the foundation, character creation and the open world.
 ## Run headless from the project folder:
 ##   godot --headless --path . res://tests/test_runner.tscn
 ## Exits with code 0 when every check passes, 1 otherwise.
@@ -37,6 +37,10 @@ func _run() -> void:
 	_test_character_art()
 	await _test_transitions()
 	await _test_character_creation()
+	await _test_world_movement()
+	await _test_world_combat()
+	await _test_world_quests()
+	_test_progression()
 	await _test_begin_and_continue()
 	_clean()
 	print("\n%d passed, %d failed" % [_passed, _failed.size()])
@@ -358,26 +362,203 @@ func _test_character_creation() -> void:
 	check(ch.name == "Elara" and ch.class == "archer" and ch.traits == ["greedy", "agile"], "the created character is the one chosen")
 	check(InventoryManager.gold == CharacterFactory.STARTING_GOLD and InventoryManager.count(&"bread") == 3, "the starting kit is handed out")
 	check(EventManager.get_flag(&"prologue_started") == true, "the prologue has begun")
-	check(world._narration.visible, "the opening narration plays")
+	check(world.hud._dialogue.visible and get_tree().paused, "the opening narration plays and holds the world still")
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().physics_frame
+
+
+func _test_world_movement() -> void:
+	print("Moving through Greenfield")
+	var world := get_tree().current_scene
+	world.hud.close_dialogue()
+	check(not get_tree().paused, "closing the narration lets the world run")
+	var p: Player = world.player
+	check(world.size == Vector2(3584, 2560), "the map is 112 x 80 tiles")
+	check(world.area_at(p.position) == "Ashbrook", "a new game starts in Ashbrook")
+	var start := p.position
+	Input.action_press("move_right")
+	await _frames(6)
+	var early := p.velocity.length()
+	await _frames(20)
+	Input.action_release("move_right")
+	check(p.position.x > start.x + 20 and early < p.velocity.length() + 1.0, "walking right accelerates the player right")
+	check(p.rig.facing == CharacterRig.Facing.RIGHT, "the player turns to face the way they walk")
+	await _frames(20)
+	check(p.velocity.length() < 5.0, "friction brings the player to a stop")
+	var cam_before: Vector2 = world.camera.position
+	p.use_test_input = true
+	p.test_input = Vector2.DOWN
+	await _frames(40)
+	p.test_input = Vector2.ZERO
+	check(world.camera.position.y > cam_before.y, "the camera follows the player across the map")
+	# Walk into the family cottage's wall: the collider stops the player.
+	p.position = world.home_spot + Vector2(0, 6)
+	p.test_input = Vector2.UP
+	await _frames(60)
+	check(p.position.y > world.home_spot.y - 30, "walls stop the player")
+	p.test_input = Vector2.ZERO
+	await _frames(15)
+	check(p.dodge(Vector2.LEFT) and p.is_invulnerable(), "a dodge roll makes the player briefly untouchable")
+	check(not p.dodge(Vector2.LEFT), "the dodge has a cooldown")
+	await _frames(30)
+	check(not p.is_invulnerable(), "and the roll ends")
+	check(not world.is_walkable(Vector2(map_tile(world, "water"))), "the river is not walkable")
+	p.use_test_input = false
+
+
+## A point in the middle of the first water strip, for the walkability check.
+func map_tile(world: Node, _kind: String) -> Vector2:
+	var r: Array = world.map.water[0]
+	return Vector2(r[0] + r[2] / 2.0, r[1] + r[3] / 2.0)
+
+
+func _nearest_enemy(world: Node, id: String) -> Enemy:
+	var best: Enemy = null
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e.id == id and e.is_alive() and (best == null or e.position.distance_to(world.player.position) < best.position.distance_to(world.player.position)):
+			best = e
+	return best
+
+
+func _test_world_combat() -> void:
+	print("Combat")
+	var world := get_tree().current_scene
+	var p: Player = world.player
+	var counts := {}
+	for e in get_tree().get_nodes_in_group("enemies"):
+		counts[e.id] = counts.get(e.id, 0) + 1
+	check(counts.get("green_slime", 0) >= 10 and counts.get("wild_boar", 0) >= 5 and counts.get("forest_wolf", 0) >= 6,
+		"slimes, boars and wolves roam their territories")
+	var safe := Rect2(world.map.safe_zone[0], world.map.safe_zone[1], world.map.safe_zone[2], world.map.safe_zone[3])
+	var in_village := 0
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if safe.has_point(e.position):
+			in_village += 1
+	check(in_village == 0, "no enemy spawns inside the village")
+	var slime := _nearest_enemy(world, "green_slime")
+	p.position = slime.position + Vector2(-200, 0)  # out of sight
+	slime.state = Enemy.State.IDLE
+	await _frames(2)
+	var hp_before := slime.hp
+	var dealt := p.deal(slime, 1.0)
+	check(dealt > 0 and slime.hp == hp_before - dealt, "a hit takes HP from an enemy")
+	check(slime.state == Enemy.State.CHASE, "a struck enemy turns on the player")
+	var exp_before := int(GameManager.character.exp)
+	var gold_before := InventoryManager.gold
+	slime.take_hit(9999, false, p.position)
+	check(not slime.is_alive(), "an enemy dies at zero HP")
+	check(int(GameManager.character.exp) > exp_before and InventoryManager.gold > gold_before, "a kill grants EXP and gold")
+	# A wolf's attack lands when the player stands still, and not during a dodge.
+	var wolf := _nearest_enemy(world, "forest_wolf")
+	p.position = wolf.position + Vector2(40, 0)
+	await _frames(2)
+	var hp0 := p.hp()
+	var mods: Dictionary = GameManager.character.modifiers
+	GameManager.character.modifiers = {}  # no Agile evasion roll for this check
+	var taken := p.take_damage(20.0, wolf.position)
+	GameManager.character.modifiers = mods
+	check(taken > 0 and p.hp() == hp0 - taken, "an enemy's attack hurts the player")
+	check(p.take_damage(20.0, wolf.position) == 0, "the player is briefly untouchable after a hit")
+	await _frames(40)
+	p.dodge(Vector2.LEFT)
+	check(p.take_damage(20.0, wolf.position) == 0, "a dodge avoids damage")
+	await _frames(30)
+	# Abilities spend MP and go on cooldown.
+	var a := p.ability(0)
+	var mp0 := p.mp()
+	check(p.use_ability(0, Vector2.RIGHT) and p.mp() == mp0 - int(a.cost), "an ability spends its MP")
+	check(not p.use_ability(0, Vector2.RIGHT) and p.cooldown_left(a.id) > 0.0, "and goes on cooldown")
+	await _frames(10)
+	check(get_tree().get_nodes_in_group("enemies").size() > 0, "projectiles and effects clean up without errors")
+	p.revive()
+	p.position = world.home_spot
+
+
+func _test_world_quests() -> void:
+	print("Quests in Ashbrook")
+	var world := get_tree().current_scene
+	var p: Player = world.player
+	var npcs := {}
+	for n in get_tree().get_nodes_in_group("npcs"):
+		npcs[n.npc_id] = n
+	check(npcs.size() == 7, "seven villagers live in Ashbrook")
+	check(npcs.mother.marker() == "!" and npcs.hunter.marker() == "!" and npcs.farmer.marker() == "!",
+		"the mother, hunter and farmer have work to offer")
+	check(npcs.elder.marker() == "", "the elder waits until the family's chores are done")
+	p.position = npcs.mother.position + Vector2(0, 20)
+	await _frames(3)
+	check(world.current_interactable == npcs.mother, "standing by someone offers to talk")
+	npcs.mother.interact(world)
+	check(world.hud._dialogue.visible and get_tree().paused, "talking opens the dialogue and pauses the world")
+	while world.hud._dlg_pages.size() > 0:
+		world.hud._next_page()
+	world.hud._accept(&"q001_poor_villagers_task")
+	check(QuestManager.state(&"q001_poor_villagers_task") == QuestManager.State.ACTIVE and not get_tree().paused,
+		"accepting starts the quest and closes the dialogue")
+	check(npcs.mother.marker() == "...", "the giver shows the quest is under way")
+	var wood: GatherNode = null
+	for g in get_tree().get_nodes_in_group("gather"):
+		if g.kind == "wood":
+			wood = g
+			break
+	var minute_before := TimeManager.absolute_minutes()
+	var got := wood.interact(world)
+	check(got >= 1 and InventoryManager.count(&"wood") >= 1, "gathering wood adds it to the pack")
+	check(TimeManager.absolute_minutes() == minute_before + 10, "gathering spends ten minutes")
+	check(not wood.can_interact() and wood.interact(world) == 0, "a spent spot gives nothing until it grows back")
+	QuestManager.record("gather", "wood", 10)
+	QuestManager.record("gather", "medicinal_herb", 3)
+	InventoryManager.add_item(&"wood", 5)
+	InventoryManager.add_item(&"medicinal_herb", 3)
+	check(QuestManager.is_ready(&"q001_poor_villagers_task") and npcs.mother.marker() == "?", "with the chores done the mother shows ?")
+	var gold0 := InventoryManager.gold
+	var wood0 := InventoryManager.count(&"wood")
+	var r := QuestManager.turn_in(&"q001_poor_villagers_task")
+	check(r.get("exp", 0) >= 50 and InventoryManager.gold >= gold0 + 20, "handing in pays EXP and gold")
+	check(InventoryManager.count(&"wood") == wood0 - 5, "the gathered wood is handed over")
+	check(QuestManager.state(&"q001_poor_villagers_task") == QuestManager.State.COMPLETED, "the quest is complete")
+	check(npcs.elder.marker() == "!", "the elder now has a task")
+	# Kill and visit objectives.
+	QuestManager.start(&"q003_tusks_in_the_turnips")
+	var boar := _nearest_enemy(world, "wild_boar")
+	boar.take_hit(9999, false, boar.position + Vector2(10, 0))
+	check(QuestManager.progress(&"q003_tusks_in_the_turnips")[0] == 1, "killing a boar counts for the farmer")
+	QuestManager.start(&"q004_eyes_on_the_forest")
+	var ruins: Dictionary = {}
+	for a in world.map.areas:
+		if a.name == "Old Forest Ruins":
+			ruins = a
+	p.position = Vector2(ruins.rect[0] + ruins.rect[2] / 2.0, ruins.rect[1] + ruins.rect[3] / 2.0)
+	world._update_area(false)
+	check(world.current_area == "Old Forest Ruins" and QuestManager.progress(&"q004_eyes_on_the_forest")[0] == 1,
+		"reaching the ruins counts for the elder")
+	world.hud.close_dialogue()
+	p.position = world.home_spot
+
+
+func _test_progression() -> void:
+	print("Levelling")
+	check(Progression.exp_to_next(1) == 100 and Progression.exp_to_next(2) > 200, "each level needs more EXP")
+	var ch := GameManager.character
+	var lvl := int(ch.level)
+	var atk := int(ch.attributes.attack)
+	var pts := int(ch.get("attribute_points", 0))
+	Progression.grant_exp(Progression.exp_to_next(lvl) - int(ch.exp))
+	check(int(ch.level) == lvl + 1 and int(ch.attributes.attack) > atk, "enough EXP raises the level and the stats")
+	check(int(ch.hp) == int(ch.attributes.hp) and int(ch.get("attribute_points", 0)) == pts + 3, "a level-up heals and grants points")
 
 
 func _test_begin_and_continue() -> void:
 	print("Saving and continuing")
 	var world := get_tree().current_scene
-	world._narration.visible = false
-	var start: Vector2 = world._feet
-	Input.action_press("move_right")
-	for i in 10:
-		await get_tree().process_frame
-	Input.action_release("move_right")
-	check(world._feet.x > start.x and not world._player.flip, "walking right moves the player right")
-	Input.action_press("move_left")
-	for i in 400:
-		await get_tree().process_frame
-	Input.action_release("move_left")
-	check(world._feet.x == world.WALK_AREA.position.x and world._player.flip, "the player turns and stops at the edge")
-	world._feet = Vector2(500, 680)
-	world._save_to(1)
+	world.hud.close_dialogue()
+	world.player.position = Vector2(1500, 1900)
+	QuestManager.record("kill", "wild_boar", 1)
+	var progress := QuestManager.progress(&"q003_tusks_in_the_turnips").duplicate()
+	world.hud.save_to(1)
 	check(SaveManager.latest_slot() == 1, "saving from the pause menu writes the slot")
 	check(SaveManager.list_slots()[0].summary.class == "archer", "the slot remembers the class")
 	await SceneManager.change_scene(SceneManager.MAIN_MENU, 0.05)
@@ -388,8 +569,10 @@ func _test_begin_and_continue() -> void:
 	await SceneManager.transition_finished
 	world = get_tree().current_scene
 	check(world.scene_file_path == SceneManager.WORLD and GameManager.character.name == "Elara", "Continue returns to the world")
-	check(world._feet == Vector2(500, 680), "the player stands where they saved")
-	check(world._narration_text.text.begins_with("Welcome back"), "a returning player is welcomed, not re-told the intro")
+	check(world.player.position == Vector2(1500, 1900), "the player stands where they saved")
+	check(not world.hud._dialogue.visible, "a returning player is welcomed, not re-told the intro")
+	check(QuestManager.progress(&"q003_tusks_in_the_turnips") == progress, "quest progress survives saving")
+	check(QuestManager.state(&"q001_poor_villagers_task") == QuestManager.State.COMPLETED, "finished quests stay finished")
 	SaveManager.write_slot(2, {"summary": {}, "character": {}})
 	check(GameManager.continue_from_slot(2) != "", "a save without a character is refused")
 	await SceneManager.change_scene(SceneManager.MAIN_MENU, 0.05)

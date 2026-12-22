@@ -1,0 +1,530 @@
+class_name Player
+extends CharacterBody2D
+## The player in the world: eight-way movement with acceleration and
+## friction, a dodge roll with invulnerability, the class's basic attack and
+## its three abilities (Q, R, F). Stats live in GameManager.character.
+
+signal hp_changed(hp: int, max_hp: int)
+signal mp_changed(mp: int, max_mp: int)
+signal died
+signal ability_used(index: int)
+
+enum State { NORMAL, DODGE, DASH, DEAD }
+
+const BASE_SPEED := 118.0
+const ACCEL := 1100.0
+const FRICTION := 1400.0
+const DODGE_SPEED := 330.0
+const DODGE_TIME := 0.24
+const DODGE_COOLDOWN := 0.7
+const HURT_INVULN := 0.45
+const BASIC := {
+	"warrior": {"kind": "melee", "radius": 40.0, "arc": 130.0, "cooldown": 0.48},
+	"paladin": {"kind": "melee", "radius": 40.0, "arc": 120.0, "cooldown": 0.52},
+	"assassin": {"kind": "melee", "radius": 33.0, "arc": 110.0, "cooldown": 0.3},
+	"archer": {"kind": "arrow", "cooldown": 0.5},
+	"mage": {"kind": "bolt", "cooldown": 0.56},
+}
+## Body height: attacks and projectiles start at the chest, not the feet.
+const CHEST := Vector2(0, -18)
+
+var world: Node  # the Greenfield scene, for spawning effects
+var controls_enabled := true
+## Tests steer the player through these instead of the keyboard.
+var test_input := Vector2.ZERO
+var use_test_input := false
+
+var state := State.NORMAL
+var aim := Vector2.DOWN
+var rig: CharacterRig
+var buffs: Dictionary = {}  # name -> seconds left
+var cooldowns: Dictionary = {}  # ability id or "basic" or "dodge" -> seconds left
+
+var _state_time := 0.0
+var _dodge_dir := Vector2.ZERO
+var _invuln := 0.0
+var _since_hurt := 99.0
+var _regen_acc := 0.0
+var _step_time := 0.0
+var _guaranteed_crit := 0.0
+var _dash_hit: Array = []
+var _dash_mult := 0.0
+var _heal_left := 0.0
+var _heal_rate := 0.0
+var _aura: Sprite2D
+var _rng := RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	collision_layer = Combat.LAYER_PLAYER
+	collision_mask = Combat.LAYER_WORLD | Combat.LAYER_WATER
+	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+	var shape := CollisionShape2D.new()
+	var circle := CircleShape2D.new()
+	circle.radius = 6.0
+	shape.shape = circle
+	shape.position = Vector2(0, -4)
+	add_child(shape)
+	add_child(Fx.shadow(0.75))
+	rig = CharacterRig.new()
+	add_child(rig)
+	var ch := GameManager.character
+	rig.build(ch.get("appearance", GameData.default_appearance()), str(ch.get("class", "")))
+	_aura = Sprite2D.new()
+	_aura.texture = load("res://assets/fx/ring_gold.png")
+	_aura.scale = Vector2(0.62, 0.32)
+	_aura.position = Vector2(0, -2)
+	_aura.visible = false
+	_aura.show_behind_parent = true
+	add_child(_aura)
+	add_to_group("player")
+
+
+# --- stats -------------------------------------------------------------------
+func ch() -> Dictionary:
+	return GameManager.character
+
+
+func attrs() -> Dictionary:
+	return ch().get("attributes", {})
+
+
+func class_id() -> String:
+	return str(ch().get("class", "warrior"))
+
+
+func hp() -> int:
+	return int(ch().get("hp", 1))
+
+
+func max_hp() -> int:
+	return int(attrs().get("hp", 1))
+
+
+func mp() -> int:
+	return int(ch().get("mp", 0))
+
+
+func max_mp() -> int:
+	return int(attrs().get("mp", 0))
+
+
+func is_alive() -> bool:
+	return state != State.DEAD
+
+
+func is_invulnerable() -> bool:
+	return _invuln > 0.0 or state == State.DODGE
+
+
+func speed() -> float:
+	return BASE_SPEED * float(ch().get("move_speed", 1.0))
+
+
+func ability_ids() -> Array:
+	return ch().get("abilities", [])
+
+
+func ability(index: int) -> Dictionary:
+	var ids := ability_ids()
+	if index < 0 or index >= ids.size():
+		return {}
+	for a in GameData.get_class_data(class_id()).get("abilities", []):
+		if a.id == ids[index]:
+			return a
+	return {}
+
+
+func cooldown_left(key: String) -> float:
+	return float(cooldowns.get(key, 0.0))
+
+
+func _set_hp(v: int) -> void:
+	ch().hp = clampi(v, 0, max_hp())
+	hp_changed.emit(hp(), max_hp())
+
+
+func _set_mp(v: int) -> void:
+	ch().mp = clampi(v, 0, max_mp())
+	mp_changed.emit(mp(), max_mp())
+
+
+# --- frame -------------------------------------------------------------------
+func _physics_process(delta: float) -> void:
+	_tick(delta)
+	if state == State.DEAD:
+		velocity = Vector2.ZERO
+		return
+	var input := _move_input()
+	match state:
+		State.NORMAL:
+			var target := input * speed()
+			var rate := ACCEL if input != Vector2.ZERO else FRICTION
+			velocity = velocity.move_toward(target, rate * delta)
+		State.DODGE:
+			velocity = _dodge_dir * DODGE_SPEED * (1.0 - _state_time / DODGE_TIME * 0.5)
+			if _state_time >= DODGE_TIME:
+				state = State.NORMAL
+				velocity = _dodge_dir * speed()
+		State.DASH:
+			velocity = _dodge_dir * DODGE_SPEED * 1.2
+			_dash_strike()
+			if _state_time >= 0.24:
+				state = State.NORMAL
+				velocity = _dodge_dir * speed() * 0.5
+	move_and_slide()
+	var moving := velocity.length() > 12.0
+	rig.moving = moving
+	rig.walk_speed_scale = clampf(velocity.length() / BASE_SPEED, 0.6, 2.0)
+	if moving and _since_attack() > 0.25:
+		rig.face(velocity)
+	if moving and state == State.NORMAL:
+		_step_time += delta
+		if _step_time > 0.32:
+			_step_time = 0.0
+			AudioManager.play_sfx(&"footstep", 0.15)
+
+
+func _since_attack() -> float:
+	return 0.5 - cooldown_left("_facing_lock")
+
+
+func _move_input() -> Vector2:
+	if use_test_input:
+		return test_input.limit_length(1.0)
+	if not controls_enabled:
+		return Vector2.ZERO
+	return Input.get_vector("move_left", "move_right", "move_up", "move_down")
+
+
+func _tick(delta: float) -> void:
+	_state_time += delta
+	_invuln = maxf(0.0, _invuln - delta)
+	_since_hurt += delta
+	_guaranteed_crit = maxf(0.0, _guaranteed_crit - delta)
+	for k in cooldowns.keys():
+		cooldowns[k] = maxf(0.0, cooldowns[k] - delta)
+	for k in buffs.keys():
+		buffs[k] -= delta
+		if buffs[k] <= 0.0:
+			buffs.erase(k)
+	_aura.visible = not buffs.is_empty()
+	if buffs.has("mana_shield"):
+		_aura.texture = load("res://assets/fx/ring_arcane.png")
+	elif not buffs.is_empty():
+		_aura.texture = load("res://assets/fx/ring_gold.png")
+	rig.modulate.a = 0.55 if state == State.DODGE or (_invuln > 0.0 and int(_invuln * 20) % 2 == 0) else 1.0
+	if state == State.DEAD:
+		return
+	_regen_acc += delta
+	if _regen_acc >= 1.0:
+		_regen_acc -= 1.0
+		var mp_regen := 3 if class_id() == "mage" else 2
+		if mp() < max_mp():
+			_set_mp(mp() + mp_regen)
+		if _since_hurt > 6.0 and hp() < max_hp():
+			_set_hp(hp() + maxi(1, max_hp() / 60))
+	if _heal_left > 0.0:
+		var amount := _heal_rate * delta
+		_heal_left -= delta
+		ch().hp = minf(float(max_hp()), float(ch().hp) + amount)
+		hp_changed.emit(hp(), max_hp())
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not controls_enabled or state == State.DEAD:
+		return
+	if event.is_action_pressed("attack"):
+		basic_attack(_mouse_aim())
+	elif event.is_action_pressed("dodge"):
+		dodge(_move_input() if _move_input() != Vector2.ZERO else aim)
+	elif event.is_action_pressed("skill_1"):
+		use_ability(0, _mouse_aim())
+	elif event.is_action_pressed("skill_2"):
+		use_ability(1, _mouse_aim())
+	elif event.is_action_pressed("skill_3"):
+		use_ability(2, _mouse_aim())
+	elif event.is_action_pressed("quick_heal"):
+		drink_potion()
+
+
+func _mouse_aim() -> Vector2:
+	var d := get_global_mouse_position() - (global_position + CHEST)
+	return d.normalized() if d.length() > 2.0 else aim
+
+
+func _face_attack(dir: Vector2) -> void:
+	aim = dir.normalized()
+	rig.face(aim)
+	cooldowns["_facing_lock"] = 0.5
+
+
+# --- moves -------------------------------------------------------------------
+func dodge(dir: Vector2) -> bool:
+	if state != State.NORMAL or cooldown_left("dodge") > 0.0:
+		return false
+	_dodge_dir = dir.normalized() if dir != Vector2.ZERO else aim
+	state = State.DODGE
+	_state_time = 0.0
+	cooldowns["dodge"] = DODGE_COOLDOWN
+	rig.face(_dodge_dir)
+	AudioManager.play_sfx(&"dodge", 0.1)
+	_fx("puff", global_position, 0, 1.0)
+	return true
+
+
+func basic_attack(dir: Vector2) -> bool:
+	if state != State.NORMAL or cooldown_left("basic") > 0.0:
+		return false
+	var spec: Dictionary = BASIC.get(class_id(), BASIC.warrior)
+	cooldowns["basic"] = spec.cooldown
+	_face_attack(dir)
+	match spec.kind:
+		"melee":
+			melee(spec.radius, spec.arc, 1.0)
+		"arrow":
+			shoot("arrow", aim, 1.0)
+			AudioManager.play_sfx(&"bow", 0.1)
+		"bolt":
+			shoot("bolt", aim, 1.0)
+			AudioManager.play_sfx(&"cast", 0.1)
+	return true
+
+
+## Uses ability Q/R/F (index 0-2). Returns false if on cooldown or short of MP.
+func use_ability(index: int, dir: Vector2) -> bool:
+	var a := ability(index)
+	if a.is_empty() or state != State.NORMAL:
+		return false
+	if cooldown_left(a.id) > 0.0 or mp() < int(a.cost):
+		return false
+	_set_mp(mp() - int(a.cost))
+	cooldowns[a.id] = float(a.cooldown) * (1.0 - Progression.modifier("cooldown_reduction"))
+	_face_attack(dir)
+	match String(a.id):
+		"heavy_strike":
+			melee(54.0, 150.0, 1.8, {"knockback": 120.0, "stun": 0.8}, 1.35)
+		"shield_guard":
+			_buff("shield_guard", 3.0)
+		"combat_rush":
+			_dash(aim, 1.2)
+		"quick_shot":
+			shoot("arrow", aim, 0.8)
+			get_tree().create_timer(0.12).timeout.connect(_second_arrow)
+			AudioManager.play_sfx(&"bow")
+		"piercing_arrow":
+			var p := shoot("arrow", aim, 1.5)
+			p.pierce = true
+			p.speed = 560.0
+			p.max_range = 460.0
+			AudioManager.play_sfx(&"bow")
+		"evasive_step":
+			_dodge_dir = -aim
+			state = State.DODGE
+			_state_time = 0.0
+			_guaranteed_crit = 2.0
+			AudioManager.play_sfx(&"dodge")
+		"firebolt":
+			var f := shoot("fire", aim, 1.6, {"burn": 3})
+			f.radius = 9.0
+			AudioManager.play_sfx(&"fire")
+		"ice_shard":
+			_ice_burst()
+		"mana_shield":
+			_buff("mana_shield", 5.0)
+		"shadow_strike":
+			_shadow_strike()
+		"quickstep":
+			var d := _move_input()
+			_dodge_dir = d.normalized() if d != Vector2.ZERO else aim
+			state = State.DODGE
+			_state_time = 0.0
+			_invuln = 0.35
+			AudioManager.play_sfx(&"dodge")
+			_fx("puff", global_position, 0, 1.2)
+		"backstab":
+			melee(34.0, 90.0, 1.25, {"backstab": true}, 0.9)
+		"holy_strike":
+			melee(48.0, 140.0, 1.4, {"knockback": 60.0}, 1.2, Color(1.0, 0.85, 0.5))
+		"minor_heal":
+			_heal_left = 3.0
+			_heal_rate = max_hp() * 0.25 / 3.0
+			Fx.ring(_fx_parent(), global_position, true, 2.0, 0.6)
+			AudioManager.play_sfx(&"heal")
+		"divine_guard":
+			_buff("divine_guard", 6.0)
+	ability_used.emit(index)
+	return true
+
+
+func _second_arrow() -> void:
+	if is_alive():
+		shoot("arrow", aim, 0.8)
+
+
+func drink_potion() -> bool:
+	if hp() >= max_hp():
+		return false
+	for item_id in [&"minor_health_potion", &"bread"]:
+		if InventoryManager.count(item_id) > 0:
+			InventoryManager.remove_item(item_id)
+			var amount := int(GameData.item(String(item_id)).get("heal", 20))
+			_set_hp(hp() + amount)
+			Fx.text(_fx_parent(), global_position + Vector2(0, -44), "+%d" % amount, Color("8fd07a"))
+			AudioManager.play_sfx(&"heal")
+			return true
+	return false
+
+
+func _buff(name: String, seconds: float) -> void:
+	buffs[name] = seconds
+	Fx.ring(_fx_parent(), global_position, name != "mana_shield", 1.6, 0.4)
+	AudioManager.play_sfx(&"heal" if name == "divine_guard" else &"cast")
+
+
+# --- attacks -------------------------------------------------------------------
+func melee(radius: float, arc: float, mult: float, opts := {}, fx_scale := 1.0, tint := Color.WHITE) -> int:
+	var origin := global_position + Vector2(0, -10)
+	var hits := 0
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e.is_alive() and Combat.in_arc(origin, aim, e.global_position + Vector2(0, -6), radius + e.radius, arc):
+			deal(e, mult, opts)
+			hits += 1
+	_fx("slash", global_position + Vector2(0, -12) + aim * 4.0, aim.angle(), fx_scale * radius / 42.0, tint)
+	AudioManager.play_sfx(&"swing", 0.12)
+	return hits
+
+
+func shoot(kind: String, dir: Vector2, mult: float, opts := {}) -> Projectile:
+	var p := Projectile.create(kind, global_position + CHEST + dir * 8.0, dir)
+	p.data = {"mult": mult, "opts": opts}
+	p.hit_enemy.connect(func(e: Node, proj: Projectile) -> void: deal(e, proj.data.mult, proj.data.opts))
+	_fx_parent().add_child(p)
+	return p
+
+
+func _dash(dir: Vector2, mult: float) -> void:
+	_dodge_dir = dir
+	state = State.DASH
+	_state_time = 0.0
+	_dash_hit.clear()
+	_dash_mult = mult
+	AudioManager.play_sfx(&"dodge")
+	_fx("puff", global_position, 0, 1.2)
+
+
+func _dash_strike() -> void:
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e.is_alive() and not _dash_hit.has(e) and global_position.distance_to(e.global_position) < 16.0 + e.radius:
+			_dash_hit.append(e)
+			deal(e, _dash_mult, {"knockback": 150.0, "stun": 0.4})
+			_fx("spark", e.global_position + Vector2(0, -8))
+			state = State.NORMAL
+			velocity = Vector2.ZERO
+			return
+
+
+func _ice_burst() -> void:
+	var target := global_position + aim * 90.0
+	if world != null and use_test_input == false:
+		var m := get_global_mouse_position()
+		target = global_position + (m - global_position).limit_length(220.0)
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e.is_alive() and e.global_position.distance_to(target) < 56.0 + e.radius:
+			deal(e, 1.1, {"slow": 3.0})
+	_fx("ice", target + Vector2(0, -10), 0, 1.6)
+	AudioManager.play_sfx(&"ice")
+
+
+func _shadow_strike() -> void:
+	var best: Node = null
+	var best_d := 180.0
+	for e in get_tree().get_nodes_in_group("enemies"):
+		var d: float = e.global_position.distance_to(global_position)
+		if e.is_alive() and d < best_d:
+			best = e
+			best_d = d
+	_fx("puff", global_position, 0, 1.3, Color(0.6, 0.55, 0.8))
+	AudioManager.play_sfx(&"dodge")
+	if best == null:
+		return
+	var side: Vector2 = -best.facing_vector() * (best.radius + 12.0)
+	global_position = best.global_position + side
+	_face_attack(best.global_position - global_position)
+	deal(best, 1.7, {})
+	_fx("slash", global_position + Vector2(0, -12), aim.angle(), 0.9, Color(0.75, 0.7, 1.0))
+	_fx("puff", global_position, 0, 1.3, Color(0.6, 0.55, 0.8))
+
+
+## Rolls and applies damage to an enemy with this character's stats and traits.
+func deal(e: Node, mult: float, opts := {}) -> int:
+	var a := attrs()
+	var magic := class_id() == "mage"
+	var atk := float(a.get("magic_attack", 0)) + float(a.get("intelligence", 0)) * 0.5 if magic \
+		else float(a.get("attack", 0)) + float(a.get("strength", 0)) * 0.5
+	var crit_rate := float(a.get("crit_rate", 0.05))
+	if opts.get("backstab", false) and e.facing_vector().dot((e.global_position - global_position).normalized()) > 0.2:
+		mult = 2.5
+		crit_rate *= 2.0
+	if _guaranteed_crit > 0.0 and class_id() == "archer":
+		crit_rate = 1.0
+		_guaranteed_crit = 0.0
+	if int(e.level) > int(ch().get("level", 1)):
+		mult *= 1.0 + Progression.modifier("damage_vs_stronger")
+	if hp() < max_hp() * 0.3:
+		mult *= 1.0 + Progression.modifier("low_hp_damage")
+	var r := Combat.roll(atk, mult, float(e.defense), crit_rate, float(a.get("crit_damage", 1.5)), _rng)
+	e.take_hit(r.amount, r.crit, global_position, float(opts.get("knockback", 40.0)), float(opts.get("stun", 0.0)), opts)
+	if r.crit:
+		_fx("spark", e.global_position + Vector2(0, -10), 0, 1.3, Color(1, 0.85, 0.5))
+	return r.amount
+
+
+# --- taking damage ----------------------------------------------------------
+## An enemy's attack lands. Returns the damage taken (0 if avoided).
+func take_damage(attack: float, from_pos: Vector2) -> int:
+	if state == State.DEAD or is_invulnerable():
+		return 0
+	if _rng.randf() < Progression.modifier("evasion"):
+		Fx.text(_fx_parent(), global_position + Vector2(0, -44), "Evaded", Palette.SILVER)
+		_invuln = 0.2
+		return 0
+	var r := Combat.roll(attack, 1.0, float(attrs().get("defense", 0)) * 0.75, 0.0, 1.5, _rng)
+	var amount: int = r.amount
+	if buffs.has("shield_guard") and aim.dot((from_pos - global_position).normalized()) > 0.0:
+		amount = int(ceil(amount * 0.4))
+	if buffs.has("divine_guard"):
+		amount = int(ceil(amount * 0.7))
+	if buffs.has("mana_shield") and mp() > 0:
+		var absorbed := mini(mp(), amount)
+		_set_mp(mp() - absorbed)
+		amount -= absorbed
+	_invuln = HURT_INVULN
+	_since_hurt = 0.0
+	velocity = (global_position - from_pos).normalized() * 150.0
+	rig.flash()
+	AudioManager.play_sfx(&"player_hurt", 0.08)
+	Fx.text(_fx_parent(), global_position + Vector2(0, -44), str(amount), Color("e06a5a"))
+	_set_hp(hp() - amount)
+	if hp() <= 0:
+		state = State.DEAD
+		rig.modulate = Color(0.6, 0.5, 0.5, 0.7)
+		died.emit()
+	return amount
+
+
+func revive() -> void:
+	state = State.NORMAL
+	rig.modulate = Color.WHITE
+	_set_hp(max_hp())
+	_set_mp(max_mp())
+	_invuln = 1.5
+	buffs.clear()
+
+
+func _fx_parent() -> Node:
+	return world.fx_layer if world != null and "fx_layer" in world else get_parent()
+
+
+func _fx(kind: String, pos: Vector2, rot := 0.0, scale := 1.0, tint := Color.WHITE) -> void:
+	Fx.anim(_fx_parent(), kind, pos, rot, scale, tint, 18.0, absf(rot) > PI / 2)

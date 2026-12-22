@@ -156,3 +156,51 @@ static func random_appearance(rng: RandomNumberGenerator) -> Dictionary:
 		var opts := appearance_options(field)
 		a[field] = opts[rng.randi_range(0, opts.size() - 1)].id
 	return a
+
+
+# --- world -----------------------------------------------------------------
+
+const ENEMIES_PATH := "res://data/enemies/enemies.json"
+const QUESTS_PATH := "res://data/quests/quests.json"
+const NPCS_PATH := "res://data/npcs/npcs.json"
+const ITEMS_PATH := "res://data/items/items.json"
+const GREENFIELD_PATH := "res://data/maps/greenfield.json"
+
+
+static func enemy_table() -> Dictionary:
+	return load_json(ENEMIES_PATH)
+
+
+static func enemy(enemy_id: String) -> Dictionary:
+	for e in enemy_table().get("enemies", []):
+		if e.id == enemy_id:
+			return e
+	return {}
+
+
+static func quests() -> Dictionary:
+	return load_json(QUESTS_PATH).get("quests", {})
+
+
+static func quest(quest_id: String) -> Dictionary:
+	return quests().get(quest_id, {})
+
+
+static func npcs() -> Dictionary:
+	return load_json(NPCS_PATH).get("npcs", {})
+
+
+static func npc(npc_id: String) -> Dictionary:
+	return npcs().get(npc_id, {})
+
+
+static func item(item_id: String) -> Dictionary:
+	return load_json(ITEMS_PATH).get("items", {}).get(item_id, {})
+
+
+static func item_name(item_id: String) -> String:
+	return str(item(item_id).get("name", item_id.capitalize()))
+
+
+static func world_map() -> Dictionary:
+	return load_json(GREENFIELD_PATH)

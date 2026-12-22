@@ -1,0 +1,13 @@
+{
+ "_comment": "Item names and descriptions. Phase 6 adds categories, equipment and rarity.",
+ "items": {
+  "bread": {"name": "Bread", "description": "A heel of yesterday's loaf. Restores 15 HP.", "heal": 15},
+  "minor_health_potion": {"name": "Minor Health Potion", "description": "A bitter red draught. Restores 40 HP.", "heal": 40},
+  "wood": {"name": "Wood", "description": "Dry branches, good for the hearth."},
+  "medicinal_herb": {"name": "Medicinal Herb", "description": "Pale-flowered greenleaf, used in poultices."},
+  "slime_gel": {"name": "Slime Gel", "description": "Cool, sticky and faintly glowing."},
+  "boar_hide": {"name": "Boar Hide", "description": "Coarse and tough; a tanner would want it."},
+  "wolf_pelt": {"name": "Wolf Pelt", "description": "Thick grey fur from a forest wolf."},
+  "ashwood_grip": {"name": "Ashwood Grip", "description": "The hunter's own work: a better grip and edge for your weapon. +2 Attack and Magic Attack."}
+ }
+}

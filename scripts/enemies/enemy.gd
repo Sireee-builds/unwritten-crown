@@ -1,0 +1,383 @@
+class_name Enemy
+extends CharacterBody2D
+## A Greenfield enemy driven by a reusable state machine (GDD section 19):
+## idle, patrol, chase, wind-up (a visible warning), attack, recover,
+## return home, dead. Behaviour comes from data/enemies/enemies.json:
+##   hop     slimes bounce at you
+##   charge  boars lower their heads, then run in a straight line
+##   lunge   wolves crouch, then leap
+
+signal killed(enemy: Enemy)
+
+enum State { IDLE, PATROL, CHASE, WINDUP, ATTACK, RECOVER, RETURN, DEAD }
+
+const RESPAWN_TIME := 40.0
+
+var data: Dictionary = {}
+var id := ""
+var level := 1
+var max_hp := 1
+var hp := 1
+var attack := 1.0
+var defense := 0.0
+var radius := 10.0
+var home := Vector2.ZERO
+var zone := Rect2()
+var world: Node
+var state := State.IDLE
+
+var _t := 0.0
+var _state_time := 0.0
+var _wait := 1.0
+var _target := Vector2.ZERO
+var _attack_dir := Vector2.RIGHT
+var _cooldown := 0.0
+var _hit_this_attack := false
+var _stun := 0.0
+var _slow := 0.0
+var _burn_ticks := 0
+var _burn_timer := 0.0
+var _burn_damage := 0
+var _flash := 0.0
+var _facing := 1.0
+var _sprite: Sprite2D
+var _bar: Node2D
+var _bar_fill: ColorRect
+var _telegraph: Polygon2D
+var _shadow: Sprite2D
+var _rng := RandomNumberGenerator.new()
+
+
+static func create(enemy_id: String, lvl: int, at: Vector2, area: Rect2) -> Enemy:
+	var e := Enemy.new()
+	e.data = GameData.enemy(enemy_id)
+	e.id = enemy_id
+	e.level = lvl
+	e.home = at
+	e.position = at
+	e.zone = area
+	return e
+
+
+func _ready() -> void:
+	_rng.randomize()
+	add_to_group("enemies")
+	var table := GameData.enemy_table()
+	max_hp = int(round(float(data.hp) * (1.0 + float(table.hp_per_level) * (level - 1))))
+	hp = max_hp
+	attack = float(data.attack) * (1.0 + float(table.attack_per_level) * (level - 1))
+	defense = float(data.defense) + (level - 1)
+	radius = float(data.radius)
+	collision_layer = Combat.LAYER_ENEMY
+	collision_mask = Combat.LAYER_WORLD | Combat.LAYER_WATER
+	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+	var shape := CollisionShape2D.new()
+	var c := CircleShape2D.new()
+	c.radius = radius * 0.7
+	shape.shape = c
+	shape.position = Vector2(0, -3)
+	add_child(shape)
+	_shadow = Fx.shadow(radius / 11.0)
+	add_child(_shadow)
+	_telegraph = Polygon2D.new()
+	_telegraph.color = Color(0.8, 0.2, 0.15, 0.0)
+	_telegraph.show_behind_parent = true
+	add_child(_telegraph)
+	_sprite = Sprite2D.new()
+	_sprite.texture = load(data.sheet)
+	_sprite.hframes = int(data.frames)
+	_sprite.centered = false
+	var fs: Array = data.frame
+	_sprite.offset = Vector2(-fs[0] / 2.0, -fs[1] + 3)
+	add_child(_sprite)
+	_build_bar(fs[1])
+	_wait = _rng.randf_range(0.2, 2.0)
+
+
+func _build_bar(h: float) -> void:
+	_bar = Node2D.new()
+	_bar.position = Vector2(-12, -h - 2)
+	_bar.visible = false
+	_bar.z_index = 20
+	var bg := ColorRect.new()
+	bg.size = Vector2(24, 4)
+	bg.color = Color(0.05, 0.05, 0.06, 0.85)
+	_bar.add_child(bg)
+	_bar_fill = ColorRect.new()
+	_bar_fill.position = Vector2(1, 1)
+	_bar_fill.size = Vector2(22, 2)
+	_bar_fill.color = Palette.EMBER.lightened(0.2)
+	_bar.add_child(_bar_fill)
+	var lv := Label.new()
+	lv.text = "Lv %d" % level
+	lv.add_theme_font_size_override("font_size", 12)
+	lv.add_theme_color_override("font_outline_color", Color.BLACK)
+	lv.add_theme_constant_override("outline_size", 4)
+	lv.scale = Vector2(0.5, 0.5)
+	lv.position = Vector2(25, -5)
+	_bar.add_child(lv)
+	add_child(_bar)
+
+
+func is_alive() -> bool:
+	return state != State.DEAD
+
+
+func facing_vector() -> Vector2:
+	return Vector2(_facing, 0)
+
+
+func player() -> Node:
+	return world.player if world != null else null
+
+
+func _set_state(s: State) -> void:
+	state = s
+	_state_time = 0.0
+	_hit_this_attack = false
+
+
+func _physics_process(delta: float) -> void:
+	_t += delta
+	_state_time += delta
+	_cooldown = maxf(0.0, _cooldown - delta)
+	_slow = maxf(0.0, _slow - delta)
+	_flash = maxf(0.0, _flash - delta)
+	_tick_burn(delta)
+	if state == State.DEAD:
+		_dead(delta)
+		return
+	var p := player()
+	var to_player := Vector2.ZERO
+	var dist := INF
+	if p != null and p.is_alive():
+		to_player = p.global_position - global_position
+		dist = to_player.length()
+	var speed_mult := 0.5 if _slow > 0.0 else 1.0
+	if _stun > 0.0:
+		_stun -= delta
+		velocity = velocity.move_toward(Vector2.ZERO, 600 * delta)
+		move_and_slide()
+		_animate()
+		return
+	match state:
+		State.IDLE:
+			velocity = velocity.move_toward(Vector2.ZERO, 400 * delta)
+			if _sees(dist):
+				_set_state(State.CHASE)
+			elif _state_time > _wait:
+				_target = _patrol_point()
+				_set_state(State.PATROL)
+		State.PATROL:
+			var to := _target - global_position
+			velocity = to.normalized() * float(data.speed) * speed_mult if to.length() > 4 else Vector2.ZERO
+			if _sees(dist):
+				_set_state(State.CHASE)
+			elif to.length() < 6 or _state_time > 5.0:
+				_wait = _rng.randf_range(1.0, 3.0)
+				_set_state(State.IDLE)
+		State.CHASE:
+			if p == null or not p.is_alive() or home.distance_to(global_position) > float(data.leash) or _player_safe():
+				_set_state(State.RETURN)
+			elif dist < float(data.attack_range) and _cooldown <= 0.0:
+				_attack_dir = to_player.normalized()
+				velocity = Vector2.ZERO
+				_set_state(State.WINDUP)
+			else:
+				var keep := 0.0 if dist > float(data.attack_range) * 0.6 else 1.0
+				velocity = to_player.normalized() * float(data.chase_speed) * speed_mult * (1.0 - keep * 0.8)
+		State.WINDUP:
+			velocity = Vector2.ZERO
+			if data.behaviour != "charge" and p != null:
+				_attack_dir = to_player.normalized()  # slimes and wolves keep tracking until they commit
+			_show_telegraph(_state_time / float(data.windup))
+			if _state_time >= float(data.windup):
+				_telegraph.color.a = 0.0
+				_set_state(State.ATTACK)
+				AudioManager.play_sfx(&"swing" if data.behaviour != "charge" else &"dodge", 0.2)
+		State.ATTACK:
+			var spd: float = {"hop": 190.0, "charge": 300.0, "lunge": 330.0}[data.behaviour]
+			var dur: float = {"hop": 0.32, "charge": 0.6, "lunge": 0.24}[data.behaviour]
+			velocity = _attack_dir * spd
+			if not _hit_this_attack and p != null and p.is_alive() and dist < radius + 10.0:
+				_hit_this_attack = true
+				p.take_damage(attack, global_position)
+			if _state_time >= dur or (data.behaviour == "charge" and get_slide_collision_count() > 0 and _state_time > 0.1):
+				_cooldown = float(data.cooldown)
+				_set_state(State.RECOVER)
+		State.RECOVER:
+			velocity = velocity.move_toward(Vector2.ZERO, 900 * delta)
+			if _state_time > 0.55:
+				_set_state(State.CHASE)
+		State.RETURN:
+			var back := home - global_position
+			velocity = back.normalized() * float(data.speed) * 1.6
+			if back.length() < 10.0:
+				hp = max_hp
+				_update_bar()
+				_set_state(State.IDLE)
+	if state in [State.IDLE, State.PATROL, State.CHASE, State.RETURN]:
+		velocity += _separation()
+	move_and_slide()
+	if absf(velocity.x) > 5.0 and state != State.ATTACK:
+		_facing = signf(velocity.x)
+	elif state == State.WINDUP or state == State.ATTACK:
+		_facing = signf(_attack_dir.x) if absf(_attack_dir.x) > 0.05 else _facing
+	_animate()
+
+
+func _sees(dist: float) -> bool:
+	return dist < float(data.detect) and home.distance_to(global_position) < float(data.leash) and not _player_safe()
+
+
+## Beasts do not follow anyone into the village.
+func _player_safe() -> bool:
+	return world != null and world.player != null and world.in_safe_zone(world.player.global_position)
+
+
+func _patrol_point() -> Vector2:
+	for i in 8:
+		var p := home + Vector2(_rng.randf_range(-110, 110), _rng.randf_range(-80, 80))
+		if world == null or (zone.grow(48).has_point(p) and world.is_walkable(p) and not world.in_safe_zone(p)):
+			return p
+	return home
+
+
+func _separation() -> Vector2:
+	var push := Vector2.ZERO
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e == self or not e.is_alive():
+			continue
+		var d: Vector2 = global_position - e.global_position
+		var min_d: float = radius + e.radius
+		if d.length() < min_d and d.length() > 0.01:
+			push += d.normalized() * (min_d - d.length()) * 6.0
+	return push
+
+
+func _show_telegraph(t: float) -> void:
+	var pulse := 0.25 + 0.25 * sin(t * 20.0)
+	match data.behaviour:
+		"charge":
+			var length := 170.0
+			var n := _attack_dir.orthogonal() * 9.0
+			_telegraph.polygon = PackedVector2Array([n, _attack_dir * length + n, _attack_dir * length - n, -n])
+		_:
+			var pts := PackedVector2Array()
+			var r := radius + 14.0
+			for i in 16:
+				var a := TAU * i / 16
+				pts.append(Vector2(cos(a) * r, sin(a) * r * 0.5) + _attack_dir * 10.0)
+			_telegraph.polygon = pts
+	_telegraph.color = Color(0.85, 0.2, 0.15, 0.18 + pulse * t)
+	_sprite.modulate = Color(1.0, 0.7 + 0.3 * (1.0 - t), 0.7 + 0.3 * (1.0 - t))
+
+
+func _animate() -> void:
+	var f := 0
+	match state:
+		State.WINDUP:
+			f = 6
+		State.ATTACK:
+			f = 7
+		State.IDLE, State.RECOVER:
+			f = int(_t / 0.5) % 2
+		_:
+			f = 2 + int(_t / 0.12) % 4
+	if _stun > 0.0:
+		f = 0
+	_sprite.frame = f
+	_sprite.flip_h = _facing < 0
+	if state != State.WINDUP:
+		_sprite.modulate = Color(3, 3, 3) if _flash > 0.0 else (Color(0.7, 0.85, 1.0) if _slow > 0.0 else Color.WHITE)
+
+
+## A player's hit lands. Knockback pushes away from `from_pos`.
+func take_hit(amount: int, crit: bool, from_pos: Vector2, knockback := 40.0, stun := 0.0, opts := {}) -> void:
+	if state == State.DEAD:
+		return
+	hp -= amount
+	_flash = 0.1
+	_update_bar()
+	var fxp: Node = world.fx_layer if world != null else get_parent()
+	Fx.text(fxp, global_position + Vector2(0, -float(data.frame[1]) - 2), str(amount) + ("!" if crit else ""),
+		Color("f2d58a") if crit else Palette.BONE, crit)
+	Fx.anim(fxp, "spark", global_position + Vector2(0, -10), randf() * TAU, 0.8)
+	AudioManager.play_sfx(StringName(data.get("hurt_sound", "hit")), 0.1)
+	AudioManager.play_sfx(&"hit", 0.1)
+	velocity = (global_position - from_pos).normalized() * knockback * 3.0
+	if stun > 0.0:
+		_stun = stun
+	elif state != State.ATTACK:
+		_stun = 0.12  # a flinch
+	if opts.has("slow"):
+		_slow = float(opts.slow)
+	if opts.has("burn"):
+		_burn_ticks = int(opts.burn)
+		_burn_damage = maxi(1, int(amount * 0.15))
+		_burn_timer = 1.0
+	if state in [State.IDLE, State.PATROL, State.RETURN]:
+		_set_state(State.CHASE)
+	_telegraph.color.a = 0.0
+	if state == State.WINDUP and stun > 0.0:
+		_set_state(State.RECOVER)  # a heavy hit interrupts the wind-up
+	if hp <= 0:
+		_die()
+
+
+func _tick_burn(delta: float) -> void:
+	if _burn_ticks <= 0 or state == State.DEAD:
+		return
+	_burn_timer -= delta
+	if _burn_timer <= 0.0:
+		_burn_timer = 1.0
+		_burn_ticks -= 1
+		hp -= _burn_damage
+		_update_bar()
+		var fxp: Node = world.fx_layer if world != null else get_parent()
+		Fx.text(fxp, global_position + Vector2(0, -float(data.frame[1])), str(_burn_damage), Color("e8904a"))
+		if hp <= 0:
+			_die()
+
+
+func _update_bar() -> void:
+	_bar.visible = hp < max_hp and state != State.DEAD
+	_bar_fill.size.x = 22.0 * clampf(float(hp) / max_hp, 0.0, 1.0)
+
+
+func _die() -> void:
+	hp = 0
+	_set_state(State.DEAD)
+	_bar.visible = false
+	_telegraph.color.a = 0.0
+	collision_layer = 0
+	AudioManager.play_sfx(&"enemy_die", 0.1)
+	var tw := create_tween()
+	tw.tween_property(_sprite, "modulate", Color(1, 1, 1, 0), 0.5)
+	tw.parallel().tween_property(_shadow, "modulate:a", 0.0, 0.5)
+	var fxp: Node = world.fx_layer if world != null else get_parent()
+	Fx.anim(fxp, "puff", global_position + Vector2(0, -4), 0, 1.8)
+	killed.emit(self)
+
+
+func _dead(_delta: float) -> void:
+	velocity = Vector2.ZERO
+	if _state_time < RESPAWN_TIME:
+		return
+	var p := player()
+	var spot := home
+	if world != null:
+		spot = world.random_point_in(zone)
+	if p != null and p.global_position.distance_to(spot) < 320.0:
+		_state_time = RESPAWN_TIME - 3.0  # wait until the player is out of sight
+		return
+	global_position = spot
+	home = spot
+	hp = max_hp
+	_burn_ticks = 0
+	_slow = 0.0
+	collision_layer = Combat.LAYER_ENEMY
+	_sprite.modulate = Color(1, 1, 1, 0)
+	_shadow.modulate.a = 1.0
+	create_tween().tween_property(_sprite, "modulate:a", 1.0, 0.6)
+	_set_state(State.IDLE)
