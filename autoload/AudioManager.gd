@@ -11,8 +11,27 @@ const SFX := {
 	&"ui_confirm": preload("res://assets/audio/sfx/ui_confirm.wav"),
 	&"ui_back": preload("res://assets/audio/sfx/ui_back.wav"),
 	&"ui_start": preload("res://assets/audio/sfx/ui_start.wav"),
+	&"swing": preload("res://assets/audio/sfx/swing.wav"),
+	&"hit": preload("res://assets/audio/sfx/hit.wav"),
+	&"slime_hurt": preload("res://assets/audio/sfx/slime_hurt.wav"),
+	&"beast_hurt": preload("res://assets/audio/sfx/beast_hurt.wav"),
+	&"enemy_die": preload("res://assets/audio/sfx/enemy_die.wav"),
+	&"player_hurt": preload("res://assets/audio/sfx/player_hurt.wav"),
+	&"bow": preload("res://assets/audio/sfx/bow.wav"),
+	&"cast": preload("res://assets/audio/sfx/cast.wav"),
+	&"fire": preload("res://assets/audio/sfx/fire.wav"),
+	&"ice": preload("res://assets/audio/sfx/ice.wav"),
+	&"heal": preload("res://assets/audio/sfx/heal.wav"),
+	&"dodge": preload("res://assets/audio/sfx/dodge.wav"),
+	&"pickup": preload("res://assets/audio/sfx/pickup.wav"),
+	&"gather": preload("res://assets/audio/sfx/gather.wav"),
+	&"quest_accept": preload("res://assets/audio/sfx/quest_accept.wav"),
+	&"quest_complete": preload("res://assets/audio/sfx/quest_complete.wav"),
+	&"level_up": preload("res://assets/audio/sfx/level_up.wav"),
+	&"footstep": preload("res://assets/audio/sfx/footstep.wav"),
 }
 const MUSIC_MAIN_THEME := "res://assets/audio/music/main_theme.wav"
+const MUSIC_GREENFIELD := "res://assets/audio/music/greenfield.wav"
 
 var _music_players: Array[AudioStreamPlayer] = []
 var _active_music := 0

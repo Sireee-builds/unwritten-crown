@@ -1,0 +1,53 @@
+{
+ "_comment": "Quests (GDD section 24). Objective types: gather <item>, kill <enemy>, visit <area>.",
+ "quests": {
+  "q001_poor_villagers_task": {
+   "name": "A Poor Villager's Task", "giver": "mother", "category": "Family", "requires": [],
+   "summary": "The woodpile is low and the medicine jar is empty. Fetch firewood from the forest's edge and medicinal herbs.",
+   "objectives": [
+    {"type": "gather", "target": "wood", "count": 5, "label": "Gather Wood"},
+    {"type": "gather", "target": "medicinal_herb", "count": 3, "label": "Gather Medicinal Herbs"}
+   ],
+   "consume": true,
+   "rewards": {"exp": 50, "gold": 20, "items": {}},
+   "offer": ["There you are. The woodpile is nearly gone, and the medicine jar is empty again.", "Could you bring me five bundles of wood from the edge of the forest, and three medicinal herbs? They grow by the river and in the old ruins."],
+   "progress": "Wood lies in fallen piles along the forest's edge, north of the grasslands. Herbs grow by the river.",
+   "complete": ["Oh, that is a weight off. Here, take this. No arguing, I saved it for you."]
+  },
+  "q002_first_blood": {
+   "name": "First Blood", "giver": "hunter", "category": "Village", "requires": [],
+   "summary": "Bram wants proof you can handle yourself: thin the slimes in the grasslands and the wolves in the north-east woods.",
+   "objectives": [
+    {"type": "kill", "target": "green_slime", "count": 5, "label": "Defeat Green Slimes"},
+    {"type": "kill", "target": "forest_wolf", "count": 3, "label": "Defeat Forest Wolves"}
+   ],
+   "rewards": {"exp": 100, "gold": 35, "items": {"ashwood_grip": 1}, "attributes": {"attack": 2, "magic_attack": 2}},
+   "offer": ["You've got the look of someone who wants to leave this village. Fine. Show me you can survive outside it.", "Five slimes from the grasslands. Then three wolves from the woods to the north-east. Come back in one piece."],
+   "progress": "Slimes in the grasslands north of the village. Wolves past the forest road, north-east. Dodge with Space when they crouch.",
+   "complete": ["Ha. Not bad at all. Here, I reworked the grip on your weapon. It'll bite deeper now."]
+  },
+  "q003_tusks_in_the_turnips": {
+   "name": "Tusks in the Turnips", "giver": "farmer", "category": "Village", "requires": [],
+   "summary": "Wild boars are tearing up Hale's fields. Drive them off by dealing with four of them in the eastern grasslands.",
+   "objectives": [
+    {"type": "kill", "target": "wild_boar", "count": 4, "label": "Defeat Wild Boars"}
+   ],
+   "rewards": {"exp": 80, "gold": 30, "items": {"bread": 3}},
+   "offer": ["You there! The boars have been at my turnips every night this week.", "They come down from the grass to the north-east. Four of them gone and the rest will think twice. Watch out, they charge in a straight line."],
+   "progress": "Boars roam the grasslands north-east of the farm. When one lowers its head, get out of its line.",
+   "complete": ["The fields are quiet for the first time in weeks. Take this, and some bread for the road."]
+  },
+  "q004_eyes_on_the_forest": {
+   "name": "Eyes on the Forest", "giver": "elder", "category": "Village", "requires": ["q001_poor_villagers_task"],
+   "summary": "Elder Osric wants to know what stirs in the forest. Look over the Old Forest Ruins and the wolves' territory.",
+   "objectives": [
+    {"type": "visit", "target": "Old Forest Ruins", "count": 1, "label": "Visit the Old Forest Ruins"},
+    {"type": "visit", "target": "Wolf Territory", "count": 1, "label": "Scout the Wolf Territory"}
+   ],
+   "rewards": {"exp": 60, "gold": 15, "items": {"minor_health_potion": 2}},
+   "offer": ["Your mother tells me you've been to the forest's edge. Good. I need eyes further in.", "Go to the old ruins north-west, then look over the wolves' ground north-east. Tell me what you see."],
+   "progress": "The ruins lie at the end of the north-west forest road; the wolf territory at the end of the north-east one.",
+   "complete": ["Wolves at their den and ruins undisturbed. Better than I feared. Thank you."]
+  }
+ }
+}

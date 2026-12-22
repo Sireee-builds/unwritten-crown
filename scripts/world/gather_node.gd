@@ -1,0 +1,87 @@
+class_name GatherNode
+extends Node2D
+## A spot to gather from: fallen wood or medicinal herbs. Taking from it
+## spends ten minutes of game time; it grows back after a while.
+
+const RESPAWN := 75.0
+const KINDS := {
+	"wood": {"item": "wood", "sprite": "log_pile", "verb": "Gather wood"},
+	"herb": {"item": "medicinal_herb", "sprite": "herb", "verb": "Pick herbs"},
+}
+
+var kind := "wood"
+var available := true
+var _sprite: Sprite2D
+var _full: Texture2D
+var _empty: Texture2D
+var _regrow := 0.0
+var _rng := RandomNumberGenerator.new()
+
+
+static func create(node_kind: String, at: Vector2, sprites: Dictionary) -> GatherNode:
+	var g := GatherNode.new()
+	g.kind = node_kind
+	g.position = at
+	var name: String = KINDS[node_kind].sprite
+	g._full = load("res://assets/environments/greenfield/props/%s.png" % name)
+	g._empty = load("res://assets/environments/greenfield/props/%s_empty.png" % name)
+	g._sprite = Sprite2D.new()
+	g._sprite.texture = g._full
+	g._sprite.centered = false
+	var spec: Dictionary = sprites[name]
+	g._sprite.offset = Vector2(-spec.ox, -spec.oy)
+	g.add_child(g._sprite)
+	return g
+
+
+func _ready() -> void:
+	_rng.randomize()
+	add_to_group("interactable")
+	add_to_group("gather")
+
+
+func item_id() -> String:
+	return KINDS[kind].item
+
+
+func interact_position() -> Vector2:
+	return global_position
+
+
+func interact_prompt() -> String:
+	return KINDS[kind].verb
+
+
+func can_interact() -> bool:
+	return available
+
+
+## Takes from the spot. Returns how many items were gathered (0 if spent).
+func interact(w: Node) -> int:
+	if not available:
+		return 0
+	var amount := 1
+	if _rng.randf() < Progression.modifier("gather_bonus_chance"):
+		amount += 1
+	InventoryManager.add_item(StringName(item_id()), amount)
+	QuestManager.record("gather", item_id(), amount)
+	TimeManager.advance_activity(&"gather")
+	AudioManager.play_sfx(&"gather", 0.1)
+	available = false
+	_sprite.texture = _empty
+	_regrow = RESPAWN
+	if w != null and w.hud != null:
+		w.hud.toast("+%d %s" % [amount, GameData.item_name(item_id())] + ("  (Resourceful)" if amount > 1 else ""))
+	if w != null:
+		Fx.anim(w.fx_layer, "puff", global_position + Vector2(0, -6), 0, 1.2)
+	return amount
+
+
+func _process(delta: float) -> void:
+	if available:
+		_sprite.modulate = Color(1.0, 1.0, 1.0) * (1.0 + 0.12 * (0.5 + 0.5 * sin(Time.get_ticks_msec() / 300.0)))
+		return
+	_regrow -= delta
+	if _regrow <= 0.0:
+		available = true
+		_sprite.texture = _full

@@ -12,7 +12,7 @@ config_version=5
 
 config/name="The Unwritten Crown"
 config/description="A dark fantasy action RPG. No bloodline defines you. No throne awaits you. Your legacy is yours to write."
-config/version="0.2.0"
+config/version="0.3.0"
 run/main_scene="res://scenes/main_menu/main_menu.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 boot_splash/bg_color=Color(0.0902, 0.098, 0.1176, 1)

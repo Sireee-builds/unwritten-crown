@@ -10,8 +10,8 @@ const CHARACTER_CREATION := "res://scenes/character_creation/character_creation.
 const LOAD_GAME := "res://scenes/ui/load_game.tscn"
 const SETTINGS := "res://scenes/ui/settings_menu.tscn"
 const CREDITS := "res://scenes/ui/credits.tscn"
-## Where a new or loaded game begins. Phase 3 replaces it with the playable map.
-const WORLD := "res://scenes/maps/hometown/hometown.tscn"
+## Where a new or loaded game begins: the open map around Ashbrook.
+const WORLD := "res://scenes/maps/greenfield/greenfield.tscn"
 
 const FADE_TIME := 0.35
 
@@ -63,6 +63,11 @@ func change_scene(path: String, fade_time := FADE_TIME) -> bool:
 func fade_out(fade_time := FADE_TIME) -> void:
 	_fade.mouse_filter = Control.MOUSE_FILTER_STOP
 	await _tween_fade(1.0, fade_time)
+
+
+func fade_in(fade_time := FADE_TIME) -> void:
+	await _tween_fade(0.0, fade_time)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 func _tween_fade(alpha: float, duration: float) -> void:

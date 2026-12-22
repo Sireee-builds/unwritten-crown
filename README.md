@@ -4,15 +4,15 @@
 
 A 2D dark fantasy action RPG made in **Godot 4** with **GDScript**. You begin as a poor villager in the kingdom of Valedorn and rise to change its fate.
 
-![Character creation](docs/screenshots/phase-2-class.png)
+![Fighting wolves in Greenfield](docs/screenshots/phase-3-combat.png)
 
 ## Status
 
 The game is built in phases (see [docs/ROADMAP.md](docs/ROADMAP.md)). Each finished phase is also kept as its own branch (`phase-1`, `phase-2`, …), so you can go back to any of them with `git checkout phase-1`.
 
-**Current: Phase 2, Character Creation.** New Game opens the character creator: name your character, choose how they look, search and compare the five classes, pick two traits, and begin your story at the family cottage. From there you can walk, save, and later continue or load.
+**Current: Phase 3, Greenfield.** After character creation you step into a large open map around the village of Ashbrook: walk freely across it, fight slimes, wild boars and forest wolves, gather wood and herbs, take quests from the villagers, level up, and save anywhere.
 
-Phase 1 (project foundation: main menu, settings, scene transitions and the global managers) is complete.
+Phase 1 (project foundation) and Phase 2 (character creation) are complete.
 
 ## Running the game
 
@@ -28,19 +28,24 @@ The first time you open the project, Godot imports the assets, which takes a few
 
 To get a newer phase later, run `git pull` in the project folder.
 
-### What to try in Phase 2
+### What to try in Phase 3
 
-- **New Game** opens the character creator, in four steps:
-  1. **Appearance:** type a name, then use the arrows to change presentation, hairstyle, hair colour, skin tone, face and starting outfit, or press **Randomise appearance**. The large illustration and the small in-game sprite on the left follow every change.
-  2. **Class:** type in the search box, for example `archer`, `ranged`, `heal`, `stealth` or `firebolt`. Press Enter to pick the top result, or click a class. Each card shows the description, combat style, all 12 attributes compared across the classes, strengths, weaknesses, starting weapon, abilities, playstyle and difficulty. The preview puts on the class's gear.
-  3. **Traits:** choose two of the eight. Hover over one to read its exact effect.
-  4. **Begin:** review everything, then press **Begin Your Story**.
-- You arrive at the family cottage at dawn. Read the opening narration (E, Enter or click), then walk with **W A S D**. The HUD shows your name, level, class, HP, MP, gold and the time of day.
-- Press **Esc** for the pause menu: **Save Game** to one of three slots, return to the main menu, or quit.
-- Back on the main menu, **Continue** loads your latest save and puts you back where you stood; **Load Game** lets you pick a slot.
-- Esc or Back steps backwards through the creator; the step tabs at the top jump to any step you have already completed.
-
-Movement here is a stand-in: collision, combat and the real map arrive in Phase 3.
+- **Create a character** as before (unchanged), then press **Begin Your Story**. You wake by the family cottage at dawn.
+- **Walk around.** Greenfield is 112 × 80 tiles (about 20 screens) and the camera follows you. Movement speeds up and slows down smoothly, you collide with houses, trees, fences, rocks and the river, and you can cross the river by the bridge west of the village. Trees and roofs turn see-through when you walk behind them.
+- **Find the areas:** Ashbrook (the village and its square), Hale Farm to the east, the River Wend, the Southern Grasslands, Greenfield Forest, the Old Forest Ruins and Wolf Territory. A banner names each place as you enter it, and the minimap in the corner shows people (gold ones have work for you) and beasts (red).
+- **Take quests.** Villagers with a gold **!** have a quest; **?** means you can hand one in. Walk up and press **E**.
+  - **Mira, your mother** (by the cottage): gather 5 wood and 3 medicinal herbs.
+  - **Bram, the village hunter** (west of the square): defeat 5 green slimes and 3 forest wolves.
+  - **Hale, the farmer** (east, at the farm): drive off 4 wild boars.
+  - **Elder Osric** (north of the square, after your mother's quest): scout the Old Forest Ruins and Wolf Territory.
+  - Press **J** for the journal (objectives, rewards and your pack). The tracker under the minimap counts progress as you go.
+- **Fight.** Aim with the mouse and **left click** to attack: warriors, paladins and assassins swing in an arc, archers shoot arrows, mages fire arcane bolts. **Q, R and F** are your three class abilities (they cost MP and have cooldowns shown on the skill bar). **Space** dodges, with a moment of invulnerability. **1** drinks a potion (or eats bread).
+- **Read the enemies.** Each beast flashes red and shows a warning shape before it strikes: slimes hop at you, boars lower their heads and charge in a straight line (step aside), and wolves crouch, then lunge. They chase you but give up if you run far enough or reach the village. Slimes live in the grasslands, boars in the east fields, wolves in the northern forest. Enemies come back a while after you defeat them.
+- **Gather** at the glowing log piles and herb patches (E). Each gather spends ten minutes of game time; the spot grows back later.
+- **Level up** with EXP from kills and quests: your HP and MP refill and your stats rise.
+- **Rest** at the cottage door to sleep until morning and fully heal. Time passes as you gather and rest; evening and night tint the world and light the street lamps.
+- **If you fall,** you wake at home with full health, minus a tenth of your gold.
+- **M** opens the full map. **Esc** opens the pause menu: Save Game (three slots), Main Menu or Quit. Continue on the main menu puts you back where you saved, with your quests intact.
 
 ## Controls
 
@@ -49,12 +54,14 @@ All controls can be remapped in Settings → Controls.
 | Input | Action |
 |---|---|
 | W A S D | Move |
+| Mouse | Aim |
 | Left mouse | Basic attack |
-| Right mouse | Aim / guard / secondary |
 | Space | Dodge or roll |
-| E | Interact |
+| E | Interact: talk, gather, rest |
 | Q / R / F | Skills 1, 2 and 3 |
-| I / C / J / M / K | Inventory, character, journal, world map, skills |
+| 1 | Drink a potion |
+| J | Quest journal |
+| M | World map |
 | Esc | Pause menu |
 
 ## Running the tests
@@ -65,7 +72,7 @@ From the project folder (with `godot` on your PATH, or the full path to the Godo
 godot --headless --path . res://tests/test_runner.tscn
 ```
 
-It prints each check and exits with code 0 when all pass. The tests use their own scratch settings and save files, so they never touch your real ones.
+It prints each check and exits with code 0 when all pass. `res://tests/soak.tscn` is a longer run in which each class fights live enemies with every ability, to catch runtime errors. The tests use their own scratch settings and save files, so they never touch your real ones.
 
 ## Project layout
 
@@ -75,7 +82,7 @@ autoload/     Global managers (Game, Save, Quest, Time, Inventory, Audio, Event,
 assets/       Art, audio and fonts
 scenes/       Scenes, grouped by area (main_menu, character_creation, ui, …)
 scripts/      Reusable scripts grouped by system (ui, combat, quests, …)
-data/         Data definitions: classes, traits, appearance, and later enemies, items, quests
+data/         Data definitions: classes, traits, appearance, enemies, items, quests, NPCs, the map
 shaders/      Shaders (the character palette swap)
 tests/        Automated checks and a screenshot helper
 tools/        Python scripts that generate the game's art and audio
@@ -93,13 +100,20 @@ python3 tools/gen_art.py         # menu background layers, crown logo, icon
 python3 tools/gen_audio.py       # main theme and interface sounds
 python3 tools/gen_characters.py  # 32x48 character layers, class and trait icons, data/appearance.json
 python3 tools/gen_portraits.py   # 96x144 character illustrations
-python3 tools/gen_hometown.py    # the hometown at dawn
+python3 tools/gen_hometown.py    # the dawn backdrop behind the character creator
+python3 tools/gen_world.py       # the Greenfield map: ground, 40 props, placement, data/maps/greenfield.json
+python3 tools/gen_creatures.py   # slime, boar and wolf sprite sheets, combat effects, ability icons
+python3 tools/gen_sfx.py         # combat and quest sounds, the Greenfield music
 ```
 
 They need Python 3 with `numpy` and `Pillow`. Change the numbers in them and re-run to change the art or sound.
 
 The character art is drawn in layers (body, outfit or class gear, face, hair, weapon) with skin and hair painted in placeholder key colours. A shader (`shaders/palette_swap.gdshader`) swaps those keys for the chosen skin tone and hair colour, so every combination works without drawing each one.
 
-Class and trait definitions live in `data/classes/classes.json` and `data/traits/traits.json`; edit them to rebalance.
+`gen_characters.py` also draws the walking sheets: every layer in three views (front, back and side) with a two-frame idle and a four-frame walk, recoloured by the same shader.
+
+The world map is painted per pixel from a description of the land (river course, roads, fields, forest edge, clearings), then props are placed on it; `data/maps/greenfield.json` lists where everything is, the colliders, the enemy territories and the named areas.
+
+Game data lives in `data/` and can be edited to rebalance: classes and traits, `enemies/enemies.json` (HP, attack, speeds, ranges, wind-up times, EXP, loot), `quests/quests.json`, `npcs/npcs.json` and `items/items.json`.
 
 Fonts are Cinzel and Inter, both under the SIL Open Font License (licence texts in `assets/fonts/`).

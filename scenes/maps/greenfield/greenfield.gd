@@ -1,0 +1,449 @@
+extends Node2D
+## Greenfield: Ashbrook village, its fields, the river, the grasslands and
+## the forest, as one scrolling map. Everything is built from
+## data/maps/greenfield.json (written by tools/gen_world.py):
+##   Ground     the painted ground in 1024 px chunks
+##   Entities   a Y-sorted layer: props, NPCs, gathering spots, enemies, player
+##   Collision  static shapes for props, water and the map's edge
+## The HUD lives on its own CanvasLayer (scripts/ui/game_hud.gd).
+
+const MUSIC := "res://assets/audio/music/greenfield.wav"
+const ROOT := "res://assets/environments/greenfield/"
+const CELL := 16
+const INTERACT_RANGE := 36.0
+const ZOOM := 2.0
+const PERIOD_TINT := {
+	TimeManager.Period.MORNING: Color(1.0, 0.96, 0.9),
+	TimeManager.Period.AFTERNOON: Color(1.0, 1.0, 1.0),
+	TimeManager.Period.EVENING: Color(0.95, 0.74, 0.62),
+	TimeManager.Period.NIGHT: Color(0.3, 0.36, 0.58),
+}
+
+var map: Dictionary
+var size := Vector2.ZERO
+var player: Player
+var hud: GameHud
+var camera: Camera2D
+var entities: Node2D
+var fx_layer: Node2D
+var current_area := ""
+var current_interactable: Node = null
+var home_spot := Vector2.ZERO
+
+var _blocked := PackedByteArray()
+var _gw := 0
+var _gh := 0
+var _tall: Dictionary = {}  # bucket -> Array of [sprite, rect, base_y]
+var _faded: Array = []
+var _lights: Array[PointLight2D] = []
+var _tint: CanvasModulate
+var _particles: CPUParticles2D
+var _area_timer := 0.0
+var _fade_timer := 0.0
+var _rng := RandomNumberGenerator.new()
+var _safe := Rect2()
+
+
+func _ready() -> void:
+	_rng.randomize()
+	map = GameData.world_map()
+	size = Vector2(map.size[0], map.size[1])
+	_safe = Rect2(map.safe_zone[0], map.safe_zone[1], map.safe_zone[2], map.safe_zone[3])
+	_build_ground()
+	entities = Node2D.new()
+	entities.name = "Entities"
+	entities.y_sort_enabled = true
+	add_child(entities)
+	fx_layer = Node2D.new()
+	fx_layer.name = "Effects"
+	fx_layer.z_index = 10
+	add_child(fx_layer)
+	_build_collision()
+	_build_props()
+	_build_people()
+	_build_enemies()
+	_build_player()
+	_build_atmosphere()
+	hud = GameHud.new()
+	hud.world = self
+	add_child(hud)
+	AudioManager.play_music(MUSIC)
+	TimeManager.period_changed.connect(func(_p): _apply_period(false))
+	_apply_period(true)
+	_update_area(true)
+	if not EventManager.get_flag(&"prologue_intro_seen"):
+		EventManager.set_flag(&"prologue_intro_seen")
+		hud.narrate(_intro_lines())
+	else:
+		hud.toast("Welcome back, %s." % GameManager.character.get("name", "traveller"))
+
+
+func _intro_lines() -> Array:
+	var ch := GameManager.character
+	var cls: String = GameData.get_class_data(str(ch.get("class", ""))).get("name", "")
+	return [
+		"Dawn over Ashbrook. Smoke curls from the chimney of the small cottage your family calls home.",
+		"Your family has little: a vegetable patch, a few coins and each other. You have a %s's training, and the will to change that." % cls.to_lower(),
+		"Your mother is waiting by the door. The village hunter, the farmer and the elder may have work for you too. Look for the gold marks over their heads.",
+		"WASD to move, left click to attack, Q R F for skills, Space to dodge, E to talk, J for your journal, M for the map.",
+	]
+
+
+# --- building ------------------------------------------------------------------
+func _build_ground() -> void:
+	var ground := Node2D.new()
+	ground.name = "Ground"
+	ground.z_index = -10
+	add_child(ground)
+	var chunk := float(map.chunk)
+	for c in map.chunks:
+		var s := Sprite2D.new()
+		s.texture = load(ROOT + "ground_%d_%d.png" % [c[0], c[1]])
+		s.centered = false
+		s.position = Vector2(c[0], c[1]) * chunk
+		ground.add_child(s)
+
+
+func _build_collision() -> void:
+	_gw = int(ceil(size.x / CELL))
+	_gh = int(ceil(size.y / CELL))
+	_blocked.resize(_gw * _gh)
+	_blocked.fill(0)
+	var solid := StaticBody2D.new()
+	solid.name = "Collision"
+	solid.collision_layer = Combat.LAYER_WORLD
+	add_child(solid)
+	var water := StaticBody2D.new()
+	water.name = "Water"
+	water.collision_layer = Combat.LAYER_WATER
+	add_child(water)
+	for r in map.water:
+		_add_rect(water, Rect2(r[0], r[1], r[2], r[3]))
+	for r in map.bridge_rails:
+		_add_rect(solid, Rect2(r[0], r[1], r[2], r[3]))
+	var t := 64.0  # the map's edge
+	for r in [Rect2(-t, -t, size.x + 2 * t, t), Rect2(-t, size.y, size.x + 2 * t, t),
+			Rect2(-t, 0, t, size.y), Rect2(size.x, 0, t, size.y)]:
+		_add_rect(solid, r)
+	for p in map.props:
+		if not p.has("c"):
+			continue
+		var c: Array = p.c
+		var base := Vector2(p.x, p.y)
+		if c[0] == "rect":
+			_add_rect(solid, Rect2(base + Vector2(c[1], c[2]), Vector2(c[3], c[4])))
+		else:
+			_add_circle(solid, base + Vector2(0, c[2]), float(c[1]))
+	_solid_body = solid
+
+
+var _solid_body: StaticBody2D
+
+
+func _add_rect(body: StaticBody2D, r: Rect2) -> void:
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = r.size
+	shape.shape = rect
+	shape.position = r.get_center()
+	body.add_child(shape)
+	_mark(r)
+
+
+func _add_circle(body: StaticBody2D, at: Vector2, r: float) -> void:
+	var shape := CollisionShape2D.new()
+	var circle := CircleShape2D.new()
+	circle.radius = r
+	shape.shape = circle
+	shape.position = at
+	body.add_child(shape)
+	_mark(Rect2(at - Vector2(r, r), Vector2(r, r) * 2))
+
+
+func _mark(r: Rect2) -> void:
+	var x0 := clampi(int(floor(r.position.x / CELL)), 0, _gw - 1)
+	var y0 := clampi(int(floor(r.position.y / CELL)), 0, _gh - 1)
+	var x1 := clampi(int(floor(r.end.x / CELL)), 0, _gw - 1)
+	var y1 := clampi(int(floor(r.end.y / CELL)), 0, _gh - 1)
+	for y in range(y0, y1 + 1):
+		for x in range(x0, x1 + 1):
+			_blocked[y * _gw + x] = 1
+
+
+func is_walkable(p: Vector2) -> bool:
+	if p.x < 40 or p.y < 40 or p.x > size.x - 40 or p.y > size.y - 40:
+		return false
+	return _blocked[int(p.y / CELL) * _gw + int(p.x / CELL)] == 0
+
+
+func in_safe_zone(p: Vector2) -> bool:
+	return _safe.has_point(p)
+
+
+func random_point_in(r: Rect2) -> Vector2:
+	for i in 40:
+		var p := Vector2(_rng.randf_range(r.position.x, r.end.x), _rng.randf_range(r.position.y, r.end.y))
+		if is_walkable(p) and not in_safe_zone(p) and is_walkable(p + Vector2(12, 0)) and is_walkable(p - Vector2(12, 0)):
+			return p
+	return r.get_center()
+
+
+func _build_props() -> void:
+	var textures := {}
+	for p in map.props:
+		var name: String = p.s
+		if not textures.has(name):
+			textures[name] = load(ROOT + "props/%s.png" % name)
+		var spec: Dictionary = map.sprites[name]
+		var s := Sprite2D.new()
+		s.texture = textures[name]
+		s.centered = false
+		s.offset = Vector2(-spec.ox, -spec.oy)
+		s.position = Vector2(p.x, p.y)
+		entities.add_child(s)
+		if spec.tall:
+			var rect := Rect2(s.position + s.offset, Vector2(spec.w, spec.h))
+			var key := _bucket(s.position)
+			if not _tall.has(key):
+				_tall[key] = []
+			_tall[key].append([s, rect.grow(-4), float(p.y)])
+		if name == "lamp":
+			_add_lamp(s.position + Vector2(0, -50))
+		if p.get("id", "") == "home":
+			home_spot = Vector2(p.x - 2, p.y + 18)
+			var door := HomeDoor.new()
+			door.position = Vector2(p.x - 2, p.y + 4)
+			entities.add_child(door)
+
+
+func _bucket(p: Vector2) -> Vector2i:
+	return Vector2i(int(p.x / 256.0), int(p.y / 256.0))
+
+
+func _add_lamp(at: Vector2) -> void:
+	var light := PointLight2D.new()
+	var tex := GradientTexture2D.new()
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 0.85, 0.55, 1))
+	g.set_color(1, Color(1, 0.85, 0.55, 0))
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 128
+	tex.height = 128
+	light.texture = tex
+	light.texture_scale = 2.4
+	light.energy = 0.0
+	light.position = at
+	add_child(light)
+	_lights.append(light)
+
+
+func _build_people() -> void:
+	for id in map.npcs:
+		if GameData.npc(id).is_empty():
+			continue
+		var n := Npc.create(id, Vector2(map.npcs[id][0], map.npcs[id][1]))
+		n.world = self
+		entities.add_child(n)
+	for g in map.gather:
+		var node := GatherNode.create(g.kind, Vector2(g.x, g.y), map.sprites)
+		entities.add_child(node)
+
+
+func _build_enemies() -> void:
+	for z in map.enemy_zones:
+		var rect := Rect2(z.rect[0], z.rect[1], z.rect[2], z.rect[3])
+		for i in int(z.count):
+			var at := random_point_in(rect)
+			if in_safe_zone(at):
+				continue
+			var lvl := _rng.randi_range(int(z.level[0]), int(z.level[1]))
+			var e := Enemy.create(z.enemy, lvl, at, rect)
+			e.world = self
+			e.killed.connect(on_enemy_killed)
+			entities.add_child(e)
+
+
+func _build_player() -> void:
+	player = Player.new()
+	player.world = self
+	var start := Vector2(map.player_start[0], map.player_start[1])
+	var ch := GameManager.character
+	var saved: Array = ch.get("position", [])
+	if ch.get("map", "") == "greenfield" and saved.size() == 2 and is_walkable(Vector2(saved[0], saved[1])):
+		start = Vector2(saved[0], saved[1])
+	if home_spot == Vector2.ZERO:
+		home_spot = start
+	player.position = start
+	player.died.connect(_on_player_died)
+	entities.add_child(player)
+	camera = Camera2D.new()
+	camera.zoom = Vector2(ZOOM, ZOOM)
+	camera.limit_left = 0
+	camera.limit_top = 0
+	camera.limit_right = int(size.x)
+	camera.limit_bottom = int(size.y)
+	camera.position_smoothing_enabled = true
+	camera.position_smoothing_speed = 7.0
+	camera.position = start + Vector2(0, -16)
+	add_child(camera)
+	camera.make_current()
+	camera.reset_smoothing()
+
+
+func _build_atmosphere() -> void:
+	_tint = CanvasModulate.new()
+	add_child(_tint)
+	_particles = CPUParticles2D.new()
+	_particles.texture = load("res://assets/fx/dot.png")
+	_particles.amount = 16
+	_particles.lifetime = 7.0
+	_particles.preprocess = 7.0
+	_particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	_particles.emission_rect_extents = Vector2(360, 220)
+	_particles.direction = Vector2(1, -0.3)
+	_particles.spread = 40.0
+	_particles.gravity = Vector2.ZERO
+	_particles.initial_velocity_min = 4.0
+	_particles.initial_velocity_max = 12.0
+	_particles.scale_amount_min = 0.25
+	_particles.scale_amount_max = 0.5
+	_particles.z_index = 9
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1, 1, 1, 0))
+	ramp.add_point(0.3, Color(1, 1, 1, 0.45))
+	ramp.add_point(0.7, Color(1, 1, 1, 0.45))
+	ramp.set_color(ramp.get_point_count() - 1, Color(1, 1, 1, 0))
+	_particles.color_ramp = ramp
+	_particles.local_coords = false
+	camera.add_child(_particles)
+
+
+func _apply_period(instant: bool) -> void:
+	var p := TimeManager.period()
+	var color: Color = PERIOD_TINT[p]
+	var night := p == TimeManager.Period.NIGHT
+	var dusk := p == TimeManager.Period.EVENING
+	if instant:
+		_tint.color = color
+	else:
+		create_tween().tween_property(_tint, "color", color, 2.0)
+	for l in _lights:
+		l.energy = 1.5 if night else 0.8 if dusk else 0.0
+	_particles.color = Color(0.85, 1.0, 0.55) * 1.6 if night else Color(1.0, 0.96, 0.82)
+
+
+# --- frame ---------------------------------------------------------------------
+func _process(delta: float) -> void:
+	if player == null:
+		return
+	player.controls_enabled = not hud.is_modal()
+	var look := player.velocity * 0.18
+	camera.position = player.position + Vector2(0, -16) + look
+	_area_timer -= delta
+	if _area_timer <= 0.0:
+		_area_timer = 0.25
+		_update_area(false)
+	_fade_timer -= delta
+	if _fade_timer <= 0.0:
+		_fade_timer = 0.1
+		_fade_tall()
+	current_interactable = _find_interactable()
+
+
+func _update_area(initial: bool) -> void:
+	var name := area_at(player.position)
+	if name == current_area:
+		return
+	current_area = name
+	QuestManager.record("visit", name)
+	if not initial:
+		hud.show_area(name)
+
+
+func area_at(p: Vector2) -> String:
+	for a in map.areas:
+		if Rect2(a.rect[0], a.rect[1], a.rect[2], a.rect[3]).has_point(p):
+			return a.name
+	return "Greenfield"
+
+
+## Trees and roofs between the camera and the player turn see-through.
+func _fade_tall() -> void:
+	for s in _faded:
+		if is_instance_valid(s):
+			s.modulate.a = 1.0
+	_faded.clear()
+	var b := _bucket(player.position)
+	var probe := player.position + Vector2(0, -16)
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			for entry in _tall.get(b + Vector2i(dx, dy), []):
+				if entry[1].has_point(probe) and player.position.y < entry[2] - 2.0:
+					entry[0].modulate.a = 0.45
+					_faded.append(entry[0])
+
+
+func _find_interactable() -> Node:
+	if not player.is_alive():
+		return null
+	var best: Node = null
+	var best_d := INTERACT_RANGE
+	for n in get_tree().get_nodes_in_group("interactable"):
+		var d: float = n.interact_position().distance_to(player.position)
+		if d < best_d and n.can_interact():
+			best = n
+			best_d = d
+	return best
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if hud.is_modal():
+		return
+	if event.is_action_pressed("interact") and current_interactable != null:
+		get_viewport().set_input_as_handled()
+		current_interactable.interact(self)
+
+
+# --- events --------------------------------------------------------------------
+func on_enemy_killed(e: Enemy) -> void:
+	var table := GameData.enemy_table()
+	var exp := int(round(float(e.data.exp) * (1.0 + float(table.exp_per_level) * (e.level - 1))))
+	var gold := Progression.gold_with_bonus(_rng.randi_range(int(e.data.gold[0]), int(e.data.gold[1])))
+	InventoryManager.add_gold(gold)
+	var loot := ""
+	for l in e.data.get("loot", []):
+		if _rng.randf() < float(l.chance):
+			InventoryManager.add_item(StringName(l.item))
+			loot = GameData.item_name(l.item)
+	QuestManager.record("kill", e.id)
+	Fx.text(fx_layer, e.global_position + Vector2(0, -40), "+%d EXP" % exp, Color("c5a36a"))
+	Progression.grant_exp(exp)
+	hud.toast("%s defeated  ·  +%d gold%s" % [e.data.name, gold, ("  ·  " + loot) if loot != "" else ""])
+
+
+func _on_player_died() -> void:
+	hud.show_death()
+	await get_tree().create_timer(3.0).timeout
+	var lost := InventoryManager.gold / 10
+	InventoryManager.spend_gold(lost)
+	player.position = home_spot
+	camera.position = home_spot
+	camera.reset_smoothing()
+	player.revive()
+	TimeManager.advance(60)
+	hud.hide_death(lost)
+
+
+func rest() -> void:
+	TimeManager.sleep()
+	player.revive()
+
+
+func save_to(slot: int) -> bool:
+	GameManager.character["position"] = [roundf(player.position.x), roundf(player.position.y)]
+	GameManager.character["map"] = "greenfield"
+	GameManager.character["location"] = current_area
+	return GameManager.save_to_slot(slot)

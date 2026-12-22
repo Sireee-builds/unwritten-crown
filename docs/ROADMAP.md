@@ -6,9 +6,9 @@ From the game design document, Part XVIII. Each phase ends with a playable build
 |---|---|---|
 | 1 | Project foundation: project settings, folders, input actions, main menu, scene transitions, global managers | **Done** (`phase-1`) |
 | 2 | Character creation: name, appearance, searchable class selection, class information, traits, starting character data | **Done** (`phase-2`) |
-| 3 | Player movement and combat: 8-direction movement, collision, attack, dodge, HP and MP, damage, targeting, enemy AI, combat animations | Next |
-| 4 | Progression: EXP, levelling, attributes and allocation, class growth, skill unlocks and cooldowns | |
-| 5 | Map 1, Greenfield Forest: environment, tilesets, sub-areas, enemies, farming, gathering, treasure, quests, boss | |
+| 3 | Player movement and combat: 8-direction movement, collision, attack, dodge, HP and MP, damage, targeting, enemy AI, combat animations | **Done** (`phase-3`) |
+| 4 | Progression: EXP, levelling, attributes and allocation, class growth, skill unlocks and cooldowns | Next (EXP, levelling and cooldowns already work) |
+| 5 | Map 1, Greenfield Forest: environment, tilesets, sub-areas, enemies, farming, gathering, treasure, quests, boss | Started in Phase 3: the map, sub-areas, enemies, gathering and four quests |
 | 6 | Inventory and equipment: item database, slots, weapons, armour, accessories, loot, rarity, blacksmith, merchants | |
 | 7 | Quests and dialogue: quest database, objectives, tracking, NPCs, dialogue choices, rewards, story flags | |
 | 8 | The kingdom: hub map, shops, blacksmith, potion shop, guild, tavern, castle, NPC schedules, reputation | |
@@ -33,3 +33,15 @@ The first playable release (MVP, GDD section 70) is reached at the end of Phase 
 - **Traits:** each is a small, situational bonus stored as named modifiers (for example `evasion: 0.05`). Later phases read these when the matching system arrives: combat in Phase 3, quests in Phase 7, shops in Phase 8.
 - **Starting character:** name, appearance, class, traits, level 1, attributes, HP and MP, modifiers, weapon and abilities, plus 15 gold, 3 bread and 2 minor health potions.
 - **The hometown:** a placeholder for the world. It shows the HUD, plays the opening narration once, lets the player walk along the path, and saves from the pause menu. Continue and Load Game now return there. Phase 3 replaces it with the real tile map, collision and combat.
+
+## Phase 3 notes
+
+Asked for after Phase 2: better movement, a better overall look, and a big scrolling map instead of a static scene, with enemies and quests to try. Character creation is unchanged.
+
+- **Movement:** `CharacterBody2D` with acceleration and friction, eight directions, a dodge roll with invulnerability frames, and walking sheets in three views (front, back, side) with idle and walk cycles. The camera follows smoothly with a slight lead in the direction of travel and stops at the map's edges.
+- **The map:** Greenfield, 112 × 80 tiles (3584 × 2560 px), drawn in 1024 px chunks: Ashbrook's cobbled square, cottages, the hall, a farm with cabbage and wheat fields, the River Wend with a bridge and a pond, grasslands, the forest, the Old Forest Ruins and Wolf Territory. 40 kinds of prop, 1825 placed; every tree, house, fence and rock has a collider, and the river blocks walking (but not arrows). Props, people and enemies are Y-sorted, and tall ones fade when you pass behind them.
+- **Look:** a time-of-day tint, street lamps that light at dusk, drifting pollen by day and fireflies at night, hit sparks, slashes, projectiles, damage numbers, enemy health bars, and a framed HUD with a live minimap.
+- **Enemies:** one state machine (idle, patrol, chase, wind-up, attack, recover, return, dead and respawn) driven by `data/enemies/enemies.json`. Each attack is telegraphed. Slimes hop, boars charge in a line, wolves lunge. Levels scale HP, attack and EXP. The village is a safe zone.
+- **Combat:** class basic attacks, all 15 class abilities with MP costs and cooldowns, burn, slow, stun and knockback, shields and buffs, critical hits, and the trait effects (Brave, Determined, Agile, Disciplined, Greedy, Intelligent and Resourceful now do what they say).
+- **Quests:** a quest giver offers, tracks, and pays out through dialogue. Objectives are kill, gather and visit, and rewards are EXP, gold, items and attributes. Progress is saved.
+- **Built with** the Godot skills from GitHub (alexmeckes/godot-claude-skills and Randroids-Dojo/Godot-Claude-Skills): typed GDScript, signals between systems, a collision-layer table (world, player, enemies, water), groups for enemies and interactables, an enemy state machine, a HUD on its own CanvasLayer, Y-sorting, and headless tests.

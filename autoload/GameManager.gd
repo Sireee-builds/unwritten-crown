@@ -6,6 +6,8 @@ extends Node
 signal new_game_started
 signal story_started
 signal game_state_loaded
+signal exp_gained(amount: int)
+signal leveled_up(level: int)
 
 const TITLE := "The Unwritten Crown"
 const TAGLINE := "No bloodline defines you. No throne awaits you. Your legacy is yours to write."

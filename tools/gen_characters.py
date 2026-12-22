@@ -95,6 +95,49 @@ PRESENTATIONS = {
 HEAD_CY = 13.0
 HEAD_RY = 7.0
 
+# Facing and walk phase for the in-game walk sheets. The creation screen uses
+# VIEW="down" with PHASE=None (standing), which draws exactly the original art.
+#   VIEW   "down" faces the viewer, "up" faces away, "side" faces right
+#   PHASE  None while standing, 0..3 through one walk cycle
+VIEW = "down"
+PHASE = None
+WALK_FRAMES = 4
+
+
+def side_params(p):
+    """Body widths seen from the side: narrower chest and hips, same head."""
+    return dict(p, sh=4.3 + (p["sh"] - 6.7) * 0.25, wa=3.7 + (p["wa"] - 5.0) * 0.25,
+                hip=4.1 + (p["hip"] - 5.8) * 0.25, hrx=p["hrx"] - 0.5)
+
+
+def stride(side):
+    """Side view: how far a leg's foot sits ahead of the hip (side +1 = near leg)."""
+    if PHASE is None:
+        return 0.8 * side if VIEW == "side" else 0.0
+    return [4.0, 0.0, -4.0, 0.0][PHASE] * side
+
+
+def lift(side):
+    """How far a foot is raised this frame (the passing leg is off the ground)."""
+    if PHASE is None:
+        return 0.0
+    if VIEW == "side":
+        return 1.6 if (PHASE == 1 and side < 0) or (PHASE == 3 and side > 0) else 0.0
+    return 1.6 if (PHASE == 1 and side < 0) or (PHASE == 3 and side > 0) else 0.0
+
+
+def swing(side):
+    """Arm swing, opposite to the leg on the same side: -1 back .. +1 forward."""
+    if PHASE is None:
+        return 0.0
+    if VIEW == "side":
+        return -stride(side) / 4.0
+    return [0.0, 1.0, 0.0, -1.0][PHASE] * side
+
+
+def front():
+    return VIEW == "down"
+
 
 # ---------------------------------------------------------------------------
 # geometry helpers
@@ -203,33 +246,65 @@ def torso_mask(p, top=22.5, bottom=34.0, grow=0.0):
 
 
 def arm_line(p, side):
+    if VIEW == "side":
+        sx = CX + 0.4 - (0.9 if side < 0 else 0.0)
+        return (sx, 24.6, sx + swing(side) * 2.6, 33.0 - abs(swing(side)) * 0.6)
     sx = CX + side * (p["sh"] - 0.6)
-    return (sx, 24.6, sx + side * 0.9, 33.0)
+    return (sx, 24.6, sx + side * 0.9, 33.0 - max(0.0, swing(side)) * 1.0)
+
+
+def _behind_torso(p, m, side):
+    """From the side, the far arm and leg are hidden where the near ones are."""
+    if VIEW != "side" or side > 0:
+        return m
+    return m & ~torso_mask(p, grow=0.8)
 
 
 def arm_mask(p, side, grow=0.0, y_from=0.0, y_to=99.0):
     x0, y0, x1, y1 = arm_line(p, side)
     m = capsule_mask(x0, y0, x1, y1, p["arm"] + grow)
-    return m & (YY >= y_from) & (YY <= y_to)
+    return _behind_torso(p, m & (YY >= y_from) & (YY <= y_to), side)
 
 
 def hand_mask(p, side):
     _, _, x1, y1 = arm_line(p, side)
-    return ellipse_mask(x1, y1 + 1.3, 1.6, 1.7)
+    return _behind_torso(p, ellipse_mask(x1, y1 + 1.3, 1.6, 1.7), side)
+
+
+def _leg_line(side):
+    if VIEW == "side":
+        x = CX - 0.2 + (0.0 if side > 0 else -0.6)
+        return x, x + stride(side), 44.2 - lift(side)
+    x = CX + side * 2.5
+    return x, x + side * 0.3, 44.2 - lift(side)
 
 
 def leg_mask(p, side, grow=0.0, y_from=0.0, y_to=99.0):
-    x = CX + side * 2.5
-    m = capsule_mask(x, 33.0, x + side * 0.3, 44.2, 2.15 + grow)
-    return m & (YY >= y_from) & (YY <= y_to)
+    x0, x1, y1 = _leg_line(side)
+    m = capsule_mask(x0, 33.0, x1, y1, 2.15 + grow) & (YY >= y_from) & (YY <= y_to)
+    if VIEW == "side" and side < 0:
+        n0, n1, ny = _leg_line(1)
+        m &= ~capsule_mask(n0, 33.0, n1, ny, 2.15 + grow + 0.6)
+    return m
 
 
 def foot_mask(side, grow=0.0):
-    return ellipse_mask(CX + side * 3.0, 45.4, 2.6 + grow, 1.5 + grow * 0.5)
+    _, x1, y1 = _leg_line(side)
+    if VIEW == "side":
+        m = ellipse_mask(x1 + 1.2, y1 + 1.2, 2.8 + grow, 1.5 + grow * 0.5)
+        if side < 0:
+            _, n1, ny = _leg_line(1)
+            m &= ~ellipse_mask(n1 + 1.2, ny + 1.2, 3.4 + grow, 2.0 + grow * 0.5)
+        return m
+    return ellipse_mask(CX + side * 3.0, y1 + 1.2, 2.6 + grow, 1.5 + grow * 0.5)
+
+
+def head_cx():
+    return CX + 0.4 if VIEW == "side" else CX
 
 
 def head_mask(p):
-    return ellipse_mask(CX, HEAD_CY, p["hrx"], HEAD_RY)
+    return ellipse_mask(head_cx(), HEAD_CY, p["hrx"], HEAD_RY)
 
 
 # ---------------------------------------------------------------------------
@@ -246,19 +321,30 @@ def body(p):
     torso = s.mask()
     for side in (-1, 1):
         ax = arm_line(p, side)[0]
-        s.fill(arm_mask(p, side), cyl(skin, ax, p["arm"] + 0.4))
-        s.fill(hand_mask(p, side), sphere(skin, arm_line(p, side)[2], 34.3, 1.6, 1.7))
+        hx, hy = arm_line(p, side)[2], arm_line(p, side)[3] + 1.3
+        far = VIEW == "side" and side < 0
+        s.fill(arm_mask(p, side), cyl(skin, ax, p["arm"] + 0.4, -0.5 if far else 0.0))
+        s.fill(hand_mask(p, side), sphere(skin, hx, hy, 1.6, 1.7, -0.5 if far else 0.0))
+        if VIEW == "side":
+            continue
         # a dark seam where the arm meets the torso
         am = arm_mask(p, side)
         for y, x in zip(*np.nonzero(am)):
             nx = x - side
             if 0 <= nx < FW and torso[y][nx] and not am[y][nx] and y > 25:
                 s.px[y][x] = skin(1)
-    for side in (-1, 1):  # ears
-        s.fill(ellipse_mask(CX + side * (p["hrx"] - 0.2), 14.2, 1.2, 1.6), lambda x, y: skin(2))
-    s.fill(head_mask(p), sphere(skin, CX, HEAD_CY, p["hrx"], HEAD_RY))
-    s.put(CX - 1, 21, skin(1))  # shadow under the chin
-    s.put(CX, 21, skin(1))
+    if VIEW == "side":
+        s.fill(ellipse_mask(head_cx() + p["hrx"] - 0.2, 15.0, 1.2, 1.0), lambda x, y: skin(3))  # nose
+        s.fill(head_mask(p), sphere(skin, head_cx() + 1.5, HEAD_CY, p["hrx"] + 1.5, HEAD_RY))
+        s.fill(ellipse_mask(head_cx() - 1.0, 14.2, 1.2, 1.6), lambda x, y: skin(2))  # ear
+        s.put(head_cx() - 1, 14, skin(1))
+    else:
+        for side in (-1, 1):  # ears
+            s.fill(ellipse_mask(CX + side * (p["hrx"] - 0.2), 14.2, 1.2, 1.6), lambda x, y: skin(2))
+        s.fill(head_mask(p), sphere(skin, CX, HEAD_CY, p["hrx"], HEAD_RY))
+    if front():
+        s.put(CX - 1, 21, skin(1))  # shadow under the chin
+        s.put(CX, 21, skin(1))
     s.outline(skin(0))
     return s
 
@@ -273,8 +359,38 @@ GLINT = (250, 248, 244)
 SCLERA = (232, 226, 216)
 
 
+def side_face(preset):
+    """Profile facing right: one eye, brow, nose shadow and mouth."""
+    s = Sprite()
+    top = {"bright": 13, "calm": 14, "sharp": 14, "gentle": 13}[preset]
+    ex = int(head_cx() + 3)
+    for y in range(top, 16):
+        s.put(ex, y, EYE)
+        s.put(ex + 1, y, SCLERA if y > top or preset != "sharp" else skin(1))
+    if preset in ("bright", "gentle"):
+        s.put(ex, top, GLINT)
+    if preset == "calm":
+        s.put(ex, top, skin(2))
+        s.put(ex + 1, top, skin(2))
+    for x in range(ex - 1, ex + 2):
+        s.put(x, top - 1, skin(1))
+    brow_y = {"bright": 10, "calm": 11, "sharp": 11, "gentle": 10}[preset]
+    for x in range(ex - 1, ex + 2):
+        s.put(x, brow_y + (1 if preset == "sharp" and x == ex + 1 else 0), hair(1))
+    s.put(ex + 2, 17, skin(2))  # under the nose
+    s.put(ex + 1, 18, skin(1))  # mouth
+    s.put(ex + 2, 18, skin(1) if preset != "bright" else skin(2))
+    if preset == "gentle":
+        s.put(ex - 1, 17, skin(4))
+    return s
+
+
 def face(preset):
     """Three-pixel eyes (white, iris, pupil+glint), brows, lids, nose and mouth."""
+    if VIEW == "up":
+        return Sprite()
+    if VIEW == "side":
+        return side_face(preset)
     s = Sprite()
     lx, rx = 12, 18  # left pixel of each iris
     top = {"bright": 13, "calm": 14, "sharp": 14, "gentle": 13}[preset]
@@ -342,7 +458,82 @@ def cap_mask(p, fringe_y, side_y=15.5, top=3.6):
     return cap & (YY <= line)
 
 
+def hair_up(p, style):
+    """Seen from behind: the hair covers the whole head; long styles fall down the back."""
+    front, back = Sprite(), Sprite()
+    sh = hair_shade()
+    bottom = {"short": 17.0, "messy": 17.5, "long": 18.0, "ponytail": 16.0, "braid": 16.5, "shaved": 16.0}[style]
+    cover = ellipse_mask(CX, 11.4, p["hrx"] + 1.1, 8.0) & (YY <= bottom)
+    if style == "shaved":
+        front.fill(cover & head_mask(p), lambda x, y: hair(2) if (int(x) + int(y)) % 2 else hair(1))
+        return front, back
+    m = cover
+    if style == "short":
+        m |= ((XX.astype(int) % 3) == 0) & (YY < bottom + 1.2) & ellipse_mask(CX, 11.4, p["hrx"] + 0.6, 8.2)
+    elif style == "messy":
+        m |= poly_mask([(9, 7), (8, 3), (12, 5), (13, 1.5), (16, 4), (19, 1.8), (20, 5), (24, 3.5), (23, 8)])
+        m |= ((XX.astype(int) % 2) == 0) & (YY < bottom + 1.4) & ellipse_mask(CX, 11.4, p["hrx"] + 0.6, 8.4)
+    elif style == "long":
+        m |= poly_mask([(CX - 6.8, 12), (CX + 6.8, 12), (CX + 5.6, 22), (CX + 5.0, 29), (CX, 30.5), (CX - 5.0, 29), (CX - 5.6, 22)])
+    front.fill(m, sh)
+    if style == "ponytail":
+        tail = capsule_mask(CX, 13, CX + 0.6, 25.0, 2.3)
+        front.fill(tail, hair_shade(CX, 18, 3, 9))
+        for x in (15, 16, 17):
+            front.put(x, 12, EMBER[2])
+    elif style == "braid":
+        for i in range(7):
+            bx = CX + (0.6 if i % 2 else -0.6)
+            by = 17.0 + i * 2.0
+            front.fill(ellipse_mask(bx, by, 1.9, 1.4), hair_shade(bx, by, 2, 1.5))
+        front.put(CX - 1, 31, EMBER[2])
+        front.put(CX, 31, EMBER[2])
+    front.outline(hair(0))
+    return front, back
+
+
+def hair_side(p, style):
+    """Profile facing right: fringe at the front, hair down to the nape behind."""
+    front, back = Sprite(), Sprite()
+    hc = head_cx()
+    sh = hair_shade(hc - 0.5)
+    fringe = {"short": 10.2, "messy": 10.6, "long": 9.8, "ponytail": 9.2, "braid": 9.6, "shaved": 9.0}[style]
+    nape = {"short": 16.0, "messy": 16.5, "long": 17.0, "ponytail": 15.0, "braid": 16.0, "shaved": 14.5}[style]
+    cap = ellipse_mask(hc - 0.5, 11.2, p["hrx"] + 1.2, 11.2 - (5.4 if style == "shaved" else 3.6))
+    line = np.where(XX > hc + 1.5, fringe, np.where(XX > hc - 1.8, fringe + (hc + 1.5 - XX) * 1.8, nape))
+    m = cap & (YY <= line)
+    if style == "shaved":
+        front.fill(m & head_mask(p), lambda x, y: hair(2) if (int(x) + int(y)) % 2 else hair(1))
+        return front, back
+    if style == "messy":
+        m |= poly_mask([(9, 7), (8, 3), (12, 5), (13, 1.5), (16, 4), (19, 1.8), (20, 5), (24, 3.5), (23, 8)])
+        m |= poly_mask([(hc + 3, 8), (hc + 7.5, 11.5), (hc + 4, 10.5)])
+    elif style == "short":
+        m |= ((XX.astype(int) % 3) == 0) & (YY < nape + 1.2) & (XX < hc - 1) & ellipse_mask(hc - 0.5, 11.4, p["hrx"] + 1.4, 8.4)
+    elif style == "long":
+        m |= poly_mask([(hc - 7.0, 11), (hc - 1.5, 13), (hc - 0.8, 27), (hc - 4.5, 28.5), (hc - 7.8, 26)])
+    front.fill(m, sh)
+    if style == "ponytail":
+        tail = capsule_mask(hc - 6.5, 10.5, hc - 9.0, 23.0, 2.3) | ellipse_mask(hc - 6.0, 10.0, 2.6, 2.6)
+        back.fill(tail, hair_shade(hc - 8, 16, 3, 9))
+        for y in (10, 11, 12):
+            back.put(hc - 4, y, EMBER[2])
+    elif style == "braid":
+        for i in range(7):
+            bx = hc - 4.6 - i * 0.25 + (0.5 if i % 2 else -0.5)
+            by = 16.5 + i * 2.0
+            front.fill(ellipse_mask(bx, by, 1.8, 1.4), hair_shade(bx, by, 2, 1.5))
+        front.put(hc - 6, 30, EMBER[2])
+    front.outline(hair(0), head_mask(p) & (XX > hc + 1) & (YY > 11.5))
+    back.outline(hair(0))
+    return front, back
+
+
 def hair_style(p, style):
+    if VIEW == "up":
+        return hair_up(p, style)
+    if VIEW == "side":
+        return hair_side(p, style)
     front, back = Sprite(), Sprite()
     sh = hair_shade()
     if style == "short":
@@ -428,7 +619,7 @@ def belt(s, p, ramp, y=31, buckle=None):
     for x in range(int(CX - p["wa"] - 1), int(CX + p["wa"] + 2)):
         if s.px[y][x] is not None:
             s.px[y][x] = ramp[3] if x < CX else ramp[2]
-    if buckle:
+    if buckle and front():
         s.put(CX - 1, y, buckle[4])
         s.put(CX, y, buckle[2])
         s.put(CX - 1, y + 1, buckle[2])
@@ -472,8 +663,8 @@ def outfit(p, oid, body_mask):
         folds(s, p, BROWN, 37)
         seam(s, BROWN, BROWN[1])
         belt(s, p, [(0,) * 3, (110, 92, 60), (140, 118, 80), (170, 146, 104), (196, 174, 132)], 31)
-        for (x0, y0, w, h) in ((11, 26, 3, 3), (18, 33, 3, 2)):  # patches with stitches
-            for y in range(y0, y0 + h):
+        for (x0, y0, w, h) in ((11, 26, 3, 3), (18, 33, 3, 2)) if VIEW != "side" else ((int(CX) - 1, 27, 3, 3),):  # patches
+            for y in range(int(y0), int(y0) + h):
                 for x in range(x0, x0 + w):
                     s.put(x, y, ASHEN[3] if (x + y) % 2 else ASHEN[2])
             s.put(x0 - 1, y0, BROWN[1])
@@ -489,10 +680,11 @@ def outfit(p, oid, body_mask):
         for side in (-1, 1):  # straps
             for y in range(22, 27):
                 s.put(CX + side * 3 - (1 if side > 0 else 0), y, FOREST[2])
-        s.put(CX - 3, 27, GOLD[2])
-        s.put(CX + 2, 27, GOLD[2])
-        for x in range(int(CX - 1), int(CX + 1)):  # pocket
-            s.put(x, 29, FOREST[1])
+        if front():
+            s.put(CX - 3, 27, GOLD[2])
+            s.put(CX + 2, 27, GOLD[2])
+            for x in range(int(CX - 1), int(CX + 1)):  # pocket
+                s.put(x, 29, FOREST[1])
     elif oid == "traveler":
         trousers(s, p, LEATHER)
         boots(s, p, BOOT, 40.0)
@@ -500,7 +692,9 @@ def outfit(p, oid, body_mask):
         sleeves(s, p, ASHEN, 33.0)
         folds(s, p, ASHEN, 36)
         # a short travelling cape over the shoulders, open at the front
-        cape = ellipse_mask(CX, 23.5, p["sh"] + 2.2, 6.0) & (YY >= 21.0) & ~(np.abs(XX - CX) < 2.2)
+        cape = ellipse_mask(CX, 23.5, p["sh"] + 2.2, 6.0) & (YY >= 21.0)
+        if front():
+            cape &= ~(np.abs(XX - CX) < 2.2)
         s.fill(cape, lambda x, y: SLATE[tone((x - CX) / (p["sh"] + 3), (y - 24) / 8)])
         for x in range(FW):  # hem
             for y in range(26, 31):
@@ -509,8 +703,10 @@ def outfit(p, oid, body_mask):
         for x in range(int(CX - 3), int(CX + 3)):  # scarf
             for y in (21, 22):
                 s.put(x, y, EMBER[3] if x < CX else EMBER[2])
-        s.put(CX + 1, 23, EMBER[2])
-        s.put(CX + 1, 24, EMBER[1])
+        if VIEW != "up":
+            tail_x = CX + 1 if front() else CX + 3
+            s.put(tail_x, 23, EMBER[2])
+            s.put(tail_x, 24, EMBER[1])
     elif oid == "laborer":
         trousers(s, p, DARK_CLOTH)
         boots(s, p, BOOT)
@@ -523,6 +719,12 @@ def outfit(p, oid, body_mask):
         belt(s, p, DARK_CLOTH, 32, GOLD)
         s.fill(ellipse_mask(CX + 4.5, 34.0, 1.6, 1.6), lambda x, y: LEATHER[2])  # pouch
     return finish(s, None)
+
+
+def pauldron_xs(p):
+    if VIEW == "side":
+        return [CX + 0.4]
+    return [CX - (p["sh"] - 0.2), CX + (p["sh"] - 0.2)]
 
 
 def class_gear(p, cid):
@@ -539,8 +741,8 @@ def class_gear(p, cid):
         sleeves(s, p, MAIL, 31.0)
         plate = torso_mask(p, 22.5, 33.0, 0.6)
         s.fill(plate, lambda x, y: METAL[min(4, tone((x - CX) / (p["sh"] + 1.2), -0.1) + (1 if abs(x - CX + 0.5) < 0.6 else 0))])
-        for side in (-1, 1):  # pauldrons
-            s.fill(ellipse_mask(CX + side * (p["sh"] - 0.2), 24.2, 3.0, 2.3), sphere(r_of(METAL), CX + side * (p["sh"] - 0.2), 24.2, 3, 2.3))
+        for px in pauldron_xs(p):  # pauldrons
+            s.fill(ellipse_mask(px, 24.2, 3.0, 2.3), sphere(r_of(METAL), px, 24.2, 3, 2.3))
         belt(s, p, LEATHER, 33, GOLD)
     elif cid == "archer":
         trousers(s, p, LEATHER)
@@ -563,8 +765,9 @@ def class_gear(p, cid):
         for side in (-1, 1):  # wide sleeves
             ax = arm_line(p, side)[0]
             s.fill(capsule_mask(ax, 24.5, ax + side * 1.6, 32.0, 2.3), shade_part(ROBE, ax, 3))
-        for y in range(23, 45):  # gold trim down the front, used sparingly
-            s.put(CX, y, GOLD[2] if y % 3 else GOLD[1])
+        trim_x = CX if front() else CX + p["hip"] + 1 if VIEW == "side" else None
+        for y in range(23, 45) if trim_x is not None else ():  # gold trim down the front, used sparingly
+            s.put(trim_x if y < 34 or not VIEW == "side" else trim_x + (y - 34) * 0.2, y, GOLD[2] if y % 3 else GOLD[1])
         for x in range(int(CX - p["hip"] - 2), int(CX + p["hip"] + 3)):
             if s.px[44][x] in ROBE:
                 s.px[44][x] = GOLD[1]
@@ -582,9 +785,10 @@ def class_gear(p, cid):
                 ax = arm_line(p, side)[0] + side * 0.6
                 for dx in (-1, 0, 1):
                     s.put(ax + dx, y, ASHEN[3])
-        mask = ellipse_mask(CX, 18.2, p["hrx"] - 0.4, 3.0) & (YY > 16.2)
-        over.fill(mask, lambda x, y: SHADOW[tone((x - CX) / 7, 0.2)])
-        over.outline(OUTLINE)
+        if VIEW != "up":
+            mask = ellipse_mask(head_cx() + (1.0 if VIEW == "side" else 0.0), 18.2, p["hrx"] - 0.4, 3.0) & (YY > 16.2)
+            over.fill(mask, lambda x, y: SHADOW[tone((x - CX) / 7, 0.2)])
+            over.outline(OUTLINE)
     elif cid == "paladin":
         trousers(s, p, MAIL)
         boots(s, p, METAL, 40.5)
@@ -592,10 +796,10 @@ def class_gear(p, cid):
         sleeves(s, p, MAIL, 32.0)
         tabard = poly_mask([(CX - 3.8, 22.8), (CX + 3.8, 22.8), (CX + 4.4, 39.0), (CX - 4.4, 39.0)])
         s.fill(tabard, lambda x, y: TABARD[tone((x - CX) / 6, -0.1)])
-        for (dx, dy) in ((0, -2), (0, 2), (-2, 0), (2, 0), (0, -1), (0, 1), (-1, 0), (1, 0), (0, 0)):
+        for (dx, dy) in ((0, -2), (0, 2), (-2, 0), (2, 0), (0, -1), (0, 1), (-1, 0), (1, 0), (0, 0)) if front() else ():
             s.put(CX - 0.5 + dx, 28 + dy, GOLD[2] if abs(dx) + abs(dy) < 2 else GOLD[1])
-        for side in (-1, 1):
-            s.fill(ellipse_mask(CX + side * (p["sh"] - 0.2), 24.2, 2.6, 2.0), sphere(r_of(METAL), CX + side * (p["sh"] - 0.2), 24.2, 2.6, 2))
+        for px in pauldron_xs(p):
+            s.fill(ellipse_mask(px, 24.2, 2.6, 2.0), sphere(r_of(METAL), px, 24.2, 2.6, 2))
         belt(s, p, LEATHER, 33, GOLD)
         cape = poly_mask([(CX - p["sh"] + 0.5, 22.5), (CX + p["sh"] - 0.5, 22.5), (CX + p["sh"] + 0.8, 41.5), (CX - p["sh"] - 0.8, 41.5)])
         back.fill(cape, lambda x, y: CAPE[tone((x - CX) / (p["sh"] + 4), -0.3)])
@@ -992,6 +1196,85 @@ FACES = ["bright", "calm", "sharp", "gentle"]
 HAIRSTYLES = ["short", "messy", "long", "ponytail", "braid", "shaved"]
 
 
+WALK_OUT = os.path.join(ROOT, "assets", "characters", "walk")
+VIEWS = ["down", "up", "side"]
+
+
+def frame_layers(pid, p_base):
+    """Every layer of one presentation for the current VIEW and PHASE, as images."""
+    p = side_params(p_base) if VIEW == "side" else p_base
+    out = {}
+    b = body(p)
+    out[("body", f"{pid}.png")] = b.image()
+    bm = b.mask()
+    for oid in OUTFITS:
+        out[("outfit", f"{oid}_{pid}.png")] = outfit(p, oid, bm).image()
+    for cid in CLASSES:
+        main_s, back, over = class_gear(p, cid)
+        out[("class", f"{cid}_{pid}.png")] = main_s.image()
+        out[("class", f"{cid}_{pid}_back.png")] = back.image()
+        out[("class", f"{cid}_{pid}_over.png")] = over.image()
+        w = weapon(p, cid).image()
+        if VIEW == "up":  # held in the same hands, now seen from behind
+            w = w.transpose(Image.FLIP_LEFT_RIGHT)
+        out[("weapon", f"{cid}_{pid}.png")] = w
+    for hs in HAIRSTYLES:
+        f, bk = hair_style(p, hs)
+        out[("hair", f"{hs}_{pid}_front.png")] = f.image()
+        out[("hair", f"{hs}_{pid}_back.png")] = bk.image()
+    return out
+
+
+def far_mask(p):
+    """Side view: pixels that belong only to the far arm and leg."""
+    near = leg_mask(p, 1, 0.6) | foot_mask(1, 0.4) | arm_mask(p, 1, 0.6) | hand_mask(p, 1) | torso_mask(p, grow=0.6)
+    far = leg_mask(p, -1, 0.6) | foot_mask(-1, 0.4) | arm_mask(p, -1, 0.6) | hand_mask(p, -1)
+    return far & ~near & (YY > 22)
+
+
+def darken_far(img, mask):
+    """Push the far limbs one step down their ramp so they read behind the near ones."""
+    a = np.array(img)
+    for y, x in zip(*np.nonzero(mask)):
+        r, g, b, al = a[y, x]
+        if al == 0:
+            continue
+        if (g == 0 and b == 255) or (g == 255 and b == 0):  # keyed: step the ramp index
+            if r in KEYS and r > 0:
+                a[y, x, 0] = KEYS[max(1, KEYS.index(r) - 1)]
+        elif (r, g, b) != OUTLINE:
+            a[y, x, :3] = (a[y, x, :3] * 0.7).astype(np.uint8)
+    return Image.fromarray(a)
+
+
+def walk_sheets():
+    """In-game sheets: rows down, up, side (facing right); columns idle 0-1, walk 2-5."""
+    global VIEW, PHASE
+    sheets = {}
+
+    def place(key, img, col, row):
+        if key not in sheets:
+            sheets[key] = Image.new("RGBA", (FW * 6, FH * 3), (0, 0, 0, 0))
+        sheets[key].paste(img, (col * FW, row * FH))
+
+    for row, view in enumerate(VIEWS):
+        for col, phase in enumerate([None, None] + list(range(WALK_FRAMES))):
+            VIEW, PHASE = view, phase
+            for pid, p in PRESENTATIONS.items():
+                fm = far_mask(side_params(p)) if view == "side" else None
+                for key, img in frame_layers(pid, p).items():
+                    if fm is not None and key[0] != "hair":
+                        img = darken_far(img, fm)
+                    place(key, breathe(img) if col == 1 else img, col, row)
+            for fid in FACES:
+                img = face(fid).image()
+                place(("face", f"{fid}.png"), breathe(img) if col == 1 else img, col, row)
+    VIEW, PHASE = "down", None
+    for (folder, name), img in sheets.items():
+        save(img, WALK_OUT, folder, name)
+    return len(sheets)
+
+
 def main():
     count = 0
     for pid, p in PRESENTATIONS.items():
@@ -1019,6 +1302,7 @@ def main():
         save(ascii_icon(art), ICONS, "trait", f"{tid}.png")
     write_appearance_data()
     print("wrote character layers for", count, "presentations, plus icons")
+    print("wrote", walk_sheets(), "walk sheets")
 
 
 PRESENTATION_NAMES = {"masculine": "Masculine", "feminine": "Feminine", "neutral": "Androgynous"}
