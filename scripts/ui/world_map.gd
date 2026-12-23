@@ -107,7 +107,7 @@ func _draw_map() -> void:
 		if c.is_opened():
 			_marker(_view, "chest", c.position * k)
 	for n in get_tree().get_nodes_in_group("npcs"):
-		var at: Vector2 = n.position * k
+		var at: Vector2 = n.map_position() * k
 		var service := str(n.def.get("service", ""))
 		if service != "":
 			_marker(_view, service, at)
@@ -126,7 +126,7 @@ func _draw_map() -> void:
 func _minor_markers(k: Vector2) -> void:
 	var taken: Array[Vector2] = []
 	for n in get_tree().get_nodes_in_group("npcs"):
-		taken.append(n.position * k)
+		taken.append(n.map_position() * k)
 	for group in ["doors", "gather"]:
 		for n in get_tree().get_nodes_in_group(group):
 			var at: Vector2 = n.position * k

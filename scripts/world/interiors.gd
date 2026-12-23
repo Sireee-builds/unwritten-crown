@@ -42,6 +42,19 @@ const ROOMS := {
 		["table", 348, 220], ["stool", 296, 226], ["plant_pot", 414, 134], ["candle_stand", 34, 130]]},
 }
 
+## Where whoever lives there spends their time: the way they face, then the steps
+## from the doormat to the spot.
+const SEATS := {
+	"cottage": ["right", Vector2(224, 160), Vector2(258, 152)],
+	"lodge": ["up", Vector2(224, 190), Vector2(370, 164)],
+	"hall": ["down", Vector2(224, 158)],
+	"farmhouse": ["right", Vector2(224, 172), Vector2(264, 150)],
+	"shop": ["down", Vector2(142, 214), Vector2(142, 148), Vector2(224, 148)],
+	"forge": ["left", Vector2(224, 200), Vector2(262, 164)],
+	"house_stone": ["up", Vector2(224, 172), Vector2(364, 158)],
+	"house_tile": ["up", Vector2(224, 172), Vector2(296, 150)],
+}
+
 var world: Node
 var _built := {}  # room key -> Rect2
 var _lights: Array[PointLight2D] = []

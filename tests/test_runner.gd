@@ -40,6 +40,7 @@ func _run() -> void:
 	await _test_world_movement()
 	await _test_world_combat()
 	await _test_world_quests()
+	await _test_village_life()
 	await _test_houses()
 	_test_progression()
 	_test_phase_four()
@@ -482,6 +483,75 @@ func _test_world_combat() -> void:
 	check(get_tree().get_nodes_in_group("enemies").size() > 0, "projectiles and effects clean up without errors")
 	p.revive()
 	p.position = world.home_spot
+
+
+func _test_village_life() -> void:
+	print("Village life")
+	var world := get_tree().current_scene
+	var p: Player = world.player
+	var people := get_tree().get_nodes_in_group("npcs")
+	var minute := TimeManager.minute_of_day
+	TimeManager.minute_of_day = 10 * 60
+	p.position = Vector2(4000, 3200)  # out of everyone's way
+	var inside := {}
+	var stops := {}
+	var walls := 0
+	for n in people:
+		check(n.def.day.size() >= 4 and n.def.has("house"), "%s has a house and a round to walk" % n.display_name())
+		for stop in n.def.day:
+			if stop.size() > 1 and not world.is_walkable(Vector2(stop[0], stop[1])):
+				check(false, "%s can stand at %s" % [n.display_name(), stop])
+		n.set_physics_process(false)
+	for step in 12000:  # twenty minutes of village time
+		for n in people:
+			n._physics_process(0.1)
+			if n.room != "":
+				inside[n.npc_id] = true
+			elif not world.is_walkable(n.position) and n.position.distance_to(n.door) > 24.0:
+				walls += 1
+			if not n.rig.moving and n.room == "":
+				stops[n.npc_id + str(n._goal)] = true
+	check(inside.size() == 9, "everyone goes into their house now and then (%d of 9)" % inside.size())
+	check(stops.size() >= 27, "and everyone gets around (%d stops visited)" % stops.size())
+	check(walls == 0, "nobody walks through a wall (%d steps)" % walls)
+	TimeManager.minute_of_day = 23 * 60
+	TimeManager.period_changed.emit(TimeManager.Period.NIGHT)
+	for step in 1200:
+		for n in people:
+			n._physics_process(0.1)
+	check(people.all(func(n: Npc) -> bool: return n.room != ""), "at night everyone is at home")
+	var mira: Npc = people.filter(func(n: Npc) -> bool: return n.npc_id == "mother")[0]
+	check(mira.rig._painted != null, "Mira has her own painted figure")
+	await world.enter("cottage", mira.door, false)
+	mira._physics_process(0.1)
+	check(mira.visible and mira.map_position() == mira.door, "following her in finds her there")
+	p.position = mira.position + Vector2(0, 20)
+	await _frames(3)
+	check(world.current_interactable == mira, "and she can be talked to indoors")
+	await world.leave(false)
+	var corin: Npc = people.filter(func(n: Npc) -> bool: return n.npc_id == "villager_2")[0]
+	var pell: Npc = people.filter(func(n: Npc) -> bool: return n.npc_id == "villager_3")[0]
+	await world.enter("house_tile", corin.door, false)
+	corin._physics_process(0.1)
+	pell._physics_process(0.1)
+	check(corin.visible and not pell.visible, "each tiled cottage has its own tenant")
+	await world.leave(false)
+	TimeManager.minute_of_day = 8 * 60
+	TimeManager.period_changed.emit(TimeManager.Period.MORNING)
+	p.position = Vector2(4000, 3200)
+	for step in 400:
+		for n in people:
+			n._physics_process(0.1)
+	check(people.any(func(n: Npc) -> bool: return n.room == ""), "and in the morning they come out again")
+	TimeManager.minute_of_day = minute
+	for n in people:  # back to where the other tests expect them
+		n.room = ""
+		n.visible = true
+		n.position = n.home
+		n._path.clear()
+		n._goal = [n.home.x, n.home.y, "down"]
+		n._wait = 1000.0
+		n.set_physics_process(true)
 
 
 func _test_world_quests() -> void:
