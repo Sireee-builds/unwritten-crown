@@ -367,3 +367,16 @@ func world_talk(scene: Node) -> void:
 			scene.player.position = n.position + Vector2(0, 26)
 			scene.camera.reset_smoothing()
 			n.interact(scene)
+
+
+func before_world_tracker() -> void:
+	before_world_village()
+
+
+## The quest panel with a finished quest, a half-done one and a long title.
+func world_tracker(scene: Node) -> void:
+	world_village(scene)
+	for id in [&"q001_poor_villagers_task", &"q002_first_blood", &"q008_the_ancient_beast"]:
+		QuestManager.start(id)
+	QuestManager.record("gather", "wood", 5)
+	QuestManager.record("kill", "green_slime", 3)

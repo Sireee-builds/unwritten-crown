@@ -8,8 +8,11 @@ extends CanvasLayer
 ## Windows pause the world while they are open.
 
 const MINIMAP := "res://assets/environments/greenfield/minimap.png"
-const SLOT_ICON := 36.0
-const SLOT_ICON_TOP := 14.0
+const SLOT := Vector2(54, 60)     # a skill slot; the menu buttons are a smaller copy
+const MENU_SLOT := Vector2(44, 48)
+const SLOT_ICON := 28.0
+const SLOT_ICON_TOP := 10.0
+const SLOT_KEY_TOP := 40.0
 const MINI_SCALE := 4.0  # world px per minimap px
 const MINI_ZOOM := 0.8   # minimap px drawn per screen px in the corner
 const MINI_SIZE := Vector2(176, 132)  # the whole framed map
@@ -41,7 +44,7 @@ var _boss_bar: ProgressBar
 var _shop: ShopWindow
 var _advanced_slot: Control
 var _level_hint: Label
-var _slots: Array = []  # [panel, icon, shade, key label, ability index or -1/-2/-3]
+var _slots: Array = []  # [icon, shade, ability index or -1/-2/-3]
 var _prompt: Label
 var _toasts: VBoxContainer
 var _banner: Label
@@ -58,7 +61,9 @@ var _dlg_pages: Array = []
 var _dlg_final: Callable
 var _journal: QuestLog
 var _map: WorldMap
-var _buttons: HBoxContainer
+var _buttons: VBoxContainer
+var _status_panel: PanelContainer
+var _tracker_head: TextureRect
 var _menu: CenterContainer
 var _menu_box: VBoxContainer
 var _death: ColorRect
@@ -206,6 +211,10 @@ func _build_status() -> void:
 	var ch := GameManager.character
 	var panel := _panel(Vector2(318, 0), 0.82, Vector2(16, 12), "status_frame")
 	panel.position = Vector2(16, 14)
+	panel.resized.connect(func() -> void:  # the buttons hang below it
+		if _buttons != null:
+			_buttons.position.y = panel.position.y + panel.size.y + 8)
+	_status_panel = panel
 	_root.add_child(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 3)
@@ -360,18 +369,42 @@ func _draw_minimap(c: Control) -> void:
 
 
 # --- quest tracker --------------------------------------------------------------
+## The quests at hand: a banner, then each quest with its goals and how far
+## along they are. As wide as the mini map above it.
 func _build_tracker() -> void:
-	var panel := _panel(Vector2.ZERO, 0.6, Vector2(12, 10), "tracker_frame")
+	var panel := _panel(Vector2(MINI_SIZE.x, 0), 0.6, Vector2(11, 10), "tracker_frame")
 	panel.anchor_left = 1.0
 	panel.anchor_right = 1.0
-	panel.offset_left = -256
+	panel.offset_left = -MINI_SIZE.x - 14
 	panel.offset_right = -14
-	panel.offset_top = 14 + MINI_SIZE.y + 26
+	panel.offset_top = 14 + MINI_SIZE.y + 36
 	_tracker = VBoxContainer.new()
-	_tracker.add_theme_constant_override("separation", 2)
+	_tracker.add_theme_constant_override("separation", 3)
 	_tracker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(_tracker)
 	_root.add_child(panel)
+	# the banner hangs over the top edge of the frame
+	_tracker_head = _picture(Art.codex("ui/banner.png"), 0)
+	_tracker_head.stretch_mode = TextureRect.STRETCH_SCALE
+	_tracker_head.anchor_left = 1.0
+	_tracker_head.anchor_right = 1.0
+	_tracker_head.offset_left = -MINI_SIZE.x - 6
+	_tracker_head.offset_right = -22
+	_tracker_head.offset_top = panel.offset_top - 11
+	_tracker_head.offset_bottom = panel.offset_top + 13
+	_root.add_child(_tracker_head)
+	var word := _heading("Quests", 11, Palette.BONE)
+	word.set_anchors_preset(Control.PRESET_FULL_RECT)
+	word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	word.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_tracker_head.add_child(word)
+
+
+func _heading(text: String, size: int, color: Color) -> Label:
+	var l := _outlined(text, color)
+	l.add_theme_font_override("font", UITheme.FONT_HEADING)
+	l.add_theme_font_size_override("font_size", size)
+	return l
 
 
 func _refresh_tracker() -> void:
@@ -379,27 +412,69 @@ func _refresh_tracker() -> void:
 		c.queue_free()
 	var ids := QuestManager.tracked()
 	_tracker.get_parent().visible = not ids.is_empty()
-	if ids.is_empty():
-		return
-	var head := _small("QUESTS  ·  J", Palette.MUTED_TEXT, 11)
-	_tracker.add_child(head)
-	for id in ids:
+	_tracker_head.visible = not ids.is_empty()
+	var room := Control.new()  # under the banner
+	room.custom_minimum_size.y = 4
+	_tracker.add_child(room)
+	for n in ids.size():
+		var id: StringName = ids[n]
 		var def := QuestManager.definition(id)
-		var title := _small(str(def.get("name", id)), Palette.GOLD, 15)
-		title.add_theme_color_override("font_outline_color", Palette.OBSIDIAN)
-		title.add_theme_constant_override("outline_size", 4)
-		_tracker.add_child(title)
-		if QuestManager.is_ready(id):
+		var ready := QuestManager.is_ready(id)
+		if n > 0:
+			var rule := ColorRect.new()
+			rule.color = Color(Palette.GOLD, 0.28)
+			rule.custom_minimum_size.y = 1
+			rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_tracker.add_child(rule)
+		var top := HBoxContainer.new()
+		top.add_theme_constant_override("separation", 5)
+		var mark := _picture(Art.codex("markers/%s.png" % ("quest_turn_in" if ready else "quest_available")), 15)
+		mark.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		top.add_child(mark)
+		var title := _heading(str(def.get("name", id)), 12, Palette.GOLD)
+		_wrap(title)
+		top.add_child(title)
+		_tracker.add_child(top)
+		if ready:
 			var giver: String = GameData.npc(def.get("giver", "")).get("name", "")
-			_tracker.add_child(_outlined("  Return to %s" % giver, Palette.BONE))
+			_tracker.add_child(_goal("Return to %s" % giver, "", Palette.BONE))
 			continue
 		var counts := QuestManager.progress(id)
 		var objs: Array = def.get("objectives", [])
 		for i in objs.size():
-			var done: bool = i < counts.size() and counts[i] >= int(objs[i].count)
-			var n: int = counts[i] if i < counts.size() else 0
-			var text: String = "  %s  %d/%d" % [objs[i].label, n, int(objs[i].count)] if int(objs[i].count) > 1 else "  " + objs[i].label
-			_tracker.add_child(_outlined(text + ("  (done)" if done else ""), Palette.MUTED_TEXT if done else Palette.BONE))
+			var need := int(objs[i].count)
+			var have: int = mini(counts[i], need) if i < counts.size() else 0
+			var done := have >= need
+			var count := "Done" if done else ("%d/%d" % [have, need] if need > 1 else "")
+			_tracker.add_child(_goal(str(objs[i].label), count, Palette.MUTED_TEXT if done else Palette.BONE))
+			if need > 1 and not done:
+				var bar := _bar(EXP_COLOR, 0, 5)
+				bar.max_value = need
+				bar.value = have
+				_tracker.add_child(bar)
+	# shrink back when a quest goes away
+	_tracker.get_parent().set_deferred("size", Vector2(MINI_SIZE.x, 0))
+
+
+## One goal: what to do on the left, how many on the right.
+func _goal(text: String, count: String, color: Color) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	var what := _outlined(text, color)
+	what.add_theme_font_size_override("font_size", 11)
+	_wrap(what)
+	row.add_child(what)
+	if count != "":
+		var how_many := _heading(count, 11, Palette.SILVER if count == "Done" else Palette.GOLD)
+		how_many.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		row.add_child(how_many)
+	return row
+
+
+func _wrap(l: Label) -> void:
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.add_theme_constant_override("line_spacing", -2)
 
 
 func _outlined(text: String, color: Color) -> Label:
@@ -427,8 +502,8 @@ func _build_skillbar() -> void:
 	bar.anchor_bottom = 1.0
 	bar.offset_left = -220
 	bar.offset_right = 220
-	bar.offset_top = -92
-	bar.offset_bottom = -12
+	bar.offset_top = -74
+	bar.offset_bottom = -14
 	bar.alignment = BoxContainer.ALIGNMENT_CENTER
 	bar.add_theme_constant_override("separation", 6)
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -449,46 +524,44 @@ func _build_skillbar() -> void:
 
 
 func _add_slot(bar: HBoxContainer, tex: Texture2D, key: String, index: int) -> Control:
-	var panel := _panel(Vector2(52, 78), 0.9, Vector2(6, 6), "skill_slot", 8.0)
+	var panel := _panel(SLOT, 0.9, Vector2.ZERO, "skill_slot", 8.0)
 	panel.size_flags_vertical = Control.SIZE_SHRINK_END
 	bar.add_child(panel)
 	var stack := Control.new()
-	stack.custom_minimum_size = Vector2(40, 66)
+	stack.custom_minimum_size = SLOT
 	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(stack)
-	var icon := TextureRect.new()
-	icon.texture = tex
-	icon.texture_filter = Art.filter_for(tex)
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.position = Vector2(3, SLOT_ICON_TOP)
-	icon.size = Vector2(34, SLOT_ICON)
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stack.add_child(icon)
-	var shade := ColorRect.new()
+	var icon := _slot_face(stack, tex, key)
+	var shade := ColorRect.new()  # drains away as the skill cools down
 	shade.color = Color(0.02, 0.02, 0.03, 0.72)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stack.add_child(shade)
-	var labels: Array = []
-	for row in [[key, Palette.BONE, -2.0], ["", Palette.SILVER, SLOT_ICON_TOP + SLOT_ICON]]:
-		var l := _outlined(row[0], row[1])
-		l.add_theme_font_size_override("font_size", 11)
-		l.position = Vector2(0, row[2])
-		l.size = Vector2(40, 16)
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		stack.add_child(l)
-		labels.append(l)
-	_slots.append([panel, icon, shade, labels[1], index])
+	_slots.append([icon, shade, index])
 	return panel
+
+
+## The picture and the key under it, the same on skill slots and menu buttons.
+func _slot_face(parent: Control, tex: Texture2D, key: String, k := 1.0) -> TextureRect:
+	var icon := _picture(tex, SLOT_ICON * k)
+	icon.texture_filter = Art.filter_for(tex)
+	icon.position = Vector2((SLOT.x - SLOT_ICON) / 2.0, SLOT_ICON_TOP) * k
+	parent.add_child(icon)
+	var l := _outlined(key, Palette.BONE)
+	l.add_theme_font_size_override("font_size", 11 if k == 1.0 else 10)
+	l.position = Vector2(0, SLOT_KEY_TOP * k)
+	l.size = Vector2(SLOT.x * k, 16)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(l)
+	return icon
 
 
 func _refresh_skillbar() -> void:
 	var p: Player = world.player
 	for s in _slots:
-		var index: int = s[4]
+		var index: int = s[2]
 		var left := 0.0
 		var total := 1.0
-		var label := ""
 		var usable := true
 		match index:
 			-1:
@@ -499,25 +572,21 @@ func _refresh_skillbar() -> void:
 				total = Player.DODGE_COOLDOWN
 			-3:
 				var n := InventoryManager.count(&"minor_health_potion") + InventoryManager.count(&"health_potion") + InventoryManager.count(&"bread")
-				label = str(n)
 				usable = n > 0
 			_:
 				var a := p.ability(index)
 				if a.is_empty():
 					# the advanced skill, not yet learned
-					s[1].modulate = Color(0.25, 0.25, 0.3)
-					s[3].text = "Lv%d" % int(Progression.skills().advanced_level)
+					s[0].modulate = Color(0.35, 0.35, 0.4)
 					continue
 				left = p.cooldown_left(a.id)
 				total = float(a.cooldown)
-				label = str(int(a.cost))
 				usable = p.mp() >= int(a.cost)
-		var shade: ColorRect = s[2]
+		var shade: ColorRect = s[1]
 		var frac := clampf(left / maxf(0.01, total), 0.0, 1.0)
-		shade.position = Vector2(3, SLOT_ICON_TOP + SLOT_ICON * (1.0 - frac))
-		shade.size = Vector2(34, SLOT_ICON * frac)
-		s[1].modulate = Color.WHITE if usable else Color(0.45, 0.45, 0.6)
-		s[3].text = label
+		shade.position = Vector2((SLOT.x - SLOT_ICON) / 2.0, SLOT_ICON_TOP + SLOT_ICON * (1.0 - frac))
+		shade.size = Vector2(SLOT_ICON, SLOT_ICON * frac)
+		s[0].modulate = Color.WHITE if usable else Color(0.45, 0.45, 0.6)
 
 
 # --- prompt, toasts, banners ------------------------------------------------------
@@ -534,7 +603,7 @@ func _build_feedback() -> void:
 	_toasts = VBoxContainer.new()
 	_toasts.anchor_top = 1.0
 	_toasts.anchor_bottom = 1.0
-	_toasts.offset_left = 18
+	_toasts.offset_left = 74  # clear of the button column
 	_toasts.offset_top = -200
 	_toasts.offset_right = 520
 	_toasts.offset_bottom = -20
@@ -854,28 +923,21 @@ func toggle_map() -> void:
 	_set_paused()
 
 
-## Clickable shortcuts along the bottom right, each with its key.
+## Clickable shortcuts in a column under the character panel, each with its key.
 func _build_menu_buttons() -> void:
-	_buttons = HBoxContainer.new()
-	_buttons.anchor_left = 1.0
-	_buttons.anchor_right = 1.0
-	_buttons.anchor_top = 1.0
-	_buttons.anchor_bottom = 1.0
-	_buttons.offset_left = -366
-	_buttons.offset_right = -14
-	_buttons.offset_top = -74
-	_buttons.offset_bottom = -14
-	_buttons.alignment = BoxContainer.ALIGNMENT_END
+	_buttons = VBoxContainer.new()
+	_buttons.position = Vector2(16, _status_panel.position.y + _status_panel.size.y + 8)
 	_buttons.add_theme_constant_override("separation", 4)
 	_buttons.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_buttons)
 	for entry in [["bag", "I", "Bag", toggle_bag], ["character", "C", "Character", toggle_character],
-			["skills", "K", "Skills", toggle_character.bind(1)], ["journal", "J", "Quests", toggle_journal],
-			["map", "M", "Map", toggle_map], ["menu", "Esc", "Menu", toggle_menu]]:
+			["skills", "K", "Skills", toggle_character.bind(1)], ["map", "M", "Map", toggle_map],
+			["journal", "J", "Quests", toggle_journal], ["menu", "Esc", "Menu", toggle_menu]]:
 		var b := Button.new()
 		b.name = str(entry[2])
-		b.tooltip_text = "%s (%s)" % [entry[2], entry[1]]
-		b.custom_minimum_size = Vector2(54, 60)
+		b.tooltip_text = "%s (%s)" % ["Settings" if entry[0] == "menu" else entry[2], entry[1]]
+		b.custom_minimum_size = MENU_SLOT
+		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		b.focus_mode = Control.FOCUS_NONE
 		for state in ["normal", "hover", "pressed"]:
 			var box := StyleBoxFlat.new()
@@ -887,20 +949,7 @@ func _build_menu_buttons() -> void:
 			if painted != null and state != "normal":
 				painted.modulate_color = Color(1.45, 1.3, 1.0)
 			b.add_theme_stylebox_override(state, painted if painted != null else box)
-		var icon := TextureRect.new()
-		icon.texture = Art.ui("hud/%s.png" % entry[0])
-		icon.texture_filter = Art.filter_for(icon.texture)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.position = Vector2(9, 6)
-		icon.size = Vector2(36, 36)
-		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		b.add_child(icon)
-		var key := _small(str(entry[1]), Palette.BONE, 11)
-		key.position = Vector2(0, 42)
-		key.size = Vector2(54, 16)
-		key.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.add_child(key)
+		_slot_face(b, Art.ui("hud/%s.png" % entry[0]), str(entry[1]), MENU_SLOT.x / SLOT.x)
 		b.pressed.connect(_on_menu_button.bind(entry[3]))
 		_buttons.add_child(b)
 
