@@ -323,13 +323,13 @@ func _animate() -> void:
 	var f := 0
 	if int(data.frames) == 21:  # PixelLab sheet: idle 0-4, move 5-12, attack 13-20
 		match state:
-			State.WINDUP:  # the guardian's clip raises its arms for longer
-				var raise := 5 if data.behaviour == "slam" else 4
+			State.WINDUP:  # some clips spend longer drawing back before they strike
+				var raise := 5 if data.behaviour in ["slam", "slash", "sling"] else 4
 				f = 13 + int(clampf(_state_time / float(data.windup), 0.0, 0.999) * raise)
 			State.ATTACK:
 				if data.behaviour == "charge":
 					f = 5 + int(_state_time / 0.05) % 8
-				elif data.behaviour == "slam":
+				elif data.behaviour in ["slam", "slash", "sling"]:
 					f = 18 + mini(2, int(_state_time / 0.07))
 				else:
 					f = 17 + mini(3, int(_state_time / 0.07))

@@ -111,10 +111,10 @@
    "name": "Goblin Scout",
    "sheet": "res://assets/enemies/goblin_scout.png",
    "frame": [
-    40,
-    40
+    48,
+    43
    ],
-   "frames": 8,
+   "frames": 21,
    "behaviour": "sling",
    "hp": 46,
    "attack": 11,
@@ -149,10 +149,10 @@
    "name": "Goblin Warrior",
    "sheet": "res://assets/enemies/goblin_warrior.png",
    "frame": [
-    40,
-    40
+    48,
+    48
    ],
-   "frames": 8,
+   "frames": 21,
    "behaviour": "slash",
    "hp": 80,
    "attack": 16,

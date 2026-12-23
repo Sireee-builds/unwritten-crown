@@ -1,10 +1,10 @@
-"""Enemies, combat effects and ability icons, drawn entirely in code.
+"""Combat effects and ability icons, drawn entirely in code. The enemy sheets
+are built by gen_pixellab.py.
 
 Run from the repository root:  python3 tools/gen_creatures.py
 Requires: Pillow, numpy
 
-Enemy sheets face right (the game mirrors them) and are one row of frames:
-Effects in assets/fx/ and 32x32 ability icons in assets/ui/icons/ability/.
+Effects go to assets/fx/ and 32x32 ability icons to assets/ui/icons/ability/.
 """
 import math
 import os
@@ -418,67 +418,7 @@ LEAFS = [(18, 34, 20), (34, 62, 34), (54, 92, 46), (82, 122, 62), (118, 156, 84)
 RUNE = (140, 240, 150)  # the guardian's eyes; the boss is built by gen_boss.py
 
 
-def goblin_frame(kind, phase=None, stance="stand"):
-    L = Layer(40, 40)
-    ground = 37
-    bob = 0 if phase is None else phase % 2
-    lean = {"stand": 0, "windup": -2, "attack": 3}[stance]
-    cx = 18 + lean
-    step = [0, 0] if phase is None else [[4, -4], [1, -1], [-4, 4], [-1, 1]][phase]
-    for off, sw, col in ((-2, step[0], GOBLIN[1]), (2, step[1], GOBLIN[2])):
-        limb(L, cx + off, 29 - bob, cx + off + sw, ground, 3, col)
-        limb(L, cx + off + sw, ground, cx + off + sw + 2, ground, 2, RAG[1])
-    blob(L, cx, 25 - bob, 7, 8, RAG if kind == "scout" else METALG)
-    for x in range(cx - 6, cx + 7):
-        L.put(x, 29 - bob, RAG[0])
-        L.put(x, 30 - bob, RAG[2] if x % 3 else RAG[1])
-    hx, hy = cx + 2, 13 - bob
-    for side, tip in ((-1, -12), (1, 11)):  # long ears
-        for k in range(8):
-            t = k / 7
-            for w in range(int(4 * (1 - t)) + 1):
-                L.put(hx + side * 5 + (tip - side * 5) * t, hy - 1 - t * 3 + w, GOBLIN[2 if side > 0 else 1])
-    blob(L, hx, hy, 7, 7, GOBLIN, 0.05)
-    for x in (hx + 1, hx + 5):
-        L.put(x, hy - 1, (240, 210, 70))
-        L.put(x, hy, (40, 20, 10))
-    for x in range(hx + 1, hx + 7):
-        L.put(x, hy + 3, (30, 16, 12))
-    L.put(hx + 2, hy + 4, BONE)
-    L.put(hx + 5, hy + 4, BONE)
-    if kind == "warrior":  # a dented iron cap
-        for y in range(hy - 7, hy - 2):
-            for x in range(hx - 6, hx + 7):
-                if ((x - hx) / 7) ** 2 + ((y - hy + 2) / 5) ** 2 <= 1:
-                    L.put(x, y, METALG[3] if x < hx - 1 else METALG[2])
-        limb(L, hx - 6, hy - 3, hx + 6, hy - 3, 2, METALG[1])
-    ax, ay = cx + 5, 24 - bob
-    if kind == "scout":  # a sling stone, wound back then thrown
-        hand = {"stand": (6, 3), "windup": (-13, -8), "attack": (12, -3)}[stance]
-        limb(L, ax - 2, ay, ax + hand[0], ay + hand[1], 3, GOBLIN[3])
-        if stance != "attack":
-            blob(L, ax + hand[0] + 1, ay + hand[1], 2.6, 2.6, METALG)
-    else:  # a notched cleaver
-        hand = {"stand": (7, 3), "windup": (-3, -9), "attack": (10, 6)}[stance]
-        limb(L, ax - 2, ay, ax + hand[0], ay + hand[1], 3, GOBLIN[3])
-        bx, by = ax + hand[0], ay + hand[1]
-        ex, ey = {"stand": (4, -11), "windup": (-9, -9), "attack": (10, 3)}[stance]
-        limb(L, bx, by, bx + ex, by + ey, 4, METALG[2])
-        limb(L, bx + 1, by, bx + ex + 1, by + ey, 1, METALG[3])
-        blob(L, ax - 8, ay + 3, 5, 6, RAG, 0.1)  # hide shield
-        L.put(ax - 8, ay + 3, METALG[3])
-    outline_solid(L)
-    return L
-
-
-def goblin(kind):
-    return strip([goblin_frame(kind), goblin_frame(kind, 1)] + [goblin_frame(kind, i) for i in range(4)]
-                 + [goblin_frame(kind, stance="windup"), goblin_frame(kind, stance="attack")])
-
-
 def main():
-    save(goblin("scout"), "assets", "enemies", "goblin_scout.png")
-    save(goblin("warrior"), "assets", "enemies", "goblin_warrior.png")
     rock = Layer(12, 12)
     blob(rock, 6, 6, 4.5, 4.5, METALG)
     outline_solid(rock)
@@ -497,7 +437,7 @@ def main():
     save(potion_icon(), "assets", "ui", "icons", "item", "potion.png")
     for aid, g in ICONS.items():
         save(icon(g), "assets", "ui", "icons", "ability", f"{aid}.png")
-    print("wrote enemies, effects and", len(ICONS), "ability icons")
+    print("wrote effects and", len(ICONS), "ability icons")
 
 
 if __name__ == "__main__":

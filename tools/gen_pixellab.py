@@ -1,7 +1,7 @@
 """Assembles enemy sheets from the frames drawn with PixelLab (tools/pixellab/).
 Frame 0 of an animated clip repeats the still pose, so it is left out.
 Run: python3 tools/gen_pixellab.py
-  slime, wolf, boar, guardian: idle 0-4, move 5-12, attack 13-20
+  slime, wolf, boar, guardian, goblins: idle 0-4, move 5-12, attack 13-20
   bear:        idle 0-4, walk 5-12, roar 13-20, swipe 21-28"""
 import json
 import os
@@ -14,6 +14,8 @@ SHEETS = {  # enemy id: (frame folder, output, clips after idle)
     "forest_wolf": ("wolf", "assets/enemies/forest_wolf.png", ("move", "attack")),
     "wild_boar": ("boar", "assets/enemies/wild_boar.png", ("move", "attack")),
     "forest_guardian": ("guardian", "assets/enemies/forest_guardian.png", ("move", "attack")),
+    "goblin_scout": ("scout", "assets/enemies/goblin_scout.png", ("move", "attack")),
+    "goblin_warrior": ("warrior", "assets/enemies/goblin_warrior.png", ("move", "attack")),
     "ancient_beast": ("bear", "assets/bosses/ancient_beast.png", ("walk", "roar", "swipe")),
 }
 
