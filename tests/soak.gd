@@ -59,7 +59,7 @@ func _ready() -> void:
 					p.cooldowns.clear()
 					if p.use_ability(Player.ULTIMATE, dir):
 						used[Progression.ultimate().id] = true
-				elif f % 50 == 31:
+				elif f % 150 == 31:  # a roll takes half a second: leave time for every skill
 					p.dodge(-dir)
 				else:
 					p.basic_attack(dir)

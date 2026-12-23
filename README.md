@@ -128,6 +128,7 @@ The world (ground textures, buildings, scenery, house interiors, effects), the t
 
 ```bash
 python3 -I tools/hero_sheet.py hero_source/boy_1.zip assets/hero/boy_1 # the painted hero with each weapon
+python3 -I tools/hero_portrait.py hero_source/portrait_boy_1 assets/hero/portrait_boy_1 # the large hero on the choose screen
 python3 -I tools/import_codex4.py # buttons, icons, map markers and interface pieces, from codex_assets/batch4
 python3 -I tools/import_codex3.py # world, interiors, effects and title art, from codex_assets/batch3
 python3 tools/gen_audio.py       # main theme and interface sounds

@@ -11,7 +11,8 @@ const STEPS := ["Class", "Traits", "Begin"]
 const KEY_STATS := [["hp", "HP", "hp"], ["mp", "MP", "mp"], ["attack", "Attack", "attack"],
 	["magic_attack", "Magic", "magic"], ["defense", "Defence", "defence"], ["agility", "Agility", "speed"]]
 const LIST_X := 28.0
-const HERO_X := 392.0  # the middle of the hero
+const LIST_RIGHT := 226.0  # where the class buttons end
+const PANEL_WIDTH := 708.0  # from the panel's left edge to the screen's right
 const DIFFICULTY_NAMES := ["", "Easy", "Moderate", "Demanding", "Hard", "Expert"]
 const CARD_FONT_SIZE := 15
 const STRENGTH_COLOR := Color("8fb59a")
@@ -23,7 +24,8 @@ var class_id := "warrior"
 var chosen_traits: Array[String] = []
 
 var _portrait: CharacterView
-var _boy: CharacterRig  # the painted boy, in place of the portrait
+var _boy: HeroPortrait  # the painted boy, in place of the portrait
+var _stage: Control  # the hero, name and Boy/Girl, kept midway between the classes and the panel
 var _class_plate: Label
 var _step_buttons: Array[Button] = []
 var _pages: Array[Control] = []
@@ -95,8 +97,6 @@ func _build_backdrop() -> void:
 			add_child(embers)
 		else:
 			embers.free()
-	if painted != null:  # the painting has no dais, so ground the two figures
-		_shadow(Vector2(HERO_X, 516), Vector2(250, 46))
 
 
 func _shadow(at: Vector2, size: Vector2) -> void:
@@ -113,7 +113,7 @@ func _shadow(at: Vector2, size: Vector2) -> void:
 	spot.position = at - size / 2.0
 	spot.size = size
 	spot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(spot)
+	_stage.add_child(spot)
 
 
 static func _box(bg: Color, border: Color, width := 1, radius := 6, pad := 8.0) -> StyleBoxFlat:
@@ -166,30 +166,33 @@ func _build_showcase() -> void:
 	title.add_theme_constant_override("outline_size", 8)
 	add_child(title)
 
+	_stage = Control.new()
+	_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_stage)
+	_shadow(Vector2(0, 516), Vector2(270, 46))
 	_portrait = CharacterView.new()
 	_portrait.kind = CharacterView.Kind.PORTRAIT
 	_portrait.pixel_scale = 3
-	_portrait.position = Vector2(HERO_X - 144, 94)
-	add_child(_portrait)
-	_boy = CharacterRig.new()
-	_boy.position = Vector2(HERO_X, 520)
-	_boy.scale = Vector2(8, 8)
-	add_child(_boy)
+	_portrait.position = Vector2(-144, 94)
+	_stage.add_child(_portrait)
+	_boy = HeroPortrait.new()
+	_boy.position = Vector2(0, 522)
+	_stage.add_child(_boy)
 
 	_name_edit = LineEdit.new()
 	_name_edit.placeholder_text = "Name your hero"
 	_name_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_name_edit.max_length = CharacterFactory.NAME_MAX
-	_name_edit.position = Vector2(HERO_X - 115, 572)
+	_name_edit.position = Vector2(-115, 572)
 	_name_edit.size = Vector2(230, 40)
 	_name_edit.text_changed.connect(_on_name_changed)
 	_name_edit.text_submitted.connect(func(_t): _on_next())
-	add_child(_name_edit)
+	_stage.add_child(_name_edit)
 	_class_plate = _outlined_label("", Palette.GOLD, 16)
-	_class_plate.position = Vector2(HERO_X - 115, 620)
+	_class_plate.position = Vector2(-115, 620)
 	_class_plate.size = Vector2(230, 24)
 	_class_plate.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	add_child(_class_plate)
+	_stage.add_child(_class_plate)
 	var group := ButtonGroup.new()
 	for i in 2:
 		var who: String = ["boy", "girl"][i]
@@ -198,14 +201,23 @@ func _build_showcase() -> void:
 		b.toggle_mode = true
 		b.button_group = group
 		b.button_pressed = who == hero
-		b.position = Vector2(HERO_X - 115 + i * 120, 652)
+		b.position = Vector2(-115 + i * 120, 652)
 		b.size = Vector2(110, 38)
 		b.add_theme_font_override("font", UITheme.FONT_HEADING)
 		_style_card(b)
 		AudioManager.wire_button(b)
 		b.pressed.connect(_choose_hero.bind(who))
-		add_child(b)
+		_stage.add_child(b)
 		_hero_buttons[who] = b
+	resized.connect(_place_stage)
+	_place_stage()
+
+
+## Midway between the class list and the panel, whatever the window's shape.
+func _place_stage() -> void:
+	var gap := size.x - PANEL_WIDTH - LIST_RIGHT
+	_stage.position.x = roundf(LIST_RIGHT + gap / 2.0)
+	_boy.scale = Vector2.ONE * clampf(gap / 384.0, 0.9, 1.05)
 
 
 func _outlined_label(text: String, color: Color, size: int) -> Label:
@@ -250,7 +262,7 @@ func _build_panel() -> void:
 	panel.anchor_left = 1.0
 	panel.anchor_right = 1.0
 	panel.anchor_bottom = 1.0
-	panel.offset_left = -708
+	panel.offset_left = -PANEL_WIDTH
 	panel.offset_right = -28
 	panel.offset_top = 24
 	panel.offset_bottom = -24
@@ -765,9 +777,5 @@ func _refresh_preview() -> void:
 	_portrait.visible = hero != "boy"
 	_boy.visible = hero == "boy"
 	if _boy.visible:
-		var weapon: Array = Looks.WEAPONS[class_id]
-		_boy.paint_hero(Looks.BOY, weapon[0], weapon[1])
-		for part: Sprite2D in [_boy._painted, _boy._held]:
-			part.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		_boy.attack(0.75)
+		_boy.show_class(class_id)
 	_class_plate.text = "Villager  ·  %s" % GameData.get_class_data(class_id).name
