@@ -40,6 +40,7 @@ func _run() -> void:
 	await _test_world_movement()
 	await _test_world_combat()
 	await _test_world_quests()
+	await _test_village_wall()
 	await _test_day_and_night()
 	await _test_village_life()
 	await _test_houses()
@@ -590,6 +591,60 @@ func _test_world_combat() -> void:
 	p.position = world.home_spot
 
 
+func _test_village_wall() -> void:
+	print("The wall round Ashbrook")
+	var world := get_tree().current_scene
+	var p: Player = world.player
+	var was := p.position
+	var space: PhysicsDirectSpaceState2D = world.get_world_2d().direct_space_state
+	# walk the whole ring: a monster is stopped everywhere, a person only by the wall
+	var ring := []
+	for x in range(1092, 2339, 8):
+		ring.append([Vector2(x, 1490), Vector2(x, 1570)])
+		ring.append([Vector2(x, 2396), Vector2(x, 2480)])
+	for y in range(1530, 2437, 8):
+		ring.append([Vector2(1050, y), Vector2(1134, y)])
+		ring.append([Vector2(2300, y), Vector2(2380, y)])
+	var leaks := 0
+	var open := 0
+	for line in ring:
+		var q := PhysicsRayQueryParameters2D.create(line[0], line[1], Combat.LAYER_WORLD | Combat.LAYER_WARD)
+		if space.intersect_ray(q).is_empty():
+			leaks += 1
+		q.collision_mask = Combat.LAYER_WORLD
+		if space.intersect_ray(q).is_empty():
+			open += 1
+	check(leaks == 0, "a monster can cross the wall nowhere (%d gaps)" % leaks)
+	check(open > 30 and open < 90, "and people only at the four gates (%d of %d)" % [open, ring.size()])
+	for g in [[Vector2(1600, 1470), Vector2(1600, 1590)], [Vector2(1950, 2380), Vector2(1950, 2490)], [Vector2(1040, 1938), Vector2(1150, 1938)], [Vector2(2280, 1838), Vector2(2400, 1838)]]:
+		p.position = g[0]
+		await _frames(2)
+		var way: Vector2 = (g[1] - g[0]).normalized()
+		for i in 160:
+			p.velocity = way * 120.0
+			p.move_and_slide()
+			if (g[1] - p.position).dot(way) <= 0.0:
+				break
+			await get_tree().physics_frame
+		check((g[1] - p.position).dot(way) < 6.0, "the hero walks through the gate at %s" % g[0])
+	var slime := _nearest_enemy(world, "green_slime")
+	var home := slime.position
+	slime.position = Vector2(1600, 1490)
+	for i in 90:
+		slime.velocity = Vector2(0, 260)
+		slime.move_and_slide()
+		await get_tree().physics_frame
+	check(slime.position.y < 1530.0, "a slime charging the north gate stays outside (y %d)" % slime.position.y)
+	slime.position = home
+	slime.velocity = Vector2.ZERO
+	p.position = was
+	p.velocity = Vector2.ZERO
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if not world.in_safe_zone(e.position):
+			continue
+		check(false, "%s stands inside the walls" % e.id)
+
+
 func _test_day_and_night() -> void:
 	print("Day and night")
 	var world := get_tree().current_scene
@@ -607,7 +662,7 @@ func _test_day_and_night() -> void:
 	world._lantern.position = world.home_spot
 	world._light_up()
 	check(world._tint.color.v < 0.4 and world._lantern.enabled and world._lantern.energy > 0.2, "night is dark, and the hero carries a light")
-	check(world._lit.size() == 10 and world._lit.all(func(w: Sprite2D) -> bool: return w.modulate.a == 1.0), "every house has lit windows at night (%d)" % world._lit.size())
+	check(world._lit.size() == 12 and world._lit.all(func(w: Sprite2D) -> bool: return w.modulate.a == 1.0), "every house and both gatehouses are lit at night (%d)" % world._lit.size())
 	check(world._lights.filter(func(l: PointLight2D) -> bool: return l.enabled).size() <= world.MOST_LIGHTS, "only the lights nearby are on")
 	var last := 0.0
 	var jump := 0.0

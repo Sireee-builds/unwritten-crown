@@ -80,7 +80,7 @@ func _ready() -> void:
 	defense = float(data.defense) + (level - 1)
 	radius = float(data.radius)
 	collision_layer = Combat.LAYER_ENEMY
-	collision_mask = Combat.LAYER_WORLD | Combat.LAYER_WATER
+	collision_mask = Combat.LAYER_WORLD | Combat.LAYER_WATER | Combat.LAYER_WARD
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	var shape := CollisionShape2D.new()
 	var c := CircleShape2D.new()

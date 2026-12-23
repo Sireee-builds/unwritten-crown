@@ -10,6 +10,8 @@ const LAYER_PLAYER := 2
 const LAYER_ENEMY := 4
 ## Water blocks walking but not arrows.
 const LAYER_WATER := 16
+## The open gates of a village: only monsters are stopped by it.
+const LAYER_WARD := 32
 
 
 static func roll(attack: float, mult: float, defense: float, crit_rate := 0.0, crit_damage := 1.5,

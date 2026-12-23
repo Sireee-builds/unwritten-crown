@@ -938,7 +938,41 @@ func before_world_overview() -> void:
 ## All of Ashbrook at once, without the HUD.
 func world_overview(scene: Node) -> void:
 	scene.hud.visible = false
-	scene.player.position = Vector2(53.8 * 32, 61.5 * 32)
-	scene.camera.zoom = Vector2(0.94, 0.94)
+	scene.player.position = Vector2(1715, 1950)
+	scene.camera.zoom = Vector2(0.62, 0.62)
 	scene.camera.limit_top = 0
 	scene.camera.reset_smoothing()
+
+
+func before_world_gate() -> void:
+	before_world_overview()
+
+
+## The south gatehouse from outside.
+func world_gate(scene: Node) -> void:
+	_go(scene, Vector2(1948, 2466))
+
+
+func before_world_gatenight() -> void:
+	before_world_night()
+
+
+func world_gatenight(scene: Node) -> void:
+	_go(scene, Vector2(1598, 1562))
+
+
+func before_world_westgate() -> void:
+	before_world_overview()
+
+
+func world_westgate(scene: Node) -> void:
+	_go(scene, Vector2(1130, 1975))
+
+
+func before_world_walltop() -> void:
+	before_world_overview()
+
+
+## Behind the south wall, which turns see-through.
+func world_walltop(scene: Node) -> void:
+	_go(scene, Vector2(1500, 2412))

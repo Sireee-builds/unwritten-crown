@@ -1,12 +1,14 @@
 """Cuts the wooden village wall out of its PixelLab drawing.
 
-    python3 -I tools/village_walls.py [out folder]
+    python3 -I tools/village_walls.py
 
-Pieces, at 2 texture px per game px: gate, tower, wall (repeats sideways) and
-side (the wall seen running away from us, repeats downwards).
+Writes the props wall_gate, wall_tower, wall_h (repeats sideways) and wall_v
+(the wall running away from us, repeats downwards) at the 4 texture px per
+game px that every prop has, and their sizes in data/maps/prop_sizes.json.
+Then run tools/gen_world.py.
 """
+import json
 import os
-import sys
 
 import numpy as np
 from PIL import Image
@@ -55,8 +57,8 @@ def pieces():
     gate[276:, x0 - 36:x0 + 12] = stone[:, x0 - 60:x0 - 12]
     gate[276:, x1 - 12:x1 + 36] = stone[:, x1 + 14:x1 + 62]
     # the wall running away from us: log behind log, each a step lower
-    step, rows, xs = 17, 20, (0, 15, 30)
-    side = np.zeros((298 + step * (rows - 1), 48, 4), np.uint8)
+    step, rows, xs = 17, 2, (0, 15, 30)
+    side = np.zeros((298 + step + 6, 48, 4), np.uint8)
     for i in range(rows):
         for j, x in enumerate(xs):
             at = 0 if (i + j) % 2 == 0 else 17  # a spiked log, then a sawn one
@@ -68,11 +70,20 @@ def pieces():
             part = side[y:y + h, x:x + 18]
             on = log[:h, :, 3] > 0
             part[on] = log[:h][on]
-    return {"gate": gate, "tower": tower, "wall": wall, "side": side}
+    return {"wall_gate": gate, "wall_tower": tower, "wall_h": np.hstack([wall, wall])[140:], "wall_v": side[140:]}
 
 
 if __name__ == "__main__":
-    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "hero_source", "village_wall")
+    book = os.path.join(ROOT, "data", "maps", "prop_sizes.json")
+    with open(book) as f:
+        sizes = json.load(f)
     for name, a in pieces().items():
-        Image.fromarray(a).save(os.path.join(out, name + ".png"))
-        print(name, a.shape[1], a.shape[0])
+        h, w = a.shape[:2]  # whole game pixels: empty rows on top, a column at the side
+        a = np.pad(a, ((h % 2, 0), (0, w % 2), (0, 0)))
+        im = Image.fromarray(a)
+        im = im.resize((im.width * 2, im.height * 2), Image.NEAREST)
+        im.save(os.path.join(ROOT, "assets", "environments", "greenfield", "props", name + ".png"), optimize=True)
+        sizes[name] = [im.width // 4, im.height // 4]
+        print(name, sizes[name])
+    with open(book, "w") as f:
+        json.dump(dict(sorted(sizes.items())), f, indent=0)
