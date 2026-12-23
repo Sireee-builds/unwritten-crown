@@ -43,6 +43,7 @@ var _prompt: Label
 var _toasts: VBoxContainer
 var _banner: Label
 var _banner_sub: Label
+var _banner_back: TextureRect
 var _dialogue: PanelContainer
 var _dlg_portrait: CharacterView
 var _dlg_name: Label
@@ -130,7 +131,7 @@ func _set_paused() -> void:
 
 
 ## A compact framed panel for the always-on HUD.
-func _panel(min_size := Vector2.ZERO, alpha := 0.82, pad := Vector2(12, 8)) -> PanelContainer:
+func _panel(min_size := Vector2.ZERO, alpha := 0.82, pad := Vector2(12, 8), art := "", margin := 16.0) -> PanelContainer:
 	var p := PanelContainer.new()
 	p.custom_minimum_size = min_size
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -146,8 +147,22 @@ func _panel(min_size := Vector2.ZERO, alpha := 0.82, pad := Vector2(12, 8)) -> P
 	box.content_margin_bottom = pad.y
 	box.shadow_color = Color(0, 0, 0, 0.35)
 	box.shadow_size = 6
-	p.add_theme_stylebox_override("panel", box)
+	var painted := Art.frame(art, margin, pad.x, pad.y) if art != "" else null
+	p.add_theme_stylebox_override("panel", painted if painted != null else box)
 	return p
+
+
+## A painted picture drawn `side` pixels square (0: the caller sizes it).
+func _picture(tex: Texture2D, side: float) -> TextureRect:
+	var r := TextureRect.new()
+	r.texture = tex
+	r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	r.custom_minimum_size = Vector2(side, side)
+	r.size = Vector2(side, side)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return r
 
 
 func _bar(color: Color, width: float, height := 12.0) -> ProgressBar:
@@ -164,8 +179,12 @@ func _bar(color: Color, width: float, height := 12.0) -> ProgressBar:
 	fill.bg_color = color
 	fill.border_color = color.lightened(0.25)
 	fill.border_width_top = 1
-	bar.add_theme_stylebox_override("background", bg)
-	bar.add_theme_stylebox_override("fill", fill)
+	var trough := Art.frame("bar_frame", 4.0, 0.0)
+	var liquid := Art.frame("bar_fill", 3.0, 0.0)
+	if liquid != null:
+		liquid.modulate_color = color.lightened(0.15)
+	bar.add_theme_stylebox_override("background", trough if trough != null else bg)
+	bar.add_theme_stylebox_override("fill", liquid if liquid != null else fill)
 	return bar
 
 
@@ -181,7 +200,7 @@ func _small(text: String, color := Palette.MUTED_TEXT, size := 13) -> Label:
 # --- status ------------------------------------------------------------------
 func _build_status() -> void:
 	var ch := GameManager.character
-	var panel := _panel(Vector2(318, 0))
+	var panel := _panel(Vector2(318, 0), 0.82, Vector2(16, 12), "status_frame")
 	panel.position = Vector2(16, 14)
 	_root.add_child(panel)
 	var box := VBoxContainer.new()
@@ -190,7 +209,9 @@ func _build_status() -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 10)
 	var icon := TextureRect.new()
-	icon.texture = load("res://assets/ui/icons/class/%s.png" % ch.get("class", "warrior"))
+	var emblem := Art.codex("emblems/%s.png" % ch.get("class", "warrior"))
+	icon.texture = emblem if emblem != null else load("res://assets/ui/icons/class/%s.png" % ch.get("class", "warrior"))
+	icon.texture_filter = Art.filter_for(icon.texture)
 	icon.custom_minimum_size = Vector2(36, 36)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	head.add_child(icon)
@@ -223,8 +244,13 @@ func _build_status() -> void:
 			"EXP":
 				_exp_bar = bar
 				_exp_text = text
+	var purse := HBoxContainer.new()
+	purse.add_theme_constant_override("separation", 6)
+	if Art.codex("hud/gold.png") != null:
+		purse.add_child(_picture(Art.codex("hud/gold.png"), 18))
 	_gold_text = _small("", Palette.GOLD, 13)
-	box.add_child(_gold_text)
+	purse.add_child(_gold_text)
+	box.add_child(purse)
 	_level_hint = _small("", Palette.BONE, 12)
 	box.add_child(_level_hint)
 
@@ -253,10 +279,10 @@ func _refresh_status() -> void:
 
 # --- minimap ------------------------------------------------------------------
 func _build_minimap() -> void:
-	var panel := _panel()
+	var panel := _panel(Vector2.ZERO, 0.82, Vector2(18, 16), "minimap_frame")
 	panel.anchor_left = 1.0
 	panel.anchor_right = 1.0
-	panel.offset_left = -MINI_SIZE.x - 40
+	panel.offset_left = -MINI_SIZE.x - 52
 	panel.offset_right = -16
 	panel.offset_top = 14
 	_root.add_child(panel)
@@ -309,21 +335,24 @@ func _draw_minimap(c: Control) -> void:
 
 # --- quest tracker --------------------------------------------------------------
 func _build_tracker() -> void:
+	var panel := _panel(Vector2.ZERO, 0.6, Vector2(12, 10), "tracker_frame")
+	panel.anchor_left = 1.0
+	panel.anchor_right = 1.0
+	panel.offset_left = -MINI_SIZE.x - 52
+	panel.offset_right = -16
+	panel.offset_top = 278
 	_tracker = VBoxContainer.new()
-	_tracker.anchor_left = 1.0
-	_tracker.anchor_right = 1.0
-	_tracker.offset_left = -MINI_SIZE.x - 40
-	_tracker.offset_right = -16
-	_tracker.offset_top = 262
 	_tracker.add_theme_constant_override("separation", 2)
 	_tracker.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_root.add_child(_tracker)
+	panel.add_child(_tracker)
+	_root.add_child(panel)
 
 
 func _refresh_tracker() -> void:
 	for c in _tracker.get_children():
 		c.queue_free()
 	var ids := QuestManager.tracked()
+	_tracker.get_parent().visible = not ids.is_empty()
 	if ids.is_empty():
 		return
 	var head := _small("QUESTS  ·  J", Palette.MUTED_TEXT, 11)
@@ -380,18 +409,21 @@ func _build_skillbar() -> void:
 	_root.add_child(bar)
 	var p: Player = world.player
 	var cls := p.class_id()
-	_add_slot(bar, load("res://assets/ui/icons/class/%s.png" % cls), "LMB", -1)
+	var strike := Art.codex("hud/attack_%s.png" % cls)
+	_add_slot(bar, strike if strike != null else load("res://assets/ui/icons/class/%s.png" % cls), "LMB", -1)
 	for i in 3:
 		var a := p.ability(i)
-		var tex: Texture2D = load("res://assets/ui/icons/ability/%s.png" % a.get("id", "")) if not a.is_empty() else null
+		var tex: Texture2D = Art.skill_icon(a.get("id", "")) if not a.is_empty() else null
 		_add_slot(bar, tex, ["Q", "R", "F"][i], i)
-	_advanced_slot = _add_slot(bar, load("res://assets/ui/icons/ability/%s.png" % Progression.advanced_ability().get("id", "whirlwind")), "V", 3)
-	_add_slot(bar, load("res://assets/ui/icons/trait/agile.png"), "Space", -2)
-	_add_slot(bar, load("res://assets/ui/icons/item/potion.png"), "1", -3)
+	_advanced_slot = _add_slot(bar, Art.skill_icon(Progression.advanced_ability().get("id", "whirlwind")), "V", 3)
+	var roll := Art.codex("hud/dodge.png")
+	_add_slot(bar, roll if roll != null else Art.trait_icon("agile"), "Space", -2)
+	var flask := Art.codex("hud/potion.png")
+	_add_slot(bar, flask if flask != null else load("res://assets/ui/icons/item/potion.png"), "1", -3)
 
 
 func _add_slot(bar: HBoxContainer, tex: Texture2D, key: String, index: int) -> Control:
-	var panel := _panel(Vector2(52, 52), 0.9, Vector2(6, 6))
+	var panel := _panel(Vector2(52, 52), 0.9, Vector2(6, 6), "skill_slot", 8.0)
 	bar.add_child(panel)
 	var stack := Control.new()
 	stack.custom_minimum_size = Vector2(40, 40)
@@ -399,6 +431,7 @@ func _add_slot(bar: HBoxContainer, tex: Texture2D, key: String, index: int) -> C
 	panel.add_child(stack)
 	var icon := TextureRect.new()
 	icon.texture = tex
+	icon.texture_filter = Art.filter_for(tex)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -465,6 +498,10 @@ func _build_feedback() -> void:
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt.size = Vector2(260, 24)
 	_root.add_child(_prompt)
+	if Art.codex("hud/interact.png") != null:
+		var hand := _picture(Art.codex("hud/interact.png"), 30)
+		hand.position = Vector2(115, -32)  # above the middle of the words
+		_prompt.add_child(hand)
 	_toasts = VBoxContainer.new()
 	_toasts.anchor_top = 1.0
 	_toasts.anchor_bottom = 1.0
@@ -475,6 +512,19 @@ func _build_feedback() -> void:
 	_toasts.alignment = BoxContainer.ALIGNMENT_END
 	_toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_toasts)
+	_banner_back = TextureRect.new()
+	_banner_back.texture = Art.codex("ui/banner.png")
+	_banner_back.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_banner_back.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_banner_back.anchor_left = 0.5
+	_banner_back.anchor_right = 0.5
+	_banner_back.offset_left = -280
+	_banner_back.offset_right = 280
+	_banner_back.offset_top = 100
+	_banner_back.offset_bottom = 184
+	_banner_back.modulate.a = 0.0
+	_banner_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_banner_back)
 	_banner = UIBuild.label("", &"HeadingLabel")
 	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_banner.anchor_left = 0.5
@@ -516,7 +566,7 @@ func toast(text: String, color := Palette.BONE) -> void:
 func show_area(name: String, sub := "") -> void:
 	_banner.text = name
 	_banner_sub.text = sub
-	for n in [_banner, _banner_sub]:
+	for n in [_banner_back, _banner, _banner_sub]:
 		var tw: Tween = n.create_tween()
 		tw.tween_property(n, "modulate:a", 1.0, 0.4)
 		tw.tween_interval(1.8)
@@ -563,6 +613,9 @@ func _build_dialogue() -> void:
 	_dialogue.offset_top = -250
 	_dialogue.offset_bottom = -90
 	_dialogue.visible = false
+	var talk := Art.frame("dialogue_frame", 16.0, 22.0, 14.0)
+	if talk != null:
+		_dialogue.add_theme_stylebox_override("panel", talk)
 	_root.add_child(_dialogue)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
@@ -579,7 +632,12 @@ func _build_dialogue() -> void:
 	var names := HBoxContainer.new()
 	names.add_theme_constant_override("separation", 12)
 	_dlg_name = UIBuild.label("", &"GoldLabel")
-	names.add_child(_dlg_name)
+	var plate := PanelContainer.new()
+	var plate_box := Art.frame("name_plate", 8.0, 16.0, 2.0)
+	plate.add_theme_stylebox_override("panel", plate_box if plate_box != null else StyleBoxEmpty.new())
+	plate.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	plate.add_child(_dlg_name)
+	names.add_child(plate)
 	_dlg_title = UIBuild.label("", &"MutedLabel")
 	names.add_child(_dlg_title)
 	var spacer := Control.new()
@@ -785,7 +843,10 @@ func _build_menu_buttons() -> void:
 			box.border_color = Palette.GOLD if state != "normal" else Color(Palette.ASHEN, 0.9)
 			box.set_border_width_all(1)
 			box.set_corner_radius_all(5)
-			b.add_theme_stylebox_override(state, box)
+			var painted := Art.frame("skill_slot", 8.0, 4.0)
+			if painted != null and state != "normal":
+				painted.modulate_color = Color(1.45, 1.3, 1.0)
+			b.add_theme_stylebox_override(state, painted if painted != null else box)
 		var icon := TextureRect.new()
 		icon.texture = Art.ui("hud/%s.png" % entry[0])
 		icon.texture_filter = Art.filter_for(icon.texture)
@@ -817,6 +878,7 @@ func _build_menu() -> void:
 	_root.add_child(_menu)
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size.x = 660
+	UIBuild.window_frame(panel, 28.0)
 	_menu.add_child(panel)
 	_menu_box = VBoxContainer.new()
 	_menu_box.add_theme_constant_override("separation", 10)
@@ -936,15 +998,26 @@ func _build_boss_bar() -> void:
 	_boss_box.add_child(name)
 	_boss_bar = _bar(Color("a8433c"), 400, 14)
 	_boss_box.add_child(_boss_bar)
+	if Art.codex("ui/boss_bar_frame.png") != null:
+		var rim := _picture(Art.codex("ui/boss_bar_frame.png"), 0)
+		rim.stretch_mode = TextureRect.STRETCH_SCALE
+		rim.position = Vector2(-22, -13)
+		rim.size = Vector2(444, 40)
+		_boss_bar.add_child(rim)
 	var painted := Art.codex("portraits/ancient_forest_beast.png")
 	if painted != null:
 		var face := TextureRect.new()
 		face.texture = painted
 		face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		face.position = Vector2(-72, 0)
+		face.position = Vector2(-96, -14)
 		face.size = Vector2(62, 62)
 		_boss_bar.add_child(face)
+		if Art.codex("ui/boss_portrait_frame.png") != null:
+			var ring := _picture(Art.codex("ui/boss_portrait_frame.png"), 0)
+			ring.position = Vector2(-105, -23)
+			ring.size = Vector2(80, 80)
+			_boss_bar.add_child(ring)
 	_root.add_child(_boss_box)
 
 

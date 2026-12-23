@@ -547,8 +547,9 @@ func _build_traits() -> Control:
 	for t in GameData.traits():
 		var b := Button.new()
 		b.text = "%s\n%s" % [t.name, t.summary]
-		b.icon = load("res://assets/ui/icons/trait/%s.png" % t.id)
-		b.add_theme_constant_override("icon_max_width", 32)
+		b.icon = Art.trait_icon(t.id)
+		b.texture_filter = Art.filter_for(b.icon)
+		b.add_theme_constant_override("icon_max_width", 40)
 		b.add_theme_constant_override("h_separation", 12)
 		b.add_theme_font_size_override("font_size", 15)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT

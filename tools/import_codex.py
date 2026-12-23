@@ -12,8 +12,21 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CLASSES = ["warrior", "archer", "mage", "assassin", "paladin"]
 # folder -> (size, crop to the drawing first)
 SPECS = {"backgrounds": ((1280, 720), False), "portraits": ((256, 256), False),
-         "emblems": ((96, 96), True), "ui": ((192, 192), True), "icons": ((64, 64), True)}
-FRAME_SIZES = {"slot": (96, 96)}  # small on screen, so a smaller source keeps its edge thin
+         "emblems": ((96, 96), True), "ui": ((192, 192), True), "icons": ((64, 64), True),
+         "skills": ((64, 64), True), "hud": ((64, 64), True), "traits": ((64, 64), True),
+         "markers": ((32, 32), True)}
+# Frames are stretched by their edges in game, so each is stored near the size it is drawn at.
+FRAME_SIZES = {"panel": (192, 192), "slot": (96, 96), "card": (192, 192), "window": (256, 256),
+               "status_frame": (160, 160), "tracker_frame": (160, 160), "tooltip": (128, 128),
+               "minimap_frame": (192, 192), "skill_slot": (56, 56), "boss_portrait_frame": (96, 96),
+               "button": (192, 36), "button_hover": (192, 36), "button_pressed": (192, 36),
+               "tab": (192, 36), "tab_active": (192, 36), "dialogue_frame": (640, 96),
+               "name_plate": (256, 32), "bar_frame": (128, 16), "bar_fill": (128, 16),
+               "boss_bar_frame": (448, 56), "banner": (560, 84), "map_background": (512, 341)}
+ABILITIES = ["heavy_strike", "shield_guard", "combat_rush", "whirlwind", "quick_shot", "piercing_arrow",
+             "evasive_step", "arrow_rain", "firebolt", "ice_shard", "mana_shield", "meteor",
+             "shadow_strike", "backstab", "quickstep", "blade_dance", "holy_strike", "divine_guard",
+             "minor_heal", "consecration"]
 
 
 def wanted():
@@ -21,8 +34,13 @@ def wanted():
     with open(os.path.join(ROOT, "data", "items", "items.json")) as f:
         items = json.load(f)["items"]
     ids = [i["id"] for i in items] if isinstance(items, list) else list(items)
+    hud = ["attack_" + c for c in CLASSES] + ["dodge", "potion", "interact", "bag", "character", "skills",
+                                              "journal", "map", "menu", "gold"]
     return {"backgrounds": ["creation"], "portraits": ["shopkeeper", "blacksmith", "ancient_forest_beast"],
-            "emblems": CLASSES, "ui": ["panel", "slot", "card"], "icons": ids}
+            "emblems": CLASSES, "ui": list(FRAME_SIZES), "icons": ids, "skills": ABILITIES, "hud": hud,
+            "traits": ["agile", "brave", "charismatic", "determined", "disciplined", "greedy",
+                       "intelligent", "resourceful"],
+            "markers": ["quest_available", "quest_turn_in", "player", "chest", "shop", "smith", "boss"]}
 
 
 def fit(img, size, crop, stretch=False):

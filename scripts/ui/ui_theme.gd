@@ -43,6 +43,17 @@ static func build() -> Theme:
 	t.set_stylebox("focus", "Button", _box(Color(0, 0, 0, 0), Palette.GOLD, 2))
 	t.set_stylebox("disabled", "Button", _box(Palette.OBSIDIAN.darkened(0.2), Palette.ASHEN.darkened(0.4), 1))
 
+	# The painted button and tooltip frames, where Codex has made them.
+	for pair in [["normal", "button"], ["hover", "button_hover"], ["pressed", "button_pressed"], ["disabled", "button"]]:
+		var painted := Art.frame(pair[1], 9.0, 16.0, 8.0)
+		if painted != null:
+			if pair[0] == "disabled":
+				painted.modulate_color = Color(0.55, 0.55, 0.55)
+			t.set_stylebox(pair[0], "Button", painted)
+	var tip := Art.frame("tooltip", 10.0, 12.0, 8.0)
+	if tip != null:
+		t.set_stylebox("panel", "TooltipPanel", tip)
+
 	# Main menu buttons: bare text with a gold marker when focused
 	t.set_type_variation("MainMenuButton", "Button")
 	t.set_font("font", "MainMenuButton", FONT_HEADING)

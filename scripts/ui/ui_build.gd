@@ -43,6 +43,25 @@ static func button(text: String, min_width := 160.0) -> Button:
 	return b
 
 
+## Gives a tab button its painted look; the open tab is the disabled one.
+static func style_tab(b: Button, active: bool) -> void:
+	b.add_theme_color_override("font_disabled_color", Palette.GOLD)
+	var idle := Art.frame("tab", 9.0, 16.0, 8.0)
+	var open := Art.frame("tab_active", 9.0, 16.0, 8.0)
+	if idle != null:
+		b.add_theme_stylebox_override("normal", idle)
+	if open != null:
+		b.add_theme_stylebox_override("disabled", open)
+	b.disabled = active
+
+
+## The window frame used by every pop-up screen.
+static func window_frame(panel: PanelContainer, pad := 26.0) -> void:
+	var box := Art.frame("window", 24.0, pad)
+	if box != null:
+		panel.add_theme_stylebox_override("panel", box)
+
+
 ## The round "X" that closes a window.
 static func close_button(action: Callable) -> Button:
 	var b := Button.new()

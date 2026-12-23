@@ -22,9 +22,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(860, 560)
-	var frame := Art.frame("panel", 24.0, 26.0)
-	if frame != null:
-		panel.add_theme_stylebox_override("panel", frame)
+	UIBuild.window_frame(panel, 26.0)
 	add_child(panel)
 	_box = VBoxContainer.new()
 	_box.add_theme_constant_override("separation", 8)
@@ -46,7 +44,7 @@ func _title(text: String, tabs: Array) -> void:
 	head.add_child(title)
 	for i in tabs.size():
 		var b := _button(tabs[i], "tab%d" % i, _show_tab.bind(i), 130)
-		b.disabled = i == tab
+		UIBuild.style_tab(b, i == tab)
 		b.add_theme_color_override("font_disabled_color", Palette.GOLD)
 		head.add_child(b)
 	var spacer := Control.new()
