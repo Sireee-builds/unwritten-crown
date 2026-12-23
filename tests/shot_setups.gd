@@ -735,3 +735,30 @@ func before_world_boywarrior() -> void:
 
 func world_boywarrior(scene: Node) -> void:
 	_keep_attacking(scene, 4, Vector2.DOWN)
+
+
+func creation_boyarcher(scene: Node) -> void:
+	scene._choose_hero("boy")
+	scene._select_class("archer")
+
+
+func before_world_boyroll() -> void:
+	before_world_boy()
+
+
+## The roll, side by side: each direction at four moments, with the walk speed's real distances.
+func world_boyroll(scene: Node) -> void:
+	_go(scene, Vector2(1820, 1960))
+	scene.player.rig.visible = false
+	for row in 3:
+		for i in 4:
+			var rig := CharacterRig.new()
+			rig.paint_hero(Looks.BOY, "sword", "iron_sword")
+			rig.position = scene.player.position + Vector2(-150 + i * 80, -80 + row * 72)
+			rig.z_index = 50
+			scene.add_child(rig)
+			rig.face([Vector2.DOWN, Vector2.UP, Vector2.RIGHT][row])
+			rig.dodge(0.46)
+			rig._roll = 0.06 + i * 0.12
+			rig._apply()
+			rig.set_process(false)

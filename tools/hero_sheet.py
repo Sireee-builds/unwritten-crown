@@ -9,6 +9,7 @@ the body and puts a weapon from hero_source/weapons in its place, so one attack
 serves every weapon of its kind. For each weapon it writes:
 
   base.png            the body: idle 0-7, walk 8-15; rows down, up, side, down-side, up-side
+  dodge.png           the roll: 8 frames; rows down, up, side
   attack_KIND.png     the body attacking: 8 frames; rows down, up, side
   NAME_base.png, NAME_attack.png   the weapon alone, laid out the same way
 
@@ -444,6 +445,14 @@ def main():
                 base[(start + i, row)] = body
                 put(sheet, start + i, row, body)
     sheet.save(out + "/base.png")
+    sheet = Image.new("RGBA", (W * 8, H * 3))  # the dodge roll, empty handed
+    for row, way in enumerate(WAYS[:3]):
+        for i, f in enumerate(load(z, "dodge_" + way, way)):
+            cell = Image.new("RGBA", (W, H))
+            put(cell, 0, 0, split(f)[0])
+            low = cell.getbbox()[3]
+            sheet.paste(cell, (i * W, row * H + max(0, FEET + 1 - low)))  # he rolls on the ground, not in the air
+    sheet.save(out + "/dodge.png")
     done = {}
     for name in sys.argv[3:] or [n for n in WEAPONS if WEAPONS[n]["kind"] != "shield"]:
         spec = WEAPONS[name]

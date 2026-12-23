@@ -83,9 +83,7 @@ static func use(p: Player, id: String) -> bool:
 			p._buff("hawk_eye", 8.0)
 		"tumbling_shot":
 			var way := p._move_input()
-			p._dodge_dir = way.normalized() if way != Vector2.ZERO else -p.aim
-			p.state = Player.State.DODGE
-			p._state_time = 0.0
+			p.roll(way if way != Vector2.ZERO else -p.aim)
 			AudioManager.play_sfx(&"dodge")
 			var dir := p.aim
 			for i in 3:

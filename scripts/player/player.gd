@@ -12,19 +12,21 @@ signal ability_used(index: int)
 
 enum State { NORMAL, DODGE, DASH, DEAD, LEAP }
 
-const BASE_SPEED := 118.0
+const BASE_SPEED := 88.0
+const ATTACK_WALK := 0.35  # how much of that is left while swinging
 const ACCEL := 1100.0
 const FRICTION := 1400.0
-const DODGE_SPEED := 330.0
-const DODGE_TIME := 0.24
-const DODGE_COOLDOWN := 0.7
+const DODGE_SPEED := 190.0
+const DODGE_TIME := 0.46
+const DODGE_COOLDOWN := 1.0
+const DASH_SPEED := 396.0
 const HURT_INVULN := 0.45
 const BASIC := {
-	"warrior": {"kind": "melee", "radius": 40.0, "arc": 130.0, "cooldown": 0.48},
-	"paladin": {"kind": "melee", "radius": 40.0, "arc": 120.0, "cooldown": 0.52},
-	"assassin": {"kind": "melee", "radius": 33.0, "arc": 110.0, "cooldown": 0.3},
-	"archer": {"kind": "arrow", "cooldown": 0.5},
-	"mage": {"kind": "bolt", "cooldown": 0.56},
+	"warrior": {"kind": "melee", "radius": 40.0, "arc": 130.0, "cooldown": 0.8, "power": 1.67},
+	"paladin": {"kind": "melee", "radius": 40.0, "arc": 120.0, "cooldown": 0.9, "power": 1.73},
+	"assassin": {"kind": "melee", "radius": 33.0, "arc": 110.0, "cooldown": 0.6, "power": 2.00},
+	"archer": {"kind": "arrow", "cooldown": 0.9, "power": 1.80},
+	"mage": {"kind": "bolt", "cooldown": 0.9, "power": 1.61},
 }
 ## Body height: attacks and projectiles start at the chest, not the feet.
 const CHEST := Vector2(0, -18)
@@ -233,7 +235,7 @@ func _physics_process(delta: float) -> void:
 	var input := _move_input()
 	match state:
 		State.NORMAL:
-			var target := input * speed()
+			var target := input * speed() * (ATTACK_WALK if rig.is_attacking() else 1.0)
 			var rate := ACCEL if input != Vector2.ZERO else FRICTION
 			velocity = velocity.move_toward(target, rate * delta)
 		State.DODGE:
@@ -242,7 +244,7 @@ func _physics_process(delta: float) -> void:
 				state = State.NORMAL
 				velocity = _dodge_dir * speed()
 		State.DASH:
-			velocity = _dodge_dir * DODGE_SPEED * 1.2
+			velocity = _dodge_dir * DASH_SPEED
 			_dash_strike()
 			if _state_time >= 0.24:
 				state = State.NORMAL
@@ -266,7 +268,7 @@ func _physics_process(delta: float) -> void:
 		rig.face(velocity)
 	if moving and state == State.NORMAL:
 		_step_time += delta
-		if _step_time > 0.32:
+		if _step_time > 0.38:
 			_step_time = 0.0
 			AudioManager.play_sfx(&"footstep", 0.15)
 
@@ -308,7 +310,7 @@ func _tick(delta: float) -> void:
 		_aura.texture = load("res://assets/fx/ring_arcane.png")
 	elif not buffs.is_empty():
 		_aura.texture = load("res://assets/fx/ring_gold.png")
-	rig.modulate.a = 0.0 if buffs.has("vanished") else 0.35 if buffs.has("hidden") else 0.55 if state == State.DODGE or (_invuln > 0.0 and int(_invuln * 20) % 2 == 0) else 1.0
+	rig.modulate.a = 0.0 if buffs.has("vanished") else 0.35 if buffs.has("hidden") else 0.55 if (state == State.DODGE and not rig.is_rolling()) or (_invuln > 0.0 and int(_invuln * 20) % 2 == 0) else 1.0
 	if state == State.DEAD:
 		return
 	_regen_acc += delta
@@ -363,14 +365,20 @@ func _face_attack(dir: Vector2) -> void:
 
 
 # --- moves -------------------------------------------------------------------
+## The roll itself, for the dodge and the skills that move the same way.
+func roll(dir: Vector2) -> void:
+	_dodge_dir = dir.normalized()
+	state = State.DODGE
+	_state_time = 0.0
+	rig.face(_dodge_dir)
+	rig.dodge(DODGE_TIME)
+
+
 func dodge(dir: Vector2) -> bool:
 	if state != State.NORMAL or cooldown_left("dodge") > 0.0:
 		return false
-	_dodge_dir = dir.normalized() if dir != Vector2.ZERO else aim
-	state = State.DODGE
-	_state_time = 0.0
+	roll(dir if dir != Vector2.ZERO else aim)
 	cooldowns["dodge"] = DODGE_COOLDOWN
-	rig.face(_dodge_dir)
 	AudioManager.play_sfx(&"dodge", 0.1)
 	if randf() < 0.35:
 		say("dodge", "dodge")
@@ -397,15 +405,17 @@ func basic_attack(dir: Vector2) -> bool:
 func _strike(spec: Dictionary) -> void:
 	if not is_inside_tree() or state == State.DEAD:
 		return
+	if rig.is_hero() and not rig.is_attacking():
+		return  # a dodge broke off the attack
 	_trail_drawn = rig.is_hero()
 	match spec.kind:
 		"melee":
-			melee(spec.radius, spec.arc, 1.0)
+			melee(spec.radius, spec.arc, spec.power)
 		"arrow":
-			shoot("arrow", aim, 1.0)
+			shoot("arrow", aim, spec.power)
 			AudioManager.play_sfx(&"bow", 0.1)
 		"bolt":
-			shoot("bolt", aim, 1.0)
+			shoot("bolt", aim, spec.power)
 			AudioManager.play_sfx(&"cast", 0.1)
 	_trail_drawn = false
 
@@ -420,7 +430,7 @@ func use_ability(index: int, dir: Vector2) -> bool:
 	_set_mp(mp() - cost_of(a))
 	cooldowns[a.id] = Progression.ability_cooldown(a)
 	_face_attack(dir)
-	rig.attack(0.45, true)
+	rig.attack(0.65, true)
 	_power = Progression.ability_power(a.id)
 	Progression.record_use(a.id)
 	# skills learned later share the "Take this!" shout
@@ -443,9 +453,7 @@ func use_ability(index: int, dir: Vector2) -> bool:
 			p.max_range = 460.0
 			AudioManager.play_sfx(&"bow")
 		"evasive_step":
-			_dodge_dir = -aim
-			state = State.DODGE
-			_state_time = 0.0
+			roll(-aim)
 			_guaranteed_crit = 2.0
 			AudioManager.play_sfx(&"dodge")
 		"firebolt":
@@ -460,10 +468,8 @@ func use_ability(index: int, dir: Vector2) -> bool:
 			_shadow_strike()
 		"quickstep":
 			var d := _move_input()
-			_dodge_dir = d.normalized() if d != Vector2.ZERO else aim
-			state = State.DODGE
-			_state_time = 0.0
-			_invuln = 0.35
+			roll(d if d != Vector2.ZERO else aim)
+			_invuln = DODGE_TIME + 0.1
 			AudioManager.play_sfx(&"dodge")
 			_fx("puff", global_position, 0, 1.2)
 		"backstab":

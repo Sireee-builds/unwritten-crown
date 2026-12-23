@@ -10,7 +10,8 @@ const SHADER := preload("res://shaders/palette_swap.gdshader")
 const ROOT := "res://assets/characters/walk/"
 const FRAME := Vector2i(32, 48)
 const IDLE_TIME := 0.6
-const WALK_TIME := 0.13
+const WALK_TIME := 0.15
+const HERO_WALK_TIME := 0.095  # each of the painted hero's eight steps, at full speed
 ## The art has two clear rows under the boots.
 const FEET_Y := 46
 
@@ -37,10 +38,13 @@ var _swing_from := 0
 var _swing_row := 0
 var _swing_flip := false
 var _swing_step := 0.05
+var _roll := -1.0  # seconds into a dodge roll, below zero when not rolling
+var _roll_step := 0.06
 
 
 ## The attack frame that lands the blow or lets the arrow go: down, up, side.
 const HIT_FRAME := {"sword": [3, 3, 3], "bow": [6, 6, 5], "staff": [2, 2, 2], "daggers": [2, 1, 2], "mace": [3, 4, 5]}
+const WINDUP := 0.8  # the wind-up is a little faster than the follow-through
 const FIRST_FRAME := {"sword": [1, 1, 1], "bow": [1, 1, 1], "staff": [0, 0, 0], "daggers": [1, 0, 1], "mace": [1, 2, 2]}
 
 
@@ -58,6 +62,7 @@ func build(appearance: Dictionary, class_id: String, gear := {}, villager := fal
 		_held = null
 		_hero = {}
 		_swing = -1.0
+		_roll = -1.0
 	var dressed := class_id != "" and not villager
 	_material.set_shader_parameter("skin_ramp", GameData.ramp("skin_tone", appearance.get("skin_tone", "")))
 	_material.set_shader_parameter("hair_ramp", GameData.ramp("hair_color", appearance.get("hair_color", "")))
@@ -133,7 +138,7 @@ func paint_hero(folder: String, kind: String, weapon: String) -> void:
 		s.queue_free()
 	_sprites.clear()
 	_kinds.clear()
-	_hero = {"kind": kind, "base": load(folder + "/base.png"), "attack": load("%s/attack_%s.png" % [folder, kind]),
+	_hero = {"kind": kind, "base": load(folder + "/base.png"), "attack": load("%s/attack_%s.png" % [folder, kind]), "dodge": load(folder + "/dodge.png"),
 		"held_base": null, "held_attack": null}
 	if weapon != "":
 		_hero.held_base = load("%s/%s_base.png" % [folder, weapon])
@@ -164,8 +169,27 @@ func attack(seconds: float, quick := false) -> float:
 	_swing_step = seconds / (8 - _swing_from)
 	_swing = 0.0
 	_apply()
-	# the wind-up goes by faster than the follow-through
-	return (hit - _swing_from) * _swing_step * 0.7
+	return (hit - _swing_from) * _swing_step * WINDUP
+
+
+func is_attacking() -> bool:
+	return _swing >= 0.0
+
+
+## Rolls out of the way over `seconds`. Figures without a roll just slide.
+func dodge(seconds: float) -> void:
+	if _hero.is_empty():
+		return
+	_swing = -1.0
+	_swing_row = _row()
+	_swing_flip = facing == Facing.LEFT
+	_roll = 0.0
+	_roll_step = seconds / 8.0
+	_apply()
+
+
+func is_rolling() -> bool:
+	return _roll >= 0.0
 
 
 ## Plays the villager's own habit once: wiping hands, checking a bow, and so on.
@@ -196,10 +220,14 @@ func _process(delta: float) -> void:
 		_swing += delta
 		if _swing_frame() > 7:
 			_swing = -1.0
+	if _roll >= 0.0:
+		_roll += delta
+		if _roll >= _roll_step * 8.0:
+			_roll = -1.0
 	if _painted != null:
 		if moving:
 			_habit = -1.0
-			_frame = 8 + int(_time / 0.11) % 8
+			_frame = 8 + int(_time / (0.11 if _hero.is_empty() else HERO_WALK_TIME)) % 8
 		elif _habit >= 0.0:
 			_habit += delta
 			_frame = 16 + int(_habit / 0.13)
@@ -224,13 +252,23 @@ func _row() -> int:
 
 func _swing_frame() -> int:
 	var hit: int = HIT_FRAME[_hero.kind][_swing_row]
-	var windup := (hit - _swing_from) * _swing_step * 0.7
+	var windup := (hit - _swing_from) * _swing_step * WINDUP
 	if _swing < windup:
-		return _swing_from + int(_swing / (_swing_step * 0.7))
+		return _swing_from + int(_swing / (_swing_step * WINDUP))
 	return hit + int((_swing - windup) / _swing_step)
 
 
 func _apply_hero(row: int) -> void:
+	_held.visible = _roll < 0.0  # tucked away while he tumbles
+	if _roll >= 0.0:
+		_painted.texture = _hero.dodge
+		_painted.frame = 0
+		_painted.hframes = 8
+		_painted.vframes = 3
+		_painted.frame = _swing_row * 8 + mini(7, int(_roll / _roll_step))
+		_painted.flip_h = _swing_flip
+		_painted.modulate = Color(3, 3, 3) if _flash > 0.0 else Color.WHITE
+		return
 	var swinging := _swing >= 0.0
 	for s: Sprite2D in [_painted, _held]:
 		s.texture = _hero[("held_" if s == _held else "") + ("attack" if swinging else "base")]
