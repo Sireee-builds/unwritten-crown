@@ -8,6 +8,18 @@ const TYPES := [[], ["gear"], ["potion", "food"], ["material", "key"]]
 
 var selected_slot := ""  # set when a worn item is selected
 
+# Where each worn slot sits around the hero.
+const SLOT_AT := {"helmet": Vector2(100, 0), "weapon": Vector2(0, 72), "armor": Vector2(200, 72),
+	"boots": Vector2(0, 148), "accessory": Vector2(200, 148)}
+
+
+func _ready() -> void:
+	super._ready()
+	_panel.custom_minimum_size = Vector2.ZERO  # no taller than what it holds
+	_info_width = 370.0
+	_title_width = 110.0
+	_tab_width = 112.0
+
 
 func open() -> void:
 	tab = 0
@@ -38,17 +50,22 @@ func _rebuild() -> void:
 	_clear()
 	_title("Bag", FILTERS)
 	var columns := HBoxContainer.new()
-	columns.add_theme_constant_override("separation", 18)
+	columns.add_theme_constant_override("separation", 22)
 	_box.add_child(columns)
 	columns.add_child(_worn_column())
-	var grid := _grid(7)
+	var right := VBoxContainer.new()
+	right.add_theme_constant_override("separation", 8)
+	var grid := _grid(8)
+	(grid.get_parent() as ScrollContainer).custom_minimum_size.y = 270  # four rows, no scroll bar
 	var list := entries()
-	for i in maxi(28, list.size()):
+	for i in maxi(32, list.size()):
 		var id: String = list[i] if i < list.size() else ""
 		var n := InventoryManager.count(StringName(id)) if id != "" else 0
 		grid.add_child(_slot(id, "bag%d" % i, str(n) if n > 1 else "", _pick.bind(id, ""),
 			id != "" and GameData.item(id).get("type", "") == "gear" and Equipment.refusal(id) != ""))
-	columns.add_child(grid.get_parent())
+	right.add_child(grid.get_parent())
+	columns.add_child(right)
+	_detail_host = right
 	if selected == "":
 		_details("Pick something", "Gear you wear shows on your character. I or Esc to close.", Palette.MUTED_TEXT)
 	elif selected_slot != "":
@@ -65,20 +82,14 @@ func _rebuild() -> void:
 
 
 func _worn_column() -> Control:
-	var box := HBoxContainer.new()
-	box.add_theme_constant_override("separation", 8)
-	var slots := VBoxContainer.new()
-	slots.add_theme_constant_override("separation", 4)
-	for slot in Equipment.SLOTS:
-		var id := Equipment.item_in(slot)
-		var plus := Equipment.upgrade_level(id)
-		var b := _slot(id, "worn_" + slot, "+%d" % plus if plus > 0 else "", _pick.bind(id, slot), false, Equipment.SLOT_NAMES[slot])
-		b.custom_minimum_size = Vector2(58, 54)
-		slots.add_child(b)
-	box.add_child(slots)
-	var doll := VBoxContainer.new()
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 10)
+	var doll := Control.new()
+	doll.custom_minimum_size = Vector2(262, 244)
+	column.add_child(doll)
 	var view := Control.new()
-	view.custom_minimum_size = Vector2(160, 230)
+	view.position = Vector2(68, 68)
+	view.size = Vector2(126, 172)
 	view.clip_contents = true
 	var floor_rect := ColorRect.new()
 	floor_rect.color = Color(Palette.OBSIDIAN_DEEP, 0.7)
@@ -87,17 +98,48 @@ func _worn_column() -> Control:
 	var rig := CharacterRig.new()
 	var c := GameManager.character
 	rig.build(c.get("appearance", GameData.default_appearance()), str(c.get("class", "")), Equipment.looks())
-	rig.position = Vector2(80, 205)
-	rig.scale = Vector2(4, 4)
+	rig.position = Vector2(63, 158)
+	rig.scale = Vector2(3, 3)
 	rig.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	view.add_child(rig)
 	doll.add_child(view)
-	var stats := UIBuild.label("HP %d   MP %d\nAttack %d   Magic %d\nDefence %d" % [int(Equipment.stat("hp")), int(Equipment.stat("mp")),
-		int(Equipment.stat("attack")), int(Equipment.stat("magic_attack")), int(Equipment.stat("defense"))])
-	stats.add_theme_font_size_override("font_size", 14)
-	doll.add_child(stats)
-	box.add_child(doll)
-	return box
+	for slot in Equipment.SLOTS:
+		var id := Equipment.item_in(slot)
+		var plus := Equipment.upgrade_level(id)
+		var b := _slot(id, "worn_" + slot, "+%d" % plus if plus > 0 else "", _pick.bind(id, slot), false, Equipment.SLOT_NAMES[slot])
+		b.position = SLOT_AT[slot]
+		b.size = Vector2(62, 62)
+		doll.add_child(b)
+	column.add_child(_stats_card())
+	return column
+
+
+## The numbers, in two neat columns.
+func _stats_card() -> Control:
+	var card := PanelContainer.new()
+	var frame := Art.frame("tooltip", 10.0, 14.0, 9.0)
+	if frame != null:
+		card.add_theme_stylebox_override("panel", frame)
+	var grid := GridContainer.new()
+	grid.columns = 5
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 2)
+	card.add_child(grid)
+	var stats := [["HP", "hp"], ["Attack", "attack"], ["MP", "mp"], ["Magic", "magic_attack"], ["Defence", "defense"]]
+	for i in stats.size():
+		var name := UIBuild.label(stats[i][0], &"MutedLabel")
+		name.add_theme_font_size_override("font_size", 14)
+		grid.add_child(name)
+		var value := UIBuild.label(str(int(Equipment.stat(stats[i][1]))), &"GoldLabel")
+		value.add_theme_font_size_override("font_size", 15)
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		value.custom_minimum_size.x = 40
+		grid.add_child(value)
+		if i % 2 == 0:  # the gap between the two columns
+			var gap := Control.new()
+			gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			grid.add_child(gap)
+	return card
 
 
 func _pick(id: String, slot: String) -> void:

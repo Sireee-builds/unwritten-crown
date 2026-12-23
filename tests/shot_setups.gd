@@ -272,3 +272,21 @@ func world_bigmap(scene: Node) -> void:
 		await scene.get_tree().process_frame
 	scene.current_area = "Ashbrook"
 	scene.hud.toggle_map()
+
+
+func before_world_boars() -> void:
+	before_world_village()
+
+
+func world_boars(scene: Node) -> void:
+	_equip_all()
+	_go(scene, Vector2(2720, 1320))
+
+
+func before_world_grove() -> void:
+	before_world_village()
+
+
+func world_grove(scene: Node) -> void:
+	_equip_all()
+	_go(scene, Vector2(3720, 420))

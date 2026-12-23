@@ -4,7 +4,6 @@ Run from the repository root:  python3 tools/gen_creatures.py
 Requires: Pillow, numpy
 
 Enemy sheets face right (the game mirrors them) and are one row of frames:
-  wild_boar.png     52x40  x8  idle 0-1, run 2-5, wind-up 6, charge 7
 Effects in assets/fx/ and 32x32 ability icons in assets/ui/icons/ability/.
 """
 import math
@@ -92,53 +91,6 @@ def save(img, *parts):
 # ---------------------------------------------------------------------------
 # enemies
 # ---------------------------------------------------------------------------
-def boar_frame(phase=None, stance="stand"):
-    L = Layer(52, 40)
-    ground = 37
-    lean = {"stand": 0, "windup": -2, "charge": 3}[stance]
-    bob = 0 if phase is None else (1 if phase % 2 else 0)
-    bx, by = 22 + lean, 21 - bob
-    # legs: far pair first (darker), then near pair
-    swing = [0, 0] if phase is None else [[4, -4], [1, -1], [-4, 4], [-1, 1]][phase]
-    if stance == "charge":
-        swing = [6, -6]
-    for far in (True, False):
-        col = BOAR[1] if far else BOAR[2]
-        off = -1 if far else 1
-        hipf, hipb = bx + 9, bx - 9
-        sf, sb = (swing[0], swing[1]) if not far else (-swing[0], -swing[1])
-        limb(L, hipf + off, by + 5, hipf + off + sf, ground, 3, col)
-        limb(L, hipb + off, by + 5, hipb + off + sb, ground, 3, col)
-        L.put(hipf + off + sf, ground, BRISTLE[0])
-        L.put(hipb + off + sb, ground, BRISTLE[0])
-    blob(L, bx, by, 15, 10, BOAR)
-    for x in range(bx - 13, bx + 10):  # bristled mane along the back
-        h = 2 + int(abs(math.sin(x * 1.7)) * 2) + (2 if x > bx + 2 else 0)
-        for k in range(h):
-            L.put(x, by - 9 - k + abs(x - bx) // 5, BRISTLE[min(2, k)])
-    hx, hy = bx + 15, by + 2 + (1 if stance == "windup" else 0)
-    head = L.mask_poly([(hx - 6, hy - 8), (hx + 4, hy - 5), (hx + 11, hy - 1), (hx + 12, hy + 4), (hx + 2, hy + 6), (hx - 6, hy + 6)])
-    L.fill(head, lambda x, y: pick(BOAR, 0.72 - (y - hy + 6) / 18 - (x - hx) / 40, x, y))
-    for y in range(hy - 1, hy + 4):  # snout disc
-        L.put(hx + 12, y, (150, 110, 96))
-        L.put(hx + 11, y, (120, 86, 74))
-    L.put(hx + 12, hy + 1, (60, 36, 30))
-    for i in range(4):  # tusk
-        L.put(hx + 7 + i, hy + 4 - i // 2, BONE)
-    L.put(hx + 2, hy - 3, EYE_RED if stance != "stand" else (20, 14, 12))
-    ear = L.mask_poly([(hx - 4, hy - 7), (hx - 1, hy - 13), (hx + 1, hy - 6)])
-    L.fill(ear, lambda x, y: BOAR[2])
-    for i in range(4):  # tail
-        L.put(bx - 15 - i, by - 2 - (i % 2), BRISTLE[1])
-    outline_solid(L)
-    return L
-
-
-def wild_boar():
-    return strip([boar_frame(), boar_frame(None) if False else boar_lift(), *[boar_frame(i) for i in range(4)],
-                  boar_frame(None, "windup"), boar_frame(0, "charge")])
-
-
 def boar_lift():
     L = boar_frame()
     keep = L.a[29].copy()
@@ -524,49 +476,13 @@ def goblin(kind):
                  + [goblin_frame(kind, stance="windup"), goblin_frame(kind, stance="attack")])
 
 
-def guardian_frame(phase=None, stance="stand"):
-    L = Layer(60, 68)
-    ground = 64
-    bob = 0 if phase is None else phase % 2
-    cx = 30 + {"stand": 0, "windup": -3, "attack": 5}[stance]
-    step = [0, 0] if phase is None else [[4, -4], [1, -1], [-4, 4], [-1, 1]][phase]
-    for off, sw, col in ((-8, step[0], BARKS[1]), (8, step[1], BARKS[2])):
-        limb(L, cx + off, 46 - bob, cx + off + sw, ground, 7, col)
-        limb(L, cx + off + sw - 3, ground, cx + off + sw + 6, ground, 3, BARKS[1])
-    blob(L, cx, 36 - bob, 14, 16, BARKS)
-    for x, y in ((-6, -4), (-2, 6), (6, -8), (8, 4), (-9, 7)):
-        limb(L, cx + x, 36 + y - bob, cx + x + 2, 42 + y - bob, 1, BARKS[0])
-    for x, y, r in ((-13, 22, 9), (13, 22, 9), (0, 10, 10), (-7, 14, 7), (8, 13, 7)):
-        blob(L, cx + x, y - bob, r, r * 0.75, LEAFS)
-    blob(L, cx + 2, 22 - bob, 8, 8, BARKS, 0.1)
-    for x in (cx, cx + 6):
-        for dx in (0, 1):
-            L.put(x + dx, 21 - bob, RUNE)
-            L.put(x + dx, 22 - bob, (60, 170, 90))
-    arm = {"stand": ((14, 14), (-13, 16)), "windup": ((8, -22), (-16, -18)), "attack": ((19, 22), (6, 24))}[stance]
-    for (dx, dy), sx in zip(arm, (11, -11)):
-        limb(L, cx + sx, 30 - bob, cx + sx + dx, 30 + dy - bob, 6, BARKS[3] if sx > 0 else BARKS[1])
-        blob(L, cx + sx + dx, 30 + dy - bob, 5.5, 5.5, BARKS)
-    for x, y in ((-1, 34), (0, 35), (1, 34), (0, 33), (0, 37)):
-        L.put(cx + x + 2, y - bob, RUNE)
-    outline_solid(L)
-    return L
-
-
-def forest_guardian():
-    return strip([guardian_frame(), guardian_frame(1)] + [guardian_frame(i) for i in range(4)]
-                 + [guardian_frame(stance="windup"), guardian_frame(stance="attack")])
-
-
 def main():
     save(goblin("scout"), "assets", "enemies", "goblin_scout.png")
     save(goblin("warrior"), "assets", "enemies", "goblin_warrior.png")
-    save(forest_guardian(), "assets", "enemies", "forest_guardian.png")
     rock = Layer(12, 12)
     blob(rock, 6, 6, 4.5, 4.5, METALG)
     outline_solid(rock)
     save(rock.image(), "assets", "fx", "stone.png")
-    save(wild_boar(), "assets", "enemies", "wild_boar.png")
     save(slash_frames(), "assets", "fx", "slash.png")
     save(orb_frames(EMBER), "assets", "fx", "firebolt.png")
     save(orb_frames(ARCANE, 12), "assets", "fx", "arcane_bolt.png")

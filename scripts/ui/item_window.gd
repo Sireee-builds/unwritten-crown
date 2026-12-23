@@ -12,6 +12,11 @@ var world: Node
 var tab := 0
 var selected := ""
 var _box: VBoxContainer
+var _panel: PanelContainer
+var _detail_host: VBoxContainer  # where _details() writes
+var _info_width := 600.0
+var _title_width := 250.0
+var _tab_width := 130.0
 var _focus_key := ""
 var _name: Label
 var _info: Label
@@ -20,13 +25,13 @@ var _action: Button
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(860, 560)
-	UIBuild.window_frame(panel, 26.0)
-	add_child(panel)
+	_panel = PanelContainer.new()
+	_panel.custom_minimum_size = Vector2(860, 560)
+	UIBuild.window_frame(_panel, 26.0)
+	add_child(_panel)
 	_box = VBoxContainer.new()
 	_box.add_theme_constant_override("separation", 8)
-	panel.add_child(_box)
+	_panel.add_child(_box)
 
 
 func _clear() -> void:
@@ -34,16 +39,17 @@ func _clear() -> void:
 		_box.remove_child(c)
 		c.queue_free()
 	_name = null
+	_detail_host = _box
 
 
 func _title(text: String, tabs: Array) -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 10)
 	var title := UIBuild.label(text, &"HeadingLabel")
-	title.custom_minimum_size.x = 250
+	title.custom_minimum_size.x = _title_width
 	head.add_child(title)
 	for i in tabs.size():
-		var b := _button(tabs[i], "tab%d" % i, _show_tab.bind(i), 130)
+		var b := _button(tabs[i], "tab%d" % i, _show_tab.bind(i), _tab_width)
 		UIBuild.style_tab(b, i == tab)
 		b.add_theme_color_override("font_disabled_color", Palette.GOLD)
 		head.add_child(b)
@@ -130,7 +136,7 @@ func _grid(columns := 7) -> GridContainer:
 ## The description area under the grid.
 func _details(title: String, info: String, color := Palette.GOLD, action_text := "", action := Callable(), enabled := true) -> void:
 	var line := HSeparator.new()
-	_box.add_child(line)
+	_detail_host.add_child(line)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	var text := VBoxContainer.new()
@@ -140,7 +146,7 @@ func _details(title: String, info: String, color := Palette.GOLD, action_text :=
 	_name.add_theme_color_override("font_color", color)
 	text.add_child(_name)
 	_info = UIBuild.label(info, &"MutedLabel", true)
-	_info.custom_minimum_size = Vector2(600, 72)
+	_info.custom_minimum_size = Vector2(_info_width, 72)
 	text.add_child(_info)
 	row.add_child(text)
 	if action_text != "":
@@ -148,7 +154,7 @@ func _details(title: String, info: String, color := Palette.GOLD, action_text :=
 		_action.disabled = not enabled
 		_action.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(_action)
-	_box.add_child(row)
+	_detail_host.add_child(row)
 
 
 static func stat_text(stats: Dictionary) -> String:
