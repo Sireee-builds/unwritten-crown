@@ -112,7 +112,7 @@
    "quests": [],
    "lines": [
     "Fine wool needs patience. So does everything worth having.",
-    "Tansy's shop is south of the square. He drives a hard bargain."
+    "Tansy's shop is south of the square. She drives a hard bargain."
    ]
   },
   "villager_2": {
@@ -160,9 +160,9 @@
    "service": "shop",
    "quests": [],
    "appearance": {
-    "presentation": "masculine",
-    "hairstyle": "short",
-    "hair_color": "dark_brown",
+    "presentation": "feminine",
+    "hairstyle": "ponytail",
+    "hair_color": "auburn",
     "skin_tone": "tan",
     "face": "bright",
     "outfit": "farmhand"
