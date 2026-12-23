@@ -398,6 +398,18 @@ def bridge_span():
     return ["bridge_span", bx + bw // 2, by + bh // 2 + h // 2, bw, h]
 
 
+def shade_walls(g):
+    """One even band of shade along the foot of the palisade."""
+    dark = np.zeros((H, W), np.float32)
+    for x, y, w, h in wall_solids():
+        x0, y0, x1, y1 = int(x - 24), int(y - 20), int(x + w + 30), int(y + h + 26)
+        Y, X = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+        out = np.hypot(np.maximum(np.maximum(x - X, X - (x + w + 4)), 0), np.maximum(np.maximum(y - Y, Y - (y + h + 3)), 0))
+        band = 0.55 * np.clip(1 - out / 18, 0, 1) ** 1.4
+        dark[y0:y1, x0:x1] = np.maximum(dark[y0:y1, x0:x1], band)
+    g.light *= 1 - dark
+
+
 def dress_ground(g, types, items, props):
     """The shadows that seat standing things, and everything that lies flat."""
     rng = random.Random(77)
@@ -422,8 +434,11 @@ def dress_ground(g, types, items, props):
             soft_ellipse(g, x, y, w * 0.20, 5, 0.55)
         elif n.startswith(("fence", "spikes")):
             soft_ellipse(g, x + 1, y, max(8, w * 0.6), 4, 0.40)
+        elif n.startswith("wall_"):
+            continue
         elif not n.startswith(("tuft", "blooms", "reeds", "bones")):
             soft_ellipse(g, x + 1, y - 1, w * 0.54, max(4, w * 0.14), 0.55)
+    shade_walls(g)
     decals.append(bridge_span())
     soft_ellipse(g, decals[0][1], decals[0][2] - 4, decals[0][3] * 0.6, 20, 0.4)
     # crops in their rows, ripe clumps at the edge of the wheat
@@ -520,6 +535,16 @@ def foliage(items, props):
                 name = rng.choice(["tuft", "tuft_b", "tuft", "tuft_b", "blooms_0", "blooms_3"])
                 items.append(dict(s=name, x=int(it["x"] + x + rng.uniform(-3, 3)), y=int(it["y"] + rng.uniform(1, 4))))
             x += 13
+    across, down = wall_runs()
+    for x0, x1, y in across:
+        for x in range(x0 + 20, x1 - 10, 11):
+            if rng.random() < 0.6:
+                items.append(dict(s=rng.choice(["tuft", "tuft_b", "tuft", "tuft_b", "blooms_1"]), x=int(x + rng.uniform(-4, 4)), y=int(y + rng.uniform(2, 6))))
+    for x, y0, y1 in down:
+        for y in range(y0 + 22, y1 - 20, 13):
+            for side in (-17, 17):
+                if rng.random() < 0.5:
+                    items.append(dict(s=rng.choice(["tuft", "tuft_b"]), x=int(x + side + rng.uniform(-3, 3)), y=int(y + rng.uniform(-4, 4))))
 
 
 # ---------------------------------------------------------------------------
@@ -547,7 +572,7 @@ STATIC = [  # sprite, base (tiles)
     ("stall_red", (52.7, 56.6)), ("stall_slate", (59.3, 56.6)),
     ("lamp", (48.6, 56.6)), ("lamp", (62.0, 55.8)), ("lamp", (51.0, 62.8)), ("lamp", (61.0, 62.8)),
     ("lamp", (43.0, 59.2)), ("lamp", (70.0, 58.9)), ("lamp", (61.4, 70.2)),
-    ("signpost", (52.0, 45.0)), ("signpost", (27.0, 59.0)), ("signpost", (76.0, 55.8)),
+    ("signpost", (53.6, 42.2)), ("signpost", (27.0, 59.0)), ("signpost", (76.0, 55.8)),
     ("barrel", (42.6, 56.3)), ("barrel", (43.2, 56.7)), ("crate", (36.4, 56.8)), ("crate", (63.3, 54.6)),
     ("barrel", (47.9, 53.2)), ("crate", (70.8, 64.8)), ("barrel", (62.4, 71.6)),
     ("haystack", (91.0, 59.4)), ("cart", (98.6, 60.0)), ("haystack", (99.4, 65.2)), ("crate", (90.4, 64.6)),
@@ -577,6 +602,39 @@ STATIC = [  # sprite, base (tiles)
     ("flower_box", (59.9, 53.5)), ("flower_box", (54.1, 53.5)), ("scarecrow", (77.6, 65.4)),
     ("goblin_banner", (131.6, 27.6)), ("goblin_banner", (138.8, 33.0)), ("goblin_rack", (141.8, 30.2)), ("cook_pot", (132.6, 31.8)),
 ]
+# The palisade round Ashbrook, in pixels. The north and south roads go through
+# gatehouses; the west and east roads pass between two towers.
+WALL_X, WALL_Y = (1092, 2338), (1530, 2436)
+GATES = ((1600, 1530), (1950, 2436))
+GAPS = ((1092, 1938), (2338, 1838))
+GAP_UP, GAP_DOWN = 36, 186  # from the road to the towers' feet: the near one must not hide the road
+
+
+def wall_runs():
+    """The straight stretches: (x0, x1, y) across and (x, y0, y1) down."""
+    across, down = [], []
+    for gx, y in GATES:
+        across += [(WALL_X[0], gx - 74, y), (gx + 74, WALL_X[1], y)]
+    for x, road in GAPS:
+        down += [(x, WALL_Y[0], road - GAP_UP), (x, road + GAP_DOWN, WALL_Y[1])]
+    return across, down
+
+
+def wall_solids():
+    """What nobody can walk through: x, y, w, h."""
+    across, down = wall_runs()
+    out = [[x0, y - 14, x1 - x0, 13] for x0, x1, y in across] + [[x - 11, y0 - 10, 22, y1 - y0 + 10] for x, y0, y1 in down]
+    for gx, y in GATES:
+        out += [[gx - 80, y - 18, 58, 17], [gx + 22, y - 18, 58, 17]]
+    towers = [(x, y) for x in WALL_X for y in WALL_Y] + [(x, road + d) for x, road in GAPS for d in (-GAP_UP, GAP_DOWN)]
+    return out + [[x - 22, y - 20, 44, 19] for x, y in towers]
+
+
+def wall_wards():
+    """Across every way in, for monsters only: x, y, w, h."""
+    return [[gx - 24, y - 16, 48, 14] for gx, y in GATES] + [[x - 10, road - GAP_UP - 10, 20, GAP_UP + GAP_DOWN + 10] for x, road in GAPS]
+
+
 BUILDING_NAMES = ("cottage", "lodge", "hall", "house_tile", "house_stone", "farmhouse", "shop", "forge")
 # where each door stands, in pixels from the middle of the building
 DOOR_X = {"cottage": 0, "lodge": -2, "hall": 0, "house_tile": 0, "house_stone": -3, "farmhouse": 0, "shop": -2, "forge": -34,
@@ -614,8 +672,8 @@ ENEMY_ZONES = [  # enemy, rect (tiles x0, y0, x1, y1), count, level range
     ("green_slime", (26, 86, 46, 100), 4, (2, 4)),
 ]
 AREAS = [  # name, rect (tiles); first match wins
-    ("Ashbrook", (36, 49, 72, 76)),
-    ("Hale Farm", (72, 52, 104, 74)),
+    ("Ashbrook", (34, 47, 73.2, 76.5)),
+    ("Hale Farm", (73.2, 52, 104, 74)),
     ("Ancient Beast Den", (139, 0, 165, 20)),
     ("Goblin Camp", (122, 20, 148, 42)),
     ("Guardian Grove", (105, 4, 127, 22)),
@@ -644,9 +702,10 @@ FOOTPRINTS = {
     "hut": ("rect", -48, -40, 96, 36), "fallen_log": ("rect", -30, -12, 60, 10), "mushrooms": None, "blooms": None, "bones": None,
     "bench": ("rect", -26, -14, 52, 12), "notice_board": ("rect", -14, -8, 28, 7), "flower_box": ("rect", -15, -7, 30, 6),
     "scarecrow": ("circle", 5, -3), "goblin": ("rect", -14, -8, 28, 7), "cook": ("circle", 12, -6),
+    "wall_h": None, "wall_v": None, "wall_gate": None, "wall_tower": None,  # see wall_solids()
     "log_pile": ("rect", -18, -12, 36, 10), "herb": None, "tuft": None, "tuft_b": None, "reeds": None,
 }
-TALL = ("scarecrow", "goblin", "notice", "oak", "pine", "cottage", "lodge", "hall", "house", "farmhouse", "den", "well", "stall", "shop", "forge", "cave", "furnace", "tent", "totem")
+TALL = ("scarecrow", "goblin", "notice", "oak", "pine", "cottage", "lodge", "hall", "house", "farmhouse", "den", "well", "stall", "shop", "forge", "cave", "furnace", "tent", "totem", "wall_h", "wall_v", "wall_tower")
 
 
 def footprint(name, props):
@@ -673,6 +732,30 @@ def place_world(props, types):
         blocked.append((x * P, y * P, max(28, props[name].w * 0.6)))
     for x, y in list(NPCS.values()) + [PLAYER_START]:
         blocked.append((x * P, y * P, 34))
+    # the palisade
+    across, down = wall_runs()
+    for x0, x1, y in across:
+        length = props["wall_h"].w
+        x = x0
+        while x < x1:
+            add("wall_h", min(x, x1 - length) + length / 2, y - 1)
+            x += length
+        blocked.extend((x, y - 10, 46) for x in range(x0, x1, 40))
+    for x, y0, y1 in down:
+        for y in range(y0 + 17, y1 - 4, 17):
+            add("wall_v", x, y)
+        blocked.extend((x, y, 40) for y in range(y0, y1, 36))
+    for x, y in GATES:
+        add("wall_gate", x, y)
+        blocked.extend([(x, y + 60, 110), (x, y - 60, 90)])
+    for x in WALL_X:
+        for y in WALL_Y:
+            add("wall_tower", x, y + 3)
+            blocked.append((x, y, 60))
+    for x, road in GAPS:
+        for y in (road - GAP_UP, road + GAP_DOWN):
+            add("wall_tower", x, y)
+            blocked.append((x, y, 60))
     # fences around the fields, with a gate where the farm lane enters
     for x0, y0, x1, y1 in ((73.6, 60.1, 90.4, 70.4), (36.2, 66.0, 40.2, 70.0)):
         x = x0 * P + 16
@@ -684,7 +767,8 @@ def place_world(props, types):
             x += 32
         y = y0 * P + 36
         while y < y1 * P + 6:
-            add("fence_v", x0 * P, y)
+            if x0 < 73:  # the farm's west side is the palisade itself
+                add("fence_v", x0 * P, y)
             add("fence_v", x1 * P, y)
             y += 34
         blocked.append(((x0 + x1) / 2 * P, (y0 + y1) / 2 * P, (x1 - x0) / 2 * P + 30))
@@ -884,7 +968,8 @@ def main():
         "enemy_zones": [{"enemy": e, "rect": [x0 * P, y0 * P, (x1 - x0) * P, (y1 - y0) * P], "count": c, "level": list(lv)}
                         for e, (x0, y0, x1, y1), c, lv in ENEMY_ZONES],
         "areas": [{"name": n, "rect": [x0 * P, y0 * P, (x1 - x0) * P, (y1 - y0) * P]} for n, (x0, y0, x1, y1) in AREAS],
-        "safe_zone": [36 * P, 49 * P, 70 * P, 28 * P],
+        "walls": wall_solids(), "wards": wall_wards(),
+        "safe_zone": [33 * P, 45 * P, 73 * P, 32.5 * P],
     }
     path = os.path.join(ROOT, "data", "maps", "greenfield.json")
     os.makedirs(os.path.dirname(path), exist_ok=True)

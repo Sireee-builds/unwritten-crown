@@ -187,8 +187,20 @@ func _build_collision() -> void:
 	var water := Combat.LAYER_WATER
 	for r in map.water:
 		_add_rect(water, Rect2(r[0], r[1], r[2], r[3]))
-	for r in map.bridge_rails:
+	for r in map.bridge_rails + map.walls:
 		_add_rect(solid, Rect2(r[0], r[1], r[2], r[3]))
+	var wards := StaticBody2D.new()  # the open gates let everyone through but monsters
+	wards.name = "Wards"
+	wards.collision_layer = Combat.LAYER_WARD
+	wards.collision_mask = 0
+	add_child(wards)
+	for r in map.wards:
+		var shape := CollisionShape2D.new()
+		var rect := RectangleShape2D.new()
+		rect.size = Vector2(r[2], r[3])
+		shape.shape = rect
+		shape.position = Vector2(r[0], r[1]) + rect.size / 2.0
+		wards.add_child(shape)
 	var t := 64.0  # the map's edge
 	for r in [Rect2(-t, -t, size.x + 2 * t, t), Rect2(-t, size.y, size.x + 2 * t, t),
 			Rect2(-t, 0, t, size.y), Rect2(size.x, 0, t, size.y)]:
@@ -339,7 +351,12 @@ func _build_props() -> void:
 		elif name == "campfire" or name == "furnace":
 			_add_lamp(s.position + Vector2(0, -12), 1.15, 0.85)
 		elif DOORS.has(name):
-			_add_windows(s, name, spec)
+			_add_windows(s, name)
+			_add_lamp(s.position + Vector2(0, -float(spec.h) * 0.2), 1.1, 0.38)
+		elif name == "wall_gate":  # a lantern on each side of the way through
+			_add_windows(s, name)
+			for side in [-42.0, 42.0]:
+				_add_lamp(s.position + Vector2(side, -52), 0.95, 0.95)
 		if DOORS.has(name):
 			var door_at := Vector2(p.x + DOORS[name], p.y + 4)
 			entities.add_child(HouseDoor.create(name, Interiors.ROOMS[name].title.to_lower().replace("tansy", "Tansy"), door_at))
@@ -442,7 +459,7 @@ func _add_lamp(at: Vector2, reach := 1.0, power := 1.0) -> PointLight2D:
 
 
 ## The house's lit panes, over the house itself so that they fade with it.
-func _add_windows(house: Sprite2D, name: String, spec: Dictionary) -> void:
+func _add_windows(house: Sprite2D, name: String) -> void:
 	var path := ROOT + "props/lit_%s.png" % name
 	if not ResourceLoader.exists(path):
 		return
@@ -457,7 +474,6 @@ func _add_windows(house: Sprite2D, name: String, spec: Dictionary) -> void:
 	panes.modulate.a = 0.0
 	house.add_child(panes)
 	_lit.append(panes)
-	_add_lamp(house.position + Vector2(0, -float(spec.h) * 0.2), 1.1, 0.38)
 
 
 func _build_people() -> void:
