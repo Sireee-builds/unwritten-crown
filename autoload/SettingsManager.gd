@@ -7,8 +7,8 @@ signal setting_changed(section: String, key: String, value: Variant)
 
 const DEFAULT_PATH := "user://settings.cfg"
 const DEFAULTS := {
-	"audio": {"master": 0.8, "music": 0.7, "sfx": 0.8, "voice": 0.9},
-	"game": {"screen_shake": 1.0, "hit_stop": true},
+	"audio": {"master": 0.8, "music": 0.7, "sfx": 0.8, "voice": 0.9, "theme": 1},
+	"game": {"screen_shake": 1.0, "hit_stop": true, "reduce_motion": false},
 	"display": {"fullscreen": false, "vsync": true},
 }
 
@@ -40,6 +40,12 @@ func get_value(section: String, key: String, fallback: Variant = null) -> Varian
 	if _cfg.has_section_key(section, key):
 		return _cfg.get_value(section, key)
 	return DEFAULTS.get(section, {}).get(key, fallback)
+
+
+## True when the player asked for less motion: the view stays locked on the
+## hero, nothing shakes, and the title picture stands still.
+func calm() -> bool:
+	return get_value("game", "reduce_motion")
 
 
 func set_value(section: String, key: String, value: Variant, persist := true) -> void:

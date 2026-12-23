@@ -40,7 +40,6 @@ func _ready() -> void:
 	_view = Control.new()
 	_view.custom_minimum_size = VIEW
 	_view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	_view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_view.clip_contents = true
 	_view.draw.connect(_draw_map)
 	var mat := PanelContainer.new()  # the parchment the map is laid on
@@ -50,15 +49,17 @@ func _ready() -> void:
 	row.add_child(mat)
 	var side := VBoxContainer.new()
 	side.custom_minimum_size.x = 210
-	side.add_theme_constant_override("separation", 7)
+	side.add_theme_constant_override("separation", 4)
 	row.add_child(side)
 	side.add_child(UIBuild.label("Legend", &"GoldLabel"))
 	for entry in [["player", "You"], ["quest", "Quest to take"], ["turnin", "Quest to hand in"], ["shop", "Shop"],
-			["smith", "Blacksmith"], ["boss", "The beast's den"], ["chest", "Opened chest"]]:
+			["smith", "Blacksmith"], ["boss", "The beast's den"], ["door", "Open house"],
+			["copper", "Copper"], ["iron", "Iron"], ["wood", "Wood"], ["herb", "Herbs"], ["villager", "Villager"], ["chest", "Opened chest"]]:
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override("separation", 8)
 		var swatch := Control.new()
 		swatch.custom_minimum_size = Vector2(22, 22)
+		swatch.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		swatch.draw.connect(_marker.bind(swatch, entry[0], Vector2(11, 11)))
 		line.add_child(swatch)
 		var l := UIBuild.label(entry[1])
@@ -90,6 +91,7 @@ func _draw_map() -> void:
 	_view.draw_rect(Rect2(Vector2.ZERO, VIEW), Color(Palette.GOLD, 0.8), false, 2.0)
 	var k: Vector2 = VIEW / Vector2(world.size)
 	var font: Font = UITheme.FONT_HEADING
+	_minor_markers(k)
 	for a in world.map.areas:
 		if a.name in UNLABELLED:
 			continue
@@ -113,17 +115,34 @@ func _draw_map() -> void:
 		if m == "!" or m == "?":
 			_marker(_view, "quest" if m == "!" else "turnin", at + Vector2(0, -12 if service != "" else 0))
 		elif service == "":
-			_view.draw_circle(at, 3.0, Palette.OBSIDIAN)
-			_view.draw_circle(at, 2.0, Palette.BONE)
+			_marker(_view, "villager", at)
 	var boss: Node = get_tree().get_first_node_in_group("boss")
 	if boss != null and boss.is_alive():
 		_marker(_view, "boss", boss.home * k)
 	_marker(_view, "player", world.map_position() * k)
 
 
+## Houses and things to gather, where there is room for them.
+func _minor_markers(k: Vector2) -> void:
+	var taken: Array[Vector2] = []
+	for n in get_tree().get_nodes_in_group("npcs"):
+		taken.append(n.position * k)
+	for group in ["doors", "gather"]:
+		for n in get_tree().get_nodes_in_group(group):
+			var at: Vector2 = n.position * k
+			if taken.any(func(t: Vector2) -> bool: return t.distance_to(at) < 20.0):
+				continue
+			taken.append(at)
+			_marker(_view, "door" if group == "doors" else n.kind, at)
+
+
 ## One legend symbol, centred on `at`.
 func _marker(c: Control, kind: String, at: Vector2) -> void:
 	match kind:
+		"wood", "herb", "copper", "iron", "door":
+			c.draw_texture_rect(_icon(kind), Rect2(at - Vector2(8, 8), Vector2(16, 16)), false)
+		"villager":
+			c.draw_texture_rect(_icon(kind), Rect2(at - Vector2(6, 6), Vector2(12, 12)), false)
 		"player" when _icon("player") != null:
 			c.draw_set_transform(at, world.player.aim.angle() + PI / 2, Vector2.ONE)
 			c.draw_texture_rect(_icon("player"), Rect2(-10, -10, 20, 20), false)
@@ -149,7 +168,9 @@ func _marker(c: Control, kind: String, at: Vector2) -> void:
 ## A marker picture, or null for the ones only Codex draws. Cached: see _painting.
 func _icon(kind: String) -> Texture2D:
 	if not _icons.has(kind):
-		var painted := Art.codex("markers/%s.png" % kind)
+		var painted := Art.codex("kit/markers/%s.png" % kind)
+		if painted == null:
+			painted = Art.codex("markers/%s.png" % kind)
 		if painted == null and ResourceLoader.exists("res://assets/ui/markers/%s.png" % kind):
 			painted = load("res://assets/ui/markers/%s.png" % kind)
 		_icons[kind] = painted

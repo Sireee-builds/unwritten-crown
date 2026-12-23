@@ -18,7 +18,8 @@ func _ready() -> void:
 	_panel.custom_minimum_size = Vector2.ZERO  # no taller than what it holds
 	_info_width = 370.0
 	_title_width = 110.0
-	_tab_width = 112.0
+	_tab_width = 108.0
+	_show_count = true
 
 
 func open() -> void:
@@ -121,25 +122,30 @@ func _stats_card() -> Control:
 	if frame != null:
 		card.add_theme_stylebox_override("panel", frame)
 	var grid := GridContainer.new()
-	grid.columns = 5
-	grid.add_theme_constant_override("h_separation", 10)
+	grid.columns = 7
+	grid.add_theme_constant_override("h_separation", 7)
 	grid.add_theme_constant_override("v_separation", 2)
 	card.add_child(grid)
-	var stats := [["HP", "hp"], ["Attack", "attack"], ["MP", "mp"], ["Magic", "magic_attack"], ["Defence", "defense"]]
+	var stats := [["HP", "hp", "hp"], ["Attack", "attack", "attack"], ["MP", "mp", "mp"], ["Magic", "magic_attack", "magic"], ["Defence", "defense", "defence"]]
 	for i in stats.size():
+		grid.add_child(UIBuild.icon("icons/" + stats[i][2], 17))
 		var name := UIBuild.label(stats[i][0], &"MutedLabel")
 		name.add_theme_font_size_override("font_size", 14)
 		grid.add_child(name)
 		var value := UIBuild.label(str(int(Equipment.stat(stats[i][1]))), &"GoldLabel")
 		value.add_theme_font_size_override("font_size", 15)
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		value.custom_minimum_size.x = 40
+		value.custom_minimum_size.x = 30
 		grid.add_child(value)
 		if i % 2 == 0:  # the gap between the two columns
 			var gap := Control.new()
 			gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			grid.add_child(gap)
 	return card
+
+
+func _worn_selected() -> bool:
+	return selected_slot != ""
 
 
 func _pick(id: String, slot: String) -> void:

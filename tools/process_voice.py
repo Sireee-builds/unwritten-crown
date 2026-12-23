@@ -4,7 +4,11 @@ the level and stores 24 kHz mono.
     python3 tools/process_voice.py <raw_dir>
 
 <raw_dir> holds voice/{m,f}/<line>.wav and sfx/sword_<n>.wav. The raw files are
-not kept in the repository."""
+not kept in the repository.
+
+    python3 tools/process_voice.py --npc <dir>
+
+prepares the villagers' lines, <dir>/<npc>_<n>.wav, all equally loud."""
 import os, sys, wave
 import numpy as np
 
@@ -50,6 +54,16 @@ def whoosh(x, length=0.45):
     return x[at: at + n].copy()
 
 
+def npc(raw):
+    for f in sorted(os.listdir(raw)):
+        x = trim(read(os.path.join(raw, f)), 0.03)
+        speech = np.abs(x) > 0.1 * np.abs(x).max()
+        level = np.sqrt(np.mean(x[speech] ** 2))
+        peak = min(0.89, 0.2 * np.abs(x).max() / level)
+        s = finish(x, peak, os.path.join(ROOT, "assets", "audio", "voice", "npc", f))
+        print("npc", f, round(s, 2), round(peak, 2))
+
+
 def main(raw):
     for voice in "mf":
         src = os.path.join(raw, "voice", voice)
@@ -64,4 +78,7 @@ def main(raw):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    if sys.argv[1] == "--npc":
+        npc(sys.argv[2])
+    else:
+        main(sys.argv[1])

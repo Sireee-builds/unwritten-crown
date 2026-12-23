@@ -18,6 +18,7 @@ var _info_width := 600.0
 var _title_width := 250.0
 var _tab_width := 130.0
 var _focus_key := ""
+var _show_count := false
 var _name: Label
 var _info: Label
 var _action: Button
@@ -56,9 +57,21 @@ func _title(text: String, tabs: Array) -> void:
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(spacer)
-	head.add_child(UIBuild.label("Gold  %d" % InventoryManager.gold, &"GoldLabel"))
+	if _show_count:
+		head.add_child(_tally("bag_space", InventoryManager.items().size(), "Kinds of items you carry"))
+	head.add_child(_tally("gold", InventoryManager.gold, "Your gold"))
 	head.add_child(UIBuild.close_button(func() -> void: closed.emit()))
 	_box.add_child(head)
+
+
+## A small icon with its number.
+func _tally(art: String, n: int, tip: String) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 5)
+	row.tooltip_text = tip
+	row.add_child(UIBuild.icon("icons/" + art, 22))
+	row.add_child(UIBuild.label(str(n), &"GoldLabel"))
+	return row
 
 
 func _show_tab(i: int) -> void:
@@ -71,9 +84,14 @@ func _rebuild() -> void:
 	pass  # each window builds itself
 
 
-func _button(text: String, key: String, action: Callable, width := 120.0) -> Button:
-	var b := UIBuild.button(text, width)
+func _button(text: String, key: String, action: Callable, width := 120.0, main := false) -> Button:
+	var b := UIBuild.button(text, width, main)
 	b.custom_minimum_size.y = 34
+	return _keyed(b, key, action)
+
+
+## Wires a button and remembers it, so it keeps the focus when the window redraws.
+func _keyed(b: Button, key: String, action: Callable) -> Button:
 	b.set_meta("key", key)
 	AudioManager.wire_button(b)
 	b.pressed.connect(func() -> void:
@@ -112,6 +130,10 @@ func _slot(id: String, key: String, corner: String, on_pick: Callable, dim := fa
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if id != "" else HORIZONTAL_ALIGNMENT_CENTER
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(l)
+	if id != "" and id == selected and key.begins_with("worn_") == _worn_selected():
+		var corners := UIBuild.icon("ui/slot_selected", 0)
+		corners.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, -2)
+		b.add_child(corners)
 	b.pressed.connect(func() -> void:
 		_focus_key = key
 		AudioManager.play_sfx(&"ui_hover")
@@ -133,8 +155,13 @@ func _grid(columns := 7) -> GridContainer:
 	return grid
 
 
+## Whether what is selected is something worn (the bag) rather than carried.
+func _worn_selected() -> bool:
+	return false
+
+
 ## The description area under the grid.
-func _details(title: String, info: String, color := Palette.GOLD, action_text := "", action := Callable(), enabled := true) -> void:
+func _details(title: String, info: String, color := Palette.GOLD, action_text := "", action := Callable(), enabled := true, extra: Control = null) -> void:
 	var line := HSeparator.new()
 	_detail_host.add_child(line)
 	var row := HBoxContainer.new()
@@ -149,8 +176,11 @@ func _details(title: String, info: String, color := Palette.GOLD, action_text :=
 	_info.custom_minimum_size = Vector2(_info_width, 72)
 	text.add_child(_info)
 	row.add_child(text)
+	if extra != null:
+		row.add_child(extra)
 	if action_text != "":
-		_action = _button(action_text, "action", action, 150)
+		_action = _button(action_text, "action", action, 150, true)
+		_action.custom_minimum_size.y = 44
 		_action.disabled = not enabled
 		_action.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(_action)

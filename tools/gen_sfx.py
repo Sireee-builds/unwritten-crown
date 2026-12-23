@@ -1,11 +1,9 @@
-"""Gameplay sounds and the Greenfield field theme, synthesized in code.
+"""Gameplay sounds, synthesized in code.
 
 Run from the repository root:  python3 tools/gen_sfx.py
 Requires: numpy. Shares its synth helpers with tools/gen_audio.py.
 
-Outputs (16-bit mono WAV, 22.05 kHz) in assets/audio/sfx/ and
-assets/audio/music/greenfield.wav (a seamless loop in D dorian that
-restates the main motif's D - A - F - E - D gently on the harp).
+Outputs (16-bit mono WAV, 22.05 kHz) in assets/audio/sfx/.
 """
 import numpy as np
 
@@ -146,42 +144,6 @@ def footstep():
     return lowpass(noise(0.08), 0.2) * np.exp(-t * 60)
 
 
-def greenfield_theme():
-    """D dorian, 84 bpm, 32 beats: harp, low pad and a soft flute line."""
-    bpm = 84
-    beat = 60 / bpm
-    beats = 32
-    loop_len = int(SR * beat * beats)
-    tail = int(SR * 3)
-    buf = np.zeros(loop_len + tail)
-
-    def add(sig, at, gain):
-        s = int(SR * beat * at)
-        buf[s:s + len(sig)] += sig[:len(buf) - s] * gain
-
-    chords = [["D3", "F3", "A3", "C4"], ["G2", "B2", "D3", "F3"], ["C3", "E3", "G3", "B3"], ["A2", "C3", "E3", "G3"]]
-    for i, ch in enumerate(chords):
-        add(pad([note(ch[0]) / 2, note(ch[0])], beat * 8 + 1), i * 8, 0.35)
-        pattern = [0, 2, 1, 3, 2, 1, 3, 2]
-        for k in range(8):
-            add(pluck(note(ch[pattern[k]]) * 2, beat * 2, 0.45, 0.995), i * 8 + k, 0.2)
-    melody = [(0, "A4", 1.5), (1.5, "G4", 0.5), (2, "F4", 1), (3, "E4", 1), (4, "D4", 3),
-              (8, "D4", 1), (9, "E4", 1), (10, "F4", 1), (11, "G4", 1), (12, "A4", 3),
-              (16, "C5", 1.5), (17.5, "B4", 0.5), (18, "A4", 1), (19, "G4", 1), (20, "E4", 3),
-              (24, "D5", 2), (26, "A4", 1), (27, "F4", 1), (28, "E4", 2), (30, "D4", 2)]
-    for at, n, ln in melody:  # breathy flute: sine with vibrato and a noise attack
-        t = t_of(beat * ln + 0.3)
-        f = note(n)
-        vib = np.sin(2 * np.pi * 5 * t) * 0.004 * np.clip(t * 3, 0, 1)
-        tone_ = np.sin(2 * np.pi * np.cumsum(f * (1 + vib)) / SR) + 0.2 * np.sin(4 * np.pi * np.cumsum(f * (1 + vib)) / SR)
-        breath = lowpass(rng.uniform(-1, 1, len(t)), 0.3) * 0.08
-        add((tone_ + breath) * env_adsr(len(t), 0.06, 0.1, 0.8, 0.25), at, 0.22)
-    wet = reverb(buf, 0.3)
-    loop = wet[:loop_len].copy()
-    loop[:tail] += wet[loop_len:loop_len + tail]
-    return loop
-
-
 def metal(f, sec, decay):
     t = t_of(sec)
     return sum(np.sin(2 * np.pi * f * m * t) / (i + 1) for i, m in enumerate((1.0, 2.76, 5.4, 8.9))) * np.exp(-t * decay)
@@ -275,7 +237,6 @@ SOUNDS = {
 def main():
     for name, (fn, peak) in SOUNDS.items():
         write(fn(), "assets", "audio", "sfx", f"{name}.wav", peak=peak)
-    write(greenfield_theme(), "assets", "audio", "music", "greenfield.wav", peak=0.7)
 
 
 if __name__ == "__main__":

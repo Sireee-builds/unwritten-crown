@@ -3,8 +3,19 @@ extends ItemWindow
 ## Buying and selling at the village shop, and at the blacksmith also the
 ## improvement of what you wear.
 
+const MOST := 20  # at once
+
+var amount := 1
 var kind := "shop"
 var keeper := ""
+
+
+func _ready() -> void:
+	super._ready()
+	_panel.custom_minimum_size = Vector2.ZERO  # no larger than what it holds
+	_title_width = 170.0
+	_tab_width = 92.0
+	_info_width = 330.0
 
 
 func open(which: String, keeper_name: String) -> void:
@@ -32,7 +43,8 @@ func _rebuild() -> void:
 	row.add_theme_constant_override("separation", 18)
 	_box.add_child(row)
 	row.add_child(_keeper())
-	var grid := _grid(8)
+	var grid := _grid(6)
+	(grid.get_parent() as ScrollContainer).custom_minimum_size.y = 198  # three rows
 	var list: Array = []
 	match mode():
 		"Buy":
@@ -43,6 +55,10 @@ func _rebuild() -> void:
 			for slot in Equipment.SLOTS:
 				if not Shop.upgrade_cost(Equipment.item_in(slot)).is_empty():
 					list.append(Equipment.item_in(slot))
+	if not list.has(selected):  # something is always picked, so nothing sits empty
+		selected = list[0] if not list.is_empty() else ""
+		amount = 1
+		_focus_key = "item0" if _focus_key == "" else _focus_key
 	for i in list.size():
 		var id: String = list[i]
 		var corner := ""
@@ -70,7 +86,7 @@ func _keeper() -> Control:
 		pic.texture = portrait
 		pic.texture_filter = Art.filter_for(portrait)
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		pic.custom_minimum_size = Vector2(180, 180)
+		pic.custom_minimum_size = Vector2(150, 150)
 		box.add_child(pic)
 	else:
 		var view := CharacterView.new()
@@ -94,16 +110,21 @@ func _build_details(list: Array) -> void:
 			hint = "Pick something you wear. The smith needs gold and ore: mine it in the hills, or take scrap from goblins."
 		if mode() == "Sell" and list.is_empty():
 			hint = "You have nothing to sell yet."
-		_details("Esc to leave", hint, Palette.MUTED_TEXT)
+		_details("Nothing here", hint, Palette.MUTED_TEXT)
 		return
 	match mode():
 		"Buy":
-			_details("%s  ·  %d gold" % [GameData.item_name(selected), Shop.buy_price(selected)],
+			var price := Shop.buy_price(selected)
+			var gear := str(GameData.item(selected).get("type", "")) == "gear"
+			amount = clampi(amount, 1, 1 if gear else maxi(1, mini(MOST, InventoryManager.gold / price)))
+			_details("%s  ·  %d gold" % [GameData.item_name(selected), price * amount],
 				describe(selected) + "\nYou have %d." % InventoryManager.count(StringName(selected)),
-				color_of(selected), "Buy", _buy, Shop.buy_price(selected) <= InventoryManager.gold)
+				color_of(selected), "Buy", _buy, price <= InventoryManager.gold, null if gear else _amount_row(mini(MOST, InventoryManager.gold / price)))
 		"Sell":
-			_details("%s  ·  sells for %d" % [GameData.item_name(selected), Shop.sell_price(selected)],
-				describe(selected), color_of(selected), "Sell one", _sell)
+			var have := InventoryManager.count(StringName(selected))
+			amount = clampi(amount, 1, mini(MOST, have))
+			_details("%s  ·  sells for %d" % [GameData.item_name(selected), Shop.sell_price(selected) * amount],
+				describe(selected), color_of(selected), "Sell", _sell, true, _amount_row(mini(MOST, have)) if have > 1 else null)
 		"Improve":
 			var cost := Shop.upgrade_cost(selected)
 			var next := Equipment.stats_of(selected)
@@ -115,20 +136,47 @@ func _build_details(list: Array) -> void:
 				color_of(selected), "Improve", _improve, Shop.can_upgrade(selected))
 
 
+## Minus, the number, plus: how many to buy or sell at once.
+func _amount_row(most: int) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	for step in [-1, 1]:
+		var b := UIBuild.icon_button("plus" if step > 0 else "minus", 30, "More" if step > 0 else "Fewer")
+		_keyed(b, "plus" if step > 0 else "minus", func() -> void:
+			amount += step
+			_rebuild())
+		b.disabled = amount <= 1 if step < 0 else amount >= most
+		row.add_child(b)
+		if step < 0:
+			var n := UIBuild.label(str(amount), &"GoldLabel")
+			n.custom_minimum_size.x = 26
+			n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			n.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			row.add_child(n)
+	return row
+
+
 func _pick(id: String) -> void:
+	amount = 1
 	selected = id
 	_rebuild()
 
 
 func _buy() -> void:
-	if Shop.buy(selected):
+	var done := 0
+	while done < amount and Shop.buy(selected):
+		done += 1
+	if done > 0:
 		AudioManager.play_sfx(&"coin")
 		changed.emit()
 	_rebuild()
 
 
 func _sell() -> void:
-	if Shop.sell(selected):
+	var done := 0
+	while done < amount and Shop.sell(selected):
+		done += 1
+	if done > 0:
 		AudioManager.play_sfx(&"coin")
 		changed.emit()
 	_rebuild()

@@ -40,7 +40,7 @@ func interact_position() -> Vector2:
 
 
 func interact_prompt() -> String:
-	return "Open the chest"
+	return "Open"
 
 
 func can_interact() -> bool:

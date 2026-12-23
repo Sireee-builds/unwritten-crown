@@ -380,3 +380,64 @@ func world_tracker(scene: Node) -> void:
 		QuestManager.start(id)
 	QuestManager.record("gather", "wood", 5)
 	QuestManager.record("kill", "green_slime", 3)
+
+
+func before_world_kit() -> void:
+	before_world_new()
+
+
+## The pause menu with its music buttons.
+func world_kit(scene: Node) -> void:
+	scene.hud.close_dialogue()
+	scene.hud.toggle_menu()
+
+
+func before_world_news() -> void:
+	before_world_new()
+
+
+func world_news(scene: Node) -> void:
+	scene.hud.close_dialogue()
+	scene.hud._news.clear()
+	scene.hud.show_area("Quest complete", "Wolves at the Fence", "quest_done_banner")
+
+
+func before_world_fallen() -> void:
+	before_world_new()
+
+
+func world_fallen(scene: Node) -> void:
+	scene.hud.close_dialogue()
+	scene.hud.show_death()
+
+
+func before_world_level() -> void:
+	before_world_new()
+
+
+func world_level(scene: Node) -> void:
+	scene.hud.close_dialogue()
+	scene.hud._news.clear()
+	scene.hud._on_level_up(5)
+
+
+func before_world_buy() -> void:
+	before_world_shop()
+
+
+## Buying three potions at once.
+func world_buy(scene: Node) -> void:
+	world_shop(scene)
+	var shop: ShopWindow = scene.hud._shop
+	shop._focus_key = "item1"
+	shop._pick("minor_health_potion")
+	shop.amount = 3
+	shop._rebuild()
+
+
+func settings_controls(scene: Node) -> void:
+	scene._tabs.current_tab = 2
+
+
+func settings_display(scene: Node) -> void:
+	scene._tabs.current_tab = 1

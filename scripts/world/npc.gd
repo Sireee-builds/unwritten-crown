@@ -102,7 +102,7 @@ func interact_position() -> Vector2:
 
 
 func interact_prompt() -> String:
-	return "Talk to %s" % display_name()
+	return "Talk"
 
 
 func can_interact() -> bool:

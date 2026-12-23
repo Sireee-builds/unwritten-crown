@@ -35,6 +35,7 @@ var _gold_text: Label
 var _clock: Label
 var _area_label: Label
 var _minimap: Control
+var _dots := {}  # map badges by name
 var _mini_tex: Texture2D
 var _tracker: VBoxContainer
 var _character: CharacterPanel
@@ -45,11 +46,13 @@ var _shop: ShopWindow
 var _advanced_slot: Control
 var _level_hint: Label
 var _slots: Array = []  # [icon, shade, ability index or -1/-2/-3]
-var _prompt: Label
+var _prompt: PanelContainer
+var _clock_icon: TextureRect
 var _toasts: VBoxContainer
 var _banner: Label
 var _banner_sub: Label
 var _banner_back: TextureRect
+var _news: Array = []  # announcements waiting their turn
 var _dialogue: PanelContainer
 var _dlg_portrait: CharacterView
 var _dlg_painted: TextureRect
@@ -239,9 +242,9 @@ func _build_status() -> void:
 	for r in rows:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
-		var name := _small(r[0], Palette.MUTED_TEXT, 12)
-		name.custom_minimum_size.x = 30
-		row.add_child(name)
+		var mark := UIBuild.icon("icons/" + r[0].to_lower(), 18)
+		mark.tooltip_text = r[0]
+		row.add_child(mark)
 		var bar := _bar(r[1], 170, 12 if r[0] != "EXP" else 7)
 		row.add_child(bar)
 		var text := _small("", Palette.BONE, 12)
@@ -259,8 +262,7 @@ func _build_status() -> void:
 				_exp_text = text
 	var purse := HBoxContainer.new()
 	purse.add_theme_constant_override("separation", 6)
-	if Art.codex("hud/gold.png") != null:
-		purse.add_child(_picture(Art.codex("hud/gold.png"), 18))
+	purse.add_child(UIBuild.icon("icons/gold", 18))
 	_gold_text = _small("", Palette.GOLD, 13)
 	purse.add_child(_gold_text)
 	box.add_child(purse)
@@ -285,7 +287,7 @@ func _refresh_status() -> void:
 	_exp_bar.max_value = need
 	_exp_bar.value = int(ch.get("exp", 0))
 	_exp_text.text = "%d / %d" % [int(ch.get("exp", 0)), need]
-	_gold_text.text = "Gold  %d" % InventoryManager.gold
+	_gold_text.text = "%d gold" % InventoryManager.gold
 	var waiting: bool = Progression.attribute_points() > 0 or Progression.skill_points() > 0 or Progression.can_specialize()
 	_level_hint.text = "Points to spend  ·  press C" if waiting else ""
 
@@ -331,15 +333,23 @@ func _build_minimap() -> void:
 	_area_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	holder.add_child(_area_label)
 	_clock = _outlined("", Palette.BONE)
-	_clock.add_theme_font_size_override("font_size", 12)
-	_clock.position = Vector2(0, MINI_SIZE.y + 1)
-	_clock.size = Vector2(MINI_SIZE.x, 16)
-	_clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	holder.add_child(_clock)
+	_clock.add_theme_font_size_override("font_size", 11)
+	var time := HBoxContainer.new()
+	time.alignment = BoxContainer.ALIGNMENT_CENTER
+	time.add_theme_constant_override("separation", 5)
+	time.position = Vector2(0, MINI_SIZE.y + 1)
+	time.size = Vector2(MINI_SIZE.x, 18)
+	time.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_clock_icon = UIBuild.icon("icons/day", 17)
+	time.add_child(_clock_icon)
+	time.add_child(_clock)
+	holder.add_child(time)
 
 
 func _refresh_clock() -> void:
 	_clock.text = "Day %d  ·  %s  ·  %s" % [TimeManager.day, TimeManager.time_string(), TimeManager.period_name()]
+	var sky: String = {"Morning": "morning", "Afternoon": "day", "Evening": "evening"}.get(TimeManager.period_name(), "night")
+	_clock_icon.texture = Art.codex("kit/icons/%s.png" % sky)
 
 
 ## Draws the neighbourhood around the player in the corner.
@@ -350,22 +360,44 @@ func _draw_minimap(c: Control) -> void:
 	var to_screen := func(world_pos: Vector2) -> Vector2: return origin + world_pos / MINI_SCALE * scale
 	var shown := Rect2(origin, Vector2(_mini_tex.get_size()) * scale).intersection(Rect2(Vector2.ZERO, c.size))
 	c.draw_texture_rect_region(_mini_tex, shown, Rect2((shown.position - origin) / scale, shown.size / scale))
-	var font := ThemeDB.fallback_font
+	# People and quests first; houses and things to gather only where there is room.
+	var taken: Array[Vector2] = []
+	var people: Array = []
+	for n in get_tree().get_nodes_in_group("npcs"):
+		var at: Vector2 = to_screen.call(n.position)
+		people.append([n.marker(), at])
+		taken.append(at)
+	for group in ["doors", "gather"]:
+		for n in get_tree().get_nodes_in_group(group):
+			var at: Vector2 = to_screen.call(n.position)
+			if not shown.grow(6.0).has_point(at) or (group == "gather" and not n.available) \
+					or taken.any(func(t: Vector2) -> bool: return t.distance_to(at) < 13.0):
+				continue
+			taken.append(at)
+			_dot(c, "door" if group == "doors" else n.kind, at, 12.0)
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if e.is_alive() and e.position.distance_to(p) < 700:
-			c.draw_rect(Rect2(to_screen.call(e.position) - Vector2(1.5, 1.5), Vector2(3, 3)), Color("d0584a"))
-	for n in get_tree().get_nodes_in_group("npcs"):
-		var m: String = n.marker()
-		var at: Vector2 = to_screen.call(n.position)
-		c.draw_circle(at, 2.5, Palette.BONE if m == "" else Palette.GOLD)
-		if m == "!" or m == "?":
-			c.draw_string_outline(font, at + Vector2(-3, -4), m, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 3, Palette.OBSIDIAN)
-			c.draw_string(font, at + Vector2(-3, -4), m, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Palette.GOLD)
-	var pp: Vector2 = to_screen.call(p)
+			_dot(c, "enemy", to_screen.call(e.position), 8.0)
+	for who in people:
+		match who[0]:
+			"!":
+				_dot(c, "quest_available", who[1], 14.0)
+			"?":
+				_dot(c, "quest_turn_in", who[1], 14.0)
+			_:
+				_dot(c, "villager", who[1], 8.0)
 	var dir: Vector2 = world.player.aim if world.player.velocity.length() < 5 else world.player.velocity.normalized()
-	var tri := PackedVector2Array([pp + dir * 6, pp + dir.orthogonal() * 4 - dir * 3, pp - dir.orthogonal() * 4 - dir * 3])
-	c.draw_colored_polygon(tri, Palette.BONE)
-	c.draw_polyline(PackedVector2Array([tri[0], tri[1], tri[2], tri[0]]), Palette.OBSIDIAN, 1.0)
+	c.draw_set_transform(to_screen.call(p), dir.angle() + PI / 2.0, Vector2.ONE)
+	_dot(c, "player_arrow", Vector2.ZERO, 15.0)
+	c.draw_set_transform(Vector2.ZERO)
+
+
+## A map badge, `side` pixels wide. Kept in hand: see WorldMap._painting.
+func _dot(c: Control, kind: String, at: Vector2, side: float) -> void:
+	if not _dots.has(kind):
+		var badge := Art.codex("kit/markers/%s.png" % kind)
+		_dots[kind] = badge if badge != null else Art.codex("markers/%s.png" % kind)
+	c.draw_texture_rect(_dots[kind], Rect2(at - Vector2.ONE * side / 2.0, Vector2.ONE * side), false)
 
 
 # --- quest tracker --------------------------------------------------------------
@@ -448,7 +480,8 @@ func _refresh_tracker() -> void:
 			var count := "Done" if done else ("%d/%d" % [have, need] if need > 1 else "")
 			_tracker.add_child(_goal(str(objs[i].label), count, Palette.MUTED_TEXT if done else Palette.BONE))
 			if need > 1 and not done:
-				var bar := _bar(EXP_COLOR, 0, 5)
+				var bar := _bar(EXP_COLOR, 0, 8)
+				UIBuild.style_progress(bar)
 				bar.max_value = need
 				bar.value = have
 				_tracker.add_child(bar)
@@ -591,15 +624,16 @@ func _refresh_skillbar() -> void:
 
 # --- prompt, toasts, banners ------------------------------------------------------
 func _build_feedback() -> void:
-	_prompt = _outlined("", Palette.BONE)
-	_prompt.add_theme_font_size_override("font_size", 15)
-	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_prompt.size = Vector2(260, 24)
+	_prompt = PanelContainer.new()  # only the key: what it does is in plain sight
+	_prompt.custom_minimum_size = Vector2(24, 24)
+	_prompt.add_theme_stylebox_override("panel", HdBox.create("ui/key_cap", HdBox.Mode.WHOLE, 0.0, Vector2(6, 0)))
+	_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_prompt.visible = false
 	_root.add_child(_prompt)
-	if Art.codex("hud/interact.png") != null:
-		var hand := _picture(Art.codex("hud/interact.png"), 30)
-		hand.position = Vector2(115, -32)  # above the middle of the words
-		_prompt.add_child(hand)
+	var key := _small(InputManager.binding_label(&"interact"), Palette.GOLD, 13)
+	key.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	key.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_prompt.add_child(key)
 	_toasts = VBoxContainer.new()
 	_toasts.anchor_top = 1.0
 	_toasts.anchor_bottom = 1.0
@@ -612,7 +646,7 @@ func _build_feedback() -> void:
 	_root.add_child(_toasts)
 	_banner_back = TextureRect.new()
 	_banner_back.texture = Art.codex("ui/banner.png")
-	_banner_back.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_banner_back.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_banner_back.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_banner_back.anchor_left = 0.5
 	_banner_back.anchor_right = 0.5
@@ -636,8 +670,9 @@ func _build_feedback() -> void:
 	_banner.modulate.a = 0.0
 	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_banner)
-	_banner_sub = _outlined("", Palette.GOLD)
-	_banner_sub.add_theme_font_size_override("font_size", 13)
+	_banner_sub = _outlined("", Palette.BONE)
+	_banner_sub.add_theme_constant_override("outline_size", 7)
+	_banner_sub.add_theme_font_size_override("font_size", 14)
 	_banner_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_banner_sub.anchor_left = 0.5
 	_banner_sub.anchor_right = 0.5
@@ -662,14 +697,40 @@ func toast(text: String, color := Palette.BONE) -> void:
 	tw.tween_callback(l.queue_free)
 
 
-func show_area(name: String, sub := "") -> void:
-	_banner.text = name
-	_banner_sub.text = sub
-	for n in [_banner_back, _banner, _banner_sub]:
-		var tw: Tween = n.create_tween()
-		tw.tween_property(n, "modulate:a", 1.0, 0.4)
-		tw.tween_interval(1.8)
-		tw.tween_property(n, "modulate:a", 0.0, 0.8)
+## Announces a place, or with `art` a level or a finished quest. One at a time.
+func show_area(name: String, sub := "", art := "") -> void:
+	_news.append([name, sub, art])
+	if _news.size() == 1:
+		_show_news()
+
+
+func _show_news() -> void:
+	_banner.text = _news[0][0]
+	_banner_sub.text = _news[0][1]
+	var art: String = _news[0][2]
+	var big := art != ""
+	_banner_back.texture = Art.codex("kit/ui/%s.png" % art) if big else Art.codex("ui/banner.png")
+	var half := Vector2(180, 48) if big else Vector2(170, 23)
+	_banner_back.offset_left = -half.x
+	_banner_back.offset_right = half.x
+	_banner_back.offset_top = 97 - half.y
+	_banner_back.offset_bottom = 97 + half.y
+	var shift := 22.0 if art == "quest_done_banner" else 0.0  # the seal takes the left end
+	_banner.offset_left = -400 + shift
+	_banner.offset_right = 400 + shift
+	_banner_sub.offset_top = 148 if big else 122
+	var tw := create_tween()
+	var seen := 0.7 if big else 1.0  # the large ribbons let the world show through
+	for step in [[1.0, 0.4], [0.0, 0.8]]:
+		if step[0] == 0.0:
+			tw.tween_interval(1.8)
+		tw.tween_property(_banner_back, "modulate:a", step[0] * seen, step[1])
+		tw.parallel().tween_property(_banner, "modulate:a", step[0], step[1])
+		tw.parallel().tween_property(_banner_sub, "modulate:a", step[0], step[1])
+	tw.tween_callback(func() -> void:
+		_news.pop_front()
+		if not _news.is_empty():
+			_show_news())
 
 
 func _on_level_up(level: int) -> void:
@@ -678,7 +739,7 @@ func _on_level_up(level: int) -> void:
 		news = "New skill: %s. Press V." % Progression.advanced_ability().name
 	elif level == int(Progression.skills().specialization_level):
 		news = "You may now choose a specialisation. Press C."
-	show_area("Level %d" % level, news)
+	show_area("Level %d" % level, news, "level_up_banner")
 	world.player.say("level_up", "level_up")
 	AudioManager.play_sfx(&"level_up")
 	Fx.ring(world.fx_layer, world.player.position, true, 3.0, 0.9)
@@ -691,10 +752,9 @@ func _process(_delta: float) -> void:
 	_refresh_skillbar()
 	_refresh_boss()
 	var it: Node = world.current_interactable
-	if it != null and not is_modal():
+	if it != null and not is_modal() and not _death.visible:
 		var screen: Vector2 = world.get_viewport().get_canvas_transform() * (it.interact_position() + Vector2(0, 20))
-		_prompt.text = "E   %s" % it.interact_prompt()
-		_prompt.position = screen - Vector2(130, 12)
+		_prompt.position = (screen - Vector2(_prompt.size.x / 2.0, 12)).round()
 		_prompt.visible = true
 	else:
 		_prompt.visible = false
@@ -794,7 +854,7 @@ func _set_buttons(buttons: Array) -> void:
 		c.queue_free()
 	var first: Button = null
 	for b in buttons:
-		var btn := UIBuild.button(b[0], 140)
+		var btn := UIBuild.button(b[0], 140, first == null and not b[0] in ["Farewell", "Not now"])
 		AudioManager.wire_button(btn)
 		btn.pressed.connect(b[1])
 		_dlg_buttons.add_child(btn)
@@ -806,6 +866,7 @@ func _set_buttons(buttons: Array) -> void:
 
 func close_dialogue() -> void:
 	_dialogue.visible = false
+	AudioManager.stop_voice()
 	_set_paused()
 
 
@@ -831,7 +892,9 @@ func open_npc(npc: Npc) -> void:
 			_show_dialogue(npc.display_name(), title, [str(def.get("progress", ""))], _service(npc) + [["Farewell", close_dialogue]], portrait)
 			return
 	var lines: Array = npc.def.get("lines", ["..."])
-	_show_dialogue(npc.display_name(), title, [lines[randi() % lines.size()]], _service(npc) + [["Farewell", close_dialogue]], portrait)
+	var n := randi() % lines.size()
+	_show_dialogue(npc.display_name(), title, [lines[n]], _service(npc) + [["Farewell", close_dialogue]], portrait)
+	AudioManager.play_npc_line(npc.npc_id, n)
 
 
 ## The "trade" button of a shopkeeper or smith.
@@ -878,6 +941,7 @@ func _turn_in(id: StringName, npc: Npc) -> void:
 		close_dialogue()
 		return
 	AudioManager.play_sfx(&"quest_complete")
+	show_area("Quest complete", str(QuestManager.definition(id).name), "quest_done_banner")
 	var parts := ["+%d EXP" % r.exp, "+%d gold" % r.gold]
 	for item_id in r.get("items", {}):
 		parts.append("%s x%d" % [GameData.item_name(item_id), int(r.items[item_id])])
@@ -966,7 +1030,6 @@ func _build_menu() -> void:
 	_menu.visible = false
 	_root.add_child(_menu)
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size.x = 660
 	UIBuild.window_frame(panel, 28.0)
 	_menu.add_child(panel)
 	_menu_box = VBoxContainer.new()
@@ -1001,14 +1064,27 @@ func _show_menu_page(status := "") -> void:
 	_menu_box.add_child(head)
 	var first: Button = null
 	for entry in [["Resume", toggle_menu], ["Save Game", _show_save_page], ["Main Menu", _to_main_menu], ["Quit Game", GameManager.quit_game]]:
-		var b := UIBuild.button(entry[0], 600)
+		var b := UIBuild.button(entry[0], 210, first == null)
+		b.custom_minimum_size.y = 42
+		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		AudioManager.wire_button(b, &"ui_back" if entry[0] == "Resume" else &"ui_confirm")
 		b.pressed.connect(entry[1])
 		_menu_box.add_child(b)
 		if first == null:
 			first = b
-	_menu_box.add_child(UIBuild.label(status, &"MutedLabel", true))
-	_menu_box.add_child(UIBuild.label("WASD move  ·  left mouse attack  ·  Q R F V skills  ·  Space dodge  ·  E interact  ·  1 potion", &"MutedLabel", true))
+	var music := HBoxContainer.new()
+	music.alignment = BoxContainer.ALIGNMENT_CENTER
+	music.add_theme_constant_override("separation", 12)
+	music.add_child(UIBuild.label("Music", &"MutedLabel"))
+	music.add_child(UIBuild.theme_picker(104, 32))
+	_menu_box.add_child(music)
+	if status != "":
+		var news := UIBuild.label(status, &"GoldLabel")
+		news.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_menu_box.add_child(news)
+	var keys := _small("WASD move  ·  Left mouse attack  ·  Q R F V skills  ·  Space dodge  ·  E interact  ·  1 potion")
+	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_menu_box.add_child(keys)
 	first.grab_focus()
 
 
@@ -1055,8 +1131,15 @@ func _build_death() -> void:
 	_death_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_death_text.offset_left = -400
 	_death_text.offset_right = 400
-	_death_text.offset_top = -40
+	_death_text.offset_top = 10
 	_death.add_child(_death_text)
+	var emblem := UIBuild.icon("ui/death_emblem", 180)
+	emblem.set_anchors_preset(Control.PRESET_CENTER)
+	emblem.offset_left = -90
+	emblem.offset_right = 90
+	emblem.offset_top = -175
+	emblem.offset_bottom = 5
+	_death.add_child(emblem)
 
 
 func show_death() -> void:

@@ -134,18 +134,11 @@ func _detail(box: VBoxContainer, id: StringName) -> void:
 		line.add_child(text)
 		var bar := ProgressBar.new()
 		bar.show_percentage = false
-		bar.custom_minimum_size = Vector2(130, 10)
+		bar.custom_minimum_size = Vector2(140, 13)
 		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		bar.max_value = need
 		bar.value = n
-		var back := StyleBoxFlat.new()
-		back.bg_color = Palette.OBSIDIAN_DEEP
-		back.border_color = Palette.ASHEN
-		back.set_border_width_all(1)
-		var fill := StyleBoxFlat.new()
-		fill.bg_color = Color("6f9a5c") if n >= need else Palette.GOLD
-		bar.add_theme_stylebox_override("background", back)
-		bar.add_theme_stylebox_override("fill", fill)
+		UIBuild.style_progress(bar, Color(0.62, 0.95, 0.6) if n >= need else Color.WHITE)
 		line.add_child(bar)
 		var num := UIBuild.label("%d / %d" % [n, need])
 		num.custom_minimum_size.x = 52
@@ -155,8 +148,12 @@ func _detail(box: VBoxContainer, id: StringName) -> void:
 	var r: Dictionary = def.get("rewards", {})
 	var rewards := HBoxContainer.new()
 	rewards.add_theme_constant_override("separation", 14)
-	rewards.add_child(UIBuild.label("%d EXP" % int(r.get("exp", 0))))
-	rewards.add_child(UIBuild.label("%d gold" % int(r.get("gold", 0))))
+	for pay in [["exp", "%d EXP"], ["gold", "%d gold"]]:
+		var amount := HBoxContainer.new()
+		amount.add_theme_constant_override("separation", 5)
+		amount.add_child(UIBuild.icon("icons/" + pay[0], 22))
+		amount.add_child(UIBuild.label(pay[1] % int(r.get(pay[0], 0))))
+		rewards.add_child(amount)
 	for item_id in r.get("items", {}):
 		var icon := TextureRect.new()
 		icon.texture = Art.item_icon(item_id)
