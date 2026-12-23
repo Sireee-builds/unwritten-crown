@@ -5,13 +5,17 @@ extends Control
 ##               their name and trade, and the choices at the foot
 ##   show_story  narration: a page in the middle of a darkened screen, with a
 ##               heading, and the keys drawn as key caps on the last page
-## The words appear as they are spoken; the first press shows the rest at once.
+## Spoken words appear as they are said, and the first press shows the rest at
+## once. Story pages never type: they fade in, fade over and fade out.
 
 signal page_wanted  # Continue was chosen
 signal close_wanted
 
 const LETTERS_A_SECOND := 62.0
 const FACE := 208.0
+const PANEL_FADE := 0.55  # seconds the story panel takes to come and go
+const PAGE_OUT := 0.3
+const PAGE_IN := 0.45
 
 var _shade: ColorRect
 var _talk: PanelContainer
@@ -33,6 +37,9 @@ var _story_dots: Dots
 var _close: Button
 var _typing: Tween
 var _open: Tween
+var _page: VBoxContainer  # everything on a story page, inside the panel
+var _turning: Tween
+var _busy := false  # a page is fading out, or the panel is leaving
 
 
 ## Small marks for the pages of a longer speech.
@@ -186,12 +193,13 @@ func _build_story() -> void:
 	middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(middle)
 	_story = PanelContainer.new()
-	_story.custom_minimum_size = Vector2(760, 330)
+	_story.custom_minimum_size = Vector2(760, 404)  # tall enough for every page, so it never jumps
 	_story.add_theme_stylebox_override("panel", TalkFrame.create(62, 34, 62, 28))
 	middle.add_child(_story)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	_story.add_child(box)
+	_page = box
 	_story_kicker = UIBuild.label("", &"MutedLabel")
 	_story_kicker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_story_kicker)
@@ -239,6 +247,9 @@ func _choice_row() -> HBoxContainer:
 ## and the painted portraits need.
 func show_talk(who: String, trade: String, words: String, page: int, pages: int, choices: Array, portrait: Dictionary) -> void:
 	var fresh := not visible or not _talk.visible
+	if _turning != null:
+		_turning.kill()
+	_busy = false
 	_story.visible = false
 	_talk.visible = true
 	_shade.color = Color(0, 0, 0, 0.28)
@@ -256,18 +267,36 @@ func show_talk(who: String, trade: String, words: String, page: int, pages: int,
 	_fill_choices(_choices, choices)
 	_begin(_words, words)
 	if fresh:
-		_rise([_talk, _face_frame])
+		_rise(0.16)
 
 
 ## One page of narration. `keys` lists [[key caps], what they do] for the last page.
 func show_story(kicker: String, heading: String, words: String, page: int, pages: int, choices: Array, keys := []) -> void:
-	var fresh := not visible or not _story.visible
+	var fill := _fill_story.bind(kicker, heading, words, page, pages, choices, keys)
+	if _turning != null:
+		_turning.kill()
+	_busy = false
+	if visible and _story.visible and _fades():  # the next page: over from the last one
+		_busy = true
+		_turning = create_tween()
+		_turning.tween_property(_page, "modulate:a", 0.0, PAGE_OUT).set_trans(Tween.TRANS_SINE)
+		_turning.tween_callback(fill)
+		_turning.tween_callback(func() -> void: _busy = false)
+		_turning.tween_property(_page, "modulate:a", 1.0, PAGE_IN).set_trans(Tween.TRANS_SINE)
+		return
 	_talk.visible = false
 	_face_frame.visible = false
 	_story.visible = true
 	_shade.color = Color(0.01, 0.01, 0.025, 0.66)
+	_page.modulate.a = 1.0
+	fill.call()
+	_rise(PANEL_FADE)
+
+
+func _fill_story(kicker: String, heading: String, words: String, page: int, pages: int, choices: Array, keys: Array) -> void:
 	_story_kicker.text = kicker
 	_story_head.text = heading
+	_story_words.text = words
 	_story_words.visible = keys.is_empty()
 	_story_keys.visible = not keys.is_empty()
 	for c in _story_keys.get_children():
@@ -277,9 +306,28 @@ func show_story(kicker: String, heading: String, words: String, page: int, pages
 		_story_keys.add_child(_key_row(k[0], k[1]))
 	_story_dots.set_pages(pages, page)
 	_fill_choices(_story_choices, choices)
-	_begin(_story_words, words)
-	if fresh:
-		_rise([_story])
+
+
+## Fades the story panel away, then calls `done`. Returns false when there is
+## no story to fade; true too while it is already on its way out.
+func fade_away(done: Callable) -> bool:
+	if not visible or not _story.visible or not _fades():
+		return false
+	if _busy and _open != null and _open.is_running():
+		return true
+	if _turning != null:
+		_turning.kill()
+	_busy = true
+	if _open != null:
+		_open.kill()
+	_open = create_tween()
+	_open.tween_property(self, "modulate:a", 0.0, PANEL_FADE).set_trans(Tween.TRANS_SINE)
+	_open.tween_callback(done)
+	return true
+
+
+func _fades() -> bool:
+	return DisplayServer.get_name() != "headless"
 
 
 func _key_row(caps: Array, does: String) -> HBoxContainer:
@@ -356,21 +404,22 @@ func _begin(l: Label, words: String) -> void:
 
 ## Shows all the words. Returns false if they already were.
 func finish_words() -> bool:
+	if _busy:
+		return true  # a page is turning: the press is taken, nothing more
 	if _typing == null or not _typing.is_running():
 		return false
 	_typing.kill()
 	_words.visible_ratio = 1.0
-	_story_words.visible_ratio = 1.0
 	return true
 
 
-func _rise(parts: Array) -> void:
+func _rise(seconds: float) -> void:
 	visible = true
 	if _open != null:
 		_open.kill()
 	modulate.a = 0.0
 	_open = create_tween()
-	_open.tween_property(self, "modulate:a", 1.0, 0.16)
+	_open.tween_property(self, "modulate:a", 1.0, seconds).set_trans(Tween.TRANS_SINE)
 
 
 ## A click on the words themselves also shows the rest.
@@ -381,5 +430,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func close() -> void:
 	visible = false
+	_busy = false
+	for t: Tween in [_open, _turning]:
+		if t != null:
+			t.kill()
 	if _typing != null:
 		_typing.kill()

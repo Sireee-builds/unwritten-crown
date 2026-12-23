@@ -827,6 +827,11 @@ func _next_page() -> void:
 
 
 func close_dialogue() -> void:
+	if not _dialogue.fade_away(_end_dialogue):  # a story fades out first
+		_end_dialogue()
+
+
+func _end_dialogue() -> void:
 	_dialogue.close()
 	_put_away([])
 	AudioManager.stop_voice()
