@@ -280,7 +280,7 @@ The text must be spelled exactly **THE UNWRITTEN CROWN**. Check every letter bef
 | `menu_divider.png` | 1024×64 | ornamental line |
 
 ## 17. Villager portraits — `batch3/portraits/`
-Painted busts in the **same style and framing** as `codex_assets/portraits/blacksmith.png`, 1024×1024, opaque background that fits the person.
+Painted busts in the **same style and framing** as `assets/codex/portraits/blacksmith.png`, 1024×1024, opaque background that fits the person.
 
 | File | Who |
 |---|---|
