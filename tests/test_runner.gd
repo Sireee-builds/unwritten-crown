@@ -43,6 +43,8 @@ func _run() -> void:
 	_test_progression()
 	_test_phase_four()
 	_test_voices()
+	_test_gear_and_shops()
+	await _test_greenfield()
 	await _test_begin_and_continue()
 	_clean()
 	print("\n%d passed, %d failed" % [_passed, _failed.size()])
@@ -378,7 +380,7 @@ func _test_world_movement() -> void:
 	world.hud.close_dialogue()
 	check(not get_tree().paused, "closing the narration lets the world run")
 	var p: Player = world.player
-	check(world.size == Vector2(3584, 2560), "the map is 112 x 80 tiles")
+	check(world.size == Vector2(5376, 3456), "the map is 168 x 108 tiles")
 	check(world.area_at(p.position) == "Ashbrook", "a new game starts in Ashbrook")
 	var start := p.position
 	Input.action_press("move_right")
@@ -486,7 +488,7 @@ func _test_world_quests() -> void:
 	var npcs := {}
 	for n in get_tree().get_nodes_in_group("npcs"):
 		npcs[n.npc_id] = n
-	check(npcs.size() == 7, "seven villagers live in Ashbrook")
+	check(npcs.size() == 9, "nine people live in Ashbrook, a shopkeeper and a smith among them")
 	check(npcs.mother.marker() == "!" and npcs.hunter.marker() == "!" and npcs.farmer.marker() == "!",
 		"the mother, hunter and farmer have work to offer")
 	check(npcs.elder.marker() == "", "the elder waits until the family's chores are done")
@@ -609,6 +611,132 @@ func _test_voices() -> void:
 	check(AudioManager.voice_path("m", "attack") != first, "the same shout is never chosen twice running")
 
 
+func _test_gear_and_shops() -> void:
+	print("Bag, gear, shop and forge")
+	var world := get_tree().current_scene
+	var p: Player = world.player
+	var ch := GameManager.character
+	var missing: Array = []
+	for id in GameData.item_ids():
+		if not ResourceLoader.exists("res://assets/ui/icons/item/%s.png" % id):
+			missing.append(id)
+		var item := GameData.item(id)
+		if item.get("type", "") == "gear" and item.slot != "accessory":
+			for pres in ["masculine", "feminine", "neutral"]:
+				var name: String = "weapon_%s_%s" % [item["class"], item.look] if item.slot == "weapon" else "%s_%s" % [item.slot, item.look]
+				if not ResourceLoader.exists("res://assets/characters/walk/gear/%s_%s.png" % [name, pres]):
+					missing.append(name + "_" + pres)
+	check(missing.is_empty(), "every item has an icon and every piece of gear shows on the character %s" % [missing])
+	check(Equipment.item_in("weapon") == "ash_bow", "an archer starts with a bow in hand")
+	InventoryManager.add_gold(5000)
+	var gold := InventoryManager.gold
+	check(not Shop.stock("smith").has("iron_sword") and Shop.stock("smith").has("hunter_bow"), "the smith offers your class's weapons")
+	check(Shop.buy("iron_helm") and InventoryManager.gold == gold - Shop.buy_price("iron_helm"), "buying takes gold and fills the bag")
+	var defence := Equipment.stat("defense")
+	var max_hp := p.max_hp()
+	var layers: int = p.rig.get_child_count()
+	check(Equipment.equip("iron_helm") and InventoryManager.count(&"iron_helm") == 0, "wearing it takes it out of the bag")
+	p.refresh_gear()
+	check(Equipment.stat("defense") == defence + 3 and p.max_hp() == max_hp + 12, "and it raises defence and HP")
+	check(Shop.buy("padded_vest") and Equipment.equip("padded_vest"), "armour can be worn too")
+	p.refresh_gear()
+	check(p.rig.get_child_count() > layers, "and the character shows it")
+	check(not Equipment.equip("iron_sword"), "nothing that is not carried can be worn")
+	InventoryManager.add_item(&"iron_sword")
+	check(Equipment.refusal("iron_sword") != "", "an archer cannot use a sword")
+	check(Shop.sell("iron_sword") and InventoryManager.count(&"iron_sword") == 0, "what you cannot use can be sold")
+	check(not Shop.sell("ashwood_grip"), "quest rewards are not for sale")
+	check(Equipment.unequip("armor") and InventoryManager.count(&"padded_vest") == 1, "armour comes off into the bag")
+	check(not Equipment.unequip("weapon"), "the weapon can only be swapped")
+	check(not Shop.can_upgrade("ash_bow"), "the smith needs ore")
+	InventoryManager.add_item(&"copper_ore", 3)
+	var attack := Equipment.stat("attack")
+	check(Shop.upgrade("ash_bow") and Equipment.stat("attack") == attack + 2, "an improved weapon hits harder")
+	check(Equipment.item_name("ash_bow") == "Ash Bow +1", "and says so")
+	world.hud.toggle_bag()
+	check(world.hud._bag.visible and get_tree().paused, "I opens the bag and pauses")
+	world.hud.toggle_bag()
+	for kind in ["shop", "smith"]:
+		world.hud.open_shop(kind, "Keeper")
+		check(world.hud._shop.visible, "the %s window opens" % kind)
+		world.hud.close_shop()
+	check(not get_tree().paused, "closing them resumes")
+
+
+func _test_greenfield() -> void:
+	print("Greenfield")
+	var world := get_tree().current_scene
+	var p: Player = world.player
+	var found := {}
+	for e in get_tree().get_nodes_in_group("enemies"):
+		found[e.id] = true
+		if not world.is_walkable(e.home) and not e is Boss:
+			found["stuck"] = true
+	for id in ["green_slime", "wild_boar", "forest_wolf", "goblin_scout", "goblin_warrior", "forest_guardian", "ancient_beast"]:
+		check(found.has(id), "%s roams Greenfield" % id)
+	check(not found.has("stuck"), "no enemy starts inside a wall")
+	var chests := get_tree().get_nodes_in_group("chests")
+	check(chests.size() == 9 and chests.all(func(c): return world.map.sprites.has("chest")), "nine chests are hidden about the map")
+	var chest: Chest = chests[0]
+	var gold := InventoryManager.gold
+	check(not chest.interact(world).is_empty() and InventoryManager.gold > gold, "a chest gives its treasure")
+	check(chest.interact(world).is_empty() and chest.is_opened(), "and only once")
+	var ore: GatherNode = null
+	for g in get_tree().get_nodes_in_group("gather"):
+		if g.kind == "copper":
+			ore = g
+	var had := InventoryManager.count(&"copper_ore")
+	check(ore != null and ore.interact(world) >= 1 and InventoryManager.count(&"copper_ore") > had, "copper can be mined")
+	var unreachable: Array = []
+	for c in chests:
+		if not world.is_walkable(c.position + Vector2(0, 18)):
+			unreachable.append(c.chest_id)
+	check(unreachable.is_empty(), "every chest can be walked up to %s" % [unreachable])
+
+	var boss: Boss = get_tree().get_first_node_in_group("boss")
+	check(world.is_walkable(boss.position) and world.area_at(boss.position) == "Ancient Beast Den", "the beast waits in its den")
+	p.position = boss.home + Vector2(-90, 0)
+	p.revive()
+	for i in 4:
+		await get_tree().physics_frame
+	check(boss.engaged, "it wakes when you come close")
+	var enemies := get_tree().get_nodes_in_group("enemies").size()
+	boss.summon()
+	check(get_tree().get_nodes_in_group("enemies").size() == enemies + 2, "it can call wolves")
+	boss.take_hit(boss.max_hp / 2 + 1, false, p.global_position)
+	check(boss.enraged and boss.state != Enemy.State.DEAD, "below half health it is enraged")
+	for move in ["slam", "shockwave"]:
+		p.revive()
+		p._invuln = 0.0
+		p.position = boss.position + Vector2(-70, 0)
+		var hp := p.hp()
+		var evasion: float = GameManager.character.modifiers.get("evasion", 0.0)
+		GameManager.character.modifiers.evasion = 0.0
+		boss.start_move(move, p.position - boss.position)
+		for i in 90:
+			p.position = boss.position + Vector2(-70, 0)
+			await get_tree().physics_frame
+			if p.hp() < hp:
+				break
+		GameManager.character.modifiers.evasion = evasion
+		check(p.hp() < hp, "its %s hurts whoever stands there" % move)
+	p.revive()
+	p.position = boss.home + Vector2(-600, 200)
+	for i in 4:
+		await get_tree().physics_frame
+	check(not boss.engaged and boss.hp == boss.max_hp, "leaving the den lets it recover")
+	var quests := QuestManager.to_dict()
+	QuestManager.reset()
+	boss.take_hit(99999, false, p.global_position)
+	await get_tree().physics_frame
+	check(EventManager.get_flag(Boss.FLAG) and InventoryManager.count(&"guardian_armor") >= 1
+		and InventoryManager.count(&"ancient_beast_fang") >= 1, "slaying it yields the fang and the armour")
+	QuestManager.start(&"q008_the_ancient_beast")
+	check(QuestManager.is_ready(&"q008_the_ancient_beast"), "a beast slain early still counts for the elder")
+	QuestManager.from_dict(quests)
+	p.position = world.home_spot
+
+
 func _test_begin_and_continue() -> void:
 	print("Saving and continuing")
 	var world := get_tree().current_scene
@@ -632,6 +760,8 @@ func _test_begin_and_continue() -> void:
 	check(QuestManager.progress(&"q003_tusks_in_the_turnips") == progress, "quest progress survives saving")
 	check(Progression.specialization().get("id", "") == "ranger" and Progression.rank("quick_shot") == 1
 		and Progression.allocated("vitality") == 1, "specialisation, ranks and allocated points survive saving")
+	check(Equipment.item_in("helmet") == "iron_helm" and Equipment.upgrade_level("ash_bow") == 1, "worn gear and improvements survive saving")
+	check(EventManager.get_flag(Boss.FLAG) and get_tree().get_first_node_in_group("boss") == null, "the slain beast stays slain")
 	check(QuestManager.state(&"q001_poor_villagers_task") == QuestManager.State.COMPLETED, "finished quests stay finished")
 	SaveManager.write_slot(2, {"summary": {}, "character": {}})
 	check(GameManager.continue_from_slot(2) != "", "a save without a character is refused")

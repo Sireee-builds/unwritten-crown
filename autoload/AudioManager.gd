@@ -41,6 +41,18 @@ const SFX := {
 	&"quest_complete": preload("res://assets/audio/sfx/quest_complete.wav"),
 	&"level_up": preload("res://assets/audio/sfx/level_up.wav"),
 	&"footstep": preload("res://assets/audio/sfx/footstep.wav"),
+	&"equip": preload("res://assets/audio/sfx/equip.wav"),
+	&"bag": preload("res://assets/audio/sfx/bag.wav"),
+	&"coin": preload("res://assets/audio/sfx/coin.wav"),
+	&"anvil": preload("res://assets/audio/sfx/anvil.wav"),
+	&"shop_bell": preload("res://assets/audio/sfx/shop_bell.wav"),
+	&"chest": preload("res://assets/audio/sfx/chest.wav"),
+	&"mine": preload("res://assets/audio/sfx/mine.wav"),
+	&"goblin_hurt": preload("res://assets/audio/sfx/goblin_hurt.wav"),
+	&"roar": preload("res://assets/audio/sfx/roar.wav"),
+	&"slam": preload("res://assets/audio/sfx/slam.wav"),
+	&"shockwave": preload("res://assets/audio/sfx/shockwave.wav"),
+	&"charge": preload("res://assets/audio/sfx/charge.wav"),
 }
 const MUSIC_MAIN_THEME := "res://assets/audio/music/main_theme.wav"
 const MUSIC_GREENFIELD := "res://assets/audio/music/greenfield.wav"

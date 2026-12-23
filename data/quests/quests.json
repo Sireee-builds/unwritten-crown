@@ -2,52 +2,318 @@
  "_comment": "Quests (GDD section 24). Objective types: gather <item>, kill <enemy>, visit <area>.",
  "quests": {
   "q001_poor_villagers_task": {
-   "name": "A Poor Villager's Task", "giver": "mother", "category": "Family", "requires": [],
+   "name": "A Poor Villager's Task",
+   "giver": "mother",
+   "category": "Family",
+   "requires": [],
    "summary": "The woodpile is low and the medicine jar is empty. Fetch firewood from the forest's edge and medicinal herbs.",
    "objectives": [
-    {"type": "gather", "target": "wood", "count": 5, "label": "Gather Wood"},
-    {"type": "gather", "target": "medicinal_herb", "count": 3, "label": "Gather Medicinal Herbs"}
+    {
+     "type": "gather",
+     "target": "wood",
+     "count": 5,
+     "label": "Gather Wood"
+    },
+    {
+     "type": "gather",
+     "target": "medicinal_herb",
+     "count": 3,
+     "label": "Gather Medicinal Herbs"
+    }
    ],
    "consume": true,
-   "rewards": {"exp": 50, "gold": 20, "items": {}},
-   "offer": ["There you are. The woodpile is nearly gone, and the medicine jar is empty again.", "Could you bring me five bundles of wood from the edge of the forest, and three medicinal herbs? They grow by the river and in the old ruins."],
+   "rewards": {
+    "exp": 50,
+    "gold": 20,
+    "items": {}
+   },
+   "offer": [
+    "There you are. The woodpile is nearly gone, and the medicine jar is empty again.",
+    "Could you bring me five bundles of wood from the edge of the forest, and three medicinal herbs? They grow by the river and in the old ruins."
+   ],
    "progress": "Wood lies in fallen piles along the forest's edge, north of the grasslands. Herbs grow by the river.",
-   "complete": ["Oh, that is a weight off. Here, take this. No arguing, I saved it for you."]
+   "complete": [
+    "Oh, that is a weight off. Here, take this. No arguing, I saved it for you."
+   ]
   },
   "q002_first_blood": {
-   "name": "First Blood", "giver": "hunter", "category": "Village", "requires": [],
+   "name": "First Blood",
+   "giver": "hunter",
+   "category": "Village",
+   "requires": [],
    "summary": "Bram wants proof you can handle yourself: thin the slimes in the grasslands and the wolves in the north-east woods.",
    "objectives": [
-    {"type": "kill", "target": "green_slime", "count": 5, "label": "Defeat Green Slimes"},
-    {"type": "kill", "target": "forest_wolf", "count": 3, "label": "Defeat Forest Wolves"}
+    {
+     "type": "kill",
+     "target": "green_slime",
+     "count": 5,
+     "label": "Defeat Green Slimes"
+    },
+    {
+     "type": "kill",
+     "target": "forest_wolf",
+     "count": 3,
+     "label": "Defeat Forest Wolves"
+    }
    ],
-   "rewards": {"exp": 100, "gold": 35, "items": {"ashwood_grip": 1}, "attributes": {"attack": 2, "magic_attack": 2}},
-   "offer": ["You've got the look of someone who wants to leave this village. Fine. Show me you can survive outside it.", "Five slimes from the grasslands. Then three wolves from the woods to the north-east. Come back in one piece."],
+   "rewards": {
+    "exp": 100,
+    "gold": 35,
+    "items": {
+     "ashwood_grip": 1
+    },
+    "attributes": {
+     "attack": 2,
+     "magic_attack": 2
+    }
+   },
+   "offer": [
+    "You've got the look of someone who wants to leave this village. Fine. Show me you can survive outside it.",
+    "Five slimes from the grasslands. Then three wolves from the woods to the north-east. Come back in one piece."
+   ],
    "progress": "Slimes in the grasslands north of the village. Wolves past the forest road, north-east. Dodge with Space when they crouch.",
-   "complete": ["Ha. Not bad at all. Here, I reworked the grip on your weapon. It'll bite deeper now."]
+   "complete": [
+    "Ha. Not bad at all. Here, I reworked the grip on your weapon. It'll bite deeper now."
+   ]
   },
   "q003_tusks_in_the_turnips": {
-   "name": "Tusks in the Turnips", "giver": "farmer", "category": "Village", "requires": [],
+   "name": "Tusks in the Turnips",
+   "giver": "farmer",
+   "category": "Village",
+   "requires": [],
    "summary": "Wild boars are tearing up Hale's fields. Drive them off by dealing with four of them in the eastern grasslands.",
    "objectives": [
-    {"type": "kill", "target": "wild_boar", "count": 4, "label": "Defeat Wild Boars"}
+    {
+     "type": "kill",
+     "target": "wild_boar",
+     "count": 4,
+     "label": "Defeat Wild Boars"
+    }
    ],
-   "rewards": {"exp": 80, "gold": 30, "items": {"bread": 3}},
-   "offer": ["You there! The boars have been at my turnips every night this week.", "They come down from the grass to the north-east. Four of them gone and the rest will think twice. Watch out, they charge in a straight line."],
+   "rewards": {
+    "exp": 80,
+    "gold": 30,
+    "items": {
+     "bread": 3
+    }
+   },
+   "offer": [
+    "You there! The boars have been at my turnips every night this week.",
+    "They come down from the grass to the north-east. Four of them gone and the rest will think twice. Watch out, they charge in a straight line."
+   ],
    "progress": "Boars roam the grasslands north-east of the farm. When one lowers its head, get out of its line.",
-   "complete": ["The fields are quiet for the first time in weeks. Take this, and some bread for the road."]
+   "complete": [
+    "The fields are quiet for the first time in weeks. Take this, and some bread for the road."
+   ]
   },
   "q004_eyes_on_the_forest": {
-   "name": "Eyes on the Forest", "giver": "elder", "category": "Village", "requires": ["q001_poor_villagers_task"],
+   "name": "Eyes on the Forest",
+   "giver": "elder",
+   "category": "Village",
+   "requires": [
+    "q001_poor_villagers_task"
+   ],
    "summary": "Elder Osric wants to know what stirs in the forest. Look over the Old Forest Ruins and the wolves' territory.",
    "objectives": [
-    {"type": "visit", "target": "Old Forest Ruins", "count": 1, "label": "Visit the Old Forest Ruins"},
-    {"type": "visit", "target": "Wolf Territory", "count": 1, "label": "Scout the Wolf Territory"}
+    {
+     "type": "visit",
+     "target": "Old Forest Ruins",
+     "count": 1,
+     "label": "Visit the Old Forest Ruins"
+    },
+    {
+     "type": "visit",
+     "target": "Wolf Territory",
+     "count": 1,
+     "label": "Scout the Wolf Territory"
+    }
    ],
-   "rewards": {"exp": 60, "gold": 15, "items": {"minor_health_potion": 2}},
-   "offer": ["Your mother tells me you've been to the forest's edge. Good. I need eyes further in.", "Go to the old ruins north-west, then look over the wolves' ground north-east. Tell me what you see."],
+   "rewards": {
+    "exp": 60,
+    "gold": 15,
+    "items": {
+     "minor_health_potion": 2
+    }
+   },
+   "offer": [
+    "Your mother tells me you've been to the forest's edge. Good. I need eyes further in.",
+    "Go to the old ruins north-west, then look over the wolves' ground north-east. Tell me what you see."
+   ],
    "progress": "The ruins lie at the end of the north-west forest road; the wolf territory at the end of the north-east one.",
-   "complete": ["Wolves at their den and ruins undisturbed. Better than I feared. Thank you."]
+   "complete": [
+    "Wolves at their den and ruins undisturbed. Better than I feared. Thank you."
+   ]
+  },
+  "q005_trouble_in_the_east": {
+   "name": "Trouble in the East",
+   "giver": "elder",
+   "category": "Village",
+   "requires": [
+    "q004_eyes_on_the_forest"
+   ],
+   "summary": "Goblins have made camp along the eastern road. Find it and thin their scouts.",
+   "objectives": [
+    {
+     "type": "visit",
+     "target": "Goblin Camp",
+     "count": 1,
+     "label": "Find the Goblin Camp"
+    },
+    {
+     "type": "kill",
+     "target": "goblin_scout",
+     "count": 4,
+     "label": "Defeat Goblin Scouts"
+    }
+   ],
+   "rewards": {
+    "exp": 150,
+    "gold": 60,
+    "items": {
+     "health_potion": 2
+    }
+   },
+   "offer": [
+    "Goblin sign again, and closer. Follow the road east, past the boars.",
+    "Find their camp and deal with the scouts. They throw stones: keep moving."
+   ],
+   "progress": "The camp lies north-east, at the end of the eastern road.",
+   "complete": [
+    "A camp that size does not feed itself. Something is pushing them out of the deep forest."
+   ]
+  },
+  "q006_break_the_camp": {
+   "name": "Break the Camp",
+   "giver": "hunter",
+   "category": "Village",
+   "requires": [
+    "q005_trouble_in_the_east",
+    "q002_first_blood"
+   ],
+   "summary": "Bram wants the goblin fighters gone before they find the courage to come west.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "goblin_warrior",
+     "count": 4,
+     "label": "Defeat Goblin Warriors"
+    }
+   ],
+   "rewards": {
+    "exp": 220,
+    "gold": 90,
+    "items": {
+     "iron_mail": 1
+    }
+   },
+   "offer": [
+    "Scouts are one thing. It's the ones with iron that burn farms.",
+    "Four of their warriors. Watch for the raised blade, then roll."
+   ],
+   "progress": "Goblin warriors hold the camp itself, north-east.",
+   "complete": [
+    "That'll do it. Here, my old mail shirt. It never fit me right anyway."
+   ]
+  },
+  "q007_the_woken_grove": {
+   "name": "The Woken Grove",
+   "giver": "elder",
+   "category": "Village",
+   "requires": [
+    "q006_break_the_camp"
+   ],
+   "summary": "The old guardians of the forest have turned violent. Bring Osric a fragment of one.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "forest_guardian",
+     "count": 2,
+     "label": "Defeat Forest Guardians"
+    },
+    {
+     "type": "gather",
+     "target": "guardian_fragment",
+     "count": 1,
+     "label": "Take a Guardian Fragment"
+    }
+   ],
+   "rewards": {
+    "exp": 300,
+    "gold": 100,
+    "items": {
+     "health_potion": 3,
+     "mana_potion": 2
+    }
+   },
+   "offer": [
+    "The goblins fled something. In the grove north of their camp the trees walk.",
+    "The guardians slept for centuries. Fell two, and bring me a shard."
+   ],
+   "progress": "The Guardian Grove lies north of the goblin camp.",
+   "complete": [
+    "This rune... the guardians were set to watch a beast. If they are mad, it is awake."
+   ]
+  },
+  "q008_the_ancient_beast": {
+   "name": "The Ancient Forest Beast",
+   "giver": "elder",
+   "category": "Main Story",
+   "requires": [
+    "q007_the_woken_grove"
+   ],
+   "summary": "The beast the guardians watched is awake in its den, beyond the goblin camp. End it.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "ancient_beast",
+     "count": 1,
+     "label": "Defeat the Ancient Forest Beast"
+    }
+   ],
+   "rewards": {
+    "exp": 500,
+    "gold": 250,
+    "items": {}
+   },
+   "offer": [
+    "The den is at the far north-east. Go prepared: potions, your best steel, a clear head.",
+    "It strikes the ground, it roars, it charges, and it calls the wolves. Watch before you swing."
+   ],
+   "progress": "The Ancient Beast Den is at the far north-east of Greenfield.",
+   "complete": [
+    "It is done. Ashbrook will hear of this, and so, I fear, will the capital. The crown notices people who do what its knights could not."
+   ]
+  },
+  "q009_ore_for_the_forge": {
+   "name": "Ore for the Forge",
+   "giver": "blacksmith",
+   "category": "Village",
+   "requires": [],
+   "summary": "Brannoc's forge is cold for want of ore. Mine copper in the hills to the south.",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "copper_ore",
+     "count": 5,
+     "label": "Mine Copper Ore"
+    }
+   ],
+   "rewards": {
+    "exp": 90,
+    "gold": 60,
+    "items": {
+     "iron_ore": 2
+    }
+   },
+   "offer": [
+    "New face. Good arms? The forge wants copper and my back says no.",
+    "Five pieces, from the hills down the southern road."
+   ],
+   "progress": "The Copper Hills are far to the south, past the broken hamlet road.",
+   "complete": [
+    "That's good rock. Here's some iron for your trouble. Bring it back when you want that gear improved."
+   ],
+   "consume": true
   }
  }
 }

@@ -42,6 +42,14 @@ func start(quest_id: StringName) -> bool:
 	counts.resize(objectives.size())
 	counts.fill(0)
 	_progress[quest_id] = counts
+	# a regional boss slain before the quest was given still counts
+	for i in objectives.size():
+		if objectives[i].type == "kill" and objectives[i].target == "ancient_beast" and EventManager.get_flag(&"boss_beast_defeated"):
+			counts[i] = int(objectives[i].count)
+	# as do materials already carried
+	for i in objectives.size():
+		if objectives[i].type == "gather":
+			counts[i] = mini(int(objectives[i].count), InventoryManager.count(StringName(objectives[i].target)))
 	set_tracked(quest_id, true)
 	quest_started.emit(quest_id)
 	return true

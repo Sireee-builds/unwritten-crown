@@ -2,47 +2,198 @@
  "_comment": "Ashbrook's people. 'inherit' copies the player's own colouring, so family looks like family.",
  "npcs": {
   "mother": {
-   "name": "Mira", "title": "Your mother", "wander": 0,
-   "appearance": {"presentation": "feminine", "hairstyle": "braid", "hair_color": "dark_brown", "skin_tone": "fair", "face": "gentle", "outfit": "farmhand"},
-   "inherit": ["skin_tone", "hair_color"], "class": "",
-   "quests": ["q001_poor_villagers_task"],
-   "lines": ["Mind the road, love. The wolves have been bold this year.", "Your father would have been proud of you, you know.", "There is bread in the basket if you need it."]
+   "name": "Mira",
+   "title": "Your mother",
+   "wander": 0,
+   "appearance": {
+    "presentation": "feminine",
+    "hairstyle": "braid",
+    "hair_color": "dark_brown",
+    "skin_tone": "fair",
+    "face": "gentle",
+    "outfit": "farmhand"
+   },
+   "inherit": [
+    "skin_tone",
+    "hair_color"
+   ],
+   "class": "",
+   "quests": [
+    "q001_poor_villagers_task"
+   ],
+   "lines": [
+    "Mind the road, love. The wolves have been bold this year.",
+    "Your father would have been proud of you, you know.",
+    "There is bread in the basket if you need it."
+   ]
   },
   "hunter": {
-   "name": "Bram Holloway", "title": "Village Hunter", "wander": 0,
-   "appearance": {"presentation": "masculine", "hairstyle": "short", "hair_color": "black", "skin_tone": "tan", "face": "sharp", "outfit": "traveler"},
-   "class": "archer", "quests": ["q002_first_blood"],
-   "lines": ["Slimes are slow. Wolves are not. Learn the difference before it learns you.", "Watch a beast before it strikes. It always tells you first.", "The grasslands north of here are where you learn. The forest is where you are tested."]
+   "name": "Bram Holloway",
+   "title": "Village Hunter",
+   "wander": 0,
+   "appearance": {
+    "presentation": "masculine",
+    "hairstyle": "short",
+    "hair_color": "black",
+    "skin_tone": "tan",
+    "face": "sharp",
+    "outfit": "traveler"
+   },
+   "class": "archer",
+   "quests": [
+    "q002_first_blood",
+    "q006_break_the_camp"
+   ],
+   "lines": [
+    "Slimes are slow. Wolves are not. Learn the difference before it learns you.",
+    "Watch a beast before it strikes. It always tells you first.",
+    "The grasslands north of here are where you learn. The forest is where you are tested."
+   ]
   },
   "elder": {
-   "name": "Elder Osric", "title": "Village Elder", "wander": 0,
-   "appearance": {"presentation": "masculine", "hairstyle": "shaved", "hair_color": "white", "skin_tone": "olive", "face": "calm", "outfit": "traveler"},
-   "class": "mage", "quests": ["q004_eyes_on_the_forest"],
-   "lines": ["Ashbrook has stood two hundred years. It will stand two hundred more, if its children are brave.", "The old ruins in the forest belonged to a people the crown forgot.", "Goblin sign has been seen past the northern woods. That is a worry for another day."]
+   "name": "Elder Osric",
+   "title": "Village Elder",
+   "wander": 0,
+   "appearance": {
+    "presentation": "masculine",
+    "hairstyle": "shaved",
+    "hair_color": "white",
+    "skin_tone": "olive",
+    "face": "calm",
+    "outfit": "traveler"
+   },
+   "class": "mage",
+   "quests": [
+    "q004_eyes_on_the_forest",
+    "q005_trouble_in_the_east",
+    "q007_the_woken_grove",
+    "q008_the_ancient_beast"
+   ],
+   "lines": [
+    "Ashbrook has stood two hundred years. It will stand two hundred more, if its children are brave.",
+    "The old ruins in the forest belonged to a people the crown forgot.",
+    "Goblins to the east, and older things beyond them. Be sure of yourself before you go."
+   ]
   },
   "farmer": {
-   "name": "Hale", "title": "Farmer", "wander": 0,
-   "appearance": {"presentation": "neutral", "hairstyle": "messy", "hair_color": "ash_blonde", "skin_tone": "olive", "face": "bright", "outfit": "laborer"},
-   "class": "", "quests": ["q003_tusks_in_the_turnips"],
-   "lines": ["Wheat's coming in well, if the boars leave any of it.", "Carts to the capital have stopped since the rockfall on the west road."]
+   "name": "Hale",
+   "title": "Farmer",
+   "wander": 0,
+   "appearance": {
+    "presentation": "neutral",
+    "hairstyle": "messy",
+    "hair_color": "ash_blonde",
+    "skin_tone": "olive",
+    "face": "bright",
+    "outfit": "laborer"
+   },
+   "class": "",
+   "quests": [
+    "q003_tusks_in_the_turnips"
+   ],
+   "lines": [
+    "Wheat's coming in well, if the boars leave any of it.",
+    "Carts to the capital have stopped since the rockfall on the west road."
+   ]
   },
   "villager_1": {
-   "name": "Wenna", "title": "Weaver", "wander": 70,
-   "appearance": {"presentation": "feminine", "hairstyle": "braid", "hair_color": "silver", "skin_tone": "porcelain", "face": "calm", "outfit": "traveler"},
-   "class": "", "quests": [],
-   "lines": ["Fine wool needs patience. So does everything worth having.", "My stall opens when the merchants return from the highlands."]
+   "name": "Wenna",
+   "title": "Weaver",
+   "wander": 70,
+   "appearance": {
+    "presentation": "feminine",
+    "hairstyle": "braid",
+    "hair_color": "silver",
+    "skin_tone": "porcelain",
+    "face": "calm",
+    "outfit": "traveler"
+   },
+   "class": "",
+   "quests": [],
+   "lines": [
+    "Fine wool needs patience. So does everything worth having.",
+    "Tansy's shop is south of the square. She drives a hard bargain."
+   ]
   },
   "villager_2": {
-   "name": "Corin", "title": "Carter", "wander": 80,
-   "appearance": {"presentation": "masculine", "hairstyle": "messy", "hair_color": "auburn", "skin_tone": "brown", "face": "bright", "outfit": "patched_tunic"},
-   "class": "", "quests": [],
-   "lines": ["West road's blocked by a rockfall. Until it is cleared, Ashbrook is the edge of the world.", "Bram says the wolves have a den up north-east. I say stay out of it."]
+   "name": "Corin",
+   "title": "Carter",
+   "wander": 80,
+   "appearance": {
+    "presentation": "masculine",
+    "hairstyle": "messy",
+    "hair_color": "auburn",
+    "skin_tone": "brown",
+    "face": "bright",
+    "outfit": "patched_tunic"
+   },
+   "class": "",
+   "quests": [],
+   "lines": [
+    "West road's blocked by a rockfall. Until it is cleared, Ashbrook is the edge of the world.",
+    "Bram says the wolves have a den up north-east. I say stay out of it."
+   ]
   },
   "villager_3": {
-   "name": "Pell", "title": "Apprentice smith", "wander": 60,
-   "appearance": {"presentation": "neutral", "hairstyle": "ponytail", "hair_color": "copper", "skin_tone": "deep", "face": "sharp", "outfit": "laborer"},
-   "class": "", "quests": [],
-   "lines": ["When the forge is built I'll make you a proper blade. For now, mind the one you have.", "Slime gel makes a decent quench, if you can stand the smell."]
+   "name": "Pell",
+   "title": "Apprentice smith",
+   "wander": 60,
+   "appearance": {
+    "presentation": "neutral",
+    "hairstyle": "ponytail",
+    "hair_color": "copper",
+    "skin_tone": "deep",
+    "face": "sharp",
+    "outfit": "laborer"
+   },
+   "class": "",
+   "quests": [],
+   "lines": [
+    "Master Brannoc lets me work the bellows now. Only the bellows.",
+    "Slime gel makes a decent quench, if you can stand the smell."
+   ]
+  },
+  "shopkeeper": {
+   "name": "Tansy",
+   "title": "Shopkeeper",
+   "wander": 0,
+   "service": "shop",
+   "quests": [],
+   "appearance": {
+    "presentation": "feminine",
+    "hairstyle": "ponytail",
+    "hair_color": "auburn",
+    "skin_tone": "tan",
+    "face": "bright",
+    "outfit": "farmhand"
+   },
+   "class": "",
+   "lines": [
+    "Bread's fresh, potions are bitter, prices are fair.",
+    "Back in one piece? Then you can afford to stock up."
+   ]
+  },
+  "blacksmith": {
+   "name": "Brannoc",
+   "title": "Blacksmith",
+   "wander": 0,
+   "service": "smith",
+   "quests": [
+    "q009_ore_for_the_forge"
+   ],
+   "appearance": {
+    "presentation": "masculine",
+    "hairstyle": "shaved",
+    "hair_color": "black",
+    "skin_tone": "brown",
+    "face": "sharp",
+    "outfit": "laborer"
+   },
+   "class": "",
+   "lines": [
+    "Good steel is patient work. So is earning it.",
+    "Gold and ore, and I'll make that gear of yours bite harder."
+   ]
   }
  }
 }

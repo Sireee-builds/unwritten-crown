@@ -153,3 +153,97 @@ func creation_paladin(scene: Node) -> void:
 	await creation_appearance(scene)
 	scene._show_step(1)
 	scene._select_class("paladin")
+
+
+# --- Phase 5 -------------------------------------------------------------------
+func _equip_all() -> void:
+	for id in ["iron_helm", "iron_mail", "iron_greaves", "hunter_bow", "tusk_charm", "bread", "minor_health_potion", "wolf_pelt", "copper_ore", "goblin_coin", "slime_gel", "guardian_armor", "leather_cap", "mana_potion"]:
+		InventoryManager.add_item(StringName(id), 1 if GameData.item(id).type == "gear" else 4)
+	GameManager.character.level = 8
+	for id in ["iron_helm", "iron_mail", "iron_greaves", "hunter_bow", "tusk_charm"]:
+		Equipment.equip(id)
+	InventoryManager.add_gold(400)
+
+
+func _go(scene: Node, at: Vector2) -> void:
+	scene.hud.close_dialogue()
+	scene.player.position = at
+	scene.player.refresh_gear()
+	scene.camera.position = at
+	scene.camera.reset_smoothing()
+
+
+func before_world_bag() -> void:
+	before_world_village()
+
+
+func world_bag(scene: Node) -> void:
+	_equip_all()
+	_go(scene, scene.player.position)
+	scene.hud.toggle_bag()
+
+
+func before_world_forge() -> void:
+	before_world_village()
+
+
+func world_forge(scene: Node) -> void:
+	_equip_all()
+	_go(scene, Vector2(2250, 1850))
+
+
+func before_world_smith() -> void:
+	before_world_village()
+
+
+func world_smith(scene: Node) -> void:
+	_equip_all()
+	_go(scene, Vector2(2250, 1850))
+	scene.hud.open_shop("smith", "Brannoc")
+
+
+func before_world_shop() -> void:
+	before_world_village()
+
+
+func world_shop(scene: Node) -> void:
+	_equip_all()
+	_go(scene, Vector2(1650, 2290))
+	scene.hud.open_shop("shop", "Tansy")
+
+
+func before_world_southshop() -> void:
+	before_world_village()
+
+
+func world_southshop(scene: Node) -> void:
+	_equip_all()
+	_go(scene, Vector2(1680, 2270))
+
+
+func before_world_camp() -> void:
+	before_world_village()
+
+
+func world_camp(scene: Node) -> void:
+	_equip_all()
+	_go(scene, Vector2(135 * 32, 33 * 32))
+
+
+func before_world_boss() -> void:
+	before_world_village()
+
+
+func world_boss(scene: Node) -> void:
+	_equip_all()
+	_go(scene, Vector2(149 * 32, 14.5 * 32))
+
+
+func before_world_hills() -> void:
+	before_world_village()
+
+
+func world_hills(scene: Node) -> void:
+	_equip_all()
+	_go(scene, Vector2(103 * 32, 94 * 32))
+

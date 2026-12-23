@@ -1247,6 +1247,131 @@ def darken_far(img, mask):
     return Image.fromarray(a)
 
 
+# ---------------------------------------------------------------------------
+# equipment worn over the class clothes (walk sheets only)
+# ---------------------------------------------------------------------------
+HIDE = [(34, 20, 14), (86, 56, 34), (116, 80, 50), (148, 108, 70), (182, 142, 96)]
+BARK_G = [(20, 24, 16), (44, 54, 32), (62, 76, 44), (84, 100, 58), (112, 128, 76)]
+BRONZE = [(48, 30, 14), (110, 72, 34), (148, 102, 50), (184, 134, 70), (220, 176, 108)]
+STEEL = [(32, 36, 48), (112, 122, 142), (158, 170, 190), (204, 214, 230), (246, 250, 255)]
+RUNE = (132, 226, 140)
+BOOT_LOOKS = {"leather": (BOOT, 41.0), "hide": (HIDE, 39.5), "iron": (METAL, 39.0)}
+ARMOR_LOOKS = ["leather", "iron", "guardian"]
+HELMET_LOOKS = ["leather", "iron", "guardian"]
+TIERS = ["iron", "steel", "gold"]
+
+
+def gear_boots(p, look):
+    s = Sprite()
+    ramp, top = BOOT_LOOKS[look]
+    boots(s, p, ramp, top)
+    if look == "hide":  # a fur cuff
+        for side in (-1, 1):
+            for x in range(FW):
+                if s.px[int(top)][x] is not None and x % 2 == 0:
+                    s.px[int(top)][x] = HIDE[4]
+    return finish(s)
+
+
+def gear_armor(p, look):
+    s = Sprite()
+    ramp = {"leather": HIDE, "iron": METAL, "guardian": BARK_G}[look]
+    plate = torso_mask(p, 22.5, 33.6, 0.7)
+    s.fill(plate, lambda x, y: ramp[tone((x - CX) / (p["sh"] + 1.4), -0.05)])
+    if look == "leather":  # quilting
+        for y in range(FH):
+            for x in range(FW):
+                if s.px[y][x] is not None and (x + y) % 4 == 0 and y > 24:
+                    s.px[y][x] = HIDE[1]
+    elif look == "iron":  # mail rows under a breast ridge
+        for y in range(29, 34):
+            for x in range(FW):
+                if s.px[y][x] is not None and (x + y) % 2 == 0:
+                    s.px[y][x] = METAL[1]
+        for y in range(23, 29):
+            s.put(CX - 0.5, y, METAL[4])
+    for px in pauldron_xs(p):
+        cap = {"leather": HIDE, "iron": METAL, "guardian": BRONZE}[look]
+        s.fill(ellipse_mask(px, 24.0, 3.0 if look != "leather" else 2.2, 2.3), sphere(r_of(cap), px, 24.0, 3, 2.3))
+    if look == "guardian":
+        for y in range(23, 33):
+            s.put(CX - 0.5, y, BRONZE[3] if y % 3 else BRONZE[2])
+        if front():
+            for dx, dy in ((0, 0), (-1, 1), (1, 1), (0, 2), (0, -1)):
+                s.put(CX - 0.5 + dx, 27 + dy, RUNE)
+    belt(s, p, LEATHER, 33, GOLD if look != "leather" else None)
+    return finish(s)
+
+
+def gear_helmet(p, look):
+    s = Sprite()
+    hc = head_cx()
+    ramp = {"leather": HIDE, "iron": METAL, "guardian": BARK_G}[look]
+    dome = ellipse_mask(hc, 11.0, p["hrx"] + 1.3, 8.0)
+    if VIEW == "up":
+        shape = dome & (YY <= (16.0 if look != "leather" else 14.0))
+    elif VIEW == "side":
+        shape = dome & ((YY <= 11.2) | ((XX < hc - 1.0) & (YY <= (16.0 if look != "leather" else 13.5))))
+    else:
+        sides = (np.abs(XX - hc) > p["hrx"] - 1.4) & (YY <= (16.5 if look != "leather" else 13.5))
+        shape = dome & ((YY <= 10.8) | sides)
+    s.fill(shape, sphere(r_of(ramp), hc, 9.5, p["hrx"] + 2.0, 8.5))
+    brim = 10 if VIEW != "up" else 13
+    trim = {"leather": HIDE[1], "iron": METAL[4], "guardian": BRONZE[3]}[look]
+    for x in range(FW):
+        if s.px[brim][x] is not None:
+            s.px[brim][x] = trim
+    if look == "iron":
+        if VIEW == "down":
+            for y in range(10, 15):  # nose guard
+                s.put(hc - 0.5, y, METAL[3])
+        for y in range(4, 10):
+            s.put(hc - 0.5, y, METAL[4])
+    elif look == "guardian":  # little antlers
+        for side in (-1, 1):
+            bx = hc + side * (p["hrx"] - 0.5)
+            for dx, dy in ((0, 7), (1, 6), (2, 5), (2, 4), (3, 3), (2, 2), (4, 5), (5, 4)):
+                s.put(bx + side * dx - 0.5, dy, BRONZE[3] if dy > 3 else BRONZE[4])
+        if VIEW == "down":
+            s.put(hc - 0.5, 7, RUNE)
+            s.put(hc - 0.5, 8, RUNE)
+    return finish(s)
+
+
+def retier(s, tier):
+    """A better weapon: brighter metal, then gold."""
+    if tier == "iron":
+        return s
+    ramp = STEEL if tier == "steel" else GOLD
+    wood = [(24, 16, 14), (52, 34, 26), (72, 48, 34), (94, 62, 42), (120, 84, 56)] if tier == "gold" else WOOD
+    for y in range(FH):
+        for x in range(FW):
+            c = s.px[y][x]
+            if c in METAL[1:]:
+                s.px[y][x] = ramp[METAL.index(c)]
+            elif c in WOOD[1:]:
+                s.px[y][x] = wood[WOOD.index(c)] if tier == "gold" else STEEL[WOOD.index(c)] if y % 9 < 2 else c
+    return s
+
+
+def gear_layers(p):
+    """Every equipment layer of one presentation for the current VIEW and PHASE."""
+    out = {}
+    for look in BOOT_LOOKS:
+        out[("gear", "boots_%s" % look)] = gear_boots(p, look).image()
+    for look in ARMOR_LOOKS:
+        out[("gear", "armor_%s" % look)] = gear_armor(p, look).image()
+    for look in HELMET_LOOKS:
+        out[("gear", "helmet_%s" % look)] = gear_helmet(p, look).image()
+    for cid in CLASSES:
+        for tier in TIERS:
+            w = retier(weapon(p, cid), tier).image()
+            if VIEW == "up":
+                w = w.transpose(Image.FLIP_LEFT_RIGHT)
+            out[("gear", "weapon_%s_%s" % (cid, tier))] = w
+    return out
+
+
 def walk_sheets():
     """In-game sheets: rows down, up, side (facing right); columns idle 0-1, walk 2-5."""
     global VIEW, PHASE
@@ -1266,6 +1391,10 @@ def walk_sheets():
                     if fm is not None and key[0] != "hair":
                         img = darken_far(img, fm)
                     place(key, breathe(img) if col == 1 else img, col, row)
+                for key, img in gear_layers(side_params(p) if view == "side" else p).items():
+                    if fm is not None:
+                        img = darken_far(img, fm)
+                    place((key[0], "%s_%s.png" % (key[1], pid)), breathe(img) if col == 1 else img, col, row)
             for fid in FACES:
                 img = face(fid).image()
                 place(("face", f"{fid}.png"), breathe(img) if col == 1 else img, col, row)

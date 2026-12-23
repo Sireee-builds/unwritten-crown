@@ -31,7 +31,8 @@ func _init() -> void:
 	_material.shader = SHADER
 
 
-func build(appearance: Dictionary, class_id: String) -> void:
+## `gear` maps a slot (weapon, helmet, armor, boots) to the look it shows.
+func build(appearance: Dictionary, class_id: String, gear := {}) -> void:
 	_material.set_shader_parameter("skin_ramp", GameData.ramp("skin_tone", appearance.get("skin_tone", "")))
 	_material.set_shader_parameter("hair_ramp", GameData.ramp("hair_color", appearance.get("hair_color", "")))
 	for s in _sprites:
@@ -50,6 +51,20 @@ func build(appearance: Dictionary, class_id: String) -> void:
 		["hair_front", "hair/%s_%s_front.png" % [hair, pres]],
 		["weapon", "weapon/%s_%s.png" % [class_id, pres]],
 	]
+	# worn equipment goes over the clothes; a helmet covers the top of the hair
+	var worn := []
+	for slot in ["boots", "armor"]:
+		if gear.get(slot, "") != "":
+			worn.append([slot, "gear/%s_%s_%s.png" % [slot, gear[slot], pres]])
+	for i in worn.size():
+		layers.insert(4 + i, worn[i])
+	if gear.get("helmet", "") != "":
+		for entry in layers:
+			if entry[0] == "hair_front":
+				entry[0] = "helmet"
+				entry[1] = "gear/helmet_%s_%s.png" % [gear.helmet, pres]
+	if gear.get("weapon", "") != "":
+		layers[layers.size() - 1][1] = "gear/weapon_%s_%s_%s.png" % [class_id, gear.weapon, pres]
 	for entry in layers:
 		if class_id == "" and entry[0] in ["class_back", "class_over", "weapon"]:
 			continue

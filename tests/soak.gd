@@ -18,7 +18,7 @@ func _ready() -> void:
 		await SceneManager.change_scene(SceneManager.WORLD, 0.01)
 		var world := get_tree().current_scene
 		var p: Player = world.player
-		for target in ["green_slime", "wild_boar", "forest_wolf"]:
+		for target in ["green_slime", "wild_boar", "forest_wolf", "goblin_scout", "goblin_warrior", "forest_guardian", "ancient_beast"]:
 			var e: Enemy = null
 			for x in get_tree().get_nodes_in_group("enemies"):
 				if x.id == target and x.is_alive():

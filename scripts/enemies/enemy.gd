@@ -6,6 +6,10 @@ extends CharacterBody2D
 ##   hop     slimes bounce at you
 ##   charge  boars lower their heads, then run in a straight line
 ##   lunge   wolves crouch, then leap
+##   sling   goblin scouts keep their distance and throw stones
+##   slash   goblin warriors step in and cut
+##   slam    forest guardians strike the ground around them
+## The regional boss extends this in boss.gd.
 
 signal killed(enemy: Enemy)
 
@@ -23,6 +27,7 @@ var defense := 0.0
 var radius := 10.0
 var home := Vector2.ZERO
 var zone := Rect2()
+var respawns := true
 var world: Node
 var state := State.IDLE
 
@@ -51,13 +56,17 @@ var _rng := RandomNumberGenerator.new()
 
 static func create(enemy_id: String, lvl: int, at: Vector2, area: Rect2) -> Enemy:
 	var e := Enemy.new()
-	e.data = GameData.enemy(enemy_id)
-	e.id = enemy_id
-	e.level = lvl
-	e.home = at
-	e.position = at
-	e.zone = area
+	e.setup(enemy_id, lvl, at, area)
 	return e
+
+
+func setup(enemy_id: String, lvl: int, at: Vector2, area: Rect2) -> void:
+	data = GameData.enemy(enemy_id)
+	id = enemy_id
+	level = lvl
+	home = at
+	position = at
+	zone = area
 
 
 func _ready() -> void:
@@ -180,6 +189,8 @@ func _physics_process(delta: float) -> void:
 		State.CHASE:
 			if p == null or not p.is_alive() or home.distance_to(global_position) > float(data.leash) or _player_safe():
 				_set_state(State.RETURN)
+			elif data.behaviour == "sling" and dist < float(data.attack_range) * 0.45 and _cooldown > 0.0:
+				velocity = -to_player.normalized() * float(data.chase_speed) * speed_mult  # back away
 			elif dist < float(data.attack_range) and _cooldown <= 0.0:
 				_attack_dir = to_player.normalized()
 				velocity = Vector2.ZERO
@@ -197,10 +208,19 @@ func _physics_process(delta: float) -> void:
 				_set_state(State.ATTACK)
 				AudioManager.play_sfx(&"swing" if data.behaviour != "charge" else &"dodge", 0.2)
 		State.ATTACK:
-			var spd: float = {"hop": 190.0, "charge": 300.0, "lunge": 330.0}[data.behaviour]
-			var dur: float = {"hop": 0.32, "charge": 0.6, "lunge": 0.24}[data.behaviour]
+			var spd: float = {"hop": 190.0, "charge": 300.0, "lunge": 330.0, "sling": 0.0, "slash": 200.0, "slam": 0.0}[data.behaviour]
+			var dur: float = {"hop": 0.32, "charge": 0.6, "lunge": 0.24, "sling": 0.25, "slash": 0.18, "slam": 0.3}[data.behaviour]
 			velocity = _attack_dir * spd
-			if not _hit_this_attack and p != null and p.is_alive() and dist < radius + 10.0:
+			if data.behaviour == "sling":
+				if not _hit_this_attack and p != null:
+					_hit_this_attack = true
+					var from := global_position + Vector2(0, -20)
+					get_parent().add_child(EnemyShot.create(from, p.global_position + Vector2(0, -16) - from, attack, p))
+			elif data.behaviour == "slam":
+				if not _hit_this_attack:
+					_hit_this_attack = true
+					_impact(global_position, radius + 34.0)
+			elif not _hit_this_attack and p != null and p.is_alive() and dist < radius + (18.0 if data.behaviour == "slash" else 10.0):
 				_hit_this_attack = true
 				p.take_damage(attack, global_position)
 			if _state_time >= dur or (data.behaviour == "charge" and get_slide_collision_count() > 0 and _state_time > 0.1):
@@ -225,6 +245,18 @@ func _physics_process(delta: float) -> void:
 	elif state == State.WINDUP or state == State.ATTACK:
 		_facing = signf(_attack_dir.x) if absf(_attack_dir.x) > 0.05 else _facing
 	_animate()
+
+
+## A blow that lands on everything within `reach` of `at`.
+func _impact(at: Vector2, reach: float) -> void:
+	var p := player()
+	if p != null and p.is_alive() and p.global_position.distance_to(at) < reach:
+		p.take_damage(attack, at)
+	AudioManager.play_sfx(&"slam", 0.1)
+	if world != null:
+		world.shake(0.4)
+		for i in 8:
+			Fx.anim(world.fx_layer, "puff", at + Vector2.from_angle(TAU * i / 8) * Vector2(reach, reach * 0.6), 0, 1.2)
 
 
 func _sees(dist: float) -> bool:
@@ -259,6 +291,11 @@ func _separation() -> Vector2:
 func _show_telegraph(t: float) -> void:
 	var pulse := 0.25 + 0.25 * sin(t * 20.0)
 	match data.behaviour:
+		"sling":
+			var aim_n := _attack_dir.orthogonal() * 2.0
+			_telegraph.polygon = PackedVector2Array([aim_n, _attack_dir * 150.0 + aim_n, _attack_dir * 150.0 - aim_n, -aim_n])
+		"slam":
+			_telegraph.polygon = _ellipse(radius + 34.0)
 		"charge":
 			var length := 170.0
 			var n := _attack_dir.orthogonal() * 9.0
@@ -272,6 +309,14 @@ func _show_telegraph(t: float) -> void:
 			_telegraph.polygon = pts
 	_telegraph.color = Color(0.85, 0.2, 0.15, 0.18 + pulse * t)
 	_sprite.modulate = Color(1.0, 0.7 + 0.3 * (1.0 - t), 0.7 + 0.3 * (1.0 - t))
+
+
+func _ellipse(r: float, offset := Vector2.ZERO) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in 28:
+		var a := TAU * i / 28
+		pts.append(Vector2(cos(a) * r, sin(a) * r * 0.7) + offset)
+	return pts
 
 
 func _animate() -> void:
@@ -377,6 +422,10 @@ func _die() -> void:
 
 func _dead(_delta: float) -> void:
 	velocity = Vector2.ZERO
+	if not respawns:
+		if _state_time > 1.0:
+			queue_free()
+		return
 	if _state_time < RESPAWN_TIME:
 		return
 	var p := player()

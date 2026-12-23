@@ -1,26 +1,270 @@
 {
- "_comment": "Greenfield's regular enemies (GDD section 10). Stats are for level 1; each level above adds hp_per_level and attack_per_level as fractions.",
+ "_comment": "Greenfield's enemies (GDD section 10). Stats are for level 1; each level above adds hp_per_level and attack_per_level as fractions.",
  "hp_per_level": 0.18,
  "attack_per_level": 0.12,
  "exp_per_level": 0.2,
  "enemies": [
   {
-   "id": "green_slime", "name": "Green Slime", "sheet": "res://assets/enemies/green_slime.png", "frame": [32, 32], "frames": 8,
-   "behaviour": "hop", "hp": 32, "attack": 8, "defense": 1, "speed": 34, "chase_speed": 62,
-   "detect": 130, "leash": 300, "attack_range": 46, "windup": 0.45, "cooldown": 1.3, "radius": 9,
-   "exp": 12, "gold": [1, 3], "loot": [{"item": "slime_gel", "chance": 0.6}], "hurt_sound": "slime_hurt"
+   "id": "green_slime",
+   "name": "Green Slime",
+   "sheet": "res://assets/enemies/green_slime.png",
+   "frame": [
+    32,
+    32
+   ],
+   "frames": 8,
+   "behaviour": "hop",
+   "hp": 32,
+   "attack": 8,
+   "defense": 1,
+   "speed": 34,
+   "chase_speed": 62,
+   "detect": 130,
+   "leash": 300,
+   "attack_range": 46,
+   "windup": 0.45,
+   "cooldown": 1.3,
+   "radius": 9,
+   "exp": 12,
+   "gold": [
+    1,
+    3
+   ],
+   "loot": [
+    {
+     "item": "slime_gel",
+     "chance": 0.6
+    }
+   ],
+   "hurt_sound": "slime_hurt"
   },
   {
-   "id": "wild_boar", "name": "Wild Boar", "sheet": "res://assets/enemies/wild_boar.png", "frame": [52, 40], "frames": 8,
-   "behaviour": "charge", "hp": 58, "attack": 13, "defense": 3, "speed": 40, "chase_speed": 74,
-   "detect": 170, "leash": 380, "attack_range": 150, "windup": 0.7, "cooldown": 1.6, "radius": 12,
-   "exp": 22, "gold": [2, 5], "loot": [{"item": "boar_hide", "chance": 0.55}], "hurt_sound": "beast_hurt"
+   "id": "wild_boar",
+   "name": "Wild Boar",
+   "sheet": "res://assets/enemies/wild_boar.png",
+   "frame": [
+    52,
+    40
+   ],
+   "frames": 8,
+   "behaviour": "charge",
+   "hp": 58,
+   "attack": 13,
+   "defense": 3,
+   "speed": 40,
+   "chase_speed": 74,
+   "detect": 170,
+   "leash": 380,
+   "attack_range": 150,
+   "windup": 0.7,
+   "cooldown": 1.6,
+   "radius": 12,
+   "exp": 22,
+   "gold": [
+    2,
+    5
+   ],
+   "loot": [
+    {
+     "item": "boar_hide",
+     "chance": 0.55
+    }
+   ],
+   "hurt_sound": "beast_hurt"
   },
   {
-   "id": "forest_wolf", "name": "Forest Wolf", "sheet": "res://assets/enemies/forest_wolf.png", "frame": [56, 40], "frames": 8,
-   "behaviour": "lunge", "hp": 70, "attack": 15, "defense": 4, "speed": 52, "chase_speed": 112,
-   "detect": 210, "leash": 440, "attack_range": 64, "windup": 0.38, "cooldown": 1.05, "radius": 11,
-   "exp": 30, "gold": [3, 7], "loot": [{"item": "wolf_pelt", "chance": 0.5}], "hurt_sound": "beast_hurt"
+   "id": "forest_wolf",
+   "name": "Forest Wolf",
+   "sheet": "res://assets/enemies/forest_wolf.png",
+   "frame": [
+    56,
+    40
+   ],
+   "frames": 8,
+   "behaviour": "lunge",
+   "hp": 70,
+   "attack": 15,
+   "defense": 4,
+   "speed": 52,
+   "chase_speed": 112,
+   "detect": 210,
+   "leash": 440,
+   "attack_range": 64,
+   "windup": 0.38,
+   "cooldown": 1.05,
+   "radius": 11,
+   "exp": 30,
+   "gold": [
+    3,
+    7
+   ],
+   "loot": [
+    {
+     "item": "wolf_pelt",
+     "chance": 0.5
+    }
+   ],
+   "hurt_sound": "beast_hurt"
+  },
+  {
+   "id": "goblin_scout",
+   "name": "Goblin Scout",
+   "sheet": "res://assets/enemies/goblin_scout.png",
+   "frame": [
+    40,
+    40
+   ],
+   "frames": 8,
+   "behaviour": "sling",
+   "hp": 46,
+   "attack": 11,
+   "defense": 2,
+   "speed": 48,
+   "chase_speed": 86,
+   "detect": 190,
+   "leash": 360,
+   "attack_range": 150,
+   "windup": 0.55,
+   "cooldown": 1.5,
+   "radius": 10,
+   "exp": 32,
+   "gold": [
+    4,
+    9
+   ],
+   "loot": [
+    {
+     "item": "goblin_coin",
+     "chance": 0.6
+    },
+    {
+     "item": "hide_boots",
+     "chance": 0.04
+    }
+   ],
+   "hurt_sound": "goblin_hurt"
+  },
+  {
+   "id": "goblin_warrior",
+   "name": "Goblin Warrior",
+   "sheet": "res://assets/enemies/goblin_warrior.png",
+   "frame": [
+    40,
+    40
+   ],
+   "frames": 8,
+   "behaviour": "slash",
+   "hp": 80,
+   "attack": 16,
+   "defense": 6,
+   "speed": 44,
+   "chase_speed": 90,
+   "detect": 180,
+   "leash": 360,
+   "attack_range": 40,
+   "windup": 0.5,
+   "cooldown": 1.1,
+   "radius": 11,
+   "exp": 46,
+   "gold": [
+    6,
+    12
+   ],
+   "loot": [
+    {
+     "item": "iron_scrap",
+     "chance": 0.6
+    },
+    {
+     "item": "goblin_coin",
+     "chance": 0.3
+    },
+    {
+     "item": "iron_helm",
+     "chance": 0.05
+    }
+   ],
+   "hurt_sound": "goblin_hurt"
+  },
+  {
+   "id": "forest_guardian",
+   "name": "Forest Guardian",
+   "sheet": "res://assets/enemies/forest_guardian.png",
+   "frame": [
+    60,
+    68
+   ],
+   "frames": 8,
+   "behaviour": "slam",
+   "hp": 150,
+   "attack": 20,
+   "defense": 9,
+   "speed": 28,
+   "chase_speed": 56,
+   "detect": 170,
+   "leash": 340,
+   "attack_range": 56,
+   "windup": 0.85,
+   "cooldown": 1.8,
+   "radius": 16,
+   "exp": 90,
+   "gold": [
+    10,
+    18
+   ],
+   "loot": [
+    {
+     "item": "guardian_fragment",
+     "chance": 0.75
+    },
+    {
+     "item": "guardian_helm",
+     "chance": 0.06
+    }
+   ],
+   "hurt_sound": "beast_hurt"
+  },
+  {
+   "id": "ancient_beast",
+   "name": "Ancient Forest Beast",
+   "sheet": "res://assets/bosses/ancient_beast.png",
+   "frame": [
+    112,
+    92
+   ],
+   "frames": 8,
+   "behaviour": "boss",
+   "hp": 420,
+   "attack": 20,
+   "defense": 6,
+   "speed": 40,
+   "chase_speed": 70,
+   "detect": 170,
+   "leash": 330,
+   "attack_range": 90,
+   "windup": 0.8,
+   "cooldown": 1.4,
+   "radius": 30,
+   "exp": 400,
+   "gold": [
+    150,
+    200
+   ],
+   "loot": [
+    {
+     "item": "ancient_beast_fang",
+     "chance": 1
+    },
+    {
+     "item": "guardian_armor",
+     "chance": 1
+    },
+    {
+     "item": "beast_eye_ring",
+     "chance": 1
+    }
+   ],
+   "hurt_sound": "beast_hurt"
   }
  ]
 }

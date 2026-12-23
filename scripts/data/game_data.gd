@@ -198,6 +198,11 @@ static func item(item_id: String) -> Dictionary:
 	return load_json(ITEMS_PATH).get("items", {}).get(item_id, {})
 
 
+## Every item id, in the order of the database.
+static func item_ids() -> Array:
+	return load_json(ITEMS_PATH).get("items", {}).keys()
+
+
 static func item_name(item_id: String) -> String:
 	return str(item(item_id).get("name", item_id.capitalize()))
 

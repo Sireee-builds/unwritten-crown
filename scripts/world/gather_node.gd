@@ -1,12 +1,14 @@
 class_name GatherNode
 extends Node2D
-## A spot to gather from: fallen wood or medicinal herbs. Taking from it
+## A spot to gather from: fallen wood, medicinal herbs or ore. Taking from it
 ## spends ten minutes of game time; it grows back after a while.
 
 const RESPAWN := 75.0
 const KINDS := {
-	"wood": {"item": "wood", "sprite": "log_pile", "verb": "Gather wood"},
-	"herb": {"item": "medicinal_herb", "sprite": "herb", "verb": "Pick herbs"},
+	"wood": {"item": "wood", "sprite": "log_pile", "verb": "Gather wood", "sound": &"gather"},
+	"herb": {"item": "medicinal_herb", "sprite": "herb", "verb": "Pick herbs", "sound": &"gather"},
+	"copper": {"item": "copper_ore", "sprite": "ore_copper", "verb": "Mine copper", "sound": &"mine"},
+	"iron": {"item": "iron_ore", "sprite": "ore_iron", "verb": "Mine iron", "sound": &"mine"},
 }
 
 var kind := "wood"
@@ -66,7 +68,7 @@ func interact(w: Node) -> int:
 	InventoryManager.add_item(StringName(item_id()), amount)
 	QuestManager.record("gather", item_id(), amount)
 	TimeManager.advance_activity(&"gather")
-	AudioManager.play_sfx(&"gather", 0.1)
+	AudioManager.play_sfx(KINDS[kind].sound, 0.1)
 	available = false
 	_sprite.texture = _empty
 	_regrow = RESPAWN

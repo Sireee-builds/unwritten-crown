@@ -1,0 +1,194 @@
+class_name ItemWindow
+extends CenterContainer
+## Shared layout for the bag, the shop and the blacksmith: a framed window
+## with tabs, a grid of item slots and a description with its action.
+
+signal changed
+
+const RARITY := {"common": Color("aeb2b7"), "uncommon": Color("7fb069"), "rare": Color("6f9fd8"), "epic": Color("b48ad6")}
+
+var world: Node
+var tab := 0
+var selected := ""
+var _box: VBoxContainer
+var _focus_key := ""
+var _name: Label
+var _info: Label
+var _action: Button
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(860, 560)
+	var frame := Art.frame("panel", 24.0, 26.0)
+	if frame != null:
+		panel.add_theme_stylebox_override("panel", frame)
+	add_child(panel)
+	_box = VBoxContainer.new()
+	_box.add_theme_constant_override("separation", 8)
+	panel.add_child(_box)
+
+
+func _clear() -> void:
+	for c in _box.get_children():
+		_box.remove_child(c)
+		c.queue_free()
+	_name = null
+
+
+func _title(text: String, tabs: Array) -> void:
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 10)
+	var title := UIBuild.label(text, &"HeadingLabel")
+	title.custom_minimum_size.x = 250
+	head.add_child(title)
+	for i in tabs.size():
+		var b := _button(tabs[i], "tab%d" % i, _show_tab.bind(i), 130)
+		b.disabled = i == tab
+		b.add_theme_color_override("font_disabled_color", Palette.GOLD)
+		head.add_child(b)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(spacer)
+	head.add_child(UIBuild.label("Gold  %d" % InventoryManager.gold, &"GoldLabel"))
+	_box.add_child(head)
+
+
+func _show_tab(i: int) -> void:
+	tab = i
+	selected = ""
+	_rebuild()
+
+
+func _rebuild() -> void:
+	pass  # each window builds itself
+
+
+func _button(text: String, key: String, action: Callable, width := 120.0) -> Button:
+	var b := UIBuild.button(text, width)
+	b.custom_minimum_size.y = 34
+	b.set_meta("key", key)
+	AudioManager.wire_button(b)
+	b.pressed.connect(func() -> void:
+		_focus_key = key
+		action.call())
+	return b
+
+
+## One square item slot. `corner` is a count or a price.
+func _slot(id: String, key: String, corner: String, on_pick: Callable, dim := false, caption := "") -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(62, 62)
+	b.set_meta("key", key)
+	var style := Art.frame("slot", 10.0, 4.0)
+	if style != null:
+		b.add_theme_stylebox_override("normal", style)
+	if id != "":
+		var icon := TextureRect.new()
+		icon.texture = Art.item_icon(id)
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 7)
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		icon.modulate = Color(0.45, 0.45, 0.5) if dim else Color.WHITE
+		b.add_child(icon)
+	var text := corner if id != "" else caption
+	if text != "":
+		var l := Label.new()
+		l.text = text
+		l.add_theme_font_size_override("font_size", 12)
+		l.add_theme_color_override("font_color", Palette.BONE if id != "" else Palette.MUTED_TEXT)
+		l.add_theme_color_override("font_outline_color", Palette.OBSIDIAN)
+		l.add_theme_constant_override("outline_size", 5)
+		l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, 3)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if id != "" else HORIZONTAL_ALIGNMENT_CENTER
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(l)
+	b.pressed.connect(func() -> void:
+		_focus_key = key
+		AudioManager.play_sfx(&"ui_hover")
+		on_pick.call())
+	return b
+
+
+func _grid(columns := 7) -> GridContainer:
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(columns * 68, 264)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	var grid := GridContainer.new()
+	grid.columns = columns
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	scroll.add_child(grid)
+	return grid
+
+
+## The description area under the grid.
+func _details(title: String, info: String, color := Palette.GOLD, action_text := "", action := Callable(), enabled := true) -> void:
+	var line := HSeparator.new()
+	_box.add_child(line)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	var text := VBoxContainer.new()
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.add_theme_constant_override("separation", 2)
+	_name = UIBuild.label(title, &"GoldLabel")
+	_name.add_theme_color_override("font_color", color)
+	text.add_child(_name)
+	_info = UIBuild.label(info, &"MutedLabel", true)
+	_info.custom_minimum_size = Vector2(600, 72)
+	text.add_child(_info)
+	row.add_child(text)
+	if action_text != "":
+		_action = _button(action_text, "action", action, 150)
+		_action.disabled = not enabled
+		_action.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(_action)
+	_box.add_child(row)
+
+
+static func stat_text(stats: Dictionary) -> String:
+	var names := {"attack": "attack", "magic_attack": "magic attack", "defense": "defence", "magic_defense": "magic defence",
+		"hp": "HP", "mp": "MP", "strength": "strength", "agility": "agility", "intelligence": "intelligence", "vitality": "vitality"}
+	var parts: Array = []
+	for k in stats:
+		parts.append("+%d %s" % [int(stats[k]), names.get(k, k)])
+	return ",  ".join(parts)
+
+
+## What an item does, and how it compares with what is worn.
+static func describe(id: String) -> String:
+	var item := GameData.item(id)
+	var out := str(item.get("description", ""))
+	if item.get("type", "") != "gear":
+		return out
+	out += "\n" + stat_text(Equipment.stats_of(id))
+	var current := Equipment.item_in(str(item.slot))
+	if current != "" and current != id:
+		out += "      Worn: %s (%s)" % [Equipment.item_name(current), stat_text(Equipment.stats_of(current))]
+	var no := Equipment.refusal(id)
+	if no != "":
+		out += "\n" + no
+	return out
+
+
+static func color_of(id: String) -> Color:
+	return RARITY.get(str(GameData.item(id).get("rarity", "common")), Palette.BONE)
+
+
+func _focus_saved() -> void:
+	var first: Button = null
+	for b in find_children("*", "Button", true, false):
+		if b.disabled or b.is_queued_for_deletion():
+			continue
+		if first == null or (str(first.get_meta("key", "")).begins_with("tab") and not str(b.get_meta("key", "")).begins_with("tab")):
+			first = b
+		if b.get_meta("key", "") == _focus_key:
+			first = b
+			break
+	if first != null:
+		first.grab_focus()
