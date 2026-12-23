@@ -48,14 +48,25 @@ const WINDUP := 0.8  # the wind-up is a little faster than the follow-through
 ## lands the blow or lets the arrow go: down, up, side.
 const FIRST_FRAME := {
 	"boy_1": {"sword": [1, 1, 1], "bow": [1, 1, 1], "staff": [0, 0, 0], "daggers": [1, 0, 1], "mace": [1, 2, 2]},
+	"teen_boy": {"magic": [1, 1, 1]},
 	"girl_1": {"sword": [2, 0, 2], "bow": [1, 1, 1], "staff": [0, 0, 0], "daggers": [0, 1, 0], "mace": [0, 1, 1]},
 }
 const HIT_FRAME := {
 	"boy_1": {"sword": [3, 3, 3], "bow": [6, 6, 5], "staff": [2, 2, 2], "daggers": [2, 1, 2], "mace": [3, 4, 5]},
+	"teen_boy": {"magic": [3, 3, 3]},
 	"girl_1": {"sword": [4, 3, 4], "bow": [6, 5, 5], "staff": [2, 2, 2], "daggers": [1, 2, 1], "mace": [2, 3, 4]},
 }
 ## The skills with an animation of their own, for each kind of weapon.
-const SKILLS := {"sword": {"heavy_strike": "heavy", "shield_guard": "guard", "combat_rush": "rush"}}
+const SKILLS := {"sword": {"heavy_strike": "heavy", "shield_guard": "guard", "combat_rush": "rush"},
+	"magic": {"firebolt": "throw", "chain_lightning": "throw", "arcane_beam": "throw", "ice_shard": "raise", "meteor": "raise",
+		"wall_of_fire": "raise", "starfall": "raise", "mana_shield": "channel", "arcane_surge": "channel", "frozen_ring": "channel"}}
+## Where a caster's hands are while the light gathers: down, up, side (facing right).
+const HANDS := {
+	"attack": [[Vector2(-10, -34)], [Vector2(4, -36)], [Vector2(-11, -38)]],
+	"throw": [[Vector2(-10, -34)], [Vector2(4, -36)], [Vector2(-11, -38)]],
+	"raise": [[Vector2(-14, -42), Vector2(14, -42)], [Vector2(-13, -43), Vector2(13, -43)], [Vector2(-9, -42), Vector2(8, -44)]],
+	"channel": [[Vector2(0, -30)], [Vector2(0, -32)], [Vector2(6, -31)]],
+}
 const HEAVY_HIT := {"boy_1": [2, 3, 3], "girl_1": [2, 2, 3]}  # the frame that lands Heavy Strike
 
 
@@ -206,6 +217,18 @@ func skill(id: String) -> float:
 		"guard":  # the shield comes up, and stays up until they move
 			_play(move, [[0, 0.05], [1, 0.07], [2, 0.3], [3, 0.3], [4, 0.3], [5, 0.3], [6, 0.3], [5, 0.3], [4, 0.3], [3, 0.3], [2, 0.3], [7, 0.12]])
 			_swing_busy = 0.2
+		"throw":  # back beside the shoulder, then the open palm forward
+			_play(move, [[0, 0.05], [1, 0.08], [2, 0.1], [3, 0.13], [4, 0.1], [5, 0.09], [6, 0.08], [7, 0.07]])
+			_swing_busy = 0.36
+			return 0.23
+		"raise":  # both hands low, then high above the head
+			_play(move, [[0, 0.08], [1, 0.1], [2, 0.08], [3, 0.14], [4, 0.12], [5, 0.12], [6, 0.09], [7, 0.08]])
+			_swing_busy = 0.4
+			return 0.26
+		"channel":  # the hands together, then out to both sides
+			_play(move, [[0, 0.1], [1, 0.13], [2, 0.12], [3, 0.12], [4, 0.12], [5, 0.12], [6, 0.09], [7, 0.08]])
+			_swing_busy = 0.35
+			return 0.23
 		"rush":  # the charge itself, then a few steps to stop
 			_play(move, [[0, 0.04], [1, 0.07], [2, 0.07], [3, 0.07], [4, 0.09], [5, 0.09], [6, 0.07]])
 	return 0.0
@@ -224,6 +247,20 @@ func _play(sheet: String, steps: Array) -> void:
 ## Where the sword is held high in Heavy Strike.
 func raised_sword() -> Vector2:
 	return [Vector2(-12, -52), Vector2(12, -52), Vector2(-14 if facing == Facing.RIGHT else 14, -48)][_row()]
+
+
+## A mage who casts with bare hands.
+func is_caster() -> bool:
+	return not _hero.is_empty() and _hero.kind == "magic"
+
+
+## The caster's hands in the movement being shown.
+func casting_hands() -> Array:
+	return HANDS.get(_swing_sheet, HANDS.throw)[_swing_row].map(func(at: Vector2) -> Vector2: return Vector2(-at.x if _swing_flip else at.x, at.y))
+
+
+func seen_from_behind() -> bool:
+	return facing == Facing.UP
 
 
 ## In the part of a skill that nothing should cut short but a dodge.

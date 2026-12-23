@@ -426,6 +426,7 @@ func _test_world_movement() -> void:
 	p.use_test_input = false
 	await _test_painted_hero(p, "masculine")
 	await _test_painted_hero(p, "feminine")
+	await _test_teen_mage(p)
 	await _test_warrior_skills(p)
 
 
@@ -484,6 +485,76 @@ func _test_warrior_skills(p: Player) -> void:
 	ch.appearance = before
 	p.cooldowns.clear()
 	p.buffs.clear()
+	p.refresh_gear()
+
+
+## The teen mage casts with bare hands: the ball of light and the first four spells.
+func _test_teen_mage(p: Player) -> void:
+	var ch := GameManager.character
+	var before := {"class": ch["class"], "appearance": ch.appearance, "level": ch.level}
+	var foe := _nearest_enemy(p.world, "green_slime")
+	var foe_at := foe.position
+	var foe_hp := foe.hp
+	var home := p.position
+	ch["class"] = "mage"
+	ch.appearance = ch.appearance.duplicate()
+	ch.appearance.presentation = "masculine"
+	p.refresh_gear()
+	p.cooldowns.clear()
+	p.buffs.clear()
+	check(p.rig.is_caster() and p.rig._hero.who == "teen_boy" and p.rig._held.texture == null, "the boy mage is the teen, with nothing in his hands")
+	check(p.try_next_weapon() == "" and p.rig.is_caster(), "and has no weapons to try")
+	var fly := func(kind: String) -> Array: return p._fx_parent().get_children().filter(func(n: Node) -> bool: return n is Projectile and n._sprite.texture.resource_path.contains(kind))
+	for dir: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT]:
+		p.cooldowns.clear()
+		check(p.basic_attack(dir) and p.rig.is_attacking() and fly.call("light_ball").is_empty(), "he winds up a ball of light")
+		await _frames(20)
+		var burst := p._fx_parent().get_children().any(func(n: Node) -> bool: return n is Sprite2D and n.texture != null and n.texture.resource_path.contains("light_hit"))
+		check(burst or not fly.call("light_ball").is_empty(), "and throws it")
+		await _frames(74)
+	foe.hp = 99999
+	for spell: Array in [["firebolt", "throw", "mage_firebolt"], ["ice_shard", "raise", ""], ["mana_shield", "channel", ""]]:
+		p.cooldowns.clear()
+		ch.mp = p.max_mp()
+		foe.position = p.position + Vector2(90, 0)
+		foe.hp = 99999
+		p.use_test_input = true
+		var index: int = ["firebolt", "ice_shard", "mana_shield"].find(spell[0])
+		check(p.use_ability(index, Vector2.RIGHT) and p.rig.skill_shown() == spell[1] and foe.hp == 99999, "%s: the %s, and nothing yet" % [spell[0], spell[1]])
+		await _frames(20)
+		if spell[2] != "":
+			check(not fly.call(spell[2]).is_empty(), "then the spell flies")
+		elif spell[1] == "raise":
+			check(foe.hp < 99999, "then the ice strikes")
+		else:
+			check(p.buffs.has("mana_shield") and is_instance_valid(p._bubble), "then the bubble closes round him")
+			var hp := p.hp()
+			var mp := p.mp()
+			p._invuln = 0.0
+			p.take_damage(12.0, p.position + Vector2(20, 0))
+			check(p.mp() < mp and p.hp() >= hp - 1, "and MP takes the blow")
+		await _frames(60)
+	p.buffs.clear()
+	await _frames(12)
+	check(not is_instance_valid(p._bubble), "the bubble goes with the shield")
+	p.cooldowns.clear()
+	ch.mp = p.max_mp()
+	var full: int = ch.mp
+	p.use_ability(0, Vector2.RIGHT)
+	check(p.mp() < full and p.dodge(Vector2.LEFT), "a dodge breaks off a spell")
+	await _frames(24)
+	check(p.mp() == full and p.cooldown_left("firebolt") <= 0.0 and fly.call("mage_firebolt").is_empty(), "and it costs nothing")
+	await _frames(30)
+	p.position = home
+	SkillMoves.use(p, "blink")
+	check(p.position.distance_to(home) > 30.0, "Blink moves him")
+	p.position = home
+	p.use_test_input = false
+	foe.position = foe_at
+	foe.hp = foe_hp
+	ch["class"] = before["class"]
+	ch.appearance = before.appearance
+	p.cooldowns.clear()
 	p.refresh_gear()
 
 

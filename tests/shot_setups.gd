@@ -976,3 +976,95 @@ func before_world_walltop() -> void:
 ## Behind the south wall, which turns see-through.
 func world_walltop(scene: Node) -> void:
 	_go(scene, Vector2(1500, 2412))
+
+
+# --- the teen mage ---------------------------------------------------------------
+func _teen() -> void:
+	before_world_village()
+	GameManager.character = CharacterFactory.create("Rowan", GameData.hero_look("boy"), "mage", ["intelligent", "brave"])
+	TimeManager.minute_of_day = 11 * 60
+
+
+## Two slimes near him, on open grass south of the village.
+func _teen_field(scene: Node) -> Array:
+	_go(scene, Vector2(1500, 2640))
+	scene.hud.visible = false
+	scene.player.use_test_input = true
+	var near := []
+	for e in scene.get_tree().get_nodes_in_group("enemies"):
+		if e.id == "green_slime" and near.size() < 3:
+			near.append(e)
+			e.max_hp = 400
+			e.hp = 400
+			e.home = Vector2(1610, 2640) + Vector2(near.size() * 18 - 36, near.size() * 26 - 52)
+			e.zone = Rect2(e.home - Vector2(20, 20), Vector2(40, 40))
+			e.position = e.home
+			e.data = e.data.duplicate()
+			e.data.detect = 1.0
+			e.data.speed = 1.0
+			e.data.chase_speed = 0.5
+			e.data.attack_range = 1.0
+		elif e.position.distance_to(Vector2(1500, 2640)) < 420.0:
+			e.position += Vector2(0, 5000)
+	return near
+
+
+func before_world_teenfilm() -> void:
+	_teen()
+
+
+## Everything the teen mage can do, for a film (--write-movie).
+func world_teenfilm(scene: Node) -> void:
+	_teen_field(scene)
+	var p: Player = scene.player
+	var tree := scene.get_tree()
+	scene.camera.zoom *= 1.35
+	var wait := func(s: float) -> Signal: return tree.create_timer(s).timeout
+	print("FILM ", Engine.get_process_frames())
+	await wait.call(0.8)
+	for go: Vector2 in [Vector2.DOWN, Vector2.LEFT, Vector2.UP, Vector2.RIGHT, Vector2(1, 1), Vector2(-1, -1)]:
+		p.test_input = go.normalized()
+		await wait.call(0.75)
+	p.test_input = Vector2.ZERO
+	await wait.call(0.4)
+	for go: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.LEFT]:
+		p.cooldowns.clear()
+		p.dodge(go)
+		await wait.call(0.7)
+	print("SPELLS ", Engine.get_process_frames())
+	p.position = Vector2(1500, 2640)
+	p.aim = Vector2.RIGHT
+	for i in 3:
+		p.cooldowns.clear()
+		p.basic_attack(Vector2.RIGHT)
+		await wait.call(0.95)
+	GameManager.character.mp = p.max_mp()
+	p.use_ability(0, Vector2.RIGHT)
+	await wait.call(1.5)
+	p.use_ability(1, Vector2.RIGHT)
+	await wait.call(1.6)
+	p.use_ability(2, Vector2.DOWN)
+	await wait.call(1.2)
+	p._invuln = 0.0
+	p.take_damage(8.0, p.position + Vector2(20, 0))
+	await wait.call(1.2)
+	p.test_input = Vector2.DOWN
+	await wait.call(0.5)
+	p.test_input = Vector2.ZERO
+	await wait.call(1.8)
+	p.aim = Vector2.DOWN
+	SkillMoves.use(p, "blink")
+	await wait.call(1.0)
+	p.aim = Vector2.UP
+	SkillMoves.use(p, "blink")
+	await wait.call(1.0)
+	print("END ", Engine.get_process_frames())
+
+
+func before_world_teenbar() -> void:
+	_teen()
+	GameManager.character.level = 5
+
+
+func world_teenbar(scene: Node) -> void:
+	_go(scene, Vector2(1700, 1900))

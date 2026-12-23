@@ -551,7 +551,7 @@ func _build_skillbar() -> void:
 	_skillbar = bar
 	var p: Player = world.player
 	var cls := p.class_id()
-	var strike := Art.codex("hud/attack_%s.png" % cls)
+	var strike := Art.codex("skills/light_ball.png" if p.rig.is_caster() else "hud/attack_%s.png" % cls)
 	_add_slot(bar, strike if strike != null else load("res://assets/ui/icons/class/%s.png" % cls), "LMB", -1)
 	for i in 5:
 		_add_slot(bar, null, InputManager.binding_label(StringName("skill_%d" % (i + 1))), i)

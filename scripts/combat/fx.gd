@@ -8,6 +8,8 @@ const SHEETS := {
 	"spark": ["res://assets/fx/spark.png", 4, 24],
 	"puff": ["res://assets/fx/puff.png", 5, 16],
 	"arcane": ["res://assets/fx/arcane_hit.png", 5, 32],
+	"blast": ["res://assets/fx/mage_blast.png", 7, 48],
+	"light": ["res://assets/fx/light_hit.png", 5, 32],
 	"ice": ["res://assets/fx/ice_burst.png", 4, 56],
 	"fire": ["res://assets/fx/firebolt.png", 4, 16],
 }

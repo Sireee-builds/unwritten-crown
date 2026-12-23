@@ -32,6 +32,11 @@ const BASIC := {
 ## Body height: attacks and projectiles start at the chest, not the feet.
 const CHEST := Vector2(0, -18)
 const ULTIMATE := 4
+## The light in the mage's hands before each spell.
+const CAST_TINT := {
+	"basic": Color(0.7, 0.88, 1.0), "firebolt": Color(1.0, 0.68, 0.3), "meteor": Color(1.0, 0.55, 0.25), "wall_of_fire": Color(1.0, 0.55, 0.25),
+	"ice_shard": Color(0.65, 0.97, 1.0), "frozen_ring": Color(0.65, 0.97, 1.0), "mana_shield": Color(0.55, 0.75, 1.0), "arcane_surge": Color(0.8, 0.65, 1.0),
+}
 
 var world: Node  # the Greenfield scene, for spawning effects
 var controls_enabled := true
@@ -62,6 +67,7 @@ var _heal_left := 0.0
 var _heal_rate := 0.0
 var _aura: Sprite2D
 var _ward: SkillFx  # the wall of light while Shield Guard holds
+var _bubble: SkillFx  # the clear bubble of Mana Shield
 var _rng := RandomNumberGenerator.new()
 ## Damage and healing factor of the ability being used (its rank and mastery).
 var _power := 1.0
@@ -105,7 +111,7 @@ func refresh_gear() -> void:
 
 ## Puts the next class's weapon in the painted hero's hand.
 func try_next_weapon() -> String:
-	if not rig.is_hero() or state != State.NORMAL:
+	if not rig.is_hero() or rig.is_caster() or state != State.NORMAL:
 		return ""
 	var all := Looks.WEAPONS.keys()
 	var next: String = all[(all.find(trial_class if trial_class != "" else class_id()) + 1) % all.size()]
@@ -313,8 +319,10 @@ func _tick(delta: float) -> void:
 		elif velocity.length() > 12.0 and _since_attack() > 0.25:
 			aim = velocity.normalized()  # the guard goes ahead of them
 		_ward.turn(aim)
-	_aura.visible = buffs.keys().any(func(b: String) -> bool: return b != "hidden" and b != "vanished")
-	if buffs.has("mana_shield") or buffs.has("arcane_surge") or buffs.has("shadow_double"):
+	if _bubble != null and is_instance_valid(_bubble) and (not buffs.has("mana_shield") or state == State.DEAD):
+		_bubble.finish()
+	_aura.visible = buffs.keys().any(func(b: String) -> bool: return not b in ["hidden", "vanished", "mana_shield"])
+	if buffs.has("arcane_surge") or buffs.has("shadow_double"):
 		_aura.texture = load("res://assets/fx/ring_arcane.png")
 	elif not buffs.is_empty():
 		_aura.texture = load("res://assets/fx/ring_gold.png")
@@ -402,6 +410,8 @@ func basic_attack(dir: Vector2) -> bool:
 	_face_attack(dir)
 	_shout()
 	var wait := rig.attack(float(cooldowns.basic) * 0.95)
+	if rig.is_caster():
+		SkillFx.casting(self, rig.casting_hands(), CAST_TINT.get("basic"), rig.seen_from_behind())
 	if wait > 0.0:
 		get_tree().create_timer(wait, false).timeout.connect(_strike.bind(spec))
 	else:
@@ -423,7 +433,7 @@ func _strike(spec: Dictionary) -> void:
 			shoot("arrow", aim, spec.power)
 			AudioManager.play_sfx(&"bow", 0.1)
 		"bolt":
-			shoot("bolt", aim, spec.power)
+			shoot("light" if rig.is_caster() else "bolt", aim, spec.power)
 			AudioManager.play_sfx(&"cast", 0.1)
 	_trail_drawn = false
 
@@ -441,12 +451,37 @@ func use_ability(index: int, dir: Vector2) -> bool:
 	var wait := 0.0  # until the blow lands
 	if rig.has_skill(a.id):
 		wait = rig.skill(a.id)
-	else:
+		if rig.is_caster():
+			SkillFx.casting(self, rig.casting_hands(), CAST_TINT.get(a.id, CAST_TINT.basic), rig.seen_from_behind())
+	elif a.id != "blink":
 		rig.attack(0.65, true)
 	_power = Progression.ability_power(a.id)
 	Progression.record_use(a.id)
 	# skills learned later share the "Take this!" shout
 	say(a.id if a.get("starting", false) else "attack3")
+	if rig.is_caster() and wait > 0.0:
+		_power = 1.0
+		SkillMoves.later(self, wait, _release.bind(a, rig.skill_shown()))
+	else:
+		_unleash(a, wait)
+		_power = 1.0
+	ability_used.emit(index)
+	return true
+
+
+## The spell leaves the mage's hands. A dodge that broke it off gives the MP back.
+func _release(a: Dictionary, movement: String) -> void:
+	if rig.skill_shown() != movement:
+		_set_mp(mini(max_mp(), mp() + cost_of(a)))
+		cooldowns.erase(a.id)
+		return
+	_power = Progression.ability_power(a.id)
+	_unleash(a, 0.0)
+	_power = 1.0
+
+
+## What a skill does. `wait` is the time until its blow lands.
+func _unleash(a: Dictionary, wait: float) -> void:
 	match String(a.id):
 		"heavy_strike":
 			if wait > 0.0:
@@ -482,6 +517,9 @@ func use_ability(index: int, dir: Vector2) -> bool:
 			_ice_burst()
 		"mana_shield":
 			_buff("mana_shield", 5.0)
+			if _bubble != null and is_instance_valid(_bubble):
+				_bubble.queue_free()
+			_bubble = SkillFx.bubble(self, 5.0)
 		"shadow_strike":
 			_shadow_strike()
 		"quickstep":
@@ -518,9 +556,6 @@ func use_ability(index: int, dir: Vector2) -> bool:
 			heal(max_hp() * 0.1 * _power)
 		_:
 			SkillMoves.use(self, a.id)
-	_power = 1.0
-	ability_used.emit(index)
-	return true
 
 
 func _second_arrow() -> void:
@@ -628,6 +663,9 @@ func shoot(kind: String, dir: Vector2, mult: float, opts := {}) -> Projectile:
 		if not proj.data.has("silent"):
 			deal(e, proj.data.mult, proj.data.opts))
 	_fx_parent().add_child(p)
+	if rig.is_caster():  # it leaves the open palm, then settles on its line
+		p._sprite.position = Vector2(0, -9).rotated(-p.rotation)
+		p._sprite.create_tween().tween_property(p._sprite, "position", Vector2.ZERO, 0.22)
 	return p
 
 
@@ -661,7 +699,7 @@ func _ice_burst() -> void:
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if e.is_alive() and e.global_position.distance_to(target) < 56.0 + e.radius:
 			deal(e, 1.1 * _power, {"slow": 3.0})
-	_fx("ice", target + Vector2(0, -10), 0, 1.6)
+	SkillFx.ice(_fx_parent(), target)
 	AudioManager.play_sfx(&"ice")
 
 
@@ -779,6 +817,8 @@ func take_damage(attack: float, from_pos: Vector2) -> int:
 	if buffs.has("mana_shield") and mp() > 0:
 		var absorbed := mini(mp(), amount)
 		_set_mp(mp() - absorbed)
+		if _bubble != null and is_instance_valid(_bubble):
+			_bubble.struck(from_pos - global_position)
 		amount -= absorbed
 	amount = maxi(1, int(round(amount * (1.0 - Progression.modifier("damage_reduction")))))
 	_invuln = HURT_INVULN

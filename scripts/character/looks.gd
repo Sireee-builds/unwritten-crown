@@ -51,6 +51,8 @@ static func opened_at(level: int) -> Dictionary:
 const BOY := "res://assets/hero/boy_1"
 const GIRL := "res://assets/hero/girl_1"
 const PAINTED := {"masculine": BOY, "feminine": GIRL}
+## The new mages, who cast with bare hands. The girl is still to be painted.
+const MAGES := {"masculine": "res://assets/hero/teen_boy"}
 const WEAPONS := {"warrior": ["sword", "iron_sword"], "archer": ["bow", "ash_bow"], "mage": ["staff", "oak_staff"],
 	"assassin": ["daggers", "iron_daggers"], "paladin": ["mace", "iron_mace"]}
 
@@ -66,6 +68,10 @@ static func dress(rig: CharacterRig, look := {}, trial := "") -> void:
 	var painted: String = PAINTED.get(str(app.get("presentation", "")), "")
 	if wearing.id == "gear" and painted != "":
 		var cls := trial if trial != "" else str(ch.get("class", "warrior"))
+		var mage: String = MAGES.get(str(app.get("presentation", "")), "")
+		if trial == "" and cls == "mage" and mage != "":
+			rig.paint_hero(mage, "magic", "")
+			return
 		var weapon: Array = WEAPONS.get(cls, WEAPONS.warrior)
 		var own := str(Equipment.worn().get("weapon", ""))
 		var shown: String = weapon[1] if trial != "" or not ResourceLoader.exists("%s/%s_base.png" % [painted, own]) else own

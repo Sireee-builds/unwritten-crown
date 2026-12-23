@@ -5,6 +5,7 @@ extends Sprite2D
 
 const SHEETS := {  # columns, rows, frames a second
 	"quake": [8, 1, 11.0], "quake_dust": [8, 1, 15.0], "charge": [6, 1, 17.0], "ward": [8, 3, 12.0],
+	"cast_glow": [6, 1, 20.0], "mage_shield": [8, 1, 10.0], "mage_ice": [12, 1, 15.0], "mage_blink": [6, 1, 15.0],
 	"ward_break": [5, 1, 18.0], "rush_wind": [4, 1, 20.0], "crash": [6, 1, 18.0],
 }
 const GHOST_EVERY := 0.045
@@ -44,6 +45,43 @@ static func quake(hero: Node2D, pos: Vector2) -> void:
 	dust.offset.y = -18 * 2
 
 
+## Light gathers in the mage's hands, in the colour of the spell to come.
+static func casting(hero: Node2D, hands: Array, tint: Color, behind: bool) -> void:
+	for at: Vector2 in hands:
+		var s := _make(hero, "cast_glow", at)
+		s.z_index = 0 if behind else 5
+		s.show_behind_parent = behind
+		s.modulate = tint
+
+
+## The clear bubble of Mana Shield, all around the mage.
+static func bubble(hero: Node2D, seconds: float) -> SkillFx:
+	var s := _make(hero, "mage_shield", Vector2(0, -23), seconds)
+	s.z_index = 2
+	var full := s.scale
+	s.scale = full * 0.4
+	s.create_tween().tween_property(s, "scale", full, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	return s
+
+
+## Ice breaks out of the ground: a great cluster and smaller ones around it.
+static func ice(parent: Node, at: Vector2) -> void:
+	for i in 7:
+		var out := Vector2.ZERO if i == 0 else Vector2.from_angle(TAU * i / 6.0 + 0.4) * Vector2(38, 24)
+		var s := _make(parent, "mage_ice", at + out)
+		s.offset.y = -54 * 2  # stands on its foot
+		s.scale *= 0.95 if i == 0 else randf_range(0.5, 0.62)
+		s.flip_h = i % 2 == 1
+		s._t = 0.0 if i == 0 else -randf_range(0.03, 0.12)
+		s.visible = i == 0
+
+
+## Where the mage vanishes, and where they come back.
+static func flash(parent: Node, at: Vector2) -> void:
+	var s := _make(parent, "mage_blink", at + Vector2(0, 1))
+	s.offset.y = -44 * 2
+
+
 ## The wall of light in front of a raised shield.
 static func ward(hero: Node2D, aim: Vector2, seconds: float) -> SkillFx:
 	var s := _make(hero, "ward", Vector2.ZERO, seconds)
@@ -64,7 +102,7 @@ func turn(aim: Vector2) -> void:
 	position = Vector2(0, 5) if not side and aim.y > 0.0 else Vector2(0, -5) if not side else Vector2.ZERO
 
 
-## The wall stops a blow.
+## The wall, or the bubble, stops a blow.
 func struck(from: Vector2) -> void:
 	var at := global_position + Vector2(0, -20) + from.normalized() * Vector2(16, 10)
 	_make(get_parent().get_parent(), "ward_break", at).z_index = 6
@@ -86,6 +124,9 @@ static func crash(parent: Node, pos: Vector2) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if _t < 0.0:
+		return
+	visible = true
 	var step := int(_t * _rate)
 	if _seconds <= 0.0:
 		if step >= hframes:
