@@ -86,7 +86,7 @@ func _rebuild() -> void:
 
 func _button(text: String, key: String, action: Callable, width := 120.0, main := false) -> Button:
 	var b := UIBuild.button(text, width, main)
-	b.custom_minimum_size.y = 34
+	b.custom_minimum_size.y = 38
 	return _keyed(b, key, action)
 
 

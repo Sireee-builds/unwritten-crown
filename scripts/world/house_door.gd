@@ -40,7 +40,7 @@ func _look() -> void:
 	_mark.text = ""
 	_mark.position = Vector2(-10, -62)
 	for n in get_tree().get_nodes_in_group("npcs"):
-		if n.room != "" and n.door.distance_to(position) < 2.0 and n.marker() in ["!", "?"]:
+		if n.room != "" and n.inside.distance_to(position) < 2.0 and n.marker() in ["!", "?"]:
 			_mark.text = n.marker()
 
 

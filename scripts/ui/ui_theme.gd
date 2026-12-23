@@ -43,21 +43,23 @@ static func build() -> Theme:
 	t.set_stylebox("focus", "Button", _box(Color(0, 0, 0, 0), Palette.GOLD, 2))
 	t.set_stylebox("disabled", "Button", _box(Palette.OBSIDIAN.darkened(0.2), Palette.ASHEN.darkened(0.4), 1))
 
-	# The painted button and tooltip frames, where Codex has made them.
-	for pair in [["normal", "button"], ["hover", "button_hover"], ["pressed", "button_pressed"], ["disabled", "button"]]:
-		var painted := Art.frame(pair[1], 9.0, 16.0, 8.0)
-		if painted != null:
-			if pair[0] == "disabled":
-				painted.modulate_color = Color(0.55, 0.55, 0.55)
-			t.set_stylebox(pair[0], "Button", painted)
 	# Named buttons: gold for the main choice, silver for the quieter ones.
-	for kind in [["PrimaryButton", "primary", 0.0, 0.2], ["SecondaryButton", "secondary", 0.06, 0.06]]:
-		t.set_type_variation(kind[0], "Button")
-		for state in [["normal", ""], ["hover", "_hover"], ["pressed", "_pressed"], ["hover_pressed", "_pressed"], ["disabled", "_disabled"], ["focus", "_hover"]]:
-			var face := HdBox.create("buttons/%s%s" % [kind[1], state[1]], HdBox.Mode.ACROSS, 44.0, Vector2(20, 6))
-			face.over_top = kind[2]
-			face.over_bottom = kind[3]  # the ribbons hang below the frame
-			t.set_stylebox(state[0], kind[0], face)
+	var ruby := Color(0.72, 0.16, 0.16)
+	var steel := Color(0.56, 0.55, 0.52)
+	var gold := Color(0.80, 0.62, 0.32)
+	for kind in [["PrimaryButton", gold, Color(0.17, 0.115, 0.07), ruby], ["SecondaryButton", steel, Color(0.095, 0.10, 0.125), Color(0.30, 0.31, 0.35)],
+			["Button", steel, Color(0.095, 0.10, 0.125), Color(0.30, 0.31, 0.35)]]:
+		if kind[0] != "Button":
+			t.set_type_variation(kind[0], "Button")
+			t.set_font("font", kind[0], FONT_HEADING)
+			t.set_font_size("font_size", kind[0], 18)
+		var lit: Color = kind[1].lightened(0.25) if kind[0] == "PrimaryButton" else gold
+		t.set_stylebox("normal", kind[0], ButtonBox.create(kind[1], kind[2], kind[3]))
+		t.set_stylebox("disabled", kind[0], ButtonBox.create(Color(0.25, 0.25, 0.27), Color(0.06, 0.06, 0.075), Color(0.13, 0.13, 0.15)))
+		for state in ["pressed", "hover_pressed"]:
+			t.set_stylebox(state, kind[0], ButtonBox.create(gold.darkened(0.15), kind[2].darkened(0.4), ruby))
+		for state in ["hover", "focus"]:
+			t.set_stylebox(state, kind[0], ButtonBox.create(lit, kind[2].lightened(0.06), ruby.lightened(0.15), 1.0))
 	t.set_color("font_color", "PrimaryButton", Palette.GOLD.lightened(0.25))
 	t.set_color("font_focus_color", "PrimaryButton", Palette.GOLD.lightened(0.4))
 	t.set_color("font_hover_color", "PrimaryButton", Palette.GOLD.lightened(0.4))
@@ -144,6 +146,8 @@ static func build() -> Theme:
 		t.set_icon(state, "CheckButton", load("res://assets/codex/menu_ui/check_on.png"))
 	for state in ["unchecked", "unchecked_disabled"]:
 		t.set_icon(state, "CheckButton", load("res://assets/codex/menu_ui/check_off.png"))
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		t.set_stylebox(state, "CheckButton", _box(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 1, 3))
 	t.set_stylebox("focus", "CheckButton", _box(Color(0, 0, 0, 0), Palette.GOLD, 1, 3))
 	t.set_stylebox("panel", "ScrollContainer", StyleBoxEmpty.new())
 	return t

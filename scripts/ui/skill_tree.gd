@@ -295,7 +295,7 @@ func _explain_node(n: Dictionary) -> void:
 		var slots := Progression.loadout()
 		for i in KEYS.size():
 			var b := UIBuild.button(InputManager.binding_label(KEYS[i]), 50, slots[i] == n.id)
-			b.custom_minimum_size.y = 34
+			b.custom_minimum_size.y = 38
 			b.tooltip_text = "Now: %s" % (Progression.node(slots[i]).name if slots[i] != "" else "empty")
 			b.pressed.connect(func() -> void:
 				if Progression.set_slot(i, n.id):

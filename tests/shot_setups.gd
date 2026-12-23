@@ -613,3 +613,44 @@ func world_mirahome(scene: Node) -> void:
 			n._go_in()
 			scene.enter("cottage", n.door, false)
 			scene.player.position += Vector2(-40, -40)
+
+
+func before_world_chat() -> void:
+	before_world_village()
+
+
+## Mira and Tansy talking outside the shop, with the player listening.
+func world_chat(scene: Node) -> void:
+	var who := {}
+	for n in scene.get_tree().get_nodes_in_group("npcs"):
+		who[n.npc_id] = n
+	_go(scene, Vector2(1640, 2320))
+	who.mother.position = Vector2(1626, 2262)
+	who.shopkeeper.position = Vector2(1652, 2262)
+	who.mother._goal = [1626, 2262, "right"]
+	who.mother._with = who.shopkeeper
+	who.shopkeeper._with = who.mother
+	who.mother._script = [[who.mother, "Is there flour left, Tansy?", ""], [who.shopkeeper, "One sack. I kept it for you.", ""]]
+	who.villager_2.position = Vector2(1560, 2330)
+	who.villager_2._path.assign([Vector2(1500, 2390)])
+
+
+func before_world_buying() -> void:
+	before_world_village()
+
+
+## Bram at Tansy's counter.
+func world_buying(scene: Node) -> void:
+	var who := {}
+	for n in scene.get_tree().get_nodes_in_group("npcs"):
+		who[n.npc_id] = n
+	who.shopkeeper._goal = ["home"]
+	who.shopkeeper._go_in()
+	who.shopkeeper.position = who.shopkeeper._path[-1]
+	who.shopkeeper._path.clear()
+	who.hunter._goal = ["buy", "shop"]
+	who.hunter._go_in()
+	who.hunter.position = who.hunter._path[-2]
+	who.hunter._path = who.hunter._path.slice(-1)
+	scene.enter("shop", who.shopkeeper.door, false)
+	scene.player.position += Vector2(70, -30)

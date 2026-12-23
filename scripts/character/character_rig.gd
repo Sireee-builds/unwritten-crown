@@ -25,6 +25,8 @@ var _time := 0.0
 var _frame := 0
 var _flash := 0.0
 var _last_row := -1
+var _going := Vector2.DOWN
+var _slant := false  # walking at an angle, between the side and the front or back
 var _habit := -1.0  # seconds into the habit, below zero when not doing it
 var _painted: Sprite2D  # a villager drawn whole, instead of in layers
 
@@ -89,15 +91,15 @@ func build(appearance: Dictionary, class_id: String, gear := {}, villager := fal
 	_apply()
 
 
-## Shows a villager's own sheet (tools/villager_sheet.py): rows down, up, side;
-## columns idle 0-7, walk 8-15, their own habit 16-27; two texture pixels for every game pixel.
+## Shows a villager's own sheet (tools/villager_sheet.py): rows down, up, side,
+## and the two slanting walks (down-side, up-side); columns idle 0-7, walk 8-15, their own habit 16-27; two texture pixels for every game pixel.
 func paint(sheet: Texture2D) -> void:
 	_painted = Sprite2D.new()
 	_painted.texture = sheet
 	_painted.hframes = 28
-	_painted.vframes = 3
+	_painted.vframes = 5
 	_painted.centered = false
-	_painted.offset = Vector2(-48, -100)
+	_painted.offset = Vector2(-72, -112)
 	Hd.fit(_painted, 2.0)
 	add_child(_painted)
 	_apply()
@@ -112,6 +114,9 @@ func do_habit() -> void:
 func face(dir: Vector2) -> void:
 	if dir.length_squared() < 0.0001:
 		return
+	_going = dir
+	var lean := absf(dir.x) / maxf(absf(dir.y), 0.001)
+	_slant = lean > 0.41 and lean < 2.41  # within 22 degrees of a true diagonal
 	if absf(dir.x) > absf(dir.y) * 0.9:
 		facing = Facing.RIGHT if dir.x > 0 else Facing.LEFT
 	else:
@@ -127,7 +132,7 @@ func _process(delta: float) -> void:
 	if _painted != null:
 		if moving:
 			_habit = -1.0
-			_frame = 8 + int(_time / 0.1) % 8
+			_frame = 8 + int(_time / 0.11) % 8
 		elif _habit >= 0.0:
 			_habit += delta
 			_frame = 16 + int(_habit / 0.13)
@@ -149,8 +154,10 @@ func _process(delta: float) -> void:
 func _apply() -> void:
 	var row := 0 if facing == Facing.DOWN else 1 if facing == Facing.UP else 2
 	if _painted != null:
+		if moving and _slant:
+			row = 4 if facing == Facing.UP or (_going.y < 0.0) else 3
 		_painted.frame = row * 28 + _frame
-		_painted.flip_h = facing == Facing.LEFT
+		_painted.flip_h = _going.x < 0.0 if row > 2 else facing == Facing.LEFT
 		return
 	# Seen from behind, the weapon is in front of nothing and the cape covers the back.
 	for i in _sprites.size():

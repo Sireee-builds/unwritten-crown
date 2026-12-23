@@ -499,29 +499,45 @@ func _test_village_life() -> void:
 	for n in people:
 		check(n.def.day.size() >= 4 and n.def.has("house"), "%s has a house and a round to walk" % n.display_name())
 		for stop in n.def.day:
-			if stop.size() > 1 and not world.is_walkable(Vector2(stop[0], stop[1])):
+			if stop.size() > 2 and not world.is_walkable(Vector2(stop[0], stop[1])):
 				check(false, "%s can stand at %s" % [n.display_name(), stop])
 		n.set_physics_process(false)
+	var chats := {}
+	var sales := {}
 	for step in 12000:  # twenty minutes of village time
 		for n in people:
+			if n._bubble_for > 0.0:
+				(sales if n.room != "" else chats)[n.npc_id] = true
+			n._bubble_for = 0.0
 			n._physics_process(0.1)
 			if n.room != "":
 				inside[n.npc_id] = true
-			elif not world.is_walkable(n.position) and n.position.distance_to(n.door) > 24.0:
+			elif not world.is_walkable(n.position) and people.all(func(o: Npc) -> bool: return n.position.distance_to(o.door) > 24.0):
 				walls += 1
 			if not n.rig.moving and n.room == "":
 				stops[n.npc_id + str(n._goal)] = true
 	check(inside.size() == 9, "everyone goes into their house now and then (%d of 9)" % inside.size())
 	check(stops.size() >= 27, "and everyone gets around (%d stops visited)" % stops.size())
+	check(chats.size() >= 8, "they stop to talk with each other (%d of 9)" % chats.size())
+	check(sales.size() >= 6 and sales.has("shopkeeper") and sales.has("blacksmith"), "and buy at the shop and the forge (%s)" % [sales.keys()])
 	check(walls == 0, "nobody walks through a wall (%d steps)" % walls)
 	TimeManager.minute_of_day = 23 * 60
 	TimeManager.period_changed.emit(TimeManager.Period.NIGHT)
-	for step in 1200:
+	for step in 1800:
 		for n in people:
 			n._physics_process(0.1)
-	check(people.all(func(n: Npc) -> bool: return n.room != ""), "at night everyone is at home")
+	check(people.all(func(n: Npc) -> bool: return n.room != "" and n.inside == n.door), "at night everyone is at home")
+	check(people.all(func(n: Npc) -> bool: return n.rig._painted != null), "every villager has their own painted figure")
+	var rig: CharacterRig = people[0].rig
+	rig.moving = true
+	var shown := []
+	for way in [Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(1, -1), Vector2(0, -1), Vector2(-1, -1), Vector2(-1, 0), Vector2(-1, 1)]:
+		rig.face(way)
+		rig._apply()
+		shown.append([rig._painted.frame / 28, rig._painted.flip_h])
+	check(shown == [[0, false], [3, false], [2, false], [4, false], [1, false], [4, true], [2, true], [3, true]], "walkers face the way they go, all eight ways %s" % [shown])
+	rig.moving = false
 	var mira: Npc = people.filter(func(n: Npc) -> bool: return n.npc_id == "mother")[0]
-	check(mira.rig._painted != null, "Mira has her own painted figure")
 	await world.enter("cottage", mira.door, false)
 	mira._physics_process(0.1)
 	check(mira.visible and mira.map_position() == mira.door, "following her in finds her there")
@@ -549,6 +565,8 @@ func _test_village_life() -> void:
 		n.visible = true
 		n.position = n.home
 		n._path.clear()
+		n._leaving = false
+		n._part()
 		n._goal = [n.home.x, n.home.y, "down"]
 		n._wait = 1000.0
 		n.set_physics_process(true)
