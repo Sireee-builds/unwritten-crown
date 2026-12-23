@@ -9,6 +9,7 @@ the body and puts a weapon from hero_source/weapons in its place, so one attack
 serves every weapon of its kind. For each weapon it writes:
 
   base.png            the body: idle 0-7, walk 8-15; rows down, up, side, down-side, up-side
+  base_sword.png      the same with the other arm steady, holding the shield
   dodge.png           the roll: 8 frames; rows down, up, side
   attack_KIND.png     the body attacking: 8 frames; rows down, up, side
   NAME_base.png, NAME_attack.png   the weapon alone, laid out the same way
@@ -40,6 +41,10 @@ SKILLS = {"heavy": "iron_sword", "guard": "iron_sword", "rush": "iron_sword"}
 # slim: a falling trail too wide to see him behind; it is drawn as a thin wedge.
 # same: the frame is redrawn as another frame.
 # clips: a clip that was drawn again under another name.
+# shield: how the shield is carried while walking (and standing, from the side).
+#   cut: boxes of the swinging far arm, by side-view column; arm: the column and
+#   box of the arm that takes its place, and how far it moves; grip: the shield's
+#   middle there; down, up: its middle in the eight steps of the slanting walks.
 HEROES = {
     "boy_1": {
         "trails": {
@@ -60,6 +65,13 @@ HEROES = {
         "behind": {"heavy/south/2"},
         "slim": {"heavy/south/2/m"},
         "same": {},
+        "shield": {
+            "cut": {8: [(10, 0, 19, 15)], 9: [(11, -9, 25, 14)], 10: [(10, -1, 18, 16)], 12: [(-12, -6, -8, 3), (-12, 4, -10, 15)],
+                    13: [(-16, -13, -10, 3), (-17, 4, -10, 16)], 14: [(-12, -7, -8, 3), (-12, 4, -9, 15)]},
+            "arm": (9, (11, -9, 25, 14), -5), "grip": (16, 7),
+            "down": [(13, 6), (11, 6), (10, 6), (11, 6), (13, 6), (16, 7), (18, 7), (17, 7)],
+            "up": [(-12, 4), (-14, 4), (-16, 6), (-16, 6), (-13, 4), (-10, 3), (-8, 3), (-9, 3)],
+        },
         "clips": {},
     },
     "girl_1": {
@@ -82,6 +94,13 @@ HEROES = {
         "behind": {"heavy/south/2"},
         "same": {"bow/north/5": 6},
         "skin": {"green": 215, "blue": 180, "top": -2, "low": 19, "reach": 2},
+        "shield": {
+            "cut": {8: [(-15, -9, -7, 3), (-20, 0, -11, 15)], 9: [(-12, -7, -7, 3), (-14, 0, -9, 15)], 11: [(10, -1, 16, 12)],
+                    12: [(9, -8, 21, 13)], 13: [(10, -8, 18, 13)], 15: [(-11, -8, -7, 3), (-14, 0, -9, 15)]},
+            "arm": (12, (9, -8, 21, 13), -2), "grip": (15, 6),
+            "down": [(10, 6), (9, 6), (11, 6), (14, 6), (17, 7), (15, 6), (12, 6), (10, 6)],
+            "up": [(-17, 7), (-14, 6), (-11, 4), (-8, 3), (-7, 3), (-8, 3), (-10, 4), (-13, 6)],
+        },
         "clips": {"rush_south": "rush2_south", "staff_south": "staff2_south", "idle/north": "idle_north"},
     },
 }
@@ -449,7 +468,32 @@ def low_bow(art, hand, way, body):
     return [(cord, rear or hide), (back, True), (front, rear)]
 
 
-def carried(spec, art, other, body, way):
+def steady(base, col, table):
+    """The side view with the far arm held still for the shield, and how much the body bobs."""
+    body = base[(col, 2)]
+    src, (x0, y0, x1, y1), move = table["arm"]
+    top = lambda b: min(p[1] for p in b)
+    bob = top(body) - top(base[(src, 2)])
+    gone = {p for p in body for a in table["cut"].get(col, ()) if a[0] <= p[0] <= a[2] and a[1] <= p[1] <= a[3]}
+    out = {p: v for p, v in body.items() if p not in gone}
+    for x, y in gone:  # an outline where the arm was
+        if any((x + i, y + j) in out for i, j in ((1, 0), (-1, 0))):
+            out[(x, y)] = (18, 10, 8, 255)
+    arm = {(x + move, y + bob): v for (x, y), v in base[(src, 2)].items() if x0 <= x <= x1 and y0 <= y <= y1}
+    return out, arm, bob
+
+
+def disc(other, c, rx, ry=13):
+    pts = {}
+    for y in range(-ry, ry + 1):
+        for x in range(-rx - 1, rx + 2):
+            v = other.at((x + rx + 1.5) * other.w / (2 * rx + 3.0), (y + ry + 0.5) * other.h / (2.0 * ry + 1))
+            if v:
+                pts[(int(round(c[0])) + x, int(round(c[1])) + y)] = v
+    return pts
+
+
+def carried(spec, art, other, body, way, grip=None):
     main, off = hands(body, way)
     kind = spec["kind"]
     behind = way in BEHIND
@@ -464,7 +508,9 @@ def carried(spec, art, other, body, way):
         hand = main
     if kind == "daggers" and off:
         layers.insert(0, ({p: v for p, (v, _) in rigid(art, off, CARRY_OTHER[way]).items()}, behind or way == "east"))
-    if other:
+    if other and grip:  # (middle of the shield, half its width, behind the body)
+        layers.insert(0, (disc(other, *grip[:2]), grip[2]))
+    elif other:
         off = off or (12.0, 10.0)
         rx = {"east": 6, "south-east": 9}.get(way, 11)
         c = (off[0] + (1 if way == "east" else 0), off[1] - 6)
@@ -536,8 +582,23 @@ def main():
         other = Art(spec["other"]) if spec.get("other") else None
         if clip == kind:
             sheet = Image.new("RGBA", (W * 16, H * 5))
+            held_base = Image.new("RGBA", sheet.size)
             for (col, row), body in base.items():
-                put(sheet, col, row, carried(spec, art, other, body, WAYS[row]))
+                grip, arm = None, {}
+                if other and row == 2:
+                    t = who["shield"]
+                    body, arm, bob = steady(base, col, t)
+                    grip = ((t["grip"][0], t["grip"][1] + bob), 6, True)
+                elif other and row > 2:
+                    grip = (who["shield"]["down" if row == 3 else "up"][col - 8], 10, row == 4)
+                drawn = carried(spec, art, other, body, WAYS[row], grip)
+                if arm:  # his arm lies across the inside of the shield, and the sword passes in front
+                    sword = carried(spec, art, None, body, WAYS[row])
+                    drawn.update({p: v for p, v in arm.items() if p not in body and p not in sword})
+                put(sheet, col, row, drawn)
+                put(held_base, col, row, body)
+            if other:
+                held_base.save("%s/base_%s.png" % (out, kind))
             sheet.save("%s/%s_base.png" % (out, name))
         bodies, held = swings(z, who, clip, kind, art, other)
         bodies.save("%s/%s_%s.png" % (out, "attack" if clip == kind else "skill", clip))

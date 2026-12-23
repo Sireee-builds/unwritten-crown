@@ -839,3 +839,45 @@ func creation_girlarcher(scene: Node) -> void:
 func creation_girlmage(scene: Node) -> void:
 	scene._choose_hero("girl")
 	scene._select_class("mage")
+
+
+## The Warrior's skills with their light and dust, each at its best moment.
+func world_skillfx(scene: Node) -> void:
+	_go(scene, Vector2(1820, 1960))
+	scene.player.visible = false
+	var tree := scene.get_tree()
+	var steps := [["heavy_strike", 0.22], ["heavy_strike", 0.4], ["heavy_strike", 0.55], ["shield_guard", 0.5], ["combat_rush", 0.12], ["combat_rush", 0.2]]
+	for row in 4:
+		for col in steps.size():
+			_show_skill(scene, steps[col][0], [Vector2.DOWN, Vector2.RIGHT, Vector2.UP, Vector2(-0.8, 0.6)][row], row % 2,
+				scene.player.position + Vector2(-230 + col * 88, -105 + row * 72), 1.0 - float(steps[col][1]))
+	await tree.create_timer(1.02).timeout
+	tree.paused = true
+
+
+func _show_skill(scene: Node, id: String, dir: Vector2, who: int, at: Vector2, wait: float) -> void:
+	var spot := Node2D.new()
+	spot.position = at
+	scene.player.get_parent().add_child(spot)
+	var rig := CharacterRig.new()
+	rig.paint_hero([Looks.GIRL, Looks.BOY][who], "sword", "iron_sword")
+	spot.add_child(rig)
+	rig.face(dir)
+	await scene.get_tree().create_timer(wait).timeout
+	rig.skill(id)
+	match id:
+		"heavy_strike":
+			SkillFx.charge(spot, rig.raised_sword())
+			await scene.get_tree().create_timer(0.34).timeout
+			SkillFx.quake(spot, spot.position + dir * Vector2(28, 20))
+		"shield_guard":
+			SkillFx.ward(spot, dir, 3.0)
+		"combat_rush":
+			SkillFx.rush(spot, rig, dir, 0.32)
+			spot.position -= dir * 40.0
+			spot.create_tween().tween_property(spot, "position", spot.position + dir * 80.0, 0.3)
+
+
+func creation_girlpaladin(scene: Node) -> void:
+	scene._choose_hero("girl")
+	scene._select_class("paladin")
