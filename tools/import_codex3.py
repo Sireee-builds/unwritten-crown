@@ -24,7 +24,7 @@ SIZES = os.path.join(ROOT, "data", "maps", "prop_sizes.json")
 PROPS = {  # folder -> {name: size}; None keeps the size of the prop it replaces
     "buildings": dict.fromkeys("cottage lodge hall farmhouse shop forge house_stone house_tile".split()),
     "village": dict(dict.fromkeys("well stall_red stall_slate lamp signpost barrel crate haystack cart fence_h fence_v anvil furnace".split()),
-                    bench=(40, 24), notice_board=(40, 48), flower_box=(32, 16)),
+                    bench=(58, 35), notice_board=(40, 48), flower_box=(32, 16)),
     "nature": dict.fromkeys("oak_0 oak_1 oak_2 oak_olive pine_0 pine_1 pine_2 bush bush_berry rock rock_small stump fallen_log tuft tuft_b reeds "
                             "blooms_0 blooms_1 blooms_2 blooms_3 mushrooms".split()),
     "water": {"bridge": (176, 72), "lily_pad": (20, 14), "lily_flower": (20, 18), "shore_rocks": (48, 20), "dock": (64, 48)},
@@ -33,8 +33,8 @@ PROPS = {  # folder -> {name: size}; None keeps the size of the prop it replaces
     "camp": dict(dict.fromkeys("tent_0 tent_1 campfire totem spikes bones".split()), goblin_banner=(32, 64), goblin_rack=(56, 44), cook_pot=(36, 36)),
     "wild": dict.fromkeys("cave den pillar pillar_short ruin_wall hut_ruin_0 hut_ruin_1".split()),
 }
-FURNITURE = {"bed": (48, 72), "bed_double": (72, 76), "table": (64, 44), "long_table": (128, 48), "chair": (24, 36), "stool": (20, 20),
-             "elder_chair": (40, 60), "hearth": (72, 80), "cupboard": (48, 64), "wardrobe": (48, 72), "bookshelf": (56, 64),
+FURNITURE = {"bed": (48, 72), "bed_double": (72, 76), "table": (64, 44), "long_table": (128, 48), "chair": (34, 51), "stool": (30, 30),
+             "elder_chair": (54, 81), "hearth": (72, 80), "cupboard": (48, 64), "wardrobe": (48, 72), "bookshelf": (56, 64),
              "shop_shelf": (72, 64), "shop_counter": (112, 44), "sacks": (40, 36), "cooking_pot": (32, 36), "bucket": (20, 24),
              "loom": (64, 60), "workbench": (80, 48), "weapon_rack": (56, 52), "armor_stand": (32, 56), "quench_tub": (40, 32),
              "rug_red": (96, 56), "rug_green": (96, 56), "pelt_rug": (72, 56), "trophy_antlers": (48, 32), "wall_banner": (28, 56),

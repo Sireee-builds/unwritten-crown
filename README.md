@@ -2,9 +2,17 @@
 
 *No bloodline defines you. No throne awaits you. Your legacy is yours to write.*
 
-A 2D dark fantasy action RPG made in **Godot 4** with **GDScript**. You begin as a poor villager in the kingdom of Valedorn and rise to change its fate.
+A 2D dark fantasy action RPG made in **Godot 4** with **GDScript**. You begin as a poor villager of Ashbrook in the kingdom of Valedorn and rise to change its fate.
 
-![The Ancient Forest Beast](docs/screenshots/phase-5-boss.png)
+- Five classes: Warrior, Archer, Mage, Assassin and Paladin, with traits and your own appearance
+- The open region of Greenfield: village, farm, river, lake, hills, forest, ruins and a goblin camp
+- Houses you can walk into, a shop, a forge, and an inn-like bed at home
+- Real-time combat with four abilities per class, enemies with telegraphed attacks, and the Ancient Forest Beast
+- Quests, gathering, loot, a bag and gear that shows on your character, a world map and a mini map
+
+![Title screen](docs/screenshots/title.png)
+
+![Ashbrook](docs/screenshots/phase-5-village.png)
 
 ## Status
 

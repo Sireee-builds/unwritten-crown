@@ -40,7 +40,7 @@ func _ready() -> void:
 
 
 ## The painted plate (320x60, dark centre from y 15 to 45), a small picture
-## set just inside its left end, and the name in the true middle of the plate.
+## set just inside each end, and the name in the true middle of the plate.
 func _dress_buttons() -> void:
 	var plates := {"normal": "menu_button", "hover": "menu_button_hover", "focus": "menu_button_hover",
 		"pressed": "menu_button_pressed", "hover_pressed": "menu_button_pressed", "disabled": "menu_button_disabled"}
@@ -52,19 +52,23 @@ func _dress_buttons() -> void:
 			box.texture = load("res://assets/codex/menu_ui/%s.png" % plates[state])
 			b.add_theme_stylebox_override(state, box)
 		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.add_theme_font_size_override("font_size", 17)
+		b.add_theme_font_size_override("font_size", 14)
 		b.custom_minimum_size = Vector2(320, 60)
-		var picture := TextureRect.new()
-		picture.name = "Icon"
-		picture.texture = load("res://assets/codex/menu_ui/%s.png" % pair[1])
-		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		picture.position = Vector2(56, 19)
-		picture.size = Vector2(22, 22)
-		picture.modulate = Color(1.0, 1.0, 1.0, 0.45) if b.disabled else Color(1.35, 1.3, 1.2)
-		b.add_child(picture)
+		for x in [58.0, 244.0]:  # one inside each end, so the plate balances
+			_add_picture(b, pair[1], x)
+
+
+func _add_picture(b: Button, icon_name: String, x: float) -> void:
+	var picture := TextureRect.new()
+	picture.texture = load("res://assets/codex/menu_ui/%s.png" % icon_name)
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	picture.position = Vector2(x, 21)
+	picture.size = Vector2(18, 18)
+	picture.modulate = Color(1.0, 1.0, 1.0, 0.45) if b.disabled else Color.WHITE
+	b.add_child(picture)
 
 
 func _on_continue() -> void:

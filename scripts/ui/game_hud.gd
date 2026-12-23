@@ -10,8 +10,8 @@ extends CanvasLayer
 const MINIMAP := "res://assets/environments/greenfield/minimap.png"
 const SLOT_ICON := 36.0
 const SLOT_ICON_TOP := 14.0
-const MINI_SCALE := 8.0  # world px per minimap px
-const MINI_ZOOM := 2.0   # minimap px drawn per screen px in the corner
+const MINI_SCALE := 4.0  # world px per minimap px
+const MINI_ZOOM := 0.8   # minimap px drawn per screen px in the corner
 const MINI_SIZE := Vector2(176, 132)  # the whole framed map
 const MINI_INSET := 7.0             # how far the map sits under the frame
 const HP_COLOR := Color("b5534a")
@@ -296,6 +296,7 @@ func _build_minimap() -> void:
 	_minimap.position = Vector2(MINI_INSET, MINI_INSET)
 	_minimap.size = MINI_SIZE - Vector2.ONE * MINI_INSET * 2.0
 	_minimap.clip_contents = true
+	_minimap.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_minimap.draw.connect(_draw_minimap.bind(_minimap))
 	holder.add_child(_minimap)

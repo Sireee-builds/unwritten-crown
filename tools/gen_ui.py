@@ -112,38 +112,6 @@ def chest(d):
     d.rectangle([7, 6, 8, 9], fill=GOLD)
 
 
-def world_map():
-    """The whole region at quarter scale, with the real trees and buildings."""
-    data = json.load(open(os.path.join(ROOT, "data", "maps", "greenfield.json")))
-    w, h = data["size"]
-    full = Image.new("RGBA", (w, h))
-    step = data["chunk"]
-    for c in range((w + step - 1) // step):
-        for r in range((h + step - 1) // step):
-            path = os.path.join(ENV, "ground_%d_%d.png" % (c, r))
-            if os.path.exists(path):
-                full.paste(Image.open(path).convert("RGBA"), (c * step, r * step))
-    sprites = data["sprites"]
-    cache = {}
-    for p in sorted(data["props"], key=lambda p: p["y"]):
-        name = p["s"]
-        if name not in cache:
-            cache[name] = Image.open(os.path.join(ENV, "props", name + ".png")).convert("RGBA")
-        s = sprites[name]
-        x, y = int(p["x"] - s["ox"]), int(p["y"] - s["oy"])
-        full.alpha_composite(cache[name], (max(0, x), max(0, y)), (max(0, -x), max(0, -y)))
-    small = full.convert("RGB").resize((w // 4, h // 4), Image.LANCZOS)
-    small = small.filter(ImageFilter.UnsharpMask(1.2, 80, 2))
-    small = ImageEnhance.Brightness(ImageEnhance.Color(small).enhance(0.92)).enhance(1.22)
-    # warm the paper a little and darken toward the edges
-    a = np.array(small).astype(float)
-    a = a * np.array([1.06, 1.0, 0.9])
-    yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]
-    edge = np.minimum.reduce([xx, yy, a.shape[1] - 1 - xx, a.shape[0] - 1 - yy]).astype(float)
-    a *= (0.62 + 0.38 * np.clip(edge / 60.0, 0, 1))[:, :, None]
-    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGB").save(os.path.join(ENV, "worldmap.png"))
-
-
 def main():
     for folder, size, items in (("hud", 32, {"bag": bag, "character": character, "skills": skills, "journal": journal, "map": map_icon, "menu": menu}),
                                 ("markers", 16, {"shop": shop, "smith": smith, "boss": boss, "chest": chest})):
@@ -151,8 +119,7 @@ def main():
         os.makedirs(out, exist_ok=True)
         for name, fn in items.items():
             icon(fn, size).save(os.path.join(out, name + ".png"))
-    world_map()
-    print("wrote hud icons, markers and the world map")
+    print("wrote hud icons, markers")
 
 
 if __name__ == "__main__":

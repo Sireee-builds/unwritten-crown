@@ -21,7 +21,7 @@ import os
 import random
 
 import numpy as np
-from PIL import Image
+from PIL import ImageFilter, ImageEnhance, Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "assets", "environments", "greenfield")
@@ -76,7 +76,7 @@ ROADS = [  # (points, half width in tiles)
     ([(70.5, 57.5), (71.2, 55.4)], 0.6),
     ([(52, 60.5), (52.4, 66), (51.5, 69.4)], 0.5),
 ]
-PLAZA = (56, 58, 4.2)
+PLAZA = (56, 58, 5.3)
 FIELDS = [  # (x0, y0, x1, y1, kind)
     (74, 60.5, 82, 70, FARM_T),
     (83, 60.5, 90, 70, WHEAT_T),
@@ -227,10 +227,10 @@ def terrain(X, Y):
 ART = os.path.join(ROOT, "assets", "codex", "ground")
 PROPS = os.path.join(OUT, "props")
 # how each texture is tinted so they sit together: (brightness, saturation, contrast)
-GRADE = {"grass_meadow": (0.74, 0.70, 0.78), "grass_common": (0.66, 0.66, 0.78), "grass_forest": (0.95, 0.85, 0.85),
-         "grass_grove": (1.0, 0.9, 0.85), "dirt_road": (0.98, 0.82, 0.78), "cobble": (0.88, 0.8, 0.82), "camp_dirt": (1.0, 0.85, 0.85),
-         "rocky_ground": (0.95, 0.65, 0.75), "farm_soil": (1.0, 0.8, 0.8), "wheat_field": (0.82, 0.78, 0.8), "sand_shore": (0.52, 0.75, 0.8),
-         "flagstone_ruin": (0.82, 0.8, 0.82), "water_deep": (1.05, 0.9, 0.9), "water_shallow": (0.66, 0.9, 0.65)}
+GRADE = {"grass_meadow": (0.78, 0.76, 0.94), "grass_common": (0.70, 0.72, 0.94), "grass_forest": (0.97, 0.90, 0.98),
+         "grass_grove": (1.02, 0.95, 0.98), "dirt_road": (1.0, 0.9, 0.98), "cobble": (0.9, 0.85, 0.96), "camp_dirt": (1.02, 0.9, 0.98),
+         "rocky_ground": (0.97, 0.72, 0.9), "farm_soil": (1.02, 0.85, 0.95), "wheat_field": (0.84, 0.82, 0.94), "sand_shore": (0.55, 0.8, 0.92),
+         "flagstone_ruin": (0.84, 0.85, 0.96), "water_deep": (1.05, 0.95, 1.0), "water_shallow": (0.68, 0.92, 0.8)}
 
 
 def texture(name):
@@ -248,7 +248,9 @@ def texture(name):
     a = mean + (a - mean) * contrast
     grey = a @ np.array([0.3, 0.59, 0.11], np.float32)
     a = grey[..., None] + (a - grey[..., None]) * sat
-    return np.clip(a * bright, 0, 255)
+    out = Image.fromarray(np.clip(a * bright, 0, 255).astype(np.uint8), "RGB")
+    out = out.filter(ImageFilter.UnsharpMask(radius=1.6, percent=90, threshold=2))  # crisp blades and pebbles
+    return np.asarray(out, np.float32)
 
 
 TEX = {}
@@ -476,7 +478,7 @@ def save_ground(g):
 # props: Codex's sprites (tools/import_codex3.py), four texture pixels to one
 # ---------------------------------------------------------------------------
 PROPS_DIR = os.path.join(OUT, "props")
-ORIGINS = {"fence_h": (16, 21), "fence_v": (6, 37), "well": (30, 66), "stall_red": (38, 64), "stall_slate": (38, 64)}
+ORIGINS = {"fence_h": (16, 21), "fence_v": (6, 37), "well": (30, 66), "stall_red": (54, 91), "stall_slate": (54, 91)}
 FLAT = ("bridge", "bridge_span", "dock", "lily_pad", "lily_flower", "shore_rocks", "wheat_clump", "crop_cabbage", "crop_turnip")
 SIZES = {}
 
@@ -531,8 +533,10 @@ BUILDINGS = [  # sprite, base (tiles), id
     ("forge", (72.0, 54.3), "forge"),
 ]
 STATIC = [  # sprite, base (tiles)
-    ("well", (56, 58.4)), ("stall_red", (52.9, 61.0)), ("stall_slate", (59.2, 61.2)),
-    ("lamp", (52.2, 55.1)), ("lamp", (59.8, 55.3)), ("lamp", (51.3, 62.6)), ("lamp", (60.8, 62.8)),
+    ("well", (56, 59.0)),
+    # the market: both stalls stand on the cobbles, either side of the elder's door
+    ("stall_red", (52.7, 56.6)), ("stall_slate", (59.3, 56.6)),
+    ("lamp", (50.4, 55.6)), ("lamp", (61.7, 55.6)), ("lamp", (51.0, 62.8)), ("lamp", (61.0, 62.8)),
     ("lamp", (43.0, 60.2)), ("lamp", (70.0, 58.9)),
     ("signpost", (57.8, 46.5)), ("signpost", (27.0, 59.0)), ("signpost", (76.0, 55.8)),
     ("barrel", (47.4, 56.6)), ("barrel", (48.0, 57.0)), ("crate", (41.4, 56.7)), ("crate", (63.5, 55.6)),
@@ -558,9 +562,9 @@ STATIC = [  # sprite, base (tiles)
     ("cave", (104.0, 87.6)), ("cave", (159.0, 61.0)), ("campfire", (101.0, 90.5)),
     ("hut_ruin_0", (33.0, 88.0)), ("hut_ruin_1", (43.5, 85.5)), ("hut_ruin_1", (28.0, 96.0)), ("hut_ruin_0", (41.0, 97.5)),
     ("ruin_wall", (37.0, 93.6)), ("pillar_short", (46.0, 93.0)), ("cart", (38.0, 84.0)), ("fallen_log", (47.0, 99.0)),
-    ("hut_ruin_0", (60.0, 33.0)), ("stall_slate", (147.0, 66.0)),
+    ("hut_ruin_0", (60.0, 33.0)),
     # village comforts, the farm and the goblins' things
-    ("bench", (53.7, 55.6)), ("bench", (58.9, 62.9)), ("notice_board", (54.0, 53.6)),
+    ("bench", (53.2, 61.9)), ("bench", (58.8, 61.9)), ("notice_board", (53.0, 53.0)),
     ("flower_box", (59.9, 53.5)), ("flower_box", (64.9, 55.3)), ("scarecrow", (77.6, 65.4)),
     ("goblin_banner", (131.6, 27.6)), ("goblin_banner", (138.8, 33.0)), ("goblin_rack", (141.8, 30.2)), ("cook_pot", (132.6, 31.8)),
 ]
@@ -622,14 +626,14 @@ FOOTPRINTS = {
     "oak": ("circle", 9, -3), "pine": ("circle", 7, -3), "bush": ("circle", 10, -6), "bush_berry": ("circle", 10, -6),
     "rock": ("rect", -18, -14, 36, 13), "rock_small": ("circle", 8, -5), "stump": ("circle", 9, -5),
     "fence_h": ("rect", -16, -8, 32, 7), "fence_v": ("rect", -4, -34, 8, 34),
-    "well": ("circle", 21, -8), "stall_red": ("rect", -34, -22, 68, 20), "stall_slate": ("rect", -34, -22, 68, 20),
+    "well": ("circle", 21, -8), "stall_red": ("rect", -49, -30, 98, 28), "stall_slate": ("rect", -49, -30, 98, 28),
     "signpost": ("circle", 4, -2), "lamp": ("circle", 4, -2), "barrel": ("circle", 8, -4), "crate": ("rect", -10, -16, 20, 15),
     "haystack": ("rect", -20, -18, 40, 16), "cart": ("rect", -28, -20, 56, 16), "pillar": ("rect", -10, -14, 20, 12),
     "pillar_short": ("rect", -10, -14, 20, 12), "ruin_wall": ("rect", -34, -16, 68, 14), "den": ("rect", -60, -40, 120, 36),
     "tent": ("rect", -30, -26, 60, 24), "campfire": ("circle", 12, -6), "totem": ("circle", 6, -3), "spikes": ("rect", -16, -14, 32, 12),
     "anvil": ("rect", -13, -12, 26, 10), "furnace": ("rect", -24, -34, 48, 32), "cave": ("rect", -70, -56, 140, 52),
     "hut": ("rect", -48, -40, 96, 36), "fallen_log": ("rect", -30, -12, 60, 10), "mushrooms": None, "blooms": None, "bones": None,
-    "bench": ("rect", -18, -10, 36, 9), "notice_board": ("rect", -14, -8, 28, 7), "flower_box": ("rect", -15, -7, 30, 6),
+    "bench": ("rect", -26, -14, 52, 12), "notice_board": ("rect", -14, -8, 28, 7), "flower_box": ("rect", -15, -7, 30, 6),
     "scarecrow": ("circle", 5, -3), "goblin": ("rect", -14, -8, 28, 7), "cook": ("circle", 12, -6),
     "log_pile": ("rect", -18, -12, 36, 10), "herb": None, "tuft": None, "tuft_b": None, "reeds": None,
 }
@@ -713,6 +717,11 @@ def place_world(props, types):
                 return False
         return True
 
+    def hides_a_door(x, y):
+        """Would a tree's crown cover a doorstep, a villager or the player's start?"""
+        return any(abs(x - bx * P) < 120 and 0 < y - by * P < 200 for _, (bx, by), _ in BUILDINGS) or \
+            any(abs(x - nx * P) < 64 and 0 < y - ny * P < 140 for nx, ny in list(NPCS.values()) + [PLAYER_START])
+
     vx, vy, vr = VILLAGE
     step = 44
     for gy in range(0, H + step, step):
@@ -738,6 +747,8 @@ def place_world(props, types):
                 name = f"pine_{rng.randrange(3)}"
             else:
                 name = "oak_olive" if rng.random() < 0.18 else f"oak_{rng.randrange(3)}"
+            if hides_a_door(x, y):
+                continue
             add(name, x, y)
             blocked.append((x, y, 14))
     # undergrowth: bushes, rocks, stumps, grass tufts, reeds by the water
@@ -800,27 +811,35 @@ def water_colliders(types):
     return rects
 
 
-def minimap(full, items, props):
-    s = 8
-    img = Image.fromarray(full, "RGB").resize((W // s, H // s), Image.BOX).convert("RGBA")
-    px = img.load()
-    for it in items:
-        n = it["s"]
-        x, y = it["x"] // s, it["y"] // s
-        if n.startswith(("oak", "pine")):
-            col = (22, 36, 28, 255) if n.startswith("pine") else (30, 48, 34, 255)
-            for dx, dy in ((0, -1), (-1, -1), (1, -1), (0, -2), (0, 0)):
-                if 0 <= x + dx < img.width and 0 <= y + dy < img.height:
-                    px[x + dx, y + dy] = col
-        elif n in ("cottage", "lodge", "hall", "house_tile", "house_stone", "farmhouse", "shop", "forge", "cave", "tent_0", "tent_1"):
-            w = props[n].w // s
-            for yy in range(y - 6, y):
-                for xx in range(x - w // 2, x + w // 2):
-                    roof = (124, 98, 60, 255) if n in ("cottage", "house_stone", "farmhouse") else (60, 68, 84, 255)
-                    if n == "house_tile":
-                        roof = (118, 62, 50, 255)
-                    px[xx, yy] = roof if yy > y - 6 else (24, 18, 24, 255)
-    img.save(os.path.join(OUT, "minimap.png"))
+def maps(full, index, items, decals, props):
+    """The world map and the corner map: the real ground with the real trees and
+    buildings on it, shrunk."""
+    # single blades and pebbles turn to noise when shrunk: calm them first, and
+    # lift the roads so they can be followed at a glance
+    calm = np.asarray(Image.fromarray(full, "RGB").filter(ImageFilter.GaussianBlur(5)), np.float32)
+    road = Image.fromarray((np.isin(index, (LAYERS.index("dirt_road"),)) * 150).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3))
+    k = np.asarray(road, np.float32)[..., None] / 255
+    calm = calm * (1 - k) + np.array([168, 128, 82], np.float32) * k
+    img = Image.fromarray(np.clip(calm, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    for name, cx, bottom, w, h in decals:
+        d = Image.open(os.path.join(PROPS_DIR, name + ".png")).convert("RGBA").resize((w, h), Image.LANCZOS)
+        x, y = int(cx - w / 2), int(bottom - h)
+        img.alpha_composite(d, (max(0, x), max(0, y)), (max(0, -x), max(0, -y)))
+    cache = {}
+    for it in sorted(items, key=lambda i: i["y"]):
+        p = props[it["s"]]
+        if it["s"] not in cache:
+            cache[it["s"]] = p.image()
+        x, y = it["x"] - p.ox, it["y"] - p.oy
+        img.alpha_composite(cache[it["s"]], (max(0, x), max(0, y)), (max(0, -x), max(0, -y)))
+    img = ImageEnhance.Brightness(img.convert("RGB")).enhance(1.3)
+    big = img.resize((W // 3, H // 3), Image.LANCZOS)
+    a = np.asarray(big, np.float32)  # darken toward the edges, like an old chart
+    yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]
+    edge = np.minimum.reduce([xx, yy, a.shape[1] - 1 - xx, a.shape[0] - 1 - yy]).astype(np.float32)
+    a = a * (0.66 + 0.34 * np.clip(edge / 80.0, 0, 1))[:, :, None]
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGB").save(os.path.join(OUT, "worldmap.png"))
+    img.resize((W // 4, H // 4), Image.LANCZOS).save(os.path.join(OUT, "minimap.png"))
 
 
 def main():
@@ -862,7 +881,7 @@ def main():
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as f:
         json.dump(data, f, separators=(",", ":"))
-    minimap(full, items, props)
+    maps(full, ground.index, items, decals, props)
     # a composited preview for the docs (not used by the game)
     prev = Image.fromarray(full, "RGB").convert("RGBA")
     for it in sorted(items, key=lambda i: i["y"]):
