@@ -340,13 +340,14 @@ func _test_character_creation() -> void:
 	cc._on_name_changed("Elara")
 	cc._hero_buttons.girl.pressed.emit()
 	cc._class_buttons.archer.pressed.emit()
-	check(cc._portrait.visible and not cc._boy.visible, "the girl shows her portrait")
-	cc._choose_hero("boy")
-	for id: String in Looks.WEAPONS:
-		cc._select_class(id)
-		check(cc._boy.visible and cc._boy._sprite.texture != null and cc._boy._sprite.texture.get_size() == Vector2(2560, 1024), "the large boy holds the %s's weapon" % id)
-		cc._boy._process(0.3)
-		check(cc._boy.is_attacking() and cc._boy._sprite.frame > 0, "and shows the %s's attack" % id)
+	for who: String in ["girl", "boy"]:
+		cc._choose_hero(who)
+		for id: String in Looks.WEAPONS:
+			cc._select_class(id)
+			var art: Texture2D = cc._figure._sprite.texture
+			check(art != null and art.resource_path.contains(who) and art.get_size() == Vector2(2560, 1024), "the large %s holds the %s's weapon" % [who, id])
+			cc._figure._process(0.3)
+			check(cc._figure.is_attacking() and cc._figure._sprite.frame > 0, "and shows the %s's attack" % id)
 	for width: float in [1280.0, 1635.0, 1000.0]:
 		cc.size = Vector2(width, 720)
 		cc._place_stage()
@@ -354,7 +355,7 @@ func _test_character_creation() -> void:
 	cc.size = Vector2(1280, 720)
 	cc._choose_hero("girl")
 	cc._select_class("archer")
-	check(cc.class_id == "archer" and cc._portrait.class_id == "archer" and cc.appearance == GameData.hero_look("girl"), "the girl takes up the bow")
+	check(cc.class_id == "archer" and cc._figure.class_id == "archer" and cc._figure.hero == "girl" and cc.appearance == GameData.hero_look("girl"), "the girl takes up the bow")
 	cc._on_next()
 	check(cc.step == 1, "moves on to Traits")
 	for t in ["brave", "greedy", "agile"]:
@@ -421,23 +422,77 @@ func _test_world_movement() -> void:
 	check(not p.is_invulnerable(), "and the roll ends")
 	check(not world.is_walkable(Vector2(map_tile(world, "water"))), "the river is not walkable")
 	p.use_test_input = false
-	await _test_painted_hero(p)
+	await _test_painted_hero(p, "masculine")
+	await _test_painted_hero(p, "feminine")
+	await _test_warrior_skills(p)
 
 
-## The painted boy: a weapon and an attack for each class, tried with T.
-func _test_painted_hero(p: Player) -> void:
+## The Warrior's three starting skills, each with its own animation.
+func _test_warrior_skills(p: Player) -> void:
+	var ch := GameManager.character
+	var before: Dictionary = ch.appearance
+	var was: String = ch["class"]
+	var foe := _nearest_enemy(p.world, "green_slime")
+	var foe_at := foe.position
+	var foe_hp := foe.hp
+	var home := p.position
+	for look: String in ["masculine", "feminine"]:
+		ch["class"] = "warrior"
+		ch.appearance = before.duplicate()
+		ch.appearance.presentation = look
+		p.refresh_gear()
+		p.cooldowns.clear()
+		p.buffs.clear()
+		ch.mp = p.max_mp()
+		foe.hp = 99999
+		foe.position = p.position + Vector2(26, 0)
+		var full := foe.hp
+		check(p.use_ability(0, Vector2.RIGHT) and p.rig.skill_shown() == "heavy", "%s: Heavy Strike raises the sword" % look)
+		check(foe.hp == full and not p.basic_attack(Vector2.RIGHT), "and nothing lands, or interrupts, during the wind-up")
+		await _frames(24)
+		check(foe.hp < full, "then the blow lands")
+		await _frames(50)
+		check(p.rig.skill_shown() == "", "and the sword comes back")
+		foe.position = foe_at
+		ch.mp = p.max_mp()
+		check(p.use_ability(1, Vector2.DOWN) and p.rig.skill_shown() == "guard" and p.buffs.has("shield_guard"), "Shield Guard lifts the shield")
+		await _frames(60)
+		check(p.rig.skill_shown() == "guard", "and holds it up while standing")
+		p.use_test_input = true
+		p.test_input = Vector2.LEFT
+		await _frames(6)
+		check(p.rig.skill_shown() == "" and p.buffs.has("shield_guard"), "walking lowers it, still protected")
+		p.test_input = Vector2.ZERO
+		await _frames(10)
+		p.position = home
+		ch.mp = p.max_mp()
+		check(p.use_ability(2, Vector2.LEFT) and p.rig.skill_shown() == "rush", "Combat Rush charges behind the shield")
+		await _frames(50)
+		check(p.rig.skill_shown() == "" and p.state == Player.State.NORMAL and p.position.distance_to(home) > 40.0, "and covers ground")
+		p.position = home
+		p.use_test_input = false
+	foe.hp = foe_hp
+	ch["class"] = was
+	ch.appearance = before
+	p.cooldowns.clear()
+	p.buffs.clear()
+	p.refresh_gear()
+
+
+## The painted hero: a weapon and an attack for each class, tried with T.
+func _test_painted_hero(p: Player, look: String) -> void:
 	var ch := GameManager.character
 	var before: Dictionary = ch.appearance
 	ch.appearance = before.duplicate()
-	ch.appearance.presentation = "masculine"
+	ch.appearance.presentation = look
 	p.refresh_gear()
-	check(p.rig.is_hero(), "the boy is the painted hero")
+	check(p.rig.is_hero() and p.rig._hero.who == Looks.PAINTED[look].get_file(), "the %s look is a painted hero" % look)
 	var seen := {}
 	for i in Looks.WEAPONS.size():
 		var cls := p.try_next_weapon()
 		seen[cls] = true
 		await _frames(2)
-		check(p.rig._held.texture != null and p.rig._painted.texture != null, "the %s's weapon is in his hand" % cls)
+		check(p.rig._held.texture != null and p.rig._painted.texture != null, "the %s's weapon is in hand" % cls)
 		check(p.basic_attack([Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN][i]) and p.rig._swing >= 0.0 and p.rig._painted.hframes == 8, "the %s has an attack of their own" % cls)
 		p.cooldowns.erase("dodge")
 		await _frames(58)
@@ -446,11 +501,10 @@ func _test_painted_hero(p: Player) -> void:
 	p.basic_attack(Vector2.RIGHT)
 	check(p.dodge(Vector2.RIGHT) and p.rig.is_rolling() and not p.rig.is_attacking() and not p.rig._held.visible, "a dodge breaks off the attack and rolls")
 	await _frames(40)
-	check(not p.rig.is_rolling() and p.rig._held.visible, "and he comes up with his weapon")
+	check(not p.rig.is_rolling() and p.rig._held.visible, "and comes up with the weapon")
 	check(seen.size() == 5 and p.trial_class == "" and ch["class"] == p.class_id(), "T goes round all five weapons and back, without changing the class")
 	ch.appearance = before
 	p.refresh_gear()
-	check(not p.rig.is_hero(), "the girl keeps her old art for now")
 
 
 ## A point in the middle of the first water strip, for the walkability check.

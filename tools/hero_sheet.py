@@ -12,6 +12,7 @@ serves every weapon of its kind. For each weapon it writes:
   dodge.png           the roll: 8 frames; rows down, up, side
   attack_KIND.png     the body attacking: 8 frames; rows down, up, side
   NAME_base.png, NAME_attack.png   the weapon alone, laid out the same way
+  skill_MOVE.png, NAME_MOVE.png    a class skill (see SKILLS), laid out like an attack
 
 Cells are 144x136 with the feet on row 112. All positions below are measured
 from the middle of the frame.
@@ -29,21 +30,61 @@ GROUND = 45
 WAYS = ["south", "north", "east", "south-east", "north-east"]
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEAPONS = json.load(open(os.path.join(ROOT, "hero_source/weapons/weapons.json")))
-# Frames where the stand-in is a slash trail: kind/way/frame/colour -> hand, tip.
-TRAILS = {
-    "sword/south/2/m": ((-32, -12), (-43, -44)), "sword/south/3/m": ((23, 9), (52, 39)),
-    "sword/east/2/m": ((13, -27), (-28, -33)), "sword/east/3/m": ((-9, 16), (-25, 50)),
-    "sword/north/3/m": ((25, 4), (57, -11)), "sword/north/4/m": ((-16, 14), (-57, 48)),
-    "daggers/south/2/m": ((14, 28), (29, 46)), "daggers/south/2/c": ((-22, 16), (-40, 20)),
-    "daggers/south/3/m": ((10, 20), (28, 39)), "daggers/south/5/c": ((14, 14), (24, 31)),
-    "daggers/south/6/c": ((15, 11), (33, 28)), "daggers/east/2/m": ((34, 14), (54, 31)),
-    "daggers/east/2/c": None, "daggers/east/3/c": ((40, 2), (60, 1)), "daggers/east/3/m": ((34, 14), (53, 31)),
-    "daggers/north/0/m": ((26, 8), (39, 27)), "daggers/north/1/m": ((-24, -11), (-45, -14)),
-    "daggers/north/3/c": ((25, 6), (43, 0)), "mace/east/5/m": ((19, 18), (39, 45)),
-    "mace/north/4/m": ((-20, 12), (-45, 22)), "mace/south/3/m": ((0, 18), (0, 58)),
+# The skills painted so far, and the weapon they are done with.
+SKILLS = {"heavy": "iron_sword", "guard": "iron_sword", "rush": "iron_sword"}
+# Hand-measured frames, for each hero.
+# trails: the stand-in is a slash trail: kind/way/frame/colour -> hand, tip.
+# blades: it is smeared into a fan while the blade is still: hand, tip.
+# under: the body behind a big trail comes from the frame after it.
+# behind: the whole body and the shield come from the frame after it (sparks cover them).
+# slim: a falling trail too wide to see him behind; it is drawn as a thin wedge.
+# same: the frame is redrawn as another frame.
+# clips: a clip that was drawn again under another name.
+HEROES = {
+    "boy_1": {
+        "trails": {
+            "sword/south/2/m": ((-32, -12), (-43, -44)), "sword/south/3/m": ((23, 9), (52, 39)),
+            "sword/east/2/m": ((13, -27), (-28, -33)), "sword/east/3/m": ((-9, 16), (-25, 50)),
+            "sword/north/3/m": ((25, 4), (57, -11)), "sword/north/4/m": ((-16, 14), (-57, 48)),
+            "daggers/south/2/m": ((14, 28), (29, 46)), "daggers/south/2/c": ((-22, 16), (-40, 20)),
+            "daggers/south/3/m": ((10, 20), (28, 39)), "daggers/south/5/c": ((14, 14), (24, 31)),
+            "daggers/south/6/c": ((15, 11), (33, 28)), "daggers/east/2/m": ((34, 14), (54, 31)),
+            "daggers/east/2/c": None, "daggers/east/3/c": ((40, 2), (60, 1)), "daggers/east/3/m": ((34, 14), (53, 31)),
+            "daggers/north/0/m": ((26, 8), (39, 27)), "daggers/north/1/m": ((-24, -11), (-45, -14)),
+            "daggers/north/3/c": ((25, 6), (43, 0)), "mace/east/5/m": ((19, 18), (39, 45)),
+            "mace/north/4/m": ((-20, 12), (-45, 22)), "mace/south/3/m": ((0, 18), (0, 58)),
+            "heavy/south/2/m": ((1, 38), (4, 66)), "heavy/east/3/m": ((22, 33), (56, 45)),
+        },
+        "blades": {"heavy/north/0/m": ((23, 7), (60, 12)), "heavy/north/1/m": ((20, -17), (23, -56)), "heavy/north/2/m": ((15, -35), (-26, -40))},
+        "under": {"sword/south/3", "sword/east/3", "sword/north/4", "daggers/south/2", "daggers/east/2", "mace/south/3", "mace/east/5"},
+        "behind": {"heavy/south/2"},
+        "slim": {"heavy/south/2/m"},
+        "same": {},
+        "clips": {},
+    },
+    "girl_1": {
+        "trails": {
+            "sword/south/4/m": ((-17, 18), (-39, 51)), "sword/south/5/m": ((-25, 17), (-50, 43)),
+            "sword/east/3/m": ((-32, -12), (-50, -46)), "sword/east/4/m": ((23, 13), (52, 45)),
+            "sword/east/5/m": ((16, 12), (52, 36)), "sword/north/2/m": ((30, -9), (44, -46)),
+            "sword/north/3/m": ((-15, 14), (-46, 38)), "daggers/south/1/m": ((26, 9), (46, 20)),
+            "daggers/south/2/m": ((27, 9), (47, 18)), "daggers/south/3/c": ((-27, 9), (-47, 20)),
+            "daggers/east/1/c": ((28, 3), (51, 4)), "daggers/east/2/m": ((29, -23), (15, -42)),
+            "daggers/east/2/c": ((-28, -4), (-50, -5)), "daggers/north/2/m": ((21, 15), (40, 28)),
+            "daggers/north/4/m": ((-25, -3), (-46, 1)), "daggers/north/4/c": ((-21, 15), (-41, 28)),
+            "mace/south/2/m": ((7, 25), (24, 55)), "mace/south/3/m": ((7, 24), (25, 55)),
+            "mace/east/3/m": ((14, -34), (-29, -42)), "mace/east/4/m": ((15, 19), (39, 42)),
+            "heavy/south/2/m": ((1, 37), (3, 66)), "heavy/east/3/m": ((23, 31), (57, 45)),
+            "heavy/north/1/m": ((12, -35), (49, -28)),
+        },
+        "blades": {"heavy/east/2/m": ((14, -36), (-30, -43))},
+        "under": {"sword/south/4", "sword/east/4", "sword/north/3", "daggers/south/1", "daggers/south/3", "daggers/east/2", "mace/south/2"},
+        "behind": {"heavy/south/2"},
+        "same": {"bow/north/5": 6},
+        "skin": {"green": 215, "blue": 180, "top": -2, "low": 19, "reach": 2},
+        "clips": {"rush_south": "rush2_south", "staff_south": "staff2_south", "idle/north": "idle_north"},
+    },
 }
-# The body under a big trail comes from the frame after it.
-UNDER = {"sword/south/3", "sword/east/3", "sword/north/4", "daggers/south/2", "daggers/east/2", "mace/south/3", "mace/east/5"}
 # How a weapon is carried: degrees, counter-clockwise from the right.
 CARRY = {"south": 225, "north": -45, "east": -30, "south-east": -65, "north-east": -35}
 CARRY_OTHER = {"south": -45, "north": 225, "east": -40, "south-east": -30, "north-east": 215}
@@ -65,8 +106,12 @@ def key(p):
     return ""
 
 
+# How light the hero's skin gets, and how the hands are told from the rest.
+SKIN = {"green": 185, "blue": 140, "top": 4, "low": 30, "reach": 1}
+
+
 def is_skin(p):
-    return p[3] > 100 and p[0] > 150 and 75 < p[1] < 185 and p[2] < 140 and p[0] - p[1] > 40
+    return p[3] > 100 and p[0] > 150 and 75 < p[1] < SKIN["green"] and p[2] < SKIN["blue"] and p[0] - p[1] > 40
 
 
 def polar(p, deg, r):
@@ -286,7 +331,8 @@ def curve(points):
     return limb, top, bottom
 
 
-def bend(art, points, body, way):
+def bend(art, points, body, way, tidy=False):
+    """`tidy`: her stand-in has a thick string of its own, to be told from the limbs."""
     limb, top, bottom = curve(points)
     L = math.dist(top, bottom)
     ax, ay = (bottom[0] - top[0]) / L, (bottom[1] - top[1]) / L
@@ -294,6 +340,11 @@ def bend(art, points, body, way):
     for x, y in limb:
         s = (x - top[0]) * ax + (y - top[1]) * ay
         rows.setdefault(int(round(s)), []).append(-(x - top[0]) * ay + (y - top[1]) * ax)
+    if tidy:  # the limbs are the outer edge: to the right, or the left from behind
+        out_side = 1 if (-ay if way != "north" else ay) > 0 else -1
+        for s, us in rows.items():
+            edge = max(u * out_side for u in us)
+            rows[s] = [u for u in us if u * out_side > edge - 6]
     # least squares for u = k * s(L-s) + tilt, through the tips
     num = den = 0.0
     for s, us in rows.items():
@@ -320,9 +371,9 @@ def bend(art, points, body, way):
         return (-(p[0] - top[0]) * ay + (p[1] - top[1]) * ax) * -sign
     pulled = max(points, key=height)
     path = line(top, bottom, STRING)
-    if way == "south":  # these frames have a dark string of their own
+    if way == "south" and not tidy:  # these frames have a dark string of their own
         path = {}
-    elif way == "east" and height(pulled) > 4:
+    elif way != "north" and height(pulled) > 4:
         path = line(top, pulled, STRING) | line(pulled, bottom, STRING)
     for p, v in path.items():
         if p not in body or any((p[0] + dx, p[1] + dy) in points for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
@@ -353,7 +404,7 @@ def round_shield(art, points, body, way):
 
 def hands(body, way):
     """The main hand and the other one, in a frame with empty hands."""
-    found = [p for p in pieces([q for q in body if 4 <= q[1] <= 30 and is_skin(body[q])]) if len(p) > 9]
+    found = [p for p in pieces([q for q in body if SKIN["top"] <= q[1] <= SKIN["low"] and is_skin(body[q])], SKIN["reach"]) if len(p) > 9]
     fists = []
     for part in found:
         low = max(p[1] for p in part)
@@ -453,6 +504,8 @@ def main():
     z = zipfile.ZipFile(sys.argv[1])
     out = sys.argv[2]
     os.makedirs(out, exist_ok=True)
+    who = HEROES[os.path.basename(os.path.normpath(out))]
+    SKIN.update(who.get("skin", {}))
     clips = {n.split("/")[-3] for n in z.namelist() if "/animations/" in n}
     base = {}
     sheet = Image.new("RGBA", (W * 16, H * 5))
@@ -460,7 +513,7 @@ def main():
         for start, clip in ((0, "idle"), (8, "walk")):
             if clip == "idle" and row > 2:
                 continue
-            use = "walk2" if clip == "walk" and way == "south-east" and "walk2" in clips else clip
+            use = "walk2" if clip == "walk" and way == "south-east" and "walk2" in clips else who["clips"].get("%s/%s" % (clip, way), clip)
             for i, f in enumerate(load(z, use, way)):
                 body = split(f)[0]
                 base[(start + i, row)] = body
@@ -474,52 +527,72 @@ def main():
             low = cell.getbbox()[3]
             sheet.paste(cell, (i * W, row * H + max(0, FEET + 1 - low)))  # he rolls on the ground, not in the air
     sheet.save(out + "/dodge.png")
-    done = {}
-    for name in sys.argv[3:] or [n for n in WEAPONS if WEAPONS[n]["kind"] != "shield"]:
+    todo = [(n, WEAPONS[n]["kind"]) for n in sys.argv[3:] or WEAPONS if WEAPONS[n]["kind"] != "shield"]
+    todo += [(n, move) for move, n in SKILLS.items() if not sys.argv[3:] or n in sys.argv[3:]]
+    for name, clip in todo:
         spec = WEAPONS[name]
         kind = spec["kind"]
         art = Art(name)
         other = Art(spec["other"]) if spec.get("other") else None
-        sheet = Image.new("RGBA", (W * 16, H * 5))
-        for (col, row), body in base.items():
-            put(sheet, col, row, carried(spec, art, other, body, WAYS[row]))
-        sheet.save("%s/%s_base.png" % (out, name))
-        bodies, held = Image.new("RGBA", (W * 8, H * 3)), Image.new("RGBA", (W * 8, H * 3))
-        for row, way in enumerate(WAYS[:3]):
-            frames = [split(f) for f in load(z, "%s_%s" % (kind, way), way)]
-            for i, (body, m, c) in enumerate(frames):
-                tag = "%s/%s/%d" % (kind, way, i)
-                under = None
-                if tag in UNDER:
-                    n = frames[i + 1]
-                    under = mend(n[0], n[1] | n[2])
-                put(bodies, i, row, mend(body, m | c, under))
-                drawn = {}
-                for colour, points in (("c", c), ("m", m)):
-                    t = tag + "/" + colour
-                    points = {p for part in pieces(points) if len(part) > 5 for p in part}
-                    if not points:
-                        continue
-                    if t in TRAILS:
-                        pose = TRAILS[t]
-                        drawn.update(trail(points, *(pose or ((60, 0), (60, 20)))))
-                        if pose:
-                            (hx, hy), (tx, ty) = pose
-                            deg = math.degrees(math.atan2(hy - ty, tx - hx))
-                            stretch = min(1.0, max(0.6, math.dist(*pose) / float(art.h - art.grip)))
-                            for p, (v, _) in rigid(art, pose[0], deg, stretch).items():
-                                if not (p in body and is_skin(body[p])):
-                                    drawn[p] = v
-                    elif kind == "sword" and colour == "c":
-                        drawn.update(round_shield(other, points, body, way) if other else {})
-                    elif kind == "bow":
-                        drawn.update(bend(art, points, body, way))
-                    else:
-                        drawn.update(straight(art, kind, points, body))
-                put(held, i, row, drawn)
-        bodies.save("%s/attack_%s.png" % (out, kind))
-        held.save("%s/%s_attack.png" % (out, name))
+        if clip == kind:
+            sheet = Image.new("RGBA", (W * 16, H * 5))
+            for (col, row), body in base.items():
+                put(sheet, col, row, carried(spec, art, other, body, WAYS[row]))
+            sheet.save("%s/%s_base.png" % (out, name))
+        bodies, held = swings(z, who, clip, kind, art, other)
+        bodies.save("%s/%s_%s.png" % (out, "attack" if clip == kind else "skill", clip))
+        held.save("%s/%s_%s.png" % (out, name, "attack" if clip == kind else clip))
     print("pixels outside their cell:", put.cut)
 
 
-main()
+def swings(z, who, clip, kind, art, other):
+    """The body and the weapon in every frame of an attack or a skill."""
+    bodies, held = Image.new("RGBA", (W * 8, H * 3)), Image.new("RGBA", (W * 8, H * 3))
+    for row, way in enumerate(WAYS[:3]):
+        name = "%s_%s" % (clip, way)
+        frames = [split(f) for f in load(z, who["clips"].get(name, name), way)]
+        for i in range(8):
+            tag = "%s/%s/%d" % (clip, way, i)
+            body, m, c = frames[who["same"].get(tag, i)]
+            under = None
+            if tag in who["under"]:
+                n = frames[i + 1]
+                under = mend(n[0], n[1] | n[2])
+            if tag in who["behind"]:
+                body, gone, c = frames[i + 1]
+                body = mend(body, gone | c)
+            put(bodies, i, row, mend(body, m | c, under) if tag not in who["behind"] else body)
+            drawn = {}
+            for colour, points in (("c", c), ("m", m)):
+                t = tag + "/" + colour
+                points = {p for part in pieces(points) if len(part) > 5 for p in part}
+                if not points:
+                    continue
+                if t in who["trails"] or t in who["blades"]:
+                    if "skin" in who:  # stray specks beside the slash
+                        most = max(map(len, pieces(points)))
+                        points = {p for part in pieces(points) if len(part) > most * 0.08 for p in part}
+                    pose = who["blades"].get(t) or who["trails"][t]
+                    if t in who.get("slim", ()):
+                        points = {(x, y) for x in range(-4, 11) for y in range(-44, 67) if abs(x - pose[0][0] - 1) <= 4.0 * (y + 44) / 110}
+                    if t in who["trails"]:
+                        drawn.update(trail(points, *(pose or ((60, 0), (60, 20)))))
+                    if pose:
+                        (hx, hy), (tx, ty) = pose
+                        deg = math.degrees(math.atan2(hy - ty, tx - hx))
+                        stretch = min(1.0, max(0.6, math.dist(*pose) / float(art.h - art.grip)))
+                        for p, (v, _) in rigid(art, pose[0], deg, stretch).items():
+                            if not (p in body and is_skin(body[p])):
+                                drawn[p] = v
+                elif kind == "sword" and colour == "c":
+                    drawn.update(round_shield(other, points, body, way) if other else {})
+                elif kind == "bow":
+                    drawn.update(bend(art, points, body, way, "skin" in who))
+                else:
+                    drawn.update(straight(art, kind, points, body))
+            put(held, i, row, drawn)
+    return bodies, held
+
+
+if __name__ == "__main__":
+    main()
