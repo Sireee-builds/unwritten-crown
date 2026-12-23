@@ -43,7 +43,6 @@ var _bag: BagWindow
 var _boss_box: VBoxContainer
 var _boss_bar: ProgressBar
 var _shop: ShopWindow
-var _advanced_slot: Control
 var _level_hint: Label
 var _slots: Array = []  # [icon, shade, ability index or -1/-2/-3]
 var _prompt: PanelContainer
@@ -289,8 +288,7 @@ func _refresh_status() -> void:
 	_exp_bar.value = int(ch.get("exp", 0))
 	_exp_text.text = "%d / %d" % [int(ch.get("exp", 0)), need]
 	_gold_text.text = "%d gold" % InventoryManager.gold
-	var waiting: bool = Progression.attribute_points() > 0 or Progression.skill_points() > 0 or Progression.can_specialize()
-	_level_hint.text = "Points to spend  ·  press C" if waiting else ""
+	_level_hint.text = "Points to spend  ·  press %s" % InputManager.binding_label(&"skills") if Progression.waiting() else ""
 
 
 # --- minimap ------------------------------------------------------------------
@@ -542,8 +540,8 @@ func _build_skillbar() -> void:
 	bar.anchor_right = 0.5
 	bar.anchor_top = 1.0
 	bar.anchor_bottom = 1.0
-	bar.offset_left = -220
-	bar.offset_right = 220
+	bar.offset_left = -260
+	bar.offset_right = 260
 	bar.offset_top = -74
 	bar.offset_bottom = -14
 	bar.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -554,11 +552,8 @@ func _build_skillbar() -> void:
 	var cls := p.class_id()
 	var strike := Art.codex("hud/attack_%s.png" % cls)
 	_add_slot(bar, strike if strike != null else load("res://assets/ui/icons/class/%s.png" % cls), "LMB", -1)
-	for i in 3:
-		var a := p.ability(i)
-		var tex: Texture2D = Art.skill_icon(a.get("id", "")) if not a.is_empty() else null
-		_add_slot(bar, tex, ["Q", "R", "F"][i], i)
-	_advanced_slot = _add_slot(bar, Art.skill_icon(Progression.advanced_ability().get("id", "whirlwind")), "V", 3)
+	for i in 5:
+		_add_slot(bar, null, InputManager.binding_label(StringName("skill_%d" % (i + 1))), i)
 	var roll := Art.codex("hud/dodge.png")
 	_add_slot(bar, roll if roll != null else Art.trait_icon("agile"), "Space", -2)
 	var flask := Art.codex("hud/potion.png")
@@ -617,18 +612,32 @@ func _refresh_skillbar() -> void:
 				usable = n > 0
 			_:
 				var a := p.ability(index)
+				_show_skill(s[0], str(a.get("id", "")), index)
 				if a.is_empty():
-					# the advanced skill, not yet learned
 					s[0].modulate = Color(0.35, 0.35, 0.4)
+					s[1].size = Vector2.ZERO
 					continue
 				left = p.cooldown_left(a.id)
-				total = float(a.cooldown)
-				usable = p.mp() >= int(a.cost)
+				total = Progression.ability_cooldown(a)
+				usable = p.mp() >= p.cost_of(a)
 		var shade: ColorRect = s[1]
 		var frac := clampf(left / maxf(0.01, total), 0.0, 1.0)
 		shade.position = Vector2((SLOT.x - SLOT_ICON) / 2.0, SLOT_ICON_TOP + SLOT_ICON * (1.0 - frac))
 		shade.size = Vector2(SLOT_ICON, SLOT_ICON * frac)
 		s[0].modulate = Color.WHITE if usable else Color(0.45, 0.45, 0.6)
+
+
+## Gives a slot the picture of the skill in it. The empty fifth slot shows the
+## ultimate that will fill it.
+func _show_skill(icon: TextureRect, id: String, index: int) -> void:
+	if id == "" and index == Player.ULTIMATE:
+		id = str(Progression.ultimate().get("id", ""))
+	if icon.get_meta("skill", "-") == id:
+		return
+	icon.set_meta("skill", id)
+	icon.texture = Art.skill_icon(id) if id != "" else null
+	if icon.texture != null:
+		icon.texture_filter = Art.filter_for(icon.texture)
 
 
 # --- prompt, toasts, banners ------------------------------------------------------
@@ -745,10 +754,14 @@ func _show_news() -> void:
 
 func _on_level_up(level: int) -> void:
 	show_area("Level %d" % level, "", "level_up_banner")  # no words, spoken or written
-	if level == int(Progression.skills().advanced_level):
-		toast("New skill: %s (V)" % Progression.advanced_ability().name, Palette.GOLD)
-	elif level == int(Progression.skills().specialization_level):
-		toast("Specialisation unlocked (C)", Palette.GOLD)
+	var news := Progression.news(level)
+	if news != "":
+		toast("%s (%s)" % [news, InputManager.binding_label(&"skills")], Palette.GOLD)
+	var look := Looks.opened_at(level)
+	if not look.is_empty():
+		Looks.wear(look.id)
+		world.player.refresh_gear()
+		toast("New look: %s (%s)" % [look.name, InputManager.binding_label(&"character")], Palette.GOLD)
 	AudioManager.play_sfx(&"level_up")
 	Fx.ring(world.fx_layer, world.player.position, true, 3.0, 0.9)
 	_refresh_status()
@@ -1099,7 +1112,7 @@ func _show_menu_page(status := "") -> void:
 		var news := UIBuild.label(status, &"GoldLabel")
 		news.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_menu_box.add_child(news)
-	var keys := _small("WASD move  ·  Left mouse attack  ·  Q R F V skills  ·  Space dodge  ·  E interact  ·  1 potion")
+	var keys := _small("WASD move  ·  Left mouse attack  ·  Q R F V G skills  ·  Space dodge  ·  E interact  ·  1 potion")
 	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_menu_box.add_child(keys)
 	first.grab_focus()

@@ -17,11 +17,14 @@ func _ready() -> void:
 		GameManager.reset_state()
 		GameManager.character = CharacterFactory.create("Soak", GameData.default_appearance(), cls, ["brave", "determined"])
 		CharacterFactory.grant_starting_kit()
-		GameManager.character.level = 10  # the advanced skill and specialisations too
-		Progression.choose_specialization(Progression.specialization_choices()[0].id)
+		while Progression.level() < 50:  # everything the tree can teach
+			Progression.grant_exp(Progression.exp_to_next(Progression.level()))
+		var path := 0
+		_learn_all(path)
 		EventManager.set_flag(&"prologue_intro_seen")
 		await SceneManager.change_scene(SceneManager.WORLD, 0.01)
 		var world := get_tree().current_scene
+		var used := {}
 		var p: Player = world.player
 		for target in ["green_slime", "wild_boar", "forest_wolf", "goblin_scout", "goblin_warrior", "forest_guardian", "ancient_beast"]:
 			var e: Enemy = null
@@ -30,6 +33,9 @@ func _ready() -> void:
 					e = x
 					break
 			p.position = e.position + Vector2(-50, 10)
+			path = 1 - path  # both paths get their turn
+			_learn_all(path)
+			var known := Progression.known_skills()
 			var kills := 0
 			for f in 360:
 				await get_tree().physics_frame
@@ -43,14 +49,34 @@ func _ready() -> void:
 				var dir := (near.position - p.position).normalized() if near != null else Vector2.RIGHT
 				p.use_test_input = true
 				p.test_input = dir if near != null and near.position.distance_to(p.position) > 36 else Vector2.ZERO
-				match f % 50:
-					0: p.use_ability(0, dir)
-					10: p.use_ability(1, dir)
-					20: p.use_ability(2, dir)
-					30: p.dodge(-dir)
-					40: p.use_ability(3, dir)
-					_: p.basic_attack(dir)
+				if f % 12 == 0:
+					Progression.set_slot(0, known[(f / 12 + int(path) * 3) % known.size()])
+					p.cooldowns.clear()
+					var id: String = p.ability(0).id
+					if p.use_ability(0, dir):
+						used[id] = true
+				elif f % 60 > 40 and not used.has(Progression.ultimate().id):
+					p.cooldowns.clear()
+					if p.use_ability(Player.ULTIMATE, dir):
+						used[Progression.ultimate().id] = true
+				elif f % 50 == 31:
+					p.dodge(-dir)
+				else:
+					p.basic_attack(dir)
 				p._set_mp(p.max_mp())
 			print("%s vs %s: level %d, exp %d, hp %d/%d" % [cls, target, GameManager.character.level, GameManager.character.exp, p.hp(), p.max_hp()])
+		var unused := Progression.nodes().keys().filter(func(id: String) -> bool: return Progression.node(id).kind in ["skill", "ultimate"] and not used.has(id))
+		print("%s used %d skills%s" % [cls, used.size(), "" if unused.is_empty() else ", NOT USED: %s" % [unused]])
 	print("SOAK DONE")
 	get_tree().quit()
+
+
+func _learn_all(path: int) -> void:
+	var ch := GameManager.character
+	ch.tree = {}
+	ch.erase("specialization")
+	ch.erase("loadout")
+	Progression.choose_specialization(Progression.specialization_choices()[path].id)
+	for n in Progression.nodes().values():
+		if n.kind != "stat":
+			Progression.learn(n.id)

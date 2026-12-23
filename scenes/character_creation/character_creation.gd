@@ -1,6 +1,6 @@
 extends Control
 ## Character creation in three steps:
-##   1 Class: pick one of five ready-made villagers and give them a name
+##   1 Class: a boy or a girl, a name, and one of five classes
 ##   2 Traits: choose two
 ##   3 Begin: review, then start the story
 ## The classes stand at the left edge, the hero and their name beside them, and
@@ -17,7 +17,8 @@ const CARD_FONT_SIZE := 15
 const STRENGTH_COLOR := Color("8fb59a")
 
 var step := 0
-var appearance: Dictionary = GameData.class_look("warrior")
+var hero := "boy"
+var appearance: Dictionary = GameData.hero_look("boy")
 var class_id := "warrior"
 var chosen_traits: Array[String] = []
 
@@ -32,6 +33,7 @@ var _status: Label
 var _name_edit: LineEdit
 # Step 1
 var _class_buttons := {}
+var _hero_buttons := {}
 var _card: VBoxContainer
 var _ability_text: Label
 # Step 2
@@ -176,6 +178,22 @@ func _build_showcase() -> void:
 	_class_plate.size = Vector2(230, 24)
 	_class_plate.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_class_plate)
+	var group := ButtonGroup.new()
+	for i in 2:
+		var who: String = ["boy", "girl"][i]
+		var b := Button.new()
+		b.text = who.capitalize()
+		b.toggle_mode = true
+		b.button_group = group
+		b.button_pressed = who == hero
+		b.position = Vector2(HERO_X - 115 + i * 120, 652)
+		b.size = Vector2(110, 38)
+		b.add_theme_font_override("font", UITheme.FONT_HEADING)
+		_style_card(b)
+		AudioManager.wire_button(b)
+		b.pressed.connect(_choose_hero.bind(who))
+		add_child(b)
+		_hero_buttons[who] = b
 
 
 func _outlined_label(text: String, color: Color, size: int) -> Label:
@@ -686,9 +704,15 @@ func _show_step_tabs_only() -> void:
 		_step_buttons[b].disabled = b > _furthest_step()
 
 
+func _choose_hero(who: String) -> void:
+	hero = who
+	_hero_buttons[who].button_pressed = true
+	appearance = GameData.hero_look(who)
+	_refresh_preview()
+
+
 func _select_class(id: String) -> void:
 	class_id = id
-	appearance = GameData.class_look(id)
 	_class_buttons[id].button_pressed = true
 	_show_card(id)
 	_status.text = ""

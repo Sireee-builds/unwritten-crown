@@ -7,7 +7,7 @@ From the game design document, Part XVIII. Each phase ends with a playable build
 | 1 | Project foundation: project settings, folders, input actions, main menu, scene transitions, global managers | **Done** (`phase-1`) |
 | 2 | Character creation: name, appearance, searchable class selection, class information, traits, starting character data | **Done** (`phase-2`) |
 | 3 | Player movement and combat: 8-direction movement, collision, attack, dodge, HP and MP, damage, targeting, enemy AI, combat animations | **Done** (`phase-3`) |
-| 4 | Progression: EXP, levelling, attributes and allocation, class growth, skill unlocks and cooldowns | **Done** (`phase-4`): allocation, level-5 and level-10 unlocks, skill ranks and mastery |
+| 4 | Progression: EXP, levelling, attributes and allocation, class growth, skill unlocks and cooldowns | **Done** (`phase-4`), then rebuilt as one skill tree for attributes and skills (`docs/SKILL_PLAN.md`) |
 | 5 | Map 1, Greenfield Forest: environment, tilesets, sub-areas, enemies, farming, gathering, treasure, quests, boss | **Done** (`phase-5`): larger map, goblins and guardians, ore, chests, nine quests and the Ancient Forest Beast |
 | 6 | Inventory and equipment: item database, slots, weapons, armour, accessories, loot, rarity, blacksmith, merchants | Mostly brought forward into Phase 5: bag, slots, visible gear, shop, forge |
 | 7 | Quests and dialogue: quest database, objectives, tracking, NPCs, dialogue choices, rewards, story flags | |

@@ -51,9 +51,15 @@ static func attribute_name(attr: String) -> String:
 	return load_json(CLASSES_PATH).get("attribute_names", {}).get(attr, attr.capitalize())
 
 
-## How this class's hero looks: one ready-made villager each.
-static func class_look(class_id: String) -> Dictionary:
-	return get_class_data(class_id).get("look", default_appearance()).duplicate()
+## The hero: one boy, one girl. The class decides everything else.
+const HEROES := {
+	"boy": {"presentation": "masculine", "hairstyle": "short", "hair_color": "chestnut", "skin_tone": "fair", "face": "calm", "outfit": "patched_tunic"},
+	"girl": {"presentation": "feminine", "hairstyle": "ponytail", "hair_color": "chestnut", "skin_tone": "fair", "face": "gentle", "outfit": "patched_tunic"},
+}
+
+
+static func hero_look(who: String) -> Dictionary:
+	return HEROES.get(who, HEROES.boy).duplicate()
 
 
 # --- traits ----------------------------------------------------------------

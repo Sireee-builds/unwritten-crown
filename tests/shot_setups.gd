@@ -31,6 +31,10 @@ func creation_warrior(_scene: Node) -> void:
 	pass
 
 
+func creation_girl(scene: Node) -> void:
+	scene._choose_hero("girl")
+
+
 func before_world_new() -> void:
 	GameManager.reset_state()
 	GameManager.character = CharacterFactory.create("Elara", {"presentation": "feminine", "hairstyle": "long",
@@ -127,7 +131,44 @@ func before_world_skills() -> void:
 
 
 func world_skills(scene: Node) -> void:
+	for id in ["arrow_rain", "quick_shot", "attack_1", "attack_1", "attack_1", "attack_2", "haste_1", "speed_1", "health_1", "health_1"]:
+		Progression.learn(id)
 	scene.hud.toggle_character(1)
+
+
+func before_world_tree() -> void:
+	before_world_village()
+	GameManager.character.level = 50
+
+
+## A finished hero's tree and wardrobe.
+func world_tree(scene: Node) -> void:
+	_finish_tree()
+	scene.hud.toggle_character(1)
+	scene.hud._character.tree._press("signature")
+
+
+func _finish_tree() -> void:
+	Progression.choose_specialization("sharpshooter")
+	for n in Progression.nodes().values():
+		if n.kind != "stat":
+			Progression.learn(n.id)
+	for step in range(1, 5):
+		for line in ["attack", "critical", "haste", "health", "speed"]:
+			for i in 3:
+				Progression.learn("%s_%d" % [line, step])
+	Progression.choose_signature("heartseeker")
+
+
+func before_world_looks() -> void:
+	before_world_tree()
+
+
+func world_looks(scene: Node) -> void:
+	_finish_tree()
+	Looks.wear("ironbound")
+	scene.player.refresh_gear()
+	scene.hud.toggle_character()
 
 
 func before_world_map() -> void:
@@ -473,3 +514,76 @@ func before_world_keys() -> void:
 func world_keys(scene: Node) -> void:
 	world_settings(scene)
 	scene.find_children("*", "SettingsTabs", true, false)[0].current_tab = 2
+
+
+# --- skills in action ------------------------------------------------------------
+func _cast(scene: Node, cls: String, id: String, path := 0) -> void:
+	GameManager.character = CharacterFactory.create("Elara", GameData.hero_look("girl"), cls, ["agile", "brave"])
+	while Progression.level() < 50:
+		Progression.grant_exp(Progression.exp_to_next(Progression.level()))
+	scene.hud._news.clear()
+	Progression.choose_specialization(Progression.specialization_choices()[path].id)
+	for n in Progression.nodes().values():
+		if n.kind != "stat":
+			Progression.learn(n.id)
+	var p: Player = scene.player
+	p.refresh_gear()
+	_go(scene, Vector2(3300, 2150))
+	for i in 3:
+		scene.spawn_enemy("forest_guardian", 45, p.position + Vector2(70 + i * 22, (i - 1) * 34), Rect2(p.position, Vector2(200, 200)))
+	p.use_test_input = true
+	p.aim = Vector2.RIGHT
+	p._set_mp(p.max_mp())
+	if Progression.node(id).kind == "ultimate":
+		p.use_ability(Player.ULTIMATE, Vector2.RIGHT)
+	else:
+		Progression.set_slot(0, id)
+		p.use_ability(0, Vector2.RIGHT)
+
+
+func before_world_storm() -> void:
+	before_world_village()
+
+
+func world_storm(scene: Node) -> void:
+	_cast(scene, "archer", "storm_of_arrows")
+
+
+func before_world_beam() -> void:
+	before_world_village()
+
+
+func world_beam(scene: Node) -> void:
+	_cast(scene, "mage", "arcane_beam")
+
+
+func before_world_firewall() -> void:
+	before_world_village()
+
+
+func world_firewall(scene: Node) -> void:
+	_cast(scene, "mage", "wall_of_fire")
+
+
+func before_world_starfall() -> void:
+	before_world_village()
+
+
+func world_starfall(scene: Node) -> void:
+	_cast(scene, "mage", "starfall")
+
+
+func before_world_dome() -> void:
+	before_world_village()
+
+
+func world_dome(scene: Node) -> void:
+	_cast(scene, "paladin", "sanctuary")
+
+
+func before_world_cuts() -> void:
+	before_world_village()
+
+
+func world_cuts(scene: Node) -> void:
+	_cast(scene, "assassin", "thousand_cuts")

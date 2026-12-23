@@ -9,7 +9,7 @@
  },
  "classes": [
   {
-   "id": "warrior", "look": {"presentation": "masculine", "hairstyle": "short", "hair_color": "dark_brown", "skin_tone": "tan", "face": "calm", "outfit": "patched_tunic"},
+   "id": "warrior",
    "name": "Warrior",
    "role": "Melee damage and physical defense",
    "description": "A front-line fighter who wins by standing firm. Warriors carry the heaviest armour, take the hardest blows and answer them with crushing strikes.",
@@ -30,7 +30,7 @@
    "playstyle": "Stay close, absorb the attack, then punish. Forgiving for new players: mistakes cost health, not your life."
   },
   {
-   "id": "archer", "look": {"presentation": "feminine", "hairstyle": "ponytail", "hair_color": "auburn", "skin_tone": "fair", "face": "sharp", "outfit": "traveler"},
+   "id": "archer",
    "name": "Archer",
    "role": "Ranged damage and precision",
    "description": "A hunter who decides the fight before the enemy arrives. Archers keep their distance and pick off the most dangerous foes first.",
@@ -51,7 +51,7 @@
    "playstyle": "Keep moving, keep your distance and aim carefully. Rewarding if you can control space; punishing if enemies reach you."
   },
   {
-   "id": "mage", "look": {"presentation": "masculine", "hairstyle": "messy", "hair_color": "ash_blonde", "skin_tone": "porcelain", "face": "gentle", "outfit": "farmhand"},
+   "id": "mage",
    "name": "Mage",
    "role": "Magic damage and area attacks",
    "description": "A scholar of the old arts who bends fire and frost to their will. Mages strike whole groups at once, but every spell has its price in mana.",
@@ -72,7 +72,7 @@
    "playstyle": "Control the battlefield from afar and manage your mana. Devastating against groups, but you must never let enemies close in."
   },
   {
-   "id": "assassin", "look": {"presentation": "feminine", "hairstyle": "short", "hair_color": "black", "skin_tone": "olive", "face": "sharp", "outfit": "laborer"},
+   "id": "assassin",
    "name": "Assassin",
    "role": "High-speed combat and critical damage",
    "description": "A blade in the dark. Assassins strike faster than the eye can follow and are gone before the enemy can answer.",
@@ -93,7 +93,7 @@
    "playstyle": "Dart in, strike from behind, dart out. The highest damage of any class, for players who master timing and positioning."
   },
   {
-   "id": "paladin", "look": {"presentation": "masculine", "hairstyle": "short", "hair_color": "black", "skin_tone": "deep", "face": "bright", "outfit": "farmhand"},
+   "id": "paladin",
    "name": "Paladin",
    "role": "Defensive combat, healing and holy attacks",
    "description": "A warrior of faith who shields others and mends wounds. Paladins outlast their foes and are the bane of the restless dead.",
