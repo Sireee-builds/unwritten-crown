@@ -9,7 +9,7 @@ import os
 import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FOLDERS = ["assets/environments/greenfield/props", "assets/environments/greenfield/tex", "assets/codex/furniture",
+FOLDERS = ["assets/environments/greenfield", "assets/environments/greenfield/props", "assets/environments/greenfield/tex", "assets/codex/furniture",
            "assets/codex/interiors", "assets/codex/menu", "assets/codex/menu_anim", "assets/codex/logo", "assets/codex/portraits", "assets/fx"]
 KEEP = ("dot.png", "shadow.png")
 
@@ -17,7 +17,7 @@ KEEP = ("dot.png", "shadow.png")
 def main():
     n = 0
     for folder in FOLDERS:
-        for path in glob.glob(os.path.join(ROOT, folder, "*.png.import")):
+        for path in glob.glob(os.path.join(ROOT, folder, "*map.png.import" if folder.endswith("greenfield") else "*.png.import")):
             if os.path.basename(path)[:-7] in KEEP:
                 continue
             text = open(path).read()
@@ -27,6 +27,15 @@ def main():
             if new != text:
                 open(path, "w").write(new)
                 n += 1
+    # the ground is seen up close all the time: keep every pixel of it
+    lossless = glob.glob(os.path.join(ROOT, "assets/environments/greenfield/tex", "*.png.import"))
+    for path in lossless:
+        text = open(path).read()
+        new = re.sub(r"compress/mode=\d", "compress/mode=0", text)
+        new = re.sub(r"mipmaps/generate=\w+", "mipmaps/generate=true", new)
+        if new != text:
+            open(path, "w").write(new)
+            n += 1
     print("changed", n)
 
 

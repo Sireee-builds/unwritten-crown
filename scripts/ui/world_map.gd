@@ -39,6 +39,7 @@ func _ready() -> void:
 	box.add_child(row)
 	_view = Control.new()
 	_view.custom_minimum_size = VIEW
+	_view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_view.clip_contents = true
 	_view.draw.connect(_draw_map)
@@ -96,6 +97,8 @@ func _draw_map() -> void:
 		var at: Vector2 = r.get_center() * k + Vector2(-100, 4)
 		at.x = clampf(at.x, -40.0, VIEW.x - 160.0)
 		at.y = maxf(at.y, 16.0)
+		if a.name == "Guardian Grove":  # keeps clear of its neighbour's name
+			at.y += 20.0
 		_view.draw_string_outline(font, at, a.name, HORIZONTAL_ALIGNMENT_CENTER, 200, 14, 6, Color(Palette.OBSIDIAN_DEEP, 0.95))
 		_view.draw_string(font, at, a.name, HORIZONTAL_ALIGNMENT_CENTER, 200, 14, Palette.BONE)
 	for c in get_tree().get_nodes_in_group("chests"):

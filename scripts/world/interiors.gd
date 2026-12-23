@@ -15,18 +15,18 @@ const PASSABLE := ["rug_red", "rug_green", "pelt_rug", "trophy_antlers", "wall_b
 ## Each room: its title, its hearth light, and furniture as [name, x, base y].
 const ROOMS := {
 	"cottage": {"title": "Your family's home", "art": "home", "hearth": Vector2(228, 92), "items": [
-		["rug_red", 224, 214], ["bed", 46, 184], ["cupboard", 124, 132], ["table", 340, 200], ["stool", 298, 206],
-		["stool", 382, 206], ["cooking_pot", 288, 128], ["bucket", 160, 134], ["sacks", 420, 140], ["plant_pot", 424, 262],
+		["rug_red", 224, 214], ["bed", 46, 184], ["cupboard", 124, 132], ["table", 340, 200], ["stool", 288, 206],
+		["stool", 392, 206], ["cooking_pot", 288, 128], ["bucket", 160, 134], ["sacks", 420, 140], ["plant_pot", 424, 262],
 		["bed_double", 58, 270], ["candle_stand", 196, 128]]},
 	"lodge": {"title": "The hunter's lodge", "art": "lodge", "hearth": Vector2.ZERO, "items": [
-		["pelt_rug", 224, 220], ["weapon_rack", 52, 140], ["workbench", 376, 142], ["table", 110, 222], ["chair", 62, 224],
+		["pelt_rug", 224, 220], ["weapon_rack", 52, 140], ["workbench", 376, 142], ["table", 110, 222], ["chair", 56, 226],
 		["bed", 412, 250], ["sacks", 34, 262], ["candle_stand", 120, 132], ["armor_stand", 304, 134], ["bucket", 158, 134]]},
 	"hall": {"title": "The elder's hall", "art": "hall", "hearth": Vector2.ZERO, "items": [
-		["elder_chair", 224, 134], ["long_table", 104, 204], ["long_table", 344, 204], ["chair", 70, 160], ["chair", 138, 160],
-		["chair", 310, 160], ["chair", 378, 160], ["bookshelf", 44, 134], ["bookshelf", 404, 134], ["candle_stand", 168, 132],
+		["elder_chair", 224, 134], ["long_table", 104, 204], ["long_table", 344, 204], ["chair", 86, 160], ["chair", 126, 160],
+		["chair", 322, 160], ["chair", 362, 160], ["bookshelf", 44, 134], ["bookshelf", 404, 134], ["candle_stand", 168, 132],
 		["candle_stand", 280, 132], ["map_table", 74, 268], ["plant_pot", 420, 266]]},
 	"farmhouse": {"title": "The farmhouse", "art": "farmhouse", "hearth": Vector2(230, 74), "items": [
-		["rug_green", 224, 220], ["table", 112, 208], ["stool", 70, 214], ["stool", 156, 214], ["bed_double", 392, 244],
+		["rug_green", 224, 220], ["table", 112, 208], ["stool", 60, 214], ["stool", 164, 214], ["bed_double", 392, 244],
 		["cupboard", 134, 128], ["sacks", 40, 266], ["cooking_pot", 292, 130], ["bucket", 172, 132], ["wardrobe", 408, 140]]},
 	"shop": {"title": "Tansy's shop", "art": "shop", "hearth": Vector2.ZERO, "items": [
 		["rug_green", 224, 228], ["shop_counter", 224, 178], ["shop_shelf", 48, 148], ["shop_shelf", 400, 148],
@@ -35,11 +35,11 @@ const ROOMS := {
 		["workbench", 340, 158], ["quench_tub", 214, 146], ["weapon_rack", 410, 236], ["armor_stand", 34, 190],
 		["armor_stand", 34, 250], ["sacks", 408, 274], ["bucket", 90, 134]]},
 	"house_stone": {"title": "A stone cottage", "art": "house_stone", "hearth": Vector2(224, 80), "items": [
-		["rug_red", 224, 214], ["bed", 46, 190], ["table", 344, 214], ["chair", 396, 220], ["loom", 370, 138],
+		["rug_red", 224, 214], ["bed", 46, 190], ["table", 344, 214], ["chair", 400, 222], ["loom", 370, 138],
 		["cupboard", 134, 130], ["bucket", 290, 130], ["plant_pot", 34, 262]]},
 	"house_tile": {"title": "A tiled cottage", "art": "house_tile", "hearth": Vector2.ZERO, "items": [
 		["rug_green", 224, 210], ["bed_double", 60, 204], ["wardrobe", 172, 130], ["bookshelf", 296, 130],
-		["table", 348, 220], ["stool", 306, 226], ["plant_pot", 414, 134], ["candle_stand", 34, 130]]},
+		["table", 348, 220], ["stool", 296, 226], ["plant_pot", 414, 134], ["candle_stand", 34, 130]]},
 }
 
 var world: Node
