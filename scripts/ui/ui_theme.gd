@@ -107,6 +107,19 @@ static func build() -> Theme:
 
 	# Check buttons and scroll areas
 	t.set_color("font_color", "CheckButton", Palette.BONE)
+	var groove := StyleBoxTexture.new()
+	groove.texture = load("res://assets/codex/menu_ui/slider_track.png")
+	groove.texture_margin_left = 16
+	groove.texture_margin_right = 16
+	groove.content_margin_top = 12
+	groove.content_margin_bottom = 12
+	t.set_stylebox("slider", "HSlider", groove)
+	t.set_icon("grabber", "HSlider", load("res://assets/codex/menu_ui/slider_knob.png"))
+	t.set_icon("grabber_highlight", "HSlider", load("res://assets/codex/menu_ui/slider_knob.png"))
+	for state in ["checked", "checked_disabled"]:
+		t.set_icon(state, "CheckButton", load("res://assets/codex/menu_ui/check_on.png"))
+	for state in ["unchecked", "unchecked_disabled"]:
+		t.set_icon(state, "CheckButton", load("res://assets/codex/menu_ui/check_off.png"))
 	t.set_stylebox("focus", "CheckButton", _box(Color(0, 0, 0, 0), Palette.GOLD, 1, 3))
 	t.set_stylebox("panel", "ScrollContainer", StyleBoxEmpty.new())
 	return t

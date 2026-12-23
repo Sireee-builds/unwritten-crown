@@ -1,10 +1,10 @@
-"""Combat effects and ability icons, drawn entirely in code. The enemy sheets
+"""Ground shadow, particle dot and ability icons, drawn entirely in code. The enemy sheets
 are built by gen_pixellab.py.
 
 Run from the repository root:  python3 tools/gen_creatures.py
 Requires: Pillow, numpy
 
-Effects go to assets/fx/ and 32x32 ability icons to assets/ui/icons/ability/.
+The effects themselves are Codex art (import_codex3.py); 32x32 ability icons to assets/ui/icons/ability/.
 """
 import math
 import os
@@ -419,25 +419,12 @@ RUNE = (140, 240, 150)  # the guardian's eyes; the boss is built by gen_boss.py
 
 
 def main():
-    rock = Layer(12, 12)
-    blob(rock, 6, 6, 4.5, 4.5, METALG)
-    outline_solid(rock)
-    save(rock.image(), "assets", "fx", "stone.png")
-    save(slash_frames(), "assets", "fx", "slash.png")
-    save(orb_frames(EMBER), "assets", "fx", "firebolt.png")
-    save(orb_frames(ARCANE, 12), "assets", "fx", "arcane_bolt.png")
-    save(arrow(), "assets", "fx", "arrow.png")
-    save(spark_frames(), "assets", "fx", "spark.png")
-    save(puff_frames(), "assets", "fx", "puff.png")
-    save(ice_frames(), "assets", "fx", "ice_burst.png")
-    save(ring(HOLY), "assets", "fx", "ring_gold.png")
-    save(ring(ARCANE), "assets", "fx", "ring_arcane.png")
     save(soft_shadow(), "assets", "fx", "shadow.png")
     save(dot(), "assets", "fx", "dot.png")
     save(potion_icon(), "assets", "ui", "icons", "item", "potion.png")
     for aid, g in ICONS.items():
         save(icon(g), "assets", "ui", "icons", "ability", f"{aid}.png")
-    print("wrote effects and", len(ICONS), "ability icons")
+    print("wrote the shadow, dot and", len(ICONS), "ability icons")
 
 
 if __name__ == "__main__":

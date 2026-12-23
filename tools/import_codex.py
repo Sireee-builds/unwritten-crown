@@ -36,11 +36,11 @@ def wanted():
     ids = [i["id"] for i in items] if isinstance(items, list) else list(items)
     hud = ["attack_" + c for c in CLASSES] + ["dodge", "potion", "interact", "bag", "character", "skills",
                                               "journal", "map", "menu", "gold"]
-    return {"backgrounds": ["creation"], "portraits": ["shopkeeper", "blacksmith", "ancient_forest_beast"],
+    return {"backgrounds": ["creation"], "portraits": ["shopkeeper", "blacksmith"],
             "emblems": CLASSES, "ui": list(FRAME_SIZES), "icons": ids, "skills": ABILITIES, "hud": hud,
             "traits": ["agile", "brave", "charismatic", "determined", "disciplined", "greedy",
                        "intelligent", "resourceful"],
-            "markers": ["quest_available", "quest_turn_in", "player", "chest", "shop", "smith", "boss"]}
+            "markers": ["quest_available", "quest_turn_in", "player", "chest", "shop", "smith"]}
 
 
 def fit(img, size, crop, stretch=False):

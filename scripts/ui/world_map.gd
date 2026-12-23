@@ -115,7 +115,7 @@ func _draw_map() -> void:
 	var boss: Node = get_tree().get_first_node_in_group("boss")
 	if boss != null and boss.is_alive():
 		_marker(_view, "boss", boss.home * k)
-	_marker(_view, "player", world.player.position * k)
+	_marker(_view, "player", world.map_position() * k)
 
 
 ## One legend symbol, centred on `at`.

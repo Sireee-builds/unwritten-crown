@@ -6,7 +6,7 @@ extends RefCounted
 const SHEETS := {
 	"slash": ["res://assets/fx/slash.png", 4, 72],
 	"spark": ["res://assets/fx/spark.png", 4, 24],
-	"puff": ["res://assets/fx/puff.png", 4, 20],
+	"puff": ["res://assets/fx/puff.png", 5, 16],
 	"ice": ["res://assets/fx/ice_burst.png", 4, 56],
 	"fire": ["res://assets/fx/firebolt.png", 4, 16],
 }
@@ -20,12 +20,13 @@ static func anim(parent: Node, kind: String, pos: Vector2, rotation := 0.0, scal
 	s.hframes = spec[1]
 	s.position = pos
 	s.rotation = rotation
-	s.scale = Vector2(scale, scale)
+	Hd.fit(s)
+	s.scale *= scale
 	s.flip_v = flip_v
 	s.modulate = tint
 	s.z_index = 5
 	if kind == "slash":
-		s.offset = Vector2(16, 0)  # the arc's pivot sits at the wielder
+		s.offset = Vector2(16, 0) * Hd.PX  # the arc's pivot sits at the wielder
 	parent.add_child(s)
 	var frames: int = spec[1]
 	var tw := s.create_tween()
@@ -39,11 +40,12 @@ static func ring(parent: Node, pos: Vector2, gold := true, grow := 2.2, time := 
 	var s := Sprite2D.new()
 	s.texture = load("res://assets/fx/ring_gold.png" if gold else "res://assets/fx/ring_arcane.png")
 	s.position = pos
-	s.scale = Vector2(0.3, 0.15)
+	Hd.fit(s)
+	s.scale = Vector2(0.3, 0.15) / Hd.PX
 	s.z_index = 4
 	parent.add_child(s)
 	var tw := s.create_tween().set_parallel()
-	tw.tween_property(s, "scale", Vector2(grow, grow * 0.5), time).set_ease(Tween.EASE_OUT)
+	tw.tween_property(s, "scale", Vector2(grow, grow * 0.5) / Hd.PX, time).set_ease(Tween.EASE_OUT)
 	tw.tween_property(s, "modulate:a", 0.0, time)
 	tw.chain().tween_callback(s.queue_free)
 

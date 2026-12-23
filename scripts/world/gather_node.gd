@@ -31,7 +31,8 @@ static func create(node_kind: String, at: Vector2, sprites: Dictionary) -> Gathe
 	g._sprite.texture = g._full
 	g._sprite.centered = false
 	var spec: Dictionary = sprites[name]
-	g._sprite.offset = Vector2(-spec.ox, -spec.oy)
+	g._sprite.offset = Vector2(-spec.ox, -spec.oy) * Hd.PX
+	Hd.fit(g._sprite)
 	g.add_child(g._sprite)
 	return g
 

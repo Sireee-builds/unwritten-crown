@@ -29,6 +29,7 @@ func _ready() -> void:
 	for b: Button in [_continue, _load_game, _settings, _credits, _exit]:
 		AudioManager.wire_button(b)
 
+	_dress_buttons()
 	_new_game.pressed.connect(GameManager.start_new_game)
 	_continue.pressed.connect(_on_continue)
 	_load_game.pressed.connect(SceneManager.change_scene.bind(SceneManager.LOAD_GAME))
@@ -36,6 +37,34 @@ func _ready() -> void:
 	_credits.pressed.connect(SceneManager.change_scene.bind(SceneManager.CREDITS))
 	_exit.pressed.connect(GameManager.quit_game)
 	_play_intro()
+
+
+## The painted plate (320x60, dark centre from y 15 to 45), a small picture
+## set just inside its left end, and the name in the true middle of the plate.
+func _dress_buttons() -> void:
+	var plates := {"normal": "menu_button", "hover": "menu_button_hover", "focus": "menu_button_hover",
+		"pressed": "menu_button_pressed", "hover_pressed": "menu_button_pressed", "disabled": "menu_button_disabled"}
+	for pair in [[_new_game, "icon_new_game"], [_continue, "icon_continue"], [_load_game, "icon_load"],
+			[_settings, "icon_settings"], [_credits, "icon_credits"], [_exit, "icon_exit"]]:
+		var b: Button = pair[0]
+		for state in plates:
+			var box := StyleBoxTexture.new()
+			box.texture = load("res://assets/codex/menu_ui/%s.png" % plates[state])
+			b.add_theme_stylebox_override(state, box)
+		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.add_theme_font_size_override("font_size", 17)
+		b.custom_minimum_size = Vector2(320, 60)
+		var picture := TextureRect.new()
+		picture.name = "Icon"
+		picture.texture = load("res://assets/codex/menu_ui/%s.png" % pair[1])
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		picture.position = Vector2(56, 19)
+		picture.size = Vector2(22, 22)
+		picture.modulate = Color(1.0, 1.0, 1.0, 0.45) if b.disabled else Color(1.35, 1.3, 1.2)
+		b.add_child(picture)
 
 
 func _on_continue() -> void:
@@ -48,7 +77,7 @@ func _on_continue() -> void:
 func _play_intro() -> void:
 	_column.modulate.a = 0.0
 	var start := _column.position
-	_column.position.x -= 24.0
+	_column.position.y += 18.0
 	var tween := create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tween.tween_property(_column, "modulate:a", 1.0, 0.9).set_delay(0.15)
-	tween.tween_property(_column, "position:x", start.x, 0.9).set_delay(0.15)
+	tween.tween_property(_column, "position:y", start.y, 0.9).set_delay(0.15)

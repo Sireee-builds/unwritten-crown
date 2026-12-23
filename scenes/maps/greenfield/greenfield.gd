@@ -12,6 +12,8 @@ const ROOT := "res://assets/environments/greenfield/"
 const CELL := 16
 const INTERACT_RANGE := 36.0
 const ZOOM := 2.0
+## Door position of each building, from the middle of its base.
+const DOORS := {"cottage": 0, "lodge": -2, "hall": 0, "house_tile": 0, "house_stone": -3, "farmhouse": 0, "shop": -2, "forge": -34}
 const PERIOD_TINT := {
 	TimeManager.Period.MORNING: Color(1.0, 0.96, 0.9),
 	TimeManager.Period.AFTERNOON: Color(1.0, 1.0, 1.0),
@@ -29,6 +31,10 @@ var fx_layer: Node2D
 var current_area := ""
 var current_interactable: Node = null
 var home_spot := Vector2.ZERO
+var rooms: Interiors
+var indoors := ""  # the room the player is in, "" outside
+var _door_spot := Vector2.ZERO  # where they came in from
+var _moving := false
 
 var _blocked := PackedByteArray()
 var _gw := 0
@@ -63,6 +69,8 @@ func _ready() -> void:
 	add_child(fx_layer)
 	_build_collision()
 	_build_props()
+	_build_interiors()
+	Ambience.build(self)
 	_build_people()
 	_build_enemies()
 	_build_player()
@@ -99,12 +107,44 @@ func _build_ground() -> void:
 	ground.z_index = -10
 	add_child(ground)
 	var chunk := float(map.chunk)
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://scripts/world/ground.gdshader")
+	material.set_shader_parameter("layers", _ground_layers())
 	for c in map.chunks:
 		var s := Sprite2D.new()
 		s.texture = load(ROOT + "ground_%d_%d.png" % [c[0], c[1]])
+		s.material = material
 		s.centered = false
 		s.position = Vector2(c[0], c[1]) * chunk
 		ground.add_child(s)
+	for d in map.get("decals", []):  # flat things: bridge, crops, lilies, stones
+		var s := Sprite2D.new()
+		s.texture = load(ROOT + "props/%s.png" % d[0])
+		s.centered = false
+		s.position = Vector2(d[1] - d[3] / 2.0, d[2] - d[4])
+		Hd.fit(s)
+		s.scale = Vector2(d[3], d[4]) / s.texture.get_size()
+		ground.add_child(s)
+
+
+static var _layers: Texture2DArray
+
+
+## The seamless ground textures, stacked in the order the maps number them.
+func _ground_layers() -> Texture2DArray:
+	if _layers == null:
+		var images: Array[Image] = []
+		for i in 14:
+			var img: Image = (load(ROOT + "tex/%02d.png" % i) as Texture2D).get_image()
+			if img.is_compressed():
+				img.decompress()
+			img.convert(Image.FORMAT_RGB8)
+			if not img.has_mipmaps():
+				img.generate_mipmaps()
+			images.append(img)
+		_layers = Texture2DArray.new()
+		_layers.create_from_images(images)
+	return _layers
 
 
 func _build_collision() -> void:
@@ -201,22 +241,85 @@ func _build_props() -> void:
 		var s := Sprite2D.new()
 		s.texture = textures[name]
 		s.centered = false
-		s.offset = Vector2(-spec.ox, -spec.oy)
+		s.offset = Vector2(-spec.ox, -spec.oy) * Hd.PX
 		s.position = Vector2(p.x, p.y)
+		Hd.fit(s)
 		entities.add_child(s)
 		if spec.tall:
-			var rect := Rect2(s.position + s.offset, Vector2(spec.w, spec.h))
+			var rect := Rect2(s.position - Vector2(spec.ox, spec.oy), Vector2(spec.w, spec.h))
 			var key := _bucket(s.position)
 			if not _tall.has(key):
 				_tall[key] = []
 			_tall[key].append([s, rect.grow(-4), float(p.y)])
 		if name == "lamp":
 			_add_lamp(s.position + Vector2(0, -50))
-		if p.get("id", "") == "home":
-			home_spot = Vector2(p.x - 2, p.y + 18)
-			var door := HomeDoor.new()
-			door.position = Vector2(p.x - 2, p.y + 4)
-			entities.add_child(door)
+		if DOORS.has(name):
+			var door_at := Vector2(p.x + DOORS[name], p.y + 4)
+			entities.add_child(HouseDoor.create(name, Interiors.ROOMS[name].title.to_lower().replace("tansy", "Tansy"), door_at))
+			if p.get("id", "") == "home":
+				home_spot = Vector2(p.x - 2, p.y + 18)
+
+
+func _build_interiors() -> void:
+	rooms = Interiors.new()
+	rooms.name = "Interiors"
+	add_child(rooms)
+	rooms.build(self)
+	entities.add_child(RoomSpot.create("rest", rooms.room("cottage").position + Vector2(84, 176)))
+	entities.add_child(RoomSpot.create("shop", rooms.room("shop").position + Vector2(224, 188)))
+	entities.add_child(RoomSpot.create("smith", rooms.room("forge").position + Vector2(340, 168)))
+
+
+## Goes through a front door; `from` is the doorstep to come back out to.
+func enter(key: String, from: Vector2, fade := true) -> void:
+	if _moving or indoors != "":
+		return
+	await _step(fade, func() -> void:
+		indoors = key
+		_door_spot = from
+		_place_player(rooms.entrance(key)))
+
+
+func leave(fade := true) -> void:
+	if _moving or indoors == "":
+		return
+	await _step(fade, func() -> void:
+		indoors = ""
+		_place_player(_door_spot + Vector2(0, 8)))
+
+
+func _step(fade: bool, move: Callable) -> void:
+	_moving = true
+	if fade:
+		AudioManager.play_sfx(&"ui_click")
+		await SceneManager.fade_out(0.2)
+	move.call()
+	if fade:
+		await SceneManager.fade_in(0.25)
+	_moving = false
+
+
+func _place_player(at: Vector2) -> void:
+	player.position = at
+	player.velocity = Vector2.ZERO
+	var view := Vector2(320, 180)
+	var box := Rect2(Vector2.ZERO, size)
+	if indoors != "":
+		box = Rect2(rooms.room(indoors).get_center() - view, view * 2.0)
+	camera.limit_left = int(box.position.x)
+	camera.limit_top = int(box.position.y)
+	camera.limit_right = int(box.end.x)
+	camera.limit_bottom = int(box.end.y)
+	camera.position = at + Vector2(0, -16)
+	camera.reset_smoothing()
+	_particles.visible = indoors == ""
+	_apply_period(true)
+	_update_area(false)
+
+
+## The player's spot on the map: the doorstep while they are indoors.
+func map_position() -> Vector2:
+	return _door_spot if indoors != "" else player.position
 
 
 func _bucket(p: Vector2) -> Vector2i:
@@ -338,6 +441,11 @@ func _build_atmosphere() -> void:
 
 
 func _apply_period(instant: bool) -> void:
+	if indoors != "":  # lamp and hearth light, whatever the hour
+		_tint.color = Color(0.96, 0.9, 0.84)
+		for l in _lights:
+			l.energy = 0.0
+		return
 	var p := TimeManager.period()
 	var color: Color = PERIOD_TINT[p]
 	var night := p == TimeManager.Period.NIGHT
@@ -355,7 +463,9 @@ func _apply_period(instant: bool) -> void:
 func _process(delta: float) -> void:
 	if player == null:
 		return
-	player.controls_enabled = not hud.is_modal()
+	player.controls_enabled = not hud.is_modal() and not _moving
+	if indoors != "" and rooms.at_exit(indoors, player.position):
+		leave()
 	_feel(delta)
 	var look := player.velocity * 0.18
 	camera.position = player.position + Vector2(0, -16) + look
@@ -381,6 +491,8 @@ func _update_area(initial: bool) -> void:
 
 
 func area_at(p: Vector2) -> String:
+	if indoors != "":
+		return rooms.title(indoors)
 	for a in map.areas:
 		if Rect2(a.rect[0], a.rect[1], a.rect[2], a.rect[3]).has_point(p):
 			return a.name
@@ -492,7 +604,8 @@ func rest() -> void:
 
 
 func save_to(slot: int) -> bool:
-	GameManager.character["position"] = [roundf(player.position.x), roundf(player.position.y)]
+	var at := map_position() + (Vector2(0, 8) if indoors != "" else Vector2.ZERO)
+	GameManager.character["position"] = [roundf(at.x), roundf(at.y)]
 	GameManager.character["map"] = "greenfield"
 	GameManager.character["location"] = current_area
 	return GameManager.save_to_slot(slot)

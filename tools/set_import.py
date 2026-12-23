@@ -1,0 +1,34 @@
+"""Sets how Godot imports the high-resolution art: mipmaps (so it stays clean
+when drawn small) and high-quality lossy compression (so the download stays
+reasonable). Run after a first import, then import again.
+
+Run:  python3 tools/set_import.py
+"""
+import glob
+import os
+import re
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FOLDERS = ["assets/environments/greenfield/props", "assets/environments/greenfield/tex", "assets/codex/furniture",
+           "assets/codex/interiors", "assets/codex/menu", "assets/codex/menu_anim", "assets/codex/logo", "assets/codex/portraits", "assets/fx"]
+KEEP = ("dot.png", "shadow.png")
+
+
+def main():
+    n = 0
+    for folder in FOLDERS:
+        for path in glob.glob(os.path.join(ROOT, folder, "*.png.import")):
+            if os.path.basename(path)[:-7] in KEEP:
+                continue
+            text = open(path).read()
+            new = re.sub(r"compress/mode=\d", "compress/mode=1", text)
+            new = re.sub(r"compress/lossy_quality=[\d.]+", "compress/lossy_quality=0.9", new)
+            new = re.sub(r"mipmaps/generate=\w+", "mipmaps/generate=true", new)
+            if new != text:
+                open(path, "w").write(new)
+                n += 1
+    print("changed", n)
+
+
+if __name__ == "__main__":
+    main()

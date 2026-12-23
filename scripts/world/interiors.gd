@@ -1,0 +1,164 @@
+class_name Interiors
+extends Node2D
+## The inside of Ashbrook's eight kinds of house. The rooms sit far above the
+## map: walking through a door moves the player there, and stepping into the
+## gap in the bottom wall brings them back out.
+
+const ART := "res://assets/codex/"
+const SIZE := Vector2(448, 288)
+const FLOOR_TOP := 108.0  # where the back wall meets the floor
+const ORIGIN := Vector2(0, -1200)
+const SPACING := 800.0
+const FLAT := ["rug_red", "rug_green", "pelt_rug"]
+const PASSABLE := ["rug_red", "rug_green", "pelt_rug", "trophy_antlers", "wall_banner"]
+
+## Each room: its title, its hearth light, and furniture as [name, x, base y].
+const ROOMS := {
+	"cottage": {"title": "Your family's home", "art": "home", "hearth": Vector2(228, 92), "items": [
+		["rug_red", 224, 214], ["bed", 46, 184], ["cupboard", 124, 132], ["table", 340, 200], ["stool", 298, 206],
+		["stool", 382, 206], ["cooking_pot", 288, 128], ["bucket", 160, 134], ["sacks", 420, 140], ["plant_pot", 424, 262],
+		["bed_double", 58, 270], ["candle_stand", 196, 128]]},
+	"lodge": {"title": "The hunter's lodge", "art": "lodge", "hearth": Vector2.ZERO, "items": [
+		["pelt_rug", 224, 220], ["weapon_rack", 52, 140], ["workbench", 376, 142], ["table", 110, 222], ["chair", 62, 224],
+		["bed", 412, 250], ["sacks", 34, 262], ["candle_stand", 120, 132], ["armor_stand", 304, 134], ["bucket", 158, 134]]},
+	"hall": {"title": "The elder's hall", "art": "hall", "hearth": Vector2.ZERO, "items": [
+		["elder_chair", 224, 134], ["long_table", 104, 204], ["long_table", 344, 204], ["chair", 70, 160], ["chair", 138, 160],
+		["chair", 310, 160], ["chair", 378, 160], ["bookshelf", 44, 134], ["bookshelf", 404, 134], ["candle_stand", 168, 132],
+		["candle_stand", 280, 132], ["map_table", 74, 268], ["plant_pot", 420, 266]]},
+	"farmhouse": {"title": "The farmhouse", "art": "farmhouse", "hearth": Vector2(230, 74), "items": [
+		["rug_green", 224, 220], ["table", 112, 208], ["stool", 70, 214], ["stool", 156, 214], ["bed_double", 392, 244],
+		["cupboard", 134, 128], ["sacks", 40, 266], ["cooking_pot", 292, 130], ["bucket", 172, 132], ["wardrobe", 408, 140]]},
+	"shop": {"title": "Tansy's shop", "art": "shop", "hearth": Vector2.ZERO, "items": [
+		["rug_green", 224, 228], ["shop_counter", 224, 178], ["shop_shelf", 48, 148], ["shop_shelf", 400, 148],
+		["sacks", 40, 262], ["sacks", 86, 270], ["plant_pot", 410, 262], ["candle_stand", 128, 130], ["candle_stand", 320, 130]]},
+	"forge": {"title": "The smithy", "art": "forge", "hearth": Vector2(148, 86), "items": [
+		["workbench", 340, 158], ["quench_tub", 214, 146], ["weapon_rack", 410, 236], ["armor_stand", 34, 190],
+		["armor_stand", 34, 250], ["sacks", 408, 274], ["bucket", 90, 134]]},
+	"house_stone": {"title": "A stone cottage", "art": "house_stone", "hearth": Vector2(224, 80), "items": [
+		["rug_red", 224, 214], ["bed", 46, 190], ["table", 344, 214], ["chair", 396, 220], ["loom", 370, 138],
+		["cupboard", 134, 130], ["bucket", 290, 130], ["plant_pot", 34, 262]]},
+	"house_tile": {"title": "A tiled cottage", "art": "house_tile", "hearth": Vector2.ZERO, "items": [
+		["rug_green", 224, 210], ["bed_double", 60, 204], ["wardrobe", 172, 130], ["bookshelf", 296, 130],
+		["table", 348, 220], ["stool", 306, 226], ["plant_pot", 414, 134], ["candle_stand", 34, 130]]},
+}
+
+var world: Node
+var _built := {}  # room key -> Rect2
+var _lights: Array[PointLight2D] = []
+
+
+func build(w: Node) -> void:
+	world = w
+	var index := 0
+	for key in ROOMS:
+		var at := ORIGIN + Vector2(index * SPACING, 0)
+		_build_room(key, Rect2(at, SIZE))
+		index += 1
+
+
+func room(key: String) -> Rect2:
+	return _built.get(key, Rect2())
+
+
+func title(key: String) -> String:
+	return str(ROOMS[key].title)
+
+
+## Where the player appears on coming in.
+func entrance(key: String) -> Vector2:
+	return room(key).position + Vector2(SIZE.x / 2.0, SIZE.y - 22.0)
+
+
+## True once the player has stepped into the doorway.
+func at_exit(key: String, p: Vector2) -> bool:
+	var at := p - room(key).position
+	return at.y > SIZE.y - 9.0 and absf(at.x - SIZE.x / 2.0) < 34.0
+
+
+func _build_room(key: String, rect: Rect2) -> void:
+	_built[key] = rect
+	var def: Dictionary = ROOMS[key]
+	var dark := ColorRect.new()  # hides the grass and sky beyond the walls
+	dark.color = Color(0.035, 0.032, 0.04)
+	dark.position = rect.position - Vector2(360, 260)
+	dark.size = rect.size + Vector2(720, 520)
+	dark.z_index = -12
+	dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(dark)
+	var floor_art := Sprite2D.new()
+	floor_art.texture = load(ART + "interiors/room_%s.png" % def.art)
+	floor_art.centered = false
+	floor_art.position = rect.position
+	floor_art.z_index = -11
+	Hd.fit(floor_art)
+	add_child(floor_art)
+
+	var walls := StaticBody2D.new()
+	walls.collision_layer = Combat.LAYER_WORLD
+	add_child(walls)
+	var gap := 30.0
+	for r in [Rect2(0, -32, SIZE.x, FLOOR_TOP + 32), Rect2(-32, 0, 40, SIZE.y), Rect2(SIZE.x - 8, 0, 40, SIZE.y),
+			Rect2(0, SIZE.y - 8, SIZE.x / 2.0 - gap, 40), Rect2(SIZE.x / 2.0 + gap, SIZE.y - 8, SIZE.x / 2.0 - gap, 40),
+			Rect2(SIZE.x / 2.0 - gap, SIZE.y + 6, gap * 2.0, 24)]:
+		_solid(walls, Rect2(rect.position + r.position, r.size))
+
+	for item in def["items"]:
+		var name: String = item[0]
+		var base := rect.position + Vector2(item[1], item[2])
+		var s := Sprite2D.new()
+		s.texture = load(ART + "furniture/%s.png" % name)
+		var w := float(s.texture.get_width()) / Hd.PX
+		var h := float(s.texture.get_height()) / Hd.PX
+		s.centered = false
+		s.offset = Vector2(-s.texture.get_width() / 2.0, -s.texture.get_height())
+		s.position = base
+		Hd.fit(s)
+		if name in FLAT:
+			s.z_index = -10
+			add_child(s)
+		else:
+			var shadow := Fx.shadow(w / 30.0 * Hd.PX)
+			shadow.position = Vector2(2, -2) * Hd.PX
+			shadow.show_behind_parent = true
+			s.add_child(shadow)
+			world.entities.add_child(s)
+		if not name in PASSABLE:
+			_solid(walls, Rect2(base + Vector2(-w / 2.0 + 3, -minf(h, 22.0)), Vector2(w - 6, minf(h, 22.0) - 3)))
+
+	if def.hearth != Vector2.ZERO:
+		var light := PointLight2D.new()
+		light.texture = _glow()
+		light.texture_scale = 1.6
+		light.energy = 0.45
+		light.position = rect.position + def.hearth
+		add_child(light)
+		_lights.append(light)
+
+
+func _solid(body: StaticBody2D, r: Rect2) -> void:
+	var shape := CollisionShape2D.new()
+	var box := RectangleShape2D.new()
+	box.size = r.size
+	shape.shape = box
+	shape.position = r.get_center()
+	body.add_child(shape)
+
+
+func _glow() -> GradientTexture2D:
+	var g := Gradient.new()
+	g.set_color(0, Color(1.0, 0.62, 0.3, 1))
+	g.set_color(1, Color(1.0, 0.62, 0.3, 0))
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 128
+	tex.height = 128
+	return tex
+
+
+func _process(_delta: float) -> void:
+	var t := Time.get_ticks_msec() / 1000.0
+	for i in _lights.size():
+		_lights[i].energy = 0.45 + sin(t * 9.0 + i) * 0.05 + sin(t * 23.0 + i * 2.0) * 0.04
