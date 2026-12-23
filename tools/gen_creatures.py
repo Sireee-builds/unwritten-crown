@@ -569,7 +569,7 @@ RAG = [(30, 20, 14), (64, 42, 28), (92, 62, 40), (120, 86, 56)]
 METALG = [(32, 34, 40), (84, 88, 98), (128, 132, 142), (176, 182, 192)]
 BARKS = [(24, 18, 12), (52, 38, 24), (78, 58, 36), (104, 82, 50), (136, 112, 72)]
 LEAFS = [(18, 34, 20), (34, 62, 34), (54, 92, 46), (82, 122, 62), (118, 156, 84)]
-RUNE = (140, 240, 150)
+RUNE = (140, 240, 150)  # the guardian's eyes; the boss is built by gen_boss.py
 
 
 def goblin_frame(kind, phase=None, stance="stand"):
@@ -664,77 +664,10 @@ def forest_guardian():
                  + [guardian_frame(stance="windup"), guardian_frame(stance="attack")])
 
 
-def beast_frame(phase=None, stance="stand"):
-    """A bear the size of a cart, with antlers and moss on its back."""
-    fur = [(18, 14, 14), (38, 28, 26), (58, 44, 36), (82, 64, 50), (112, 92, 72)]
-    L = Layer(112, 92)
-    ground = 87
-    bob = 0 if phase is None else phase % 2
-    rear = stance == "windup"
-    lean = {"stand": 0, "windup": -8, "attack": 9}[stance]
-    bx, by = 46 + lean, 50 - bob - (8 if rear else 0)
-    step = [0, 0] if phase is None else [[7, -7], [2, -2], [-7, 7], [-2, 2]][phase]
-    if stance == "attack":
-        step = [10, -10]
-    for far in (True, False):
-        col = fur[1] if far else fur[2]
-        off = -5 if far else 4
-        sf, sb = (step[0], step[1]) if not far else (-step[0], -step[1])
-        front_foot = ground - (20 if rear and not far else 12 if rear else 0)
-        limb(L, bx + 20 + off, by + 8, bx + 22 + off + sf, front_foot, 11, col)
-        limb(L, bx - 22 + off, by + 10, bx - 22 + off + sb, ground, 12, col)
-        for x, y in ((bx + 22 + off + sf, front_foot), (bx - 22 + off + sb, ground)):
-            for k in (-2, 2, 6):
-                L.put(x + k, y + 1, BONE)
-                L.put(x + k + 1, y + 2, BONE)
-    blob(L, bx - 4, by, 34, 24, fur)
-    blob(L, bx + 10, by - 8 - (5 if rear else 0), 22, 20, fur, 0.06)
-    rng = random.Random(4)
-    for _ in range(170):  # shaggy strokes
-        x, y = bx + rng.randrange(-34, 30), by + rng.randrange(-24, 20)
-        if 0 <= x < L.w and 0 <= y < L.h - 3 and L.a[y, x, 3]:
-            limb(L, x, y, x - 1, y + 3, 1, fur[rng.choice((1, 1, 3))])
-    for x, y, r in ((-22, -18, 9), (-10, -24, 10), (3, -26, 9), (-30, -9, 7)):
-        blob(L, bx + x, by + y, r, r * 0.55, LEAFS)
-    for x, y in ((-16, -28), (-3, -31), (-26, -20)):  # roots
-        limb(L, bx + x, by + y + 6, bx + x - 3, by + y - 3, 2, BARKS[3])
-    hx, hy = bx + 36, by - (20 if rear else 2) + (8 if stance == "attack" else 0)
-    for side, shade in ((-1, BARKS[2]), (1, BARKS[4])):  # antlers
-        base = hx + side * 6
-        for x0, y0, x1, y1 in ((0, -10, side * 12, -26), (side * 6, -18, side * 3, -31), (side * 10, -23, side * 19, -27)):
-            limb(L, base + x0, hy + y0, base + x1, hy + y1, 3, shade)
-    blob(L, hx, hy, 15, 14, fur, 0.1)
-    blob(L, hx + 11, hy + 4, 9, 7, fur, 0.2)
-    blob(L, hx - 9, hy - 11, 4.5, 5, fur)
-    for x in (hx + 1, hx + 9):
-        for dx in (0, 1, 2):
-            L.put(x + dx, hy - 4, RUNE)
-            L.put(x + dx, hy - 3, (50, 160, 80))
-    for dx in (17, 18, 19):
-        for dy in (1, 2):
-            L.put(hx + dx, hy + dy, (16, 10, 10))
-    if stance != "stand":  # open jaws
-        for x in range(hx + 5, hx + 18):
-            for y in range(hy + 7, hy + 12):
-                L.put(x, y, (96, 26, 24))
-        for x in (hx + 6, hx + 10, hx + 15):
-            L.put(x, hy + 7, BONE)
-            L.put(x, hy + 8, BONE)
-            L.put(x + 1, hy + 11, BONE)
-    outline_solid(L)
-    return L
-
-
-def ancient_beast():
-    return strip([beast_frame(), beast_frame(1)] + [beast_frame(i) for i in range(4)]
-                 + [beast_frame(stance="windup"), beast_frame(stance="attack")])
-
-
 def main():
     save(goblin("scout"), "assets", "enemies", "goblin_scout.png")
     save(goblin("warrior"), "assets", "enemies", "goblin_warrior.png")
     save(forest_guardian(), "assets", "enemies", "forest_guardian.png")
-    save(ancient_beast(), "assets", "bosses", "ancient_beast.png")
     rock = Layer(12, 12)
     blob(rock, 6, 6, 4.5, 4.5, METALG)
     outline_solid(rock)

@@ -115,6 +115,31 @@ func windup_time() -> float:
 	return float(data.windup) * (0.7 if enraged else 1.0) * (1.3 if move == "summon" else 1.0)
 
 
+## Sheet: idle 0-4, walk 5-12, roar 13-20, claw swipe 21-28 (tools/gen_boss.py).
+func _animate() -> void:
+	var f := 0
+	var roaring := move == "shockwave" or move == "summon"
+	match state:
+		State.WINDUP:  # opens its jaws, or draws back a paw
+			var t := clampf(_state_time / windup_time(), 0.0, 0.999)
+			f = 13 + int(t * 4) if roaring else 21 + int(t * 3)
+		State.ATTACK:
+			if roaring:
+				f = 17 + int(_state_time / 0.12) % 4
+			elif move == "charge":
+				f = 5 + int(_state_time / 0.06) % 8
+			else:
+				f = 24 + mini(4, int(_state_time / 0.06))
+		State.IDLE, State.RECOVER:
+			f = int(_t / 0.22) % 5
+		_:
+			f = 5 + int(_t / 0.11) % 8
+	_sprite.frame = f
+	_sprite.flip_h = _facing < 0
+	if state != State.WINDUP:
+		_sprite.modulate = Color(3, 3, 3) if _flash > 0.0 else (Color(0.7, 0.85, 1.0) if _slow > 0.0 else Color.WHITE)
+
+
 ## The next attack in the pattern; far away it prefers to close the gap.
 func _choose(dist: float) -> String:
 	var pick: String = PATTERN[_next % PATTERN.size()]

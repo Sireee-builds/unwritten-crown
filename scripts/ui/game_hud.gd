@@ -51,10 +51,9 @@ var _dlg_text: Label
 var _dlg_buttons: HBoxContainer
 var _dlg_pages: Array = []
 var _dlg_final: Callable
-var _journal: CenterContainer
-var _journal_box: VBoxContainer
-var _map: CenterContainer
-var _map_view: Control
+var _journal: QuestLog
+var _map: WorldMap
+var _buttons: HBoxContainer
 var _menu: CenterContainer
 var _menu_box: VBoxContainer
 var _death: ColorRect
@@ -76,13 +75,22 @@ func _ready() -> void:
 	_build_skillbar()
 	_build_feedback()
 	_build_dialogue()
-	_build_journal()
-	_build_map()
+	_journal = QuestLog.new()
+	_journal.visible = false
+	_journal.closed.connect(toggle_journal)
+	_journal.changed.connect(_refresh_tracker)
+	_root.add_child(_journal)
+	_map = WorldMap.new()
+	_map.world = world
+	_map.visible = false
+	_map.closed.connect(toggle_map)
+	_root.add_child(_map)
 	_build_menu()
 	_character = CharacterPanel.new()
 	_character.world = world
 	_character.visible = false
 	_character.changed.connect(_refresh_status)
+	_character.closed.connect(toggle_character)
 	_root.add_child(_character)
 	_bag = BagWindow.new()
 	_shop = ShopWindow.new()
@@ -91,6 +99,10 @@ func _ready() -> void:
 		w.visible = false
 		w.changed.connect(_refresh_status)
 		_root.add_child(w)
+	_bag.closed.connect(toggle_bag)
+	_shop.closed.connect(close_shop)
+	_build_menu_buttons()
+	_root.move_child(_buttons, _journal.get_index())  # windows draw over the buttons
 	_build_boss_bar()
 	_build_death()
 	InventoryManager.item_changed.connect(func(_i, _n): _refresh_tracker())
@@ -259,7 +271,7 @@ func _build_minimap() -> void:
 	_minimap.custom_minimum_size = MINI_SIZE
 	_minimap.clip_contents = true
 	_minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_minimap.draw.connect(_draw_minimap.bind(_minimap, true))
+	_minimap.draw.connect(_draw_minimap.bind(_minimap))
 	box.add_child(_minimap)
 	_clock = _small("", Palette.BONE, 13)
 	_clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -270,20 +282,16 @@ func _refresh_clock() -> void:
 	_clock.text = "Day %d  ·  %s  ·  %s" % [TimeManager.day, TimeManager.time_string(), TimeManager.period_name()]
 
 
-## Draws the map around the player (corner) or the whole map (M).
-func _draw_minimap(c: Control, local: bool) -> void:
+## Draws the neighbourhood around the player in the corner.
+func _draw_minimap(c: Control) -> void:
 	var p: Vector2 = world.player.position
-	var scale := MINI_ZOOM if local else minf(c.size.x / _mini_tex.get_width(), c.size.y / _mini_tex.get_height())
-	var origin := Vector2.ZERO
-	if local:
-		origin = c.size / 2.0 - p / MINI_SCALE * scale
-	else:
-		origin = (c.size - Vector2(_mini_tex.get_size()) * scale) / 2.0
+	var scale := MINI_ZOOM
+	var origin := c.size / 2.0 - p / MINI_SCALE * scale
 	var to_screen := func(world_pos: Vector2) -> Vector2: return origin + world_pos / MINI_SCALE * scale
 	c.draw_texture_rect(_mini_tex, Rect2(origin, Vector2(_mini_tex.get_size()) * scale), false)
 	var font := ThemeDB.fallback_font
 	for e in get_tree().get_nodes_in_group("enemies"):
-		if e.is_alive() and (not local or e.position.distance_to(p) < 700):
+		if e.is_alive() and e.position.distance_to(p) < 700:
 			c.draw_rect(Rect2(to_screen.call(e.position) - Vector2(1.5, 1.5), Vector2(3, 3)), Color("d0584a"))
 	for n in get_tree().get_nodes_in_group("npcs"):
 		var m: String = n.marker()
@@ -292,14 +300,6 @@ func _draw_minimap(c: Control, local: bool) -> void:
 		if m == "!" or m == "?":
 			c.draw_string_outline(font, at + Vector2(-3, -4), m, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 3, Palette.OBSIDIAN)
 			c.draw_string(font, at + Vector2(-3, -4), m, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Palette.GOLD)
-	if not local:
-		for a in world.map.areas:
-			if a.name == "Greenfield Forest":
-				continue
-			var r := Rect2(a.rect[0], a.rect[1], a.rect[2], a.rect[3])
-			var at: Vector2 = to_screen.call(r.get_center())
-			c.draw_string_outline(font, at - Vector2(100, 0), a.name, HORIZONTAL_ALIGNMENT_CENTER, 200, 14, 4, Palette.OBSIDIAN)
-			c.draw_string(font, at - Vector2(100, 0), a.name, HORIZONTAL_ALIGNMENT_CENTER, 200, 14, Palette.BONE)
 	var pp: Vector2 = to_screen.call(p)
 	var dir: Vector2 = world.player.aim if world.player.velocity.length() < 5 else world.player.velocity.normalized()
 	var tri := PackedVector2Array([pp + dir * 6, pp + dir.orthogonal() * 4 - dir * 3, pp - dir.orthogonal() * 4 - dir * 3])
@@ -475,17 +475,6 @@ func _build_feedback() -> void:
 	_toasts.alignment = BoxContainer.ALIGNMENT_END
 	_toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_toasts)
-	var hint := _outlined("WASD move · LMB attack · Q R F V skills · Space dodge · E interact · 1 potion · I bag · C character · J journal · M map · Esc menu", Palette.MUTED_TEXT)
-	hint.add_theme_font_size_override("font_size", 11)
-	hint.anchor_left = 1.0
-	hint.anchor_right = 1.0
-	hint.anchor_top = 1.0
-	hint.anchor_bottom = 1.0
-	hint.offset_left = -840
-	hint.offset_right = -16
-	hint.offset_top = -22
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_root.add_child(hint)
 	_banner = UIBuild.label("", &"HeadingLabel")
 	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_banner.anchor_left = 0.5
@@ -550,8 +539,6 @@ func _on_level_up(level: int) -> void:
 func _process(_delta: float) -> void:
 	_area_label.text = world.current_area
 	_minimap.queue_redraw()
-	if _map.visible:
-		_map_view.queue_redraw()
 	_refresh_skillbar()
 	_refresh_boss()
 	var it: Node = world.current_interactable
@@ -595,6 +582,10 @@ func _build_dialogue() -> void:
 	names.add_child(_dlg_name)
 	_dlg_title = UIBuild.label("", &"MutedLabel")
 	names.add_child(_dlg_title)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	names.add_child(spacer)
+	names.add_child(UIBuild.close_button(close_dialogue))
 	box.add_child(names)
 	_dlg_text = UIBuild.label("", &"", true)
 	_dlg_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -744,87 +735,78 @@ func _rest() -> void:
 	toast("You wake at dawn, rested. Day %d." % TimeManager.day, Palette.GOLD)
 
 
-# --- journal ------------------------------------------------------------------
-func _build_journal() -> void:
-	_journal = CenterContainer.new()
-	_journal.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_journal.visible = false
-	_root.add_child(_journal)
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(760, 520)
-	_journal.add_child(panel)
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(740, 500)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	panel.add_child(scroll)
-	_journal_box = VBoxContainer.new()
-	_journal_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_journal_box.add_theme_constant_override("separation", 6)
-	scroll.add_child(_journal_box)
-
-
+# --- quests and map -------------------------------------------------------------
 func toggle_journal() -> void:
 	if _journal.visible:
 		_journal.visible = false
-		_set_paused()
-		return
-	for c in _journal_box.get_children():
-		c.queue_free()
-	_journal_box.add_child(UIBuild.label("Quest Journal", &"HeadingLabel"))
-	var active := QuestManager.ids_in_state(QuestManager.State.ACTIVE)
-	_journal_box.add_child(UIBuild.label("Active", &"GoldLabel"))
-	if active.is_empty():
-		_journal_box.add_child(UIBuild.label("No active quests. Look for a gold ! over someone's head.", &"MutedLabel", true))
-	for id in active:
-		var def := QuestManager.definition(id)
-		var giver: String = GameData.npc(def.get("giver", "")).get("name", "")
-		_journal_box.add_child(UIBuild.label("%s   ·   %s, from %s" % [def.name, def.get("category", ""), giver], &""))
-		_journal_box.add_child(UIBuild.label(str(def.get("summary", "")), &"MutedLabel", true))
-		var counts := QuestManager.progress(id)
-		var objs: Array = def.get("objectives", [])
-		for i in objs.size():
-			var n: int = counts[i] if i < counts.size() else 0
-			var done: bool = n >= int(objs[i].count)
-			_journal_box.add_child(UIBuild.label("    %s %s  %d / %d" % ["[done]" if done else "-", objs[i].label, n, int(objs[i].count)], &"MutedLabel" if done else &""))
-		var r: Dictionary = def.get("rewards", {})
-		var rew := ["%d EXP" % int(r.get("exp", 0)), "%d gold" % int(r.get("gold", 0))]
-		for item_id in r.get("items", {}):
-			rew.append(GameData.item_name(item_id))
-		_journal_box.add_child(UIBuild.label("    Rewards: " + ", ".join(rew), &"MutedLabel"))
-		if QuestManager.is_ready(id):
-			_journal_box.add_child(UIBuild.label("    Ready to hand in to %s." % giver, &"GoldLabel"))
-	var done := QuestManager.ids_in_state(QuestManager.State.COMPLETED)
-	_journal_box.add_child(UIBuild.label("Completed", &"GoldLabel"))
-	if done.is_empty():
-		_journal_box.add_child(UIBuild.label("None yet.", &"MutedLabel"))
-	for id in done:
-		_journal_box.add_child(UIBuild.label(str(QuestManager.definition(id).name), &"MutedLabel"))
-	_journal_box.add_child(UIBuild.label("J or Esc to close", &"MutedLabel"))
-	_journal.visible = true
+		AudioManager.play_sfx(&"ui_back")
+	else:
+		_journal.open()
+		AudioManager.play_sfx(&"ui_confirm")
 	_set_paused()
-
-
-# --- world map ------------------------------------------------------------------
-func _build_map() -> void:
-	_map = CenterContainer.new()
-	_map.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_map.visible = false
-	_root.add_child(_map)
-	var panel := PanelContainer.new()
-	_map.add_child(panel)
-	var box := VBoxContainer.new()
-	panel.add_child(box)
-	box.add_child(UIBuild.label("Greenfield", &"HeadingLabel"))
-	_map_view = Control.new()
-	_map_view.custom_minimum_size = Vector2(896, 540)
-	_map_view.draw.connect(_draw_minimap.bind(_map_view, false))
-	box.add_child(_map_view)
-	box.add_child(UIBuild.label("Gold marks: people with work for you.  Red: beasts.  M or Esc to close", &"MutedLabel"))
 
 
 func toggle_map() -> void:
-	_map.visible = not _map.visible
+	if _map.visible:
+		_map.visible = false
+		AudioManager.play_sfx(&"ui_back")
+	else:
+		_map.open()
+		AudioManager.play_sfx(&"ui_confirm")
 	_set_paused()
+
+
+## Clickable shortcuts along the bottom right, each with its key.
+func _build_menu_buttons() -> void:
+	_buttons = HBoxContainer.new()
+	_buttons.anchor_left = 1.0
+	_buttons.anchor_right = 1.0
+	_buttons.anchor_top = 1.0
+	_buttons.anchor_bottom = 1.0
+	_buttons.offset_left = -366
+	_buttons.offset_right = -14
+	_buttons.offset_top = -74
+	_buttons.offset_bottom = -14
+	_buttons.alignment = BoxContainer.ALIGNMENT_END
+	_buttons.add_theme_constant_override("separation", 4)
+	_buttons.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_buttons)
+	for entry in [["bag", "I", "Bag", toggle_bag], ["character", "C", "Character", toggle_character],
+			["skills", "K", "Skills", toggle_character.bind(1)], ["journal", "J", "Quests", toggle_journal],
+			["map", "M", "Map", toggle_map], ["menu", "Esc", "Menu", toggle_menu]]:
+		var b := Button.new()
+		b.name = str(entry[2])
+		b.tooltip_text = "%s (%s)" % [entry[2], entry[1]]
+		b.custom_minimum_size = Vector2(54, 60)
+		b.focus_mode = Control.FOCUS_NONE
+		for state in ["normal", "hover", "pressed"]:
+			var box := StyleBoxFlat.new()
+			box.bg_color = Color(0.2, 0.17, 0.13, 0.96) if state != "normal" else Color(Palette.OBSIDIAN_DEEP, 0.9)
+			box.border_color = Palette.GOLD if state != "normal" else Color(Palette.ASHEN, 0.9)
+			box.set_border_width_all(1)
+			box.set_corner_radius_all(5)
+			b.add_theme_stylebox_override(state, box)
+		var icon := TextureRect.new()
+		icon.texture = Art.ui("hud/%s.png" % entry[0])
+		icon.texture_filter = Art.filter_for(icon.texture)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.position = Vector2(9, 6)
+		icon.size = Vector2(36, 36)
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(icon)
+		var key := _small(str(entry[1]), Palette.BONE, 11)
+		key.position = Vector2(0, 42)
+		key.size = Vector2(54, 16)
+		key.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.add_child(key)
+		b.pressed.connect(_on_menu_button.bind(entry[3]))
+		_buttons.add_child(b)
+
+
+func _on_menu_button(action: Callable) -> void:
+	if not is_modal() and world.player.is_alive():
+		action.call()
 
 
 # --- pause menu -----------------------------------------------------------------
@@ -860,7 +842,12 @@ func _clear_menu() -> void:
 
 func _show_menu_page(status := "") -> void:
 	_clear_menu()
-	_menu_box.add_child(UIBuild.label("Paused", &"HeadingLabel"))
+	var head := HBoxContainer.new()
+	var title := UIBuild.label("Paused", &"HeadingLabel")
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(title)
+	head.add_child(UIBuild.close_button(toggle_menu))
+	_menu_box.add_child(head)
 	var first: Button = null
 	for entry in [["Resume", toggle_menu], ["Save Game", _show_save_page], ["Main Menu", _to_main_menu], ["Quit Game", GameManager.quit_game]]:
 		var b := UIBuild.button(entry[0], 600)
@@ -870,6 +857,7 @@ func _show_menu_page(status := "") -> void:
 		if first == null:
 			first = b
 	_menu_box.add_child(UIBuild.label(status, &"MutedLabel", true))
+	_menu_box.add_child(UIBuild.label("WASD move  ·  left mouse attack  ·  Q R F V skills  ·  Space dodge  ·  E interact  ·  1 potion", &"MutedLabel", true))
 	first.grab_focus()
 
 

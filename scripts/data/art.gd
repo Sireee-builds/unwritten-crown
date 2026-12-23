@@ -21,6 +21,12 @@ static func filter_for(tex: Texture2D) -> CanvasItem.TextureFilter:
 	return CanvasItem.TEXTURE_FILTER_LINEAR if tex != null and tex.resource_path.begins_with(CODEX) else CanvasItem.TEXTURE_FILTER_NEAREST
 
 
+## The painted image for `path` if there is one, else the code-drawn assets/ui one.
+static func ui(path: String) -> Texture2D:
+	var painted := codex(path)
+	return painted if painted != null else load("res://assets/ui/" + path) as Texture2D
+
+
 ## A stretchable frame from Codex ("panel", "slot", "card"), or null.
 static func frame(name: String, margin := 14.0, pad := 14.0) -> StyleBoxTexture:
 	var tex := codex("ui/%s.png" % name)
