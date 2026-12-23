@@ -62,6 +62,10 @@ var _rng := RandomNumberGenerator.new()
 ## Damage and healing factor of the ability being used (its rank and mastery).
 var _power := 1.0
 var _shake_owner: Node
+## A sample to try on the painted hero: another class's weapon and basic attack
+## (key T). It is not saved.
+var trial_class := ""
+var _trail_drawn := false  # the painted attack has its own slash trail
 
 
 func _ready() -> void:
@@ -92,7 +96,19 @@ func _ready() -> void:
 
 ## Redraws the character with what they are wearing.
 func refresh_gear() -> void:
-	Looks.dress(rig)
+	Looks.dress(rig, {}, trial_class)
+
+
+## Puts the next class's weapon in the painted hero's hand.
+func try_next_weapon() -> String:
+	if not rig.is_hero() or state != State.NORMAL:
+		return ""
+	var all := Looks.WEAPONS.keys()
+	var next: String = all[(all.find(trial_class if trial_class != "" else class_id()) + 1) % all.size()]
+	trial_class = "" if next == class_id() else next
+	cooldowns.erase("basic")
+	refresh_gear()
+	return next
 
 
 # --- stats -------------------------------------------------------------------
@@ -313,7 +329,11 @@ func _tick(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not controls_enabled or state == State.DEAD:
 		return
-	if event.is_action_pressed("attack"):
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_T:
+		var trying := try_next_weapon()
+		if trying != "" and world != null and world.get("hud") != null:
+			world.hud.toast("Trying the %s's weapon" % str(GameData.get_class_data(trying).get("name", trying)))
+	elif event.is_action_pressed("attack"):
 		basic_attack(_mouse_aim())
 	elif event.is_action_pressed("dodge"):
 		dodge(_move_input() if _move_input() != Vector2.ZERO else aim)
@@ -361,10 +381,23 @@ func dodge(dir: Vector2) -> bool:
 func basic_attack(dir: Vector2) -> bool:
 	if state != State.NORMAL or cooldown_left("basic") > 0.0:
 		return false
-	var spec: Dictionary = BASIC.get(class_id(), BASIC.warrior)
+	var spec: Dictionary = BASIC.get(trial_class if trial_class != "" else class_id(), BASIC.warrior)
 	cooldowns["basic"] = float(spec.cooldown) * (1.0 - minf(0.5, Progression.modifier("haste")))
 	_face_attack(dir)
 	_shout()
+	var wait := rig.attack(float(cooldowns.basic) * 0.95)
+	if wait > 0.0:
+		get_tree().create_timer(wait, false).timeout.connect(_strike.bind(spec))
+	else:
+		_strike(spec)
+	return true
+
+
+## The moment a basic attack lands, or leaves the bow or staff.
+func _strike(spec: Dictionary) -> void:
+	if not is_inside_tree() or state == State.DEAD:
+		return
+	_trail_drawn = rig.is_hero()
 	match spec.kind:
 		"melee":
 			melee(spec.radius, spec.arc, 1.0)
@@ -374,7 +407,7 @@ func basic_attack(dir: Vector2) -> bool:
 		"bolt":
 			shoot("bolt", aim, 1.0)
 			AudioManager.play_sfx(&"cast", 0.1)
-	return true
+	_trail_drawn = false
 
 
 ## Uses the skill on Q/R/F/V (index 0-3) or the ultimate (4). Returns false if on cooldown or short of MP.
@@ -387,6 +420,7 @@ func use_ability(index: int, dir: Vector2) -> bool:
 	_set_mp(mp() - cost_of(a))
 	cooldowns[a.id] = Progression.ability_cooldown(a)
 	_face_attack(dir)
+	rig.attack(0.45, true)
 	_power = Progression.ability_power(a.id)
 	Progression.record_use(a.id)
 	# skills learned later share the "Take this!" shout
@@ -541,7 +575,8 @@ func melee(radius: float, arc: float, mult: float, opts := {}, fx_scale := 1.0, 
 		if e.is_alive() and Combat.in_arc(origin, aim, e.global_position + Vector2(0, -6), radius + e.radius, arc):
 			deal(e, mult * _power, opts)
 			hits += 1
-	_fx("slash", global_position + Vector2(0, -12) + aim * 4.0, aim.angle(), fx_scale * radius / 42.0, tint)
+	if not _trail_drawn:
+		_fx("slash", global_position + Vector2(0, -12) + aim * 4.0, aim.angle(), fx_scale * radius / 42.0, tint)
 	AudioManager.play_swing()
 	return hits
 

@@ -28,7 +28,20 @@ var _last_row := -1
 var _going := Vector2.DOWN
 var _slant := false  # walking at an angle, between the side and the front or back
 var _habit := -1.0  # seconds into the habit, below zero when not doing it
-var _painted: Sprite2D  # a villager drawn whole, instead of in layers
+var _painted: Sprite2D  # a villager or the hero drawn whole, instead of in layers
+## The painted hero (tools/hero_sheet.py): a body, and a weapon on top of it.
+var _held: Sprite2D
+var _hero := {}  # {kind, base, attack, held_base, held_attack} textures
+var _swing := -1.0  # seconds into an attack, below zero when not attacking
+var _swing_from := 0
+var _swing_row := 0
+var _swing_flip := false
+var _swing_step := 0.05
+
+
+## The attack frame that lands the blow or lets the arrow go: down, up, side.
+const HIT_FRAME := {"sword": [3, 3, 3], "bow": [6, 6, 5], "staff": [2, 2, 2], "daggers": [2, 1, 2], "mace": [3, 4, 5]}
+const FIRST_FRAME := {"sword": [1, 1, 1], "bow": [1, 1, 1], "staff": [0, 0, 0], "daggers": [1, 0, 1], "mace": [1, 2, 2]}
 
 
 func _init() -> void:
@@ -38,6 +51,13 @@ func _init() -> void:
 ## `gear` maps a slot (weapon, helmet, armor, boots) to the look it shows.
 ## A `villager` holds the class's weapon but wears plain clothes under the gear.
 func build(appearance: Dictionary, class_id: String, gear := {}, villager := false) -> void:
+	if not _hero.is_empty():
+		_painted.queue_free()
+		_held.queue_free()
+		_painted = null
+		_held = null
+		_hero = {}
+		_swing = -1.0
 	var dressed := class_id != "" and not villager
 	_material.set_shader_parameter("skin_ramp", GameData.ramp("skin_tone", appearance.get("skin_tone", "")))
 	_material.set_shader_parameter("hair_ramp", GameData.ramp("hair_color", appearance.get("hair_color", "")))
@@ -105,6 +125,49 @@ func paint(sheet: Texture2D) -> void:
 	_apply()
 
 
+## Shows the painted hero from `folder` with a weapon of this kind in hand
+## (sword, bow, staff, daggers or mace). An empty weapon leaves the hands empty.
+func paint_hero(folder: String, kind: String, weapon: String) -> void:
+	build({}, "")
+	for s in _sprites:
+		s.queue_free()
+	_sprites.clear()
+	_kinds.clear()
+	_hero = {"kind": kind, "base": load(folder + "/base.png"), "attack": load("%s/attack_%s.png" % [folder, kind]),
+		"held_base": null, "held_attack": null}
+	if weapon != "":
+		_hero.held_base = load("%s/%s_base.png" % [folder, weapon])
+		_hero.held_attack = load("%s/%s_attack.png" % [folder, weapon])
+	_painted = Sprite2D.new()
+	_held = Sprite2D.new()
+	for s: Sprite2D in [_painted, _held]:
+		s.centered = false
+		s.offset = Vector2(-72, -112)
+		Hd.fit(s, 2.0)
+		add_child(s)
+	_apply()
+
+
+func is_hero() -> bool:
+	return not _hero.is_empty()
+
+
+## Plays the weapon's attack over `seconds`. Returns how long until the blow
+## lands (0 for figures without an attack of their own). `quick` skips the wind-up.
+func attack(seconds: float, quick := false) -> float:
+	if _hero.is_empty():
+		return 0.0
+	_swing_row = _row()
+	_swing_flip = facing == Facing.LEFT
+	var hit: int = HIT_FRAME[_hero.kind][_swing_row]
+	_swing_from = maxi(0, hit - 1) if quick else int(FIRST_FRAME[_hero.kind][_swing_row])
+	_swing_step = seconds / (8 - _swing_from)
+	_swing = 0.0
+	_apply()
+	# the wind-up goes by faster than the follow-through
+	return (hit - _swing_from) * _swing_step * 0.7
+
+
 ## Plays the villager's own habit once: wiping hands, checking a bow, and so on.
 func do_habit() -> void:
 	if _painted != null and not moving and _habit < 0.0:
@@ -129,6 +192,10 @@ func flash(seconds := 0.12) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta * (walk_speed_scale if moving else 1.0)
+	if _swing >= 0.0:
+		_swing += delta
+		if _swing_frame() > 7:
+			_swing = -1.0
 	if _painted != null:
 		if moving:
 			_habit = -1.0
@@ -151,11 +218,38 @@ func _process(delta: float) -> void:
 	_apply()
 
 
+func _row() -> int:
+	return 0 if facing == Facing.DOWN else 1 if facing == Facing.UP else 2
+
+
+func _swing_frame() -> int:
+	var hit: int = HIT_FRAME[_hero.kind][_swing_row]
+	var windup := (hit - _swing_from) * _swing_step * 0.7
+	if _swing < windup:
+		return _swing_from + int(_swing / (_swing_step * 0.7))
+	return hit + int((_swing - windup) / _swing_step)
+
+
+func _apply_hero(row: int) -> void:
+	var swinging := _swing >= 0.0
+	for s: Sprite2D in [_painted, _held]:
+		s.texture = _hero[("held_" if s == _held else "") + ("attack" if swinging else "base")]
+		s.frame = 0
+		s.hframes = 8 if swinging else 16
+		s.vframes = 3 if swinging else 5
+		s.frame = _swing_row * 8 + mini(7, _swing_frame()) if swinging else row * 16 + _frame
+		s.flip_h = _swing_flip if swinging else _going.x < 0.0 if row > 2 else facing == Facing.LEFT
+		s.modulate = Color(3, 3, 3) if _flash > 0.0 else Color.WHITE
+
+
 func _apply() -> void:
-	var row := 0 if facing == Facing.DOWN else 1 if facing == Facing.UP else 2
+	var row := _row()
 	if _painted != null:
 		if moving and _slant:
 			row = 4 if facing == Facing.UP or (_going.y < 0.0) else 3
+		if not _hero.is_empty():
+			_apply_hero(row)
+			return
 		_painted.frame = row * 28 + _frame
 		_painted.flip_h = _going.x < 0.0 if row > 2 else facing == Facing.LEFT
 		return

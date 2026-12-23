@@ -1,0 +1,495 @@
+#!/usr/bin/env python3
+"""Turns the hero's PixelLab frames into game sheets, with real weapons in hand.
+
+  python3 -I tools/hero_sheet.py hero_source/boy_1.zip assets/hero/boy_1 [weapon...]
+
+The attacks were animated with flat stand-ins: magenta for the main weapon and
+cyan for the other hand. This finds the stand-in in every frame, takes it out of
+the body and puts a weapon from hero_source/weapons in its place, so one attack
+serves every weapon of its kind. For each weapon it writes:
+
+  base.png            the body: idle 0-7, walk 8-15; rows down, up, side, down-side, up-side
+  attack_KIND.png     the body attacking: 8 frames; rows down, up, side
+  NAME_base.png, NAME_attack.png   the weapon alone, laid out the same way
+
+Cells are 144x136 with the feet on row 112. All positions below are measured
+from the middle of the frame.
+"""
+import io
+import json
+import math
+import os
+import sys
+import zipfile
+from PIL import Image
+
+W, H, FEET = 144, 136, 112
+GROUND = 45
+WAYS = ["south", "north", "east", "south-east", "north-east"]
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+WEAPONS = json.load(open(os.path.join(ROOT, "hero_source/weapons/weapons.json")))
+# Frames where the stand-in is a slash trail: kind/way/frame/colour -> hand, tip.
+TRAILS = {
+    "sword/south/2/m": ((-32, -12), (-43, -44)), "sword/south/3/m": ((23, 9), (52, 39)),
+    "sword/east/2/m": ((13, -27), (-28, -33)), "sword/east/3/m": ((-9, 16), (-25, 50)),
+    "sword/north/3/m": ((25, 4), (57, -11)), "sword/north/4/m": ((-16, 14), (-57, 48)),
+    "daggers/south/2/m": ((14, 28), (29, 46)), "daggers/south/2/c": ((-22, 16), (-40, 20)),
+    "daggers/south/3/m": ((10, 20), (28, 39)), "daggers/south/5/c": ((14, 14), (24, 31)),
+    "daggers/south/6/c": ((15, 11), (33, 28)), "daggers/east/2/m": ((34, 14), (54, 31)),
+    "daggers/east/2/c": None, "daggers/east/3/c": ((40, 2), (60, 1)), "daggers/east/3/m": ((34, 14), (53, 31)),
+    "daggers/north/0/m": ((26, 8), (39, 27)), "daggers/north/1/m": ((-24, -11), (-45, -14)),
+    "daggers/north/3/c": ((25, 6), (43, 0)), "mace/east/5/m": ((19, 18), (39, 45)),
+    "mace/north/4/m": ((-20, 12), (-45, 22)), "mace/south/3/m": ((0, 18), (0, 58)),
+}
+# The body under a big trail comes from the frame after it.
+UNDER = {"sword/south/3", "sword/east/3", "sword/north/4", "daggers/south/2", "daggers/east/2", "mace/south/3", "mace/east/5"}
+# How a weapon is carried: degrees, counter-clockwise from the right.
+CARRY = {"south": 225, "north": -45, "east": -30, "south-east": -65, "north-east": -35}
+CARRY_OTHER = {"south": -45, "north": 225, "east": -40, "south-east": -30, "north-east": 215}
+BEHIND = ("north", "north-east")
+TRAIL = [(255, 255, 255, 240), (226, 236, 246, 215), (178, 200, 226, 175), (134, 160, 200, 120)]
+
+
+STRING = (206, 192, 160, 255)
+
+
+def key(p):
+    r, g, b, a = p
+    if a < 60:
+        return ""
+    if r > g + 32 and b > g + 32 and abs(r - b) < 90:
+        return "m"
+    if g > r + 40 and b > r + 40:
+        return "c"
+    return ""
+
+
+def is_skin(p):
+    return p[3] > 100 and p[0] > 150 and 75 < p[1] < 185 and p[2] < 140 and p[0] - p[1] > 40
+
+
+def polar(p, deg, r):
+    t = math.radians(deg)
+    return p[0] + r * math.cos(t), p[1] - r * math.sin(t)
+
+
+def pieces(points, reach=1):
+    left, out = set(points), []
+    while left:
+        todo = [left.pop()]
+        part = set(todo)
+        while todo:
+            x, y = todo.pop()
+            for dx in range(-reach, reach + 1):
+                for dy in range(-reach, reach + 1):
+                    q = (x + dx, y + dy)
+                    if q in left:
+                        left.remove(q)
+                        part.add(q)
+                        todo.append(q)
+        out.append(part)
+    return sorted(out, key=len, reverse=True)
+
+
+def load(z, clip, way):
+    names = sorted(n for n in z.namelist() if "/animations/%s/%s/" % (clip, way) in n and n.endswith(".png"))
+    assert len(names) == 8, (clip, way, len(names))
+    out = []
+    for n in names:
+        im = Image.open(io.BytesIO(z.read(n))).convert("RGBA")
+        px, d = im.load(), {}
+        for y in range(im.height):
+            for x in range(im.width):
+                if px[x, y][3] >= 60:
+                    d[(x - im.width // 2, y - im.height // 2)] = px[x, y][:3] + (255,)
+        out.append(d)
+    return out
+
+
+def split(frame):
+    """A frame -> the body, the magenta points and the cyan points."""
+    body, m, c = {}, set(), set()
+    for p, v in frame.items():
+        k = key(v)
+        if k == "m":
+            m.add(p)
+        elif k == "c":
+            c.add(p)
+        else:
+            body[p] = v
+    for part in pieces(body)[1:]:
+        if len(part) < 14 and not any(is_skin(body[p]) for p in part):
+            for p in part:
+                del body[p]
+    return body, m, c
+
+
+def mend(body, gone, under=None):
+    """Fills what the stand-in hid, where the body clearly goes on behind it."""
+    out = dict(body)
+    for x, y in gone:
+        if under is not None:
+            if (x, y) in under:
+                out[(x, y)] = under[(x, y)]
+            continue
+        for a, b in (((-1, 0), (1, 0)), ((0, -1), (0, 1))):
+            hit = []
+            for dx, dy in (a, b):
+                for i in range(1, 9):
+                    q = (x + dx * i, y + dy * i)
+                    if q in body:
+                        hit.append((i, body[q]))
+                        break
+            if len(hit) == 2:
+                out[(x, y)] = min(hit)[1]
+                break
+    return out
+
+
+class Art:
+    """A weapon picture, pointing up."""
+
+    def __init__(self, name):
+        spec = WEAPONS[name]
+        im = Image.open(os.path.join(ROOT, "hero_source/weapons", spec["art"] + ".png")).convert("RGBA")
+        if spec.get("clean"):  # a drawn string and a shadow on the ground
+            px = im.load()
+            for y in range(im.height):
+                for x in range(im.width):
+                    r, g, b, a = px[x, y]
+                    if a < 200 or (abs(r - g) < 12 and abs(g - b) < 12 and 50 < r < 110):
+                        px[x, y] = (0, 0, 0, 0)
+                run = [x for x in range(im.width) if px[x, y][3]]
+                if run and len(run) > 0:
+                    cut = [i for i in range(1, len(run)) if run[i] - run[i - 1] > 2]
+                    for x in run[cut[0]:] if cut else []:
+                        px[x, y] = (0, 0, 0, 0)
+        im = im.crop(im.getbbox())
+        self.im, self.px, self.w, self.h = im, im.load(), im.width, im.height
+        self.grip = spec.get("grip", 7)
+        self.mid = []
+        for y in range(self.h):
+            run = [x for x in range(self.w) if self.px[x, y][3] > 100]
+            self.mid.append((run[0] + run[-1]) / 2.0 if run else self.w / 2.0)
+
+    def at(self, x, y):
+        x, y = int(math.floor(x)), int(math.floor(y))
+        if 0 <= x < self.w and 0 <= y < self.h and self.px[x, y][3] > 100:
+            return self.px[x, y][:3] + (255,)
+        return None
+
+
+def rigid(art, hand, deg, stretch=1.0, grip=None):
+    """Points of a straight weapon held at `hand`, pointing `deg`: {point: (colour, distance from the hand)}."""
+    grip = art.grip if grip is None else grip
+    t = math.radians(deg)
+    ax, ay = math.cos(t), -math.sin(t)
+    out, R = {}, art.h + art.w
+    for y in range(int(hand[1]) - R, int(hand[1]) + R):
+        for x in range(int(hand[0]) - R, int(hand[0]) + R):
+            dx, dy = x - hand[0], y - hand[1]
+            along, side = (dx * ax + dy * ay) / stretch, -dx * ay + dy * ax
+            v = art.at(art.w / 2.0 + side, art.h - grip - along)
+            if v:
+                out[(x, y)] = (v, along * stretch)
+    return out
+
+
+def touching(points, body, reach=2):
+    s = [(x + dx, y + dy) for x, y in points for dx in range(-reach, reach + 1) for dy in range(-reach, reach + 1)]
+    return [p for p in set(s) if p in body and is_skin(body[p])]
+
+
+def mean(ps):
+    ps = list(ps)
+    return sum(p[0] for p in ps) / len(ps), sum(p[1] for p in ps) / len(ps)
+
+
+def axis(points):
+    cx, cy = mean(points)
+    xx = sum((p[0] - cx) ** 2 for p in points)
+    yy = sum((p[1] - cy) ** 2 for p in points)
+    xy = sum((p[0] - cx) * (p[1] - cy) for p in points)
+    t = 0.5 * math.atan2(2 * xy, xx - yy)
+    ax, ay = math.cos(t), math.sin(t)
+    along = [(p[0] - cx) * ax + (p[1] - cy) * ay for p in points]
+    lo, hi = min(along), max(along)
+    return (cx + ax * lo, cy + ay * lo), (cx + ax * hi, cy + ay * hi)
+
+
+def shown(drawn, hand, deg, points, body):
+    """Hides the parts of a drawn weapon that were behind the body in the stand-in."""
+    t = math.radians(deg)
+    ax, ay = math.cos(t), -math.sin(t)
+    seen = {}
+    for x, y in points:
+        seen[int(round((x - hand[0]) * ax + (y - hand[1]) * ay))] = True
+    out = {}
+    for p, (v, along) in drawn.items():
+        a = int(round(along))
+        if p not in body or p in points or any(a + i in seen for i in (0,)) and not is_skin(body[p]):
+            out[p] = v
+    return out
+
+
+def straight(art, kind, points, body, long=False):
+    """Places a straight weapon on its stand-in."""
+    if len(points) < 40:  # a corner peeping out from behind the body
+        return {p: (120, 126, 140, 255) for p in points}
+    if kind != "staff":  # the hand splits a staff in two, and both halves count
+        points = pieces(points, 3)[0]
+    a, b = axis(points)
+    if kind in ("staff", "mace"):  # the round head is the top
+        near = lambda e: sum(1 for p in points if math.dist(p, e) < 9)
+        tip, end = (a, b) if near(a) > near(b) else (b, a)
+        if kind == "staff" and abs(a[1] - b[1]) > 40:  # held upright
+            tip, end = (a, b) if a[1] < b[1] else (b, a)
+    else:
+        tip, end = a, b
+    skin = touching(points, body)
+    if kind not in ("staff", "mace") and skin:
+        s = mean(skin)
+        tip, end = (a, b) if math.dist(a, s) > math.dist(b, s) else (b, a)
+    deg = math.degrees(math.atan2(-(tip[1] - end[1]), tip[0] - end[0]))
+    if kind == "staff":
+        stretch = min(1.05, math.dist(tip, end) / float(art.h))
+        return shown(rigid(art, end, deg, stretch, 0), end, deg, points, body)
+    hand = end
+    skin = [p for p in skin if math.dist(p, end) < 14]  # the fist, not a face behind the weapon
+    if skin:  # where the fist is along the weapon
+        s = mean(skin)
+        t = math.radians(deg)
+        along = (s[0] - end[0]) * math.cos(t) - (s[1] - end[1]) * math.sin(t)
+        hand = polar(end, deg, min(max(along, 0.0), 12.0))
+    size = math.dist(hand, tip) / float(art.h - art.grip)
+    stretch = 1.0 if size > 0.8 else max(size, 0.5)
+    return shown(rigid(art, hand, deg, stretch), hand, deg, points, body)
+
+
+def trail(points, hand, tip):
+    """A slash trail: bright by the blade, fading behind it."""
+    def far(p):
+        dx, dy = tip[0] - hand[0], tip[1] - hand[1]
+        t = max(0.0, min(1.4, ((p[0] - hand[0]) * dx + (p[1] - hand[1]) * dy) / float(dx * dx + dy * dy)))
+        return math.dist(p, (hand[0] + dx * t, hand[1] + dy * t))
+    d = {p: far(p) for p in points}
+    top = max(d.values()) or 1.0
+    return {p: TRAIL[min(3, int(4.0 * (v / top) ** 0.8))] for p, v in d.items()}
+
+
+def curve(points):
+    """The bow's limbs as a bend over the line between its tips."""
+    limb = {p for p in points if any(all((p[0] + sx * i, p[1] + sy * j) in points for i in (0, 1) for j in (0, 1)) for sx in (-1, 1) for sy in (-1, 1))}
+    limb = set().union(*[p for p in pieces(limb, 3) if len(p) > 12])
+    top, bottom = min(limb, key=lambda p: p[1]), max(limb, key=lambda p: p[1])
+    return limb, top, bottom
+
+
+def bend(art, points, body, way):
+    limb, top, bottom = curve(points)
+    L = math.dist(top, bottom)
+    ax, ay = (bottom[0] - top[0]) / L, (bottom[1] - top[1]) / L
+    rows = {}
+    for x, y in limb:
+        s = (x - top[0]) * ax + (y - top[1]) * ay
+        rows.setdefault(int(round(s)), []).append(-(x - top[0]) * ay + (y - top[1]) * ax)
+    # least squares for u = k * s(L-s) + tilt, through the tips
+    num = den = 0.0
+    for s, us in rows.items():
+        f = s * (L - s)
+        num += f * (sum(us) / len(us))
+        den += f * f
+    k = num / den
+    sign = 1 if k > 0 else -1
+    seen = set(rows)
+    out = {}
+    for y in range(int(top[1]) - 4, int(bottom[1]) + 5):
+        for x in range(min(top[0], bottom[0]) - 40, max(top[0], bottom[0]) + 41):
+            s = (x - top[0]) * ax + (y - top[1]) * ay
+            u = -(x - top[0]) * ay + (y - top[1]) * ax
+            v = u - k * s * (L - s)
+            row = s / L * (art.h - 1)
+            if abs(v) > 6 or not 0 <= row < art.h:
+                continue
+            c = art.at(art.mid[int(row)] + 0.5 - v * sign, row)
+            if c and ((x, y) not in body or (x, y) in points or (int(round(s)) in seen and not is_skin(body[(x, y)]))):
+                out[(x, y)] = c
+    # the string: straight, or pulled back to the hand
+    def height(p):
+        return (-(p[0] - top[0]) * ay + (p[1] - top[1]) * ax) * -sign
+    pulled = max(points, key=height)
+    path = line(top, bottom, STRING)
+    if way == "south":  # these frames have a dark string of their own
+        path = {}
+    elif way == "east" and height(pulled) > 4:
+        path = line(top, pulled, STRING) | line(pulled, bottom, STRING)
+    for p, v in path.items():
+        if p not in body or any((p[0] + dx, p[1] + dy) in points for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
+            out.setdefault(p, v)
+    return out
+
+
+def line(a, b, colour):
+    n = int(max(abs(a[0] - b[0]), abs(a[1] - b[1]), 1))
+    return {(int(round(a[0] + (b[0] - a[0]) * i / n)), int(round(a[1] + (b[1] - a[1]) * i / n))): colour for i in range(n + 1)}
+
+
+def round_shield(art, points, body, way):
+    xs, ys = [p[0] for p in points], [p[1] for p in points]
+    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+    if way == "north" and x1 - x0 > 7:
+        x1 = max(x1, x0 + 21)  # its other side is behind the back
+    if y1 - y0 < 22:
+        y0 = y1 - 23
+    out = {}
+    for y in range(y0 - 1, y1 + 2):
+        for x in range(x0 - 1, x1 + 2):
+            v = art.at((x - x0 + 1.5) * art.w / (x1 - x0 + 3.0), (y - y0 + 1.5) * art.h / (y1 - y0 + 3.0))
+            if v and ((x, y) in points or (x, y) not in body):
+                out[(x, y)] = v
+    return out
+
+
+def hands(body, way):
+    """The main hand and the other one, in a frame with empty hands."""
+    found = [p for p in pieces([q for q in body if 4 <= q[1] <= 30 and is_skin(body[q])]) if len(p) > 9]
+    fists = []
+    for part in found:
+        low = max(p[1] for p in part)
+        fists.append((mean([p for p in part if p[1] > low - 7]), len(part)))
+    fists.sort()
+    if way == "east":
+        main = max(fists, key=lambda f: f[1])[0]
+        return main, (12.0, 9.0)
+    first, last = fists[0][0], fists[-1][0]
+    if way in ("south", "south-east"):
+        return first, last if len(fists) > 1 else None if way == "south-east" else (first[0] + 25, first[1])
+    return last, first if len(fists) > 1 else (last[0] - 25, last[1])
+
+
+def carried(spec, art, other, body, way):
+    main, off = hands(body, way)
+    kind = spec["kind"]
+    behind = way in BEHIND
+    layers = []  # (points, behind the body)
+    if kind == "bow":
+        hand = main if way in ("east", "north-east", "south-east") else off
+        side = -1 if way == "north" else 1
+        n, pts = art.h // 2 - 2, {}
+        for i in range(-n, n + 1):
+            row = (i + n) / (2.0 * n) * (art.h - 1)
+            for v in range(-6, 7):
+                c = art.at(art.mid[int(row)] + 0.5 - v * side, row)
+                if c:
+                    pts[(int(round(hand[0] + side * (1 - (i / float(n)) ** 2 * 9))) + v, int(round(hand[1])) + i)] = c
+        x = int(round(hand[0] - side * 8))
+        layers.append((line((x, hand[1] - n + 1), (x, hand[1] + n - 1), STRING) | pts, behind))
+    elif kind == "staff":
+        layers.append(({p: v for p, (v, _) in rigid(art, main, 90, 1.0, 30).items()}, behind))
+    else:
+        layers.append(({p: v for p, (v, _) in rigid(art, main, CARRY[way]).items()}, behind))
+        hand = main
+    if kind == "daggers" and off:
+        layers.insert(0, ({p: v for p, (v, _) in rigid(art, off, CARRY_OTHER[way]).items()}, behind or way == "east"))
+    if other:
+        off = off or (12.0, 10.0)
+        rx = {"east": 6, "south-east": 9}.get(way, 11)
+        c = (off[0] + (1 if way == "east" else 0), off[1] - 6)
+        pts = {}
+        for y in range(-13, 14):
+            for x in range(-rx - 1, rx + 2):
+                v = other.at((x + rx + 1.5) * other.w / (2 * rx + 3.0), (y + 13.5) * other.h / 27.0)
+                if v:
+                    pts[(int(round(c[0])) + x, int(round(c[1])) + y)] = v
+        layers.insert(0, (pts, behind or way == "east"))
+    out = {}
+    fists = [main, off] if kind == "daggers" else [off if kind == "bow" and way in ("south", "north") else main]
+    for pts, back in layers:
+        for p, v in pts.items():
+            if back and p in body:
+                continue
+            if p in body and is_skin(body[p]) and any(math.dist(p, f) < 4.2 for f in fists if f):
+                continue
+            out[p] = v
+    return out
+
+
+def put(sheet, col, row, points):
+    px = sheet.load()
+    for (x, y), v in points.items():
+        cx, cy = x + W // 2, y + FEET - GROUND
+        if 0 <= cx < W and 0 <= cy < H:
+            px[col * W + cx, row * H + cy] = v
+        else:
+            put.cut += 1
+
+
+put.cut = 0
+
+
+def main():
+    z = zipfile.ZipFile(sys.argv[1])
+    out = sys.argv[2]
+    os.makedirs(out, exist_ok=True)
+    clips = {n.split("/")[-3] for n in z.namelist() if "/animations/" in n}
+    base = {}
+    sheet = Image.new("RGBA", (W * 16, H * 5))
+    for row, way in enumerate(WAYS):
+        for start, clip in ((0, "idle"), (8, "walk")):
+            if clip == "idle" and row > 2:
+                continue
+            use = "walk2" if clip == "walk" and way == "south-east" and "walk2" in clips else clip
+            for i, f in enumerate(load(z, use, way)):
+                body = split(f)[0]
+                base[(start + i, row)] = body
+                put(sheet, start + i, row, body)
+    sheet.save(out + "/base.png")
+    done = {}
+    for name in sys.argv[3:] or [n for n in WEAPONS if WEAPONS[n]["kind"] != "shield"]:
+        spec = WEAPONS[name]
+        kind = spec["kind"]
+        art = Art(name)
+        other = Art(spec["other"]) if spec.get("other") else None
+        sheet = Image.new("RGBA", (W * 16, H * 5))
+        for (col, row), body in base.items():
+            put(sheet, col, row, carried(spec, art, other, body, WAYS[row]))
+        sheet.save("%s/%s_base.png" % (out, name))
+        bodies, held = Image.new("RGBA", (W * 8, H * 3)), Image.new("RGBA", (W * 8, H * 3))
+        for row, way in enumerate(WAYS[:3]):
+            frames = [split(f) for f in load(z, "%s_%s" % (kind, way), way)]
+            for i, (body, m, c) in enumerate(frames):
+                tag = "%s/%s/%d" % (kind, way, i)
+                under = None
+                if tag in UNDER:
+                    n = frames[i + 1]
+                    under = mend(n[0], n[1] | n[2])
+                put(bodies, i, row, mend(body, m | c, under))
+                drawn = {}
+                for colour, points in (("c", c), ("m", m)):
+                    t = tag + "/" + colour
+                    points = {p for part in pieces(points) if len(part) > 5 for p in part}
+                    if not points:
+                        continue
+                    if t in TRAILS:
+                        pose = TRAILS[t]
+                        drawn.update(trail(points, *(pose or ((60, 0), (60, 20)))))
+                        if pose:
+                            (hx, hy), (tx, ty) = pose
+                            deg = math.degrees(math.atan2(hy - ty, tx - hx))
+                            stretch = min(1.0, max(0.6, math.dist(*pose) / float(art.h - art.grip)))
+                            for p, (v, _) in rigid(art, pose[0], deg, stretch).items():
+                                if not (p in body and is_skin(body[p])):
+                                    drawn[p] = v
+                    elif kind == "sword" and colour == "c":
+                        drawn.update(round_shield(other, points, body, way) if other else {})
+                    elif kind == "bow":
+                        drawn.update(bend(art, points, body, way))
+                    else:
+                        drawn.update(straight(art, kind, points, body))
+                put(held, i, row, drawn)
+        bodies.save("%s/attack_%s.png" % (out, kind))
+        held.save("%s/%s_attack.png" % (out, name))
+    print("pixels outside their cell:", put.cut)
+
+
+main()

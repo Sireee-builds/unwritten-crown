@@ -46,13 +46,29 @@ static func opened_at(level: int) -> Dictionary:
 	return {}
 
 
-## Draws the hero on `rig` in a look (the current one by default).
-static func dress(rig: CharacterRig, look := {}) -> void:
+## The painted hero, a first sample: the boy in his level 1 clothes. Each class
+## has its kind of weapon and the picture used for all its weapons until the
+## others are painted.
+const BOY := "res://assets/hero/boy_1"
+const WEAPONS := {"warrior": ["sword", "iron_sword"], "archer": ["bow", "ash_bow"], "mage": ["staff", "oak_staff"],
+	"assassin": ["daggers", "iron_daggers"], "paladin": ["mace", "iron_mace"]}
+
+
+## Draws the hero on `rig` in a look (the current one by default). `trial` shows
+## the painted hero with another class's weapon.
+static func dress(rig: CharacterRig, look := {}, trial := "") -> void:
 	var ch := GameManager.character
 	var wearing := look if not look.is_empty() else current()
 	var app: Dictionary = ch.get("appearance", GameData.default_appearance()).duplicate()
 	app.outfit = wearing.get("outfit", app.get("outfit", ""))
 	var worn := Equipment.looks()
+	if wearing.id == "gear" and str(app.get("presentation", "")) == "masculine":
+		var cls := trial if trial != "" else str(ch.get("class", "warrior"))
+		var weapon: Array = WEAPONS.get(cls, WEAPONS.warrior)
+		var own := str(Equipment.worn().get("weapon", ""))
+		var shown: String = weapon[1] if trial != "" or not ResourceLoader.exists("%s/%s_base.png" % [BOY, own]) else own
+		rig.paint_hero(BOY, weapon[0], shown if trial != "" or own != "" else "")
+		return
 	var gear := worn
 	if wearing.id != "gear":
 		gear = wearing.get("gear", {}).duplicate()

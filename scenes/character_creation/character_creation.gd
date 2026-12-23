@@ -23,6 +23,7 @@ var class_id := "warrior"
 var chosen_traits: Array[String] = []
 
 var _portrait: CharacterView
+var _boy: CharacterRig  # the painted boy, in place of the portrait
 var _class_plate: Label
 var _step_buttons: Array[Button] = []
 var _pages: Array[Control] = []
@@ -170,6 +171,10 @@ func _build_showcase() -> void:
 	_portrait.pixel_scale = 3
 	_portrait.position = Vector2(HERO_X - 144, 94)
 	add_child(_portrait)
+	_boy = CharacterRig.new()
+	_boy.position = Vector2(HERO_X, 520)
+	_boy.scale = Vector2(8, 8)
+	add_child(_boy)
 
 	_name_edit = LineEdit.new()
 	_name_edit.placeholder_text = "Name your hero"
@@ -757,4 +762,12 @@ func _refresh_traits() -> void:
 
 func _refresh_preview() -> void:
 	_portrait.show_character(appearance, class_id, true)
+	_portrait.visible = hero != "boy"
+	_boy.visible = hero == "boy"
+	if _boy.visible:
+		var weapon: Array = Looks.WEAPONS[class_id]
+		_boy.paint_hero(Looks.BOY, weapon[0], weapon[1])
+		for part: Sprite2D in [_boy._painted, _boy._held]:
+			part.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_boy.attack(0.75)
 	_class_plate.text = "Villager  ·  %s" % GameData.get_class_data(class_id).name
