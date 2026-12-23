@@ -368,6 +368,36 @@ def hands(body, way):
     return last, first if len(fists) > 1 else (last[0] - 25, last[1])
 
 
+# The bow at rest, low at his side: the way its front end points, how long it
+# looks from there, which side the string is on, and whether the end behind the
+# hand is hidden by his body.
+BOW = {"south": (-62, 0.72, 1, True), "north": (242, 0.72, -1, True), "east": (-20, 0.86, 1, False),
+       "south-east": (-34, 0.8, 1, False), "north-east": (-22, 0.78, 1, False)}
+
+
+def low_bow(art, hand, way, body):
+    deg, size, side, hide = BOW[way]
+    t = math.radians(deg)
+    ax, ay = math.cos(t), -math.sin(t)  # along the bow, towards its front end
+    sx, sy = ay * side, -ax * side  # across it, towards the string
+    n = (art.h / 2.0 - 2) * size
+    depth = 9 * size
+    front, back = {}, {}
+    reach = int(n) + 12
+    for y in range(-reach, reach + 1):
+        for x in range(-reach, reach + 1):
+            u, v = x * ax + y * ay, x * sx + y * sy
+            if abs(u) > n:
+                continue
+            c = art.at(art.mid[int((u + n) / (2 * n) * (art.h - 1))] + 0.5 - (v - (u / n) ** 2 * depth), (u + n) / (2 * n) * (art.h - 1))
+            if c and abs(v - (u / n) ** 2 * depth) < 6.5:
+                (back if hide and u < -3 else front)[(int(round(hand[0])) + x, int(round(hand[1])) + y)] = c
+    ends = [(hand[0] + ax * u + sx * depth, hand[1] + ay * u + sy * depth) for u in (-n + 1, n - 1)]
+    cord = {p: v for p, v in line(ends[0], ends[1], STRING).items() if p not in front and not (p in body and is_skin(body[p]))}
+    rear = way in BEHIND
+    return [(cord, rear or hide), (back, True), (front, rear)]
+
+
 def carried(spec, art, other, body, way):
     main, off = hands(body, way)
     kind = spec["kind"]
@@ -375,16 +405,7 @@ def carried(spec, art, other, body, way):
     layers = []  # (points, behind the body)
     if kind == "bow":
         hand = main if way in ("east", "north-east", "south-east") else off
-        side = -1 if way == "north" else 1
-        n, pts = art.h // 2 - 2, {}
-        for i in range(-n, n + 1):
-            row = (i + n) / (2.0 * n) * (art.h - 1)
-            for v in range(-6, 7):
-                c = art.at(art.mid[int(row)] + 0.5 - v * side, row)
-                if c:
-                    pts[(int(round(hand[0] + side * (1 - (i / float(n)) ** 2 * 9))) + v, int(round(hand[1])) + i)] = c
-        x = int(round(hand[0] - side * 8))
-        layers.append((line((x, hand[1] - n + 1), (x, hand[1] + n - 1), STRING) | pts, behind))
+        layers += low_bow(art, hand, way, body)
     elif kind == "staff":
         layers.append(({p: v for p, (v, _) in rigid(art, main, 90, 1.0, 30).items()}, behind))
     else:

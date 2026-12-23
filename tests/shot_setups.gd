@@ -762,3 +762,27 @@ func world_boyroll(scene: Node) -> void:
 			rig._roll = 0.06 + i * 0.12
 			rig._apply()
 			rig.set_process(false)
+
+
+func before_world_boybow() -> void:
+	before_world_boy()
+
+
+## The archer walking in all eight directions, standing, and drawing the bow.
+func world_boybow(scene: Node) -> void:
+	_go(scene, Vector2(1820, 1960))
+	scene.player.rig.visible = false
+	for i in 10:
+		var rig := CharacterRig.new()
+		rig.paint_hero(Looks.BOY, "bow", "ash_bow")
+		rig.position = scene.player.position + Vector2(-190 + (i % 5) * 95, -50 + (i / 5) * 90)
+		rig.z_index = 50
+		scene.add_child(rig)
+		rig.face(Vector2.DOWN if i > 7 else Vector2.RIGHT.rotated(i * PI / 4.0))
+		rig.moving = i < 8
+		rig._process(0.095 * (i % 4) + 0.01)
+		if i == 9:
+			rig.attack(0.86)
+			rig._swing = 0.35
+			rig._apply()
+		rig.set_process(false)
