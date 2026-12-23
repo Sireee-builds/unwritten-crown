@@ -25,16 +25,16 @@ func _draw(item: RID, rect: Rect2) -> void:
 	var r := Rect2(rect.position.round(), rect.size.round())
 	for i in 5:  # a soft shadow all round
 		_fill(item, r.grow(2.0 + i * 3.0), CUT + i, Color(0, 0, 0, 0.13))
-	_fill(item, r, CUT, Color(0.02, 0.02, 0.03))
-	_fill(item, r.grow(-1.5), CUT, edge.darkened(0.45))
-	_fill(item, r.grow(-2.5), CUT, edge)
-	_fill(item, r.grow(-4.0), CUT - 0.5, Color(0.02, 0.02, 0.03))
-	var inner := r.grow(-5.0)
-	var p := _steps(inner, CUT - 1.0)
+	# one plate with lines on it, and no layers under it, so that nothing shows
+	# through while the panel fades
+	var p := _steps(r, CUT)
 	var shades := PackedColorArray()
 	for v in p:
-		shades.append(top_color.lerp(foot_color, (v.y - inner.position.y) / maxf(inner.size.y, 1.0)))
+		shades.append(top_color.lerp(foot_color, (v.y - r.position.y) / maxf(r.size.y, 1.0)))
 	RenderingServer.canvas_item_add_polygon(item, p, shades)
+	_ring(item, r.grow(-1.0), CUT, Color(0.02, 0.02, 0.03), 2.0)
+	_ring(item, r.grow(-3.0), CUT, edge, 2.0)
+	_ring(item, r.grow(-4.8), CUT - 0.5, Color(0.02, 0.02, 0.03), 1.5)
 	var line := _steps(r.grow(-11.0), CUT - 4.0)
 	line.append(line[0])
 	RenderingServer.canvas_item_add_polyline(item, line, PackedColorArray([Color(edge, 0.30)]), 1.0, true)
@@ -56,6 +56,13 @@ static func _steps(r: Rect2, cut: float) -> PackedVector2Array:
 
 static func _fill(item: RID, r: Rect2, cut: float, color: Color) -> void:
 	RenderingServer.canvas_item_add_polygon(item, _steps(r, cut), PackedColorArray([color]))
+
+
+static func _ring(item: RID, r: Rect2, cut: float, color: Color, width: float) -> void:
+	var p := _steps(r, cut)
+	p.append(p[0])
+	p.append(p[1])  # past the start, so the first corner is closed too
+	RenderingServer.canvas_item_add_polyline(item, p, PackedColorArray([color]), width)
 
 
 static func _diamond(item: RID, c: Vector2, s: float, color: Color) -> void:
