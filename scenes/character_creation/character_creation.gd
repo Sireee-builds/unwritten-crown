@@ -127,14 +127,21 @@ static func _box(bg: Color, border: Color, width := 1, radius := 6, pad := 8.0) 
 
 ## A selectable card: quiet until hovered, edged in gold when chosen.
 func _style_card(b: Button) -> void:
-	var frame := Art.frame("card", 20.0, 10.0)
-	var chosen := _box(Color(0.20, 0.17, 0.13, 0.96), Palette.GOLD, 2)
-	b.add_theme_stylebox_override("normal", frame if frame != null else _box(Color(0.10, 0.11, 0.14, 0.9), Color(Palette.ASHEN, 0.7)))
-	b.add_theme_stylebox_override("hover", _box(Color(0.15, 0.15, 0.19, 0.95), Color(Palette.GOLD, 0.65)))
-	b.add_theme_stylebox_override("pressed", chosen)
-	b.add_theme_stylebox_override("hover_pressed", chosen)
-	b.add_theme_stylebox_override("disabled", _box(Color(0.08, 0.08, 0.10, 0.6), Color(Palette.ASHEN, 0.3)))
-	b.add_theme_stylebox_override("focus", _box(Color(0, 0, 0, 0), Color(Palette.BONE, 0.5), 1))
+	var gold := Color(0.80, 0.62, 0.32)
+	var ruby := Color(0.72, 0.16, 0.16)
+	var dark := Color(0.095, 0.10, 0.125)
+	var looks := {
+		"normal": ButtonBox.create(Color(0.42, 0.41, 0.39), dark, Color(0.24, 0.25, 0.28)),
+		"hover": ButtonBox.create(gold, dark.lightened(0.06), ruby, 1.0),
+		"pressed": ButtonBox.create(gold, Color(0.20, 0.14, 0.085), ruby, 0.8),
+		"disabled": ButtonBox.create(Color(0.22, 0.22, 0.24), Color(0.06, 0.06, 0.075), Color(0.13, 0.13, 0.15)),
+	}
+	looks["hover_pressed"] = looks.pressed
+	for state in looks:
+		for side in [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]:
+			looks[state].set_content_margin(side, 10.0)
+		b.add_theme_stylebox_override(state, looks[state])
+	b.add_theme_stylebox_override("focus", _box(Color(0, 0, 0, 0), Color(Palette.BONE, 0.0), 1))
 
 
 func _build_showcase() -> void:

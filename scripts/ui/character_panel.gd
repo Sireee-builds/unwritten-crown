@@ -81,7 +81,7 @@ func _show_tab(i: int) -> void:
 
 func _button(text: String, key: String, action: Callable, width := 120.0) -> Button:
 	var b := UIBuild.button(text, width)
-	b.custom_minimum_size.y = 34
+	b.custom_minimum_size.y = 38
 	return _keyed(b, key, action)
 
 

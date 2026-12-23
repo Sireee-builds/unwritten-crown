@@ -1,0 +1,36 @@
+{
+ "_comment": "What villagers say to each other. 'who' names the two speakers (the first one starts); chats without it fit anyone. 'trade' is said at a counter: buyer, keeper, buyer.",
+ "chats": [
+  {"who": ["mother", "shopkeeper"], "lines": ["Is there flour left, Tansy?", "One sack. I kept it for you.", "You are too good to us."]},
+  {"who": ["mother", "hunter"], "lines": ["Bram, are the wolves still close?", "Closer than I like. Keep your door barred.", "I always do."]},
+  {"who": ["mother", "villager_1"], "lines": ["That shawl is lovely, Wenna.", "Bring me your old wool. I'll make you one."]},
+  {"who": ["hunter", "elder"], "lines": ["Tracks by the east road again, Elder.", "Goblins?", "Too many to be anything else."]},
+  {"who": ["hunter", "blacksmith"], "lines": ["I need arrowheads. A lot of them.", "That bad out there?", "Worse."]},
+  {"who": ["farmer", "villager_2"], "lines": ["When will the west road open?", "When someone moves half a mountain.", "So, not before harvest."]},
+  {"who": ["farmer", "hunter"], "lines": ["Boars got into the turnips again.", "I'll walk the fence tonight."]},
+  {"who": ["villager_3", "blacksmith"], "lines": ["Can I try the hammer today?", "Bellows first.", "It's always bellows first."]},
+  {"who": ["villager_3", "villager_1"], "lines": ["You have soot on your nose.", "Only my nose? A good day, then."]},
+  {"who": ["villager_1", "elder"], "lines": ["You should rest, Osric.", "At my age, resting is how it starts."]},
+  {"who": ["villager_2", "shopkeeper"], "lines": ["Any goods to carry, Tansy?", "No road, no goods. You know that."]},
+  {"who": ["elder", "blacksmith"], "lines": ["How is the ore holding out?", "Another week. Maybe two."]},
+  {"lines": ["Good day to you.", "And to you. Quiet morning, isn't it?", "I'll take quiet."]},
+  {"lines": ["Did you hear howling last night?", "I pulled the blanket over my ears."]},
+  {"lines": ["Smells like rain.", "The fields could use it."]},
+  {"lines": ["How is the family?", "Fed and warm. I can't ask for more.", "True enough."]},
+  {"lines": ["They say the forest is waking up.", "Forests don't wake.", "This one might."]},
+  {"lines": ["Have you eaten today?", "Bread and an onion.", "Come by tonight. There's soup."]},
+  {"lines": ["You look tired.", "So does everyone since the road closed."]},
+  {"lines": ["Lovely day for a walk.", "Lovely day to be inside the fence."]}
+ ],
+ "trade": {
+  "shop": [
+   {"item": "bread", "lines": ["Two loaves, please.", "Still warm. Mind your fingers.", "Thank you, Tansy."]},
+   {"item": "health_potion", "lines": ["Something for a sore back?", "Bitter, but it works."]},
+   {"item": "bread", "lines": ["What's fresh today?", "The bread. Everything else is honest."]}
+  ],
+  "smith": [
+   {"item": "iron_daggers", "lines": ["Is my knife ready?", "Sharp enough to shave with.", "Good work, as always."]},
+   {"item": "iron_daggers", "lines": ["The blade is dull again.", "Then stop cutting stone. Here."]}
+  ]
+ }
+}

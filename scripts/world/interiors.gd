@@ -55,6 +55,12 @@ const SEATS := {
 	"house_tile": ["up", Vector2(224, 172), Vector2(296, 150)],
 }
 
+## Where a customer stands to buy, step by step from the doormat.
+const COUNTERS := {
+	"shop": [Vector2(200, 234), Vector2(188, 204)],
+	"forge": [Vector2(224, 206), Vector2(232, 176)],
+}
+
 var world: Node
 var _built := {}  # room key -> Rect2
 var _lights: Array[PointLight2D] = []
