@@ -182,7 +182,88 @@ def greenfield_theme():
     return loop
 
 
+def metal(f, sec, decay):
+    t = t_of(sec)
+    return sum(np.sin(2 * np.pi * f * m * t) / (i + 1) for i, m in enumerate((1.0, 2.76, 5.4, 8.9))) * np.exp(-t * decay)
+
+
+def delayed(sig, sec, total):
+    out = np.zeros(int(SR * total))
+    a = int(SR * sec)
+    out[a:a + len(sig)] += sig[:len(out) - a]
+    return out
+
+
+def equip():
+    rustle = (lowpass(noise(0.3), 0.5) - lowpass(noise(0.3), 0.08)) * np.exp(-t_of(0.3) * 12)
+    return rustle + delayed(metal(900, 0.2, 28), 0.08, 0.3) * 0.5
+
+
+def bag():
+    t = t_of(0.28)
+    return (lowpass(noise(0.28), 0.2) * np.sin(np.pi * t / 0.28) ** 2) + delayed(lowpass(noise(0.1), 0.4) * np.exp(-t_of(0.1) * 30), 0.14, 0.28) * 0.6
+
+
+def coin():
+    return delayed(metal(2100, 0.25, 22), 0.0, 0.4) + delayed(metal(2650, 0.3, 18), 0.08, 0.4) * 0.8
+
+
+def anvil():
+    one = metal(520, 0.6, 7) + lowpass(noise(0.6), 0.6) * np.exp(-t_of(0.6) * 70)
+    return delayed(one, 0.0, 0.95) + delayed(one, 0.28, 0.95) * 0.7
+
+
+def shop_bell():
+    return delayed(metal(1320, 0.7, 6), 0.0, 0.85) + delayed(metal(1760, 0.6, 7), 0.14, 0.85) * 0.6
+
+
+def chest():
+    t = t_of(0.45)
+    creak = lowpass(np.sign(np.sin(2 * np.pi * np.cumsum(60 + 90 * t) / SR)), 0.12) * np.sin(np.pi * t / 0.45) * 0.6
+    chime = sum(delayed(np.sin(2 * np.pi * note(n) * t_of(0.5)) * np.exp(-t_of(0.5) * 7), 0.32 + i * 0.09, 1.1)
+                for i, n in enumerate(("D5", "F#5", "A5", "D6")))
+    return delayed(creak, 0.0, 1.1) + chime * 0.5
+
+
+def mine():
+    t = t_of(0.3)
+    return metal(740, 0.3, 24) * 0.7 + lowpass(noise(0.3), 0.35) * np.exp(-t * 25) + sweep(150, 60, 0.3) * np.exp(-t * 18) * 0.6
+
+
+def goblin_hurt():
+    t = t_of(0.26)
+    f = 520 - 260 * t / 0.26 + 60 * np.sin(2 * np.pi * 28 * t)
+    return lowpass(np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)), 0.3) * env_adsr(len(t), 0.01, 0.05, 0.6, 0.12)
+
+
+def roar():
+    t = t_of(1.4)
+    f = 110 - 35 * t / 1.4 + 9 * np.sin(2 * np.pi * 23 * t)
+    body = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) + sweep(160, 70, 1.4)
+    rasp = lowpass(noise(1.4), 0.12) * (0.6 + 0.4 * np.sin(2 * np.pi * 31 * t))
+    return (lowpass(body, 0.09) + rasp * 1.4) * env_adsr(len(t), 0.12, 0.2, 0.8, 0.6)
+
+
+def slam():
+    t = t_of(0.6)
+    return sweep(120, 30, 0.6) * np.exp(-t * 6) + lowpass(noise(0.6), 0.06) * np.exp(-t * 8) * 2.0
+
+
+def shockwave():
+    t = t_of(0.9)
+    wind = (lowpass(noise(0.9), 0.3) - lowpass(noise(0.9), 0.03)) * np.sin(np.pi * np.clip(t / 0.9, 0, 1)) ** 1.5
+    return wind * 1.5 + sweep(90, 40, 0.9) * np.exp(-t * 3)
+
+
+def charge():
+    hoof = sweep(130, 50, 0.12) * np.exp(-t_of(0.12) * 20) + lowpass(noise(0.12), 0.1) * np.exp(-t_of(0.12) * 25)
+    return sum(delayed(hoof, k * 0.13, 0.7) for k in range(5))
+
+
 SOUNDS = {
+    "equip": (equip, 0.5), "bag": (bag, 0.45), "coin": (coin, 0.45), "anvil": (anvil, 0.55), "shop_bell": (shop_bell, 0.4),
+    "chest": (chest, 0.6), "mine": (mine, 0.6), "goblin_hurt": (goblin_hurt, 0.45), "roar": (roar, 0.85),
+    "slam": (slam, 0.8), "shockwave": (shockwave, 0.7), "charge": (charge, 0.7),
     "swing": (swing, 0.5), "hit": (hit, 0.7), "slime_hurt": (slime_hurt, 0.5), "beast_hurt": (beast_hurt, 0.6),
     "enemy_die": (enemy_die, 0.6), "player_hurt": (player_hurt, 0.6), "bow": (bow, 0.55), "cast": (cast, 0.5),
     "fire": (fire, 0.6), "ice": (ice, 0.5), "heal": (heal, 0.55), "dodge": (dodge, 0.45), "pickup": (pickup, 0.5),

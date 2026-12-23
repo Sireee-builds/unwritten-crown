@@ -1,0 +1,67 @@
+{
+ "_comment": "What each chest on the map holds, once.",
+ "chests": {
+  "ruins": {
+   "gold": 40,
+   "items": {
+    "mana_potion": 2,
+    "tusk_charm": 1
+   }
+  },
+  "den_of_wolves": {
+   "gold": 60,
+   "items": {
+    "wolf_pelt": 3,
+    "health_potion": 1
+   }
+  },
+  "hamlet": {
+   "gold": 45,
+   "items": {
+    "leather_cap": 1,
+    "bread": 3
+   }
+  },
+  "hills_cave": {
+   "gold": 90,
+   "items": {
+    "iron_ore": 4,
+    "iron_greaves": 1
+   }
+  },
+  "lake_cave": {
+   "gold": 120,
+   "items": {
+    "health_potion": 3,
+    "iron_scrap": 3
+   }
+  },
+  "goblin_hoard": {
+   "gold": 150,
+   "items": {
+    "goblin_coin": 6,
+    "iron_helm": 1
+   }
+  },
+  "pond": {
+   "gold": 25,
+   "items": {
+    "minor_health_potion": 2
+   }
+  },
+  "hills": {
+   "gold": 35,
+   "items": {
+    "copper_ore": 4,
+    "worn_boots": 1
+   }
+  },
+  "grove": {
+   "gold": 100,
+   "items": {
+    "guardian_fragment": 1,
+    "mana_potion": 3
+   }
+  }
+ }
+}

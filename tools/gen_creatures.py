@@ -564,7 +564,181 @@ def potion_icon():
     return L.image()
 
 
+GOBLIN = [(20, 30, 14), (46, 70, 30), (72, 102, 42), (104, 136, 58), (146, 176, 88)]
+RAG = [(30, 20, 14), (64, 42, 28), (92, 62, 40), (120, 86, 56)]
+METALG = [(32, 34, 40), (84, 88, 98), (128, 132, 142), (176, 182, 192)]
+BARKS = [(24, 18, 12), (52, 38, 24), (78, 58, 36), (104, 82, 50), (136, 112, 72)]
+LEAFS = [(18, 34, 20), (34, 62, 34), (54, 92, 46), (82, 122, 62), (118, 156, 84)]
+RUNE = (140, 240, 150)
+
+
+def goblin_frame(kind, phase=None, stance="stand"):
+    L = Layer(40, 40)
+    ground = 37
+    bob = 0 if phase is None else phase % 2
+    lean = {"stand": 0, "windup": -2, "attack": 3}[stance]
+    cx = 18 + lean
+    step = [0, 0] if phase is None else [[4, -4], [1, -1], [-4, 4], [-1, 1]][phase]
+    for off, sw, col in ((-2, step[0], GOBLIN[1]), (2, step[1], GOBLIN[2])):
+        limb(L, cx + off, 29 - bob, cx + off + sw, ground, 3, col)
+        limb(L, cx + off + sw, ground, cx + off + sw + 2, ground, 2, RAG[1])
+    blob(L, cx, 25 - bob, 7, 8, RAG if kind == "scout" else METALG)
+    for x in range(cx - 6, cx + 7):
+        L.put(x, 29 - bob, RAG[0])
+        L.put(x, 30 - bob, RAG[2] if x % 3 else RAG[1])
+    hx, hy = cx + 2, 13 - bob
+    for side, tip in ((-1, -12), (1, 11)):  # long ears
+        for k in range(8):
+            t = k / 7
+            for w in range(int(4 * (1 - t)) + 1):
+                L.put(hx + side * 5 + (tip - side * 5) * t, hy - 1 - t * 3 + w, GOBLIN[2 if side > 0 else 1])
+    blob(L, hx, hy, 7, 7, GOBLIN, 0.05)
+    for x in (hx + 1, hx + 5):
+        L.put(x, hy - 1, (240, 210, 70))
+        L.put(x, hy, (40, 20, 10))
+    for x in range(hx + 1, hx + 7):
+        L.put(x, hy + 3, (30, 16, 12))
+    L.put(hx + 2, hy + 4, BONE)
+    L.put(hx + 5, hy + 4, BONE)
+    if kind == "warrior":  # a dented iron cap
+        for y in range(hy - 7, hy - 2):
+            for x in range(hx - 6, hx + 7):
+                if ((x - hx) / 7) ** 2 + ((y - hy + 2) / 5) ** 2 <= 1:
+                    L.put(x, y, METALG[3] if x < hx - 1 else METALG[2])
+        limb(L, hx - 6, hy - 3, hx + 6, hy - 3, 2, METALG[1])
+    ax, ay = cx + 5, 24 - bob
+    if kind == "scout":  # a sling stone, wound back then thrown
+        hand = {"stand": (6, 3), "windup": (-13, -8), "attack": (12, -3)}[stance]
+        limb(L, ax - 2, ay, ax + hand[0], ay + hand[1], 3, GOBLIN[3])
+        if stance != "attack":
+            blob(L, ax + hand[0] + 1, ay + hand[1], 2.6, 2.6, METALG)
+    else:  # a notched cleaver
+        hand = {"stand": (7, 3), "windup": (-3, -9), "attack": (10, 6)}[stance]
+        limb(L, ax - 2, ay, ax + hand[0], ay + hand[1], 3, GOBLIN[3])
+        bx, by = ax + hand[0], ay + hand[1]
+        ex, ey = {"stand": (4, -11), "windup": (-9, -9), "attack": (10, 3)}[stance]
+        limb(L, bx, by, bx + ex, by + ey, 4, METALG[2])
+        limb(L, bx + 1, by, bx + ex + 1, by + ey, 1, METALG[3])
+        blob(L, ax - 8, ay + 3, 5, 6, RAG, 0.1)  # hide shield
+        L.put(ax - 8, ay + 3, METALG[3])
+    outline_solid(L)
+    return L
+
+
+def goblin(kind):
+    return strip([goblin_frame(kind), goblin_frame(kind, 1)] + [goblin_frame(kind, i) for i in range(4)]
+                 + [goblin_frame(kind, stance="windup"), goblin_frame(kind, stance="attack")])
+
+
+def guardian_frame(phase=None, stance="stand"):
+    L = Layer(60, 68)
+    ground = 64
+    bob = 0 if phase is None else phase % 2
+    cx = 30 + {"stand": 0, "windup": -3, "attack": 5}[stance]
+    step = [0, 0] if phase is None else [[4, -4], [1, -1], [-4, 4], [-1, 1]][phase]
+    for off, sw, col in ((-8, step[0], BARKS[1]), (8, step[1], BARKS[2])):
+        limb(L, cx + off, 46 - bob, cx + off + sw, ground, 7, col)
+        limb(L, cx + off + sw - 3, ground, cx + off + sw + 6, ground, 3, BARKS[1])
+    blob(L, cx, 36 - bob, 14, 16, BARKS)
+    for x, y in ((-6, -4), (-2, 6), (6, -8), (8, 4), (-9, 7)):
+        limb(L, cx + x, 36 + y - bob, cx + x + 2, 42 + y - bob, 1, BARKS[0])
+    for x, y, r in ((-13, 22, 9), (13, 22, 9), (0, 10, 10), (-7, 14, 7), (8, 13, 7)):
+        blob(L, cx + x, y - bob, r, r * 0.75, LEAFS)
+    blob(L, cx + 2, 22 - bob, 8, 8, BARKS, 0.1)
+    for x in (cx, cx + 6):
+        for dx in (0, 1):
+            L.put(x + dx, 21 - bob, RUNE)
+            L.put(x + dx, 22 - bob, (60, 170, 90))
+    arm = {"stand": ((14, 14), (-13, 16)), "windup": ((8, -22), (-16, -18)), "attack": ((19, 22), (6, 24))}[stance]
+    for (dx, dy), sx in zip(arm, (11, -11)):
+        limb(L, cx + sx, 30 - bob, cx + sx + dx, 30 + dy - bob, 6, BARKS[3] if sx > 0 else BARKS[1])
+        blob(L, cx + sx + dx, 30 + dy - bob, 5.5, 5.5, BARKS)
+    for x, y in ((-1, 34), (0, 35), (1, 34), (0, 33), (0, 37)):
+        L.put(cx + x + 2, y - bob, RUNE)
+    outline_solid(L)
+    return L
+
+
+def forest_guardian():
+    return strip([guardian_frame(), guardian_frame(1)] + [guardian_frame(i) for i in range(4)]
+                 + [guardian_frame(stance="windup"), guardian_frame(stance="attack")])
+
+
+def beast_frame(phase=None, stance="stand"):
+    """A bear the size of a cart, with antlers and moss on its back."""
+    fur = [(18, 14, 14), (38, 28, 26), (58, 44, 36), (82, 64, 50), (112, 92, 72)]
+    L = Layer(112, 92)
+    ground = 87
+    bob = 0 if phase is None else phase % 2
+    rear = stance == "windup"
+    lean = {"stand": 0, "windup": -8, "attack": 9}[stance]
+    bx, by = 46 + lean, 50 - bob - (8 if rear else 0)
+    step = [0, 0] if phase is None else [[7, -7], [2, -2], [-7, 7], [-2, 2]][phase]
+    if stance == "attack":
+        step = [10, -10]
+    for far in (True, False):
+        col = fur[1] if far else fur[2]
+        off = -5 if far else 4
+        sf, sb = (step[0], step[1]) if not far else (-step[0], -step[1])
+        front_foot = ground - (20 if rear and not far else 12 if rear else 0)
+        limb(L, bx + 20 + off, by + 8, bx + 22 + off + sf, front_foot, 11, col)
+        limb(L, bx - 22 + off, by + 10, bx - 22 + off + sb, ground, 12, col)
+        for x, y in ((bx + 22 + off + sf, front_foot), (bx - 22 + off + sb, ground)):
+            for k in (-2, 2, 6):
+                L.put(x + k, y + 1, BONE)
+                L.put(x + k + 1, y + 2, BONE)
+    blob(L, bx - 4, by, 34, 24, fur)
+    blob(L, bx + 10, by - 8 - (5 if rear else 0), 22, 20, fur, 0.06)
+    rng = random.Random(4)
+    for _ in range(170):  # shaggy strokes
+        x, y = bx + rng.randrange(-34, 30), by + rng.randrange(-24, 20)
+        if 0 <= x < L.w and 0 <= y < L.h - 3 and L.a[y, x, 3]:
+            limb(L, x, y, x - 1, y + 3, 1, fur[rng.choice((1, 1, 3))])
+    for x, y, r in ((-22, -18, 9), (-10, -24, 10), (3, -26, 9), (-30, -9, 7)):
+        blob(L, bx + x, by + y, r, r * 0.55, LEAFS)
+    for x, y in ((-16, -28), (-3, -31), (-26, -20)):  # roots
+        limb(L, bx + x, by + y + 6, bx + x - 3, by + y - 3, 2, BARKS[3])
+    hx, hy = bx + 36, by - (20 if rear else 2) + (8 if stance == "attack" else 0)
+    for side, shade in ((-1, BARKS[2]), (1, BARKS[4])):  # antlers
+        base = hx + side * 6
+        for x0, y0, x1, y1 in ((0, -10, side * 12, -26), (side * 6, -18, side * 3, -31), (side * 10, -23, side * 19, -27)):
+            limb(L, base + x0, hy + y0, base + x1, hy + y1, 3, shade)
+    blob(L, hx, hy, 15, 14, fur, 0.1)
+    blob(L, hx + 11, hy + 4, 9, 7, fur, 0.2)
+    blob(L, hx - 9, hy - 11, 4.5, 5, fur)
+    for x in (hx + 1, hx + 9):
+        for dx in (0, 1, 2):
+            L.put(x + dx, hy - 4, RUNE)
+            L.put(x + dx, hy - 3, (50, 160, 80))
+    for dx in (17, 18, 19):
+        for dy in (1, 2):
+            L.put(hx + dx, hy + dy, (16, 10, 10))
+    if stance != "stand":  # open jaws
+        for x in range(hx + 5, hx + 18):
+            for y in range(hy + 7, hy + 12):
+                L.put(x, y, (96, 26, 24))
+        for x in (hx + 6, hx + 10, hx + 15):
+            L.put(x, hy + 7, BONE)
+            L.put(x, hy + 8, BONE)
+            L.put(x + 1, hy + 11, BONE)
+    outline_solid(L)
+    return L
+
+
+def ancient_beast():
+    return strip([beast_frame(), beast_frame(1)] + [beast_frame(i) for i in range(4)]
+                 + [beast_frame(stance="windup"), beast_frame(stance="attack")])
+
+
 def main():
+    save(goblin("scout"), "assets", "enemies", "goblin_scout.png")
+    save(goblin("warrior"), "assets", "enemies", "goblin_warrior.png")
+    save(forest_guardian(), "assets", "enemies", "forest_guardian.png")
+    save(ancient_beast(), "assets", "bosses", "ancient_beast.png")
+    rock = Layer(12, 12)
+    blob(rock, 6, 6, 4.5, 4.5, METALG)
+    outline_solid(rock)
+    save(rock.image(), "assets", "fx", "stone.png")
     save(green_slime(), "assets", "enemies", "green_slime.png")
     save(wild_boar(), "assets", "enemies", "wild_boar.png")
     save(forest_wolf(), "assets", "enemies", "forest_wolf.png")

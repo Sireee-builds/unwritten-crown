@@ -3,7 +3,7 @@
 Run from the repository root:  python3 tools/gen_world.py
 Requires: Pillow, numpy
 
-The map is 112 x 80 tiles of 32 px (3584 x 2560 px). Every terrain shape is
+The map is 168 x 108 tiles of 32 px (5376 x 3456 px). Every terrain shape is
 an analytic function of the pixel position (river, pond, roads, plaza,
 forest edge, fields), so the ground can be painted per pixel with organic
 edges and the same shapes drive collision and prop placement.
@@ -27,7 +27,7 @@ from gen_art import BAYER, OUTLINE, Layer
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "assets", "environments", "greenfield")
 P = 32
-TW, TH = 112, 80
+TW, TH = 168, 108
 W, H = TW * P, TH * P
 CHUNK = 1024
 
@@ -48,7 +48,7 @@ WHEAT = [(90, 70, 34), (132, 104, 50), (172, 140, 70), (204, 176, 98), (228, 206
 FLOWERS = [(232, 226, 214), (176, 72, 64), (150, 128, 180), (197, 163, 106)]
 
 # terrain codes
-GRASS_T, MEADOW_T, FOREST_T, PATH_T, WATER_T, BANK_T, PLAZA_T, FARM_T, BRIDGE_T, WHEAT_T = range(10)
+GRASS_T, MEADOW_T, FOREST_T, PATH_T, WATER_T, BANK_T, PLAZA_T, FARM_T, BRIDGE_T, WHEAT_T, ROCKY_T, CAMP_T = range(12)
 
 # ---------------------------------------------------------------------------
 # layout, in tile units unless noted
@@ -66,6 +66,16 @@ ROADS = [  # (points, half width in tiles)
     ([(62, 57.6), (66, 55)], 0.45),
     ([(82, 57), (82, 60.5)], 0.6),
     ([(92, 57.5), (94.5, 63.8)], 0.5),
+    # the eastern road, past the boars to the goblin camp and the old beast's den
+    ([(96.5, 55.6), (108, 52), (118, 46), (128, 38), (134, 31), (140, 24), (146, 17), (150, 13)], 0.8),
+    # the southern road to the broken hamlet and the copper hills
+    ([(61, 68.8), (62, 74), (66, 80), (74, 88), (86, 93), (98, 92), (104, 89)], 0.8),
+    ([(66, 80), (56, 86), (44, 90), (36, 92)], 0.7),
+    ([(118, 46), (130, 56), (146, 62), (158, 64)], 0.6),
+    ([(128, 38), (118, 24), (116, 14)], 0.55),
+    # the smith's and the shop's doorsteps
+    ([(70.5, 57.5), (71.2, 55.4)], 0.6),
+    ([(52, 60.5), (52.4, 66), (51.5, 69.4)], 0.5),
 ]
 PLAZA = (56, 58, 4.2)
 FIELDS = [  # (x0, y0, x1, y1, kind)
@@ -74,7 +84,13 @@ FIELDS = [  # (x0, y0, x1, y1, kind)
     (36.6, 66.4, 39.8, 69.6, FARM_T),  # the family's vegetable patch
 ]
 POND = (98.5, 51.5, 4.2, 2.8)
-CLEARINGS = [(30, 12, 6.5), (88, 13, 8.5), (58, 9, 4.5)]
+CLEARINGS = [(30, 12, 6.5), (88, 13, 8.5), (58, 9, 4.5), (116, 13, 8.0), (135, 30, 11.0), (151, 12, 11.5),
+             (104, 91, 6.0), (159, 64, 5.5)]
+GROVES = [(30, 100, 9), (48, 104, 8), (20, 86, 7), (122, 96, 12), (142, 86, 10), (160, 96, 11), (143, 49, 7),
+          (164, 30, 9), (112, 72, 6), (110, 100, 8)]
+LAKE = (128, 70, 7.0, 4.6)
+ROCKY = [(82, 95, 16.0), (102, 91, 11.0)]   # bare stony ground of the copper hills
+CAMPS = [(135, 30, 7.5), (151, 12, 8.0)]    # trampled earth: goblin camp and the beast's arena
 VILLAGE = (57, 61, 15.0)  # few trees inside this circle
 
 
@@ -86,7 +102,7 @@ def river_center(y):
 
 def river_half(y):
     t = y / P
-    return (1.25 + 0.35 * np.sin(t / 5 + 2) + 0.4 * (t / TH)) * P
+    return (1.25 + 0.35 * np.sin(t / 5 + 2) + 0.4 * (t / 80)) * P
 
 
 def forest_edge(x):
@@ -153,7 +169,10 @@ def water_depth(X, Y, wobble):
     cx, cy, rx, ry = POND
     e = np.hypot((X / P - cx) / rx, (Y / P - cy) / ry)
     pond = (1 - e + wobble * 0.05) * min(rx, ry)
-    return np.maximum(river, pond)
+    cx, cy, rx, ry = LAKE
+    e = np.hypot((X / P - cx) / rx, (Y / P - cy) / ry)
+    lake = (1 - e + wobble * 0.08) * min(rx, ry)
+    return np.maximum(np.maximum(river, pond), lake)
 
 
 def in_bridge(X, Y):
@@ -166,6 +185,8 @@ def forest_amount(X, Y, wobble):
     edge = (forest_edge(X) - Y + wobble * 28) / P
     border = np.minimum.reduce([X / P - 2.5, (W - X) / P - 2.5, (H - Y) / P - 3.2, Y / P - 1.5]) + wobble * 0.7
     f = np.maximum(edge, -border)
+    for cx, cy, r in GROVES:
+        f = np.maximum(f, r - np.hypot(X / P - cx, Y / P - cy) + wobble * 2.0)
     for cx, cy, r in CLEARINGS:
         inside = r - np.hypot(X / P - cx, Y / P - cy) + wobble * 1.2
         f = np.where(inside > 0, np.minimum(f, -inside), f)
@@ -181,6 +202,10 @@ def terrain(X, Y):
     meadow = (Y < 47 * P + wob * 40) & (fa < -1.5)
     T[meadow] = MEADOW_T
     T[fa > 0] = FOREST_T
+    for cx, cy, r in ROCKY:
+        T[(np.hypot(X / P - cx, (Y / P - cy) * 1.4) - r + wob * 2.5 < 0) & (fa <= 0)] = ROCKY_T
+    for cx, cy, r in CAMPS:
+        T[np.hypot(X / P - cx, (Y / P - cy) * 1.2) - r + wob * 1.6 < 0] = CAMP_T
     for x0, y0, x1, y1, kind in FIELDS:
         m = (X > x0 * P + wob2 * 3) & (X < x1 * P + wob2 * 3) & (Y > y0 * P + wob2 * 3) & (Y < y1 * P + wob2 * 3)
         T[m] = kind
@@ -249,6 +274,20 @@ def paint_chunk(x0, y0, w, h):
     under = np.roll(peb, 1, axis=0)
     dc[under & ~peb] = DIRT[1]
     put(T == PATH_T, dc)
+    # stony hill ground and the trampled earth of camps
+    rk = 0.45 + (large - 0.5) * 0.6 + (mid - 0.5) * 0.35 + (hash2(X // 3, Y // 3, 55) - 0.5) * 0.25
+    rc = dither(rk, [(52, 48, 42), (70, 66, 56), (88, 82, 70), (106, 100, 86), (128, 122, 106)], X, Y)
+    scrub = (vnoise(Xf, Yf, 18, 58) > 0.66) & (g > 0.45)
+    rc[scrub] = dither(v[scrub], GRASS, X[scrub], Y[scrub])
+    pebble = hash2(X // 3, Y // 2, 59) > 0.975
+    rc[pebble] = (150, 144, 130)
+    rc[np.roll(pebble, 1, axis=0) & ~pebble] = (46, 42, 38)
+    put(T == ROCKY_T, rc)
+    cp = 0.4 + (large - 0.5) * 0.5 + (mid - 0.5) * 0.45
+    cc = dither(cp, [(40, 30, 24), (58, 44, 34), (76, 58, 44), (94, 74, 54), (112, 90, 66)], X, Y)
+    bits = hash2(X // 2, Y // 2, 63) > 0.985
+    cc[bits] = (180, 170, 146)
+    put(T == CAMP_T, cc)
     # plaza: offset cobbles with dark mortar
     row = Y // 9
     col = (X + (row % 2) * 7) // 14
@@ -318,7 +357,7 @@ def paint_chunk(x0, y0, w, h):
     centre = (lxp == 0) & (lyp == 0)
     # flowers grow in patches, not evenly: gate them with a slow noise field
     patch = vnoise(cx_ * cell, cy_ * cell, 160, 106)
-    rate = np.where(T == MEADOW_T, 0.11, np.where(T == GRASS_T, 0.05, 0.0)) * np.clip((patch - 0.62) * 4.0, 0.0, 1.0)
+    rate = np.where(T == MEADOW_T, 0.16, np.where(T == GRASS_T, 0.075, 0.0)) * np.clip((patch - 0.56) * 4.0, 0.0, 1.0)
     has = fh < rate
     kind = (hash2(cx_, cy_, 104) * 3.999).astype(int)
     kind = np.where(hash2(cx_, cy_, 105) < 0.06, 3, np.minimum(kind, 2))
@@ -974,6 +1013,240 @@ def flowerbed(x0, x1):
     return draw
 
 
+def tent(seed):
+    L = Prop(84, 72, 42, 68)
+    L.shadow(38, 8)
+    hide = [(46, 30, 20), (84, 58, 36), (112, 80, 50), (138, 104, 68)]
+    body = L.mask_poly([(6, 68), (40, 10), (46, 10), (78, 68)])
+    L.fill(body, lambda x, y: hide[0] if (x + y // 2) % 17 == 0 else pick(hide, 0.7 - (x - 42) / 70 + (float(hash2(x // 6, y // 6, seed)) - 0.5) * 0.35, x, y))
+    door = L.mask_poly([(32, 68), (43, 34), (54, 68)])
+    L.fill(door, lambda x, y: (14, 10, 10) if x < 46 else (30, 22, 18))
+    for dx, dy in ((-5, -8), (5, -9), (0, -10)):
+        for k in range(9):
+            L.put(43 + dx * k / 9, 11 + dy * k / 9, BARK[3])
+    for x in range(14, 30):
+        L.put(x, 46 + (x % 3), (122, 40, 34))
+    L.outline_solid()
+    return L
+
+
+def campfire():
+    L = Prop(36, 40, 18, 34)
+    L.shadow(15, 5)
+    for k in range(8):
+        a = k * math.tau / 8
+        m = L.mask_ellipse(18 + math.cos(a) * 12, 33 + math.sin(a) * 4, 4, 3)
+        L.fill(m, lambda x, y: pick(ROCK, 0.55 - (x - 18) / 40, x, y))
+    for x in range(9, 28):
+        L.put(x, 31, BARK[3])
+        L.put(x, 32, BARK[1])
+    for y in range(12, 31):
+        half = (y - 12) * 0.42 if y < 26 else (31 - y) * 1.2
+        for x in range(int(18 - half), int(18 + half) + 1):
+            d = abs(x - 18) / max(1.0, half)
+            L.put(x, y, (252, 220, 120) if d < 0.3 and y > 20 else (240, 150, 60) if d < 0.65 else (178, 70, 40))
+    L.outline_solid()
+    return L
+
+
+def totem():
+    L = Prop(32, 76, 16, 72)
+    L.shadow(12, 4)
+    post = L.mask_poly([(11, 14), (21, 14), (22, 72), (10, 72)])
+    L.fill(post, lambda x, y: pick(BARK, 0.6 - (x - 16) / 14, x, y))
+    skull = L.mask_ellipse(16, 14, 8, 8)
+    L.fill(skull, lambda x, y: (214, 206, 186) if x < 17 else (170, 160, 140))
+    for x, y in ((13, 13), (19, 13), (16, 17)):
+        L.put(x, y, (20, 14, 12))
+        L.put(x, y + 1, (20, 14, 12))
+    for x in range(5, 28):
+        L.put(x, 30 + abs(x - 16) // 4, BARK[2])
+    for x in (7, 9, 23, 25):
+        for y in range(33, 42):
+            L.put(x, y, CLOTH_R[2] if y % 3 else CLOTH_R[3])
+    L.outline_solid()
+    return L
+
+
+def spikes():
+    L = Prop(34, 44, 17, 40)
+    L.shadow(16, 4)
+    for x0, top in ((3, 8), (13, 3), (23, 10)):
+        m = L.mask_poly([(x0, 40), (x0, top + 9), (x0 + 4, top), (x0 + 8, top + 9), (x0 + 8, 40)])
+        L.fill(m, lambda x, y, x0=x0: pick(LOGS, 0.7 - (x - x0) / 12, x, y))
+    for x in range(2, 32):
+        L.put(x, 28, BARK[0])
+        L.put(x, 29, THATCH[2])
+    L.outline_solid()
+    return L
+
+
+def anvil():
+    L = Prop(40, 34, 20, 30)
+    L.shadow(16, 4)
+    stump_m = L.mask_poly([(13, 18), (27, 18), (29, 30), (11, 30)])
+    L.fill(stump_m, lambda x, y: pick(LOGS, 0.6 - (x - 20) / 24, x, y))
+    top = L.mask_poly([(4, 7), (32, 7), (36, 10), (30, 13), (26, 13), (25, 18), (15, 18), (14, 13), (10, 13)])
+    L.fill(top, lambda x, y: IRON[3] if y < 9 else pick(IRON, 0.6 - (x - 20) / 40, x, y))
+    L.outline_solid()
+    return L
+
+
+def furnace():
+    L = Prop(64, 92, 32, 88)
+    L.shadow(28, 7)
+    body = L.mask_poly([(8, 88), (10, 40), (22, 30), (22, 6), (42, 6), (42, 30), (54, 40), (56, 88)])
+    L.fill(body, lambda x, y: ROCK[0] if y % 8 == 0 or (x + (y // 8 % 2) * 6) % 13 == 0 else pick(ROCK, 0.55 - (x - 32) / 60, x, y))
+    mouth = L.mask_ellipse(32, 70, 13, 15) & L.mask_poly([(0, 0), (64, 0), (64, 80), (0, 80)])
+    L.fill(mouth, lambda x, y: (252, 220, 130) if math.hypot(x - 32, y - 76) < 6 else (238, 138, 52) if math.hypot(x - 32, y - 74) < 11 else (96, 30, 20))
+    L.outline_solid()
+    return L
+
+
+def ore(kind, depleted=False):
+    L = Prop(40, 34, 20, 30)
+    L.shadow(16, 5)
+    if depleted:
+        for cx, cy, rx in ((13, 26, 8), (25, 27, 9), (19, 24, 7)):
+            m = L.mask_ellipse(cx, cy, rx, rx * 0.55)
+            L.fill(m, sphere_fn(ROCK, cx, cy, rx, rx * 0.55, -0.1, 0.25, cx))
+    else:
+        for cx, cy, r in ((14, 20, 11), (26, 22, 10), (20, 14, 9)):
+            m = L.mask_ellipse(cx, cy, r, r * 0.85)
+            L.fill(m, sphere_fn(ROCK, cx, cy, r, r * 0.85, 0.0, 0.3, cx + cy))
+        vein = [(150, 74, 40), (214, 124, 70), (250, 190, 130)] if kind == "copper" else [(100, 116, 150), (168, 186, 220), (240, 246, 255)]
+        for x, y in ((9, 19), (15, 11), (21, 20), (28, 18), (24, 27), (19, 15)):
+            for dx, dy, c in ((0, 0, 1), (1, 0, 1), (1, -1, 2), (2, -1, 0), (0, 1, 0)):
+                L.put(x + dx, y + dy, vein[c])
+    L.outline_solid()
+    return L
+
+
+def chest(opened=False):
+    L = Prop(36, 34, 18, 30)
+    L.shadow(16, 5)
+    box = L.mask_poly([(4, 16), (32, 16), (32, 30), (4, 30)])
+    L.fill(box, lambda x, y: pick(WOODP, 0.65 - (x - 18) / 44 - (0.2 if y % 5 == 0 else 0), x, y))
+    if opened:
+        lid = L.mask_poly([(4, 16), (7, 4), (29, 4), (32, 16)])
+        L.fill(lid, lambda x, y: pick(WOODP, 0.35, x, y))
+        for x in range(7, 30):
+            L.put(x, 17, (16, 10, 8))
+            L.put(x, 18, (16, 10, 8))
+    else:
+        lid = L.mask_poly([(4, 16), (6, 9), (12, 6), (24, 6), (30, 9), (32, 16)])
+        L.fill(lid, lambda x, y: pick(WOODP, 0.85 - (x - 18) / 36, x, y))
+        for x, y in ((17, 16), (18, 16), (17, 17), (18, 17), (17, 18), (18, 18)):
+            L.put(x, y, GLOW[2])
+    for bx in (9, 26):
+        for y in range(7, 30):
+            if L.a[y, bx, 3] == 255:
+                L.put(bx, y, IRON[3])
+                L.put(bx + 1, y, IRON[1])
+    for x in range(4, 32):
+        L.put(x, 15 if not opened else 16, GLOW[1])
+    L.outline_solid()
+    return L
+
+
+def cave():
+    L = Prop(152, 108, 76, 102)
+    L.shadow(70, 9)
+    rng = random.Random(33)
+    for cx, cy, r in sorted([(rng.uniform(22, 130), rng.uniform(30, 80), rng.uniform(20, 32)) for _ in range(13)], key=lambda b: b[1]):
+        m = L.mask_ellipse(cx, cy, r, r * 0.82) & L.mask_poly([(0, 0), (152, 0), (152, 101), (0, 101)])
+        L.fill(m, sphere_fn(ROCK, cx, cy, r, r * 0.82, -0.04, 0.3, int(cx)))
+    mouth = L.mask_ellipse(76, 88, 22, 30) & L.mask_poly([(0, 0), (152, 0), (152, 101), (0, 101)])
+    L.fill(mouth, lambda x, y: (6, 6, 8) if math.hypot(x - 76, (y - 92) * 0.8) < 17 else (20, 20, 24))
+    for x in range(34, 120):
+        if hash2(x, 1, 5) > 0.55:
+            for k in range(int(hash2(x, 2, 5) * 9)):
+                L.put(x, 24 + int(abs(x - 76) * 0.35) + k, MOSS[k % 3])
+    L.outline_solid()
+    return L
+
+
+def ruined_hut(seed):
+    L = Prop(118, 92, 59, 88)
+    L.shadow(54, 8)
+    rng = random.Random(seed)
+    for x in range(10, 108):
+        top = 40 + int(14 * math.sin(x / 9 + seed)) + int(rng.random() * 4)
+        if 46 < x < 66:
+            top = 80
+        for y in range(top, 88):
+            row = (y // 8)
+            mortar = y % 8 == 0 or (x + (row % 2) * 7) % 15 == 0
+            L.a[y, x] = (*(ROCK[0] if mortar else pick(ROCK, 0.42 + float(hash2((x + (row % 2) * 7) // 15, row, seed)) * 0.4 - (x - 59) / 220, x, y)), 255)
+        if hash2(x, 3, seed) > 0.5:
+            L.put(x, top, MOSS[2])
+            L.put(x, top + 1, MOSS[1])
+    for x0, y0, x1, y1 in ((12, 46, 56, 14), (38, 60, 92, 30), (100, 50, 78, 18)):  # fallen rafters
+        for k in range(60):
+            x, y = x0 + (x1 - x0) * k / 59, y0 + (y1 - y0) * k / 59
+            for d in range(4):
+                L.put(x, y + d, BEAM[3] if d == 0 else BEAM[1])
+    L.outline_solid()
+    return L
+
+
+def fallen_log():
+    L = Prop(66, 28, 33, 24)
+    L.shadow(31, 4)
+    body = L.mask_poly([(4, 10), (56, 8), (62, 16), (56, 24), (4, 23)])
+    L.fill(body, lambda x, y: BARK[0] if (x // 2 + y * 3) % 13 == 0 else pick(BARK, 0.85 - (y - 8) / 18, x, y))
+    end = L.mask_ellipse(57, 16, 5, 8)
+    L.fill(end, lambda x, y: LOGS[4] if math.hypot(x - 57, (y - 16) * 0.6) % 3 < 1.5 else LOGS[2])
+    for x in range(10, 50, 3):
+        L.put(x, 9, MOSS[2])
+        L.put(x + 1, 9, MOSS[1])
+    L.outline_solid()
+    return L
+
+
+def mushrooms(seed):
+    L = Prop(26, 20, 13, 18)
+    for x, y, r in ((7, 13, 5), (17, 15, 4), (13, 8, 4)):
+        for yy in range(y, y + 5):
+            L.put(x, yy, PLASTER[3])
+            L.put(x + 1, yy, PLASTER[1])
+        m = L.mask_ellipse(x + 0.5, y, r, r * 0.6)
+        L.fill(m, lambda px, py, x=x: CLOTH_R[4] if px < x else CLOTH_R[2])
+        L.put(x - 1, y - 1, PLASTER[4])
+    L.outline_solid()
+    return L
+
+
+def blooms(seed):
+    L = Prop(30, 20, 15, 18)
+    rng = random.Random(seed)
+    petals = [(232, 226, 214), (176, 72, 64), (150, 128, 180), (197, 163, 106)][seed % 4]
+    for _ in range(9):
+        x, y = rng.randrange(3, 27), rng.randrange(4, 14)
+        for yy in range(y, 18):
+            L.put(x, yy, LEAF[3 if yy % 2 else 4])
+        for dx, dy in ((0, -1), (-1, 0), (1, 0), (0, 1)):
+            L.put(x + dx, y + dy, petals)
+        L.put(x, y, (240, 206, 110))
+    return L
+
+
+def bones():
+    L = Prop(40, 22, 20, 18)
+    bone, dark = (214, 206, 186), (150, 138, 116)
+    for x0, y0, x1, y1 in ((4, 16, 20, 11), (14, 18, 32, 16), (24, 8, 34, 15)):
+        for k in range(30):
+            x, y = x0 + (x1 - x0) * k / 29, y0 + (y1 - y0) * k / 29
+            L.put(x, y, bone)
+            L.put(x, y + 1, dark)
+    m = L.mask_ellipse(12, 8, 6, 5)
+    L.fill(m, lambda x, y: bone if x < 13 else dark)
+    for x in (10, 14):
+        L.put(x, 8, (24, 18, 16))
+    L.outline_solid()
+    return L
+
+
 def build_props():
     """name -> Prop. Several tree variants so the forest does not repeat."""
     props = {}
@@ -1009,6 +1282,28 @@ def build_props():
     props["pillar_short"] = pillar(22)
     props["ruin_wall"] = ruin_wall()
     props["den"] = den()
+    for i in range(2):
+        props[f"tent_{i}"] = tent(40 + i)
+        props[f"hut_ruin_{i}"] = ruined_hut(50 + i)
+    props["campfire"] = campfire()
+    props["totem"] = totem()
+    props["spikes"] = spikes()
+    props["anvil"] = anvil()
+    props["furnace"] = furnace()
+    for k in ("copper", "iron"):
+        props[f"ore_{k}"] = ore(k)
+        props[f"ore_{k}_empty"] = ore(k, True)
+    props["chest"] = chest()
+    props["chest_open"] = chest(True)
+    props["cave"] = cave()
+    props["fallen_log"] = fallen_log()
+    props["mushrooms"] = mushrooms(1)
+    for i in range(4):
+        props[f"blooms_{i}"] = blooms(i)
+    props["bones"] = bones()
+    props["shop"] = house(144, 128, 62, TILE, "plaster", 62, [(26, 80), (104, 80)], chimney=108,
+                          extras=[banner(44, 72), flowerbed(92, 128)], seed=11)
+    props["forge"] = house(140, 124, 62, SLATE, "stone", 30, [(66, 78), (102, 78)], chimney=104, seed=12)
     props["cottage"] = house(136, 132, 66, THATCH, "plaster", 52, [(28, 80), (92, 80)], chimney=96,
                              extras=[flowerbed(14, 46), flowerbed(76, 122)], seed=3)
     props["lodge"] = house(148, 124, 62, SLATE, "logs", 64, [(26, 76), (104, 76)], chimney=30,
@@ -1037,12 +1332,14 @@ BUILDINGS = [  # sprite, base (tiles), id
     ("house_tile", (61.0, 69.2), None),
     ("house_stone", (50.2, 52.6), None),
     ("farmhouse", (95.0, 64.2), "farm"),
+    ("shop", (51.5, 68.6), "shop"),
+    ("forge", (72.0, 54.3), "forge"),
 ]
 STATIC = [  # sprite, base (tiles)
     ("well", (56, 58.4)), ("stall_red", (52.9, 61.0)), ("stall_slate", (59.2, 61.2)),
     ("lamp", (52.2, 55.1)), ("lamp", (59.8, 55.3)), ("lamp", (51.3, 62.6)), ("lamp", (60.8, 62.8)),
     ("lamp", (43.0, 60.2)), ("lamp", (70.0, 58.9)),
-    ("signpost", (57.8, 46.5)), ("signpost", (27.0, 59.0)), ("signpost", (71.5, 56.2)),
+    ("signpost", (57.8, 46.5)), ("signpost", (27.0, 59.0)), ("signpost", (76.0, 55.8)),
     ("barrel", (47.4, 56.6)), ("barrel", (48.0, 57.0)), ("crate", (41.4, 56.7)), ("crate", (63.5, 55.6)),
     ("barrel", (69.6, 55.4)), ("crate", (64.4, 68.0)), ("barrel", (58.6, 69.6)),
     ("haystack", (91.0, 59.4)), ("cart", (98.6, 60.0)), ("haystack", (99.4, 65.2)), ("crate", (90.4, 64.6)),
@@ -1050,12 +1347,35 @@ STATIC = [  # sprite, base (tiles)
     ("den", (90.0, 8.6)),
     ("pillar", (27.2, 9.4)), ("pillar_short", (33.4, 9.8)), ("pillar", (34.0, 15.2)), ("ruin_wall", (29.0, 16.6)),
     ("pillar_short", (25.6, 14.0)), ("rock", (31.6, 7.4)),
+    # the smith's yard and the shop's doorstep
+    ("furnace", (75.0, 55.2)), ("anvil", (73.4, 56.6)), ("barrel", (68.9, 54.8)),
+    ("crate", (53.9, 69.3)), ("barrel", (49.3, 69.2)), ("lamp", (54.4, 69.6)),
+    # goblin camp
+    ("tent_0", (129.5, 27.0)), ("tent_1", (140.5, 26.5)), ("tent_0", (141.5, 35.0)), ("tent_1", (129.0, 34.5)),
+    ("campfire", (135.0, 30.5)), ("totem", (132.0, 23.5)), ("totem", (138.5, 37.5)),
+    ("spikes", (124.8, 27.0)), ("spikes", (124.8, 28.2)), ("spikes", (124.8, 33.2)), ("spikes", (124.8, 34.4)),
+    ("spikes", (145.8, 27.0)), ("spikes", (145.8, 28.2)), ("spikes", (145.8, 31.6)), ("spikes", (145.8, 32.8)),
+    ("crate", (133.0, 25.4)), ("barrel", (137.6, 25.0)), ("bones", (137.0, 34.4)),
+    # the Ancient Beast Den
+    ("cave", (151.0, 6.4)), ("totem", (143.6, 9.0)), ("totem", (158.6, 9.0)), ("bones", (146.0, 8.6)),
+    ("bones", (156.4, 10.4)), ("bones", (147.6, 16.4)), ("rock", (142.4, 14.6)), ("rock", (160.0, 15.0)),
+    # caves, the broken hamlet and the hills
+    ("cave", (104.0, 87.6)), ("cave", (159.0, 61.0)), ("campfire", (101.0, 90.5)),
+    ("hut_ruin_0", (33.0, 88.0)), ("hut_ruin_1", (43.5, 85.5)), ("hut_ruin_1", (28.0, 96.0)), ("hut_ruin_0", (41.0, 97.5)),
+    ("ruin_wall", (37.0, 93.6)), ("pillar_short", (46.0, 93.0)), ("cart", (38.0, 84.0)), ("fallen_log", (47.0, 99.0)),
+    ("hut_ruin_0", (60.0, 33.0)), ("stall_slate", (147.0, 66.0)),
 ]
 NPCS = {  # id -> standing spot (tiles)
     "mother": (45.6, 70.9), "hunter": (47.4, 57.4), "elder": (56.2, 54.6), "farmer": (80.6, 59.6),
-    "villager_1": (60.2, 63.8), "villager_2": (53.0, 65.0), "villager_3": (64.0, 58.6),
+    "villager_1": (60.2, 63.8), "villager_2": (55.2, 64.4), "villager_3": (68.6, 57.0),
+    "shopkeeper": (51.6, 70.3), "blacksmith": (71.4, 56.6),
 }
 PLAYER_START = (42.6, 71.0)
+CHESTS = [  # id, tiles
+    ("ruins", 24.8, 9.6), ("den_of_wolves", 93.6, 9.6), ("hamlet", 34.6, 90.6), ("hills_cave", 106.6, 89.6),
+    ("lake_cave", 162.0, 63.0), ("goblin_hoard", 138.6, 28.4), ("pond", 102.6, 48.6), ("hills", 68.0, 101.5),
+    ("grove", 113.0, 9.0),
+]
 ENEMY_ZONES = [  # enemy, rect (tiles x0, y0, x1, y1), count, level range
     ("green_slime", (34, 33, 50, 45), 7, (1, 2)),
     ("green_slime", (58, 37, 72, 46), 5, (1, 3)),
@@ -1064,10 +1384,29 @@ ENEMY_ZONES = [  # enemy, rect (tiles x0, y0, x1, y1), count, level range
     ("wild_boar", (100, 44, 106, 58), 2, (3, 4)),
     ("forest_wolf", (80, 6, 98, 21), 5, (3, 5)),
     ("forest_wolf", (64, 12, 78, 22), 3, (3, 4)),
+    ("goblin_scout", (110, 36, 126, 46), 3, (4, 5)),
+    ("goblin_scout", (126, 22, 145, 38), 4, (4, 6)),
+    ("goblin_warrior", (128, 24, 143, 37), 4, (6, 8)),
+    ("forest_guardian", (110, 7, 123, 19), 3, (8, 9)),
+    ("ancient_beast", (146, 11, 156, 16), 1, (8, 8)),
+    ("green_slime", (56, 80, 72, 92), 4, (2, 3)),
+    ("wild_boar", (112, 56, 122, 68), 4, (3, 4)),
+    ("forest_wolf", (136, 74, 156, 86), 4, (4, 5)),
+    ("goblin_scout", (96, 90, 108, 99), 3, (4, 6)),
+    ("goblin_warrior", (148, 66, 162, 72), 2, (6, 7)),
+    ("wild_boar", (72, 90, 90, 100), 3, (3, 4)),
+    ("green_slime", (26, 86, 46, 100), 4, (2, 4)),
 ]
 AREAS = [  # name, rect (tiles); first match wins
     ("Ashbrook", (36, 49, 72, 76)),
     ("Hale Farm", (72, 52, 104, 74)),
+    ("Ancient Beast Den", (139, 0, 165, 20)),
+    ("Goblin Camp", (122, 20, 148, 42)),
+    ("Guardian Grove", (105, 4, 127, 22)),
+    ("Copper Hills", (60, 83, 114, 106)),
+    ("Broken Hamlet", (22, 80, 52, 104)),
+    ("Mirror Lake", (116, 62, 142, 78)),
+    ("Eastern Wilds", (106, 24, 168, 108)),
     ("Old Forest Ruins", (22, 4, 38, 20)),
     ("Wolf Territory", (76, 2, 106, 24)),
     ("The River Wend", (10, 26, 26, 78)),
@@ -1084,13 +1423,16 @@ FOOTPRINTS = {
     "signpost": ("circle", 4, -2), "lamp": ("circle", 4, -2), "barrel": ("circle", 8, -4), "crate": ("rect", -10, -16, 20, 15),
     "haystack": ("rect", -20, -18, 40, 16), "cart": ("rect", -28, -20, 56, 16), "pillar": ("rect", -10, -14, 20, 12),
     "pillar_short": ("rect", -10, -14, 20, 12), "ruin_wall": ("rect", -34, -16, 68, 14), "den": ("rect", -60, -40, 120, 36),
+    "tent": ("rect", -30, -26, 60, 24), "campfire": ("circle", 12, -6), "totem": ("circle", 6, -3), "spikes": ("rect", -16, -14, 32, 12),
+    "anvil": ("rect", -13, -12, 26, 10), "furnace": ("rect", -24, -34, 48, 32), "cave": ("rect", -70, -56, 140, 52),
+    "hut": ("rect", -48, -40, 96, 36), "fallen_log": ("rect", -30, -12, 60, 10), "mushrooms": None, "blooms": None, "bones": None,
     "log_pile": ("rect", -18, -12, 36, 10), "herb": None, "tuft": None, "tuft_b": None, "reeds": None,
 }
-TALL = ("oak", "pine", "cottage", "lodge", "hall", "house", "farmhouse", "den", "well", "stall")
+TALL = ("oak", "pine", "cottage", "lodge", "hall", "house", "farmhouse", "den", "well", "stall", "shop", "forge", "cave", "furnace", "tent", "totem")
 
 
 def footprint(name, props):
-    key = name.split("_")[0] if name.startswith(("oak", "pine")) else name
+    key = name.split("_")[0] if name.startswith(("oak", "pine", "tent", "hut", "blooms")) else name
     if key in FOOTPRINTS:
         return FOOTPRINTS[key]
     p = props[name]  # buildings: walls plus the depth under the roof
@@ -1136,6 +1478,16 @@ def place_world(props, types):
     for hx, hy in ((28.4, 11.0), (31.6, 13.6), (26.6, 12.4), (32.4, 10.6), (24.0, 34.0), (25.2, 41.6),
                    (24.4, 48.4), (40.5, 37.5), (63.0, 41.0), (58.0, 10.0), (60.0, 8.0)):
         gather.append(("herb", hx * P, hy * P))
+    for gx, gy in ((30, 84), (50, 96), (22, 92), (120, 58), (150, 78), (138, 92), (96, 80), (113, 30), (108, 14), (120, 20)):
+        gather.append(("wood", gx * P, gy * P))
+    for hx, hy in ((36.0, 96.0), (44.0, 101.0), (124.0, 64.0), (134.0, 75.0), (110.0, 9.0), (121.0, 16.0), (154.0, 70.0), (100.0, 46.0)):
+        gather.append(("herb", hx * P, hy * P))
+    for ox_, oy_ in ((72, 92), (76, 97), (81, 90), (85, 99), (89, 92), (94, 96), (78, 102), (68, 97), (92, 88), (84, 95)):
+        gather.append(("copper", ox_ * P, oy_ * P))
+    for ox_, oy_ in ((99, 86.5), (108.5, 93), (101, 96), (155, 66.5), (164, 67), (127, 41)):
+        gather.append(("iron", ox_ * P, oy_ * P))
+    for _, x, y in CHESTS:
+        blocked.append((x * P, y * P, 36))
     for kind, x, y in gather:
         blocked.append((x, y, 30))
 
@@ -1171,7 +1523,7 @@ def place_world(props, types):
             elif t == MEADOW_T:
                 chance = 0.025
             elif t == GRASS_T:
-                chance = 0.012 if in_village else 0.05
+                chance = 0.012 if in_village else 0.045
             else:
                 continue
             if rng.random() > chance or not clear_of_ground(x, y, 22) or not free(x, y, 22):
@@ -1183,7 +1535,7 @@ def place_world(props, types):
             add(name, x, y)
             blocked.append((x, y, 14))
     # undergrowth: bushes, rocks, stumps, grass tufts, reeds by the water
-    for _ in range(1400):
+    for _ in range(3000):
         x, y = rng.uniform(64, W - 64), rng.uniform(64, H - 64)
         t = at(x, y)
         r = rng.random()
@@ -1198,7 +1550,12 @@ def place_world(props, types):
             if free(x, y, 4) and clear_of_ground(x, y, 8):
                 add(name, x, y)
             continue
-        name = rng.choice(["bush", "bush", "bush_berry", "rock", "rock_small", "rock_small", "stump"])
+        if r > 0.82:
+            small = "mushrooms" if t == FOREST_T else f"blooms_{rng.randrange(4)}"
+            if free(x, y, 8) and clear_of_ground(x, y, 12):
+                add(small, x, y)
+            continue
+        name = rng.choice(["bush", "bush", "bush_berry", "rock", "rock_small", "rock_small", "stump", "fallen_log"])
         if math.hypot(x / P - vx, y / P - vy) < vr - 3 and name.startswith("rock"):
             continue
         if free(x, y, 20) and clear_of_ground(x, y, 18):
@@ -1249,7 +1606,7 @@ def minimap(full, items, props):
             for dx, dy in ((0, -1), (-1, -1), (1, -1), (0, -2), (0, 0)):
                 if 0 <= x + dx < img.width and 0 <= y + dy < img.height:
                     px[x + dx, y + dy] = col
-        elif n in ("cottage", "lodge", "hall", "house_tile", "house_stone", "farmhouse"):
+        elif n in ("cottage", "lodge", "hall", "house_tile", "house_stone", "farmhouse", "shop", "forge", "cave", "tent_0", "tent_1"):
             w = props[n].w // s
             for yy in range(y - 6, y):
                 for xx in range(x - w // 2, x + w // 2):
@@ -1285,6 +1642,7 @@ def main():
         "sprites": sprites,
         "props": items,
         "gather": [{"kind": k, "x": round(x), "y": round(y)} for k, x, y in gather],
+        "chests": [{"id": i, "x": round(x * P), "y": round(y * P)} for i, x, y in CHESTS],
         "water": water_colliders(types),
         "bridge_rails": [[round(BRIDGE[0]), round(BRIDGE[1]), round(BRIDGE[2]), 7],
                          [round(BRIDGE[0]), round(BRIDGE[1] + BRIDGE[3] - 7), round(BRIDGE[2]), 7]],

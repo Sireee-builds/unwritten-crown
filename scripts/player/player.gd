@@ -72,7 +72,7 @@ func _ready() -> void:
 	rig = CharacterRig.new()
 	add_child(rig)
 	var ch := GameManager.character
-	rig.build(ch.get("appearance", GameData.default_appearance()), str(ch.get("class", "")))
+	refresh_gear()
 	_aura = Sprite2D.new()
 	_aura.texture = load("res://assets/fx/ring_gold.png")
 	_aura.scale = Vector2(0.62, 0.32)
@@ -81,6 +81,12 @@ func _ready() -> void:
 	_aura.show_behind_parent = true
 	add_child(_aura)
 	add_to_group("player")
+
+
+## Redraws the character with what they are wearing.
+func refresh_gear() -> void:
+	var c := GameManager.character
+	rig.build(c.get("appearance", GameData.default_appearance()), str(c.get("class", "")), Equipment.looks())
 
 
 # --- stats -------------------------------------------------------------------
@@ -101,7 +107,7 @@ func hp() -> int:
 
 
 func max_hp() -> int:
-	return int(attrs().get("hp", 1))
+	return int(Equipment.stat("hp"))
 
 
 func mp() -> int:
@@ -109,7 +115,7 @@ func mp() -> int:
 
 
 func max_mp() -> int:
-	return int(attrs().get("mp", 0))
+	return int(Equipment.stat("mp"))
 
 
 func is_alive() -> bool:
@@ -122,7 +128,7 @@ func is_invulnerable() -> bool:
 
 func speed() -> float:
 	return BASE_SPEED * float(ch().get("move_speed", 1.0)) \
-		* (1.0 + 0.004 * Progression.allocated("agility") + Progression.modifier("speed_bonus"))
+		* (1.0 + 0.004 * (Progression.allocated("agility") + Equipment.bonus("agility")) + Progression.modifier("speed_bonus"))
 
 
 ## "m" or "f": which recorded voice this character speaks with.
@@ -442,15 +448,29 @@ func _strike_at(target: Vector2, radius: float, mult: float, opts: Dictionary, f
 func drink_potion() -> bool:
 	if hp() >= max_hp():
 		return false
-	for item_id in [&"minor_health_potion", &"bread"]:
+	for item_id in [&"minor_health_potion", &"health_potion", &"bread"]:
 		if InventoryManager.count(item_id) > 0:
-			InventoryManager.remove_item(item_id)
-			var amount := int(GameData.item(String(item_id)).get("heal", 20))
-			_set_hp(hp() + amount)
-			Fx.text(_fx_parent(), global_position + Vector2(0, -44), "+%d" % amount, Color("8fd07a"))
-			AudioManager.play_sfx(&"heal")
-			return true
+			return use_item(String(item_id))
 	return false
+
+
+## Eats or drinks something from the bag.
+func use_item(item_id: String) -> bool:
+	var item := GameData.item(item_id)
+	var heal := int(item.get("heal", 0))
+	var restore := int(item.get("mana", 0))
+	if not ((heal > 0 and hp() < max_hp()) or (restore > 0 and mp() < max_mp())):
+		return false
+	if not InventoryManager.remove_item(StringName(item_id)):
+		return false
+	if heal > 0:
+		_set_hp(hp() + heal)
+		Fx.text(_fx_parent(), global_position + Vector2(0, -44), "+%d" % heal, Color("8fd07a"))
+	if restore > 0:
+		_set_mp(mp() + restore)
+		Fx.text(_fx_parent(), global_position + Vector2(0, -44), "+%d MP" % restore, Color("8fb4e0"))
+	AudioManager.play_sfx(&"heal")
+	return true
 
 
 func _buff(name: String, seconds: float) -> void:
@@ -537,8 +557,8 @@ func _shadow_strike() -> void:
 func deal(e: Node, mult: float, opts := {}) -> int:
 	var a := attrs()
 	var magic := class_id() == "mage"
-	var atk := float(a.get("magic_attack", 0)) + float(a.get("intelligence", 0)) * 0.5 if magic \
-		else float(a.get("attack", 0)) + float(a.get("strength", 0)) * 0.5
+	var atk := Equipment.stat("magic_attack") + Equipment.stat("intelligence") * 0.5 if magic \
+		else Equipment.stat("attack") + Equipment.stat("strength") * 0.5
 	var crit_rate := float(a.get("crit_rate", 0.05))
 	if opts.get("backstab", false) and e.facing_vector().dot((e.global_position - global_position).normalized()) > 0.2:
 		mult = 2.5
@@ -569,7 +589,7 @@ func take_damage(attack: float, from_pos: Vector2) -> int:
 		Fx.text(_fx_parent(), global_position + Vector2(0, -44), "Evaded", Palette.SILVER)
 		_invuln = 0.2
 		return 0
-	var r := Combat.roll(attack, 1.0, float(attrs().get("defense", 0)) * 0.75, 0.0, 1.5, _rng)
+	var r := Combat.roll(attack, 1.0, Equipment.stat("defense") * 0.75, 0.0, 1.5, _rng)
 	var amount: int = r.amount
 	if buffs.has("shield_guard") and aim.dot((from_pos - global_position).normalized()) > 0.0:
 		amount = int(ceil(amount * 0.4))

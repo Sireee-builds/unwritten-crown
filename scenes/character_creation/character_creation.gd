@@ -5,6 +5,7 @@ extends Control
 ##   3 Traits: choose two
 ##   4 Confirm: review, then begin the story
 ## A live illustration and the in-game sprite on the left follow every choice.
+## The backdrop, class emblems and frames use the Codex paintings when imported.
 
 const STEPS := ["Appearance", "Class", "Traits", "Begin"]
 const APPEARANCE_FIELDS := [
@@ -55,7 +56,7 @@ var _summary: VBoxContainer
 
 func _ready() -> void:
 	_rng.randomize()
-	add_child(ParallaxBackdrop.create(ParallaxBackdrop.HOMETOWN, 0.2))
+	_build_backdrop()
 	_build_showcase()
 	_build_panel()
 	_show_step(0)
@@ -72,6 +73,62 @@ func _unhandled_input(event: InputEvent) -> void:
 # ---------------------------------------------------------------------------
 # Layout
 # ---------------------------------------------------------------------------
+func _build_backdrop() -> void:
+	var painted := Art.codex("backgrounds/creation.png")
+	var bg := TextureRect.new()
+	bg.texture = painted if painted != null else load("res://assets/ui/creation_bg.png")
+	bg.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if painted != null else CanvasItem.TEXTURE_FILTER_NEAREST
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bg)
+	for at: Vector2 in [Vector2(60, 470), Vector2(460, 470)]:
+		var embers := CPUParticles2D.new()
+		embers.position = at
+		embers.amount = 18
+		embers.lifetime = 2.6
+		embers.preprocess = 2.6
+		embers.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		embers.emission_rect_extents = Vector2(16, 4)
+		embers.direction = Vector2.UP
+		embers.spread = 20.0
+		embers.gravity = Vector2(0, -12)
+		embers.initial_velocity_min = 16.0
+		embers.initial_velocity_max = 48.0
+		embers.scale_amount_min = 2.0
+		embers.scale_amount_max = 4.0
+		var fade := Gradient.new()
+		fade.colors = PackedColorArray([Color(1.0, 0.75, 0.35, 0.95), Color(0.75, 0.25, 0.15, 0.0)])
+		embers.color_ramp = fade
+		if painted == null:
+			add_child(embers)
+		else:
+			embers.free()
+
+
+static func _box(bg: Color, border: Color, width := 1, radius := 6, pad := 8.0) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = bg
+	s.border_color = border
+	s.set_border_width_all(width)
+	s.set_corner_radius_all(radius)
+	s.set_content_margin_all(pad)
+	return s
+
+
+## A selectable card: quiet until hovered, edged in gold when chosen.
+func _style_card(b: Button) -> void:
+	var frame := Art.frame("card", 14.0, 10.0)
+	var chosen := _box(Color(0.20, 0.17, 0.13, 0.96), Palette.GOLD, 2)
+	b.add_theme_stylebox_override("normal", frame if frame != null else _box(Color(0.10, 0.11, 0.14, 0.9), Color(Palette.ASHEN, 0.7)))
+	b.add_theme_stylebox_override("hover", _box(Color(0.15, 0.15, 0.19, 0.95), Color(Palette.GOLD, 0.65)))
+	b.add_theme_stylebox_override("pressed", chosen)
+	b.add_theme_stylebox_override("hover_pressed", chosen)
+	b.add_theme_stylebox_override("disabled", _box(Color(0.08, 0.08, 0.10, 0.6), Color(Palette.ASHEN, 0.3)))
+	b.add_theme_stylebox_override("focus", _box(Color(0, 0, 0, 0), Color(Palette.BONE, 0.5), 1))
+
+
 func _build_showcase() -> void:
 	var shade := TextureRect.new()
 	var g := Gradient.new()
@@ -88,24 +145,10 @@ func _build_showcase() -> void:
 	add_child(shade)
 
 	var title := UIBuild.label("Create Your Character", &"HeadingLabel")
-	title.position = Vector2(48, 26)
+	title.position = Vector2(48, 22)
+	title.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	title.add_theme_constant_override("outline_size", 8)
 	add_child(title)
-
-	# A soft pool of shadow under the figure.
-	var ground := TextureRect.new()
-	var sg := Gradient.new()
-	sg.colors = PackedColorArray([Color(0, 0, 0, 0.55), Color(0, 0, 0, 0)])
-	var stex := GradientTexture2D.new()
-	stex.gradient = sg
-	stex.fill = GradientTexture2D.FILL_RADIAL
-	stex.fill_from = Vector2(0.5, 0.5)
-	stex.fill_to = Vector2(1.0, 0.5)
-	ground.texture = stex
-	ground.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	ground.position = Vector2(70, 516)
-	ground.size = Vector2(268, 40)
-	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(ground)
 
 	_portrait = CharacterView.new()
 	_portrait.kind = CharacterView.Kind.PORTRAIT
@@ -118,18 +161,21 @@ func _build_showcase() -> void:
 	_sprite.pixel_scale = 2
 	_sprite.position = Vector2(372, 436)
 	add_child(_sprite)
-	var sprite_caption := UIBuild.label("In the world", &"MutedLabel")
-	sprite_caption.position = Vector2(352, 536)
-	add_child(sprite_caption)
+	var plate := Panel.new()
+	plate.add_theme_stylebox_override("panel", _box(Color(0.07, 0.07, 0.09, 0.88), Color(Palette.GOLD, 0.8), 2))
+	plate.position = Vector2(60, 604)
+	plate.size = Vector2(288, 84)
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(plate)
 
 	_name_plate = UIBuild.label("", &"GoldLabel")
 	_name_plate.add_theme_font_size_override("font_size", 26)
-	_name_plate.position = Vector2(60, 566)
+	_name_plate.position = Vector2(60, 612)
 	_name_plate.custom_minimum_size.x = 288
 	_name_plate.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_name_plate)
 	_class_plate = UIBuild.label("", &"MutedLabel")
-	_class_plate.position = Vector2(60, 604)
+	_class_plate.position = Vector2(60, 654)
 	_class_plate.custom_minimum_size.x = 288
 	_class_plate.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_class_plate)
@@ -144,6 +190,14 @@ func _build_panel() -> void:
 	panel.offset_right = -28
 	panel.offset_top = 24
 	panel.offset_bottom = -24
+	var frame := Art.frame("panel", 18.0, 20.0)
+	if frame != null:
+		panel.add_theme_stylebox_override("panel", frame)
+	else:
+		var style := _box(Color(0.06, 0.065, 0.085, 0.94), Color(Palette.GOLD, 0.75), 2, 10, 20.0)
+		style.shadow_color = Color(0, 0, 0, 0.55)
+		style.shadow_size = 16
+		panel.add_theme_stylebox_override("panel", style)
 	add_child(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 12)
@@ -155,7 +209,6 @@ func _build_panel() -> void:
 	for i in STEPS.size():
 		var b := Button.new()
 		b.text = "%d  %s" % [i + 1, STEPS[i]]
-		b.flat = true
 		b.focus_mode = Control.FOCUS_NONE
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_override("font", UITheme.FONT_HEADING)
@@ -227,6 +280,7 @@ func _build_appearance() -> Control:
 		prev.tooltip_text = "Previous %s" % entry[1].to_lower()
 		grid.add_child(prev)
 		var value := UIBuild.label("")
+		value.add_theme_stylebox_override("normal", _box(Color(0, 0, 0, 0.35), Color(Palette.ASHEN, 0.5), 1, 4, 6.0))
 		value.custom_minimum_size.x = 280
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		grid.add_child(value)
@@ -272,7 +326,7 @@ func _build_class() -> Control:
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	page.add_child(row)
 	_class_list = VBoxContainer.new()
-	_class_list.custom_minimum_size.x = 178
+	_class_list.custom_minimum_size.x = 196
 	_class_list.add_theme_constant_override("separation", 8)
 	row.add_child(_class_list)
 	var group := ButtonGroup.new()
@@ -280,19 +334,23 @@ func _build_class() -> Control:
 	for c in GameData.classes():
 		var b := Button.new()
 		b.text = c.name
-		b.icon = load("res://assets/ui/icons/class/%s.png" % c.id)
-		b.add_theme_constant_override("icon_max_width", 24)
+		b.icon = _emblem(c.id)
+		b.add_theme_constant_override("icon_max_width", 44)
+		b.add_theme_constant_override("h_separation", 14)
+		b.add_theme_font_override("font", UITheme.FONT_HEADING)
+		b.add_theme_font_size_override("font_size", 19)
+		_style_card(b)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.toggle_mode = true
 		b.button_group = group
-		b.custom_minimum_size = Vector2(178, 46)
+		b.custom_minimum_size = Vector2(196, 68)
 		AudioManager.wire_button(b)
 		b.pressed.connect(_select_class.bind(c.id))
 		b.focus_entered.connect(_show_card.bind(c.id))
 		_class_list.add_child(b)
 		_class_buttons[c.id] = b
 	_no_results = UIBuild.label("", &"MutedLabel", true)
-	_no_results.custom_minimum_size.x = 178
+	_no_results.custom_minimum_size.x = 196
 	_class_list.add_child(_no_results)
 
 	_card_scroll = ScrollContainer.new()
@@ -311,6 +369,11 @@ func _build_class() -> Control:
 	return page
 
 
+static func _emblem(id: String) -> Texture2D:
+	var painted := Art.codex("emblems/%s.png" % id)
+	return painted if painted != null else load("res://assets/ui/emblem/%s.png" % id) as Texture2D
+
+
 func _show_card(id: String) -> void:
 	for child in _card.get_children():
 		child.queue_free()
@@ -323,8 +386,9 @@ func _show_card(id: String) -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 12)
 	var icon := TextureRect.new()
-	icon.texture = load("res://assets/ui/icons/class/%s.png" % id)
-	icon.custom_minimum_size = Vector2(48, 48)
+	icon.texture = _emblem(id)
+	icon.custom_minimum_size = Vector2(72, 72)
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(icon)
@@ -470,6 +534,7 @@ func _build_traits() -> Control:
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.custom_minimum_size = Vector2(0, 62)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_style_card(b)
 		AudioManager.wire_button(b)
 		b.toggled.connect(_on_trait_toggled.bind(t.id))
 		b.focus_entered.connect(_show_trait.bind(t.id))
@@ -555,6 +620,10 @@ func _show_step(i: int) -> void:
 			btn.add_theme_color_override(state, color)
 		btn.disabled = b > _furthest_step()
 		btn.add_theme_color_override("font_disabled_color", Palette.DISABLED_TEXT)
+		var tab := _box(Color(0.20, 0.17, 0.13, 0.95) if b == i else Color(0, 0, 0, 0.0), Palette.GOLD if b == i else Color(Palette.ASHEN, 0.45), 0, 4, 6.0)
+		tab.border_width_bottom = 3 if b == i else 1
+		for state in ["normal", "hover", "pressed", "disabled"]:
+			btn.add_theme_stylebox_override(state, tab)
 	_back.text = "Main Menu" if i == 0 else "Back"
 	_next.text = "Begin Your Story" if i == STEPS.size() - 1 else "Next"
 	_status.text = ""

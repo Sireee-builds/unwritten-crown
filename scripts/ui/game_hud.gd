@@ -32,6 +32,10 @@ var _minimap: Control
 var _mini_tex: Texture2D
 var _tracker: VBoxContainer
 var _character: CharacterPanel
+var _bag: BagWindow
+var _boss_box: VBoxContainer
+var _boss_bar: ProgressBar
+var _shop: ShopWindow
 var _advanced_slot: Control
 var _level_hint: Label
 var _slots: Array = []  # [panel, icon, shade, key label, ability index or -1/-2/-3]
@@ -80,7 +84,16 @@ func _ready() -> void:
 	_character.visible = false
 	_character.changed.connect(_refresh_status)
 	_root.add_child(_character)
+	_bag = BagWindow.new()
+	_shop = ShopWindow.new()
+	for w in [_bag, _shop]:
+		w.world = world
+		w.visible = false
+		w.changed.connect(_refresh_status)
+		_root.add_child(w)
+	_build_boss_bar()
 	_build_death()
+	InventoryManager.item_changed.connect(func(_i, _n): _refresh_tracker())
 	var p: Player = world.player
 	p.hp_changed.connect(func(_a, _b): _refresh_status())
 	p.mp_changed.connect(func(_a, _b): _refresh_status())
@@ -97,7 +110,7 @@ func _ready() -> void:
 
 
 func is_modal() -> bool:
-	return _dialogue.visible or _journal.visible or _map.visible or _menu.visible or _character.visible
+	return _dialogue.visible or _journal.visible or _map.visible or _menu.visible or _character.visible or _bag.visible or _shop.visible
 
 
 func _set_paused() -> void:
@@ -206,16 +219,17 @@ func _build_status() -> void:
 
 func _refresh_status() -> void:
 	var ch := GameManager.character
-	var a: Dictionary = ch.get("attributes", {})
 	var lvl := int(ch.get("level", 1))
 	var cls: String = GameData.get_class_data(str(ch.get("class", ""))).get("name", "")
 	_level_text.text = "Level %d %s" % [lvl, cls]
-	_hp_bar.max_value = float(a.get("hp", 1))
+	var max_hp := int(Equipment.stat("hp"))
+	var max_mp := int(Equipment.stat("mp"))
+	_hp_bar.max_value = max_hp
 	_hp_bar.value = float(ch.get("hp", 0))
-	_hp_text.text = "%d / %d" % [int(ch.get("hp", 0)), int(a.get("hp", 1))]
-	_mp_bar.max_value = float(a.get("mp", 1))
+	_hp_text.text = "%d / %d" % [int(ch.get("hp", 0)), max_hp]
+	_mp_bar.max_value = max_mp
 	_mp_bar.value = float(ch.get("mp", 0))
-	_mp_text.text = "%d / %d" % [int(ch.get("mp", 0)), int(a.get("mp", 1))]
+	_mp_text.text = "%d / %d" % [int(ch.get("mp", 0)), max_mp]
 	var need := Progression.exp_to_next(lvl)
 	_exp_bar.max_value = need
 	_exp_bar.value = int(ch.get("exp", 0))
@@ -422,7 +436,7 @@ func _refresh_skillbar() -> void:
 				left = p.cooldown_left("dodge")
 				total = Player.DODGE_COOLDOWN
 			-3:
-				var n := InventoryManager.count(&"minor_health_potion") + InventoryManager.count(&"bread")
+				var n := InventoryManager.count(&"minor_health_potion") + InventoryManager.count(&"health_potion") + InventoryManager.count(&"bread")
 				label = str(n)
 				usable = n > 0
 			_:
@@ -461,13 +475,13 @@ func _build_feedback() -> void:
 	_toasts.alignment = BoxContainer.ALIGNMENT_END
 	_toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_toasts)
-	var hint := _outlined("WASD move · LMB attack · Q R F V skills · Space dodge · E interact · 1 potion · C character · J journal · M map · Esc menu", Palette.MUTED_TEXT)
+	var hint := _outlined("WASD move · LMB attack · Q R F V skills · Space dodge · E interact · 1 potion · I bag · C character · J journal · M map · Esc menu", Palette.MUTED_TEXT)
 	hint.add_theme_font_size_override("font_size", 11)
 	hint.anchor_left = 1.0
 	hint.anchor_right = 1.0
 	hint.anchor_top = 1.0
 	hint.anchor_bottom = 1.0
-	hint.offset_left = -760
+	hint.offset_left = -840
 	hint.offset_right = -16
 	hint.offset_top = -22
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -539,9 +553,10 @@ func _process(_delta: float) -> void:
 	if _map.visible:
 		_map_view.queue_redraw()
 	_refresh_skillbar()
+	_refresh_boss()
 	var it: Node = world.current_interactable
 	if it != null and not is_modal():
-		var screen: Vector2 = world.get_viewport().get_canvas_transform() * (it.interact_position() + Vector2(0, -58))
+		var screen: Vector2 = world.get_viewport().get_canvas_transform() * (it.interact_position() + Vector2(0, 20))
 		_prompt.text = "E   %s" % it.interact_prompt()
 		_prompt.position = screen - Vector2(130, 12)
 		_prompt.visible = true
@@ -648,17 +663,48 @@ func open_npc(npc: Npc) -> void:
 		var def := QuestManager.definition(id)
 		if QuestManager.is_ready(id):
 			_show_dialogue(npc.display_name(), title, def.get("complete", ["Thank you."]),
-				[["Hand in quest", _turn_in.bind(id, npc)]], portrait)
+				[["Hand in quest", _turn_in.bind(id, npc)]] + _service(npc), portrait)
 			return
 		if QuestManager.is_available(id):
 			_show_dialogue(npc.display_name(), title, def.get("offer", []),
-				[["Accept", _accept.bind(id)], ["Not now", close_dialogue]], portrait)
+				[["Accept", _accept.bind(id)]] + _service(npc) + [["Not now", close_dialogue]], portrait)
 			return
 		if QuestManager.state(id) == QuestManager.State.ACTIVE:
-			_show_dialogue(npc.display_name(), title, [str(def.get("progress", ""))], [["Farewell", close_dialogue]], portrait)
+			_show_dialogue(npc.display_name(), title, [str(def.get("progress", ""))], _service(npc) + [["Farewell", close_dialogue]], portrait)
 			return
 	var lines: Array = npc.def.get("lines", ["..."])
-	_show_dialogue(npc.display_name(), title, [lines[randi() % lines.size()]], [["Farewell", close_dialogue]], portrait)
+	_show_dialogue(npc.display_name(), title, [lines[randi() % lines.size()]], _service(npc) + [["Farewell", close_dialogue]], portrait)
+
+
+## The "trade" button of a shopkeeper or smith.
+func _service(npc: Npc) -> Array:
+	var kind := str(npc.def.get("service", ""))
+	if kind == "":
+		return []
+	return [["Trade" if kind == "shop" else "Open the forge", open_shop.bind(kind, npc.display_name())]]
+
+
+func open_shop(kind: String, keeper: String) -> void:
+	close_dialogue()
+	_shop.open(kind, keeper)
+	AudioManager.play_sfx(&"shop_bell" if kind == "shop" else &"anvil")
+	_set_paused()
+
+
+func close_shop() -> void:
+	_shop.visible = false
+	AudioManager.play_sfx(&"ui_back")
+	_set_paused()
+
+
+func toggle_bag() -> void:
+	if _bag.visible:
+		_bag.visible = false
+		AudioManager.play_sfx(&"ui_back")
+	else:
+		_bag.open()
+		AudioManager.play_sfx(&"bag")
+	_set_paused()
 
 
 func _accept(id: StringName) -> void:
@@ -753,12 +799,6 @@ func toggle_journal() -> void:
 		_journal_box.add_child(UIBuild.label("None yet.", &"MutedLabel"))
 	for id in done:
 		_journal_box.add_child(UIBuild.label(str(QuestManager.definition(id).name), &"MutedLabel"))
-	_journal_box.add_child(UIBuild.label("Inventory", &"GoldLabel"))
-	var items := InventoryManager.items()
-	var names := []
-	for item_id in items:
-		names.append("%s x%d" % [GameData.item_name(String(item_id)), items[item_id]])
-	_journal_box.add_child(UIBuild.label(", ".join(names) if not names.is_empty() else "Empty.", &"MutedLabel", true))
 	_journal_box.add_child(UIBuild.label("J or Esc to close", &"MutedLabel"))
 	_journal.visible = true
 	_set_paused()
@@ -892,6 +932,42 @@ func hide_death(gold_lost: int) -> void:
 	_refresh_status()
 
 
+# --- boss --------------------------------------------------------------------------
+func _build_boss_bar() -> void:
+	_boss_box = VBoxContainer.new()
+	_boss_box.anchor_left = 0.5
+	_boss_box.anchor_right = 0.5
+	_boss_box.offset_left = -200
+	_boss_box.offset_right = 200
+	_boss_box.offset_top = 18
+	_boss_box.visible = false
+	_boss_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var name := _outlined("Ancient Forest Beast", Palette.GOLD)
+	name.add_theme_font_size_override("font_size", 18)
+	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_boss_box.add_child(name)
+	_boss_bar = _bar(Color("a8433c"), 400, 14)
+	_boss_box.add_child(_boss_bar)
+	var painted := Art.codex("portraits/ancient_forest_beast.png")
+	if painted != null:
+		var face := TextureRect.new()
+		face.texture = painted
+		face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		face.position = Vector2(-72, 0)
+		face.size = Vector2(62, 62)
+		_boss_bar.add_child(face)
+	_root.add_child(_boss_box)
+
+
+func _refresh_boss() -> void:
+	var boss: Node = get_tree().get_first_node_in_group("boss")
+	_boss_box.visible = boss != null and boss.engaged and boss.is_alive()
+	if _boss_box.visible:
+		_boss_bar.max_value = boss.max_hp
+		_boss_bar.value = boss.hp
+
+
 # --- character screen -----------------------------------------------------------
 func toggle_character(tab := 0) -> void:
 	if _character.visible:
@@ -907,7 +983,11 @@ func toggle_character(tab := 0) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
-		if _character.visible:
+		if _bag.visible:
+			toggle_bag()
+		elif _shop.visible:
+			close_shop()
+		elif _character.visible:
 			toggle_character()
 		elif _journal.visible:
 			toggle_journal()
@@ -921,7 +1001,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _dlg_pages.size() > 0:
 			get_viewport().set_input_as_handled()
 			_next_page()
-	elif _menu.visible:
+	elif _menu.visible or _shop.visible:
+		return
+	elif event.is_action_pressed("inventory") and not _dialogue.visible and not _journal.visible and not _map.visible and not _character.visible:
+		get_viewport().set_input_as_handled()
+		toggle_bag()
+	elif _bag.visible:
 		return
 	elif (event.is_action_pressed("character") or event.is_action_pressed("skills")) and not _dialogue.visible and not _journal.visible and not _map.visible:
 		get_viewport().set_input_as_handled()

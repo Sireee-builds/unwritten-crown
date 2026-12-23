@@ -106,7 +106,8 @@ func _build_character() -> void:
 		row.add_child(UIBuild.label(gives[key], &"MutedLabel"))
 		_box.add_child(row)
 	_box.add_child(UIBuild.label("HP %d   MP %d   Attack %d   Magic attack %d   Defence %d   Magic defence %d" % [
-		int(a.hp), int(a.mp), int(a.attack), int(a.magic_attack), int(a.defense), int(a.magic_defense)]))
+		int(Equipment.stat("hp")), int(Equipment.stat("mp")), int(Equipment.stat("attack")), int(Equipment.stat("magic_attack")),
+		int(Equipment.stat("defense")), int(Equipment.stat("magic_defense"))]))
 	_box.add_child(UIBuild.label("Critical chance %d%%   Critical damage %d%%" % [
 		roundi((float(a.crit_rate) + Progression.modifier("crit_bonus")) * 100),
 		roundi((float(a.crit_damage) + Progression.modifier("crit_damage_bonus")) * 100)]))

@@ -250,6 +250,8 @@ func _build_people() -> void:
 		var n := Npc.create(id, Vector2(map.npcs[id][0], map.npcs[id][1]))
 		n.world = self
 		entities.add_child(n)
+	for c in map.get("chests", []):
+		entities.add_child(Chest.create(c.id, Vector2(c.x, c.y), map.sprites))
 	for g in map.gather:
 		var node := GatherNode.create(g.kind, Vector2(g.x, g.y), map.sprites)
 		entities.add_child(node)
@@ -257,16 +259,27 @@ func _build_people() -> void:
 
 func _build_enemies() -> void:
 	for z in map.enemy_zones:
+		if z.enemy == "ancient_beast":
+			if not EventManager.get_flag(Boss.FLAG):
+				var centre := Rect2(z.rect[0], z.rect[1], z.rect[2], z.rect[3]).get_center()
+				spawn_enemy(z.enemy, int(z.level[0]), centre, Rect2(z.rect[0], z.rect[1], z.rect[2], z.rect[3]))
+			continue
 		var rect := Rect2(z.rect[0], z.rect[1], z.rect[2], z.rect[3])
 		for i in int(z.count):
 			var at := random_point_in(rect)
 			if in_safe_zone(at):
 				continue
 			var lvl := _rng.randi_range(int(z.level[0]), int(z.level[1]))
-			var e := Enemy.create(z.enemy, lvl, at, rect)
-			e.world = self
-			e.killed.connect(on_enemy_killed)
-			entities.add_child(e)
+			spawn_enemy(z.enemy, lvl, at, rect)
+
+
+func spawn_enemy(id: String, level: int, at: Vector2, area: Rect2) -> Enemy:
+	var e: Enemy = Boss.new() if id == "ancient_beast" else Enemy.new()
+	e.setup(id, level, at, area)
+	e.world = self
+	e.killed.connect(on_enemy_killed)
+	entities.add_child(e)
+	return e
 
 
 func _build_player() -> void:
@@ -445,15 +458,19 @@ func on_enemy_killed(e: Enemy) -> void:
 	var exp := int(round(float(e.data.exp) * (1.0 + float(table.exp_per_level) * (e.level - 1))))
 	var gold := Progression.gold_with_bonus(_rng.randi_range(int(e.data.gold[0]), int(e.data.gold[1])))
 	InventoryManager.add_gold(gold)
-	var loot := ""
+	var loot: Array = []
 	for l in e.data.get("loot", []):
 		if _rng.randf() < float(l.chance):
 			InventoryManager.add_item(StringName(l.item))
-			loot = GameData.item_name(l.item)
+			QuestManager.record("gather", l.item)
+			loot.append(GameData.item_name(l.item))
 	QuestManager.record("kill", e.id)
 	Fx.text(fx_layer, e.global_position + Vector2(0, -40), "+%d EXP" % exp, Color("c5a36a"))
 	Progression.grant_exp(exp)
-	hud.toast("%s defeated  ·  +%d gold%s" % [e.data.name, gold, ("  ·  " + loot) if loot != "" else ""])
+	hud.toast("%s defeated  ·  +%d gold%s" % [e.data.name, gold, ("  ·  " + ", ".join(loot)) if not loot.is_empty() else ""])
+	if e is Boss:
+		AudioManager.play_sfx(&"quest_complete")
+		hud.show_area("The Ancient Forest Beast is slain", "You take its fang, the Guardian Armour and its amber ring. Press I.")
 
 
 func _on_player_died() -> void:

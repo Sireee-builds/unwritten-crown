@@ -48,8 +48,8 @@ static func _apply_growth(ch: Dictionary) -> void:
 	attrs.defense = attrs.get("defense", 0) + (1 if cls.growth.get("vitality", 0) >= 1 else 0)
 	attrs.magic_defense = attrs.get("magic_defense", 0) + 1
 	ch.attribute_points = int(ch.get("attribute_points", 0)) + 3
-	ch.hp = attrs.hp
-	ch.mp = attrs.mp
+	ch.hp = int(Equipment.stat("hp"))
+	ch.mp = int(Equipment.stat("mp"))
 
 
 ## A modifier from the character's traits and specialisation (0.0 without).
