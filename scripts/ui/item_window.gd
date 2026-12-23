@@ -87,7 +87,7 @@ func _slot(id: String, key: String, corner: String, on_pick: Callable, dim := fa
 	if id != "":
 		var icon := TextureRect.new()
 		icon.texture = Art.item_icon(id)
-		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon.texture_filter = Art.filter_for(icon.texture)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 7)

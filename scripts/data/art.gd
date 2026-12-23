@@ -16,6 +16,11 @@ static func item_icon(id: String) -> Texture2D:
 	return painted if painted != null else load("res://assets/ui/icons/item/%s.png" % id) as Texture2D
 
 
+## Painted art is shrunk smoothly; code-drawn pixel art stays crisp.
+static func filter_for(tex: Texture2D) -> CanvasItem.TextureFilter:
+	return CanvasItem.TEXTURE_FILTER_LINEAR if tex != null and tex.resource_path.begins_with(CODEX) else CanvasItem.TEXTURE_FILTER_NEAREST
+
+
 ## A stretchable frame from Codex ("panel", "slot", "card"), or null.
 static func frame(name: String, margin := 14.0, pad := 14.0) -> StyleBoxTexture:
 	var tex := codex("ui/%s.png" % name)

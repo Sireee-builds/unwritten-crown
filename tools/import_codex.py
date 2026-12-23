@@ -12,7 +12,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CLASSES = ["warrior", "archer", "mage", "assassin", "paladin"]
 # folder -> (size, crop to the drawing first)
 SPECS = {"backgrounds": ((1280, 720), False), "portraits": ((256, 256), False),
-         "emblems": ((128, 128), True), "ui": ((96, 96), True), "icons": ((64, 64), True)}
+         "emblems": ((96, 96), True), "ui": ((192, 192), True), "icons": ((64, 64), True)}
+FRAME_SIZES = {"slot": (96, 96)}  # small on screen, so a smaller source keeps its edge thin
 
 
 def wanted():
@@ -24,13 +25,13 @@ def wanted():
             "emblems": CLASSES, "ui": ["panel", "slot", "card"], "icons": ids}
 
 
-def fit(img, size, crop):
+def fit(img, size, crop, stretch=False):
     if crop:
         img = img.convert("RGBA")
         box = img.getchannel("A").point(lambda a: 255 if a > 8 else 0).getbbox()
         if box:
             img = img.crop(box)
-        if size[0] == 96:  # frames stretch, so fill the square
+        if stretch:  # frames are stretched, so fill the square
             return img.resize(size, Image.LANCZOS)
         img.thumbnail(size, Image.LANCZOS)
         out = Image.new("RGBA", size, (0, 0, 0, 0))
@@ -56,7 +57,8 @@ def main():
             out = os.path.join(ROOT, "assets", "codex", folder, name + ".png")
             os.makedirs(os.path.dirname(out), exist_ok=True)
             with Image.open(path) as img:
-                fit(img, size, crop).save(out)
+                target = FRAME_SIZES.get(name, size) if folder == "ui" else size
+                fit(img, target, crop, folder == "ui").save(out)
             done += 1
     print("imported %d, missing %d" % (done, len(missing)))
     for m in missing:
