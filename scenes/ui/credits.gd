@@ -16,7 +16,7 @@ const CREDITS := [
 	["text", "Enemy sprites: PixelLab"],
 	["text", "Characters and most sounds: generated in code (tools/)"],
 	["gap", ""],
-	["gold", "Music, voices and sword effects"],
+	["gold", "Music, voices, creatures and sword effects"],
 	["text", "Powered by VARCO Sound (NC AI)"],
 	["gap", ""],
 	["gold", "Fonts"],

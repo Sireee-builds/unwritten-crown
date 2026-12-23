@@ -36,7 +36,8 @@
      "chance": 0.6
     }
    ],
-   "hurt_sound": "slime_hurt"
+   "voice": "slime",
+   "voice_pitch": 1.0
   },
   {
    "id": "wild_boar",
@@ -70,7 +71,8 @@
      "chance": 0.55
     }
    ],
-   "hurt_sound": "beast_hurt"
+   "voice": "wolf",
+   "voice_pitch": 0.72
   },
   {
    "id": "forest_wolf",
@@ -104,7 +106,8 @@
      "chance": 0.5
     }
    ],
-   "hurt_sound": "beast_hurt"
+   "voice": "wolf",
+   "voice_pitch": 1.0
   },
   {
    "id": "goblin_scout",
@@ -142,7 +145,8 @@
      "chance": 0.04
     }
    ],
-   "hurt_sound": "goblin_hurt"
+   "voice": "goblin",
+   "voice_pitch": 1.12
   },
   {
    "id": "goblin_warrior",
@@ -184,7 +188,8 @@
      "chance": 0.05
     }
    ],
-   "hurt_sound": "goblin_hurt"
+   "voice": "goblin",
+   "voice_pitch": 0.92
   },
   {
    "id": "forest_guardian",
@@ -222,7 +227,8 @@
      "chance": 0.06
     }
    ],
-   "hurt_sound": "beast_hurt"
+   "voice": "beast",
+   "voice_pitch": 0.74
   },
   {
    "id": "ancient_beast",
@@ -264,7 +270,8 @@
      "chance": 1
     }
    ],
-   "hurt_sound": "beast_hurt"
+   "voice": "beast",
+   "voice_pitch": 1.0
   }
  ]
 }

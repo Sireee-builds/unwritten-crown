@@ -195,6 +195,7 @@ func _physics_process(delta: float) -> void:
 				_attack_dir = to_player.normalized()
 				velocity = Vector2.ZERO
 				_set_state(State.WINDUP)
+				cry("call")
 			else:
 				var keep := 0.0 if dist > float(data.attack_range) * 0.6 else 1.0
 				velocity = to_player.normalized() * float(data.chase_speed) * speed_mult * (1.0 - keep * 0.8)
@@ -245,6 +246,11 @@ func _physics_process(delta: float) -> void:
 	elif state == State.WINDUP or state == State.ATTACK:
 		_facing = signf(_attack_dir.x) if absf(_attack_dir.x) > 0.05 else _facing
 	_animate()
+
+
+## Speaks in this creature's own voice.
+func cry(kind: String, pitch := 1.0) -> void:
+	AudioManager.play_creature(str(data.voice), kind, float(data.voice_pitch) * pitch)
 
 
 ## A blow that lands on everything within `reach` of `at`.
@@ -371,7 +377,8 @@ func take_hit(amount: int, crit: bool, from_pos: Vector2, knockback := 40.0, stu
 	Fx.text(fxp, global_position + Vector2(0, -float(data.frame[1]) - 2), str(amount) + ("!" if crit else ""),
 		Color("f2d58a") if crit else Palette.BONE, crit)
 	Fx.anim(fxp, "spark", global_position + Vector2(0, -10), randf() * TAU, 0.8)
-	AudioManager.play_sfx(StringName(data.get("hurt_sound", "hit")), 0.1)
+	if hp > 0:
+		cry("hurt")
 	AudioManager.play_sfx(&"hit", 0.1)
 	velocity = (global_position - from_pos).normalized() * knockback * 3.0
 	if stun > 0.0:
@@ -428,6 +435,7 @@ func _die() -> void:
 	_bar.visible = false
 	_telegraph.color.a = 0.0
 	collision_layer = 0
+	cry("hurt", 0.78)  # lower and longer than a hurt cry
 	AudioManager.play_sfx(&"enemy_die", 0.1)
 	var tw := create_tween()
 	tw.tween_property(_sprite, "modulate", Color(1, 1, 1, 0), 0.5)

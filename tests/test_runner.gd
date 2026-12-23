@@ -650,6 +650,18 @@ func _test_voices() -> void:
 			if not ResourceLoader.exists("res://assets/audio/voice/%s/%s.wav" % [v, line]):
 				missing.append(v + "/" + line)
 	check(lines.size() == 23 and missing.is_empty(), "both voices have all their lines %s" % [missing])
+	var mute: Array = []
+	for e in GameData.enemy_table().enemies:
+		for kind in ["call", "hurt"]:
+			var key := "%s_%s" % [e.voice, kind]
+			for n in int(AudioManager.CREATURES.get(key, 0)):
+				if not ResourceLoader.exists("res://assets/audio/sfx/creatures/%s_%d.wav" % [key, n + 1]):
+					mute.append(key)
+			if not AudioManager.CREATURES.has(key):
+				mute.append(key)
+	check(mute.is_empty(), "every enemy has its attack and hurt cries %s" % [mute])
+	AudioManager._creature_quiet.clear()
+	check(AudioManager.play_creature("wolf", "call") and not AudioManager.play_creature("wolf", "call"), "a pack does not cry out all at once")
 	var first := AudioManager.voice_path("m", "attack")
 	check(AudioManager.voice_path("m", "attack") != first, "the same shout is never chosen twice running")
 
