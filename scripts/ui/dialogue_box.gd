@@ -1,0 +1,385 @@
+class_name DialogueBox
+extends Control
+## Conversations and story pages.
+##   show_talk   someone speaks: a large portrait that rises above the frame,
+##               their name and trade, and the choices at the foot
+##   show_story  narration: a page in the middle of a darkened screen, with a
+##               heading, and the keys drawn as key caps on the last page
+## The words appear as they are spoken; the first press shows the rest at once.
+
+signal page_wanted  # Continue was chosen
+signal close_wanted
+
+const LETTERS_A_SECOND := 62.0
+const FACE := 208.0
+
+var _shade: ColorRect
+var _talk: PanelContainer
+var _face_frame: Panel
+var _face: TextureRect
+var _figure: CharacterView
+var _name: Label
+var _trade: Label
+var _words: Label
+var _choices: HBoxContainer
+var _dots: Dots
+var _story: PanelContainer
+var _story_kicker: Label
+var _story_head: Label
+var _story_words: Label
+var _story_keys: GridContainer
+var _story_choices: HBoxContainer
+var _story_dots: Dots
+var _close: Button
+var _typing: Tween
+var _open: Tween
+
+
+## Small marks for the pages of a longer speech.
+class Dots:
+	extends Control
+	var count := 1
+	var now := 0
+
+	func set_pages(n: int, i: int) -> void:
+		count = n
+		now = i
+		visible = n > 1
+		custom_minimum_size = Vector2(n * 16.0, 14.0)
+		queue_redraw()
+
+	func _draw() -> void:
+		for i in count:
+			var c := Vector2(8.0 + i * 16.0, size.y / 2.0)
+			var s := 5.0 if i == now else 3.4
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -s), c + Vector2(s, 0), c + Vector2(0, s), c + Vector2(-s, 0)]),
+				Palette.GOLD if i <= now else Color(Palette.ASHEN, 0.9))
+
+
+## A gold line that fades at its ends, with a diamond on it.
+class Rule:
+	extends Control
+	var from_left := false
+
+	func _init(left := false) -> void:
+		from_left = left
+		custom_minimum_size = Vector2(0, 11)
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var y := size.y / 2.0
+		var c := Vector2(5.0 if from_left else size.x / 2.0, y)
+		var gold := Color(Palette.GOLD, 0.75)
+		var none := Color(Palette.GOLD, 0.0)
+		draw_polyline_colors(PackedVector2Array([Vector2(c.x + 9, y), Vector2(size.x, y)]), PackedColorArray([gold, none]), 1.5)
+		if not from_left:
+			draw_polyline_colors(PackedVector2Array([Vector2(c.x - 9, y), Vector2(0, y)]), PackedColorArray([gold, none]), 1.5)
+		draw_colored_polygon(PackedVector2Array([c + Vector2(0, -5), c + Vector2(5, 0), c + Vector2(0, 5), c + Vector2(-5, 0)]), Palette.GOLD)
+
+
+func _init() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	visible = false
+
+
+func _ready() -> void:
+	_shade = ColorRect.new()
+	_shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_shade)
+	_build_talk()
+	_build_story()
+
+
+func _build_talk() -> void:
+	_talk = PanelContainer.new()
+	_talk.anchor_left = 0.5
+	_talk.anchor_right = 0.5
+	_talk.anchor_top = 1.0
+	_talk.anchor_bottom = 1.0
+	_talk.offset_left = -500
+	_talk.offset_right = 500
+	_talk.offset_top = -218
+	_talk.offset_bottom = -26
+	_talk.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_talk.add_theme_stylebox_override("panel", TalkFrame.create(32 + FACE + 22, 20, 30, 20))
+	add_child(_talk)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 5)
+	_talk.add_child(box)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 14)
+	box.add_child(head)
+	_name = UIBuild.label("", &"HeadingLabel")
+	_name.add_theme_font_size_override("font_size", 25)
+	_name.add_theme_color_override("font_color", Palette.GOLD.lightened(0.18))
+	head.add_child(_name)
+	_trade = UIBuild.label("", &"MutedLabel")
+	_trade.size_flags_vertical = Control.SIZE_SHRINK_END
+	_trade.add_theme_constant_override("line_spacing", 0)
+	head.add_child(_trade)
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(gap)
+	_close = UIBuild.close_button(func() -> void: close_wanted.emit())
+	head.add_child(_close)
+	box.add_child(Rule.new(true))
+	_words = _text(19)
+	_words.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(_words)
+	var foot := HBoxContainer.new()
+	box.add_child(foot)
+	_dots = Dots.new()
+	_dots.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	foot.add_child(_dots)
+	_choices = _choice_row()
+	_choices.alignment = BoxContainer.ALIGNMENT_END
+	_choices.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	foot.add_child(_choices)
+
+	# the portrait stands on the frame's foot and rises above its top edge
+	_face_frame = Panel.new()
+	_face_frame.add_theme_stylebox_override("panel", TalkFrame.create())
+	_face_frame.anchor_left = 0.5
+	_face_frame.anchor_right = 0.5
+	_face_frame.anchor_top = 1.0
+	_face_frame.anchor_bottom = 1.0
+	_face_frame.offset_left = -500 + 22
+	_face_frame.offset_right = _face_frame.offset_left + FACE + 14
+	_face_frame.offset_bottom = -42
+	_face_frame.offset_top = _face_frame.offset_bottom - FACE - 14
+	_face_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_face_frame)
+	_face = TextureRect.new()
+	_face.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_face.offset_left = 7
+	_face.offset_top = 7
+	_face.offset_right = -7
+	_face.offset_bottom = -7
+	_face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_face.show_behind_parent = false
+	_face_frame.add_child(_face)
+	var rim := Panel.new()  # the frame's edge again, over the picture
+	var edge := StyleBoxFlat.new()
+	edge.draw_center = false
+	edge.set_border_width_all(1)
+	edge.border_color = Color(0, 0, 0, 0.85)
+	edge.shadow_color = Color(0, 0, 0, 0)
+	rim.add_theme_stylebox_override("panel", edge)
+	rim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_face.add_child(rim)
+	_figure = CharacterView.new()
+	_figure.kind = CharacterView.Kind.PORTRAIT
+	_figure.pixel_scale = 1
+	_figure.set_anchors_preset(Control.PRESET_CENTER)
+	_face_frame.add_child(_figure)
+
+
+func _build_story() -> void:
+	var middle := CenterContainer.new()
+	middle.set_anchors_preset(Control.PRESET_FULL_RECT)
+	middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(middle)
+	_story = PanelContainer.new()
+	_story.custom_minimum_size = Vector2(760, 330)
+	_story.add_theme_stylebox_override("panel", TalkFrame.create(62, 34, 62, 28))
+	middle.add_child(_story)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	_story.add_child(box)
+	_story_kicker = UIBuild.label("", &"MutedLabel")
+	_story_kicker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_story_kicker)
+	_story_head = UIBuild.label("", &"HeadingLabel")
+	_story_head.add_theme_color_override("font_color", Palette.GOLD.lightened(0.18))
+	_story_head.add_theme_font_size_override("font_size", 34)
+	_story_head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_story_head)
+	box.add_child(Rule.new())
+	_story_words = _text(20)
+	_story_words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_story_words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_story_words.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(_story_words)
+	_story_keys = GridContainer.new()
+	_story_keys.columns = 2
+	_story_keys.add_theme_constant_override("h_separation", 44)
+	_story_keys.add_theme_constant_override("v_separation", 11)
+	_story_keys.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_story_keys.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_CENTER
+	box.add_child(_story_keys)
+	_story_dots = Dots.new()
+	_story_dots.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(_story_dots)
+	_story_choices = _choice_row()
+	_story_choices.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(_story_choices)
+
+
+func _text(font_size: int) -> Label:
+	var l := UIBuild.label("", &"", true)
+	l.add_theme_font_size_override("font_size", font_size)
+	l.add_theme_constant_override("line_spacing", 6)
+	return l
+
+
+func _choice_row() -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	return row
+
+
+## One page of someone speaking. `choices` holds [label, callable] pairs, or
+## nothing when there is another page. `portrait` is {} , or what CharacterView
+## and the painted portraits need.
+func show_talk(who: String, trade: String, words: String, page: int, pages: int, choices: Array, portrait: Dictionary) -> void:
+	var fresh := not visible or not _talk.visible
+	_story.visible = false
+	_talk.visible = true
+	_shade.color = Color(0, 0, 0, 0.28)
+	_name.text = who
+	_trade.text = trade
+	var painted: Texture2D = Art.codex("portraits/%s.png" % portrait.id) if portrait.has("id") else null
+	_face.texture = painted
+	_face.visible = painted != null
+	_figure.visible = painted == null and not portrait.is_empty()
+	if _figure.visible:
+		_figure.show_character(portrait.appearance, portrait.get("class", ""))
+	_face_frame.visible = not portrait.is_empty()
+	(_talk.get_theme_stylebox("panel") as TalkFrame).content_margin_left = 32 + FACE + 22 if _face_frame.visible else 34.0
+	_dots.set_pages(pages, page)
+	_fill_choices(_choices, choices)
+	_begin(_words, words)
+	if fresh:
+		_rise([_talk, _face_frame])
+
+
+## One page of narration. `keys` lists [[key caps], what they do] for the last page.
+func show_story(kicker: String, heading: String, words: String, page: int, pages: int, choices: Array, keys := []) -> void:
+	var fresh := not visible or not _story.visible
+	_talk.visible = false
+	_face_frame.visible = false
+	_story.visible = true
+	_shade.color = Color(0.01, 0.01, 0.025, 0.66)
+	_story_kicker.text = kicker
+	_story_head.text = heading
+	_story_words.visible = keys.is_empty()
+	_story_keys.visible = not keys.is_empty()
+	for c in _story_keys.get_children():
+		_story_keys.remove_child(c)
+		c.queue_free()
+	for k in keys:
+		_story_keys.add_child(_key_row(k[0], k[1]))
+	_story_dots.set_pages(pages, page)
+	_fill_choices(_story_choices, choices)
+	_begin(_story_words, words)
+	if fresh:
+		_rise([_story])
+
+
+func _key_row(caps: Array, does: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 5)
+	row.custom_minimum_size.x = 270
+	var group := HBoxContainer.new()
+	group.custom_minimum_size.x = 142
+	group.alignment = BoxContainer.ALIGNMENT_END
+	group.add_theme_constant_override("separation", 4)
+	row.add_child(group)
+	for cap: String in caps:
+		var plate := PanelContainer.new()
+		var face := StyleBoxFlat.new()
+		face.bg_color = Color(0.17, 0.165, 0.185)
+		face.border_color = Palette.SILVER.darkened(0.25)
+		face.set_border_width_all(1)
+		face.border_width_bottom = 4
+		face.set_corner_radius_all(5)
+		face.content_margin_left = 9
+		face.content_margin_right = 9
+		face.content_margin_top = 3
+		face.content_margin_bottom = 5
+		plate.add_theme_stylebox_override("panel", face)
+		plate.custom_minimum_size = Vector2(32, 32)
+		var l := UIBuild.label(cap)
+		l.add_theme_font_override("font", UITheme.FONT_BODY_BOLD)
+		l.add_theme_font_size_override("font_size", 14)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		plate.add_child(l)
+		group.add_child(plate)
+	var gap := Control.new()
+	gap.custom_minimum_size.x = 6
+	row.add_child(gap)
+	var what := UIBuild.label(does)
+	what.add_theme_font_size_override("font_size", 17)
+	row.add_child(what)
+	return row
+
+
+func _fill_choices(row: HBoxContainer, choices: Array) -> void:
+	for c in row.get_children():
+		row.remove_child(c)
+		c.queue_free()
+	var list := choices if not choices.is_empty() else [["Continue", _go_on]]
+	var first: Button = null
+	for c in list:
+		var b := UIBuild.button(c[0], 150, first == null and not c[0] in ["Farewell", "Not now"])
+		AudioManager.wire_button(b)
+		b.pressed.connect(c[1])
+		row.add_child(b)
+		if first == null:
+			first = b
+	first.grab_focus()
+
+
+## Continue: the rest of the words first, then the next page.
+func _go_on() -> void:
+	if not finish_words():
+		page_wanted.emit()
+
+
+func _begin(l: Label, words: String) -> void:
+	if _typing != null:
+		_typing.kill()
+	l.text = words
+	l.visible_ratio = 1.0
+	if words == "" or not l.visible or SettingsManager.calm() or DisplayServer.get_name() == "headless":
+		return
+	l.visible_ratio = 0.0
+	_typing = create_tween()
+	_typing.tween_property(l, "visible_ratio", 1.0, words.length() / LETTERS_A_SECOND)
+
+
+## Shows all the words. Returns false if they already were.
+func finish_words() -> bool:
+	if _typing == null or not _typing.is_running():
+		return false
+	_typing.kill()
+	_words.visible_ratio = 1.0
+	_story_words.visible_ratio = 1.0
+	return true
+
+
+func _rise(parts: Array) -> void:
+	visible = true
+	if _open != null:
+		_open.kill()
+	modulate.a = 0.0
+	_open = create_tween()
+	_open.tween_property(self, "modulate:a", 1.0, 0.16)
+
+
+## A click on the words themselves also shows the rest.
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event is InputEventMouseButton and event.pressed and finish_words():
+		get_viewport().set_input_as_handled()
+
+
+func close() -> void:
+	visible = false
+	if _typing != null:
+		_typing.kill()

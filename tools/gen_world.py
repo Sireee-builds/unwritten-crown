@@ -17,6 +17,7 @@ Outputs
 """
 import json
 import math
+import multiprocessing
 import os
 import random
 
@@ -53,28 +54,30 @@ GRASS_T, MEADOW_T, FOREST_T, PATH_T, WATER_T, BANK_T, PLAZA_T, FARM_T, BRIDGE_T,
 # layout, in tile units unless noted
 # ---------------------------------------------------------------------------
 ROADS = [  # (points, half width in tiles)
-    ([(56, 58), (56, 48), (55, 40), (53, 33), (51, 27), (45, 20), (37, 15), (31, 13)], 0.95),
+    # north: from the square, west of the hall, out by the north gate
+    ([(56, 58), (51.2, 57.4), (50.0, 54.5), (50, 47), (52, 42), (54, 37), (53, 33), (51, 27), (45, 20), (37, 15), (31, 13)], 0.95),
     ([(53, 33), (62, 30), (72, 26), (80, 20), (86, 15)], 0.8),
     ([(56, 58), (48, 59.5), (38, 60.5), (28, 60.5), (10, 60), (-2, 60)], 0.95),
     ([(56, 58), (66, 57.5), (78, 57), (92, 57.5), (96.5, 55.6)], 0.85),
-    ([(52, 60.5), (47, 64), (44.5, 67.5), (43, 69.8)], 0.55),
-    ([(53, 57), (48, 56.4), (45, 56.2)], 0.5),
-    ([(60, 60), (64, 63.5), (67, 66.8)], 0.5),
-    ([(58, 61), (60, 65), (61, 68.8)], 0.45),
-    ([(57, 55), (57, 53.2)], 0.6),
-    ([(62, 57.6), (66, 55)], 0.45),
+    # every door in Ashbrook has its own path to the square
+    ([(52, 60.5), (48.4, 64), (47.0, 67.6), (46.4, 70.4), (43.1, 70.6)], 0.55),        # home
+    ([(39.4, 56.9), (39.7, 58.6), (40.6, 60.5)], 0.55),                                # the lodge
+    ([(45.5, 53.4), (45.8, 56.0), (47.6, 58.6), (50.6, 59.0)], 0.55),                   # the stone house
+    ([(57, 55), (57, 53.8)], 0.8),                                                     # the hall
+    ([(65.4, 54.8), (65.2, 56.2), (63.6, 57.6)], 0.6),                                 # the forge
+    ([(68.2, 64.9), (67.2, 66.0), (63.6, 64.6), (60.0, 61.4)], 0.55),                  # east house
+    ([(51.4, 69.2), (54.4, 69.8), (55.4, 67.0), (55.6, 62.0)], 0.6),                   # the shop
+    ([(64.5, 71.9), (64.2, 72.8), (59.5, 71.8)], 0.55),                                # south houses
+    ([(70, 71.9), (69.4, 73.0), (64.2, 72.8)], 0.55),
     ([(82, 57), (82, 60.5)], 0.6),
-    ([(92, 57.5), (94.5, 63.8)], 0.5),
+    ([(91.4, 57.5), (91.5, 63.6), (92.4, 65.2), (95, 65.0)], 0.5),
     # the eastern road, past the boars to the goblin camp and the old beast's den
     ([(96.5, 55.6), (108, 52), (118, 46), (128, 38), (134, 31), (140, 24), (146, 17), (150, 13)], 0.8),
     # the southern road to the broken hamlet and the copper hills
-    ([(61, 68.8), (62, 74), (66, 80), (74, 88), (86, 93), (98, 92), (104, 89)], 0.8),
+    ([(57, 61), (58.6, 66), (59.4, 71), (60.4, 75.5), (66, 80), (74, 88), (86, 93), (98, 92), (104, 89)], 0.8),
     ([(66, 80), (56, 86), (44, 90), (36, 92)], 0.7),
     ([(118, 46), (130, 56), (146, 62), (158, 64)], 0.6),
     ([(128, 38), (118, 24), (116, 14)], 0.55),
-    # the smith's and the shop's doorsteps
-    ([(70.5, 57.5), (71.2, 55.4)], 0.6),
-    ([(52, 60.5), (52.4, 66), (51.5, 69.4)], 0.5),
 ]
 PLAZA = (56, 58, 5.3)
 FIELDS = [  # (x0, y0, x1, y1, kind)
@@ -286,14 +289,20 @@ class Ground:
         self.light = np.ones((H, W), np.float32)
 
 
+def _paint_at(corner):
+    x0, y0 = corner
+    Y, X = np.mgrid[y0:min(y0 + CHUNK, H), x0:min(x0 + CHUNK, W)].astype(np.int32)
+    return paint_block(X, Y)
+
+
 def build_ground():
     g = Ground()
     types = np.zeros((H, W), np.int8)
-    Y, X = np.mgrid[0:H, 0:W].astype(np.int32)
-    for y0 in range(0, H, CHUNK):
-        for x0 in range(0, W, CHUNK):
+    corners = [(x0, y0) for y0 in range(0, H, CHUNK) for x0 in range(0, W, CHUNK)]
+    with multiprocessing.Pool() as pool:  # each block knows nothing of the others
+        for (x0, y0), block in zip(corners, pool.imap(_paint_at, corners)):
             sl = (slice(y0, min(y0 + CHUNK, H)), slice(x0, min(x0 + CHUNK, W)))
-            g.index[sl], g.patch[sl], g.light[sl], types[sl] = paint_block(X[sl], Y[sl])
+            g.index[sl], g.patch[sl], g.light[sl], types[sl] = block
     return g, types
 
 
@@ -522,33 +531,33 @@ def tp(x, y):
 
 BUILDINGS = [  # sprite, base (tiles), id
     ("cottage", (43.1, 69.9), "home"),
-    ("lodge", (44.6, 55.9), "lodge"),
+    ("lodge", (39.5, 56.4), "lodge"),
     ("hall", (57.0, 53.4), "hall"),
-    ("house_tile", (66.8, 55.0), None),
-    ("house_stone", (67.4, 67.4), None),
-    ("house_tile", (61.0, 69.2), None),
-    ("house_stone", (50.2, 52.6), None),
+    ("house_tile", (70.0, 71.4), None),
+    ("house_stone", (64.6, 71.4), None),
+    ("house_tile", (68.2, 64.4), None),
+    ("house_stone", (45.6, 52.9), None),
     ("farmhouse", (95.0, 64.2), "farm"),
     ("shop", (51.5, 68.6), "shop"),
-    ("forge", (72.0, 54.3), "forge"),
+    ("forge", (66.5, 54.3), "forge"),
 ]
 STATIC = [  # sprite, base (tiles)
     ("well", (56, 59.0)),
     # the market: both stalls stand on the cobbles, either side of the elder's door
     ("stall_red", (52.7, 56.6)), ("stall_slate", (59.3, 56.6)),
-    ("lamp", (50.4, 55.6)), ("lamp", (61.7, 55.6)), ("lamp", (51.0, 62.8)), ("lamp", (61.0, 62.8)),
-    ("lamp", (43.0, 60.2)), ("lamp", (70.0, 58.9)),
-    ("signpost", (57.8, 46.5)), ("signpost", (27.0, 59.0)), ("signpost", (76.0, 55.8)),
-    ("barrel", (47.4, 56.6)), ("barrel", (48.0, 57.0)), ("crate", (41.4, 56.7)), ("crate", (63.5, 55.6)),
-    ("barrel", (69.6, 55.4)), ("crate", (64.4, 68.0)), ("barrel", (58.6, 69.6)),
+    ("lamp", (48.6, 56.6)), ("lamp", (62.0, 55.8)), ("lamp", (51.0, 62.8)), ("lamp", (61.0, 62.8)),
+    ("lamp", (43.0, 59.2)), ("lamp", (70.0, 58.9)), ("lamp", (61.4, 70.2)),
+    ("signpost", (52.0, 45.0)), ("signpost", (27.0, 59.0)), ("signpost", (76.0, 55.8)),
+    ("barrel", (42.6, 56.3)), ("barrel", (43.2, 56.7)), ("crate", (36.4, 56.8)), ("crate", (63.3, 54.6)),
+    ("barrel", (47.9, 53.2)), ("crate", (70.8, 64.8)), ("barrel", (62.4, 71.6)),
     ("haystack", (91.0, 59.4)), ("cart", (98.6, 60.0)), ("haystack", (99.4, 65.2)), ("crate", (90.4, 64.6)),
-    ("barrel", (46.6, 70.0)), ("crate", (39.0, 70.6)),
+    ("barrel", (45.6, 69.4)), ("crate", (39.0, 70.6)),
     ("den", (90.0, 8.6)),
     ("pillar", (27.2, 9.4)), ("pillar_short", (33.4, 9.8)), ("pillar", (34.0, 15.2)), ("ruin_wall", (29.0, 16.6)),
     ("pillar_short", (25.6, 14.0)), ("rock", (31.6, 7.4)),
     # the smith's yard and the shop's doorstep
-    ("furnace", (75.0, 55.2)), ("anvil", (73.4, 56.6)), ("barrel", (68.9, 54.8)),
-    ("crate", (53.9, 69.3)), ("barrel", (49.3, 69.2)), ("lamp", (54.4, 69.6)),
+    ("furnace", (70.2, 55.2)), ("anvil", (68.4, 56.3)), ("barrel", (63.3, 55.3)),
+    ("crate", (54.0, 68.9)), ("barrel", (49.0, 69.2)), ("lamp", (56.6, 68.4)),
     # goblin camp
     ("tent_0", (129.5, 27.0)), ("tent_1", (140.5, 26.5)), ("tent_0", (141.5, 35.0)), ("tent_1", (129.0, 34.5)),
     ("campfire", (135.0, 30.5)), ("totem", (132.0, 23.5)), ("totem", (138.5, 37.5)),
@@ -564,8 +573,8 @@ STATIC = [  # sprite, base (tiles)
     ("ruin_wall", (37.0, 93.6)), ("pillar_short", (46.0, 93.0)), ("cart", (38.0, 84.0)), ("fallen_log", (47.0, 99.0)),
     ("hut_ruin_0", (60.0, 33.0)),
     # village comforts, the farm and the goblins' things
-    ("bench", (53.2, 61.9)), ("bench", (58.8, 61.9)), ("notice_board", (53.0, 53.0)),
-    ("flower_box", (59.9, 53.5)), ("flower_box", (64.9, 55.3)), ("scarecrow", (77.6, 65.4)),
+    ("bench", (53.2, 61.9)), ("bench", (58.8, 61.9)), ("notice_board", (52.4, 54.0)),
+    ("flower_box", (59.9, 53.5)), ("flower_box", (54.1, 53.5)), ("scarecrow", (77.6, 65.4)),
     ("goblin_banner", (131.6, 27.6)), ("goblin_banner", (138.8, 33.0)), ("goblin_rack", (141.8, 30.2)), ("cook_pot", (132.6, 31.8)),
 ]
 BUILDING_NAMES = ("cottage", "lodge", "hall", "house_tile", "house_stone", "farmhouse", "shop", "forge")
@@ -573,9 +582,9 @@ BUILDING_NAMES = ("cottage", "lodge", "hall", "house_tile", "house_stone", "farm
 DOOR_X = {"cottage": 0, "lodge": -2, "hall": 0, "house_tile": 0, "house_stone": -3, "farmhouse": 0, "shop": -2, "forge": -34,
           }
 NPCS = {  # id -> standing spot (tiles)
-    "mother": (45.6, 70.9), "hunter": (47.4, 57.4), "elder": (56.2, 54.6), "farmer": (80.6, 59.6),
-    "villager_1": (60.2, 63.8), "villager_2": (55.2, 64.4), "villager_3": (68.6, 57.0),
-    "shopkeeper": (51.6, 70.3), "blacksmith": (71.4, 56.6),
+    "mother": (45.6, 70.9), "hunter": (42.4, 58.0), "elder": (56.2, 54.6), "farmer": (80.6, 59.6),
+    "villager_1": (60.2, 63.8), "villager_2": (55.2, 64.4), "villager_3": (67.8, 58.3),
+    "shopkeeper": (51.6, 70.3), "blacksmith": (65.9, 56.4),
 }
 PLAYER_START = (42.6, 71.0)
 CHESTS = [  # id, tiles

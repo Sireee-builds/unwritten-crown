@@ -56,10 +56,10 @@
     "Watch a beast before it strikes. It always tells you first.",
     "The grasslands north of here are where you learn. The forest is where you are tested."
    ],
-   "house": ["lodge", 1427, 1789],
+   "house": ["lodge", 1264, 1805],
    "day": [
-    [1517, 1837, "down"],
-    [1690, 1724, "up"],
+    [1357, 1856, "down"],
+    [1676, 1752, "up"],
     [1420, 1880, "left"],
     ["home"],
     ["buy", "shop"],
@@ -146,7 +146,7 @@
     "Fine wool needs patience. So does everything worth having.",
     "Tansy's shop is south of the square. She drives a hard bargain."
    ],
-   "house": ["house_stone", 2157, 2157],
+   "house": ["house_stone", 2067, 2285],
    "day": [
     [1926, 2042, "down"],
     [1898, 1834, "up"],
@@ -173,12 +173,12 @@
     "West road's blocked by a rockfall. Until it is cleared, Ashbrook is the edge of the world.",
     "Bram says the wolves have a den up north-east. I say stay out of it."
    ],
-   "house": ["house_tile", 1952, 2214],
+   "house": ["house_tile", 2182, 2061],
    "day": [
     [1766, 2061, "down"],
-    [2061, 2196, "up"],
+    [2120, 2140, "up"],
     [1764, 1914, "right"],
-    [1690, 1724, "up"],
+    [1676, 1752, "up"],
     ["home"],
     ["buy", "shop"],
     ["buy", "smith"]
@@ -201,10 +201,10 @@
     "Master Brannoc lets me work the bellows now. Only the bellows.",
     "Slime gel makes a decent quench, if you can stand the smell."
    ],
-   "house": ["house_tile", 2138, 1760],
+   "house": ["house_tile", 2240, 2285],
    "day": [
-    [2195, 1824, "down"],
-    [2366, 1834, "left"],
+    [2170, 1866, "down"],
+    [2270, 1850, "left"],
     [1884, 1834, "up"],
     [1822, 1914, "left"],
     ["home"],
@@ -258,11 +258,11 @@
     "Good steel is patient work. So is earning it.",
     "Gold and ore, and I'll make that gear of yours bite harder."
    ],
-   "house": ["forge", 2304, 1738],
+   "house": ["forge", 2128, 1738],
    "day": [
-    [2285, 1811, "down"],
-    [2340, 1834, "up"],
-    [2400, 1792, "up"],
+    [2109, 1805, "down"],
+    [2164, 1836, "up"],
+    [2246, 1796, "up"],
     ["home"],
     ["buy", "shop"]
    ]

@@ -1,7 +1,8 @@
 extends Node
-## The in-game clock (GDD section 31). Time moves when the player does
-## things (gathering, crafting, travelling, sleeping), not in real time, so
-## combat and exploration are never rushed. Menus can pause the clock.
+## The in-game clock (GDD section 31). Time flows while the player is out in
+## the world: a day lasts about 16 minutes and a night about 5. Gathering,
+## crafting, travelling and sleeping also move it on. Menus and conversations
+## hold it still.
 
 signal time_changed(day: int, minute_of_day: int)
 signal period_changed(period: Period)
@@ -28,6 +29,27 @@ const ACTIVITY_MINUTES := {
 var day := 1
 var minute_of_day := START_MINUTE
 var paused := false
+var _part := 0.0  # of the next minute, 0..1
+
+## Game minutes that pass in one second.
+const DAY_FLOW := 1.0
+const NIGHT_FLOW := 1.6
+
+
+## Time passing by itself, called every frame by the world.
+func flow(delta: float) -> void:
+	if paused:
+		return
+	_part += delta * (NIGHT_FLOW if period() == Period.NIGHT else DAY_FLOW)
+	if _part >= 1.0:
+		var whole := int(_part)
+		_part -= whole
+		advance(whole)
+
+
+## The minute of the day with its fraction, so that light changes smoothly.
+func exact_minute() -> float:
+	return minute_of_day + _part
 
 
 func period() -> Period:
@@ -105,4 +127,5 @@ func from_dict(data: Dictionary) -> void:
 func reset() -> void:
 	day = 1
 	minute_of_day = START_MINUTE
+	_part = 0.0
 	paused = false
