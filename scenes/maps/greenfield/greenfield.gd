@@ -7,7 +7,6 @@ extends Node2D
 ##   Collision  static shapes for props, water and the map's edge
 ## The HUD lives on its own CanvasLayer (scripts/ui/game_hud.gd).
 
-const MUSIC := "res://assets/audio/music/greenfield.wav"
 const ROOT := "res://assets/environments/greenfield/"
 const CELL := 16
 const INTERACT_RANGE := 36.0
@@ -78,7 +77,7 @@ func _ready() -> void:
 	hud = GameHud.new()
 	hud.world = self
 	add_child(hud)
-	AudioManager.play_music(MUSIC)
+	AudioManager.play_theme()
 	TimeManager.period_changed.connect(func(_p): _apply_period(false))
 	_apply_period(true)
 	_update_area(true)
@@ -468,7 +467,9 @@ func _process(delta: float) -> void:
 		leave()
 	_feel(delta)
 	var look := player.velocity * 0.18
-	camera.position = player.position + Vector2(0, -16) + look
+	var calm: bool = SettingsManager.calm()
+	camera.position_smoothing_enabled = not calm
+	camera.position = (player.position + Vector2(0, -16)).round() if calm else player.position + Vector2(0, -16) + look
 	_area_timer -= delta
 	if _area_timer <= 0.0:
 		_area_timer = 0.25
@@ -556,7 +557,7 @@ func _feel(delta: float) -> void:
 		Engine.time_scale = 1.0
 	_shake_time += 0.5
 	_trauma = maxf(0.0, _trauma - delta * 2.2)
-	var power: float = _trauma * _trauma * float(SettingsManager.get_value("game", "screen_shake"))
+	var power: float = 0.0 if SettingsManager.calm() else _trauma * _trauma * float(SettingsManager.get_value("game", "screen_shake"))
 	camera.offset = Vector2(sin(_shake_time * 1.7), sin(_shake_time * 2.3)) * 9.0 * power
 
 

@@ -183,20 +183,20 @@ func _build_showcase() -> void:
 	add_child(_sprite)
 	var plate := Panel.new()
 	plate.add_theme_stylebox_override("panel", _box(Color(0.07, 0.07, 0.09, 0.88), Color(Palette.GOLD, 0.8), 2))
-	plate.position = Vector2(60, 604)
-	plate.size = Vector2(288, 84)
+	plate.position = Vector2(104, 612)
+	plate.size = Vector2(200, 70)
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(plate)
 
 	_name_plate = UIBuild.label("", &"GoldLabel")
-	_name_plate.add_theme_font_size_override("font_size", 26)
-	_name_plate.position = Vector2(60, 612)
-	_name_plate.custom_minimum_size.x = 288
+	_name_plate.add_theme_font_size_override("font_size", 21)
+	_name_plate.position = Vector2(104, 619)
+	_name_plate.custom_minimum_size.x = 200
 	_name_plate.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_name_plate)
 	_class_plate = UIBuild.label("", &"MutedLabel")
-	_class_plate.position = Vector2(60, 654)
-	_class_plate.custom_minimum_size.x = 288
+	_class_plate.position = Vector2(104, 650)
+	_class_plate.custom_minimum_size.x = 200
 	_class_plate.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_class_plate)
 
@@ -251,14 +251,14 @@ func _build_panel() -> void:
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 12)
 	box.add_child(footer)
-	_back = UIBuild.button("Main Menu", 150)
+	_back = UIBuild.button("Main Menu", 140)
 	footer.add_child(_back)
 	_status = UIBuild.label("", &"MutedLabel", true)
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	footer.add_child(_status)
-	_next = UIBuild.button("Next", 190)
+	_next = UIBuild.button("Next", 140, true)
 	footer.add_child(_next)
 	AudioManager.wire_button(_back, &"ui_back")
 	AudioManager.wire_button(_next)
@@ -279,7 +279,8 @@ func _build_appearance() -> Control:
 	_name_edit = LineEdit.new()
 	_name_edit.placeholder_text = "What are you called?"
 	_name_edit.max_length = CharacterFactory.NAME_MAX
-	_name_edit.custom_minimum_size.y = 44
+	_name_edit.custom_minimum_size = Vector2(300, 38)
+	_name_edit.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_name_edit.text_changed.connect(_on_name_changed)
 	_name_edit.text_submitted.connect(func(_t): _on_next())
 	page.add_child(_name_edit)
@@ -295,9 +296,7 @@ func _build_appearance() -> Control:
 		var label := UIBuild.label(entry[1])
 		label.custom_minimum_size.x = 190
 		grid.add_child(label)
-		var prev := UIBuild.button("<", 48)
-		prev.custom_minimum_size.y = 38
-		prev.tooltip_text = "Previous %s" % entry[1].to_lower()
+		var prev := UIBuild.icon_button("arrow_left", 38, "Previous %s" % entry[1].to_lower(), "arrow_left_hover")
 		grid.add_child(prev)
 		var value := UIBuild.label("")
 		value.add_theme_stylebox_override("normal", _box(Color(0, 0, 0, 0.35), Color(Palette.ASHEN, 0.5), 1, 4, 6.0))
@@ -305,9 +304,7 @@ func _build_appearance() -> Control:
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		grid.add_child(value)
 		_value_labels[field] = value
-		var nxt := UIBuild.button(">", 48)
-		nxt.custom_minimum_size.y = 38
-		nxt.tooltip_text = "Next %s" % entry[1].to_lower()
+		var nxt := UIBuild.icon_button("arrow_right", 38, "Next %s" % entry[1].to_lower(), "arrow_right_hover")
 		grid.add_child(nxt)
 		for b: Button in [prev, nxt]:
 			AudioManager.wire_button(b, &"ui_hover")
@@ -316,7 +313,7 @@ func _build_appearance() -> Control:
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
-	var randomize_button := UIBuild.button("Randomise appearance", 240)
+	var randomize_button := UIBuild.button("Randomise", 140)
 	randomize_button.custom_minimum_size.y = 40
 	AudioManager.wire_button(randomize_button)
 	randomize_button.pressed.connect(_on_randomize)
@@ -336,7 +333,7 @@ func _build_class() -> Control:
 	_search = LineEdit.new()
 	_search.placeholder_text = "Search classes: try \"archer\", \"ranged\", \"healing\" or \"stealth\""
 	_search.clear_button_enabled = true
-	_search.custom_minimum_size.y = 44
+	_search.custom_minimum_size.y = 38
 	_search.text_changed.connect(_on_search_changed)
 	_search.text_submitted.connect(_on_search_submitted)
 	page.add_child(_search)

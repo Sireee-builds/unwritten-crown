@@ -620,6 +620,25 @@ func _test_phase_four() -> void:
 
 
 func _test_voices() -> void:
+	var silent: Array = []
+	var spoken := 0
+	var people: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/npcs/npcs.json"))
+	for id in people.get("npcs", people):
+		for n in GameData.npc(id).get("lines", []).size():
+			spoken += 1
+			if not AudioManager.play_npc_line(id, n):
+				silent.append("%s %d" % [id, n + 1])
+	check(spoken == 21 and silent.is_empty(), "every everyday line of the villagers is spoken (%d) %s" % [spoken, silent])
+	for i in AudioManager.THEMES.size():
+		SettingsManager.set_value("audio", "theme", i + 1)
+		check(AudioManager.current_music() == AudioManager.THEMES[i] and load(AudioManager.THEMES[i]).loop, "theme %d plays when picked, and loops" % (i + 1))
+	SettingsManager.set_value("audio", "theme", 1)
+	SettingsManager.set_value("game", "reduce_motion", true)
+	var still: Control = load("res://scenes/ui/menu_background.tscn").instantiate()
+	add_child(still)
+	check(SettingsManager.calm() and not still.is_processing(), "reduced motion keeps the title picture still")
+	still.free()
+	SettingsManager.set_value("game", "reduce_motion", false)
 	print("Voices")
 	var missing: Array = []
 	var lines: Array = ["attack1", "attack2", "attack3", "hurt1", "hurt2", "dodge", "defeat", "level_up"]

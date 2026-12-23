@@ -21,7 +21,7 @@ func interact_position() -> Vector2:
 
 
 func interact_prompt() -> String:
-	return {"rest": "Rest at home", "shop": "Trade", "smith": "Use the forge"}[kind]
+	return {"rest": "Rest", "shop": "Trade", "smith": "Forge"}[kind]
 
 
 func can_interact() -> bool:

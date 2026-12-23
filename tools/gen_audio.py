@@ -1,4 +1,4 @@
-"""Music and sound effects for The Unwritten Crown, synthesized in code.
+"""Interface sounds for The Unwritten Crown, synthesized in code.
 
 Run from the repository root:  python3 tools/gen_audio.py
 Requires: numpy
@@ -8,10 +8,6 @@ Outputs (16-bit mono WAV, 22.05 kHz)
   assets/audio/sfx/ui_confirm.wav
   assets/audio/sfx/ui_back.wav
   assets/audio/sfx/ui_start.wav
-  assets/audio/music/main_theme.wav     seamless loop
-
-The main theme introduces the game's recurring motif, D - A - F - E - D,
-which later themes can restate with more power as the story advances.
 """
 import os
 import wave
@@ -167,46 +163,11 @@ MOTIF = [
 ]
 
 
-def main_theme():
-    beats = 32
-    loop_len = int(SR * BEAT * beats)
-    tail = int(SR * 4)
-    mixbuf = np.zeros(loop_len + tail)
-
-    def add(sig, at_beat, gain):
-        start = int(SR * BEAT * at_beat)
-        mixbuf[start:start + len(sig)] += sig[:len(mixbuf) - start] * gain
-
-    for i, chord in enumerate(CHORDS):
-        add(pad([note(n) for n in chord], BEAT * 8 + 1.0), i * 8, 0.55)
-        add(pad([note(BASS[i])], BEAT * 8 + 1.0), i * 8, 0.45)
-        # slow harp arpeggio under the melody
-        for k, n in enumerate(chord + [chord[1]]):
-            for bar in range(2):
-                add(pluck(note(n) * 2, BEAT * 2.5, 0.35, 0.995), i * 8 + bar * 4 + k, 0.16)
-    for beat, n, length in MOTIF:
-        add(pluck(note(n), BEAT * length + 1.2, 0.6, 0.997), beat, 0.5)
-    # a low tolling bell on each chord change
-    for i in range(4):
-        t = t_of(3.5)
-        f = note(BASS[i]) * 2
-        bell = sum(a * np.sin(2 * np.pi * f * r * t) * np.exp(-t * d)
-                   for r, a, d in ((1, 1, 1.2), (2.0, 0.4, 2), (2.76, 0.3, 3), (5.4, 0.1, 5)))
-        add(bell, i * 8, 0.12)
-
-    wet = reverb(mixbuf, 0.32)
-    # wrap the tail into the start so the loop is seamless
-    loop = wet[:loop_len].copy()
-    loop[:tail] += wet[loop_len:loop_len + tail]
-    return loop
-
-
 def main():
     write(ui_hover(), "assets", "audio", "sfx", "ui_hover.wav", peak=0.5)
     write(ui_confirm(), "assets", "audio", "sfx", "ui_confirm.wav", peak=0.6)
     write(ui_back(), "assets", "audio", "sfx", "ui_back.wav", peak=0.5)
     write(ui_start(), "assets", "audio", "sfx", "ui_start.wav", peak=0.8)
-    write(main_theme(), "assets", "audio", "music", "main_theme.wav", peak=0.8)
 
 
 if __name__ == "__main__":

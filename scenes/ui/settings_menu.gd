@@ -8,7 +8,7 @@ var _listening: StringName = &""
 
 func _ready() -> void:
 	UIBuild.background(self, 0.6)
-	var box := UIBuild.centered_panel(self, Vector2(760, 560))
+	var box := UIBuild.centered_panel(self, Vector2(700, 440))
 	box.add_child(UIBuild.label("Settings", &"HeadingLabel"))
 	_tabs = TabContainer.new()
 	UIBuild.expand(_tabs)
@@ -43,6 +43,7 @@ func _build_audio() -> void:
 		var row := _row(page, entry[1])
 		row.add_child(slider)
 		row.add_child(value_label)
+	_row(page, "Background music").add_child(UIBuild.theme_picker())
 
 
 func _build_display() -> void:
@@ -61,6 +62,13 @@ func _build_display() -> void:
 		AudioManager.play_sfx(&"ui_confirm")
 		SettingsManager.set_value("game", "screen_shake", 1.0 if on else 0.0))
 	_row(page, "Screen shake").add_child(shake)
+	var calm := CheckButton.new()
+	calm.button_pressed = SettingsManager.calm()
+	calm.tooltip_text = "Locks the view on your hero, stops all shaking, and keeps the title picture still."
+	calm.toggled.connect(func(on: bool) -> void:
+		AudioManager.play_sfx(&"ui_confirm")
+		SettingsManager.set_value("game", "reduce_motion", on))
+	_row(page, "Reduce motion blur").add_child(calm)
 	var stop := CheckButton.new()
 	stop.button_pressed = SettingsManager.get_value("game", "hit_stop")
 	stop.toggled.connect(func(on: bool) -> void:
@@ -76,13 +84,18 @@ func _build_controls() -> void:
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	UIBuild.expand(scroll)
+	scroll.custom_minimum_size.y = 200
 	page.add_child(scroll)
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.add_theme_constant_override("v_separation", 6)
 	grid.add_theme_constant_override("h_separation", 24)
-	scroll.add_child(grid)
+	var clear := MarginContainer.new()  # keeps the buttons off the scroll bar
+	clear.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	clear.add_theme_constant_override("margin_right", 14)
+	clear.add_child(grid)
+	scroll.add_child(clear)
 	for spec in InputManager.actions():
 		var action: StringName = spec.id
 		var name_label := UIBuild.label(spec.label)
@@ -153,7 +166,7 @@ func _row(page: Container, text: String) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
 	var l := UIBuild.label(text)
-	l.custom_minimum_size.x = 200
+	l.custom_minimum_size.x = 225
 	row.add_child(l)
 	page.add_child(row)
 	return row

@@ -36,6 +36,19 @@ def main():
         if new != text:
             open(path, "w").write(new)
             n += 1
+    # interface pieces are drawn at many sizes: sharp, with mipmaps
+    for path in glob.glob(os.path.join(ROOT, "assets/codex/kit", "*", "*.png.import")):
+        text = open(path).read()
+        new = re.sub(r"mipmaps/generate=\w+", "mipmaps/generate=true", text)
+        if new != text:
+            open(path, "w").write(new)
+            n += 1
+    for path in glob.glob(os.path.join(ROOT, "assets/audio/music", "*.ogg.import")):
+        text = open(path).read()
+        new = re.sub(r"loop=\w+", "loop=true", text)
+        if new != text:
+            open(path, "w").write(new)
+            n += 1
     print("changed", n)
 
 

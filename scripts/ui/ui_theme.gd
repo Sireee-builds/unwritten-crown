@@ -50,6 +50,30 @@ static func build() -> Theme:
 			if pair[0] == "disabled":
 				painted.modulate_color = Color(0.55, 0.55, 0.55)
 			t.set_stylebox(pair[0], "Button", painted)
+	# Named buttons: gold for the main choice, silver for the quieter ones.
+	for kind in [["PrimaryButton", "primary", 0.0, 0.2], ["SecondaryButton", "secondary", 0.06, 0.06]]:
+		t.set_type_variation(kind[0], "Button")
+		for state in [["normal", ""], ["hover", "_hover"], ["pressed", "_pressed"], ["hover_pressed", "_pressed"], ["disabled", "_disabled"], ["focus", "_hover"]]:
+			var face := HdBox.create("buttons/%s%s" % [kind[1], state[1]], HdBox.Mode.ACROSS, 44.0, Vector2(20, 6))
+			face.over_top = kind[2]
+			face.over_bottom = kind[3]  # the ribbons hang below the frame
+			t.set_stylebox(state[0], kind[0], face)
+	t.set_color("font_color", "PrimaryButton", Palette.GOLD.lightened(0.25))
+	t.set_color("font_focus_color", "PrimaryButton", Palette.GOLD.lightened(0.4))
+	t.set_color("font_hover_color", "PrimaryButton", Palette.GOLD.lightened(0.4))
+
+	# Typing fields and scroll bars
+	for state in [["normal", Palette.ASHEN], ["read_only", Palette.ASHEN], ["focus", Palette.GOLD]]:
+		var field := _box(Color(0.03, 0.03, 0.045, 0.85), Color(state[1], 0.9), 1, 5, Vector2(14, 6))
+		field.draw_center = state[0] != "focus"
+		t.set_stylebox(state[0], "LineEdit", field)
+	for state in ["scroll", "scroll_focus"]:
+		t.set_stylebox(state, "VScrollBar", HdBox.create("ui/scroll_track", HdBox.Mode.DOWN, 40.0, Vector2(6, 0)))
+	for state in ["grabber", "grabber_highlight", "grabber_pressed"]:
+		var handle := HdBox.create("ui/scroll_grabber", HdBox.Mode.DOWN, 36.0, Vector2(6, 16))
+		handle.tint = Color.WHITE if state == "grabber" else Color(1.25, 1.2, 1.1)
+		t.set_stylebox(state, "VScrollBar", handle)
+
 	var tip := Art.frame("tooltip", 10.0, 12.0, 8.0)
 	if tip != null:
 		t.set_stylebox("panel", "TooltipPanel", tip)

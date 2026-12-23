@@ -36,15 +36,78 @@ static func label(text: String, variation: StringName = &"", wrap := false) -> L
 	return l
 
 
-static func button(text: String, min_width := 160.0) -> Button:
+## A text button. `main` marks the choice the player most likely wants.
+static func button(text: String, min_width := 160.0, main := false) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(min_width, 44)
+	b.theme_type_variation = &"PrimaryButton" if main else &"SecondaryButton"
 	return b
+
+
+## A button that is only a picture from the kit, such as an arrow.
+static func icon_button(art: String, side: float, tip: String, hover := "", pressed := "") -> Button:
+	var b := Button.new()
+	b.tooltip_text = tip
+	b.custom_minimum_size = Vector2(side, side)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	for state in ["normal", "hover", "focus", "pressed", "hover_pressed", "disabled"]:
+		var name := art
+		if state in ["hover", "focus"] and hover != "":
+			name = hover
+		elif "pressed" in state and pressed != "":
+			name = pressed
+		var face := HdBox.create("buttons/" + name, HdBox.Mode.WHOLE)
+		if state == "disabled":
+			face.tint = Color(0.42, 0.42, 0.45)
+		elif "pressed" in state and pressed == "":
+			face.tint = Color(0.8, 0.8, 0.8)
+		elif state in ["hover", "focus"] and hover == "":
+			face.tint = Color(1.3, 1.25, 1.1)
+		b.add_theme_stylebox_override(state, face)
+	return b
+
+
+## A small picture from the kit (stat, resource or time of day).
+static func icon(path: String, side := 18.0) -> TextureRect:
+	var r := TextureRect.new()
+	r.texture = Art.codex("kit/%s.png" % path)
+	r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	r.custom_minimum_size = Vector2(side, side)
+	r.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return r
+
+
+## The two background tunes to choose from. The gold button is the one playing.
+static func theme_picker(width := 112.0, height := 34.0) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var buttons: Array[Button] = []
+	for i in AudioManager.THEMES.size():
+		var b := button("Theme %d" % (i + 1), width)
+		b.custom_minimum_size.y = height
+		b.add_theme_font_size_override("font_size", 14)
+		AudioManager.wire_button(b)
+		row.add_child(b)
+		buttons.append(b)
+	var show := func() -> void:
+		for i in buttons.size():
+			buttons[i].theme_type_variation = &"PrimaryButton" if i == AudioManager.theme_index() else &"SecondaryButton"
+	for i in buttons.size():
+		buttons[i].pressed.connect(func() -> void:
+			SettingsManager.set_value("audio", "theme", i + 1)
+			show.call())
+	show.call()
+	return row
 
 
 ## Gives a tab button its painted look; the open tab is the disabled one.
 static func style_tab(b: Button, active: bool) -> void:
+	b.theme_type_variation = &""
 	b.add_theme_color_override("font_disabled_color", Palette.GOLD)
 	var idle := Art.frame("tab", 9.0, 16.0, 8.0)
 	var open := Art.frame("tab_active", 9.0, 16.0, 8.0)
@@ -62,24 +125,20 @@ static func window_frame(panel: PanelContainer, pad := 26.0) -> void:
 		panel.add_theme_stylebox_override("panel", box)
 
 
+## The silver frame and gold filling of a quest's progress.
+static func style_progress(bar: ProgressBar, tint := Color.WHITE) -> void:
+	var fill := HdBox.create("ui/progress_fill", HdBox.Mode.ACROSS, 14.0)
+	fill.tint = tint
+	bar.add_theme_stylebox_override("background", HdBox.create("ui/progress_frame", HdBox.Mode.ACROSS, 14.0))
+	bar.add_theme_stylebox_override("fill", fill)
+
+
 ## The round "X" that closes a window.
 static func close_button(action: Callable) -> Button:
-	var b := Button.new()
+	var b := icon_button("close", 36, "Close (Esc)", "close_hover", "close_pressed")
 	b.name = "Close"
-	b.text = "X"
-	b.tooltip_text = "Close (Esc)"
-	b.custom_minimum_size = Vector2(36, 36)
-	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.focus_mode = Control.FOCUS_NONE
 	b.set_meta("key", "close")
-	for state in ["normal", "hover", "pressed"]:
-		var s := StyleBoxFlat.new()
-		s.bg_color = Color("8e3935") if state != "normal" else Color(0.16, 0.08, 0.09, 0.95)
-		s.border_color = Palette.GOLD
-		s.set_border_width_all(1)
-		s.set_corner_radius_all(18)
-		b.add_theme_stylebox_override(state, s)
-	b.add_theme_font_override("font", UITheme.FONT_BODY_BOLD)
 	b.pressed.connect(action)
 	return b
 

@@ -24,7 +24,7 @@ func interact_position() -> Vector2:
 
 
 func interact_prompt() -> String:
-	return "Enter %s" % label
+	return "Enter"
 
 
 func can_interact() -> bool:

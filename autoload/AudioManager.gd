@@ -16,7 +16,7 @@ const SWINGS := [
 ## How far the music dips while someone speaks.
 const DUCK_DB := -7.0
 ## Spoken lines: a higher number interrupts a lower one.
-const VOICE_PRIORITY := {"attack": 0, "dodge": 0, "hurt": 1, "ability": 2, "level_up": 3, "defeat": 4}
+const VOICE_PRIORITY := {"attack": 0, "dodge": 0, "hurt": 1, "ability": 2, "talk": 2, "level_up": 3, "defeat": 4}
 
 const SFX := {
 	&"ui_hover": preload("res://assets/audio/sfx/ui_hover.wav"),
@@ -54,8 +54,8 @@ const SFX := {
 	&"shockwave": preload("res://assets/audio/sfx/shockwave.wav"),
 	&"charge": preload("res://assets/audio/sfx/charge.wav"),
 }
-const MUSIC_MAIN_THEME := "res://assets/audio/music/main_theme.wav"
-const MUSIC_GREENFIELD := "res://assets/audio/music/greenfield.wav"
+## The background tunes the player picks from in the settings.
+const THEMES := ["res://assets/audio/music/theme_1.ogg", "res://assets/audio/music/theme_2.ogg"]
 
 var _music_players: Array[AudioStreamPlayer] = []
 var _active_music := 0
@@ -105,6 +105,16 @@ func set_bus_volume(bus: StringName, linear: float) -> void:
 		return
 	AudioServer.set_bus_volume_db(index, linear_to_db(maxf(linear, 0.0001)))
 	AudioServer.set_bus_mute(index, linear <= 0.001)
+
+
+## Which of THEMES the player has chosen.
+func theme_index() -> int:
+	return clampi(int(SettingsManager.get_value("audio", "theme")) - 1, 0, THEMES.size() - 1)
+
+
+## Plays the chosen background tune. It carries on from screen to screen.
+func play_theme(fade := 1.5) -> void:
+	play_music(THEMES[theme_index()], fade)
 
 
 ## Crossfades to the track at `path`. Does nothing if it is already playing.
@@ -185,7 +195,19 @@ func play_voice(voice: String, line: String, kind := "ability") -> bool:
 		return false
 	if _voice.playing and priority == 0:
 		return false  # shouts never cut each other off
-	var path := voice_path(voice, line)
+	return _speak(voice_path(voice, line), priority)
+
+
+## A villager's everyday line; `n` counts from 0, in the order of npcs.json.
+func play_npc_line(npc: String, n: int) -> bool:
+	return _speak("res://assets/audio/voice/npc/%s_%d.wav" % [npc, n + 1], VOICE_PRIORITY.talk)
+
+
+func stop_voice() -> void:
+	_voice.stop()
+
+
+func _speak(path: String, priority: int) -> bool:
 	if not ResourceLoader.exists(path):
 		return false
 	_voice_priority = priority
@@ -253,9 +275,11 @@ func _ensure_bus(bus: StringName) -> void:
 	AudioServer.set_bus_send(index, BUS_MASTER)
 
 
-func _on_setting_changed(section: String, _key: String, _value: Variant) -> void:
+func _on_setting_changed(section: String, key: String, _value: Variant) -> void:
 	if section == "audio":
 		apply_volumes()
+		if key == "theme":
+			play_theme(0.8)
 
 
 func _exit_tree() -> void:
