@@ -36,6 +36,7 @@ static func create(kind: String, from: Vector2, direction: Vector2) -> Projectil
 			p._sprite.texture = load("res://assets/fx/arcane_bolt.png")
 			p._sprite.hframes = 4
 			p.speed = 330.0
+	Hd.fit(p._sprite)
 	p.add_child(p._sprite)
 	p.z_index = 3
 	return p

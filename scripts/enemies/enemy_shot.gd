@@ -17,6 +17,7 @@ static func create(from: Vector2, direction: Vector2, atk: float, player: Node) 
 	s.z_index = 3
 	var sprite := Sprite2D.new()
 	sprite.texture = load("res://assets/fx/stone.png")
+	Hd.fit(sprite)
 	s.add_child(sprite)
 	return s
 

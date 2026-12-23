@@ -15,7 +15,8 @@ static func create(id: String, at: Vector2, sprites: Dictionary) -> Chest:
 	c.position = at
 	c._sprite = Sprite2D.new()
 	c._sprite.centered = false
-	c._sprite.offset = Vector2(-sprites.chest.ox, -sprites.chest.oy)
+	c._sprite.offset = Vector2(-sprites.chest.ox, -sprites.chest.oy) * Hd.PX
+	Hd.fit(c._sprite)
 	c.add_child(c._sprite)
 	return c
 

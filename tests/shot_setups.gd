@@ -290,3 +290,80 @@ func before_world_grove() -> void:
 func world_grove(scene: Node) -> void:
 	_equip_all()
 	_go(scene, Vector2(3720, 420))
+
+
+func _indoors(scene: Node, key: String) -> void:
+	await scene.enter(key, scene.player.position, false)
+	scene.player.position = scene.rooms.room(key).position + Vector2(224, 214)
+	scene.player.rig.face(Vector2.DOWN)
+
+
+func before_world_home() -> void:
+	before_world_village()
+
+
+func world_home(scene: Node) -> void:
+	await _indoors(scene, "cottage")
+
+
+func before_world_shopin() -> void:
+	before_world_village()
+
+
+func world_shopin(scene: Node) -> void:
+	await _indoors(scene, "shop")
+
+
+func before_world_hall() -> void:
+	before_world_village()
+
+
+func world_hall(scene: Node) -> void:
+	await _indoors(scene, "hall")
+
+
+func before_world_smithy() -> void:
+	before_world_village()
+
+
+func world_smithy(scene: Node) -> void:
+	await _indoors(scene, "forge")
+
+
+func before_world_lake() -> void:
+	before_world_village()
+
+
+func world_lake(scene: Node) -> void:
+	scene.player.position = Vector2(128.5 * 32, 76.6 * 32)
+	scene.camera.reset_smoothing()
+
+
+func before_world_doorstep() -> void:
+	before_world_village()
+
+
+func world_doorstep(scene: Node) -> void:
+	scene.player.position = Vector2(43.1 * 32 + 40, 69.9 * 32 + 26)
+	scene.camera.reset_smoothing()
+
+
+func before_world_square() -> void:
+	before_world_village()
+
+
+func world_square(scene: Node) -> void:
+	scene.player.position = Vector2(48.0 * 32, 57.6 * 32)
+	scene.camera.reset_smoothing()
+
+
+func before_world_talk() -> void:
+	before_world_village()
+
+
+func world_talk(scene: Node) -> void:
+	for n in scene.get_tree().get_nodes_in_group("npcs"):
+		if n.npc_id == "elder":
+			scene.player.position = n.position + Vector2(0, 26)
+			scene.camera.reset_smoothing()
+			n.interact(scene)

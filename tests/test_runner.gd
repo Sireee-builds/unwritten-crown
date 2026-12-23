@@ -40,6 +40,7 @@ func _run() -> void:
 	await _test_world_movement()
 	await _test_world_combat()
 	await _test_world_quests()
+	await _test_houses()
 	_test_progression()
 	_test_phase_four()
 	_test_voices()
@@ -540,6 +541,29 @@ func _test_world_quests() -> void:
 	check(world.current_area == "Old Forest Ruins" and QuestManager.progress(&"q004_eyes_on_the_forest")[0] == 1,
 		"reaching the ruins counts for the elder")
 	world.hud.close_dialogue()
+	p.position = world.home_spot
+
+
+func _test_houses() -> void:
+	print("Walking into houses")
+	var world := get_tree().current_scene
+	var p: Player = world.player
+	var doors := get_tree().get_nodes_in_group("doors")
+	check(doors.size() == 10, "every house in Ashbrook has a door")
+	for door in doors:
+		var key: String = door.room
+		p.position = door.position + Vector2(0, 4)
+		await world.enter(key, door.position, false)
+		check(world.indoors == key and world.rooms.room(key).has_point(p.position), "going into the %s" % key)
+		check(world.map_position() == door.position, "the maps keep showing the doorstep")
+		p.use_test_input = true
+		p.test_input = Vector2.DOWN
+		var until := Time.get_ticks_msec() + 4000  # the fades take real time
+		while (world.indoors != "" or world._moving) and Time.get_ticks_msec() < until:
+			await get_tree().process_frame
+		p.test_input = Vector2.ZERO
+		check(world.indoors == "" and p.position.distance_to(door.position) < 40.0, "and walking out of the %s again" % key)
+	p.use_test_input = false
 	p.position = world.home_spot
 
 

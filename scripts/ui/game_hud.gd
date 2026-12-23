@@ -49,6 +49,7 @@ var _banner_sub: Label
 var _banner_back: TextureRect
 var _dialogue: PanelContainer
 var _dlg_portrait: CharacterView
+var _dlg_painted: TextureRect
 var _dlg_name: Label
 var _dlg_title: Label
 var _dlg_text: Label
@@ -333,7 +334,7 @@ func _refresh_clock() -> void:
 
 ## Draws the neighbourhood around the player in the corner.
 func _draw_minimap(c: Control) -> void:
-	var p: Vector2 = world.player.position
+	var p: Vector2 = world.map_position()
 	var scale := MINI_ZOOM
 	var origin := c.size / 2.0 - p / MINI_SCALE * scale
 	var to_screen := func(world_pos: Vector2) -> Vector2: return origin + world_pos / MINI_SCALE * scale
@@ -653,6 +654,12 @@ func _build_dialogue() -> void:
 	_dlg_portrait.pixel_scale = 1
 	_dlg_portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(_dlg_portrait)
+	_dlg_painted = TextureRect.new()
+	_dlg_painted.custom_minimum_size = Vector2(128, 128)
+	_dlg_painted.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_dlg_painted.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_dlg_painted.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(_dlg_painted)
 	var box := VBoxContainer.new()
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", 6)
@@ -685,9 +692,13 @@ func _build_dialogue() -> void:
 ## Shows pages of text; the last page gets `buttons` ([label, callable] pairs).
 func _show_dialogue(speaker: String, title: String, pages: Array, buttons: Array, portrait := {}) -> void:
 	_dlg_name.text = speaker
+	_dlg_name.get_parent().visible = speaker != ""  # narration has no name plate
 	_dlg_title.text = title
-	_dlg_portrait.visible = not portrait.is_empty()
-	if not portrait.is_empty():
+	var painted: Texture2D = Art.codex("portraits/%s.png" % portrait.id) if portrait.has("id") else null
+	_dlg_painted.visible = painted != null
+	_dlg_painted.texture = painted
+	_dlg_portrait.visible = not portrait.is_empty() and painted == null
+	if _dlg_portrait.visible:
 		_dlg_portrait.show_character(portrait.appearance, portrait.get("class", ""))
 	_dlg_pages = pages.duplicate()
 	_dlg_final = func() -> void: _set_buttons(buttons)
@@ -733,7 +744,7 @@ func narrate(lines: Array) -> void:
 
 
 func open_npc(npc: Npc) -> void:
-	var portrait := {"appearance": npc.rig_appearance(), "class": str(npc.def.get("class", ""))}
+	var portrait := {"id": npc.npc_id, "appearance": npc.rig_appearance(), "class": str(npc.def.get("class", ""))}
 	var title := str(npc.def.get("title", ""))
 	for q in npc.quests():
 		var id := StringName(q)
@@ -803,7 +814,7 @@ func _turn_in(id: StringName, npc: Npc) -> void:
 	var def := QuestManager.definition(id)
 	_show_dialogue(npc.display_name(), str(npc.def.get("title", "")),
 		["Quest complete: %s\n%s" % [def.name, "   ".join(parts)]], [["Farewell", close_dialogue]],
-		{"appearance": npc.rig_appearance(), "class": str(npc.def.get("class", ""))})
+		{"id": npc.npc_id, "appearance": npc.rig_appearance(), "class": str(npc.def.get("class", ""))})
 	_refresh_status()
 	_refresh_tracker()
 

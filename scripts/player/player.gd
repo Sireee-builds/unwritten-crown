@@ -75,7 +75,8 @@ func _ready() -> void:
 	refresh_gear()
 	_aura = Sprite2D.new()
 	_aura.texture = load("res://assets/fx/ring_gold.png")
-	_aura.scale = Vector2(0.62, 0.32)
+	_aura.scale = Vector2(0.62, 0.32) / Hd.PX
+	_aura.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_aura.position = Vector2(0, -2)
 	_aura.visible = false
 	_aura.show_behind_parent = true

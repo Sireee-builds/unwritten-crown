@@ -1,11 +1,11 @@
 [gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scenes/ui/menu_background.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/environments/menu/sky.png" id="2_sky"]
-[ext_resource type="Texture2D" path="res://assets/environments/menu/mountains.png" id="3_mountains"]
-[ext_resource type="Texture2D" path="res://assets/environments/menu/castle.png" id="4_castle"]
-[ext_resource type="Texture2D" path="res://assets/environments/menu/village.png" id="5_village"]
-[ext_resource type="Texture2D" path="res://assets/environments/menu/trees.png" id="6_trees"]
+[ext_resource type="Texture2D" path="res://assets/codex/menu/sky.png" id="2_sky"]
+[ext_resource type="Texture2D" path="res://assets/codex/menu/mountains.png" id="3_mountains"]
+[ext_resource type="Texture2D" path="res://assets/codex/menu/castle.png" id="4_castle"]
+[ext_resource type="Texture2D" path="res://assets/codex/menu/village.png" id="5_village"]
+[ext_resource type="Texture2D" path="res://assets/codex/menu/trees.png" id="6_trees"]
 
 [node name="MenuBackground" type="Control"]
 layout_mode = 3

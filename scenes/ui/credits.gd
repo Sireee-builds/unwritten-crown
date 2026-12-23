@@ -12,7 +12,9 @@ const CREDITS := [
 	["text", "Sireee-builds, with Claude (Anthropic)"],
 	["gap", ""],
 	["gold", "Pixel art, music and sound"],
-	["text", "Generated entirely in code by the Python scripts in tools/"],
+	["text", "World, interiors, interface and title art: painted with OpenAI Codex"],
+	["text", "Enemy sprites: PixelLab"],
+	["text", "Characters, music and most sounds: generated in code (tools/)"],
 	["gap", ""],
 	["gold", "Voices and sword effects"],
 	["text", "Powered by VARCO Sound (NC AI)"],
@@ -49,6 +51,13 @@ func _ready() -> void:
 	top_gap.custom_minimum_size.y = 180
 	list.add_child(top_gap)
 	for entry in CREDITS:
+		if entry[0] == "gap":
+			var line := TextureRect.new()
+			line.texture = load("res://assets/codex/menu_ui/menu_divider.png")
+			line.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+			line.custom_minimum_size = Vector2(0, 40)
+			list.add_child(line)
+			continue
 		var kind: String = entry[0]
 		var node: Control
 		match kind:
