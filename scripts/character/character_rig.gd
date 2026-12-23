@@ -25,6 +25,8 @@ var _time := 0.0
 var _frame := 0
 var _flash := 0.0
 var _last_row := -1
+var _habit := -1.0  # seconds into the habit, below zero when not doing it
+var _painted: Sprite2D  # a villager drawn whole, instead of in layers
 
 
 func _init() -> void:
@@ -87,6 +89,26 @@ func build(appearance: Dictionary, class_id: String, gear := {}, villager := fal
 	_apply()
 
 
+## Shows a villager's own sheet (tools/villager_sheet.py): rows down, up, side;
+## columns idle 0-7, walk 8-15, their own habit 16-27; two texture pixels for every game pixel.
+func paint(sheet: Texture2D) -> void:
+	_painted = Sprite2D.new()
+	_painted.texture = sheet
+	_painted.hframes = 28
+	_painted.vframes = 3
+	_painted.centered = false
+	_painted.offset = Vector2(-48, -100)
+	Hd.fit(_painted, 2.0)
+	add_child(_painted)
+	_apply()
+
+
+## Plays the villager's own habit once: wiping hands, checking a bow, and so on.
+func do_habit() -> void:
+	if _painted != null and not moving and _habit < 0.0:
+		_habit = 0.0
+
+
 func face(dir: Vector2) -> void:
 	if dir.length_squared() < 0.0001:
 		return
@@ -102,7 +124,20 @@ func flash(seconds := 0.12) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta * (walk_speed_scale if moving else 1.0)
-	if moving:
+	if _painted != null:
+		if moving:
+			_habit = -1.0
+			_frame = 8 + int(_time / 0.1) % 8
+		elif _habit >= 0.0:
+			_habit += delta
+			_frame = 16 + int(_habit / 0.13)
+			if _frame > 27:
+				_habit = -1.0
+				_frame = 0
+				_time = 0.0
+		else:
+			_frame = int(_time / 0.22) % 8
+	elif moving:
 		_frame = 2 + int(_time / WALK_TIME) % 4
 	else:
 		_frame = int(_time / IDLE_TIME) % 2
@@ -113,6 +148,10 @@ func _process(delta: float) -> void:
 
 func _apply() -> void:
 	var row := 0 if facing == Facing.DOWN else 1 if facing == Facing.UP else 2
+	if _painted != null:
+		_painted.frame = row * 28 + _frame
+		_painted.flip_h = facing == Facing.LEFT
+		return
 	# Seen from behind, the weapon is in front of nothing and the cape covers the back.
 	for i in _sprites.size():
 		var s := _sprites[i]

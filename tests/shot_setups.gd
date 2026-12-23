@@ -587,3 +587,29 @@ func before_world_cuts() -> void:
 
 func world_cuts(scene: Node) -> void:
 	_cast(scene, "assassin", "thousand_cuts")
+
+
+func before_world_mira() -> void:
+	before_world_village()
+
+
+## Mira on her way across the village.
+func world_mira(scene: Node) -> void:
+	for n in scene.get_tree().get_nodes_in_group("npcs"):
+		if n.npc_id == "mother":
+			_go(scene, n.position + Vector2(90, 20))
+			n._head_for([1602, 2246, "right"])
+
+
+func before_world_mirahome() -> void:
+	before_world_village()
+
+
+## Mira indoors, by the fire.
+func world_mirahome(scene: Node) -> void:
+	for n in scene.get_tree().get_nodes_in_group("npcs"):
+		if n.npc_id == "mother":
+			n._goal = ["home"]
+			n._go_in()
+			scene.enter("cottage", n.door, false)
+			scene.player.position += Vector2(-40, -40)

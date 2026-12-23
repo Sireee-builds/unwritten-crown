@@ -363,7 +363,7 @@ func _draw_minimap(c: Control) -> void:
 	var taken: Array[Vector2] = []
 	var people: Array = []
 	for n in get_tree().get_nodes_in_group("npcs"):
-		var at: Vector2 = to_screen.call(n.position)
+		var at: Vector2 = to_screen.call(n.map_position())
 		people.append([n.marker(), at])
 		taken.append(at)
 	for group in ["doors", "gather"]:

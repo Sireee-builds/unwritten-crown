@@ -4,7 +4,6 @@
   "mother": {
    "name": "Mira",
    "title": "Your mother",
-   "wander": 0,
    "appearance": {
     "presentation": "feminine",
     "hairstyle": "braid",
@@ -25,12 +24,19 @@
     "Mind the road, love. The wolves have been bold this year.",
     "Your father would have been proud of you, you know.",
     "There is bread in the basket if you need it."
+   ],
+   "house": ["cottage", 1379, 2237],
+   "day": [
+    [1459, 2269, "down"],
+    [1764, 1914, "right"],
+    [1672, 1834, "up"],
+    [1602, 2246, "right"],
+    ["home"]
    ]
   },
   "hunter": {
    "name": "Bram Holloway",
    "title": "Village Hunter",
-   "wander": 0,
    "appearance": {
     "presentation": "masculine",
     "hairstyle": "short",
@@ -48,12 +54,18 @@
     "Slimes are slow. Wolves are not. Learn the difference before it learns you.",
     "Watch a beast before it strikes. It always tells you first.",
     "The grasslands north of here are where you learn. The forest is where you are tested."
+   ],
+   "house": ["lodge", 1427, 1789],
+   "day": [
+    [1517, 1837, "down"],
+    [1690, 1724, "up"],
+    [1420, 1880, "left"],
+    ["home"]
    ]
   },
   "elder": {
    "name": "Elder Osric",
    "title": "Village Elder",
-   "wander": 0,
    "appearance": {
     "presentation": "masculine",
     "hairstyle": "shaved",
@@ -73,12 +85,19 @@
     "Ashbrook has stood two hundred years. It will stand two hundred more, if its children are brave.",
     "The old ruins in the forest belonged to a people the crown forgot.",
     "Goblins to the east, and older things beyond them. Be sure of yourself before you go."
+   ],
+   "house": ["hall", 1824, 1709],
+   "day": [
+    [1798, 1747, "down"],
+    [1702, 2004, "down"],
+    [1822, 1914, "left"],
+    [1716, 1724, "up"],
+    ["home"]
    ]
   },
   "farmer": {
    "name": "Hale",
    "title": "Farmer",
-   "wander": 0,
    "appearance": {
     "presentation": "neutral",
     "hairstyle": "messy",
@@ -94,12 +113,19 @@
    "lines": [
     "Wheat's coming in well, if the boars leave any of it.",
     "Carts to the capital have stopped since the rockfall on the west road."
+   ],
+   "house": ["farmhouse", 3040, 2054],
+   "day": [
+    [2576, 1900, "down"],
+    [2912, 1924, "up"],
+    [3120, 1944, "right"],
+    [2483, 2116, "up"],
+    ["home"]
    ]
   },
   "villager_1": {
    "name": "Wenna",
    "title": "Weaver",
-   "wander": 70,
    "appearance": {
     "presentation": "feminine",
     "hairstyle": "braid",
@@ -113,12 +139,19 @@
    "lines": [
     "Fine wool needs patience. So does everything worth having.",
     "Tansy's shop is south of the square. She drives a hard bargain."
+   ],
+   "house": ["house_stone", 2157, 2157],
+   "day": [
+    [1926, 2042, "down"],
+    [1898, 1834, "up"],
+    [1882, 2004, "down"],
+    [1822, 1914, "left"],
+    ["home"]
    ]
   },
   "villager_2": {
    "name": "Corin",
    "title": "Carter",
-   "wander": 80,
    "appearance": {
     "presentation": "masculine",
     "hairstyle": "messy",
@@ -132,12 +165,19 @@
    "lines": [
     "West road's blocked by a rockfall. Until it is cleared, Ashbrook is the edge of the world.",
     "Bram says the wolves have a den up north-east. I say stay out of it."
+   ],
+   "house": ["house_tile", 1952, 2214],
+   "day": [
+    [1766, 2061, "down"],
+    [2061, 2196, "up"],
+    [1764, 1914, "right"],
+    [1690, 1724, "up"],
+    ["home"]
    ]
   },
   "villager_3": {
    "name": "Pell",
    "title": "Apprentice smith",
-   "wander": 60,
    "appearance": {
     "presentation": "neutral",
     "hairstyle": "ponytail",
@@ -151,12 +191,19 @@
    "lines": [
     "Master Brannoc lets me work the bellows now. Only the bellows.",
     "Slime gel makes a decent quench, if you can stand the smell."
+   ],
+   "house": ["house_tile", 2138, 1760],
+   "day": [
+    [2195, 1824, "down"],
+    [2366, 1834, "left"],
+    [1884, 1834, "up"],
+    [1822, 1914, "left"],
+    ["home"]
    ]
   },
   "shopkeeper": {
    "name": "Tansy",
    "title": "Shopkeeper",
-   "wander": 0,
    "service": "shop",
    "quests": [],
    "appearance": {
@@ -171,12 +218,18 @@
    "lines": [
     "Bread's fresh, potions are bitter, prices are fair.",
     "Back in one piece? Then you can afford to stock up."
+   ],
+   "house": ["shop", 1648, 2195],
+   "day": [
+    [1651, 2250, "down"],
+    [1584, 2238, "up"],
+    [1704, 1834, "up"],
+    ["home"]
    ]
   },
   "blacksmith": {
    "name": "Brannoc",
    "title": "Blacksmith",
-   "wander": 0,
    "service": "smith",
    "quests": [
     "q009_ore_for_the_forge"
@@ -193,6 +246,13 @@
    "lines": [
     "Good steel is patient work. So is earning it.",
     "Gold and ore, and I'll make that gear of yours bite harder."
+   ],
+   "house": ["forge", 2304, 1738],
+   "day": [
+    [2285, 1811, "down"],
+    [2340, 1834, "up"],
+    [2400, 1792, "up"],
+    ["home"]
    ]
   }
  }

@@ -41,6 +41,7 @@ var _moving := false
 
 var _blocked := PackedByteArray()
 var _gw := 0
+var _paths: AStarGrid2D  # made when someone first needs a way
 var _gh := 0
 var _tall: Dictionary = {}  # bucket -> Array of [sprite, rect, base_y]
 var _faded: Array = []
@@ -222,6 +223,56 @@ func is_walkable(p: Vector2) -> bool:
 	if p.x < 40 or p.y < 40 or p.x > size.x - 40 or p.y > size.y - 40:
 		return false
 	return _blocked[int(p.y / CELL) * _gw + int(p.x / CELL)] == 0
+
+
+## The front door of the building of this kind that stands at `base`.
+func door_of(kind: String, base: Vector2) -> Vector2:
+	return base + Vector2(DOORS[kind], 4)
+
+
+## A way on foot between two spots in the village or on the farm, around houses,
+## fences and the well. Straight where nothing is in between.
+func route(from: Vector2, to: Vector2) -> Array[Vector2]:
+	if _paths == null:
+		_paths = AStarGrid2D.new()
+		_paths.region = Rect2i(Vector2i(_safe.position / CELL), Vector2i(_safe.size / CELL))
+		_paths.cell_size = Vector2(CELL, CELL)
+		_paths.offset = Vector2(CELL, CELL) / 2.0
+		_paths.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+		_paths.update()
+		for y in range(_paths.region.position.y, _paths.region.end.y):
+			for x in range(_paths.region.position.x, _paths.region.end.x):
+				if _blocked[y * _gw + x] != 0:
+					_paths.set_point_solid(Vector2i(x, y))
+	var way: Array[Vector2] = []
+	var points := _paths.get_point_path(_free_cell(from), _free_cell(to))
+	var at := from
+	for i in range(1, points.size()):
+		if not _clear_between(at, points[i]):
+			at = points[i - 1]
+			way.append(at)
+	way.append(to)
+	return way
+
+
+func _free_cell(p: Vector2) -> Vector2i:
+	var c := Vector2i(p / CELL).clamp(_paths.region.position, _paths.region.end - Vector2i.ONE)
+	for ring in 4:
+		for y in range(-ring, ring + 1):
+			for x in range(-ring, ring + 1):
+				var n := c + Vector2i(x, y)
+				if maxi(absi(x), absi(y)) == ring and _paths.region.has_point(n) and not _paths.is_point_solid(n):
+					return n
+	return c
+
+
+func _clear_between(a: Vector2, b: Vector2) -> bool:
+	var side := (b - a).normalized().orthogonal() * 6.0
+	for i in int(a.distance_to(b) / 6.0) + 1:
+		var p := a.move_toward(b, i * 6.0)
+		if not is_walkable(p + side) or not is_walkable(p - side):
+			return false
+	return true
 
 
 func in_safe_zone(p: Vector2) -> bool:
