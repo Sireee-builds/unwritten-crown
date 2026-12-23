@@ -64,7 +64,7 @@ func _physics_process(delta: float) -> void:
 			velocity = velocity.move_toward(Vector2.ZERO, 400 * delta)
 			if alive and dist < float(data.detect):
 				engaged = true
-				AudioManager.play_sfx(&"roar")
+				cry("call", 0.92)
 				_cooldown = 1.0
 				_set_state(State.CHASE)
 		State.CHASE:
@@ -156,7 +156,7 @@ func start_move(which: String, to_player: Vector2) -> void:
 	_attack_dir = to_player.normalized() if to_player != Vector2.ZERO else Vector2.RIGHT
 	_set_state(State.WINDUP)
 	if which == "shockwave" or which == "summon":
-		AudioManager.play_sfx(&"roar", 0.08)
+		cry("call")
 
 
 func _telegraph_move(t: float) -> void:
@@ -270,7 +270,7 @@ func take_hit(amount: int, crit: bool, from_pos: Vector2, _knockback := 0.0, _st
 			_telegraph.color.a = 0.25
 		if not enraged and hp <= max_hp / 2:
 			enraged = true
-			AudioManager.play_sfx(&"roar")
+			cry("call", 0.92)
 			if world != null:
 				world.hud.toast("The beast is enraged!", Palette.EMBER.lightened(0.3))
 
@@ -280,6 +280,7 @@ func _die() -> void:
 	_wave = -1.0
 	_wave_ring.visible = false
 	EventManager.set_flag(FLAG)
+	cry("call", 0.8)
 	for m in _minions:
 		if is_instance_valid(m) and m.is_alive():
 			m.queue_free()

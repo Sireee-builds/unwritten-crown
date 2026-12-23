@@ -4,7 +4,7 @@ extends Node
 const BUS_MASTER := &"Master"
 const BUS_MUSIC := &"Music"
 const BUS_SFX := &"SFX"
-const SFX_POOL_SIZE := 8
+const SFX_POOL_SIZE := 12
 const BUS_VOICE := &"Voice"
 ## Sword swings take turns (never the same one twice running).
 const SWINGS := [
@@ -25,8 +25,6 @@ const SFX := {
 	&"ui_start": preload("res://assets/audio/sfx/ui_start.wav"),
 	&"swing": preload("res://assets/audio/sfx/swing.wav"),
 	&"hit": preload("res://assets/audio/sfx/hit.wav"),
-	&"slime_hurt": preload("res://assets/audio/sfx/slime_hurt.wav"),
-	&"beast_hurt": preload("res://assets/audio/sfx/beast_hurt.wav"),
 	&"enemy_die": preload("res://assets/audio/sfx/enemy_die.wav"),
 	&"player_hurt": preload("res://assets/audio/sfx/player_hurt.wav"),
 	&"bow": preload("res://assets/audio/sfx/bow.wav"),
@@ -48,12 +46,13 @@ const SFX := {
 	&"shop_bell": preload("res://assets/audio/sfx/shop_bell.wav"),
 	&"chest": preload("res://assets/audio/sfx/chest.wav"),
 	&"mine": preload("res://assets/audio/sfx/mine.wav"),
-	&"goblin_hurt": preload("res://assets/audio/sfx/goblin_hurt.wav"),
-	&"roar": preload("res://assets/audio/sfx/roar.wav"),
 	&"slam": preload("res://assets/audio/sfx/slam.wav"),
 	&"shockwave": preload("res://assets/audio/sfx/shockwave.wav"),
 	&"charge": preload("res://assets/audio/sfx/charge.wav"),
 }
+## How many takes there are of each creature sound.
+const CREATURES := {"beast_call": 5, "beast_hurt": 3, "wolf_call": 5, "wolf_hurt": 4,
+	"slime_call": 3, "slime_hurt": 4, "goblin_call": 4, "goblin_hurt": 4}
 ## The background tunes the player picks from in the settings.
 const THEMES := ["res://assets/audio/music/theme_1.ogg", "res://assets/audio/music/theme_2.ogg"]
 
@@ -67,6 +66,7 @@ var _voice_priority := 0
 var _voice_cache: Dictionary = {}
 var _last_variant: Dictionary = {}
 var _duck := 0.0
+var _creature_quiet: Dictionary = {}  # when each creature sound may play again
 
 
 func _ready() -> void:
@@ -157,6 +157,30 @@ func play_sfx(id: StringName, pitch_variance := 0.0) -> void:
 	player.stream = stream
 	player.pitch_scale = 1.0 + randf_range(-pitch_variance, pitch_variance)
 	player.play()
+
+
+## A creature's "call" (it is about to strike) or "hurt" cry. Creatures share
+## recordings at their own pitch, and a pack does not all cry out at once.
+func play_creature(voice: String, kind: String, pitch := 1.0) -> bool:
+	var key := voice + "_" + kind
+	var count: int = CREATURES.get(key, 0)
+	if count == 0:
+		push_warning("Unknown creature sound: %s" % key)
+		return false
+	var now := Time.get_ticks_msec()
+	if now < int(_creature_quiet.get(key, 0)):
+		return false
+	_creature_quiet[key] = now + (350 if kind == "call" else 130)
+	var path := "res://assets/audio/sfx/creatures/%s_%d.wav" % [key, _variant(key, count) + 1]
+	if DisplayServer.get_name() == "headless":
+		return ResourceLoader.exists(path)
+	if not _voice_cache.has(path):
+		_voice_cache[path] = load(path)
+	var player := _free_sfx_player()
+	player.stream = _voice_cache[path]
+	player.pitch_scale = pitch * randf_range(0.95, 1.05)
+	player.play()
+	return true
 
 
 ## Picks one of `count` takes, never the one picked last time for `key`.

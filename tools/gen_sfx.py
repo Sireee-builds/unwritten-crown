@@ -224,9 +224,9 @@ def charge():
 
 SOUNDS = {
     "equip": (equip, 0.5), "bag": (bag, 0.45), "coin": (coin, 0.45), "anvil": (anvil, 0.55), "shop_bell": (shop_bell, 0.4),
-    "chest": (chest, 0.6), "mine": (mine, 0.6), "goblin_hurt": (goblin_hurt, 0.45), "roar": (roar, 0.85),
+    "chest": (chest, 0.6), "mine": (mine, 0.6),
     "slam": (slam, 0.8), "shockwave": (shockwave, 0.7), "charge": (charge, 0.7),
-    "swing": (swing, 0.5), "hit": (hit, 0.7), "slime_hurt": (slime_hurt, 0.5), "beast_hurt": (beast_hurt, 0.6),
+    "swing": (swing, 0.5), "hit": (hit, 0.7),
     "enemy_die": (enemy_die, 0.6), "player_hurt": (player_hurt, 0.6), "bow": (bow, 0.55), "cast": (cast, 0.5),
     "fire": (fire, 0.6), "ice": (ice, 0.5), "heal": (heal, 0.55), "dodge": (dodge, 0.45), "pickup": (pickup, 0.5),
     "gather": (gather, 0.5), "quest_accept": (quest_accept, 0.6), "quest_complete": (quest_complete, 0.7),
