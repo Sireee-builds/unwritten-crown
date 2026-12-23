@@ -13,12 +13,23 @@ const INTERACT_RANGE := 44.0
 const ZOOM := 2.0
 ## Door position of each building, from the middle of its base.
 const DOORS := {"cottage": 0, "lodge": -2, "hall": 0, "house_tile": 0, "house_stone": -3, "farmhouse": 0, "shop": -2, "forge": -34}
-const PERIOD_TINT := {
-	TimeManager.Period.MORNING: Color(1.0, 0.96, 0.9),
-	TimeManager.Period.AFTERNOON: Color(1.0, 1.0, 1.0),
-	TimeManager.Period.EVENING: Color(0.95, 0.74, 0.62),
-	TimeManager.Period.NIGHT: Color(0.3, 0.36, 0.58),
-}
+## The colour of the light through the day: [minute, colour, how dark it is 0..1].
+const SKY := [
+	[0, Color(0.150, 0.185, 0.360), 1.0],
+	[270, Color(0.150, 0.185, 0.360), 1.0],
+	[330, Color(0.38, 0.36, 0.52), 0.7],
+	[375, Color(0.86, 0.72, 0.68), 0.15],
+	[450, Color(1.0, 0.95, 0.87), 0.0],
+	[600, Color(1.0, 1.0, 1.0), 0.0],
+	[990, Color(1.0, 1.0, 1.0), 0.0],
+	[1110, Color(1.0, 0.83, 0.66), 0.0],
+	[1200, Color(0.72, 0.52, 0.54), 0.35],
+	[1275, Color(0.33, 0.32, 0.50), 0.8],
+	[1330, Color(0.150, 0.185, 0.360), 1.0],
+	[1440, Color(0.150, 0.185, 0.360), 1.0],
+]
+const LAMP_LIGHT := Color(1.0, 0.70, 0.38)
+const MOST_LIGHTS := 14  # one piece of ground can be lit by 16 at the most
 
 var map: Dictionary
 var size := Vector2.ZERO
@@ -46,6 +57,10 @@ var _gh := 0
 var _tall: Dictionary = {}  # bucket -> Array of [sprite, rect, base_y]
 var _faded: Array = []
 var _lights: Array[PointLight2D] = []
+var _lantern: PointLight2D  # the hero's own small light
+var _lit: Array[Sprite2D] = []  # window light of every house
+var _dark := 0.0
+var _glow_tex: GradientTexture2D
 var _tint: CanvasModulate
 var _particles: CPUParticles2D
 var _area_timer := 0.0
@@ -83,26 +98,36 @@ func _ready() -> void:
 	hud.world = self
 	add_child(hud)
 	AudioManager.play_theme()
-	TimeManager.period_changed.connect(func(_p): _apply_period(false))
-	_apply_period(true)
+	TimeManager.period_changed.connect(_on_period)
+	_light_up()
 	_update_area(true)
 	if not EventManager.get_flag(&"prologue_intro_seen"):
 		EventManager.set_flag(&"prologue_intro_seen")
-		hud.narrate(_intro_lines())
+		hud.narrate("Prologue", _intro_pages())
 	else:
 		hud.toast("Welcome back, %s." % GameManager.character.get("name", "traveller"))
 	if player.rig.is_hero():
 		hud.toast("Press T to try other weapons.")
 
 
-func _intro_lines() -> Array:
+func _intro_pages() -> Array:
 	var ch := GameManager.character
 	var cls: String = GameData.get_class_data(str(ch.get("class", ""))).get("name", "")
+	var key := func(action: StringName) -> String: return InputManager.binding_label(action)
 	return [
-		"Dawn over Ashbrook. Smoke curls from the chimney of the small cottage your family calls home.",
-		"Your family has little: a vegetable patch, a few coins and each other. You have a %s's training, and the will to change that." % cls.to_lower(),
-		"Your mother is waiting by the door. The village hunter, the farmer and the elder may have work for you too. Look for the gold marks over their heads.",
-		"WASD to move, left click to attack, Q R F for skills, Space to dodge, E to talk, J for your journal, M for the map.",
+		{"title": "Dawn over Ashbrook", "text": "Smoke curls from the chimney of the small cottage your family calls home."},
+		{"title": "A Humble Beginning", "text": "Your family has little: a vegetable patch, a few coins and each other.\nYou have a %s's training, and the will to change that." % cls.to_lower()},
+		{"title": "The First Steps", "text": "Your mother is waiting by the door. The village hunter, the farmer and the elder may have work for you too.\nLook for the gold marks over their heads."},
+		{"title": "How to Play", "keys": [
+			[[key.call(&"move_up"), key.call(&"move_left"), key.call(&"move_down"), key.call(&"move_right")], "Move"],
+			[[key.call(&"interact")], "Talk and use"],
+			[["Left click"], "Attack"],
+			[[key.call(&"journal")], "Quest journal"],
+			[[key.call(&"skill_1"), key.call(&"skill_2"), key.call(&"skill_3")], "Skills"],
+			[[key.call(&"world_map")], "Map"],
+			[[key.call(&"dodge")], "Dodge"],
+			[[key.call(&"inventory")], "Bag"],
+		]},
 	]
 
 
@@ -311,6 +336,10 @@ func _build_props() -> void:
 			_tall[key].append([s, rect.grow(-4), float(p.y)])
 		if name == "lamp":
 			_add_lamp(s.position + Vector2(0, -50))
+		elif name == "campfire" or name == "furnace":
+			_add_lamp(s.position + Vector2(0, -12), 1.15, 0.85)
+		elif DOORS.has(name):
+			_add_windows(s, name, spec)
 		if DOORS.has(name):
 			var door_at := Vector2(p.x + DOORS[name], p.y + 4)
 			entities.add_child(HouseDoor.create(name, Interiors.ROOMS[name].title.to_lower().replace("tansy", "Tansy"), door_at))
@@ -371,7 +400,7 @@ func _place_player(at: Vector2) -> void:
 	camera.position = at + Vector2(0, -16)
 	camera.reset_smoothing()
 	_particles.visible = indoors == ""
-	_apply_period(true)
+	_light_up()
 	_update_area(false)
 
 
@@ -384,24 +413,51 @@ func _bucket(p: Vector2) -> Vector2i:
 	return Vector2i(int(p.x / 256.0), int(p.y / 256.0))
 
 
-func _add_lamp(at: Vector2) -> void:
+## A warm pool of light, seen only after dark. `reach` 1 is a street lamp.
+func _add_lamp(at: Vector2, reach := 1.0, power := 1.0) -> PointLight2D:
+	if _glow_tex == null:
+		var g := Gradient.new()  # bright in the middle, then a long soft edge
+		g.set_color(0, Color(1, 1, 1, 1))
+		g.set_color(1, Color(1, 1, 1, 0))
+		g.add_point(0.22, Color(1, 1, 1, 0.62))
+		g.add_point(0.5, Color(1, 1, 1, 0.24))
+		g.add_point(0.76, Color(1, 1, 1, 0.06))
+		_glow_tex = GradientTexture2D.new()
+		_glow_tex.gradient = g
+		_glow_tex.fill = GradientTexture2D.FILL_RADIAL
+		_glow_tex.fill_from = Vector2(0.5, 0.5)
+		_glow_tex.fill_to = Vector2(1.0, 0.5)
+		_glow_tex.width = 256
+		_glow_tex.height = 256
 	var light := PointLight2D.new()
-	var tex := GradientTexture2D.new()
-	var g := Gradient.new()
-	g.set_color(0, Color(1, 0.85, 0.55, 1))
-	g.set_color(1, Color(1, 0.85, 0.55, 0))
-	tex.gradient = g
-	tex.fill = GradientTexture2D.FILL_RADIAL
-	tex.fill_from = Vector2(0.5, 0.5)
-	tex.fill_to = Vector2(1.0, 0.5)
-	tex.width = 128
-	tex.height = 128
-	light.texture = tex
-	light.texture_scale = 2.4
-	light.energy = 0.0
+	light.texture = _glow_tex
+	light.texture_scale = 1.35 * reach
+	light.color = LAMP_LIGHT
 	light.position = at
+	light.enabled = false
+	light.set_meta("power", power)
 	add_child(light)
 	_lights.append(light)
+	return light
+
+
+## The house's lit panes, over the house itself so that they fade with it.
+func _add_windows(house: Sprite2D, name: String, spec: Dictionary) -> void:
+	var path := ROOT + "props/lit_%s.png" % name
+	if not ResourceLoader.exists(path):
+		return
+	var panes := Sprite2D.new()
+	panes.texture = load(path)
+	panes.centered = false
+	panes.offset = house.offset
+	panes.texture_filter = house.texture_filter
+	var bright := CanvasItemMaterial.new()
+	bright.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED  # the night does not dim it
+	panes.material = bright
+	panes.modulate.a = 0.0
+	house.add_child(panes)
+	_lit.append(panes)
+	_add_lamp(house.position + Vector2(0, -float(spec.h) * 0.2), 1.1, 0.38)
 
 
 func _build_people() -> void:
@@ -469,6 +525,7 @@ func _build_player() -> void:
 
 
 func _build_atmosphere() -> void:
+	_lantern = _add_lamp(player.position, 1.05, 0.42)
 	_tint = CanvasModulate.new()
 	add_child(_tint)
 	_particles = CPUParticles2D.new()
@@ -496,23 +553,47 @@ func _build_atmosphere() -> void:
 	camera.add_child(_particles)
 
 
-func _apply_period(instant: bool) -> void:
+func _on_period(period: TimeManager.Period) -> void:
+	if indoors == "" and period == TimeManager.Period.NIGHT:
+		hud.toast("Night falls. Lamps are lit in Ashbrook.")
+
+
+## Colours the world for the time of day, and lights the lamps after dark.
+func _light_up() -> void:
 	if indoors != "":  # lamp and hearth light, whatever the hour
 		_tint.color = Color(0.96, 0.9, 0.84)
-		for l in _lights:
-			l.energy = 0.0
-		return
-	var p := TimeManager.period()
-	var color: Color = PERIOD_TINT[p]
-	var night := p == TimeManager.Period.NIGHT
-	var dusk := p == TimeManager.Period.EVENING
-	if instant:
-		_tint.color = color
+		_dark = 0.0
 	else:
-		create_tween().tween_property(_tint, "color", color, 2.0)
-	for l in _lights:
-		l.energy = 1.5 if night else 0.8 if dusk else 0.0
-	_particles.color = Color(0.85, 1.0, 0.55) * 1.6 if night else Color(1.0, 0.96, 0.82)
+		var now := TimeManager.exact_minute()
+		for i in SKY.size() - 1:
+			if now <= SKY[i + 1][0]:
+				var t: float = (now - SKY[i][0]) / float(SKY[i + 1][0] - SKY[i][0])
+				_tint.color = SKY[i][1].lerp(SKY[i + 1][1], t)
+				_dark = lerpf(SKY[i][2], SKY[i + 1][2], t)
+				break
+	# only lights that reach the screen are on, the nearest first
+	var middle := camera.get_screen_center_position()
+	var on: Array = []
+	for i in _lights.size():
+		var l := _lights[i]
+		l.enabled = false
+		if _dark > 0.02:
+			var reach := 128.0 * l.texture_scale
+			var off := (l.position - middle).abs()
+			if off.x < 330.0 + reach and off.y < 190.0 + reach:
+				on.append([l.position.distance_squared_to(middle), i])
+	if on.size() > MOST_LIGHTS:
+		on.sort()
+		on.resize(MOST_LIGHTS)
+	for o in on:
+		var i: int = o[1]
+		var l := _lights[i]
+		l.enabled = true
+		var flicker := 1.0 if SettingsManager.calm() else 1.0 + 0.05 * sin(_shake_time * 0.21 + i * 1.9) * sin(_shake_time * 0.13 + i)
+		l.energy = _dark * float(l.get_meta("power")) * flicker
+	for w in _lit:
+		w.modulate.a = clampf(_dark * 1.6, 0.0, 1.0)
+	_particles.color = Color(1.0, 0.96, 0.82).lerp(Color(1.36, 1.6, 0.88), _dark)
 
 
 # --- frame ---------------------------------------------------------------------
@@ -524,6 +605,10 @@ func _process(delta: float) -> void:
 		leave()
 	_feel(delta)
 	_draw_smoothly()
+	if not _moving:
+		TimeManager.flow(delta)
+	_lantern.position = player.position + Vector2(0, -14)
+	_light_up()
 	_area_timer -= delta
 	if _area_timer <= 0.0:
 		_area_timer = 0.25

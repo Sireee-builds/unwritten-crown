@@ -40,6 +40,7 @@ func _run() -> void:
 	await _test_world_movement()
 	await _test_world_combat()
 	await _test_world_quests()
+	await _test_day_and_night()
 	await _test_village_life()
 	await _test_houses()
 	_test_progression()
@@ -587,6 +588,43 @@ func _test_world_combat() -> void:
 	check(get_tree().get_nodes_in_group("enemies").size() > 0, "projectiles and effects clean up without errors")
 	p.revive()
 	p.position = world.home_spot
+
+
+func _test_day_and_night() -> void:
+	print("Day and night")
+	var world := get_tree().current_scene
+	var kept := TimeManager.to_dict()
+	TimeManager.from_dict({"day": 3, "minute": 12 * 60})
+	TimeManager.flow(30.0)
+	check(TimeManager.minute_of_day == 12 * 60 + 30, "half a minute of play is half an hour by day")
+	world._light_up()
+	var noon: Color = world._tint.color
+	check(noon.v > 0.98 and not world._lantern.enabled and world._lit[0].modulate.a == 0.0, "noon is bright and no lamp is lit")
+	TimeManager.from_dict({"day": 3, "minute": 23 * 60})
+	world.player.position = world.home_spot
+	world.camera.position = world.home_spot
+	world.camera.force_update_scroll()
+	world._lantern.position = world.home_spot
+	world._light_up()
+	check(world._tint.color.v < 0.4 and world._lantern.enabled and world._lantern.energy > 0.2, "night is dark, and the hero carries a light")
+	check(world._lit.size() == 10 and world._lit.all(func(w: Sprite2D) -> bool: return w.modulate.a == 1.0), "every house has lit windows at night (%d)" % world._lit.size())
+	check(world._lights.filter(func(l: PointLight2D) -> bool: return l.enabled).size() <= world.MOST_LIGHTS, "only the lights nearby are on")
+	var last := 0.0
+	var jump := 0.0
+	for m in range(0, 1440, 5):
+		TimeManager.from_dict({"day": 3, "minute": m})
+		world._light_up()
+		if m > 0:
+			jump = maxf(jump, absf(world._tint.color.v - last))
+		last = world._tint.color.v
+	check(jump < 0.08, "the light changes softly (%.3f in five minutes)" % jump)
+	TimeManager.from_dict(kept)
+	world._light_up()
+	# every door in Ashbrook can be walked to from the square
+	for d in get_tree().get_nodes_in_group("npcs"):
+		if d.npc_id != "farmer":
+			var way: Array = world.route(Vector2(1792, 1950), d.door + Vector2(0, 12))
+			check(not way.is_empty(), "there is a way from the square to the door of %s" % d.display_name())
 
 
 func _test_village_life() -> void:

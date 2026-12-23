@@ -881,3 +881,64 @@ func _show_skill(scene: Node, id: String, dir: Vector2, who: int, at: Vector2, w
 func creation_girlpaladin(scene: Node) -> void:
 	scene._choose_hero("girl")
 	scene._select_class("paladin")
+
+
+func before_world_intro4() -> void:
+	before_world_new()
+
+
+## The last page of the opening: how to play.
+func world_intro4(scene: Node) -> void:
+	for i in 3:
+		scene.hud._next_page()
+
+
+func before_world_offer() -> void:
+	before_world_village()
+
+
+## The mother's quest, on the page with the choices.
+func world_offer(scene: Node) -> void:
+	world_dialogue(scene)
+	while scene.hud._dlg_pages.size() > 0:
+		scene.hud._next_page()
+
+
+func before_world_dusk() -> void:
+	before_world_village()
+	TimeManager.minute_of_day = 20 * 60 + 10
+
+
+func world_dusk(scene: Node) -> void:
+	world_night(scene)
+
+
+func before_world_nighthome() -> void:
+	before_world_night()
+
+
+func world_nighthome(_scene: Node) -> void:
+	pass
+
+
+func before_world_nightwild() -> void:
+	before_world_night()
+
+
+## Out among the slimes at night, with only the lantern.
+func world_nightwild(scene: Node) -> void:
+	_go(scene, Vector2(42.0 * 32, 39.0 * 32))
+
+
+func before_world_overview() -> void:
+	before_world_village()
+	TimeManager.minute_of_day = 12 * 60
+
+
+## All of Ashbrook at once, without the HUD.
+func world_overview(scene: Node) -> void:
+	scene.hud.visible = false
+	scene.player.position = Vector2(53.8 * 32, 61.5 * 32)
+	scene.camera.zoom = Vector2(0.94, 0.94)
+	scene.camera.limit_top = 0
+	scene.camera.reset_smoothing()

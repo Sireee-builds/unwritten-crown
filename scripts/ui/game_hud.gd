@@ -53,15 +53,14 @@ var _banner: Label
 var _banner_sub: Label
 var _banner_back: TextureRect
 var _news: Array = []  # announcements waiting their turn
-var _dialogue: PanelContainer
-var _dlg_portrait: CharacterView
-var _dlg_painted: TextureRect
-var _dlg_name: Label
-var _dlg_title: Label
-var _dlg_text: Label
-var _dlg_buttons: HBoxContainer
-var _dlg_pages: Array = []
-var _dlg_final: Callable
+var _skillbar: Control
+var _minimap_box: Control
+var _dialogue: DialogueBox
+var _dlg_pages: Array = []  # still to come
+var _dlg_all := 0
+var _dlg_show: Callable  # shows one page: (page, its number, buttons)
+var _dlg_buttons: Array = []
+var _dimmed: Array = []  # parts of the HUD put away while people talk
 var _journal: QuestLog
 var _map: WorldMap
 var _buttons: VBoxContainer
@@ -302,6 +301,7 @@ func _build_minimap() -> void:
 	holder.offset_bottom = 14 + MINI_SIZE.y
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(holder)
+	_minimap_box = holder
 	_minimap = Control.new()
 	_minimap.position = Vector2(MINI_INSET, MINI_INSET)
 	_minimap.size = MINI_SIZE - Vector2.ONE * MINI_INSET * 2.0
@@ -548,6 +548,7 @@ func _build_skillbar() -> void:
 	bar.add_theme_constant_override("separation", 6)
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(bar)
+	_skillbar = bar
 	var p: Player = world.player
 	var cls := p.class_id()
 	var strike := Art.codex("hud/attack_%s.png" % cls)
@@ -787,79 +788,33 @@ func _process(_delta: float) -> void:
 
 # --- dialogue -----------------------------------------------------------------
 func _build_dialogue() -> void:
-	_dialogue = PanelContainer.new()
-	_dialogue.anchor_left = 0.5
-	_dialogue.anchor_right = 0.5
-	_dialogue.anchor_top = 1.0
-	_dialogue.anchor_bottom = 1.0
-	_dialogue.offset_left = -430
-	_dialogue.offset_right = 430
-	_dialogue.offset_top = -250
-	_dialogue.offset_bottom = -90
-	_dialogue.visible = false
-	var talk := Art.frame("dialogue_frame", 16.0, 22.0, 14.0)
-	if talk != null:
-		_dialogue.add_theme_stylebox_override("panel", talk)
+	_dialogue = DialogueBox.new()
 	_root.add_child(_dialogue)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 16)
-	_dialogue.add_child(row)
-	_dlg_portrait = CharacterView.new()
-	_dlg_portrait.kind = CharacterView.Kind.PORTRAIT
-	_dlg_portrait.pixel_scale = 1
-	_dlg_portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(_dlg_portrait)
-	_dlg_painted = TextureRect.new()
-	_dlg_painted.custom_minimum_size = Vector2(128, 128)
-	_dlg_painted.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_dlg_painted.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	_dlg_painted.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(_dlg_painted)
-	var box := VBoxContainer.new()
-	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.add_theme_constant_override("separation", 6)
-	row.add_child(box)
-	var names := HBoxContainer.new()
-	names.add_theme_constant_override("separation", 12)
-	_dlg_name = UIBuild.label("", &"GoldLabel")
-	var plate := PanelContainer.new()
-	var plate_box := Art.frame("name_plate", 8.0, 16.0, 2.0)
-	plate.add_theme_stylebox_override("panel", plate_box if plate_box != null else StyleBoxEmpty.new())
-	plate.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	plate.add_child(_dlg_name)
-	names.add_child(plate)
-	_dlg_title = UIBuild.label("", &"MutedLabel")
-	names.add_child(_dlg_title)
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	names.add_child(spacer)
-	names.add_child(UIBuild.close_button(close_dialogue))
-	box.add_child(names)
-	_dlg_text = UIBuild.label("", &"", true)
-	_dlg_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	box.add_child(_dlg_text)
-	_dlg_buttons = HBoxContainer.new()
-	_dlg_buttons.alignment = BoxContainer.ALIGNMENT_END
-	_dlg_buttons.add_theme_constant_override("separation", 10)
-	box.add_child(_dlg_buttons)
+	_dialogue.page_wanted.connect(_next_page)
+	_dialogue.close_wanted.connect(close_dialogue)
 
 
 ## Shows pages of text; the last page gets `buttons` ([label, callable] pairs).
 func _show_dialogue(speaker: String, title: String, pages: Array, buttons: Array, portrait := {}) -> void:
-	_dlg_name.text = speaker
-	_dlg_name.get_parent().visible = speaker != ""  # narration has no name plate
-	_dlg_title.text = title
-	var painted: Texture2D = Art.codex("portraits/%s.png" % portrait.id) if portrait.has("id") else null
-	_dlg_painted.visible = painted != null
-	_dlg_painted.texture = painted
-	_dlg_portrait.visible = not portrait.is_empty() and painted == null
-	if _dlg_portrait.visible:
-		_dlg_portrait.show_character(portrait.appearance, portrait.get("class", ""))
+	_start_pages(pages, buttons, func(words: String, n: int, choices: Array) -> void:
+		_dialogue.show_talk(speaker, title, words, n, _dlg_all, choices, portrait))
+	_put_away([_skillbar, _toasts, _prompt])
+
+
+## Story pages: each is {"title", "text"} or {"title", "keys"}.
+func narrate(kicker: String, pages: Array, done := "Begin") -> void:
+	_start_pages(pages, [[done, close_dialogue]], func(page: Dictionary, n: int, choices: Array) -> void:
+		_dialogue.show_story(kicker, page.title, page.get("text", ""), n, _dlg_all, choices, page.get("keys", [])))
+	_put_away([_skillbar, _toasts, _prompt, _status_panel, _buttons, _minimap_box, _tracker.get_parent(), _tracker_head])
+
+
+func _start_pages(pages: Array, buttons: Array, show: Callable) -> void:
 	_dlg_pages = pages.duplicate()
-	_dlg_final = func() -> void: _set_buttons(buttons)
-	_dialogue.visible = true
-	_set_paused()
+	_dlg_all = pages.size()
+	_dlg_buttons = buttons
+	_dlg_show = show
 	_next_page()
+	_set_paused()
 
 
 func _next_page() -> void:
@@ -867,37 +822,24 @@ func _next_page() -> void:
 	if _dlg_pages.is_empty():
 		close_dialogue()
 		return
-	_dlg_text.text = _dlg_pages.pop_front()
-	if _dlg_pages.is_empty():
-		_dlg_final.call()
-	else:
-		_set_buttons([["Continue", _next_page]])
-
-
-func _set_buttons(buttons: Array) -> void:
-	for c in _dlg_buttons.get_children():
-		_dlg_buttons.remove_child(c)
-		c.queue_free()
-	var first: Button = null
-	for b in buttons:
-		var btn := UIBuild.button(b[0], 140, first == null and not b[0] in ["Farewell", "Not now"])
-		AudioManager.wire_button(btn)
-		btn.pressed.connect(b[1])
-		_dlg_buttons.add_child(btn)
-		if first == null:
-			first = btn
-	if first != null:
-		first.grab_focus()
+	var page: Variant = _dlg_pages.pop_front()
+	_dlg_show.call(page, _dlg_all - _dlg_pages.size() - 1, _dlg_buttons if _dlg_pages.is_empty() else [])
 
 
 func close_dialogue() -> void:
-	_dialogue.visible = false
+	_dialogue.close()
+	_put_away([])
 	AudioManager.stop_voice()
 	_set_paused()
 
 
-func narrate(lines: Array) -> void:
-	_show_dialogue("", "", lines, [["Begin", close_dialogue]])
+## Hides these parts of the HUD, and brings back any hidden before.
+func _put_away(parts: Array) -> void:
+	for c: CanvasItem in _dimmed:
+		c.modulate.a = 1.0
+	_dimmed = parts.filter(func(c: Variant) -> bool: return c != null)
+	for c: CanvasItem in _dimmed:
+		c.modulate.a = 0.0
 
 
 func open_npc(npc: Npc) -> void:
@@ -1281,9 +1223,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			toggle_menu()
 	elif _dialogue.visible and (event.is_action_pressed("interact") or event.is_action_pressed("ui_accept")):
-		if _dlg_pages.size() > 0:
+		if _dialogue.finish_words():
+			get_viewport().set_input_as_handled()
+		elif _dlg_pages.size() > 0:
 			get_viewport().set_input_as_handled()
 			_next_page()
+		elif event.is_action_pressed("interact") and _dlg_buttons.size() == 1:
+			get_viewport().set_input_as_handled()  # nothing to choose: the same key ends the talk
+			close_dialogue()
 	elif _menu.visible or _shop.visible:
 		return
 	elif event.is_action_pressed("inventory") and not _dialogue.visible and not _journal.visible and not _map.visible and not _character.visible:
