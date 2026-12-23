@@ -1,11 +1,27 @@
 # Skill plan
 
-Every class gets ten skills: three from the start, three at level 20, three at level 40 and an ultimate at level 50.
+One hero, a boy or a girl. The class decides the weapon and the skill tree.
 
-- **Slots:** Q, R and F from the start, V from level 20, and a fifth slot for the ultimate from level 50.
-- **Choosing:** from level 20 the player picks which learned skills sit in Q, R, F and V. The fifth slot holds only the ultimate.
-- **Upgrades:** skill points and practice keep working as they do now, for all ten skills.
-- **Status:** the starting skills are in the game. The first level 20 skill in each table is in the game too, unlocked at level 5 today. The rest are planned, and their numbers are first guesses to be tuned by playing.
+Every player ends with nine skills and one ultimate. Something new arrives every five levels.
+
+| Level | What you get |
+|---|---|
+| 1 | Three starting skills (Q, R, F) |
+| 5 | Fourth skill, and slot V opens |
+| 10 | Choose one of two paths, each with its own bonus |
+| 15 | New skill |
+| 20 | New skill |
+| 25 | Path skill: which one depends on the path chosen at level 10 |
+| 30 | New skill |
+| 35 | Passive: always on, no button |
+| 40 | New skill |
+| 45 | Signature: pick one skill to become 30% stronger and ready 20% sooner |
+| 50 | The ultimate, in its own fifth slot |
+
+- **Choosing:** from level 15 the player picks which learned skills sit in Q, R, F and V.
+- **Upgrades:** skill points and practice keep working as they do now.
+- **Starting over:** a villager resets skill points and the path for gold.
+- **Status:** levels 1, 5 and 10 are in the game today. The rest is planned, and its numbers are first guesses to be tuned by playing.
 
 ## Warrior
 
@@ -14,13 +30,17 @@ Every class gets ten skills: three from the start, three at level 20, three at l
 | 1 | **Heavy Strike** | A slow overhead blow that deals 180% damage and staggers the target. | 10 | 6 s | Slow overhead blow |
 | 1 | **Shield Guard** | Raise your shield to block 60% of incoming damage from the front for 3 seconds. | 8 | 10 s | Braces behind the shield |
 | 1 | **Combat Rush** | Charge a short distance, knocking back the first enemy in your path. | 12 | 12 s | Charges shoulder first |
-| 20 | **Whirlwind** | Spin with your whole weight, striking everything around you for 160% damage. | 16 | 10 s | Full spin |
+| 5 | **Whirlwind** | Spin with your whole weight, striking everything around you for 160% damage. | 16 | 10 s | Full spin |
+| 10 | **Path: Berserker or Guardian** | Berserker: +12% damage. Guardian: Take 12% less damage. | | | |
+| 15 | **Ground Slam** | A shockwave runs forward: 170% damage and a 1 second stun. | 18 | 11 s | Drives the sword into the ground |
 | 20 | **War Cry** | You deal 25% more damage for 8 seconds, and nearby enemies turn on you. | 14 | 18 s | Raises the sword and roars |
-| 20 | **Ground Slam** | A shockwave runs forward: 170% damage and a 1 second stun. | 18 | 11 s | Drives the sword into the ground |
-| 40 | **Leaping Cleave** | Jump to the spot you aim at and land for 260% damage. | 26 | 14 s | Leaps with the sword overhead |
-| 40 | **Iron Will** | Take 40% less damage and cannot be stunned for 6 seconds. | 22 | 24 s | Plants the feet behind the shield |
-| 40 | **Executioner** | 220% damage, doubled on enemies below 35% health. | 28 | 13 s | One wide, full-body swing |
-| 50 | **Kingbreaker (ultimate)** | Three giant blows, the last splitting the ground: 900% damage in all to everything in front. | 60 | 75 s | Two sweeping blows, then a huge overhead strike |
+| 25 | **Executioner** (Berserker) | 220% damage, doubled on enemies below 35% health. | 28 | 13 s | One wide, full-body swing |
+| 25 | **Iron Will** (Guardian) | Take 40% less damage and cannot be stunned for 6 seconds. | 22 | 24 s | Plants the feet behind the shield |
+| 30 | **Leaping Cleave** | Jump to the spot you aim at and land for 260% damage. | 26 | 14 s | Leaps with the sword overhead |
+| 35 | **Unbroken (passive)** | Once every 3 minutes, a killing blow leaves you at 1 HP instead. | | | |
+| 40 | **Sword Wave** | A cut that flies forward as a wave, 230% damage to all it passes. | 28 | 12 s | A rising cut from low to high |
+| 45 | **Signature** | Pick your favourite skill. | | | |
+| 50 | **Kingbreaker** (ultimate) | Three giant blows, the last splitting the ground: 900% damage in all to everything in front. | 60 | 75 s | Two sweeping blows, then a huge overhead strike |
 
 ## Archer
 
@@ -29,13 +49,17 @@ Every class gets ten skills: three from the start, three at level 20, three at l
 | 1 | **Quick Shot** | Loose two arrows in rapid succession, each dealing 80% damage. | 6 | 4 s | Two fast draws |
 | 1 | **Piercing Arrow** | A charged shot that passes through every enemy in a line for 150% damage. | 12 | 9 s | Long, full draw |
 | 1 | **Evasive Step** | Leap backwards out of danger; your next shot within 2 seconds is a guaranteed critical. | 8 | 8 s | Leaps back |
-| 20 | **Arrow Rain** | Arrows fall on the spot you aim at, dealing 140% damage and pinning what they hit. | 18 | 12 s | Aims at the sky and looses |
-| 20 | **Fan Shot** | Five arrows spread out in front, 90% damage each. | 18 | 9 s | Draws several arrows and looses them sideways |
+| 5 | **Arrow Rain** | Arrows fall on the spot you aim at, dealing 140% damage and pinning what they hit. | 18 | 12 s | Aims at the sky and looses |
+| 10 | **Path: Sharpshooter or Ranger** | Sharpshooter: +8% critical chance. Ranger: Move 8% faster. | | | |
+| 15 | **Fan Shot** | Five arrows spread out in front, 90% damage each. | 18 | 9 s | Draws several arrows and looses them sideways |
 | 20 | **Snare Trap** | A trap that holds the first enemy for 2.5 seconds and deals 120% damage. | 16 | 14 s | Kneels and sets the trap |
-| 40 | **Hawk Eye** | For 8 seconds, +30% critical chance and arrows fly further. | 24 | 24 s | Closes one eye and steadies the bow |
-| 40 | **Bursting Arrow** | Explodes where it lands: 240% damage in an area. | 30 | 13 s | A slow, heavy draw and release |
-| 40 | **Tumbling Shot** | Roll in any direction, firing three arrows at 90% damage each. | 24 | 10 s | Rolls and shoots while rising |
-| 50 | **Storm of Arrows (ultimate)** | For 4 seconds arrows pour over a wide area: 900% damage in all. | 80 | 75 s | Fires skyward again and again |
+| 25 | **Hawk Eye** (Sharpshooter) | For 8 seconds, +30% critical chance and arrows fly further. | 24 | 24 s | Closes one eye and steadies the bow |
+| 25 | **Tumbling Shot** (Ranger) | Roll in any direction, firing three arrows at 90% damage each. | 24 | 10 s | Rolls and shoots while rising |
+| 30 | **Bursting Arrow** | Explodes where it lands: 240% damage in an area. | 30 | 13 s | A slow, heavy draw and release |
+| 35 | **Steady Hands (passive)** | Stand still for a second and your shots deal 15% more. | | | |
+| 40 | **Heartseeker** | One arrow that turns to follow its target: 320% damage. | 34 | 14 s | Holds a long breath, then releases |
+| 45 | **Signature** | Pick your favourite skill. | | | |
+| 50 | **Storm of Arrows** (ultimate) | For 4 seconds arrows pour over a wide area: 900% damage in all. | 80 | 75 s | Fires skyward again and again |
 
 ## Mage
 
@@ -44,13 +68,17 @@ Every class gets ten skills: three from the start, three at level 20, three at l
 | 1 | **Firebolt** | Hurl a bolt of fire for 160% magic damage that sets the target burning. | 12 | 3 s | Flicks the staff forward |
 | 1 | **Ice Shard** | A burst of ice shards strikes every enemy in a small area and slows them. | 18 | 8 s | Raises the staff and points |
 | 1 | **Mana Shield** | For 5 seconds, damage you take drains MP instead of HP. | 15 | 15 s | Holds the staff close |
-| 20 | **Meteor** | Call down a burning stone where you aim: 240% damage, then fire. | 22 | 12 s | Lifts the staff high, then drops it |
-| 20 | **Chain Lightning** | Lightning jumps between up to four enemies, 150% damage each. | 34 | 9 s | Thrusts the staff forward |
+| 5 | **Meteor** | Call down a burning stone where you aim: 240% damage, then fire. | 22 | 12 s | Lifts the staff high, then drops it |
+| 10 | **Path: Pyromancer or Arcanist** | Pyromancer: +12% damage. Arcanist: Skills cool down 15% faster. | | | |
+| 15 | **Chain Lightning** | Lightning jumps between up to four enemies, 150% damage each. | 34 | 9 s | Thrusts the staff forward |
 | 20 | **Blink** | Vanish and reappear a short way off, out of danger. | 22 | 8 s | Folds inward and reappears |
-| 40 | **Frozen Ring** | Ice bursts all around you: 180% damage and a 2 second freeze. | 55 | 15 s | Slams the staff down |
-| 40 | **Wall of Fire** | A burning wall stands for 5 seconds and hurts all who cross it. | 60 | 16 s | Sweeps the staff sideways |
-| 40 | **Arcane Surge** | For 8 seconds spells cost half and deal 25% more. | 40 | 28 s | Lifts off the ground, staff glowing |
-| 50 | **Starfall (ultimate)** | Seven burning stars crash down around you: 1,000% damage in all. | 180 | 80 s | Rises, arms wide, then pulls the sky down |
+| 25 | **Wall of Fire** (Pyromancer) | A burning wall stands for 5 seconds and hurts all who cross it. | 60 | 16 s | Sweeps the staff sideways |
+| 25 | **Arcane Surge** (Arcanist) | For 8 seconds spells cost half and deal 25% more. | 40 | 28 s | Lifts off the ground, staff glowing |
+| 30 | **Frozen Ring** | Ice bursts all around you: 180% damage and a 2 second freeze. | 55 | 15 s | Slams the staff down |
+| 35 | **Mana Well (passive)** | Every enemy you defeat gives back 5% of your MP. | | | |
+| 40 | **Arcane Beam** | A steady beam for 3 seconds: 300% damage in all. | 80 | 16 s | Braces and holds the staff level |
+| 45 | **Signature** | Pick your favourite skill. | | | |
+| 50 | **Starfall** (ultimate) | Seven burning stars crash down around you: 1,000% damage in all. | 180 | 80 s | Rises, arms wide, then pulls the sky down |
 
 ## Assassin
 
@@ -59,13 +87,17 @@ Every class gets ten skills: three from the start, three at level 20, three at l
 | 1 | **Shadow Strike** | Vanish and reappear beside a target within range, striking for 170% damage. | 12 | 8 s | Vanishes, then stabs |
 | 1 | **Quickstep** | A lightning-fast dash that makes you untouchable for an instant. | 6 | 5 s | Low, fast dash |
 | 1 | **Backstab** | Strike from behind for 250% damage with doubled critical chance. | 10 | 7 s | Deep double stab |
-| 20 | **Blade Dance** | Three cuts all around you in a heartbeat, 70% damage each. | 16 | 10 s | Spins with both blades |
-| 20 | **Throwing Knives** | Three knives in a narrow fan, 80% damage each. | 14 | 7 s | A quick throw across the body |
+| 5 | **Blade Dance** | Three cuts all around you in a heartbeat, 70% damage each. | 16 | 10 s | Spins with both blades |
+| 10 | **Path: Duelist or Shade** | Duelist: Critical hits deal 25% more. Shade: +8% chance to evade. | | | |
+| 15 | **Throwing Knives** | Three knives in a narrow fan, 80% damage each. | 14 | 7 s | A quick throw across the body |
 | 20 | **Smoke Bomb** | Enemies lose sight of you for 3 seconds; your next strike is critical. | 20 | 18 s | Drops the bomb and crouches |
-| 40 | **Poisoned Blades** | For 8 seconds your hits poison enemies. | 24 | 22 s | Draws one blade along the other |
-| 40 | **Death Mark** | Mark an enemy. After 4 seconds it takes 40% of the damage you dealt again. | 30 | 20 s | Points a dagger, then flicks it |
-| 40 | **Phantom Rush** | Dash through every enemy in a line for 200% damage. | 28 | 12 s | A low sprint with both blades out |
-| 50 | **Thousand Cuts (ultimate)** | Vanish and strike every enemy nearby from all sides: 950% damage in all. | 80 | 75 s | Fades, slashes in a blur, lands kneeling |
+| 25 | **Death Mark** (Duelist) | Mark an enemy. After 4 seconds it takes 40% of the damage you dealt again. | 30 | 20 s | Points a dagger, then flicks it |
+| 25 | **Phantom Rush** (Shade) | Dash through every enemy in a line for 200% damage. | 28 | 12 s | A low sprint with both blades out |
+| 30 | **Poisoned Blades** | For 8 seconds your hits poison enemies. | 24 | 22 s | Draws one blade along the other |
+| 35 | **First Blood (passive)** | Deal 30% more to enemies at full health. | | | |
+| 40 | **Shadow Double** | For 6 seconds a shadow copies your attacks at 40% strength. | 36 | 26 s | Splits away from their own shadow |
+| 45 | **Signature** | Pick your favourite skill. | | | |
+| 50 | **Thousand Cuts** (ultimate) | Vanish and strike every enemy nearby from all sides: 950% damage in all. | 80 | 75 s | Fades, slashes in a blur, lands kneeling |
 
 ## Paladin
 
@@ -74,10 +106,14 @@ Every class gets ten skills: three from the start, three at level 20, three at l
 | 1 | **Holy Strike** | A radiant blow for 140% damage; triple damage against undead. | 10 | 6 s | Glowing overhead blow |
 | 1 | **Minor Heal** | Restore 25% of your maximum HP over 3 seconds. | 20 | 14 s | Hand to the chest |
 | 1 | **Divine Guard** | A blessing that reduces all damage you take by 30% for 6 seconds. | 16 | 20 s | Raises the free hand |
-| 20 | **Consecration** | Holy ground burns your enemies for 130% damage and restores a tenth of your health. | 18 | 14 s | Strikes the ground with the mace |
-| 20 | **Hammer of Light** | A glowing hammer flies out and returns, 150% damage each way. | 28 | 10 s | Throws overhand and catches |
+| 5 | **Consecration** | Holy ground burns your enemies for 130% damage and restores a tenth of your health. | 18 | 14 s | Strikes the ground with the mace |
+| 10 | **Path: Crusader or Warden** | Crusader: +12% damage. Warden: Take 12% less damage. | | | |
+| 15 | **Hammer of Light** | A glowing hammer flies out and returns, 150% damage each way. | 28 | 10 s | Throws overhand and catches |
 | 20 | **Judgement** | Light falls where you aim: 190% damage and a 1 second stun. | 34 | 13 s | Points the mace at the sky, then down |
-| 40 | **Renewal** | Restores 40% of your health at once. | 60 | 30 s | Kneels in prayer |
-| 40 | **Retribution** | For 6 seconds, enemies who hit you take half the damage back. | 45 | 24 s | Holds the mace upright, light gathering |
-| 40 | **Blessed Charge** | Charge forward in a wave of light: 220% damage and a strong push. | 45 | 14 s | Runs behind raised light |
-| 50 | **Verdict of Dawn (ultimate)** | A pillar of light: 800% damage to everything around you, and you heal by 30%. | 140 | 80 s | Raises the mace, then brings it down in a burst |
+| 25 | **Blessed Charge** (Crusader) | Charge forward in a wave of light: 220% damage and a strong push. | 45 | 14 s | Runs behind raised light |
+| 25 | **Retribution** (Warden) | For 6 seconds, enemies who hit you take half the damage back. | 45 | 24 s | Holds the mace upright, light gathering |
+| 30 | **Renewal** | Restores 40% of your health at once. | 60 | 30 s | Kneels in prayer |
+| 35 | **Lasting Faith (passive)** | Everything that heals you heals 25% more. | | | |
+| 40 | **Sanctuary** | For 5 seconds a dome of light keeps enemies and arrows out. | 60 | 28 s | Kneels behind the raised mace |
+| 45 | **Signature** | Pick your favourite skill. | | | |
+| 50 | **Verdict of Dawn** (ultimate) | A pillar of light: 800% damage to everything around you, and you heal by 30%. | 140 | 80 s | Raises the mace, then brings it down in a burst |
