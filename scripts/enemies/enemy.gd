@@ -321,15 +321,26 @@ func _ellipse(r: float, offset := Vector2.ZERO) -> PackedVector2Array:
 
 func _animate() -> void:
 	var f := 0
-	match state:
-		State.WINDUP:
-			f = 6
-		State.ATTACK:
-			f = 7
-		State.IDLE, State.RECOVER:
-			f = int(_t / 0.5) % 2
-		_:
-			f = 2 + int(_t / 0.12) % 4
+	if int(data.frames) == 21:  # PixelLab sheet: idle 0-4, move 5-12, attack 13-20
+		match state:
+			State.WINDUP:
+				f = 13 + int(clampf(_state_time / float(data.windup), 0.0, 0.999) * 4)
+			State.ATTACK:
+				f = 17 + mini(3, int(_state_time / 0.07))
+			State.IDLE, State.RECOVER:
+				f = int(_t / 0.22) % 5
+			_:
+				f = 5 + int(_t / 0.09) % 8
+	else:
+		match state:
+			State.WINDUP:
+				f = 6
+			State.ATTACK:
+				f = 7
+			State.IDLE, State.RECOVER:
+				f = int(_t / 0.5) % 2
+			_:
+				f = 2 + int(_t / 0.12) % 4
 	if _stun > 0.0:
 		f = 0
 	_sprite.frame = f

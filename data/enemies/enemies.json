@@ -9,10 +9,10 @@
    "name": "Green Slime",
    "sheet": "res://assets/enemies/green_slime.png",
    "frame": [
-    32,
+    40,
     32
    ],
-   "frames": 8,
+   "frames": 21,
    "behaviour": "hop",
    "hp": 32,
    "attack": 8,
@@ -77,10 +77,10 @@
    "name": "Forest Wolf",
    "sheet": "res://assets/enemies/forest_wolf.png",
    "frame": [
-    56,
-    40
+    64,
+    45
    ],
-   "frames": 8,
+   "frames": 21,
    "behaviour": "lunge",
    "hp": 70,
    "attack": 15,

@@ -4,9 +4,7 @@ Run from the repository root:  python3 tools/gen_creatures.py
 Requires: Pillow, numpy
 
 Enemy sheets face right (the game mirrors them) and are one row of frames:
-  green_slime.png   32x32  x8  idle 0-1, move 2-5, attack 6-7
   wild_boar.png     52x40  x8  idle 0-1, run 2-5, wind-up 6, charge 7
-  forest_wolf.png   56x40  x8  idle 0-1, run 2-5, crouch 6, lunge 7
 Effects in assets/fx/ and 32x32 ability icons in assets/ui/icons/ability/.
 """
 import math
@@ -94,43 +92,6 @@ def save(img, *parts):
 # ---------------------------------------------------------------------------
 # enemies
 # ---------------------------------------------------------------------------
-def slime_frame(squash, lift, mouth=False):
-    L = Layer(32, 32)
-    base = 29 - lift
-    ry = 9.5 * squash
-    rx = 12.5 / math.sqrt(squash)
-    cx, cy = 16, base - ry
-    blob(L, cx, cy, rx, ry, SLIME, 0.05)
-    for y in range(L.h):  # a darker core seen through the jelly
-        for x in range(L.w):
-            if L.a[y, x, 3] and math.hypot((x - cx + 2) / rx, (y - cy - 2) / ry) < 0.45 and (x + y) % 2 == 0:
-                L.a[y, x, :3] = SLIME[1]
-    for (dx, dy) in ((-5, -4), (-4, -5), (-6, -3)):  # wet highlight
-        L.put(cx + dx, cy + dy, SLIME[4])
-    L.put(cx - 3, cy - 6, (230, 250, 220))
-    ey = cy - ry * 0.15
-    for ex in (cx - 4, cx + 3):
-        L.put(ex, ey, (12, 20, 14))
-        L.put(ex + 1, ey, (12, 20, 14))
-        L.put(ex, ey + 1, (12, 20, 14))
-        L.put(ex + 1, ey + 1, (12, 20, 14))
-        L.put(ex, ey, (220, 240, 210))
-    if mouth:
-        for x in range(cx - 3, cx + 4):
-            L.put(x, ey + 4, (12, 20, 14))
-        L.put(cx - 1, ey + 5, (12, 20, 14))
-        L.put(cx, ey + 5, (12, 20, 14))
-    outline_solid(L, (10, 24, 14))
-    return L
-
-
-def green_slime():
-    frames = [slime_frame(1.0, 0), slime_frame(0.92, 0),
-              slime_frame(0.75, 0), slime_frame(1.18, 4), slime_frame(1.05, 6), slime_frame(0.82, 1),
-              slime_frame(0.7, 0, True), slime_frame(1.25, 5, True)]
-    return strip(frames)
-
-
 def boar_frame(phase=None, stance="stand"):
     L = Layer(52, 40)
     ground = 37
@@ -186,73 +147,6 @@ def boar_lift():
     return L
 
 
-def wolf_frame(phase=None, stance="stand"):
-    L = Layer(56, 40)
-    ground = 37
-    bx, by = 24, 20
-    if stance == "crouch":
-        by += 3
-    if stance == "lunge":
-        bx += 4
-        by -= 3
-    gallop = None if phase is None else [(5, -5, 0), (2, 3, -2), (-5, 5, 0), (-2, -3, -1)][phase]
-    for far in (True, False):
-        col = WOLF[1] if far else WOLF[2]
-        off = -1 if far else 1
-        if stance == "lunge":
-            front, back = (9, -2) if not far else (7, -1), (-9, 3) if not far else (-7, 2)
-            limb(L, bx + 9 + off, by + 3, bx + 9 + off + front[0], by + 12 + front[1], 2, col)
-            limb(L, bx - 9 + off, by + 3, bx - 9 + off + back[0], ground - 2 + back[1], 2, col)
-            continue
-        if gallop is None:
-            ff, fb = (1, -1) if far else (0, 0)
-        else:
-            ff, fb = (gallop[0], gallop[1]) if not far else (gallop[0] - 2, gallop[1] + 2)
-        lift = 0 if gallop is None else gallop[2]
-        limb(L, bx + 9 + off, by + 4, bx + 10 + off + ff, ground + lift, 2, col)
-        limb(L, bx - 10 + off, by + 3, bx - 11 + off + fb, ground + lift, 2, col)
-        L.put(bx + 10 + off + ff + 1, ground + lift, col)
-        L.put(bx - 11 + off + fb + 1, ground + lift, col)
-    # tail, then body, chest and head
-    tail_lift = 0 if stance != "crouch" else 3
-    for i in range(11):
-        t = i / 10
-        tx = bx - 13 - i
-        ty = by - 3 + t * t * 6 - tail_lift * t
-        for k in range(-1, 2 + int((1 - abs(t - 0.5)) * 2)):
-            L.put(tx, ty + k, WOLF[1] if k > 0 else WOLF[3])
-    blob(L, bx, by, 14, 7, WOLF)
-    for x in range(bx - 8, bx + 10):  # pale belly
-        L.put(x, by + 6, BELLY[0])
-    blob(L, bx + 10, by + 1, 6, 7.5, WOLF, 0.08)  # deep chest
-    hx, hy = bx + 16, by - 6 + (3 if stance == "crouch" else 0)
-    head = L.mask_poly([(hx - 5, hy - 4), (hx + 3, hy - 5), (hx + 7, hy - 1), (hx + 13, hy + 1), (hx + 13, hy + 4), (hx + 4, hy + 5), (hx - 4, hy + 6)])
-    L.fill(head, lambda x, y: pick(WOLF, 0.78 - (y - hy + 5) / 22 - (x - hx) / 60, x, y))
-    for x in range(hx + 4, hx + 13):  # jaw line
-        L.put(x, hy + 4, BELLY[1] if stance != "lunge" else (140, 40, 36))
-    if stance == "lunge":
-        for x in range(hx + 6, hx + 13, 2):
-            L.put(x, hy + 3, BONE)
-    L.put(hx + 13, hy + 1, (16, 14, 16))
-    for ex in (hx - 3, hx + 1):  # ears
-        ear = L.mask_poly([(ex, hy - 3), (ex + 2, hy - 10), (ex + 4, hy - 4)])
-        L.fill(ear, lambda x, y: WOLF[2] if x < ex + 2 else WOLF[1])
-    L.put(hx + 4, hy - 1, EYE_RED)
-    L.put(hx + 5, hy - 1, (250, 170, 120) if stance != "stand" else EYE_RED)
-    outline_solid(L)
-    return L
-
-
-def forest_wolf():
-    idle2 = wolf_frame()
-    a = np.roll(idle2.a[:28], 1, axis=0)
-    idle2.a[:28] = a
-    return strip([wolf_frame(), idle2, *[wolf_frame(i) for i in range(4)], wolf_frame(None, "crouch"), wolf_frame(None, "lunge")])
-
-
-# ---------------------------------------------------------------------------
-# effects
-# ---------------------------------------------------------------------------
 def slash_frames():
     frames = []
     for k in range(4):
@@ -672,9 +566,7 @@ def main():
     blob(rock, 6, 6, 4.5, 4.5, METALG)
     outline_solid(rock)
     save(rock.image(), "assets", "fx", "stone.png")
-    save(green_slime(), "assets", "enemies", "green_slime.png")
     save(wild_boar(), "assets", "enemies", "wild_boar.png")
-    save(forest_wolf(), "assets", "enemies", "forest_wolf.png")
     save(slash_frames(), "assets", "fx", "slash.png")
     save(orb_frames(EMBER), "assets", "fx", "firebolt.png")
     save(orb_frames(ARCANE, 12), "assets", "fx", "arcane_bolt.png")
