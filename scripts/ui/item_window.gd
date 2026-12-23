@@ -4,6 +4,7 @@ extends CenterContainer
 ## with tabs, a grid of item slots and a description with its action.
 
 signal changed
+signal closed
 
 const RARITY := {"common": Color("aeb2b7"), "uncommon": Color("7fb069"), "rare": Color("6f9fd8"), "epic": Color("b48ad6")}
 
@@ -52,6 +53,7 @@ func _title(text: String, tabs: Array) -> void:
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(spacer)
 	head.add_child(UIBuild.label("Gold  %d" % InventoryManager.gold, &"GoldLabel"))
+	head.add_child(UIBuild.close_button(func() -> void: closed.emit()))
 	_box.add_child(head)
 
 
@@ -183,7 +185,7 @@ static func color_of(id: String) -> Color:
 func _focus_saved() -> void:
 	var first: Button = null
 	for b in find_children("*", "Button", true, false):
-		if b.disabled or b.is_queued_for_deletion():
+		if b.disabled or b.is_queued_for_deletion() or b.focus_mode == Control.FOCUS_NONE:
 			continue
 		if first == null or (str(first.get_meta("key", "")).begins_with("tab") and not str(b.get_meta("key", "")).begins_with("tab")):
 			first = b

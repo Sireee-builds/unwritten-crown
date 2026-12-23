@@ -247,3 +247,28 @@ func world_hills(scene: Node) -> void:
 	_equip_all()
 	_go(scene, Vector2(103 * 32, 94 * 32))
 
+
+
+func before_world_quests() -> void:
+	before_world_village()
+
+
+func world_quests(scene: Node) -> void:
+	_go(scene, scene.player.position)
+	QuestManager.start(&"q001_poor_villagers_task")
+	QuestManager.start(&"q002_first_blood")
+	QuestManager.start(&"q009_ore_for_the_forge")
+	scene.hud.toggle_journal()
+
+
+func before_world_bigmap() -> void:
+	before_world_village()
+
+
+func world_bigmap(scene: Node) -> void:
+	_go(scene, scene.player.position)
+	QuestManager.start(&"q002_first_blood")
+	for i in 4:
+		await scene.get_tree().process_frame
+	scene.current_area = "Ashbrook"
+	scene.hud.toggle_map()

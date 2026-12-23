@@ -4,6 +4,7 @@ extends CenterContainer
 ## specialisation, and each skill's rank, mastery and upgrade.
 
 signal changed
+signal closed
 
 const TABS := ["Character", "Skills"]
 
@@ -17,6 +18,9 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(780, 560)
+	var frame := Art.frame("panel", 24.0, 24.0)
+	if frame != null:
+		panel.add_theme_stylebox_override("panel", frame)
 	add_child(panel)
 	_box = VBoxContainer.new()
 	_box.add_theme_constant_override("separation", 7)
@@ -42,6 +46,10 @@ func _rebuild() -> void:
 		b.disabled = i == tab
 		b.add_theme_color_override("font_disabled_color", Palette.GOLD)
 		head.add_child(b)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(spacer)
+	head.add_child(UIBuild.close_button(func() -> void: closed.emit()))
 	_box.add_child(head)
 	if tab == 0:
 		_build_character()
@@ -50,7 +58,7 @@ func _rebuild() -> void:
 	_box.add_child(UIBuild.label("C or Esc to close", &"MutedLabel"))
 	# keep keyboard focus on the button that was just used
 	for b in find_children("*", "Button", true, false):
-		if b.disabled:
+		if b.disabled or b.focus_mode == Control.FOCUS_NONE:
 			continue
 		if first == null:
 			first = b

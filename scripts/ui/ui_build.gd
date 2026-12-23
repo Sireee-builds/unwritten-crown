@@ -43,6 +43,28 @@ static func button(text: String, min_width := 160.0) -> Button:
 	return b
 
 
+## The round "X" that closes a window.
+static func close_button(action: Callable) -> Button:
+	var b := Button.new()
+	b.name = "Close"
+	b.text = "X"
+	b.tooltip_text = "Close (Esc)"
+	b.custom_minimum_size = Vector2(36, 36)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.focus_mode = Control.FOCUS_NONE
+	b.set_meta("key", "close")
+	for state in ["normal", "hover", "pressed"]:
+		var s := StyleBoxFlat.new()
+		s.bg_color = Color("8e3935") if state != "normal" else Color(0.16, 0.08, 0.09, 0.95)
+		s.border_color = Palette.GOLD
+		s.set_border_width_all(1)
+		s.set_corner_radius_all(18)
+		b.add_theme_stylebox_override(state, s)
+	b.add_theme_font_override("font", UITheme.FONT_BODY_BOLD)
+	b.pressed.connect(action)
+	return b
+
+
 ## A row with a Back button pushed to the right edge.
 static func footer(box: Container, back_text := "Back") -> Button:
 	var row := HBoxContainer.new()

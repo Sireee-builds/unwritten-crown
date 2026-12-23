@@ -661,6 +661,31 @@ func _test_gear_and_shops() -> void:
 		check(world.hud._shop.visible, "the %s window opens" % kind)
 		world.hud.close_shop()
 	check(not get_tree().paused, "closing them resumes")
+	var windows := {
+		"bag": [world.hud.toggle_bag, world.hud._bag],
+		"shop": [world.hud.open_shop.bind("shop", "Tansy"), world.hud._shop],
+		"forge": [world.hud.open_shop.bind("smith", "Brannoc"), world.hud._shop],
+		"character screen": [world.hud.toggle_character, world.hud._character],
+		"quest window": [world.hud.toggle_journal, world.hud._journal],
+		"map": [world.hud.toggle_map, world.hud._map],
+		"pause menu": [world.hud.toggle_menu, world.hud._menu],
+	}
+	for name in windows:
+		windows[name][0].call()
+		var window: Control = windows[name][1]
+		var close: Button = null
+		for b in window.find_children("Close", "Button", true, false):
+			if not b.is_queued_for_deletion():
+				close = b
+		if close != null:
+			close.pressed.emit()
+		check(close != null and not window.visible and not get_tree().paused, "the %s has an X that closes it" % name)
+	check(world.hud._buttons.get_child_count() == 6, "bag, character, skills, quests, map and menu have on-screen buttons")
+	world.hud._buttons.get_node("Quests").pressed.emit()
+	check(world.hud._journal.visible, "the Quests button opens the quest window")
+	world.hud.toggle_journal()
+	for f in ["hud/bag", "hud/character", "hud/skills", "hud/journal", "hud/map", "hud/menu", "markers/shop", "markers/smith", "markers/boss", "markers/chest"]:
+		check(Art.ui(f + ".png") != null, "%s has an icon" % f)
 
 
 func _test_greenfield() -> void:
