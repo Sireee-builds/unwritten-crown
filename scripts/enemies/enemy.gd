@@ -157,6 +157,8 @@ func _physics_process(delta: float) -> void:
 	if state == State.DEAD:
 		_dead(delta)
 		return
+	if state in [State.IDLE, State.PATROL] and world != null and not world.near(global_position):
+		return  # nobody is there to see it
 	var p := player()
 	var to_player := Vector2.ZERO
 	var dist := INF

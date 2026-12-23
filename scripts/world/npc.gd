@@ -117,6 +117,10 @@ func interact(w: Node) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var seen: bool = world == null or world.near(global_position)
+	rig.set_process(seen)
+	if not seen:
+		return
 	var m := marker()
 	_marker.text = m
 	_marker.add_theme_color_override("font_color", Palette.MUTED_TEXT if m == "..." else Palette.GOLD)

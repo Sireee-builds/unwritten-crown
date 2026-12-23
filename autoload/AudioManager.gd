@@ -71,9 +71,8 @@ var _creature_quiet: Dictionary = {}  # when each creature sound may play again
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_ensure_bus(BUS_MUSIC)
-	_ensure_bus(BUS_SFX)
-	_ensure_bus(BUS_VOICE)
+	# The channels come from default_bus_layout.tres. Adding them from code makes
+	# the browser build wire them in a circle, and nothing is ever heard.
 	_voice = AudioStreamPlayer.new()
 	_voice.bus = BUS_VOICE
 	add_child(_voice)
@@ -97,6 +96,8 @@ func apply_volumes() -> void:
 	set_bus_volume(BUS_SFX, SettingsManager.get_value("audio", "sfx"))
 	set_bus_volume(BUS_VOICE, SettingsManager.get_value("audio", "voice"))
 	_apply_duck(_duck)
+	if SettingsManager.get_value("audio", "muted"):
+		AudioServer.set_bus_mute(0, true)
 
 
 func set_bus_volume(bus: StringName, linear: float) -> void:
@@ -288,15 +289,6 @@ func _free_sfx_player() -> AudioStreamPlayer:
 		if not player.playing:
 			return player
 	return _sfx_players[0]
-
-
-func _ensure_bus(bus: StringName) -> void:
-	if AudioServer.get_bus_index(bus) != -1:
-		return
-	AudioServer.add_bus()
-	var index := AudioServer.bus_count - 1
-	AudioServer.set_bus_name(index, bus)
-	AudioServer.set_bus_send(index, BUS_MASTER)
 
 
 func _on_setting_changed(section: String, key: String, _value: Variant) -> void:

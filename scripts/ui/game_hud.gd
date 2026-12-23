@@ -47,6 +47,7 @@ var _advanced_slot: Control
 var _level_hint: Label
 var _slots: Array = []  # [icon, shade, ability index or -1/-2/-3]
 var _prompt: PanelContainer
+var _settings_open := false  # the pause menu is showing the settings
 var _clock_icon: TextureRect
 var _toasts: VBoxContainer
 var _banner: Label
@@ -634,6 +635,7 @@ func _build_feedback() -> void:
 	key.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	key.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_prompt.add_child(key)
+	InputManager.binding_changed.connect(func(_a: StringName) -> void: key.text = InputManager.binding_label(&"interact"))
 	_toasts = VBoxContainer.new()
 	_toasts.anchor_top = 1.0
 	_toasts.anchor_bottom = 1.0
@@ -753,7 +755,11 @@ func _process(_delta: float) -> void:
 	_refresh_boss()
 	var it: Node = world.current_interactable
 	if it != null and not is_modal() and not _death.visible:
-		var screen: Vector2 = world.get_viewport().get_canvas_transform() * (it.interact_position() + Vector2(0, 20))
+		var spot: Vector2 = it.interact_position() + Vector2(0, 20)
+		var hero: Vector2 = world.player.position
+		if absf(spot.x - hero.x) < 22.0 and spot.y > hero.y - 44.0:
+			spot.y = maxf(spot.y, hero.y + 14.0)  # below the hero's feet, not over them
+		var screen: Vector2 = world.get_viewport().get_canvas_transform() * spot
 		_prompt.position = (screen - Vector2(_prompt.size.x / 2.0, 12)).round()
 		_prompt.visible = true
 	else:
@@ -838,6 +844,7 @@ func _show_dialogue(speaker: String, title: String, pages: Array, buttons: Array
 
 
 func _next_page() -> void:
+	AudioManager.stop_voice()
 	if _dlg_pages.is_empty():
 		close_dialogue()
 		return
@@ -877,6 +884,9 @@ func narrate(lines: Array) -> void:
 func open_npc(npc: Npc) -> void:
 	var portrait := {"id": npc.npc_id, "appearance": npc.rig_appearance(), "class": str(npc.def.get("class", ""))}
 	var title := str(npc.def.get("title", ""))
+	# Quest text has no recordings yet, so a spoken everyday line comes first.
+	var lines: Array = npc.def.get("lines", ["..."])
+	var n := randi() % lines.size()
 	for q in npc.quests():
 		var id := StringName(q)
 		var def := QuestManager.definition(id)
@@ -885,14 +895,14 @@ func open_npc(npc: Npc) -> void:
 				[["Hand in quest", _turn_in.bind(id, npc)]] + _service(npc), portrait)
 			return
 		if QuestManager.is_available(id):
-			_show_dialogue(npc.display_name(), title, def.get("offer", []),
+			_show_dialogue(npc.display_name(), title, [lines[n]] + def.get("offer", []),
 				[["Accept", _accept.bind(id)]] + _service(npc) + [["Not now", close_dialogue]], portrait)
+			AudioManager.play_npc_line(npc.npc_id, n)
 			return
 		if QuestManager.state(id) == QuestManager.State.ACTIVE:
-			_show_dialogue(npc.display_name(), title, [str(def.get("progress", ""))], _service(npc) + [["Farewell", close_dialogue]], portrait)
+			_show_dialogue(npc.display_name(), title, [lines[n], str(def.get("progress", ""))], _service(npc) + [["Farewell", close_dialogue]], portrait)
+			AudioManager.play_npc_line(npc.npc_id, n)
 			return
-	var lines: Array = npc.def.get("lines", ["..."])
-	var n := randi() % lines.size()
 	_show_dialogue(npc.display_name(), title, [lines[n]], _service(npc) + [["Farewell", close_dialogue]], portrait)
 	AudioManager.play_npc_line(npc.npc_id, n)
 
@@ -1049,6 +1059,7 @@ func toggle_menu() -> void:
 
 
 func _clear_menu() -> void:
+	_settings_open = false
 	for c in _menu_box.get_children():
 		_menu_box.remove_child(c)
 		c.queue_free()
@@ -1063,7 +1074,7 @@ func _show_menu_page(status := "") -> void:
 	head.add_child(UIBuild.close_button(toggle_menu))
 	_menu_box.add_child(head)
 	var first: Button = null
-	for entry in [["Resume", toggle_menu], ["Save Game", _show_save_page], ["Main Menu", _to_main_menu], ["Quit Game", GameManager.quit_game]]:
+	for entry in [["Resume", toggle_menu], ["Save Game", _show_save_page], ["Settings", _show_settings_page], ["Main Menu", _to_main_menu], ["Quit Game", GameManager.quit_game]]:
 		var b := UIBuild.button(entry[0], 210, first == null)
 		b.custom_minimum_size.y = 42
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -1086,6 +1097,23 @@ func _show_menu_page(status := "") -> void:
 	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_menu_box.add_child(keys)
 	first.grab_focus()
+
+
+func _show_settings_page() -> void:
+	_clear_menu()
+	var head := HBoxContainer.new()
+	var title := UIBuild.label("Settings", &"HeadingLabel")
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(title)
+	head.add_child(UIBuild.close_button(toggle_menu))
+	_menu_box.add_child(head)
+	var tabs := SettingsTabs.new()
+	tabs.custom_minimum_size = Vector2(640, 350)
+	_menu_box.add_child(tabs)
+	var back := UIBuild.footer(_menu_box)
+	AudioManager.wire_button(back, &"ui_back")
+	back.pressed.connect(_show_menu_page)
+	_settings_open = true
 
 
 func _show_save_page() -> void:
@@ -1228,6 +1256,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			toggle_map()
 		elif _dialogue.visible:
 			close_dialogue()
+		elif _menu.visible and _settings_open:
+			AudioManager.play_sfx(&"ui_back")
+			_show_menu_page()
 		else:
 			toggle_menu()
 	elif _dialogue.visible and (event.is_action_pressed("interact") or event.is_action_pressed("ui_accept")):
