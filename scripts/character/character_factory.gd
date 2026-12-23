@@ -63,7 +63,7 @@ static func create(name: String, appearance: Dictionary, class_id: String, trait
 		"traits": trait_ids.map(func(t): return str(t)),
 		"level": 1,
 		"exp": 0,
-		"attribute_points": 0,
+		"tree": {},
 		"attributes": attributes,
 		"hp": attributes.hp,
 		"mp": attributes.mp,

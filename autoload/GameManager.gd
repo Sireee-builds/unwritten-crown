@@ -101,6 +101,7 @@ func load_from_slot(slot: int) -> String:
 	if GameData.get_class_data(str(data.get("character", {}).get("class", ""))).is_empty():
 		return "This save has no character in it."
 	apply_save_data(data)
+	Progression.migrate(character)
 	return ""
 
 

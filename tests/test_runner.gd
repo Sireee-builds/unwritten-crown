@@ -248,15 +248,16 @@ func _test_game_data() -> void:
 
 func _test_classes() -> void:
 	print("Classes")
+	for who in GameData.HEROES:
+		check(CharacterFactory.validate("Elara", GameData.hero_look(who), "warrior", ["agile", "brave"]) == "", "the %s is a valid hero" % who)
 	for c in GameData.classes():
-		check(CharacterFactory.validate("Elara", GameData.class_look(c.id), c.id, ["agile", "brave"]) == "", "the %s has a ready-made look" % c.id)
 		var weapon: Dictionary = GameData.item(c.starting_weapon.id)
 		check(Equipment.STARTING_WEAPONS[c.id] == c.starting_weapon.id and weapon.name == c.starting_weapon.name and weapon["class"] == c.id,
 			"the %s card shows the weapon they really carry" % c.id)
 		check(c.abilities.all(func(a): return Art.skill_icon(a.id) != null), "every %s skill has a picture" % c.id)
 	var before := GameManager.character
 	for c in GameData.classes():
-		GameManager.character = CharacterFactory.create("Elara", GameData.class_look(c.id), c.id, ["agile", "brave"])
+		GameManager.character = CharacterFactory.create("Elara", GameData.hero_look("girl"), c.id, ["agile", "brave"])
 		GameManager.character.level = 50
 		var wrong := []
 		for id in GameData.load_json("res://data/items/items.json").items:
@@ -336,8 +337,9 @@ func _test_character_creation() -> void:
 	check(cc.step == 0 and cc._status.text != "", "Next is refused without a name")
 	cc._name_edit.text = "Elara"
 	cc._on_name_changed("Elara")
+	cc._hero_buttons.girl.pressed.emit()
 	cc._class_buttons.archer.pressed.emit()
-	check(cc.class_id == "archer" and cc._portrait.class_id == "archer" and cc.appearance == GameData.class_look("archer"), "picking a class shows its hero")
+	check(cc.class_id == "archer" and cc._portrait.class_id == "archer" and cc.appearance == GameData.hero_look("girl"), "the girl takes up the bow")
 	cc._on_next()
 	check(cc.step == 1, "moves on to Traits")
 	for t in ["brave", "greedy", "agile"]:
@@ -584,10 +586,10 @@ func _test_progression() -> void:
 	var ch := GameManager.character
 	var lvl := int(ch.level)
 	var atk := int(ch.attributes.attack)
-	var pts := int(ch.get("attribute_points", 0))
+	var pts := Progression.points()
 	Progression.grant_exp(Progression.exp_to_next(lvl) - int(ch.exp))
 	check(int(ch.level) == lvl + 1 and int(ch.attributes.attack) > atk, "enough EXP raises the level and the stats")
-	check(int(ch.hp) == int(ch.attributes.hp) and int(ch.get("attribute_points", 0)) == pts + 3, "a level-up heals and grants points")
+	check(int(ch.hp) == int(ch.attributes.hp) and Progression.points() == pts + 2, "a level-up heals and grants points")
 
 
 func _test_phase_four() -> void:
@@ -597,24 +599,50 @@ func _test_phase_four() -> void:
 	var ch := GameManager.character
 	ch.level = 4
 	ch.exp = 0
-	check(p.ability(3).is_empty(), "the advanced skill is locked before level 5")
+	check(p.ability(3).is_empty() and Progression.refusal("arrow_rain") != "", "the fourth skill is closed before level 5")
 	Progression.grant_exp(Progression.exp_to_next(4))
-	check(int(ch.level) == 5 and p.ability(3).id == "arrow_rain", "level 5 teaches the advanced skill")
+	check(Progression.points() == 8, "two points for every level")
+	check(Progression.learn("arrow_rain") and p.ability(3).id == "arrow_rain", "level 5 opens it, and learning puts it on the free key")
 	p.cooldowns.clear()
 	ch.mp = ch.attributes.mp
 	check(p.use_ability(3, Vector2.RIGHT), "and it can be used")
-	check(Progression.skill_points() == 2 and Progression.upgrade("quick_shot"), "skill points buy a rank")
-	check(Progression.rank("quick_shot") == 1 and Progression.ability_power("quick_shot") > 1.1, "a rank adds power")
+	check(Progression.learn("quick_shot") and Progression.points() == 6, "a point buys an upgrade")
+	check(Progression.tree_rank("quick_shot") == 2 and Progression.ability_power("quick_shot") > 1.1, "which adds power")
 	check(Progression.ability_cooldown(p.ability(0)) < float(p.ability(0).cooldown), "and shortens the cooldown")
-	var points := Progression.attribute_points()
-	var hp := int(ch.attributes.hp)
-	check(points > 0 and Progression.allocate("vitality") and int(ch.attributes.hp) == hp + 6, "a point in vitality adds HP")
-	check(Progression.attribute_points() == points - 1 and not Progression.allocate("hp"), "only the four attributes take points")
-	check(not Progression.choose_specialization("ranger"), "no specialisation before level 10")
+	var hp := p.max_hp()
+	check(Progression.learn("health_1") and p.max_hp() == hp + 16, "a point in Health adds HP")
+	check(not Progression.learn("health_2") and not Progression.learn("fan_shot"), "later steps stay closed until their level")
+	check(Progression.set_slot(0, "arrow_rain") and p.ability(0).id == "arrow_rain" and p.ability(3).id == "quick_shot", "skills swap keys")
+	Progression.set_slot(0, "quick_shot")
+	check(not Progression.choose_specialization("ranger"), "no path before level 10")
 	ch.level = 10
 	var speed := p.speed()
-	check(Progression.choose_specialization("ranger") and p.speed() > speed, "a specialisation changes how you play")
+	check(Progression.choose_specialization("ranger") and p.speed() > speed, "a path changes how you play")
 	check(not Progression.choose_specialization("sharpshooter"), "and is chosen once")
+	check(Looks.wear("wayfarer") and not Looks.wear("legend"), "a look opens with its level")
+	# a level 50 hero, then back
+	var before: Dictionary = ch.duplicate(true)
+	ch.level = 50
+	for id in ["fan_shot", "snare_trap", "tumbling_shot", "bursting_arrow", "steady_hands", "heartseeker", "storm_of_arrows"]:
+		check(Progression.learn(id), "level 50 learns %s" % id)
+	check(not Progression.learn("hawk_eye") and p.ability(Player.ULTIMATE).id == "storm_of_arrows", "the other path stays closed, and the ultimate has its own key")
+	check(Progression.known_skills().size() == 9 and Progression.choose_signature("heartseeker"), "nine skills to choose keys for, one of them the signature")
+	var total := 0
+	for n in Progression.nodes().values():
+		total += int(n.max) - (1 if n.get("starting", false) else 0)
+	check(total > Progression.points_earned(), "nobody can fill the whole tree (%d nodes for %d points)" % [total, Progression.points_earned()])
+	InventoryManager.add_gold(1000)
+	check(Progression.reset_tree() and Progression.points() == 98 and InventoryManager.gold >= 0 and Progression.specialization().is_empty(), "starting over gives everything back")
+	InventoryManager.spend_gold(InventoryManager.gold)
+	check(not Progression.reset_tree(), "but it costs gold")
+	GameManager.character = before
+	ch = before
+	# a save from before the tree
+	var veteran := {"class": "warrior", "level": 6, "skill_ranks": {"heavy_strike": 2}, "allocated": {"vitality": 4, "strength": 3}, "attribute_points": 2,
+		"attributes": {"hp": 224, "defense": 14, "vitality": 15, "strength": 20, "attack": 27}}
+	Progression.migrate(veteran)
+	check(veteran.attributes.hp == 200 and veteran.attributes.defense == 12 and veteran.attributes.attack == 24 and veteran.tree == {"heavy_strike": 2, "whirlwind": 1}
+		and not veteran.has("allocated"), "an old save keeps its skills and gets its attribute points back")
 	ch.level = 50
 	ch.exp = 0
 	Progression.grant_exp(100000)
@@ -865,8 +893,8 @@ func _test_begin_and_continue() -> void:
 	check(world.player.position == Vector2(1500, 1900), "the player stands where they saved")
 	check(not world.hud._dialogue.visible, "a returning player is welcomed, not re-told the intro")
 	check(QuestManager.progress(&"q003_tusks_in_the_turnips") == progress, "quest progress survives saving")
-	check(Progression.specialization().get("id", "") == "ranger" and Progression.rank("quick_shot") == 1
-		and Progression.allocated("vitality") == 1, "specialisation, ranks and allocated points survive saving")
+	check(Progression.specialization().get("id", "") == "ranger" and Progression.tree_rank("quick_shot") == 2
+		and Progression.tree_rank("health_1") == 1 and Looks.current().id == "wayfarer", "the path, the tree and the look survive saving")
 	check(Equipment.item_in("helmet") == "iron_helm" and Equipment.upgrade_level("ash_bow") == 1, "worn gear and improvements survive saving")
 	check(EventManager.get_flag(Boss.FLAG) and get_tree().get_first_node_in_group("boss") == null, "the slain beast stays slain")
 	check(QuestManager.state(&"q001_poor_villagers_task") == QuestManager.State.COMPLETED, "finished quests stay finished")

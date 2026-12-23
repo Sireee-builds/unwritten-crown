@@ -1,18 +1,23 @@
 class_name Progression
 extends RefCounted
-## EXP, levels and stat growth (GDD section 21), applied to GameManager.character.
+## EXP, levels and the skill tree, applied to GameManager.character.
 ##   EXP for next level = 100 x level x (1 + 0.08 x (level - 1))
 
 const MAX_LEVEL := 50
 const SKILLS_PATH := "res://data/progression/skills.json"
-## Attribute points may go into these four (GDD section 8).
-const ALLOCATABLE := ["strength", "agility", "intelligence", "vitality"]
-const MAX_RANK := 2            # upgrades bought with skill points
+const MAX_RANK := 2            # upgrades after learning a skill
 const RANK_POWER := 0.15
 const RANK_COOLDOWN := 0.05
 const MASTERY_USES := 25       # uses per mastery step
 const MAX_MASTERY := 3
 const MASTERY_POWER := 0.03
+const SIGNATURE_POWER := 0.3
+const SIGNATURE_COOLDOWN := 0.2
+const SLOTS := 4               # Q, R, F, V; the ultimate has a fifth of its own
+const RESET_GOLD := 20         # a level, to start the tree over
+
+static var _nodes_of := ""     # the class _nodes was built for
+static var _nodes := {}
 
 
 static func exp_to_next(level: int) -> int:
@@ -47,73 +52,182 @@ static func _apply_growth(ch: Dictionary) -> void:
 	attrs.magic_attack = attrs.get("magic_attack", 0) + int(cls.growth.get("intelligence", 0) > 0) + (1 if cls.growth.get("intelligence", 0) >= 2 else 0)
 	attrs.defense = attrs.get("defense", 0) + (1 if cls.growth.get("vitality", 0) >= 1 else 0)
 	attrs.magic_defense = attrs.get("magic_defense", 0) + 1
-	ch.attribute_points = int(ch.get("attribute_points", 0)) + 3
 	ch.hp = int(Equipment.stat("hp"))
 	ch.mp = int(Equipment.stat("mp"))
 
 
-## A modifier from the character's traits and specialisation (0.0 without).
+## A modifier from traits, specialisation and the tree (0.0 without).
 static func modifier(key: String) -> float:
 	var total := float(GameManager.character.get("modifiers", {}).get(key, 0.0))
-	return total + float(specialization().get("modifiers", {}).get(key, 0.0))
+	return total + float(specialization().get("modifiers", {}).get(key, 0.0)) + tree_bonus("modifier", key)
 
 
 static func gold_with_bonus(amount: int) -> int:
 	return int(round(amount * (1.0 + modifier("gold_gain"))))
 
 
-# --- attributes ----------------------------------------------------------------
-static func attribute_points() -> int:
-	return int(GameManager.character.get("attribute_points", 0))
+# --- the skill tree --------------------------------------------------------------
+# GameManager.character.tree maps a node to its rank. A node is a skill or one
+# step of an attribute line ("attack_1" to "attack_5"). The starting skills are
+# known without being in it: their first entry there is already an upgrade.
 
-
-static func allocated(attribute: String) -> int:
-	return int(GameManager.character.get("allocated", {}).get(attribute, 0))
-
-
-## Spends one attribute point. Each also nudges the matching combat stats.
-static func allocate(attribute: String) -> bool:
-	var ch := GameManager.character
-	if attribute_points() <= 0 or not ALLOCATABLE.has(attribute):
-		return false
-	var a: Dictionary = ch.attributes
-	var spent: Dictionary = ch.get("allocated", {})
-	spent[attribute] = int(spent.get(attribute, 0)) + 1
-	ch.allocated = spent
-	ch.attribute_points = attribute_points() - 1
-	a[attribute] = int(a.get(attribute, 0)) + 1
-	match attribute:
-		"strength":
-			a.attack = int(a.get("attack", 0)) + 1
-		"agility":
-			a.crit_rate = float(a.get("crit_rate", 0.05)) + 0.003
-		"intelligence":
-			a.magic_attack = int(a.get("magic_attack", 0)) + 1
-			a.mp = int(a.get("mp", 0)) + 3
-			ch.mp = int(ch.get("mp", 0)) + 3
-		"vitality":
-			a.hp = int(a.get("hp", 0)) + 6
-			ch.hp = int(ch.get("hp", 0)) + 6
-			if int(spent[attribute]) % 2 == 0:
-				a.defense = int(a.get("defense", 0)) + 1
-	return true
-
-
-# --- skills --------------------------------------------------------------------
 static func skills() -> Dictionary:
 	return GameData.load_json(SKILLS_PATH)
 
 
-static func advanced_ability() -> Dictionary:
-	return skills().advanced.get(str(GameManager.character.get("class", "")), {})
+static func level() -> int:
+	return int(GameManager.character.get("level", 1))
 
 
-static func advanced_unlocked() -> bool:
-	return int(GameManager.character.get("level", 1)) >= int(skills().advanced_level)
+static func _class() -> String:
+	return str(GameManager.character.get("class", ""))
 
 
+## Every node of this class's tree by id: {id, kind, level, max, needs, ...}.
+## Kinds: skill, passive, ultimate, stat.
+static func nodes() -> Dictionary:
+	if _nodes_of == _class() and not _nodes.is_empty():
+		return _nodes
+	_nodes_of = _class()
+	_nodes = {}
+	for a in GameData.get_class_data(_class()).get("abilities", []):
+		var n: Dictionary = a.duplicate()
+		n.merge({"kind": "skill", "level": 1, "starting": true, "max": 1 + MAX_RANK, "needs": []})
+		_nodes[n.id] = n
+	var before: Array = []  # what the next skill hangs from: either path will do
+	var last_level := 0
+	var row: Array = []
+	for a in skills().skills.get(_class(), []):
+		var n: Dictionary = a.duplicate()
+		n.merge({"kind": "skill"})
+		n.max = 1 if n.kind == "passive" else 1 + MAX_RANK
+		if int(n.level) != last_level:
+			before = row
+			row = []
+			last_level = int(n.level)
+		n.needs = before
+		row.append(n.id)
+		_nodes[n.id] = n
+	for line in skills().stats:
+		for i in skills().stat_levels.size():
+			var n: Dictionary = line.duplicate()
+			n.id = "%s_%d" % [line.id, i + 1]
+			n.line = line.id
+			n.step = i
+			n.kind = "stat"
+			n.level = int(skills().stat_levels[i])
+			n.max = int(skills().stat_ranks)
+			n.gives = line.ranks[i]
+			n.needs = ["%s_%d" % [line.id, i]] if i > 0 else []
+			if line.id == "attack" and _class() == "mage":
+				n.merge({"name": "Magic", "icon": "kit/icons/magic.png", "stat": "magic_attack", "text": "+%d magic attack"}, true)
+			_nodes[n.id] = n
+	return _nodes
+
+
+static func node(id: String) -> Dictionary:
+	return nodes().get(id, {})
+
+
+static func _tree() -> Dictionary:
+	return GameManager.character.get("tree", {})
+
+
+## 0 = not learned, 1 = learned, more = upgraded.
+static func tree_rank(id: String) -> int:
+	return int(_tree().get(id, 0)) + (1 if node(id).get("starting", false) else 0)
+
+
+static func knows(id: String) -> bool:
+	return tree_rank(id) > 0
+
+
+static func points_earned() -> int:
+	return int(skills().points_per_level) * (level() - 1)
+
+
+## Points left to spend. Worked out from the level, so nothing can be lost.
+static func points() -> int:
+	var spent := 0
+	for r in _tree().values():
+		spent += int(r)
+	return points_earned() - spent
+
+
+## Why a node cannot be bought now, or "" if it can.
+static func refusal(id: String) -> String:
+	var n := node(id)
+	if n.is_empty():
+		return "No such skill."
+	if tree_rank(id) >= int(n.max):
+		return "Fully learned." if int(n.max) == 1 else "As strong as it gets."
+	if level() < int(n.level):
+		return "Opens at level %d." % int(n.level)
+	if n.has("path") and str(specialization().get("id", "")) != n.path:
+		return "Belongs to the %s path." % _path_name(n.path)
+	if not n.needs.is_empty() and not n.needs.any(knows):
+		var first: Dictionary = node(n.needs[0])
+		return "Learn the step before it first." if n.kind == "stat" or n.needs.size() > 1 else "Learn %s first." % first.name
+	if points() <= 0:
+		return "No points left. Each level gives %d." % int(skills().points_per_level)
+	return ""
+
+
+static func _path_name(id: String) -> String:
+	for s in specialization_choices():
+		if s.id == id:
+			return s.name
+	return id
+
+
+## Spends one point on a node. A newly learned skill takes the first free key.
+static func learn(id: String) -> bool:
+	if refusal(id) != "":
+		return false
+	var tree := _tree()
+	tree[id] = int(tree.get(id, 0)) + 1
+	GameManager.character.tree = tree
+	if node(id).kind == "skill" and tree_rank(id) == 1:
+		var slots := loadout()
+		var free := slots.find("")
+		if free >= 0:
+			slots[free] = id
+			GameManager.character.loadout = slots
+	return true
+
+
+## What the attribute lines add to a stat ("stat", "hp") or a modifier
+## ("modifier", "crit_bonus").
+static func tree_bonus(what: String, key: String) -> float:
+	var total := 0.0
+	var tree := _tree()
+	for id in tree:
+		var n := node(id)
+		if n.get(what, "") == key:
+			total += float(n.gives) * int(tree[id])
+	return total
+
+
+static func reset_cost() -> int:
+	return RESET_GOLD * level()
+
+
+## Every point and the path back, for gold.
+static func reset_tree() -> bool:
+	if not InventoryManager.spend_gold(reset_cost()):
+		return false
+	var ch := GameManager.character
+	ch.tree = {}
+	ch.erase("specialization")
+	ch.erase("signature")
+	ch.erase("loadout")
+	Equipment.clamp_vitals()
+	return true
+
+
+# --- paths and the signature skill -------------------------------------------------
 static func specialization_choices() -> Array:
-	return skills().specializations.get(str(GameManager.character.get("class", "")), [])
+	return skills().specializations.get(_class(), [])
 
 
 static func specialization() -> Dictionary:
@@ -127,7 +241,7 @@ static func specialization() -> Dictionary:
 
 
 static func can_specialize() -> bool:
-	return specialization().is_empty() and int(GameManager.character.get("level", 1)) >= int(skills().specialization_level)
+	return specialization().is_empty() and level() >= int(skills().specialization_level)
 
 
 static func choose_specialization(id: String) -> bool:
@@ -140,26 +254,73 @@ static func choose_specialization(id: String) -> bool:
 	return false
 
 
-## One skill point per even level, less those already spent. Worked out from
-## the level, so older saves get theirs too.
-static func skill_points() -> int:
-	var spent := 0
-	for r in GameManager.character.get("skill_ranks", {}).values():
-		spent += int(r)
-	return int(GameManager.character.get("level", 1)) / 2 - spent
+static func signature() -> String:
+	return str(GameManager.character.get("signature", ""))
 
 
-static func rank(ability_id: String) -> int:
-	return int(GameManager.character.get("skill_ranks", {}).get(ability_id, 0))
-
-
-static func upgrade(ability_id: String) -> bool:
-	if skill_points() <= 0 or rank(ability_id) >= MAX_RANK:
+static func choose_signature(id: String) -> bool:
+	if level() < int(skills().signature_level) or not known_skills().has(id):
 		return false
-	var ranks: Dictionary = GameManager.character.get("skill_ranks", {})
-	ranks[ability_id] = rank(ability_id) + 1
-	GameManager.character.skill_ranks = ranks
+	GameManager.character.signature = id
 	return true
+
+
+# --- skills in use -----------------------------------------------------------------
+## The learned skills that can go on Q, R, F and V.
+static func known_skills() -> Array:
+	return nodes().keys().filter(func(id): return node(id).kind == "skill" and knows(id))
+
+
+static func ultimate() -> Dictionary:
+	for n in nodes().values():
+		if n.kind == "ultimate":
+			return n
+	return {}
+
+
+## The skill on each of the four keys ("" for none).
+static func loadout() -> Array:
+	var saved: Array = GameManager.character.get("loadout", [])
+	var out := []
+	for i in SLOTS:
+		var id := str(saved[i]) if i < saved.size() else ""
+		out.append(id if id != "" and knows(id) and not out.has(id) else "")
+	if saved.is_empty():
+		var known := known_skills()
+		for i in mini(SLOTS, known.size()):
+			out[i] = known[i]
+	return out
+
+
+## Puts a skill on a key. If it had another key, the two swap.
+static func set_slot(slot: int, id: String) -> bool:
+	if slot < 0 or slot >= SLOTS or not known_skills().has(id):
+		return false
+	var slots := loadout()
+	var had := slots.find(id)
+	if had >= 0:
+		slots[had] = slots[slot]
+	slots[slot] = id
+	GameManager.character.loadout = slots
+	return true
+
+
+## Is there something to spend or choose?
+static func waiting() -> bool:
+	return points() > 0 or can_specialize() or (level() >= int(skills().signature_level) and signature() == "")
+
+
+## What a level opens in the tree, or "".
+static func news(at: int) -> String:
+	if at == int(skills().specialization_level):
+		return "Choose your path"
+	if at == int(skills().signature_level):
+		return "Choose your signature skill"
+	var names := []
+	for n in nodes().values():
+		if n.kind != "stat" and int(n.level) == at and (not n.has("path") or specialization().get("id", "") == n.path):
+			names.append(n.name)
+	return "" if names.is_empty() or at <= 1 else "Now in the tree: " + " or ".join(names)
 
 
 ## Practice: every use counts (Disciplined characters learn 10% faster).
@@ -174,9 +335,47 @@ static func mastery(ability_id: String) -> int:
 
 
 static func ability_power(ability_id: String) -> float:
-	return 1.0 + RANK_POWER * rank(ability_id) + MASTERY_POWER * mastery(ability_id)
+	return 1.0 + RANK_POWER * maxi(0, tree_rank(ability_id) - 1) + MASTERY_POWER * mastery(ability_id) \
+		+ (SIGNATURE_POWER if signature() == ability_id else 0.0)
 
 
 static func ability_cooldown(ability: Dictionary) -> float:
-	var cut := modifier("cooldown_reduction") + RANK_COOLDOWN * rank(str(ability.get("id", "")))
-	return float(ability.get("cooldown", 1.0)) * (1.0 - cut)
+	var id := str(ability.get("id", ""))
+	var cut := modifier("cooldown_reduction") + modifier("haste") + RANK_COOLDOWN * maxi(0, tree_rank(id) - 1) \
+		+ (SIGNATURE_COOLDOWN if signature() == id else 0.0)
+	return float(ability.get("cooldown", 1.0)) * (1.0 - minf(0.6, cut))
+
+
+## Brings a character saved before the tree up to date: attribute points already
+## spent are taken back out, so all of them can be spent again in the tree.
+static func migrate(ch: Dictionary) -> void:
+	if ch.is_empty() or ch.has("tree"):
+		return
+	var tree := {}
+	for id in ch.get("skill_ranks", {}):
+		tree[id] = int(ch.skill_ranks[id])
+	var first: Dictionary = skills().skills.get(str(ch.get("class", "")), [{}])[0]
+	if int(ch.get("level", 1)) >= int(first.get("level", 5)) and first.has("id"):
+		tree[first.id] = int(tree.get(first.id, 0)) + 1
+	ch.tree = tree
+	var a: Dictionary = ch.get("attributes", {})
+	var spent: Dictionary = ch.get("allocated", {})
+	var take := func(stat: String, amount: float) -> void:
+		if a.has(stat):
+			a[stat] = a[stat] - amount
+	for key in spent:
+		var n := int(spent[key])
+		take.call(key, n)
+		match key:
+			"strength":
+				take.call("attack", n)
+			"agility":
+				take.call("crit_rate", 0.003 * n)
+			"intelligence":
+				take.call("magic_attack", n)
+				take.call("mp", 3 * n)
+			"vitality":
+				take.call("hp", 6 * n)
+				take.call("defense", n / 2)
+	for old in ["allocated", "attribute_points", "skill_ranks"]:
+		ch.erase(old)

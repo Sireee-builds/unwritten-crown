@@ -1,27 +1,44 @@
-# Skill plan
+# Skill tree
 
 One hero, a boy or a girl. The class decides the weapon and the skill tree.
 
-Every player ends with nine skills and one ultimate. Something new arrives every five levels.
+Every level gives **2 points**, and everything is bought with them in one tree (K): new skills, stronger skills and attributes. There are no separate attribute points.
 
-| Level | What you get |
+## Attributes
+
+Seven lines of five steps, three ranks each, one point a rank. The steps open at levels 1, 10, 20, 30 and 40, and each needs a rank in the step before it.
+
+| Line | Each rank gives (step 1 to 5) |
 |---|---|
-| 1 | Three starting skills (Q, R, F) |
-| 5 | Fourth skill, and slot V opens |
-| 10 | Choose one of two paths, each with its own bonus |
-| 15 | New skill |
-| 20 | New skill |
-| 25 | Path skill: which one depends on the path chosen at level 10 |
+| Attack (magic for mages) | +5, 6, 7, 8, 10 |
+| Critical | +1.5%, 1.5%, 2%, 2%, 2% chance |
+| Haste | attacks and skills 2% quicker |
+| Speed | move 1.5% faster |
+| Health | +16, 22, 28, 36, 44 HP |
+| Defence | +2, 2, 3, 4, 5 |
+| Mana | +8, 10, 14, 18, 24 MP |
+
+## Skills by level
+
+| Level | What opens |
+|---|---|
+| 1 | Three starting skills, already known (Q, R, F) |
+| 5 | Fourth skill (V) |
+| 10 | Choose one of two paths, free |
+| 15, 20 | New skills |
+| 25 | Path skill: which one depends on the path |
 | 30 | New skill |
 | 35 | Passive: always on, no button |
 | 40 | New skill |
-| 45 | Signature: pick one skill to become 30% stronger and ready 20% sooner |
-| 50 | The ultimate, in its own fifth slot |
+| 45 | Signature, free: one skill becomes 30% stronger and ready 20% sooner |
+| 50 | The ultimate, in its own fifth slot (G) |
 
-- **Choosing:** from level 15 the player picks which learned skills sit in Q, R, F and V.
-- **Upgrades:** skill points and practice keep working as they do now.
-- **Starting over:** a villager resets skill points and the path for gold.
-- **Status:** levels 1, 5 and 10 are in the game today. The rest is planned, and its numbers are first guesses to be tuned by playing.
+- Learning a skill costs 1 point, and each of its two upgrades costs 1 more (15% stronger, ready 5% sooner).
+- A skill needs the one before it on the tree.
+- Any learned skill can go in Q, R, F or V. The ultimate always sits in G.
+- The whole tree costs more than a level 50 hero has, so two heroes of one class can differ.
+- **Start over** gives every point and the path back for 20 gold a level.
+- The numbers for level 15 and up are first guesses, to be tuned when those regions are built.
 
 ## Warrior
 
@@ -35,7 +52,7 @@ Every player ends with nine skills and one ultimate. Something new arrives every
 | 15 | **Ground Slam** | A shockwave runs forward: 170% damage and a 1 second stun. | 18 | 11 s | Drives the sword into the ground |
 | 20 | **War Cry** | You deal 25% more damage for 8 seconds, and nearby enemies turn on you. | 14 | 18 s | Raises the sword and roars |
 | 25 | **Executioner** (Berserker) | 220% damage, doubled on enemies below 35% health. | 28 | 13 s | One wide, full-body swing |
-| 25 | **Iron Will** (Guardian) | Take 40% less damage and cannot be stunned for 6 seconds. | 22 | 24 s | Plants the feet behind the shield |
+| 25 | **Iron Will** (Guardian) | Take 40% less damage and stand unmoved by blows for 6 seconds. | 22 | 24 s | Plants the feet behind the shield |
 | 30 | **Leaping Cleave** | Jump to the spot you aim at and land for 260% damage. | 26 | 14 s | Leaps with the sword overhead |
 | 35 | **Unbroken (passive)** | Once every 3 minutes, a killing blow leaves you at 1 HP instead. | | | |
 | 40 | **Sword Wave** | A cut that flies forward as a wave, 230% damage to all it passes. | 28 | 12 s | A rising cut from low to high |
@@ -59,7 +76,7 @@ Every player ends with nine skills and one ultimate. Something new arrives every
 | 35 | **Steady Hands (passive)** | Stand still for a second and your shots deal 15% more. | | | |
 | 40 | **Heartseeker** | One arrow that turns to follow its target: 320% damage. | 34 | 14 s | Holds a long breath, then releases |
 | 45 | **Signature** | Pick your favourite skill. | | | |
-| 50 | **Storm of Arrows** (ultimate) | For 4 seconds arrows pour over a wide area: 900% damage in all. | 80 | 75 s | Fires skyward again and again |
+| 50 | **Storm of Arrows** (ultimate) | For 4 seconds arrows pour over the spot you aim at: 900% damage in all. | 80 | 75 s | Fires skyward again and again |
 
 ## Mage
 

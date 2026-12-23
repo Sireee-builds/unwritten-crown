@@ -50,7 +50,7 @@ static func bonus(stat: String) -> int:
 
 
 static func stat(name: String) -> float:
-	return float(GameManager.character.get("attributes", {}).get(name, 0)) + bonus(name)
+	return float(GameManager.character.get("attributes", {}).get(name, 0)) + bonus(name) + Progression.tree_bonus("stat", name)
 
 
 ## Why the item cannot be worn, or "" if it can.

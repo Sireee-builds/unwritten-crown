@@ -43,6 +43,7 @@ var _slow := 0.0
 var _burn_ticks := 0
 var _burn_timer := 0.0
 var _burn_damage := 0
+var _poisoned := false  # the burn is a poison
 var _flash := 0.0
 var _facing := 1.0
 var _sprite: Sprite2D
@@ -189,7 +190,7 @@ func _physics_process(delta: float) -> void:
 				_wait = _rng.randf_range(1.0, 3.0)
 				_set_state(State.IDLE)
 		State.CHASE:
-			if p == null or not p.is_alive() or home.distance_to(global_position) > float(data.leash) or _player_safe():
+			if p == null or not p.is_alive() or home.distance_to(global_position) > float(data.leash) or _player_safe() or _player_hidden():
 				_set_state(State.RETURN)
 			elif data.behaviour == "sling" and dist < float(data.attack_range) * 0.45 and _cooldown > 0.0:
 				velocity = -to_player.normalized() * float(data.chase_speed) * speed_mult  # back away
@@ -268,7 +269,11 @@ func _impact(at: Vector2, reach: float) -> void:
 
 
 func _sees(dist: float) -> bool:
-	return dist < float(data.detect) and home.distance_to(global_position) < float(data.leash) and not _player_safe()
+	return dist < float(data.detect) and not _player_hidden() and home.distance_to(global_position) < float(data.leash) and not _player_safe()
+
+
+func _player_hidden() -> bool:
+	return world != null and world.player != null and world.player.buffs.has("hidden")
 
 
 ## Beasts do not follow anyone into the village.
@@ -391,6 +396,7 @@ func take_hit(amount: int, crit: bool, from_pos: Vector2, knockback := 40.0, stu
 		_slow = float(opts.slow)
 	if opts.has("burn"):
 		_burn_ticks = int(opts.burn)
+		_poisoned = opts.has("poison")
 		_burn_damage = maxi(1, int(amount * 0.15))
 		_burn_timer = 1.0
 	if state in [State.IDLE, State.PATROL, State.RETURN]:
@@ -421,7 +427,7 @@ func _tick_burn(delta: float) -> void:
 		hp -= _burn_damage
 		_update_bar()
 		var fxp: Node = world.fx_layer if world != null else get_parent()
-		Fx.text(fxp, global_position + Vector2(0, -float(data.frame[1])), str(_burn_damage), Color("e8904a"))
+		Fx.text(fxp, global_position + Vector2(0, -float(data.frame[1])), str(_burn_damage), Color("8fd07a") if _poisoned else Color("e8904a"))
 		if hp <= 0:
 			_die()
 

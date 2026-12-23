@@ -1,16 +1,16 @@
 class_name CharacterPanel
 extends CenterContainer
-## The character screen (C) and skills (K): attributes and point allocation,
-## specialisation, and each skill's rank, mastery and upgrade.
+## The character screen (C): attributes, stats and the hero's look.
+## The skill tree (K): see skill_tree.gd.
 
 signal changed
 signal closed
 
-const TABS := ["Character", "Skills"]
+const TABS := ["Character", "Skill Tree"]
 
 var world: Node
 var tab := 0
-var picked := 0  # the skill being looked at
+var tree: SkillTree
 var _box: VBoxContainer
 var _focus_key := ""
 
@@ -19,6 +19,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(700, 0)
+	panel.minimum_size_changed.connect(func() -> void: panel.set_deferred("size", Vector2.ZERO))
 	UIBuild.window_frame(panel, 24.0)
 	add_child(panel)
 	_box = VBoxContainer.new()
@@ -53,7 +54,11 @@ func _rebuild() -> void:
 	if tab == 0:
 		_build_character()
 	else:
-		_build_skills()
+		tree = SkillTree.new()
+		tree.changed.connect(func() -> void: changed.emit())
+		_box.add_child(tree)
+		tree.focus()
+		return
 	# keep keyboard focus on the button that was just used
 	for b in find_children("*", "Button", true, false):
 		if b.disabled or b.focus_mode == Control.FOCUS_NONE:
@@ -107,21 +112,14 @@ func _build_character() -> void:
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 20)
 	_box.add_child(columns)
-	var points := Progression.attribute_points()
-	var left := _card(columns, "Attributes", "%d to spend" % points if points > 0 else "")
-	var gives := {"strength": "Physical damage", "agility": "Critical chance and speed",
-		"intelligence": "Magic damage and MP", "vitality": "HP and defence"}
-	for key in Progression.ALLOCATABLE:
+	var left := _card(columns, "Attributes", "")
+	for key in ["strength", "agility", "intelligence", "vitality"]:
 		var row := HBoxContainer.new()
 		row.custom_minimum_size.y = 34
 		row.add_theme_constant_override("separation", 10)
-		row.tooltip_text = gives[key]
 		row.add_child(UIBuild.icon("icons/" + {"strength": "attack", "agility": "speed", "intelligence": "magic", "vitality": "hp"}[key], 24))
 		row.add_child(_wide(UIBuild.label(key.capitalize())))
 		row.add_child(UIBuild.label(str(int(a.get(key, 0))), &"GoldLabel"))
-		var plus := _keyed(UIBuild.icon_button("plus", 28, gives[key]), key, _allocate.bind(key))
-		plus.disabled = points <= 0
-		row.add_child(plus)
 		left.add_child(row)
 
 	var right := GridContainer.new()
@@ -135,100 +133,55 @@ func _build_character() -> void:
 	right.add_child(_stat("attack", "Critical", "%d%%" % roundi((float(a.crit_rate) + Progression.modifier("crit_bonus")) * 100)))
 	right.add_child(_stat("exp", "Crit hit", "%d%%" % roundi((float(a.crit_damage) + Progression.modifier("crit_damage_bonus")) * 100)))
 
-	var level := int(Progression.skills().specialization_level)
-	var path := _card(_box, "Specialisation", "" if not spec.is_empty() or Progression.can_specialize() else "At level %d" % level)
-	if not spec.is_empty():
-		path.add_child(UIBuild.label("%s  ·  %s" % [spec.name, spec.description]))
-		return
+	var open := Looks.ALL.filter(Looks.unlocked).size()
+	var wardrobe := _card(_box, "Look", "A new one every 10 levels" if open < Looks.ALL.size() else "")
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 20)
-	path.add_child(row)
-	for s in Progression.specialization_choices():
-		var choice := VBoxContainer.new()
-		choice.add_theme_constant_override("separation", 2)
-		_wide(choice)
-		var b := _button(s.name, s.id, _specialize.bind(s.id), 180)
-		b.custom_minimum_size.y = 38
-		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		b.tooltip_text = "The choice is permanent."
-		b.disabled = not Progression.can_specialize()
-		choice.add_child(b)
-		var what := _note(s.description)
-		what.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		choice.add_child(what)
-		row.add_child(choice)
+	row.add_theme_constant_override("separation", 8)
+	wardrobe.add_child(row)
+	for look in Looks.ALL:
+		row.add_child(_look_tile(look))
 
 
-## The four skills side by side; the chosen one is explained below.
-func _build_skills() -> void:
-	var known: Array = GameData.get_class_data(str(GameManager.character.get("class", ""))).get("abilities", []).duplicate()
-	var all := known + [Progression.advanced_ability()]
-	picked = clampi(picked, 0, all.size() - 1)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_box.add_child(row)
-	for i in all.size():
-		var a: Dictionary = all[i]
-		var learned: bool = i < known.size() or Progression.advanced_unlocked()
-		var tile := Button.new()
-		tile.custom_minimum_size = Vector2(134, 142)
-		tile.tooltip_text = a.name
-		for state in ["normal", "hover", "pressed", "focus"]:
-			var style := StyleBoxFlat.new()
-			style.bg_color = Color(Palette.GOLD, 0.1) if i == picked else Color(0, 0, 0, 0.3)
-			style.draw_center = state != "focus"
-			style.border_color = Palette.GOLD if i == picked or state != "normal" else Color(Palette.ASHEN, 0.7)
-			style.set_border_width_all(1)
-			style.set_corner_radius_all(5)
-			tile.add_theme_stylebox_override(state, style)
-		AudioManager.wire_button(tile)
-		_keyed(tile, "skill%d" % i, func() -> void:
-			picked = i
-			_rebuild())
-		var stack := VBoxContainer.new()
-		stack.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
-		stack.alignment = BoxContainer.ALIGNMENT_CENTER
-		stack.add_theme_constant_override("separation", 5)
-		stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tile.add_child(stack)
-		var pic := _art(Art.skill_icon(a.id), 56)
-		pic.modulate = Color.WHITE if learned else Color(0.35, 0.35, 0.4)
-		stack.add_child(pic)
-		var name := UIBuild.label(a.name)
-		name.add_theme_font_size_override("font_size", 14)
-		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		stack.add_child(name)
-		var under := _note("Rank %d" % (Progression.rank(a.id) + 1) if learned else "Level %d" % int(Progression.skills().advanced_level))
-		under.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		stack.add_child(under)
-		row.add_child(tile)
-
-	var a: Dictionary = all[picked]
-	var learned: bool = picked < known.size() or Progression.advanced_unlocked()
-	var points := Progression.skill_points()
-	var card := _card(_box, a.name, "%d skill point%s" % [points, "" if points == 1 else "s"])
-	var text := UIBuild.label(a.description, &"", true)
-	text.custom_minimum_size = Vector2(580, 48)
-	card.add_child(text)
-	var foot := HBoxContainer.new()
-	foot.add_theme_constant_override("separation", 26)
-	card.add_child(foot)
-	for fact in [["Key", ["Q", "R", "F", "V"][picked]], ["Cost", "%d MP" % int(a.cost)], ["Wait", "%.1f s" % Progression.ability_cooldown(a)],
-			["Rank", "%d / %d" % [Progression.rank(a.id) + 1, Progression.MAX_RANK + 1]], ["Mastery", "%d / %d" % [Progression.mastery(a.id), Progression.MAX_MASTERY]]]:
-		var pair := VBoxContainer.new()
-		pair.add_theme_constant_override("separation", -2)
-		pair.add_child(_note(fact[0]))
-		pair.add_child(UIBuild.label(fact[1], &"GoldLabel"))
-		foot.add_child(pair)
-	foot.add_child(_wide(Control.new()))
-	var up := UIBuild.button("Upgrade", 130, true)
-	_keyed(up, "upgrade", _upgrade.bind(a.id))
-	AudioManager.wire_button(up)
-	up.tooltip_text = "Each rank: 15% more power, 5% shorter wait"
-	up.disabled = not learned or points <= 0 or Progression.rank(a.id) >= Progression.MAX_RANK
-	up.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	foot.add_child(up)
+## The hero in one look. Pressing it changes clothes.
+func _look_tile(look: Dictionary) -> Button:
+	var unlocked := Looks.unlocked(look)
+	var chosen: bool = Looks.current().id == look.id
+	var tile := Button.new()
+	tile.custom_minimum_size = Vector2(98, 150)
+	tile.disabled = not unlocked
+	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(Palette.GOLD, 0.1) if chosen else Color(0, 0, 0, 0.3)
+		style.draw_center = state != "focus"
+		style.border_color = Palette.GOLD if chosen or state in ["hover", "focus"] else Color(Palette.ASHEN, 0.7)
+		style.set_border_width_all(2 if chosen else 1)
+		style.set_corner_radius_all(5)
+		tile.add_theme_stylebox_override(state, style)
+	AudioManager.wire_button(tile)
+	_keyed(tile, "look_" + str(look.id), func() -> void:
+		if Looks.wear(look.id):
+			world.player.refresh_gear()
+			changed.emit()
+		_rebuild())
+	var rig := CharacterRig.new()
+	Looks.dress(rig, look)
+	rig.position = Vector2(49, 104)
+	rig.scale = Vector2(2, 2)
+	rig.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	if not unlocked:
+		rig.modulate = Color(0.08, 0.08, 0.1)
+	tile.add_child(rig)
+	var names := VBoxContainer.new()
+	names.add_theme_constant_override("separation", -3)
+	names.position = Vector2(0, 110)
+	names.size.x = 98
+	names.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for line in [look.name, "Wearing" if chosen else "" if unlocked else "Level %d" % int(look.level)]:
+		var l := _note(line)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		names.add_child(l)
+	tile.add_child(names)
+	return tile
 
 
 ## A titled box with room to breathe. Returns what to fill.
@@ -281,22 +234,3 @@ func _art(tex: Texture2D, side: float) -> TextureRect:
 	r.custom_minimum_size = Vector2(side, side)
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return r
-
-
-func _allocate(key: String) -> void:
-	if Progression.allocate(key):
-		changed.emit()
-	_rebuild()
-
-
-func _specialize(id: String) -> void:
-	if Progression.choose_specialization(id):
-		AudioManager.play_sfx(&"level_up")
-		changed.emit()
-	_rebuild()
-
-
-func _upgrade(id: String) -> void:
-	if Progression.upgrade(id):
-		changed.emit()
-	_rebuild()

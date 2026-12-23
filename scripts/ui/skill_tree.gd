@@ -1,0 +1,389 @@
+class_name SkillTree
+extends HBoxContainer
+## The skill tree: one column per level step, attribute lines above and below
+## the skills. Pointing at a node explains it on the right; points are spent there.
+
+signal changed
+
+const COLUMNS := [1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50]
+const LEFT := 78.0
+const COL := 73.0
+const ROW := 50.0
+const TOP := 26.0
+const STAT_ROWS := {"attack": 0, "critical": 1, "haste": 2, "speed": 3, "health": 7, "defence": 8, "mana": 9}
+const KEYS := [&"skill_1", &"skill_2", &"skill_3", &"skill_4"]
+const SKILL_SIDE := 46.0
+const STAT_SIDE := 34.0
+
+var picked := ""
+var _map: Control
+var _side: VBoxContainer
+var _at := {}       # node id -> centre
+var _buttons := {}  # node id -> Button
+var _sure := false  # the reset button has been pressed once
+
+
+func _ready() -> void:
+	add_theme_constant_override("separation", 18)
+	_map = Control.new()
+	_map.custom_minimum_size = Vector2(LEFT + COL * COLUMNS.size(), TOP + ROW * 10)
+	_map.draw.connect(_draw_links)
+	add_child(_map)
+	var frame := PanelContainer.new()
+	frame.custom_minimum_size.x = 262
+	var style := Art.frame("tooltip", 10.0, 16.0, 12.0)
+	if style != null:
+		frame.add_theme_stylebox_override("panel", style)
+	add_child(frame)
+	_side = VBoxContainer.new()
+	_side.add_theme_constant_override("separation", 8)
+	frame.add_child(_side)
+	_place()
+	refresh()
+
+
+func _spot(level: int, row: float) -> Vector2:
+	return Vector2(LEFT + COL * (COLUMNS.find(level) + 0.5), TOP + ROW * (row + 0.5))
+
+
+func _place() -> void:
+	for i in COLUMNS.size():
+		var l := _small(str(COLUMNS[i]) if i > 0 else "Level 1", Palette.GOLD)
+		l.position = Vector2(LEFT + COL * i, 2)
+		l.size.x = COL
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_map.add_child(l)
+	var starting := 4
+	for n in Progression.nodes().values():
+		if n.kind == "stat":
+			var row: int = STAT_ROWS[n.line]
+			if int(n.step) == 0:
+				var name := _small(n.name, Palette.BONE)
+				name.position = Vector2(4, TOP + ROW * row + 15)
+				_map.add_child(name)
+			_add(n.id, _spot(int(n.level), row), STAT_SIDE, Art.codex(n.icon))
+		elif n.get("starting", false):
+			_add(n.id, _spot(1, starting), SKILL_SIDE, Art.skill_icon(n.id))
+			starting += 1
+		else:
+			var row := 5.0
+			if n.has("path"):
+				row = 4.0 if n.path == Progression.specialization_choices()[0].id else 6.0
+			_add(n.id, _spot(int(n.level), row), SKILL_SIDE, Art.skill_icon(n.id))
+	var paths := Progression.specialization_choices()
+	for i in paths.size():
+		_add("path:" + paths[i].id, _spot(10, 4 + i * 2), SKILL_SIDE, null, paths[i].name)
+	_add("signature", _spot(45, 5), SKILL_SIDE, Art.codex("kit/icons/exp.png"))
+
+
+func _add(id: String, at: Vector2, side: float, tex: Texture2D, text := "") -> void:
+	var b := Button.new()
+	b.set_meta("key", id)
+	if text != "":
+		b.text = text
+		b.add_theme_font_size_override("font_size", 11)
+		b.size = Vector2(COL + 2, 30)
+	else:
+		b.size = Vector2(side, side)
+	b.position = at - b.size / 2.0
+	_map.add_child(b)
+	if tex != null:
+		var pic := TextureRect.new()
+		pic.texture = tex
+		pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 5)
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(pic)
+	var pips := Control.new()  # one dot for each rank
+	pips.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pips.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pips.draw.connect(_draw_pips.bind(pips, id))
+	b.add_child(pips)
+	AudioManager.wire_button(b)
+	b.pressed.connect(_press.bind(id))
+	b.mouse_entered.connect(_pick.bind(id))
+	b.focus_entered.connect(_pick.bind(id))
+	_at[id] = at
+	_buttons[id] = b
+
+
+## Known, buyable now, or still closed.
+func _state(id: String) -> String:
+	if id.begins_with("path:"):
+		var mine := str(Progression.specialization().get("id", ""))
+		return "known" if mine == id.trim_prefix("path:") else "open" if Progression.can_specialize() else "closed"
+	if id == "signature":
+		return "known" if Progression.signature() != "" else "open" if Progression.level() >= int(Progression.skills().signature_level) else "closed"
+	if Progression.knows(id):
+		return "known"
+	return "open" if Progression.refusal(id) == "" else "closed"
+
+
+func refresh() -> void:
+	for id in _buttons:
+		var state := _state(id)
+		var b: Button = _buttons[id]
+		var round := 18 if id.contains("_") and Progression.node(id).get("kind", "") == "stat" else 6
+		for s in ["normal", "hover", "pressed", "focus"]:
+			var box := StyleBoxFlat.new()
+			box.bg_color = {"known": Color(0.24, 0.19, 0.10), "open": Color(0.10, 0.11, 0.14), "closed": Color(0.05, 0.05, 0.07)}[state]
+			box.border_color = {"known": Palette.GOLD, "open": Palette.BONE, "closed": Color(Palette.ASHEN, 0.45)}[state]
+			if id == picked or s != "normal":
+				box.border_color = box.border_color.lightened(0.35)
+			box.set_border_width_all(2 if state == "known" or id == picked else 1)
+			box.set_corner_radius_all(round)
+			box.draw_center = s != "focus"
+			b.add_theme_stylebox_override(s, box)
+		var color: Color = {"known": Palette.GOLD, "open": Palette.BONE, "closed": Palette.DISABLED_TEXT}[state]
+		for c in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+			b.add_theme_color_override(c, color)
+		for child in b.get_children():
+			if child is TextureRect:
+				child.modulate = {"known": Color.WHITE, "open": Color(0.8, 0.8, 0.85), "closed": Color(0.32, 0.32, 0.38)}[state]
+			else:
+				child.queue_redraw()
+	_map.queue_redraw()
+	if picked == "" or not _buttons.has(picked):
+		picked = _first_open()
+	_explain()
+
+
+## Where to start looking: something that can be bought or chosen now.
+func _first_open() -> String:
+	for id in _buttons:
+		if _state(id) == "open" and Progression.node(id).get("kind", "") != "stat":
+			return id
+	return Progression.nodes().keys()[0]
+
+
+func focus() -> void:
+	_buttons[picked].grab_focus()
+
+
+func _draw_links() -> void:
+	var link := func(a: String, b: String) -> void:
+		var lit: bool = _state(a) == "known" and _state(b) == "known"
+		var half := COL / 2.0
+		var from: Vector2 = _at[a]
+		var to: Vector2 = _at[b]
+		var bend := to.x - half
+		_map.draw_polyline(PackedVector2Array([from, Vector2(bend, from.y), Vector2(bend, to.y), to]),
+			Palette.GOLD if lit else Color(Palette.ASHEN, 0.55), 2.0 if lit else 1.0)
+	for n in Progression.nodes().values():
+		for need in n.needs:
+			link.call(need, n.id)
+		if n.has("path"):
+			link.call("path:" + n.path, n.id)
+	var first := ""
+	for n in Progression.nodes().values():
+		if n.kind != "stat" and int(n.level) == 5:
+			first = n.id
+	for n in Progression.nodes().values():
+		if n.get("starting", false):
+			link.call(n.id, first)
+
+
+func _draw_pips(on: Control, id: String) -> void:
+	var n := Progression.node(id)
+	if n.is_empty() or int(n.max) < 2:
+		return
+	var have := Progression.tree_rank(id)
+	var gap := 8.0
+	for i in int(n.max):
+		var at := Vector2(on.size.x / 2.0 + (i - (int(n.max) - 1) / 2.0) * gap, on.size.y)
+		on.draw_circle(at, 3.4, Palette.OBSIDIAN)
+		on.draw_circle(at, 2.4, Palette.GOLD if i < have else Palette.ASHEN)
+
+
+func _pick(id: String) -> void:
+	if id == picked:
+		return
+	picked = id
+	_sure = false
+	refresh()
+
+
+## A click on a node buys it when that is possible.
+func _press(id: String) -> void:
+	_pick(id)
+	if not id.begins_with("path:") and id != "signature" and Progression.refusal(id) == "":
+		_buy()
+
+
+func _buy() -> void:
+	var fresh := Progression.tree_rank(picked) == 0
+	if Progression.learn(picked):
+		AudioManager.play_sfx(&"level_up" if fresh and Progression.node(picked).kind != "stat" else &"pickup")
+		changed.emit()
+	refresh()
+
+
+# --- the explanation on the right ---------------------------------------------------
+func _explain() -> void:
+	for c in _side.get_children():
+		_side.remove_child(c)
+		c.queue_free()
+	var points := Progression.points()
+	var purse := UIBuild.label("%d point%s to spend" % [points, "" if points == 1 else "s"], &"GoldLabel" if points > 0 else &"MutedLabel")
+	_side.add_child(purse)
+	_side.add_child(HSeparator.new())
+	if picked.begins_with("path:"):
+		_explain_path(picked.trim_prefix("path:"))
+	elif picked == "signature":
+		_explain_signature()
+	else:
+		_explain_node(Progression.node(picked))
+	var gap := Control.new()
+	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_side.add_child(gap)
+	var again := _action("Press again to confirm" if _sure else "Start over  ·  %d gold" % Progression.reset_cost(), false, func() -> void:
+		if not _sure:
+			_sure = true
+			refresh()
+			return
+		_sure = false
+		if Progression.reset_tree():
+			AudioManager.play_sfx(&"level_up")
+			changed.emit()
+		refresh())
+	again.tooltip_text = "Get every point and your path back"
+	again.disabled = InventoryManager.gold < Progression.reset_cost() or (GameManager.character.get("tree", {}).is_empty() and Progression.specialization().is_empty())
+
+
+func _title(text: String, under: String) -> void:
+	var name := UIBuild.label(text, &"HeadingLabel", true)
+	name.add_theme_font_size_override("font_size", 20)
+	_side.add_child(name)
+	_side.add_child(_small(under, Palette.DISABLED_TEXT.lightened(0.25)))
+
+
+func _text(text: String, color := Palette.BONE) -> void:
+	var l := _small(text, color, 14)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = 228
+	_side.add_child(l)
+
+
+func _explain_node(n: Dictionary) -> void:
+	var have := Progression.tree_rank(n.id)
+	if n.kind == "stat":
+		_title("%s %s" % [n.name, ["I", "II", "III", "IV", "V"][n.step]], "Attribute  ·  level %d" % int(n.level))
+		_text("Each rank: %s." % _gives(n, 1))
+		if have > 0:
+			_text("Now: %s." % _gives(n, have), Palette.GOLD)
+	else:
+		var kind: String = {"skill": "Skill", "passive": "Always on", "ultimate": "Ultimate"}[n.kind]
+		_title(n.name, "%s  ·  level %d" % [kind, int(n.level)])
+		_text(n.description)
+		if n.kind != "passive":
+			_text("%d MP  ·  ready again after %.1f s" % [int(n.cost), Progression.ability_cooldown(n)], Palette.DISABLED_TEXT.lightened(0.25))
+			_text("Each upgrade: 15% stronger, ready 5% sooner.", Palette.DISABLED_TEXT.lightened(0.25))
+			_text("Practice %d / %d" % [Progression.mastery(n.id), Progression.MAX_MASTERY], Palette.DISABLED_TEXT.lightened(0.25))
+	_text("Rank %d / %d" % [have, int(n.max)], Palette.GOLD)
+	var why := Progression.refusal(n.id)
+	if why == "":
+		_action("Learn  ·  1 point" if have == 0 else "Upgrade  ·  1 point", true, _buy)
+	else:
+		_text(why, Palette.EMBER.lightened(0.4) if have < int(n.max) else Palette.DISABLED_TEXT.lightened(0.25))
+	if n.kind == "skill" and have > 0:
+		_text("Put it on a key:")
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		_side.add_child(row)
+		var slots := Progression.loadout()
+		for i in KEYS.size():
+			var b := UIBuild.button(InputManager.binding_label(KEYS[i]), 50, slots[i] == n.id)
+			b.custom_minimum_size.y = 34
+			b.tooltip_text = "Now: %s" % (Progression.node(slots[i]).name if slots[i] != "" else "empty")
+			b.pressed.connect(func() -> void:
+				if Progression.set_slot(i, n.id):
+					AudioManager.play_sfx(&"ui_confirm")
+					changed.emit()
+				refresh())
+			row.add_child(b)
+	elif n.kind == "ultimate":
+		_text("Sits on its own key: %s" % InputManager.binding_label(&"skill_5"))
+
+
+func _gives(n: Dictionary, ranks: int) -> String:
+	var amount := float(n.gives) * ranks
+	if n.has("stat"):
+		return n.text % int(amount)
+	return n.text % String.num(amount * 100.0, 1).trim_suffix(".0")
+
+
+func _explain_path(id: String) -> void:
+	for s in Progression.specialization_choices():
+		if s.id != id:
+			continue
+		_title(s.name, "Path  ·  level %d  ·  free" % int(Progression.skills().specialization_level))
+		_text(s.description)
+		for n in Progression.nodes().values():
+			if n.get("path", "") == id:
+				_text("Leads to %s at level %d: %s" % [n.name, int(n.level), n.description], Palette.DISABLED_TEXT.lightened(0.25))
+		var mine := str(Progression.specialization().get("id", ""))
+		if mine == id:
+			_text("This is your path.", Palette.GOLD)
+		elif mine != "":
+			_text("You chose the other path.", Palette.DISABLED_TEXT.lightened(0.25))
+		elif Progression.can_specialize():
+			_action("Take this path", true, func() -> void:
+				if Progression.choose_specialization(id):
+					AudioManager.play_sfx(&"level_up")
+					changed.emit()
+				refresh())
+		else:
+			_text("Opens at level %d." % int(Progression.skills().specialization_level), Palette.EMBER.lightened(0.4))
+
+
+func _explain_signature() -> void:
+	_title("Signature", "Level %d  ·  free" % int(Progression.skills().signature_level))
+	_text("Make one skill your own: 30% stronger and ready 20% sooner. You can change it at any time.")
+	if Progression.level() < int(Progression.skills().signature_level):
+		_text("Opens at level %d." % int(Progression.skills().signature_level), Palette.EMBER.lightened(0.4))
+		return
+	var grid := GridContainer.new()
+	grid.columns = 5
+	_side.add_child(grid)
+	for id in Progression.known_skills():
+		var b := Button.new()
+		b.icon = Art.skill_icon(id)
+		b.expand_icon = true
+		b.custom_minimum_size = Vector2(42, 42)
+		for s in ["normal", "hover", "pressed", "focus"]:
+			var box := StyleBoxFlat.new()
+			box.bg_color = Color(0.10, 0.11, 0.14)
+			box.draw_center = s != "focus"
+			box.border_color = Palette.GOLD if id == Progression.signature() or s != "normal" else Palette.ASHEN
+			box.set_border_width_all(2 if id == Progression.signature() else 1)
+			box.set_corner_radius_all(5)
+			box.set_content_margin_all(4)
+			b.add_theme_stylebox_override(s, box)
+		b.tooltip_text = Progression.node(id).name
+		b.pressed.connect(func() -> void:
+			Progression.choose_signature(id)
+			AudioManager.play_sfx(&"ui_confirm")
+			changed.emit()
+			refresh())
+		grid.add_child(b)
+	if Progression.signature() != "":
+		_text("Yours: %s" % Progression.node(Progression.signature()).name, Palette.GOLD)
+
+
+func _action(text: String, main: bool, what: Callable) -> Button:
+	var b := UIBuild.button(text, 220, main)
+	b.custom_minimum_size.y = 38
+	AudioManager.wire_button(b)
+	b.pressed.connect(what)
+	_side.add_child(b)
+	return b
+
+
+func _small(text: String, color: Color, size := 13) -> Label:
+	var l := UIBuild.label(text)
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l

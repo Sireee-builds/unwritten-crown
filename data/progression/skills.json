@@ -1,34 +1,195 @@
 {
- "_comment": "Phase 4: the advanced ability each class gains at level 5 and the specialisation chosen at level 10.",
- "advanced_level": 5,
+ "_comment": "The skill tree (docs/SKILL_PLAN.md). The three starting skills live in data/classes/classes.json. Edit here, and keep scripts/player/skill_moves.gd in step.",
  "specialization_level": 10,
- "advanced": {
-  "warrior": {"id": "whirlwind", "name": "Whirlwind", "description": "Spin with your whole weight, striking everything around you for 160% damage.", "cost": 16, "cooldown": 10.0},
-  "archer": {"id": "arrow_rain", "name": "Arrow Rain", "description": "Arrows fall on the spot you aim at, dealing 140% damage and pinning what they hit.", "cost": 18, "cooldown": 12.0},
-  "mage": {"id": "meteor", "name": "Meteor", "description": "Call down a burning stone where you aim: 240% damage, then fire.", "cost": 22, "cooldown": 12.0},
-  "assassin": {"id": "blade_dance", "name": "Blade Dance", "description": "Three cuts all around you in a heartbeat, 70% damage each.", "cost": 16, "cooldown": 10.0},
-  "paladin": {"id": "consecration", "name": "Consecration", "description": "Holy ground burns your enemies for 130% damage and restores a tenth of your health.", "cost": 18, "cooldown": 14.0}
- },
+ "signature_level": 45,
+ "points_per_level": 2,
  "specializations": {
   "warrior": [
-   {"id": "berserker", "name": "Berserker", "description": "+12% damage.", "modifiers": {"damage_bonus": 0.12}},
-   {"id": "guardian", "name": "Guardian", "description": "Take 12% less damage.", "modifiers": {"damage_reduction": 0.12}}
+   {
+    "id": "berserker",
+    "name": "Berserker",
+    "description": "+12% damage.",
+    "modifiers": { "damage_bonus": 0.12 }
+   },
+   {
+    "id": "guardian",
+    "name": "Guardian",
+    "description": "Take 12% less damage.",
+    "modifiers": { "damage_reduction": 0.12 }
+   }
   ],
   "archer": [
-   {"id": "sharpshooter", "name": "Sharpshooter", "description": "+8% critical chance.", "modifiers": {"crit_bonus": 0.08}},
-   {"id": "ranger", "name": "Ranger", "description": "Move 8% faster.", "modifiers": {"speed_bonus": 0.08}}
+   {
+    "id": "sharpshooter",
+    "name": "Sharpshooter",
+    "description": "+8% critical chance.",
+    "modifiers": { "crit_bonus": 0.08 }
+   },
+   {
+    "id": "ranger",
+    "name": "Ranger",
+    "description": "Move 8% faster.",
+    "modifiers": { "speed_bonus": 0.08 }
+   }
   ],
   "mage": [
-   {"id": "pyromancer", "name": "Pyromancer", "description": "+12% damage.", "modifiers": {"damage_bonus": 0.12}},
-   {"id": "arcanist", "name": "Arcanist", "description": "Skills cool down 15% faster.", "modifiers": {"cooldown_reduction": 0.15}}
+   {
+    "id": "pyromancer",
+    "name": "Pyromancer",
+    "description": "+12% damage.",
+    "modifiers": { "damage_bonus": 0.12 }
+   },
+   {
+    "id": "arcanist",
+    "name": "Arcanist",
+    "description": "Skills cool down 15% faster.",
+    "modifiers": { "cooldown_reduction": 0.15 }
+   }
   ],
   "assassin": [
-   {"id": "duelist", "name": "Duelist", "description": "Critical hits deal 25% more.", "modifiers": {"crit_damage_bonus": 0.25}},
-   {"id": "shade", "name": "Shade", "description": "+8% chance to evade.", "modifiers": {"evasion": 0.08}}
+   {
+    "id": "duelist",
+    "name": "Duelist",
+    "description": "Critical hits deal 25% more.",
+    "modifiers": { "crit_damage_bonus": 0.25 }
+   },
+   {
+    "id": "shade",
+    "name": "Shade",
+    "description": "+8% chance to evade.",
+    "modifiers": { "evasion": 0.08 }
+   }
   ],
   "paladin": [
-   {"id": "crusader", "name": "Crusader", "description": "+12% damage.", "modifiers": {"damage_bonus": 0.12}},
-   {"id": "warden", "name": "Warden", "description": "Take 12% less damage.", "modifiers": {"damage_reduction": 0.12}}
+   {
+    "id": "crusader",
+    "name": "Crusader",
+    "description": "+12% damage.",
+    "modifiers": { "damage_bonus": 0.12 }
+   },
+   {
+    "id": "warden",
+    "name": "Warden",
+    "description": "Take 12% less damage.",
+    "modifiers": { "damage_reduction": 0.12 }
+   }
+  ]
+ },
+ "stats": [
+  {
+   "id": "attack",
+   "name": "Attack",
+   "icon": "kit/icons/attack.png",
+   "stat": "attack",
+   "ranks": [5, 6, 7, 8, 10],
+   "text": "+%d attack"
+  },
+  {
+   "id": "critical",
+   "name": "Critical",
+   "icon": "kit/icons/exp.png",
+   "modifier": "crit_bonus",
+   "ranks": [ 0.015, 0.015, 0.02, 0.02, 0.02 ],
+   "text": "+%s%% critical chance"
+  },
+  {
+   "id": "haste",
+   "name": "Haste",
+   "icon": "traits/disciplined.png",
+   "modifier": "haste",
+   "ranks": [ 0.02, 0.02, 0.02, 0.02, 0.02 ],
+   "text": "Attacks and skills %s%% quicker"
+  },
+  {
+   "id": "speed",
+   "name": "Speed",
+   "icon": "kit/icons/speed.png",
+   "modifier": "speed_bonus",
+   "ranks": [ 0.015, 0.015, 0.015, 0.015, 0.015 ],
+   "text": "Move %s%% faster"
+  },
+  {
+   "id": "health",
+   "name": "Health",
+   "icon": "kit/icons/hp.png",
+   "stat": "hp",
+   "ranks": [16, 22, 28, 36, 44],
+   "text": "+%d HP"
+  },
+  {
+   "id": "defence",
+   "name": "Defence",
+   "icon": "kit/icons/defence.png",
+   "stat": "defense",
+   "ranks": [ 2, 2, 3, 4, 5 ],
+   "text": "+%d defence"
+  },
+  {
+   "id": "mana",
+   "name": "Mana",
+   "icon": "kit/icons/mp.png",
+   "stat": "mp",
+   "ranks": [ 8, 10, 14, 18, 24 ],
+   "text": "+%d MP"
+  }
+ ],
+ "stat_levels": [ 1, 10, 20, 30, 40 ],
+ "stat_ranks": 3,
+ "skills": {
+  "warrior": [
+   { "id": "whirlwind", "name": "Whirlwind", "level": 5, "cost": 16, "cooldown": 10.0, "description": "Spin with your whole weight, striking everything around you for 160% damage." },
+   { "id": "ground_slam", "name": "Ground Slam", "level": 15, "cost": 18, "cooldown": 11, "description": "A shockwave runs forward: 170% damage and a 1 second stun." },
+   { "id": "war_cry", "name": "War Cry", "level": 20, "cost": 14, "cooldown": 18, "description": "You deal 25% more damage for 8 seconds, and nearby enemies turn on you." },
+   { "id": "executioner", "name": "Executioner", "level": 25, "cost": 28, "cooldown": 13, "description": "220% damage, doubled on enemies below 35% health.", "path": "berserker" },
+   { "id": "iron_will", "name": "Iron Will", "level": 25, "cost": 22, "cooldown": 24, "description": "Take 40% less damage and stand unmoved by blows for 6 seconds.", "path": "guardian" },
+   { "id": "leaping_cleave", "name": "Leaping Cleave", "level": 30, "cost": 26, "cooldown": 14, "description": "Jump to the spot you aim at and land for 260% damage." },
+   { "id": "unbroken", "name": "Unbroken", "level": 35, "kind": "passive", "description": "Once every 3 minutes, a killing blow leaves you at 1 HP instead." },
+   { "id": "sword_wave", "name": "Sword Wave", "level": 40, "cost": 28, "cooldown": 12, "description": "A cut that flies forward as a wave, 230% damage to all it passes." },
+   { "id": "kingbreaker", "name": "Kingbreaker", "level": 50, "cost": 60, "cooldown": 75, "description": "Three giant blows, the last splitting the ground: 900% damage in all to everything in front.", "kind": "ultimate" }
+  ],
+  "archer": [
+   { "id": "arrow_rain", "name": "Arrow Rain", "level": 5, "cost": 18, "cooldown": 12.0, "description": "Arrows fall on the spot you aim at, dealing 140% damage and pinning what they hit." },
+   { "id": "fan_shot", "name": "Fan Shot", "level": 15, "cost": 18, "cooldown": 9, "description": "Five arrows spread out in front, 90% damage each." },
+   { "id": "snare_trap", "name": "Snare Trap", "level": 20, "cost": 16, "cooldown": 14, "description": "A trap that holds the first enemy for 2.5 seconds and deals 120% damage." },
+   { "id": "hawk_eye", "name": "Hawk Eye", "level": 25, "cost": 24, "cooldown": 24, "description": "For 8 seconds, +30% critical chance and arrows fly further.", "path": "sharpshooter" },
+   { "id": "tumbling_shot", "name": "Tumbling Shot", "level": 25, "cost": 24, "cooldown": 10, "description": "Roll in any direction, firing three arrows at 90% damage each.", "path": "ranger" },
+   { "id": "bursting_arrow", "name": "Bursting Arrow", "level": 30, "cost": 30, "cooldown": 13, "description": "Explodes where it lands: 240% damage in an area." },
+   { "id": "steady_hands", "name": "Steady Hands", "level": 35, "kind": "passive", "description": "Stand still for a second and your shots deal 15% more." },
+   { "id": "heartseeker", "name": "Heartseeker", "level": 40, "cost": 34, "cooldown": 14, "description": "One arrow that turns to follow its target: 320% damage." },
+   { "id": "storm_of_arrows", "name": "Storm of Arrows", "level": 50, "cost": 80, "cooldown": 75, "description": "For 4 seconds arrows pour over the spot you aim at: 900% damage in all.", "kind": "ultimate" }
+  ],
+  "mage": [
+   { "id": "meteor", "name": "Meteor", "level": 5, "cost": 22, "cooldown": 12.0, "description": "Call down a burning stone where you aim: 240% damage, then fire." },
+   { "id": "chain_lightning", "name": "Chain Lightning", "level": 15, "cost": 34, "cooldown": 9, "description": "Lightning jumps between up to four enemies, 150% damage each." },
+   { "id": "blink", "name": "Blink", "level": 20, "cost": 22, "cooldown": 8, "description": "Vanish and reappear a short way off, out of danger." },
+   { "id": "wall_of_fire", "name": "Wall of Fire", "level": 25, "cost": 60, "cooldown": 16, "description": "A burning wall stands for 5 seconds and hurts all who cross it.", "path": "pyromancer" },
+   { "id": "arcane_surge", "name": "Arcane Surge", "level": 25, "cost": 40, "cooldown": 28, "description": "For 8 seconds spells cost half and deal 25% more.", "path": "arcanist" },
+   { "id": "frozen_ring", "name": "Frozen Ring", "level": 30, "cost": 55, "cooldown": 15, "description": "Ice bursts all around you: 180% damage and a 2 second freeze." },
+   { "id": "mana_well", "name": "Mana Well", "level": 35, "kind": "passive", "description": "Every enemy you defeat gives back 5% of your MP." },
+   { "id": "arcane_beam", "name": "Arcane Beam", "level": 40, "cost": 80, "cooldown": 16, "description": "A steady beam for 3 seconds: 300% damage in all." },
+   { "id": "starfall", "name": "Starfall", "level": 50, "cost": 180, "cooldown": 80, "description": "Seven burning stars crash down around you: 1,000% damage in all.", "kind": "ultimate" }
+  ],
+  "assassin": [
+   { "id": "blade_dance", "name": "Blade Dance", "level": 5, "cost": 16, "cooldown": 10.0, "description": "Three cuts all around you in a heartbeat, 70% damage each." },
+   { "id": "throwing_knives", "name": "Throwing Knives", "level": 15, "cost": 14, "cooldown": 7, "description": "Three knives in a narrow fan, 80% damage each." },
+   { "id": "smoke_bomb", "name": "Smoke Bomb", "level": 20, "cost": 20, "cooldown": 18, "description": "Enemies lose sight of you for 3 seconds; your next strike is critical." },
+   { "id": "death_mark", "name": "Death Mark", "level": 25, "cost": 30, "cooldown": 20, "description": "Mark an enemy. After 4 seconds it takes 40% of the damage you dealt again.", "path": "duelist" },
+   { "id": "phantom_rush", "name": "Phantom Rush", "level": 25, "cost": 28, "cooldown": 12, "description": "Dash through every enemy in a line for 200% damage.", "path": "shade" },
+   { "id": "poisoned_blades", "name": "Poisoned Blades", "level": 30, "cost": 24, "cooldown": 22, "description": "For 8 seconds your hits poison enemies." },
+   { "id": "first_blood", "name": "First Blood", "level": 35, "kind": "passive", "description": "Deal 30% more to enemies at full health." },
+   { "id": "shadow_double", "name": "Shadow Double", "level": 40, "cost": 36, "cooldown": 26, "description": "For 6 seconds a shadow copies your attacks at 40% strength." },
+   { "id": "thousand_cuts", "name": "Thousand Cuts", "level": 50, "cost": 80, "cooldown": 75, "description": "Vanish and strike every enemy nearby from all sides: 950% damage in all.", "kind": "ultimate" }
+  ],
+  "paladin": [
+   { "id": "consecration", "name": "Consecration", "level": 5, "cost": 18, "cooldown": 14.0, "description": "Holy ground burns your enemies for 130% damage and restores a tenth of your health." },
+   { "id": "hammer_of_light", "name": "Hammer of Light", "level": 15, "cost": 28, "cooldown": 10, "description": "A glowing hammer flies out and returns, 150% damage each way." },
+   { "id": "judgement", "name": "Judgement", "level": 20, "cost": 34, "cooldown": 13, "description": "Light falls where you aim: 190% damage and a 1 second stun." },
+   { "id": "blessed_charge", "name": "Blessed Charge", "level": 25, "cost": 45, "cooldown": 14, "description": "Charge forward in a wave of light: 220% damage and a strong push.", "path": "crusader" },
+   { "id": "retribution", "name": "Retribution", "level": 25, "cost": 45, "cooldown": 24, "description": "For 6 seconds, enemies who hit you take half the damage back.", "path": "warden" },
+   { "id": "renewal", "name": "Renewal", "level": 30, "cost": 60, "cooldown": 30, "description": "Restores 40% of your health at once." },
+   { "id": "lasting_faith", "name": "Lasting Faith", "level": 35, "kind": "passive", "description": "Everything that heals you heals 25% more." },
+   { "id": "sanctuary", "name": "Sanctuary", "level": 40, "cost": 60, "cooldown": 28, "description": "For 5 seconds a dome of light keeps enemies and arrows out." },
+   { "id": "verdict_of_dawn", "name": "Verdict of Dawn", "level": 50, "cost": 140, "cooldown": 80, "description": "A pillar of light: 800% damage to everything around you, and you heal by 30%.", "kind": "ultimate" }
   ]
  }
 }
