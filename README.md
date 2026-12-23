@@ -16,7 +16,7 @@ A 2D dark fantasy action RPG made in **Godot 4** with **GDScript**. You begin as
 
 ## Status
 
-The game is built in phases (see [docs/ROADMAP.md](docs/ROADMAP.md)). Each finished phase is also kept as its own branch (`phase-1`, `phase-2`, …), so you can go back to any of them with `git checkout phase-1`.
+The game is built in phases (see [docs/ROADMAP.md](docs/ROADMAP.md)). Everything is on the `main` branch: the game, and in `codex_assets/` the original paintings its art was made from (not part of the build).
 
 **Current: Phase 5, Greenfield complete.** A much larger map with a goblin camp, a guardian grove, hills, a lake and hidden chests; a shop and a forge in Ashbrook; a bag and gear you can see on your character; and the region's boss, the Ancient Forest Beast.
 
