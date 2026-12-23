@@ -1,7 +1,7 @@
 """Assembles enemy sheets from the frames drawn with PixelLab (tools/pixellab/).
 Frame 0 of an animated clip repeats the still pose, so it is left out.
 Run: python3 tools/gen_pixellab.py
-  slime, wolf: idle 0-4, move 5-12, attack 13-20
+  slime, wolf, boar, guardian: idle 0-4, move 5-12, attack 13-20
   bear:        idle 0-4, walk 5-12, roar 13-20, swipe 21-28"""
 import json
 import os
@@ -12,6 +12,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHEETS = {  # enemy id: (frame folder, output, clips after idle)
     "green_slime": ("slime", "assets/enemies/green_slime.png", ("move", "attack")),
     "forest_wolf": ("wolf", "assets/enemies/forest_wolf.png", ("move", "attack")),
+    "wild_boar": ("boar", "assets/enemies/wild_boar.png", ("move", "attack")),
+    "forest_guardian": ("guardian", "assets/enemies/forest_guardian.png", ("move", "attack")),
     "ancient_beast": ("bear", "assets/bosses/ancient_beast.png", ("walk", "roar", "swipe")),
 }
 
@@ -27,7 +29,8 @@ def build(folder, output, clips):
     boxes = [f.getbbox() for f in frames]
     w = frames[0].width
     half = max(max(w / 2 - b[0], b[2] - w / 2) for b in boxes)  # keep it centred so flipping doesn't shift it
-    box = (int(w / 2 - half), min(b[1] for b in boxes), int(w / 2 + half), max(b[3] for b in boxes))
+    ground = max(b[3] for b in boxes[:5]) + 1  # the feet when standing; flying debris below is cut
+    box = (int(w / 2 - half), min(b[1] for b in boxes), int(w / 2 + half), min(ground, max(b[3] for b in boxes)))
     frames = [f.crop(box) for f in frames]
     fw, fh = frames[0].size
     sheet = Image.new("RGBA", (fw * len(frames), fh))

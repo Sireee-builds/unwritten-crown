@@ -8,9 +8,12 @@ extends CanvasLayer
 ## Windows pause the world while they are open.
 
 const MINIMAP := "res://assets/environments/greenfield/minimap.png"
+const SLOT_ICON := 36.0
+const SLOT_ICON_TOP := 14.0
 const MINI_SCALE := 8.0  # world px per minimap px
 const MINI_ZOOM := 2.0   # minimap px drawn per screen px in the corner
-const MINI_SIZE := Vector2(232, 164)
+const MINI_SIZE := Vector2(176, 132)  # the whole framed map
+const MINI_INSET := 7.0             # how far the map sits under the frame
 const HP_COLOR := Color("b5534a")
 const MP_COLOR := Color("4f6fa8")
 const EXP_COLOR := Color("c5a36a")
@@ -279,29 +282,49 @@ func _refresh_status() -> void:
 
 # --- minimap ------------------------------------------------------------------
 func _build_minimap() -> void:
-	var panel := _panel(Vector2.ZERO, 0.82, Vector2(18, 16), "minimap_frame")
-	panel.anchor_left = 1.0
-	panel.anchor_right = 1.0
-	panel.offset_left = -MINI_SIZE.x - 52
-	panel.offset_right = -16
-	panel.offset_top = 14
-	_root.add_child(panel)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 4)
-	panel.add_child(box)
-	_area_label = UIBuild.label("", &"GoldLabel")
-	_area_label.add_theme_font_size_override("font_size", 16)
-	_area_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(_area_label)
+	var holder := Control.new()
+	holder.anchor_left = 1.0
+	holder.anchor_right = 1.0
+	holder.offset_left = -MINI_SIZE.x - 14
+	holder.offset_right = -14
+	holder.offset_top = 14
+	holder.offset_bottom = 14 + MINI_SIZE.y
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(holder)
 	_minimap = Control.new()
-	_minimap.custom_minimum_size = MINI_SIZE
+	_minimap.position = Vector2(MINI_INSET, MINI_INSET)
+	_minimap.size = MINI_SIZE - Vector2.ONE * MINI_INSET * 2.0
 	_minimap.clip_contents = true
 	_minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_minimap.draw.connect(_draw_minimap.bind(_minimap))
-	box.add_child(_minimap)
-	_clock = _small("", Palette.BONE, 13)
+	holder.add_child(_minimap)
+	var rim := Panel.new()
+	rim.size = MINI_SIZE
+	rim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var frame := Art.frame("minimap_frame", 16.0, 0.0)
+	if frame != null:
+		frame.draw_center = false
+		rim.add_theme_stylebox_override("panel", frame)
+	else:
+		var line := StyleBoxFlat.new()
+		line.draw_center = false
+		line.border_color = Palette.ASHEN
+		line.set_border_width_all(2)
+		rim.add_theme_stylebox_override("panel", line)
+	holder.add_child(rim)
+	_area_label = _outlined("", Palette.GOLD)
+	_area_label.add_theme_font_override("font", UITheme.FONT_HEADING)
+	_area_label.add_theme_font_size_override("font_size", 12)
+	_area_label.position = Vector2(0, MINI_INSET + 3)
+	_area_label.size = Vector2(MINI_SIZE.x, 18)
+	_area_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	holder.add_child(_area_label)
+	_clock = _outlined("", Palette.BONE)
+	_clock.add_theme_font_size_override("font_size", 12)
+	_clock.position = Vector2(0, MINI_SIZE.y + 1)
+	_clock.size = Vector2(MINI_SIZE.x, 16)
 	_clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(_clock)
+	holder.add_child(_clock)
 
 
 func _refresh_clock() -> void:
@@ -314,7 +337,8 @@ func _draw_minimap(c: Control) -> void:
 	var scale := MINI_ZOOM
 	var origin := c.size / 2.0 - p / MINI_SCALE * scale
 	var to_screen := func(world_pos: Vector2) -> Vector2: return origin + world_pos / MINI_SCALE * scale
-	c.draw_texture_rect(_mini_tex, Rect2(origin, Vector2(_mini_tex.get_size()) * scale), false)
+	var shown := Rect2(origin, Vector2(_mini_tex.get_size()) * scale).intersection(Rect2(Vector2.ZERO, c.size))
+	c.draw_texture_rect_region(_mini_tex, shown, Rect2((shown.position - origin) / scale, shown.size / scale))
 	var font := ThemeDB.fallback_font
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if e.is_alive() and e.position.distance_to(p) < 700:
@@ -338,9 +362,9 @@ func _build_tracker() -> void:
 	var panel := _panel(Vector2.ZERO, 0.6, Vector2(12, 10), "tracker_frame")
 	panel.anchor_left = 1.0
 	panel.anchor_right = 1.0
-	panel.offset_left = -MINI_SIZE.x - 52
-	panel.offset_right = -16
-	panel.offset_top = 278
+	panel.offset_left = -256
+	panel.offset_right = -14
+	panel.offset_top = 14 + MINI_SIZE.y + 26
 	_tracker = VBoxContainer.new()
 	_tracker.add_theme_constant_override("separation", 2)
 	_tracker.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -401,8 +425,8 @@ func _build_skillbar() -> void:
 	bar.anchor_bottom = 1.0
 	bar.offset_left = -220
 	bar.offset_right = 220
-	bar.offset_top = -74
-	bar.offset_bottom = -14
+	bar.offset_top = -92
+	bar.offset_bottom = -12
 	bar.alignment = BoxContainer.ALIGNMENT_CENTER
 	bar.add_theme_constant_override("separation", 6)
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -423,10 +447,11 @@ func _build_skillbar() -> void:
 
 
 func _add_slot(bar: HBoxContainer, tex: Texture2D, key: String, index: int) -> Control:
-	var panel := _panel(Vector2(52, 52), 0.9, Vector2(6, 6), "skill_slot", 8.0)
+	var panel := _panel(Vector2(52, 78), 0.9, Vector2(6, 6), "skill_slot", 8.0)
+	panel.size_flags_vertical = Control.SIZE_SHRINK_END
 	bar.add_child(panel)
 	var stack := Control.new()
-	stack.custom_minimum_size = Vector2(40, 40)
+	stack.custom_minimum_size = Vector2(40, 66)
 	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(stack)
 	var icon := TextureRect.new()
@@ -434,22 +459,24 @@ func _add_slot(bar: HBoxContainer, tex: Texture2D, key: String, index: int) -> C
 	icon.texture_filter = Art.filter_for(tex)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.set_anchors_preset(Control.PRESET_FULL_RECT)
+	icon.position = Vector2(3, SLOT_ICON_TOP)
+	icon.size = Vector2(34, SLOT_ICON)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stack.add_child(icon)
 	var shade := ColorRect.new()
 	shade.color = Color(0.02, 0.02, 0.03, 0.72)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stack.add_child(shade)
-	var k := _outlined(key, Palette.BONE)
-	k.add_theme_font_size_override("font_size", 11)
-	k.position = Vector2(-3, -6)
-	stack.add_child(k)
-	var extra := _outlined("", Palette.SILVER)
-	extra.add_theme_font_size_override("font_size", 11)
-	extra.position = Vector2(26, 24)
-	stack.add_child(extra)
-	_slots.append([panel, icon, shade, extra, index])
+	var labels: Array = []
+	for row in [[key, Palette.BONE, -2.0], ["", Palette.SILVER, SLOT_ICON_TOP + SLOT_ICON]]:
+		var l := _outlined(row[0], row[1])
+		l.add_theme_font_size_override("font_size", 11)
+		l.position = Vector2(0, row[2])
+		l.size = Vector2(40, 16)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		stack.add_child(l)
+		labels.append(l)
+	_slots.append([panel, icon, shade, labels[1], index])
 	return panel
 
 
@@ -485,8 +512,8 @@ func _refresh_skillbar() -> void:
 				usable = p.mp() >= int(a.cost)
 		var shade: ColorRect = s[2]
 		var frac := clampf(left / maxf(0.01, total), 0.0, 1.0)
-		shade.position = Vector2(0, 40.0 * (1.0 - frac))
-		shade.size = Vector2(40, 40.0 * frac)
+		shade.position = Vector2(3, SLOT_ICON_TOP + SLOT_ICON * (1.0 - frac))
+		shade.size = Vector2(34, SLOT_ICON * frac)
 		s[1].modulate = Color.WHITE if usable else Color(0.45, 0.45, 0.6)
 		s[3].text = label
 
@@ -518,10 +545,10 @@ func _build_feedback() -> void:
 	_banner_back.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_banner_back.anchor_left = 0.5
 	_banner_back.anchor_right = 0.5
-	_banner_back.offset_left = -280
-	_banner_back.offset_right = 280
-	_banner_back.offset_top = 100
-	_banner_back.offset_bottom = 184
+	_banner_back.offset_left = -170
+	_banner_back.offset_right = 170
+	_banner_back.offset_top = 74
+	_banner_back.offset_bottom = 120
 	_banner_back.modulate.a = 0.0
 	_banner_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_banner_back)
@@ -531,20 +558,21 @@ func _build_feedback() -> void:
 	_banner.anchor_right = 0.5
 	_banner.offset_left = -400
 	_banner.offset_right = 400
-	_banner.offset_top = 120
+	_banner.offset_top = 82
+	_banner.add_theme_font_size_override("font_size", 19)
 	_banner.add_theme_color_override("font_outline_color", Palette.OBSIDIAN)
 	_banner.add_theme_constant_override("outline_size", 8)
 	_banner.modulate.a = 0.0
 	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_banner)
 	_banner_sub = _outlined("", Palette.GOLD)
-	_banner_sub.add_theme_font_size_override("font_size", 15)
+	_banner_sub.add_theme_font_size_override("font_size", 13)
 	_banner_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_banner_sub.anchor_left = 0.5
 	_banner_sub.anchor_right = 0.5
 	_banner_sub.offset_left = -400
 	_banner_sub.offset_right = 400
-	_banner_sub.offset_top = 164
+	_banner_sub.offset_top = 122
 	_banner_sub.modulate.a = 0.0
 	_root.add_child(_banner_sub)
 
