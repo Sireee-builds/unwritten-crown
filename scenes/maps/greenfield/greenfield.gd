@@ -9,7 +9,7 @@ extends Node2D
 
 const ROOT := "res://assets/environments/greenfield/"
 const CELL := 16
-const INTERACT_RANGE := 36.0
+const INTERACT_RANGE := 44.0
 const ZOOM := 2.0
 ## Door position of each building, from the middle of its base.
 const DOORS := {"cottage": 0, "lodge": -2, "hall": 0, "house_tile": 0, "house_stone": -3, "farmhouse": 0, "shop": -2, "forge": -34}
@@ -25,6 +25,10 @@ var size := Vector2.ZERO
 var player: Player
 var hud: GameHud
 var camera: Camera2D
+const SOLID_SQUARE := 192.0
+const AWAKE := 700.0  # creatures farther from the hero than this stand still
+var _solids: Dictionary = {}  # Vector3i(square x, square y, layer) -> StaticBody2D
+var _was: Dictionary = {}  # where everyone near stood one physics step ago
 var entities: Node2D
 var fx_layer: Node2D
 var current_area := ""
@@ -151,14 +155,8 @@ func _build_collision() -> void:
 	_gh = int(ceil(size.y / CELL))
 	_blocked.resize(_gw * _gh)
 	_blocked.fill(0)
-	var solid := StaticBody2D.new()
-	solid.name = "Collision"
-	solid.collision_layer = Combat.LAYER_WORLD
-	add_child(solid)
-	var water := StaticBody2D.new()
-	water.name = "Water"
-	water.collision_layer = Combat.LAYER_WATER
-	add_child(water)
+	var solid := Combat.LAYER_WORLD
+	var water := Combat.LAYER_WATER
 	for r in map.water:
 		_add_rect(water, Rect2(r[0], r[1], r[2], r[3]))
 	for r in map.bridge_rails:
@@ -176,29 +174,37 @@ func _build_collision() -> void:
 			_add_rect(solid, Rect2(base + Vector2(c[1], c[2]), Vector2(c[3], c[4])))
 		else:
 			_add_circle(solid, base + Vector2(0, c[2]), float(c[1]))
-	_solid_body = solid
 
 
-var _solid_body: StaticBody2D
+## Solid things are gathered into one body per square of the map. As a single
+## body, every step anyone took was tested against the whole map's shapes.
+func _solid_near(layer: int, at: Vector2) -> StaticBody2D:
+	var key := Vector3i(int(floor(at.x / SOLID_SQUARE)), int(floor(at.y / SOLID_SQUARE)), layer)
+	if not _solids.has(key):
+		var body := StaticBody2D.new()
+		body.collision_layer = layer
+		add_child(body)
+		_solids[key] = body
+	return _solids[key]
 
 
-func _add_rect(body: StaticBody2D, r: Rect2) -> void:
+func _add_rect(layer: int, r: Rect2) -> void:
 	var shape := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
 	rect.size = r.size
 	shape.shape = rect
 	shape.position = r.get_center()
-	body.add_child(shape)
+	_solid_near(layer, r.get_center()).add_child(shape)
 	_mark(r)
 
 
-func _add_circle(body: StaticBody2D, at: Vector2, r: float) -> void:
+func _add_circle(layer: int, at: Vector2, r: float) -> void:
 	var shape := CollisionShape2D.new()
 	var circle := CircleShape2D.new()
 	circle.radius = r
 	shape.shape = circle
 	shape.position = at
-	body.add_child(shape)
+	_solid_near(layer, at).add_child(shape)
 	_mark(Rect2(at - Vector2(r, r), Vector2(r, r) * 2))
 
 
@@ -290,7 +296,7 @@ func leave(fade := true) -> void:
 func _step(fade: bool, move: Callable) -> void:
 	_moving = true
 	if fade:
-		AudioManager.play_sfx(&"ui_click")
+		AudioManager.play_sfx(&"ui_confirm")
 		await SceneManager.fade_out(0.2)
 	move.call()
 	if fade:
@@ -403,8 +409,6 @@ func _build_player() -> void:
 	camera.limit_top = 0
 	camera.limit_right = int(size.x)
 	camera.limit_bottom = int(size.y)
-	camera.position_smoothing_enabled = true
-	camera.position_smoothing_speed = 7.0
 	camera.position = start + Vector2(0, -16)
 	add_child(camera)
 	camera.make_current()
@@ -466,10 +470,7 @@ func _process(delta: float) -> void:
 	if indoors != "" and rooms.at_exit(indoors, player.position):
 		leave()
 	_feel(delta)
-	var look := player.velocity * 0.18
-	var calm: bool = SettingsManager.calm()
-	camera.position_smoothing_enabled = not calm
-	camera.position = (player.position + Vector2(0, -16)).round() if calm else player.position + Vector2(0, -16) + look
+	_draw_smoothly()
 	_area_timer -= delta
 	if _area_timer <= 0.0:
 		_area_timer = 0.25
@@ -479,6 +480,43 @@ func _process(delta: float) -> void:
 		_fade_timer = 0.1
 		_fade_tall()
 	current_interactable = _find_interactable()
+
+
+## Whether something at `at` is close enough to matter to the player.
+func near(at: Vector2) -> bool:
+	return player == null or at.distance_squared_to(player.position) < AWAKE * AWAKE
+
+
+## Runs before anyone moves, as the parent of them all.
+func _physics_process(_delta: float) -> void:
+	_was.clear()
+	if player == null:
+		return
+	_was[player] = player.position
+	for group in ["enemies", "npcs"]:
+		for n in get_tree().get_nodes_in_group(group):
+			if near(n.position):
+				_was[n] = n.position
+
+
+## Bodies move 60 times a second, but screens refresh at their own pace. Each
+## picture is drawn between the last two steps, and the camera sits exactly on
+## the hero, so walking looks even at any frame rate.
+func _draw_smoothly() -> void:
+	var part := clampf(Engine.get_physics_interpolation_fraction(), 0.0, 1.0)
+	var pixel := 1.0 / (ZOOM * maxf(0.1, get_viewport().get_final_transform().get_scale().x))
+	var hero := player.position
+	for n in _was:
+		if not is_instance_valid(n):
+			continue
+		var at: Vector2 = n.position
+		if at.distance_to(_was[n]) < 40.0:  # farther is a doorway, not a step
+			at = _was[n].lerp(at, part)
+		if n == player:
+			at = at.snapped(Vector2(pixel, pixel))
+			hero = at
+		RenderingServer.canvas_item_set_transform(n.get_canvas_item(), Transform2D(n.rotation, n.scale, n.skew, at))
+	camera.position = hero + Vector2(0, -16)
 
 
 func _update_area(initial: bool) -> void:

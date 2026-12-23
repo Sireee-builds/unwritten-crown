@@ -35,6 +35,7 @@ func _ready() -> void:
 
 ## Registers every action and applies saved overrides on top of defaults.
 func apply_all() -> void:
+	_drop_wheel_bindings()
 	for spec in ACTIONS:
 		var id: StringName = spec.id
 		if not InputMap.has_action(id):
@@ -42,6 +43,25 @@ func apply_all() -> void:
 		var saved: Variant = SettingsManager.get_value(SECTION, String(id), null)
 		var event := event_from_spec(saved) if saved is Dictionary else null
 		_set_event(id, event if event else default_event(id))
+
+
+## The scroll wheel cannot be a key: scrolling the list of controls used to
+## bind it by accident ("Mouse 5"). Such an action gets its own key back, and
+## so does any action that had taken that key.
+func _drop_wheel_bindings() -> void:
+	for spec in ACTIONS:
+		var saved: Variant = SettingsManager.get_value(SECTION, String(spec.id), null)
+		if not (saved is Dictionary and saved.has("mouse") and _is_wheel(int(saved.mouse))):
+			continue
+		SettingsManager.erase_value(SECTION, String(spec.id))
+		for other in ACTIONS:
+			var taken: Variant = SettingsManager.get_value(SECTION, String(other.id), null)
+			if taken is Dictionary and _same_input(event_from_spec(taken), event_from_spec(spec)):
+				SettingsManager.erase_value(SECTION, String(other.id))
+
+
+func _is_wheel(button: int) -> bool:
+	return button >= MOUSE_BUTTON_WHEEL_UP and button <= MOUSE_BUTTON_WHEEL_RIGHT
 
 
 func actions() -> Array[Dictionary]:
@@ -129,7 +149,7 @@ func spec_from_event(event: InputEvent) -> Dictionary:
 	if event is InputEventKey:
 		var code: Key = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
 		return {"key": int(code)} if code != KEY_NONE else {}
-	if event is InputEventMouseButton:
+	if event is InputEventMouseButton and not _is_wheel(event.button_index):
 		return {"mouse": int(event.button_index)}
 	return {}
 

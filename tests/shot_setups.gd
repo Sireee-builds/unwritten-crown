@@ -436,8 +436,36 @@ func world_buy(scene: Node) -> void:
 
 
 func settings_controls(scene: Node) -> void:
-	scene._tabs.current_tab = 2
+	scene.find_children("*", "SettingsTabs", true, false)[0].current_tab = 2
 
 
 func settings_display(scene: Node) -> void:
-	scene._tabs.current_tab = 1
+	scene.find_children("*", "SettingsTabs", true, false)[0].current_tab = 1
+
+
+func before_world_settings() -> void:
+	before_world_kit()
+
+
+func world_settings(scene: Node) -> void:
+	scene.hud.close_dialogue()
+	scene.hud.toggle_menu()
+	scene.hud._show_settings_page()
+
+
+func before_world_options() -> void:
+	before_world_kit()
+
+
+func world_options(scene: Node) -> void:
+	world_settings(scene)
+	scene.find_children("*", "SettingsTabs", true, false)[0].current_tab = 1
+
+
+func before_world_keys() -> void:
+	before_world_kit()
+
+
+func world_keys(scene: Node) -> void:
+	world_settings(scene)
+	scene.find_children("*", "SettingsTabs", true, false)[0].current_tab = 2

@@ -43,6 +43,10 @@ window/stretch/aspect="expand"
 
 common/snap_controls_to_pixels=true
 
+[physics]
+
+common/physics_jitter_fix=0.0
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
