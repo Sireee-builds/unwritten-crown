@@ -263,12 +263,11 @@ func _apply_duck(db: float) -> void:
 
 
 ## Gives a button the shared menu feel: hovering with the mouse focuses it,
-## focus plays a soft tick, and pressing plays `press_sound`.
+## silently, and pressing plays `press_sound`.
 func wire_button(button: BaseButton, press_sound: StringName = &"ui_confirm") -> void:
 	button.mouse_entered.connect(func() -> void:
 		if not button.disabled and button.focus_mode != Control.FOCUS_NONE:
 			button.grab_focus())
-	button.focus_entered.connect(func() -> void: play_sfx(&"ui_hover", 0.04))
 	if press_sound != &"":
 		button.pressed.connect(func() -> void: play_sfx(press_sound))
 

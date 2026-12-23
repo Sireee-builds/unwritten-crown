@@ -416,6 +416,9 @@ func _build_tracker() -> void:
 	_tracker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(_tracker)
 	_root.add_child(panel)
+	# Wrapped text is measured tall before it knows its width; a panel grows by
+	# itself but never shrinks, so it is fitted again whenever that changes.
+	panel.minimum_size_changed.connect(_fit_tracker, CONNECT_DEFERRED)
 	# the banner hangs over the top edge of the frame
 	_tracker_head = _picture(Art.codex("ui/banner.png"), 0)
 	_tracker_head.stretch_mode = TextureRect.STRETCH_SCALE
@@ -442,6 +445,7 @@ func _heading(text: String, size: int, color: Color) -> Label:
 
 func _refresh_tracker() -> void:
 	for c in _tracker.get_children():
+		_tracker.remove_child(c)  # at once, or the panel still makes room for it
 		c.queue_free()
 	var ids := QuestManager.tracked()
 	_tracker.get_parent().visible = not ids.is_empty()
@@ -486,8 +490,12 @@ func _refresh_tracker() -> void:
 				bar.max_value = need
 				bar.value = have
 				_tracker.add_child(bar)
-	# shrink back when a quest goes away
-	_tracker.get_parent().set_deferred("size", Vector2(MINI_SIZE.x, 0))
+	_fit_tracker.call_deferred()
+
+
+## Exactly as tall as the quests it lists.
+func _fit_tracker() -> void:
+	_tracker.get_parent().size = Vector2(MINI_SIZE.x, 0)
 
 
 ## One goal: what to do on the left, how many on the right.
@@ -736,13 +744,11 @@ func _show_news() -> void:
 
 
 func _on_level_up(level: int) -> void:
-	var news := "You grow stronger. HP and MP restored.  C: spend your points"
+	show_area("Level %d" % level, "", "level_up_banner")  # no words, spoken or written
 	if level == int(Progression.skills().advanced_level):
-		news = "New skill: %s. Press V." % Progression.advanced_ability().name
+		toast("New skill: %s (V)" % Progression.advanced_ability().name, Palette.GOLD)
 	elif level == int(Progression.skills().specialization_level):
-		news = "You may now choose a specialisation. Press C."
-	show_area("Level %d" % level, news, "level_up_banner")
-	world.player.say("level_up", "level_up")
+		toast("Specialisation unlocked (C)", Palette.GOLD)
 	AudioManager.play_sfx(&"level_up")
 	Fx.ring(world.fx_layer, world.player.position, true, 3.0, 0.9)
 	_refresh_status()

@@ -518,6 +518,17 @@ func _test_world_quests() -> void:
 	QuestManager.record("gather", "medicinal_herb", 3)
 	InventoryManager.add_item(&"wood", 5)
 	InventoryManager.add_item(&"medicinal_herb", 3)
+	QuestManager.start(&"q002_first_blood")
+	QuestManager.record("kill", "green_slime")  # both quests listed, then changing
+	QuestManager.record("kill", "green_slime")
+	for i in 5:
+		await get_tree().process_frame
+	var tracker: Control = world.hud._tracker.get_parent()
+	var rows := 0.0
+	for row in world.hud._tracker.get_children():
+		rows += row.size.y + 3.0
+	check(absf(tracker.size.y - rows - 17.0) < 6.0 and tracker.size.y < 260.0,
+		"the quest panel is only as tall as its quests (%d px for %d px of rows)" % [tracker.size.y, rows])
 	check(QuestManager.is_ready(&"q001_poor_villagers_task") and npcs.mother.marker() == "?", "with the chores done the mother shows ?")
 	var gold0 := InventoryManager.gold
 	var wood0 := InventoryManager.count(&"wood")
