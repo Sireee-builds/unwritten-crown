@@ -4,7 +4,7 @@ extends Node2D
 ## breathes, and shows the class's attack when chosen and every few seconds.
 ## The origin is between the feet.
 
-const FOLDER := "res://assets/hero/portrait_boy_1/"
+const FOLDER := "res://assets/hero/portrait_%s_1/"  # boy or girl
 const CELL := 512.0
 const FEET := Vector2(256, 488)
 const BREATH := 0.85  # seconds for each half
@@ -18,7 +18,14 @@ const TIMES := {
 	"paladin": [[1, 0.14], [2, 0.14], [3, 0.2], [4, 0.11], [5, 0.15], [6, 0.18], [7, 0.18], [8, 0.4]],
 }
 
+## Hers, where the drawings ask for another order.
+const GIRL_TIMES := {
+	"warrior": [[1, 0.14], [2, 0.12], [3, 0.16], [4, 0.1], [5, 0.12], [6, 0.12], [7, 0.13], [8, 0.4]],
+	"archer": [[1, 0.14], [2, 0.14], [3, 0.14], [4, 0.13], [5, 0.13], [6, 0.13], [7, 0.32], [8, 0.4], [1, 0.16]],
+}
+
 var class_id := ""
+var hero := ""
 
 var _sprite := Sprite2D.new()
 var _time := 0.0
@@ -34,14 +41,15 @@ func _init() -> void:
 	add_child(_sprite)
 
 
-## Puts the class's weapon in his hands. A change of class shows its attack.
-func show_class(id: String) -> void:
-	if id == class_id:
+## Shows the boy or the girl with the class's weapon. A change shows its attack.
+func show_hero(who: String, id: String) -> void:
+	if id == class_id and who == hero:
 		return
 	class_id = id
-	_sprite.texture = load(FOLDER + id + ".png")
+	hero = who
+	_sprite.texture = load(FOLDER % who + id + ".png")
 	_time = 0.0
-	_attack = -0.25  # a short look at him first
+	_attack = -0.25  # a short look at them first
 	_draw_frame()
 
 
@@ -65,7 +73,8 @@ func _process(delta: float) -> void:
 func _draw_frame() -> void:
 	if _attack >= 0.0:
 		var left := _attack
-		for step: Array in TIMES[class_id]:
+		var times: Array = GIRL_TIMES.get(class_id, TIMES[class_id]) if hero == "girl" else TIMES[class_id]
+		for step: Array in times:
 			left -= float(step[1])
 			if left < 0.0:
 				_sprite.frame = step[0]

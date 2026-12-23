@@ -19,7 +19,8 @@ const FRICTION := 1400.0
 const DODGE_SPEED := 190.0
 const DODGE_TIME := 0.46
 const DODGE_COOLDOWN := 1.0
-const DASH_SPEED := 396.0
+const DASH_SPEED := 297.0
+const DASH_TIME := 0.32
 const HURT_INVULN := 0.45
 const BASIC := {
 	"warrior": {"kind": "melee", "radius": 40.0, "arc": 130.0, "cooldown": 0.8, "power": 1.67},
@@ -246,7 +247,7 @@ func _physics_process(delta: float) -> void:
 		State.DASH:
 			velocity = _dodge_dir * DASH_SPEED
 			_dash_strike()
-			if _state_time >= 0.24:
+			if _state_time >= DASH_TIME:
 				state = State.NORMAL
 				velocity = _dodge_dir * speed() * 0.5
 		State.LEAP:
@@ -387,7 +388,7 @@ func dodge(dir: Vector2) -> bool:
 
 
 func basic_attack(dir: Vector2) -> bool:
-	if state != State.NORMAL or cooldown_left("basic") > 0.0:
+	if state != State.NORMAL or cooldown_left("basic") > 0.0 or rig.is_busy():
 		return false
 	var spec: Dictionary = BASIC.get(trial_class if trial_class != "" else class_id(), BASIC.warrior)
 	cooldowns["basic"] = float(spec.cooldown) * (1.0 - minf(0.5, Progression.modifier("haste")))
@@ -423,21 +424,25 @@ func _strike(spec: Dictionary) -> void:
 ## Uses the skill on Q/R/F/V (index 0-3) or the ultimate (4). Returns false if on cooldown or short of MP.
 func use_ability(index: int, dir: Vector2) -> bool:
 	var a := ability(index)
-	if a.is_empty() or state != State.NORMAL:
+	if a.is_empty() or state != State.NORMAL or rig.is_busy():
 		return false
 	if cooldown_left(a.id) > 0.0 or mp() < cost_of(a):
 		return false
 	_set_mp(mp() - cost_of(a))
 	cooldowns[a.id] = Progression.ability_cooldown(a)
 	_face_attack(dir)
-	rig.attack(0.65, true)
+	var wait := 0.0  # until the blow lands
+	if rig.has_skill(a.id):
+		wait = rig.skill(a.id)
+	else:
+		rig.attack(0.65, true)
 	_power = Progression.ability_power(a.id)
 	Progression.record_use(a.id)
 	# skills learned later share the "Take this!" shout
 	say(a.id if a.get("starting", false) else "attack3")
 	match String(a.id):
 		"heavy_strike":
-			melee(54.0, 150.0, 1.8, {"knockback": 120.0, "stun": 0.8}, 1.35)
+			SkillMoves.later(self, wait, _heavy_blow.bind(_power))
 		"shield_guard":
 			_buff("shield_guard", 3.0)
 		"combat_rush":
@@ -565,6 +570,21 @@ func use_item(item_id: String) -> bool:
 		Fx.text(_fx_parent(), global_position + Vector2(0, -44), "+%d MP" % restore, Color("8fb4e0"))
 	AudioManager.play_sfx(&"heal")
 	return true
+
+
+## Heavy Strike as it lands, unless a dodge broke it off.
+func _heavy_blow(power: float) -> void:
+	var painted := rig.has_skill("heavy_strike")
+	if painted and rig.skill_shown() != "heavy":
+		return
+	_power = power
+	_trail_drawn = painted
+	melee(54.0, 150.0, 1.8, {"knockback": 120.0, "stun": 0.8}, 1.35)
+	_trail_drawn = false
+	_power = 1.0
+	if painted:
+		_fx("puff", global_position + aim * Vector2(26, 18), 0, 1.3)
+		SkillMoves.shake(self, 0.4)
 
 
 func _buff(name: String, seconds: float) -> void:

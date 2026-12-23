@@ -25,6 +25,8 @@ func _ready() -> void:
 		await SceneManager.change_scene(SceneManager.WORLD, 0.01)
 		var world := get_tree().current_scene
 		var used := {}
+		var turn := 0
+		var tries := 0
 		var p: Player = world.player
 		for target in ["green_slime", "wild_boar", "forest_wolf", "goblin_scout", "goblin_warrior", "forest_guardian", "ancient_beast"]:
 			var e: Enemy = null
@@ -50,11 +52,17 @@ func _ready() -> void:
 				p.use_test_input = true
 				p.test_input = dir if near != null and near.position.distance_to(p.position) > 36 else Vector2.ZERO
 				if f % 12 == 0:
-					Progression.set_slot(0, known[(f / 12 + int(path) * 3) % known.size()])
+					Progression.set_slot(0, known[(turn + int(path) * 3) % known.size()])
 					p.cooldowns.clear()
 					var id: String = p.ability(0).id
+					tries += 1
 					if p.use_ability(0, dir):
 						used[id] = true
+						tries = 0
+						turn += 1
+					elif tries > 9:  # pressed again and again, as a player would, before giving up on it
+						tries = 0
+						turn += 1
 				elif f % 60 > 40 and not used.has(Progression.ultimate().id):
 					p.cooldowns.clear()
 					if p.use_ability(Player.ULTIMATE, dir):

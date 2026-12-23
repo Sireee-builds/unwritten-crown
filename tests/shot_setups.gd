@@ -662,14 +662,14 @@ func before_world_boy() -> void:
 
 
 ## The painted boy with all five weapons: standing, and in mid-attack.
-func world_boy(scene: Node) -> void:
+func world_boy(scene: Node, who := Looks.BOY) -> void:
 	_go(scene, Vector2(1820, 1960))
 	scene.player.rig.visible = false
 	var i := 0
 	for cls: String in Looks.WEAPONS:
 		for row in 3:
 			var rig := CharacterRig.new()
-			rig.paint_hero(Looks.BOY, Looks.WEAPONS[cls][0], Looks.WEAPONS[cls][1])
+			rig.paint_hero(who, Looks.WEAPONS[cls][0], Looks.WEAPONS[cls][1])
 			rig.position = scene.player.position + Vector2(-190 + i * 95, -70 + row * 72)
 			rig.z_index = 50
 			scene.add_child(rig)
@@ -677,7 +677,7 @@ func world_boy(scene: Node) -> void:
 			if row > 0:
 				rig.attack(0.5)
 				rig._swing = 0.0
-				while rig._swing_frame() < rig.HIT_FRAME[rig._hero.kind][rig._swing_row]:
+				while rig._swing_frame() < rig.HIT_FRAME[rig._hero.who][rig._hero.kind][rig._swing_row]:
 					rig._swing += 0.01
 				rig._apply()
 				rig.set_process(false)
@@ -786,3 +786,56 @@ func world_boybow(scene: Node) -> void:
 			rig._swing = 0.35
 			rig._apply()
 		rig.set_process(false)
+
+
+func before_world_girl() -> void:
+	before_world_village()
+
+
+func world_girl(scene: Node) -> void:
+	world_boy(scene, Looks.GIRL)
+
+
+## The Warrior's skills, boy and girl, at three moments each, facing down and right.
+func world_warskills(scene: Node) -> void:
+	_go(scene, Vector2(1820, 1960))
+	scene.player.rig.visible = false
+	var col := 0
+	for id: String in ["heavy_strike", "shield_guard", "combat_rush"]:
+		for moment: float in {"heavy_strike": [0.2, 0.36], "shield_guard": [0.02, 0.6], "combat_rush": [0.12, 0.2]}[id]:
+			for row in 4:
+				var rig := CharacterRig.new()
+				rig.paint_hero([Looks.BOY, Looks.GIRL][row / 2], "sword", "iron_sword")
+				rig.position = scene.player.position + Vector2(-215 + col * 86, -90 + row * 66)
+				rig.z_index = 50
+				scene.add_child(rig)
+				rig.face([Vector2.DOWN, Vector2.RIGHT][row % 2])
+				rig.skill(id)
+				rig._swing = moment
+				rig._apply()
+				rig.set_process(false)
+			col += 1
+
+
+func before_world_girlmage() -> void:
+	before_world_village()
+	GameManager.character["class"] = "mage"
+
+
+func world_girlmage(scene: Node) -> void:
+	_keep_attacking(scene, 0, Vector2.RIGHT)
+
+
+func creation_girlwarrior(scene: Node) -> void:
+	scene._choose_hero("girl")
+	scene._select_class("warrior")
+
+
+func creation_girlarcher(scene: Node) -> void:
+	scene._choose_hero("girl")
+	scene._select_class("archer")
+
+
+func creation_girlmage(scene: Node) -> void:
+	scene._choose_hero("girl")
+	scene._select_class("mage")

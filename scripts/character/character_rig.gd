@@ -32,20 +32,31 @@ var _habit := -1.0  # seconds into the habit, below zero when not doing it
 var _painted: Sprite2D  # a villager or the hero drawn whole, instead of in layers
 ## The painted hero (tools/hero_sheet.py): a body, and a weapon on top of it.
 var _held: Sprite2D
-var _hero := {}  # {kind, base, attack, held_base, held_attack} textures
-var _swing := -1.0  # seconds into an attack, below zero when not attacking
-var _swing_from := 0
+var _hero := {}  # {who, kind, weapon, folder, base, held_base, ...} textures
+var _swing := -1.0  # seconds into an attack or a skill, below zero when doing neither
+var _swing_steps := []  # its frames: [frame, seconds]
+var _swing_sheet := "attack"  # or the skill's name
+var _swing_busy := 0.0  # until then nothing else can start
 var _swing_row := 0
 var _swing_flip := false
-var _swing_step := 0.05
 var _roll := -1.0  # seconds into a dodge roll, below zero when not rolling
 var _roll_step := 0.06
 
 
-## The attack frame that lands the blow or lets the arrow go: down, up, side.
-const HIT_FRAME := {"sword": [3, 3, 3], "bow": [6, 6, 5], "staff": [2, 2, 2], "daggers": [2, 1, 2], "mace": [3, 4, 5]}
 const WINDUP := 0.8  # the wind-up is a little faster than the follow-through
-const FIRST_FRAME := {"sword": [1, 1, 1], "bow": [1, 1, 1], "staff": [0, 0, 0], "daggers": [1, 0, 1], "mace": [1, 2, 2]}
+## For each hero and weapon, the frame an attack starts on and the one that
+## lands the blow or lets the arrow go: down, up, side.
+const FIRST_FRAME := {
+	"boy_1": {"sword": [1, 1, 1], "bow": [1, 1, 1], "staff": [0, 0, 0], "daggers": [1, 0, 1], "mace": [1, 2, 2]},
+	"girl_1": {"sword": [2, 0, 2], "bow": [1, 1, 1], "staff": [0, 0, 0], "daggers": [0, 1, 0], "mace": [0, 1, 1]},
+}
+const HIT_FRAME := {
+	"boy_1": {"sword": [3, 3, 3], "bow": [6, 6, 5], "staff": [2, 2, 2], "daggers": [2, 1, 2], "mace": [3, 4, 5]},
+	"girl_1": {"sword": [4, 3, 4], "bow": [6, 5, 5], "staff": [2, 2, 2], "daggers": [1, 2, 1], "mace": [2, 3, 4]},
+}
+## The skills with an animation of their own, for each kind of weapon.
+const SKILLS := {"sword": {"heavy_strike": "heavy", "shield_guard": "guard", "combat_rush": "rush"}}
+const HEAVY_HIT := {"boy_1": [2, 3, 3], "girl_1": [2, 2, 3]}  # the frame that lands Heavy Strike
 
 
 func _init() -> void:
@@ -138,11 +149,14 @@ func paint_hero(folder: String, kind: String, weapon: String) -> void:
 		s.queue_free()
 	_sprites.clear()
 	_kinds.clear()
-	_hero = {"kind": kind, "base": load(folder + "/base.png"), "attack": load("%s/attack_%s.png" % [folder, kind]), "dodge": load(folder + "/dodge.png"),
-		"held_base": null, "held_attack": null}
+	_hero = {"who": folder.get_file(), "kind": kind, "base": load(folder + "/base.png"), "attack": load("%s/attack_%s.png" % [folder, kind]),
+		"dodge": load(folder + "/dodge.png"), "held_base": null, "held_attack": null}
 	if weapon != "":
 		_hero.held_base = load("%s/%s_base.png" % [folder, weapon])
 		_hero.held_attack = load("%s/%s_attack.png" % [folder, weapon])
+	for move: String in SKILLS.get(kind, {}).values():
+		_hero[move] = load("%s/skill_%s.png" % [folder, move])
+		_hero["held_" + move] = load("%s/%s_%s.png" % [folder, weapon, move]) if weapon != "" else null
 	_painted = Sprite2D.new()
 	_held = Sprite2D.new()
 	for s: Sprite2D in [_painted, _held]:
@@ -162,14 +176,59 @@ func is_hero() -> bool:
 func attack(seconds: float, quick := false) -> float:
 	if _hero.is_empty():
 		return 0.0
+	var row := _row()
+	var hit: int = HIT_FRAME[_hero.who][_hero.kind][row]
+	var from: int = maxi(0, hit - 1) if quick else FIRST_FRAME[_hero.who][_hero.kind][row]
+	var step := seconds / (8 - from)
+	var steps := []
+	for i in range(from, 8):
+		steps.append([i, step * (WINDUP if i < hit else 1.0)])
+	_play("attack", steps)
+	return (hit - from) * step * WINDUP
+
+
+func has_skill(id: String) -> bool:
+	return not _hero.is_empty() and SKILLS.get(_hero.kind, {}).has(id)
+
+
+## Plays a skill's own animation. Returns how long until its blow lands.
+func skill(id: String) -> float:
+	var move: String = SKILLS[_hero.kind][id]
+	match move:
+		"heavy":  # a slow raise, a hard blow, and a moment low behind the sword
+			var hit: int = HEAVY_HIT[_hero.who][_row()]
+			var steps := []
+			for i in 8:
+				steps.append([i, 0.34 / hit if i < hit else 0.12 if i == hit else 0.36 / (7 - hit)])
+			_play(move, steps)
+			_swing_busy = 0.34 + 0.2
+			return 0.34
+		"guard":  # the shield comes up, and stays up until they move
+			_play(move, [[0, 0.05], [1, 0.07], [2, 0.3], [3, 0.3], [4, 0.3], [5, 0.3], [6, 0.3], [5, 0.3], [4, 0.3], [3, 0.3], [2, 0.3], [7, 0.12]])
+			_swing_busy = 0.2
+		"rush":  # the charge itself, then a few steps to stop
+			_play(move, [[0, 0.04], [1, 0.07], [2, 0.07], [3, 0.07], [4, 0.09], [5, 0.09], [6, 0.07]])
+	return 0.0
+
+
+func _play(sheet: String, steps: Array) -> void:
+	_swing_sheet = sheet
+	_swing_steps = steps
+	_swing_busy = 0.0
 	_swing_row = _row()
 	_swing_flip = facing == Facing.LEFT
-	var hit: int = HIT_FRAME[_hero.kind][_swing_row]
-	_swing_from = maxi(0, hit - 1) if quick else int(FIRST_FRAME[_hero.kind][_swing_row])
-	_swing_step = seconds / (8 - _swing_from)
 	_swing = 0.0
 	_apply()
-	return (hit - _swing_from) * _swing_step * WINDUP
+
+
+## In the part of a skill that nothing should cut short but a dodge.
+func is_busy() -> bool:
+	return _swing >= 0.0 and _swing < _swing_busy
+
+
+## The skill being shown: heavy, guard or rush, or nothing.
+func skill_shown() -> String:
+	return _swing_sheet if _swing >= 0.0 and _swing_sheet != "attack" else ""
 
 
 func is_attacking() -> bool:
@@ -218,7 +277,7 @@ func _process(delta: float) -> void:
 	_time += delta * (walk_speed_scale if moving else 1.0)
 	if _swing >= 0.0:
 		_swing += delta
-		if _swing_frame() > 7:
+		if _swing_frame() > 7 or (_swing_sheet == "guard" and moving and not is_busy()):
 			_swing = -1.0
 	if _roll >= 0.0:
 		_roll += delta
@@ -250,12 +309,14 @@ func _row() -> int:
 	return 0 if facing == Facing.DOWN else 1 if facing == Facing.UP else 2
 
 
+## The frame to show now, or 8 once it is over.
 func _swing_frame() -> int:
-	var hit: int = HIT_FRAME[_hero.kind][_swing_row]
-	var windup := (hit - _swing_from) * _swing_step * WINDUP
-	if _swing < windup:
-		return _swing_from + int(_swing / (_swing_step * WINDUP))
-	return hit + int((_swing - windup) / _swing_step)
+	var left := _swing
+	for step: Array in _swing_steps:
+		left -= float(step[1])
+		if left < 0.0:
+			return step[0]
+	return 8
 
 
 func _apply_hero(row: int) -> void:
@@ -271,7 +332,7 @@ func _apply_hero(row: int) -> void:
 		return
 	var swinging := _swing >= 0.0
 	for s: Sprite2D in [_painted, _held]:
-		s.texture = _hero[("held_" if s == _held else "") + ("attack" if swinging else "base")]
+		s.texture = _hero[("held_" if s == _held else "") + (_swing_sheet if swinging else "base")]
 		s.frame = 0
 		s.hframes = 8 if swinging else 16
 		s.vframes = 3 if swinging else 5

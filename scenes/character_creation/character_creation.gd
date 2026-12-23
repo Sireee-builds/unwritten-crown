@@ -23,8 +23,7 @@ var appearance: Dictionary = GameData.hero_look("boy")
 var class_id := "warrior"
 var chosen_traits: Array[String] = []
 
-var _portrait: CharacterView
-var _boy: HeroPortrait  # the painted boy, in place of the portrait
+var _figure: HeroPortrait  # the large painted hero
 var _stage: Control  # the hero, name and Boy/Girl, kept midway between the classes and the panel
 var _class_plate: Label
 var _step_buttons: Array[Button] = []
@@ -170,14 +169,9 @@ func _build_showcase() -> void:
 	_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_stage)
 	_shadow(Vector2(0, 516), Vector2(270, 46))
-	_portrait = CharacterView.new()
-	_portrait.kind = CharacterView.Kind.PORTRAIT
-	_portrait.pixel_scale = 3
-	_portrait.position = Vector2(-144, 94)
-	_stage.add_child(_portrait)
-	_boy = HeroPortrait.new()
-	_boy.position = Vector2(0, 522)
-	_stage.add_child(_boy)
+	_figure = HeroPortrait.new()
+	_figure.position = Vector2(0, 522)
+	_stage.add_child(_figure)
 
 	_name_edit = LineEdit.new()
 	_name_edit.placeholder_text = "Name your hero"
@@ -217,7 +211,7 @@ func _build_showcase() -> void:
 func _place_stage() -> void:
 	var gap := size.x - PANEL_WIDTH - LIST_RIGHT
 	_stage.position.x = roundf(LIST_RIGHT + gap / 2.0)
-	_boy.scale = Vector2.ONE * clampf(gap / 384.0, 0.9, 1.05)
+	_figure.scale = Vector2.ONE * clampf(gap / 384.0, 0.9, 1.05)
 
 
 func _outlined_label(text: String, color: Color, size: int) -> Label:
@@ -773,9 +767,5 @@ func _refresh_traits() -> void:
 
 
 func _refresh_preview() -> void:
-	_portrait.show_character(appearance, class_id, true)
-	_portrait.visible = hero != "boy"
-	_boy.visible = hero == "boy"
-	if _boy.visible:
-		_boy.show_class(class_id)
+	_figure.show_hero(hero, class_id)
 	_class_plate.text = "Villager  ·  %s" % GameData.get_class_data(class_id).name
