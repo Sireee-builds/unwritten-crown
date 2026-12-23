@@ -68,6 +68,7 @@ func _keeper() -> Control:
 	if portrait != null:
 		var pic := TextureRect.new()
 		pic.texture = portrait
+		pic.texture_filter = Art.filter_for(portrait)
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		pic.custom_minimum_size = Vector2(180, 180)
 		box.add_child(pic)

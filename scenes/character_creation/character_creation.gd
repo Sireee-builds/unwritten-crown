@@ -105,6 +105,26 @@ func _build_backdrop() -> void:
 			add_child(embers)
 		else:
 			embers.free()
+	if painted != null:  # the painting has no dais, so ground the two figures
+		_shadow(Vector2(204, 522), Vector2(250, 46))
+		_shadow(Vector2(406, 530), Vector2(100, 22))
+
+
+func _shadow(at: Vector2, size: Vector2) -> void:
+	var g := Gradient.new()
+	g.colors = PackedColorArray([Color(0, 0, 0, 0.7), Color(0, 0, 0, 0)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	var spot := TextureRect.new()
+	spot.texture = tex
+	spot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	spot.position = at - size / 2.0
+	spot.size = size
+	spot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(spot)
 
 
 static func _box(bg: Color, border: Color, width := 1, radius := 6, pad := 8.0) -> StyleBoxFlat:
@@ -119,7 +139,7 @@ static func _box(bg: Color, border: Color, width := 1, radius := 6, pad := 8.0) 
 
 ## A selectable card: quiet until hovered, edged in gold when chosen.
 func _style_card(b: Button) -> void:
-	var frame := Art.frame("card", 14.0, 10.0)
+	var frame := Art.frame("card", 20.0, 10.0)
 	var chosen := _box(Color(0.20, 0.17, 0.13, 0.96), Palette.GOLD, 2)
 	b.add_theme_stylebox_override("normal", frame if frame != null else _box(Color(0.10, 0.11, 0.14, 0.9), Color(Palette.ASHEN, 0.7)))
 	b.add_theme_stylebox_override("hover", _box(Color(0.15, 0.15, 0.19, 0.95), Color(Palette.GOLD, 0.65)))
@@ -190,7 +210,7 @@ func _build_panel() -> void:
 	panel.offset_right = -28
 	panel.offset_top = 24
 	panel.offset_bottom = -24
-	var frame := Art.frame("panel", 18.0, 20.0)
+	var frame := Art.frame("panel", 24.0, 22.0)
 	if frame != null:
 		panel.add_theme_stylebox_override("panel", frame)
 	else:
@@ -335,7 +355,8 @@ func _build_class() -> Control:
 		var b := Button.new()
 		b.text = c.name
 		b.icon = _emblem(c.id)
-		b.add_theme_constant_override("icon_max_width", 44)
+		b.add_theme_constant_override("icon_max_width", 48)
+		b.texture_filter = Art.filter_for(b.icon)
 		b.add_theme_constant_override("h_separation", 14)
 		b.add_theme_font_override("font", UITheme.FONT_HEADING)
 		b.add_theme_font_size_override("font_size", 19)
@@ -387,6 +408,7 @@ func _show_card(id: String) -> void:
 	head.add_theme_constant_override("separation", 12)
 	var icon := TextureRect.new()
 	icon.texture = _emblem(id)
+	icon.texture_filter = Art.filter_for(icon.texture)
 	icon.custom_minimum_size = Vector2(72, 72)
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
