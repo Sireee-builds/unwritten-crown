@@ -12,6 +12,8 @@ func _ready() -> void:
 		GameManager.reset_state()
 		GameManager.character = CharacterFactory.create("Soak", GameData.default_appearance(), cls, ["brave", "determined"])
 		CharacterFactory.grant_starting_kit()
+		GameManager.character.level = 10  # the advanced skill and specialisations too
+		Progression.choose_specialization(Progression.specialization_choices()[0].id)
 		EventManager.set_flag(&"prologue_intro_seen")
 		await SceneManager.change_scene(SceneManager.WORLD, 0.01)
 		var world := get_tree().current_scene
@@ -36,11 +38,12 @@ func _ready() -> void:
 				var dir := (near.position - p.position).normalized() if near != null else Vector2.RIGHT
 				p.use_test_input = true
 				p.test_input = dir if near != null and near.position.distance_to(p.position) > 36 else Vector2.ZERO
-				match f % 40:
+				match f % 50:
 					0: p.use_ability(0, dir)
 					10: p.use_ability(1, dir)
 					20: p.use_ability(2, dir)
 					30: p.dodge(-dir)
+					40: p.use_ability(3, dir)
 					_: p.basic_attack(dir)
 				p._set_mp(p.max_mp())
 			print("%s vs %s: level %d, exp %d, hp %d/%d" % [cls, target, GameManager.character.level, GameManager.character.exp, p.hp(), p.max_hp()])

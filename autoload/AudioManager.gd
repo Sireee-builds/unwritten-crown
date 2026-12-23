@@ -5,6 +5,18 @@ const BUS_MASTER := &"Master"
 const BUS_MUSIC := &"Music"
 const BUS_SFX := &"SFX"
 const SFX_POOL_SIZE := 8
+const BUS_VOICE := &"Voice"
+## Sword swings take turns (never the same one twice running).
+const SWINGS := [
+	preload("res://assets/audio/sfx/swing_1.wav"),
+	preload("res://assets/audio/sfx/swing_2.wav"),
+	preload("res://assets/audio/sfx/swing_3.wav"),
+	preload("res://assets/audio/sfx/swing_4.wav"),
+]
+## How far the music dips while someone speaks.
+const DUCK_DB := -7.0
+## Spoken lines: a higher number interrupts a lower one.
+const VOICE_PRIORITY := {"attack": 0, "dodge": 0, "hurt": 1, "ability": 2, "level_up": 3, "defeat": 4}
 
 const SFX := {
 	&"ui_hover": preload("res://assets/audio/sfx/ui_hover.wav"),
@@ -38,12 +50,21 @@ var _active_music := 0
 var _music_path := ""
 var _music_tween: Tween
 var _sfx_players: Array[AudioStreamPlayer] = []
+var _voice: AudioStreamPlayer
+var _voice_priority := 0
+var _voice_cache: Dictionary = {}
+var _last_variant: Dictionary = {}
+var _duck := 0.0
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_ensure_bus(BUS_MUSIC)
 	_ensure_bus(BUS_SFX)
+	_ensure_bus(BUS_VOICE)
+	_voice = AudioStreamPlayer.new()
+	_voice.bus = BUS_VOICE
+	add_child(_voice)
 	for i in 2:
 		var player := AudioStreamPlayer.new()
 		player.bus = BUS_MUSIC
@@ -62,6 +83,8 @@ func apply_volumes() -> void:
 	set_bus_volume(BUS_MASTER, SettingsManager.get_value("audio", "master"))
 	set_bus_volume(BUS_MUSIC, SettingsManager.get_value("audio", "music"))
 	set_bus_volume(BUS_SFX, SettingsManager.get_value("audio", "sfx"))
+	set_bus_volume(BUS_VOICE, SettingsManager.get_value("audio", "voice"))
+	_apply_duck(_duck)
 
 
 func set_bus_volume(bus: StringName, linear: float) -> void:
@@ -114,6 +137,72 @@ func play_sfx(id: StringName, pitch_variance := 0.0) -> void:
 	player.play()
 
 
+## Picks one of `count` takes, never the one picked last time for `key`.
+func _variant(key: String, count: int) -> int:
+	var i := randi() % count
+	if i == int(_last_variant.get(key, -1)):
+		i = (i + 1) % count
+	_last_variant[key] = i
+	return i
+
+
+func play_swing() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var player := _free_sfx_player()
+	player.stream = SWINGS[_variant("swing", SWINGS.size())]
+	player.pitch_scale = randf_range(0.93, 1.07)
+	player.play()
+
+
+## The path of a spoken line, for "m" or "f". Attack and hurt lines have takes.
+func voice_path(voice: String, line: String) -> String:
+	var file := line
+	if line == "attack":
+		file = "attack%d" % (_variant("attack", 3) + 1)
+	elif line == "hurt":
+		file = "hurt%d" % (_variant("hurt", 2) + 1)
+	return "res://assets/audio/voice/%s/%s.wav" % [voice, file]
+
+
+## Speaks a line unless something more important is being said. `kind` is a
+## VOICE_PRIORITY key. Returns true if the line was taken up.
+func play_voice(voice: String, line: String, kind := "ability") -> bool:
+	var priority: int = VOICE_PRIORITY.get(kind, 0)
+	if _voice.playing and priority < _voice_priority:
+		return false
+	if _voice.playing and priority == 0:
+		return false  # shouts never cut each other off
+	var path := voice_path(voice, line)
+	if not ResourceLoader.exists(path):
+		return false
+	_voice_priority = priority
+	if DisplayServer.get_name() == "headless":
+		return true
+	if not _voice_cache.has(path):
+		_voice_cache[path] = load(path)
+	_voice.stream = _voice_cache[path]
+	_voice.pitch_scale = randf_range(0.97, 1.03) if priority == 0 else 1.0
+	_voice.play()
+	return true
+
+
+func _process(delta: float) -> void:
+	# Duck the music under speech (not the player's slider: added on top of it).
+	var speaking := _voice != null and _voice.playing and _voice_priority >= 2
+	var target := DUCK_DB if speaking else 0.0
+	if _duck != target:
+		_apply_duck(move_toward(_duck, target, delta * 30.0))
+
+
+func _apply_duck(db: float) -> void:
+	_duck = db
+	var index := AudioServer.get_bus_index(BUS_MUSIC)
+	if index >= 0:
+		var slider: float = SettingsManager.get_value("audio", "music")
+		AudioServer.set_bus_volume_db(index, linear_to_db(maxf(slider, 0.0001)) + db)
+
+
 ## Gives a button the shared menu feel: hovering with the mouse focuses it,
 ## focus plays a soft tick, and pressing plays `press_sound`.
 func wire_button(button: BaseButton, press_sound: StringName = &"ui_confirm") -> void:
@@ -159,6 +248,7 @@ func _on_setting_changed(section: String, _key: String, _value: Variant) -> void
 
 func _exit_tree() -> void:
 	# Release streams so quitting mid-song leaves nothing behind.
-	for player in _music_players + _sfx_players:
+	_voice_cache.clear()
+	for player in _music_players + _sfx_players + [_voice]:
 		player.stop()
 		player.stream = null
