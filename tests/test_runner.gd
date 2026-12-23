@@ -340,6 +340,7 @@ func _test_character_creation() -> void:
 	cc._on_name_changed("Elara")
 	cc._hero_buttons.girl.pressed.emit()
 	cc._class_buttons.archer.pressed.emit()
+	check(cc._portrait.visible and not cc._boy.visible, "the girl shows her portrait")
 	check(cc.class_id == "archer" and cc._portrait.class_id == "archer" and cc.appearance == GameData.hero_look("girl"), "the girl takes up the bow")
 	cc._on_next()
 	check(cc.step == 1, "moves on to Traits")
@@ -407,6 +408,30 @@ func _test_world_movement() -> void:
 	check(not p.is_invulnerable(), "and the roll ends")
 	check(not world.is_walkable(Vector2(map_tile(world, "water"))), "the river is not walkable")
 	p.use_test_input = false
+	await _test_painted_hero(p)
+
+
+## The painted boy: a weapon and an attack for each class, tried with T.
+func _test_painted_hero(p: Player) -> void:
+	var ch := GameManager.character
+	var before: Dictionary = ch.appearance
+	ch.appearance = before.duplicate()
+	ch.appearance.presentation = "masculine"
+	p.refresh_gear()
+	check(p.rig.is_hero(), "the boy is the painted hero")
+	var seen := {}
+	for i in Looks.WEAPONS.size():
+		var cls := p.try_next_weapon()
+		seen[cls] = true
+		await _frames(2)
+		check(p.rig._held.texture != null and p.rig._painted.texture != null, "the %s's weapon is in his hand" % cls)
+		check(p.basic_attack([Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN][i]) and p.rig._swing >= 0.0 and p.rig._painted.hframes == 8, "the %s has an attack of their own" % cls)
+		await _frames(50)
+		check(p.rig._swing < 0.0 and p.rig._painted.hframes == 16, "and the %s returns to standing" % cls)
+	check(seen.size() == 5 and p.trial_class == "" and ch["class"] == p.class_id(), "T goes round all five weapons and back, without changing the class")
+	ch.appearance = before
+	p.refresh_gear()
+	check(not p.rig.is_hero(), "the girl keeps her old art for now")
 
 
 ## A point in the middle of the first water strip, for the walkability check.

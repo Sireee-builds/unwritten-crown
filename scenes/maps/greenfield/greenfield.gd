@@ -91,6 +91,8 @@ func _ready() -> void:
 		hud.narrate(_intro_lines())
 	else:
 		hud.toast("Welcome back, %s." % GameManager.character.get("name", "traveller"))
+	if player.rig.is_hero():
+		hud.toast("Press T to try other weapons.")
 
 
 func _intro_lines() -> Array:

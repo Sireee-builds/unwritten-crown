@@ -654,3 +654,84 @@ func world_buying(scene: Node) -> void:
 	who.hunter._path = who.hunter._path.slice(-1)
 	scene.enter("shop", who.shopkeeper.door, false)
 	scene.player.position += Vector2(70, -30)
+
+
+func before_world_boy() -> void:
+	before_world_village()
+	GameManager.character.appearance.presentation = "masculine"
+
+
+## The painted boy with all five weapons: standing, and in mid-attack.
+func world_boy(scene: Node) -> void:
+	_go(scene, Vector2(1820, 1960))
+	scene.player.rig.visible = false
+	var i := 0
+	for cls: String in Looks.WEAPONS:
+		for row in 3:
+			var rig := CharacterRig.new()
+			rig.paint_hero(Looks.BOY, Looks.WEAPONS[cls][0], Looks.WEAPONS[cls][1])
+			rig.position = scene.player.position + Vector2(-190 + i * 95, -70 + row * 72)
+			rig.z_index = 50
+			scene.add_child(rig)
+			rig.face([Vector2.DOWN, Vector2.DOWN, Vector2.RIGHT][row])
+			if row > 0:
+				rig.attack(0.5)
+				rig._swing = 0.0
+				while rig._swing_frame() < rig.HIT_FRAME[rig._hero.kind][rig._swing_row]:
+					rig._swing += 0.01
+				rig._apply()
+				rig.set_process(false)
+		i += 1
+
+
+func before_world_boybag() -> void:
+	before_world_boy()
+
+
+func world_boybag(scene: Node) -> void:
+	world_bag(scene)
+
+
+func before_world_boychar() -> void:
+	before_world_boy()
+
+
+func world_boychar(scene: Node) -> void:
+	world_character(scene)
+
+
+func creation_boypaladin(scene: Node) -> void:
+	scene._choose_hero("boy")
+	scene._select_class("paladin")
+
+
+## The painted boy attacking again and again, as in play.
+func _keep_attacking(scene: Node, presses: int, dir: Vector2) -> void:
+	_go(scene, Vector2(1820, 2010))
+	for i in presses:
+		scene.player.try_next_weapon()
+	scene.get_tree().physics_frame.connect(func() -> void: scene.player.basic_attack(dir))
+
+
+func before_world_boyarcher() -> void:
+	before_world_boy()
+
+
+func world_boyarcher(scene: Node) -> void:
+	_keep_attacking(scene, 0, Vector2.RIGHT)
+
+
+func before_world_boymage() -> void:
+	before_world_boy()
+
+
+func world_boymage(scene: Node) -> void:
+	_keep_attacking(scene, 1, Vector2.RIGHT)
+
+
+func before_world_boywarrior() -> void:
+	before_world_boy()
+
+
+func world_boywarrior(scene: Node) -> void:
+	_keep_attacking(scene, 4, Vector2.DOWN)

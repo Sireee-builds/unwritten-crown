@@ -1,0 +1,8 @@
+{
+ "iron_sword": {"kind": "sword", "art": "sword", "grip": 8, "other": "round_shield"},
+ "ash_bow": {"kind": "bow", "art": "bow", "clean": true},
+ "oak_staff": {"kind": "staff", "art": "staff"},
+ "iron_daggers": {"kind": "daggers", "art": "dagger", "grip": 5},
+ "iron_mace": {"kind": "mace", "art": "mace", "grip": 7},
+ "round_shield": {"kind": "shield", "art": "shield"}
+}

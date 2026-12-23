@@ -15,7 +15,7 @@ func _ready() -> void:
 			classes = [arg.trim_prefix("--class=")]
 	for cls in classes:
 		GameManager.reset_state()
-		GameManager.character = CharacterFactory.create("Soak", GameData.default_appearance(), cls, ["brave", "determined"])
+		GameManager.character = CharacterFactory.create("Soak", _look(), cls, ["brave", "determined"])
 		CharacterFactory.grant_starting_kit()
 		while Progression.level() < 50:  # everything the tree can teach
 			Progression.grant_exp(Progression.exp_to_next(Progression.level()))
@@ -69,6 +69,14 @@ func _ready() -> void:
 		print("%s used %d skills%s" % [cls, used.size(), "" if unused.is_empty() else ", NOT USED: %s" % [unused]])
 	print("SOAK DONE")
 	get_tree().quit()
+
+
+## With --boy, the painted hero.
+func _look() -> Dictionary:
+	var look := GameData.default_appearance().duplicate()
+	if "--boy" in OS.get_cmdline_user_args():
+		look.presentation = "masculine"
+	return look
 
 
 func _learn_all(path: int) -> void:
