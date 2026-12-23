@@ -5,7 +5,7 @@ extends CenterContainer
 signal closed
 
 const IMAGE := "res://assets/environments/greenfield/worldmap.png"
-const VIEW := Vector2(896, 576)
+const VIEW := Vector2(864, 555)
 const UNLABELLED := ["Greenfield Forest", "Eastern Wilds"]
 
 var world: Node
@@ -20,9 +20,7 @@ var _icons := {}
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var panel := PanelContainer.new()
-	var frame := Art.frame("panel", 24.0, 22.0)
-	if frame != null:
-		panel.add_theme_stylebox_override("panel", frame)
+	UIBuild.window_frame(panel, 22.0)
 	add_child(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
@@ -44,7 +42,11 @@ func _ready() -> void:
 	_view.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_view.clip_contents = true
 	_view.draw.connect(_draw_map)
-	row.add_child(_view)
+	var mat := PanelContainer.new()  # the parchment the map is laid on
+	var parchment := Art.frame("map_background", 20.0, 11.0)
+	mat.add_theme_stylebox_override("panel", parchment if parchment != null else StyleBoxEmpty.new())
+	mat.add_child(_view)
+	row.add_child(mat)
 	var side := VBoxContainer.new()
 	side.custom_minimum_size.x = 210
 	side.add_theme_constant_override("separation", 7)
@@ -119,6 +121,14 @@ func _draw_map() -> void:
 ## One legend symbol, centred on `at`.
 func _marker(c: Control, kind: String, at: Vector2) -> void:
 	match kind:
+		"player" when _icon("player") != null:
+			c.draw_set_transform(at, world.player.aim.angle() + PI / 2, Vector2.ONE)
+			c.draw_texture_rect(_icon("player"), Rect2(-10, -10, 20, 20), false)
+			c.draw_set_transform(Vector2.ZERO)
+		"quest" when _icon("quest_available") != null:
+			c.draw_texture_rect(_icon("quest_available"), Rect2(at - Vector2(11, 11), Vector2(22, 22)), false)
+		"turnin" when _icon("quest_turn_in") != null:
+			c.draw_texture_rect(_icon("quest_turn_in"), Rect2(at - Vector2(11, 11), Vector2(22, 22)), false)
 		"player":
 			var dir: Vector2 = world.player.aim
 			var tri := PackedVector2Array([at + dir * 10, at + dir.orthogonal() * 6 - dir * 5, at - dir.orthogonal() * 6 - dir * 5])
@@ -130,6 +140,14 @@ func _marker(c: Control, kind: String, at: Vector2) -> void:
 			c.draw_string(ThemeDB.fallback_font, at + Vector2(-6, 5), "!" if kind == "quest" else "?",
 				HORIZONTAL_ALIGNMENT_CENTER, 12, 14, Palette.OBSIDIAN)
 		_:
-			if not _icons.has(kind):
-				_icons[kind] = Art.ui("markers/%s.png" % kind)
-			c.draw_texture_rect(_icons[kind], Rect2(at - Vector2(11, 11), Vector2(22, 22)), false)
+			c.draw_texture_rect(_icon(kind), Rect2(at - Vector2(11, 11), Vector2(22, 22)), false)
+
+
+## A marker picture, or null for the ones only Codex draws. Cached: see _painting.
+func _icon(kind: String) -> Texture2D:
+	if not _icons.has(kind):
+		var painted := Art.codex("markers/%s.png" % kind)
+		if painted == null and ResourceLoader.exists("res://assets/ui/markers/%s.png" % kind):
+			painted = load("res://assets/ui/markers/%s.png" % kind)
+		_icons[kind] = painted
+	return _icons[kind]

@@ -27,8 +27,20 @@ static func ui(path: String) -> Texture2D:
 	return painted if painted != null else load("res://assets/ui/" + path) as Texture2D
 
 
-## A stretchable frame from Codex ("panel", "slot", "card"), or null.
-static func frame(name: String, margin := 14.0, pad := 14.0) -> StyleBoxTexture:
+static func skill_icon(id: String) -> Texture2D:
+	var painted := codex("skills/%s.png" % id)
+	return painted if painted != null else load("res://assets/ui/icons/ability/%s.png" % id) as Texture2D
+
+
+static func trait_icon(id: String) -> Texture2D:
+	var painted := codex("traits/%s.png" % id)
+	return painted if painted != null else load("res://assets/ui/icons/trait/%s.png" % id) as Texture2D
+
+
+## A stretchable Codex frame ("window", "button", ...), or null. `margin` is the
+## border kept unstretched and `pad` the room left for content; `pad_y` and
+## `margin_y` default to the same on both axes.
+static func frame(name: String, margin := 14.0, pad := 14.0, pad_y := -1.0, margin_y := -1.0) -> StyleBoxTexture:
 	var tex := codex("ui/%s.png" % name)
 	if tex == null:
 		return null
@@ -36,4 +48,10 @@ static func frame(name: String, margin := 14.0, pad := 14.0) -> StyleBoxTexture:
 	box.texture = tex
 	box.set_texture_margin_all(margin)
 	box.set_content_margin_all(pad)
+	if pad_y >= 0.0:
+		box.content_margin_top = pad_y
+		box.content_margin_bottom = pad_y
+	if margin_y >= 0.0:
+		box.texture_margin_top = margin_y
+		box.texture_margin_bottom = margin_y
 	return box

@@ -18,9 +18,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(780, 560)
-	var frame := Art.frame("panel", 24.0, 24.0)
-	if frame != null:
-		panel.add_theme_stylebox_override("panel", frame)
+	UIBuild.window_frame(panel, 24.0)
 	add_child(panel)
 	_box = VBoxContainer.new()
 	_box.add_theme_constant_override("separation", 7)
@@ -43,7 +41,7 @@ func _rebuild() -> void:
 	var first: Button = null
 	for i in TABS.size():
 		var b := _button(TABS[i], "tab%d" % i, _show_tab.bind(i), 170)
-		b.disabled = i == tab
+		UIBuild.style_tab(b, i == tab)
 		b.add_theme_color_override("font_disabled_color", Palette.GOLD)
 		head.add_child(b)
 	var spacer := Control.new()
@@ -151,7 +149,8 @@ func _build_skills() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
 		var icon := TextureRect.new()
-		icon.texture = load("res://assets/ui/icons/ability/%s.png" % a.id)
+		icon.texture = Art.skill_icon(a.id)
+		icon.texture_filter = Art.filter_for(icon.texture)
 		icon.custom_minimum_size = Vector2(48, 48)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.modulate = Color.WHITE if known else Color(0.35, 0.35, 0.4)

@@ -17,9 +17,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(920, 580)
-	var frame := Art.frame("panel", 24.0, 26.0)
-	if frame != null:
-		panel.add_theme_stylebox_override("panel", frame)
+	UIBuild.window_frame(panel, 26.0)
 	add_child(panel)
 	_box = VBoxContainer.new()
 	_box.add_theme_constant_override("separation", 10)
@@ -49,8 +47,7 @@ func _rebuild() -> void:
 	for i in TABS.size():
 		var count := QuestManager.ids_in_state(QuestManager.State.ACTIVE if i == 0 else QuestManager.State.COMPLETED).size()
 		var b := UIBuild.button("%s  (%d)" % [TABS[i], count], 170)
-		b.disabled = i == tab
-		b.add_theme_color_override("font_disabled_color", Palette.GOLD)
+		UIBuild.style_tab(b, i == tab)
 		AudioManager.wire_button(b)
 		b.pressed.connect(func() -> void:
 			tab = i
