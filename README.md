@@ -63,7 +63,7 @@ To get a newer phase later, run `git pull` in the project folder.
 - **Rest** at the cottage door to sleep until morning and fully heal. Time passes as you gather and rest; evening and night tint the world and light the street lamps.
 - **If you fall,** you wake at home with full health, minus a tenth of your gold.
 - **M** opens the painted world map, with places, people, quest markers and a legend.
-- **Buttons** in the bottom-right corner open the bag, character, skills, quests, map and menu, and every window has an **X** to close it.
+- **Buttons** down the left side, under your character panel, open the bag, character, skills, map, quests and settings, and every window has an **X** to close it.
 - **Esc** opens the pause menu: Save Game (three slots), Main Menu or Quit. Continue on the main menu puts you back where you saved, with your quests intact.
 
 ### New in Phase 4
