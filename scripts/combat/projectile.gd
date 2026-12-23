@@ -39,10 +39,17 @@ static func create(kind: String, from: Vector2, direction: Vector2) -> Projectil
 		"hammer":
 			p._sprite.texture = Art.item_icon("temple_hammer")
 		"fire":
-			p._sprite.texture = load("res://assets/fx/firebolt.png")
-			p._sprite.hframes = 4
+			p._sprite.texture = load("res://assets/fx/mage_firebolt.png")
+			p._sprite.hframes = 8
+			p._end = ["blast", 1.0]
 			p.speed = 300.0
 			p.radius = 8.0
+		"light":  # the mage's ball of light
+			p._sprite.texture = load("res://assets/fx/light_ball.png")
+			p._sprite.hframes = 6
+			p.speed = 300.0
+			p.radius = 8.0
+			p._end = ["light", 1.0]
 		_:
 			p._sprite.texture = load("res://assets/fx/arcane_bolt.png")
 			p._sprite.hframes = 4

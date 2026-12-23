@@ -133,10 +133,10 @@ static func use(p: Player, id: String) -> bool:
 				next = nearest(p, here, 130.0, struck)
 			AudioManager.play_sfx(&"ice")
 		"blink":
-			p._fx("puff", at, 0, 1.6, Color(0.6, 0.7, 1.0))
+			SkillFx.flash(p._fx_parent(), at)
 			p.global_position = reachable(p, at + p.aim * 140.0, 140.0)
 			p._invuln = maxf(p._invuln, 0.35)
-			Fx.ring(p._fx_parent(), p.global_position, false, 1.8, 0.35)
+			SkillFx.flash(p._fx_parent(), p.global_position)
 			AudioManager.play_sfx(&"cast")
 		"wall_of_fire":
 			var side := p.aim.orthogonal() * 150.0

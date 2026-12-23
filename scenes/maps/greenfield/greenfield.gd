@@ -106,7 +106,7 @@ func _ready() -> void:
 		hud.narrate("Prologue", _intro_pages())
 	else:
 		hud.toast("Welcome back, %s." % GameManager.character.get("name", "traveller"))
-	if player.rig.is_hero():
+	if player.rig.is_hero() and not player.rig.is_caster():
 		hud.toast("Press T to try other weapons.")
 
 
