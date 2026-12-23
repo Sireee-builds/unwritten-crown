@@ -53,6 +53,9 @@ var _heal_left := 0.0
 var _heal_rate := 0.0
 var _aura: Sprite2D
 var _rng := RandomNumberGenerator.new()
+## Damage and healing factor of the ability being used (its rank and mastery).
+var _power := 1.0
+var _shake_owner: Node
 
 
 func _ready() -> void:
@@ -118,14 +121,34 @@ func is_invulnerable() -> bool:
 
 
 func speed() -> float:
-	return BASE_SPEED * float(ch().get("move_speed", 1.0))
+	return BASE_SPEED * float(ch().get("move_speed", 1.0)) \
+		* (1.0 + 0.004 * Progression.allocated("agility") + Progression.modifier("speed_bonus"))
+
+
+## "m" or "f": which recorded voice this character speaks with.
+func voice() -> String:
+	return "m" if ch().get("appearance", {}).get("presentation", "") == "masculine" else "f"
+
+
+func say(line: String, kind := "ability") -> bool:
+	return AudioManager.play_voice(voice(), line, kind)
+
+
+## Attack shouts are occasional, so they stay a pleasure to hear.
+func _shout() -> void:
+	if cooldown_left("_shout") <= 0.0 and randf() < 0.55:
+		if say("attack", "attack"):
+			cooldowns["_shout"] = 1.4
 
 
 func ability_ids() -> Array:
 	return ch().get("abilities", [])
 
 
+## 0-2 are the class abilities; 3 is the advanced one, from level 5.
 func ability(index: int) -> Dictionary:
+	if index == 3:
+		return Progression.advanced_ability() if Progression.advanced_unlocked() else {}
 	var ids := ability_ids()
 	if index < 0 or index >= ids.size():
 		return {}
@@ -244,6 +267,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		use_ability(1, _mouse_aim())
 	elif event.is_action_pressed("skill_3"):
 		use_ability(2, _mouse_aim())
+	elif event.is_action_pressed("skill_4"):
+		use_ability(3, _mouse_aim())
 	elif event.is_action_pressed("quick_heal"):
 		drink_potion()
 
@@ -269,6 +294,8 @@ func dodge(dir: Vector2) -> bool:
 	cooldowns["dodge"] = DODGE_COOLDOWN
 	rig.face(_dodge_dir)
 	AudioManager.play_sfx(&"dodge", 0.1)
+	if randf() < 0.35:
+		say("dodge", "dodge")
 	_fx("puff", global_position, 0, 1.0)
 	return true
 
@@ -279,6 +306,7 @@ func basic_attack(dir: Vector2) -> bool:
 	var spec: Dictionary = BASIC.get(class_id(), BASIC.warrior)
 	cooldowns["basic"] = spec.cooldown
 	_face_attack(dir)
+	_shout()
 	match spec.kind:
 		"melee":
 			melee(spec.radius, spec.arc, 1.0)
@@ -291,7 +319,7 @@ func basic_attack(dir: Vector2) -> bool:
 	return true
 
 
-## Uses ability Q/R/F (index 0-2). Returns false if on cooldown or short of MP.
+## Uses ability Q/R/F/V (index 0-3). Returns false if on cooldown or short of MP.
 func use_ability(index: int, dir: Vector2) -> bool:
 	var a := ability(index)
 	if a.is_empty() or state != State.NORMAL:
@@ -299,8 +327,12 @@ func use_ability(index: int, dir: Vector2) -> bool:
 	if cooldown_left(a.id) > 0.0 or mp() < int(a.cost):
 		return false
 	_set_mp(mp() - int(a.cost))
-	cooldowns[a.id] = float(a.cooldown) * (1.0 - Progression.modifier("cooldown_reduction"))
+	cooldowns[a.id] = Progression.ability_cooldown(a)
 	_face_attack(dir)
+	_power = Progression.ability_power(a.id)
+	Progression.record_use(a.id)
+	# the advanced abilities share the "Take this!" shout
+	say(a.id if index < 3 else "attack3")
 	match String(a.id):
 		"heavy_strike":
 			melee(54.0, 150.0, 1.8, {"knockback": 120.0, "stun": 0.8}, 1.35)
@@ -348,11 +380,27 @@ func use_ability(index: int, dir: Vector2) -> bool:
 			melee(48.0, 140.0, 1.4, {"knockback": 60.0}, 1.2, Color(1.0, 0.85, 0.5))
 		"minor_heal":
 			_heal_left = 3.0
-			_heal_rate = max_hp() * 0.25 / 3.0
+			_heal_rate = max_hp() * 0.25 * _power / 3.0
 			Fx.ring(_fx_parent(), global_position, true, 2.0, 0.6)
 			AudioManager.play_sfx(&"heal")
 		"divine_guard":
 			_buff("divine_guard", 6.0)
+		"whirlwind":
+			_around(58.0, 1.6, {"knockback": 150.0, "stun": 0.5}, Color.WHITE)
+		"arrow_rain":
+			_strike_at(_target_point(), 70.0, 1.4, {"stun": 0.6}, "spark", Color(0.95, 0.9, 0.75), 6)
+			AudioManager.play_sfx(&"bow")
+		"meteor":
+			_strike_at(_target_point(), 72.0, 2.4, {"burn": 3, "knockback": 120.0}, "fire", Color.WHITE, 5)
+			AudioManager.play_sfx(&"fire")
+		"blade_dance":
+			for i in 3:
+				_around(48.0, 0.7, {}, Color(0.75, 0.7, 1.0))
+		"consecration":
+			_around(70.0, 1.3, {"knockback": 80.0}, Color(1.0, 0.85, 0.5))
+			Fx.ring(_fx_parent(), global_position, true, 3.0, 0.8)
+			_set_hp(hp() + int(max_hp() * 0.1 * _power))
+	_power = 1.0
 	ability_used.emit(index)
 	return true
 
@@ -360,6 +408,35 @@ func use_ability(index: int, dir: Vector2) -> bool:
 func _second_arrow() -> void:
 	if is_alive():
 		shoot("arrow", aim, 0.8)
+
+
+## Strikes every enemy around the player.
+func _around(radius: float, mult: float, opts: Dictionary, tint: Color) -> void:
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e.is_alive() and e.global_position.distance_to(global_position) < radius + e.radius:
+			deal(e, mult * _power, opts)
+	for i in 4:
+		var angle := TAU * i / 4.0
+		_fx("slash", global_position + Vector2(0, -12) + Vector2.from_angle(angle) * 8.0, angle, radius / 46.0, tint)
+	AudioManager.play_swing()
+
+
+## Where an aimed area ability lands.
+func _target_point() -> Vector2:
+	if use_test_input:
+		return global_position + aim * 90.0
+	return global_position + (get_global_mouse_position() - global_position).limit_length(220.0)
+
+
+func _strike_at(target: Vector2, radius: float, mult: float, opts: Dictionary, fx: String, tint: Color, bursts: int) -> void:
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e.is_alive() and e.global_position.distance_to(target) < radius + e.radius:
+			deal(e, mult * _power, opts)
+	for i in bursts:
+		var at := target + Vector2.from_angle(TAU * i / bursts) * radius * 0.6 * float(i % 2 + 1) / 2.0
+		_fx(fx, at + Vector2(0, -10), 0.0, 1.4, tint)
+	if world != null:
+		world.shake(0.45)
 
 
 func drink_potion() -> bool:
@@ -388,16 +465,16 @@ func melee(radius: float, arc: float, mult: float, opts := {}, fx_scale := 1.0, 
 	var hits := 0
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if e.is_alive() and Combat.in_arc(origin, aim, e.global_position + Vector2(0, -6), radius + e.radius, arc):
-			deal(e, mult, opts)
+			deal(e, mult * _power, opts)
 			hits += 1
 	_fx("slash", global_position + Vector2(0, -12) + aim * 4.0, aim.angle(), fx_scale * radius / 42.0, tint)
-	AudioManager.play_sfx(&"swing", 0.12)
+	AudioManager.play_swing()
 	return hits
 
 
 func shoot(kind: String, dir: Vector2, mult: float, opts := {}) -> Projectile:
 	var p := Projectile.create(kind, global_position + CHEST + dir * 8.0, dir)
-	p.data = {"mult": mult, "opts": opts}
+	p.data = {"mult": mult * _power, "opts": opts}
 	p.hit_enemy.connect(func(e: Node, proj: Projectile) -> void: deal(e, proj.data.mult, proj.data.opts))
 	_fx_parent().add_child(p)
 	return p
@@ -408,7 +485,7 @@ func _dash(dir: Vector2, mult: float) -> void:
 	state = State.DASH
 	_state_time = 0.0
 	_dash_hit.clear()
-	_dash_mult = mult
+	_dash_mult = mult * _power
 	AudioManager.play_sfx(&"dodge")
 	_fx("puff", global_position, 0, 1.2)
 
@@ -431,7 +508,7 @@ func _ice_burst() -> void:
 		target = global_position + (m - global_position).limit_length(220.0)
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if e.is_alive() and e.global_position.distance_to(target) < 56.0 + e.radius:
-			deal(e, 1.1, {"slow": 3.0})
+			deal(e, 1.1 * _power, {"slow": 3.0})
 	_fx("ice", target + Vector2(0, -10), 0, 1.6)
 	AudioManager.play_sfx(&"ice")
 
@@ -451,7 +528,7 @@ func _shadow_strike() -> void:
 	var side: Vector2 = -best.facing_vector() * (best.radius + 12.0)
 	global_position = best.global_position + side
 	_face_attack(best.global_position - global_position)
-	deal(best, 1.7, {})
+	deal(best, 1.7 * _power, {})
 	_fx("slash", global_position + Vector2(0, -12), aim.angle(), 0.9, Color(0.75, 0.7, 1.0))
 	_fx("puff", global_position, 0, 1.3, Color(0.6, 0.55, 0.8))
 
@@ -473,7 +550,10 @@ func deal(e: Node, mult: float, opts := {}) -> int:
 		mult *= 1.0 + Progression.modifier("damage_vs_stronger")
 	if hp() < max_hp() * 0.3:
 		mult *= 1.0 + Progression.modifier("low_hp_damage")
-	var r := Combat.roll(atk, mult, float(e.defense), crit_rate, float(a.get("crit_damage", 1.5)), _rng)
+	mult *= 1.0 + Progression.modifier("damage_bonus")
+	crit_rate += Progression.modifier("crit_bonus")
+	var crit_damage := float(a.get("crit_damage", 1.5)) + Progression.modifier("crit_damage_bonus")
+	var r := Combat.roll(atk, mult, float(e.defense), crit_rate, crit_damage, _rng)
 	e.take_hit(r.amount, r.crit, global_position, float(opts.get("knockback", 40.0)), float(opts.get("stun", 0.0)), opts)
 	if r.crit:
 		_fx("spark", e.global_position + Vector2(0, -10), 0, 1.3, Color(1, 0.85, 0.5))
@@ -499,17 +579,23 @@ func take_damage(attack: float, from_pos: Vector2) -> int:
 		var absorbed := mini(mp(), amount)
 		_set_mp(mp() - absorbed)
 		amount -= absorbed
+	amount = maxi(1, int(round(amount * (1.0 - Progression.modifier("damage_reduction")))))
 	_invuln = HURT_INVULN
 	_since_hurt = 0.0
 	velocity = (global_position - from_pos).normalized() * 150.0
 	rig.flash()
 	AudioManager.play_sfx(&"player_hurt", 0.08)
+	if world != null:
+		world.shake(0.4)
 	Fx.text(_fx_parent(), global_position + Vector2(0, -44), str(amount), Color("e06a5a"))
 	_set_hp(hp() - amount)
 	if hp() <= 0:
 		state = State.DEAD
 		rig.modulate = Color(0.6, 0.5, 0.5, 0.7)
+		say("defeat", "defeat")
 		died.emit()
+	elif randf() < 0.7:
+		say("hurt", "hurt")
 	return amount
 
 

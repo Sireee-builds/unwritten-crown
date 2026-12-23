@@ -42,6 +42,9 @@ var _area_timer := 0.0
 var _fade_timer := 0.0
 var _rng := RandomNumberGenerator.new()
 var _safe := Rect2()
+var _trauma := 0.0
+var _shake_time := 0.0
+var _stop_until := 0  # real time, microseconds
 
 
 func _ready() -> void:
@@ -340,6 +343,7 @@ func _process(delta: float) -> void:
 	if player == null:
 		return
 	player.controls_enabled = not hud.is_modal()
+	_feel(delta)
 	var look := player.velocity * 0.18
 	camera.position = player.position + Vector2(0, -16) + look
 	_area_timer -= delta
@@ -405,6 +409,34 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact") and current_interactable != null:
 		get_viewport().set_input_as_handled()
 		current_interactable.interact(self)
+
+
+# --- game feel -----------------------------------------------------------------
+## Screen shake that decays; 0.2 is a tap, 0.6 a heavy blow.
+func shake(amount: float) -> void:
+	_trauma = minf(1.0, _trauma + amount)
+
+
+## A very short freeze that sells a heavy hit. Overlapping hits share one.
+func hit_stop(seconds := 0.05) -> void:
+	if not SettingsManager.get_value("game", "hit_stop") or DisplayServer.get_name() == "headless":
+		return
+	_stop_until = maxi(_stop_until, Time.get_ticks_usec() + int(seconds * 1000000.0))
+	Engine.time_scale = 0.05
+
+
+func _feel(delta: float) -> void:
+	if _stop_until > 0 and Time.get_ticks_usec() >= _stop_until:
+		_stop_until = 0
+		Engine.time_scale = 1.0
+	_shake_time += 0.5
+	_trauma = maxf(0.0, _trauma - delta * 2.2)
+	var power: float = _trauma * _trauma * float(SettingsManager.get_value("game", "screen_shake"))
+	camera.offset = Vector2(sin(_shake_time * 1.7), sin(_shake_time * 2.3)) * 9.0 * power
+
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
 
 
 # --- events --------------------------------------------------------------------

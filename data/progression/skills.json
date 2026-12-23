@@ -1,0 +1,34 @@
+{
+ "_comment": "Phase 4: the advanced ability each class gains at level 5 and the specialisation chosen at level 10.",
+ "advanced_level": 5,
+ "specialization_level": 10,
+ "advanced": {
+  "warrior": {"id": "whirlwind", "name": "Whirlwind", "description": "Spin with your whole weight, striking everything around you for 160% damage.", "cost": 16, "cooldown": 10.0},
+  "archer": {"id": "arrow_rain", "name": "Arrow Rain", "description": "Arrows fall on the spot you aim at, dealing 140% damage and pinning what they hit.", "cost": 18, "cooldown": 12.0},
+  "mage": {"id": "meteor", "name": "Meteor", "description": "Call down a burning stone where you aim: 240% damage, then fire.", "cost": 22, "cooldown": 12.0},
+  "assassin": {"id": "blade_dance", "name": "Blade Dance", "description": "Three cuts all around you in a heartbeat, 70% damage each.", "cost": 16, "cooldown": 10.0},
+  "paladin": {"id": "consecration", "name": "Consecration", "description": "Holy ground burns your enemies for 130% damage and restores a tenth of your health.", "cost": 18, "cooldown": 14.0}
+ },
+ "specializations": {
+  "warrior": [
+   {"id": "berserker", "name": "Berserker", "description": "+12% damage.", "modifiers": {"damage_bonus": 0.12}},
+   {"id": "guardian", "name": "Guardian", "description": "Take 12% less damage.", "modifiers": {"damage_reduction": 0.12}}
+  ],
+  "archer": [
+   {"id": "sharpshooter", "name": "Sharpshooter", "description": "+8% critical chance.", "modifiers": {"crit_bonus": 0.08}},
+   {"id": "ranger", "name": "Ranger", "description": "Move 8% faster.", "modifiers": {"speed_bonus": 0.08}}
+  ],
+  "mage": [
+   {"id": "pyromancer", "name": "Pyromancer", "description": "+12% damage.", "modifiers": {"damage_bonus": 0.12}},
+   {"id": "arcanist", "name": "Arcanist", "description": "Skills cool down 15% faster.", "modifiers": {"cooldown_reduction": 0.15}}
+  ],
+  "assassin": [
+   {"id": "duelist", "name": "Duelist", "description": "Critical hits deal 25% more.", "modifiers": {"crit_damage_bonus": 0.25}},
+   {"id": "shade", "name": "Shade", "description": "+8% chance to evade.", "modifiers": {"evasion": 0.08}}
+  ],
+  "paladin": [
+   {"id": "crusader", "name": "Crusader", "description": "+12% damage.", "modifiers": {"damage_bonus": 0.12}},
+   {"id": "warden", "name": "Warden", "description": "Take 12% less damage.", "modifiers": {"damage_reduction": 0.12}}
+  ]
+ }
+}

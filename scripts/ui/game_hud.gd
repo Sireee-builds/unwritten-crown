@@ -31,6 +31,9 @@ var _area_label: Label
 var _minimap: Control
 var _mini_tex: Texture2D
 var _tracker: VBoxContainer
+var _character: CharacterPanel
+var _advanced_slot: Control
+var _level_hint: Label
 var _slots: Array = []  # [panel, icon, shade, key label, ability index or -1/-2/-3]
 var _prompt: Label
 var _toasts: VBoxContainer
@@ -72,6 +75,11 @@ func _ready() -> void:
 	_build_journal()
 	_build_map()
 	_build_menu()
+	_character = CharacterPanel.new()
+	_character.world = world
+	_character.visible = false
+	_character.changed.connect(_refresh_status)
+	_root.add_child(_character)
 	_build_death()
 	var p: Player = world.player
 	p.hp_changed.connect(func(_a, _b): _refresh_status())
@@ -89,7 +97,7 @@ func _ready() -> void:
 
 
 func is_modal() -> bool:
-	return _dialogue.visible or _journal.visible or _map.visible or _menu.visible
+	return _dialogue.visible or _journal.visible or _map.visible or _menu.visible or _character.visible
 
 
 func _set_paused() -> void:
@@ -192,6 +200,8 @@ func _build_status() -> void:
 				_exp_text = text
 	_gold_text = _small("", Palette.GOLD, 13)
 	box.add_child(_gold_text)
+	_level_hint = _small("", Palette.BONE, 12)
+	box.add_child(_level_hint)
 
 
 func _refresh_status() -> void:
@@ -211,6 +221,8 @@ func _refresh_status() -> void:
 	_exp_bar.value = int(ch.get("exp", 0))
 	_exp_text.text = "%d / %d" % [int(ch.get("exp", 0)), need]
 	_gold_text.text = "Gold  %d" % InventoryManager.gold
+	var waiting: bool = Progression.attribute_points() > 0 or Progression.skill_points() > 0 or Progression.can_specialize()
+	_level_hint.text = "Points to spend  ·  press C" if waiting else ""
 
 
 # --- minimap ------------------------------------------------------------------
@@ -344,8 +356,8 @@ func _build_skillbar() -> void:
 	bar.anchor_right = 0.5
 	bar.anchor_top = 1.0
 	bar.anchor_bottom = 1.0
-	bar.offset_left = -190
-	bar.offset_right = 190
+	bar.offset_left = -220
+	bar.offset_right = 220
 	bar.offset_top = -74
 	bar.offset_bottom = -14
 	bar.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -359,11 +371,12 @@ func _build_skillbar() -> void:
 		var a := p.ability(i)
 		var tex: Texture2D = load("res://assets/ui/icons/ability/%s.png" % a.get("id", "")) if not a.is_empty() else null
 		_add_slot(bar, tex, ["Q", "R", "F"][i], i)
+	_advanced_slot = _add_slot(bar, load("res://assets/ui/icons/ability/%s.png" % Progression.advanced_ability().get("id", "whirlwind")), "V", 3)
 	_add_slot(bar, load("res://assets/ui/icons/trait/agile.png"), "Space", -2)
 	_add_slot(bar, load("res://assets/ui/icons/item/potion.png"), "1", -3)
 
 
-func _add_slot(bar: HBoxContainer, tex: Texture2D, key: String, index: int) -> void:
+func _add_slot(bar: HBoxContainer, tex: Texture2D, key: String, index: int) -> Control:
 	var panel := _panel(Vector2(52, 52), 0.9, Vector2(6, 6))
 	bar.add_child(panel)
 	var stack := Control.new()
@@ -390,6 +403,7 @@ func _add_slot(bar: HBoxContainer, tex: Texture2D, key: String, index: int) -> v
 	extra.position = Vector2(26, 24)
 	stack.add_child(extra)
 	_slots.append([panel, icon, shade, extra, index])
+	return panel
 
 
 func _refresh_skillbar() -> void:
@@ -414,6 +428,9 @@ func _refresh_skillbar() -> void:
 			_:
 				var a := p.ability(index)
 				if a.is_empty():
+					# the advanced skill, not yet learned
+					s[1].modulate = Color(0.25, 0.25, 0.3)
+					s[3].text = "Lv%d" % int(Progression.skills().advanced_level)
 					continue
 				left = p.cooldown_left(a.id)
 				total = float(a.cooldown)
@@ -444,13 +461,13 @@ func _build_feedback() -> void:
 	_toasts.alignment = BoxContainer.ALIGNMENT_END
 	_toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_toasts)
-	var hint := _outlined("WASD move · LMB attack · Q R F skills · Space dodge · E interact · 1 potion · J journal · M map · Esc menu", Palette.MUTED_TEXT)
+	var hint := _outlined("WASD move · LMB attack · Q R F V skills · Space dodge · E interact · 1 potion · C character · J journal · M map · Esc menu", Palette.MUTED_TEXT)
 	hint.add_theme_font_size_override("font_size", 11)
 	hint.anchor_left = 1.0
 	hint.anchor_right = 1.0
 	hint.anchor_top = 1.0
 	hint.anchor_bottom = 1.0
-	hint.offset_left = -640
+	hint.offset_left = -760
 	hint.offset_right = -16
 	hint.offset_top = -22
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -504,7 +521,13 @@ func show_area(name: String, sub := "") -> void:
 
 
 func _on_level_up(level: int) -> void:
-	show_area("Level %d" % level, "You grow stronger. HP and MP restored.")
+	var news := "You grow stronger. HP and MP restored.  C: spend your points"
+	if level == int(Progression.skills().advanced_level):
+		news = "New skill: %s. Press V." % Progression.advanced_ability().name
+	elif level == int(Progression.skills().specialization_level):
+		news = "You may now choose a specialisation. Press C."
+	show_area("Level %d" % level, news)
+	world.player.say("level_up", "level_up")
 	AudioManager.play_sfx(&"level_up")
 	Fx.ring(world.fx_layer, world.player.position, true, 3.0, 0.9)
 	_refresh_status()
@@ -869,11 +892,24 @@ func hide_death(gold_lost: int) -> void:
 	_refresh_status()
 
 
+# --- character screen -----------------------------------------------------------
+func toggle_character(tab := 0) -> void:
+	if _character.visible:
+		_character.visible = false
+		AudioManager.play_sfx(&"ui_back")
+	else:
+		_character.open(tab)
+		AudioManager.play_sfx(&"ui_confirm")
+	_set_paused()
+
+
 # --- input ------------------------------------------------------------------------
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
-		if _journal.visible:
+		if _character.visible:
+			toggle_character()
+		elif _journal.visible:
 			toggle_journal()
 		elif _map.visible:
 			toggle_map()
@@ -886,6 +922,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			_next_page()
 	elif _menu.visible:
+		return
+	elif (event.is_action_pressed("character") or event.is_action_pressed("skills")) and not _dialogue.visible and not _journal.visible and not _map.visible:
+		get_viewport().set_input_as_handled()
+		toggle_character(1 if event.is_action_pressed("skills") else 0)
+	elif _character.visible:
 		return
 	elif event.is_action_pressed("journal") and not _dialogue.visible and not _map.visible:
 		get_viewport().set_input_as_handled()

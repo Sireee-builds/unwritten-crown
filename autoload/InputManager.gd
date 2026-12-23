@@ -18,6 +18,7 @@ const ACTIONS: Array[Dictionary] = [
 	{"id": &"skill_1", "label": "First skill", "key": KEY_Q},
 	{"id": &"skill_2", "label": "Second skill", "key": KEY_R},
 	{"id": &"skill_3", "label": "Third skill", "key": KEY_F},
+	{"id": &"skill_4", "label": "Advanced skill (level 5)", "key": KEY_V},
 	{"id": &"quick_heal", "label": "Drink a potion", "key": KEY_1},
 	{"id": &"inventory", "label": "Inventory", "key": KEY_I},
 	{"id": &"character", "label": "Character screen", "key": KEY_C},

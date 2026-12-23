@@ -41,6 +41,8 @@ func _run() -> void:
 	await _test_world_combat()
 	await _test_world_quests()
 	_test_progression()
+	_test_phase_four()
+	_test_voices()
 	await _test_begin_and_continue()
 	_clean()
 	print("\n%d passed, %d failed" % [_passed, _failed.size()])
@@ -551,6 +553,62 @@ func _test_progression() -> void:
 	check(int(ch.hp) == int(ch.attributes.hp) and int(ch.get("attribute_points", 0)) == pts + 3, "a level-up heals and grants points")
 
 
+func _test_phase_four() -> void:
+	print("Character growth")
+	var world := get_tree().current_scene
+	var p: Player = world.player
+	var ch := GameManager.character
+	ch.level = 4
+	ch.exp = 0
+	check(p.ability(3).is_empty(), "the advanced skill is locked before level 5")
+	Progression.grant_exp(Progression.exp_to_next(4))
+	check(int(ch.level) == 5 and p.ability(3).id == "arrow_rain", "level 5 teaches the advanced skill")
+	p.cooldowns.clear()
+	ch.mp = ch.attributes.mp
+	check(p.use_ability(3, Vector2.RIGHT), "and it can be used")
+	check(Progression.skill_points() == 2 and Progression.upgrade("quick_shot"), "skill points buy a rank")
+	check(Progression.rank("quick_shot") == 1 and Progression.ability_power("quick_shot") > 1.1, "a rank adds power")
+	check(Progression.ability_cooldown(p.ability(0)) < float(p.ability(0).cooldown), "and shortens the cooldown")
+	var points := Progression.attribute_points()
+	var hp := int(ch.attributes.hp)
+	check(points > 0 and Progression.allocate("vitality") and int(ch.attributes.hp) == hp + 6, "a point in vitality adds HP")
+	check(Progression.attribute_points() == points - 1 and not Progression.allocate("hp"), "only the four attributes take points")
+	check(not Progression.choose_specialization("ranger"), "no specialisation before level 10")
+	ch.level = 10
+	var speed := p.speed()
+	check(Progression.choose_specialization("ranger") and p.speed() > speed, "a specialisation changes how you play")
+	check(not Progression.choose_specialization("sharpshooter"), "and is chosen once")
+	ch.level = 50
+	ch.exp = 0
+	Progression.grant_exp(100000)
+	check(int(ch.level) == 50, "the level cap is 50")
+	ch.level = 10
+	ch.exp = 0
+	world.hud.close_dialogue()
+	world.hud.toggle_character()
+	check(world.hud._character.visible and get_tree().paused, "C opens the character screen and pauses")
+	world.hud.toggle_character()
+	world.hud.toggle_character(1)
+	world.hud.toggle_character()
+	check(not get_tree().paused, "closing it resumes")
+
+
+func _test_voices() -> void:
+	print("Voices")
+	var missing: Array = []
+	var lines: Array = ["attack1", "attack2", "attack3", "hurt1", "hurt2", "dodge", "defeat", "level_up"]
+	for c in GameData.classes():
+		for a in c.abilities:
+			lines.append(a.id)
+	for v in ["m", "f"]:
+		for line in lines:
+			if not ResourceLoader.exists("res://assets/audio/voice/%s/%s.wav" % [v, line]):
+				missing.append(v + "/" + line)
+	check(lines.size() == 23 and missing.is_empty(), "both voices have all their lines %s" % [missing])
+	var first := AudioManager.voice_path("m", "attack")
+	check(AudioManager.voice_path("m", "attack") != first, "the same shout is never chosen twice running")
+
+
 func _test_begin_and_continue() -> void:
 	print("Saving and continuing")
 	var world := get_tree().current_scene
@@ -572,6 +630,8 @@ func _test_begin_and_continue() -> void:
 	check(world.player.position == Vector2(1500, 1900), "the player stands where they saved")
 	check(not world.hud._dialogue.visible, "a returning player is welcomed, not re-told the intro")
 	check(QuestManager.progress(&"q003_tusks_in_the_turnips") == progress, "quest progress survives saving")
+	check(Progression.specialization().get("id", "") == "ranger" and Progression.rank("quick_shot") == 1
+		and Progression.allocated("vitality") == 1, "specialisation, ranks and allocated points survive saving")
 	check(QuestManager.state(&"q001_poor_villagers_task") == QuestManager.State.COMPLETED, "finished quests stay finished")
 	SaveManager.write_slot(2, {"summary": {}, "character": {}})
 	check(GameManager.continue_from_slot(2) != "", "a save without a character is refused")

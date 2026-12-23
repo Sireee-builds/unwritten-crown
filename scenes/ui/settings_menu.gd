@@ -24,7 +24,7 @@ func _ready() -> void:
 
 func _build_audio() -> void:
 	var page := _page("Audio")
-	for entry in [["master", "Master volume"], ["music", "Music"], ["sfx", "Sound effects"]]:
+	for entry in [["master", "Master volume"], ["music", "Music"], ["sfx", "Sound effects"], ["voice", "Voices"]]:
 		var key: String = entry[0]
 		var slider := HSlider.new()
 		slider.min_value = 0.0
@@ -55,6 +55,18 @@ func _build_display() -> void:
 			AudioManager.play_sfx(&"ui_confirm")
 			SettingsManager.set_value("display", key, on))
 		_row(page, entry[1]).add_child(toggle)
+	var shake := CheckButton.new()
+	shake.button_pressed = float(SettingsManager.get_value("game", "screen_shake")) > 0.0
+	shake.toggled.connect(func(on: bool) -> void:
+		AudioManager.play_sfx(&"ui_confirm")
+		SettingsManager.set_value("game", "screen_shake", 1.0 if on else 0.0))
+	_row(page, "Screen shake").add_child(shake)
+	var stop := CheckButton.new()
+	stop.button_pressed = SettingsManager.get_value("game", "hit_stop")
+	stop.toggled.connect(func(on: bool) -> void:
+		AudioManager.play_sfx(&"ui_confirm")
+		SettingsManager.set_value("game", "hit_stop", on))
+	_row(page, "Impact pause on heavy hits").add_child(stop)
 	page.add_child(UIBuild.label("More options (resolution, interface scale) arrive with Phase 12.", &"MutedLabel", true))
 
 

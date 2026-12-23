@@ -7,7 +7,7 @@ From the game design document, Part XVIII. Each phase ends with a playable build
 | 1 | Project foundation: project settings, folders, input actions, main menu, scene transitions, global managers | **Done** (`phase-1`) |
 | 2 | Character creation: name, appearance, searchable class selection, class information, traits, starting character data | **Done** (`phase-2`) |
 | 3 | Player movement and combat: 8-direction movement, collision, attack, dodge, HP and MP, damage, targeting, enemy AI, combat animations | **Done** (`phase-3`) |
-| 4 | Progression: EXP, levelling, attributes and allocation, class growth, skill unlocks and cooldowns | Next (EXP, levelling and cooldowns already work) |
+| 4 | Progression: EXP, levelling, attributes and allocation, class growth, skill unlocks and cooldowns | **Done** (`phase-4`): allocation, level-5 and level-10 unlocks, skill ranks and mastery |
 | 5 | Map 1, Greenfield Forest: environment, tilesets, sub-areas, enemies, farming, gathering, treasure, quests, boss | Started in Phase 3: the map, sub-areas, enemies, gathering and four quests |
 | 6 | Inventory and equipment: item database, slots, weapons, armour, accessories, loot, rarity, blacksmith, merchants | |
 | 7 | Quests and dialogue: quest database, objectives, tracking, NPCs, dialogue choices, rewards, story flags | |
@@ -45,3 +45,10 @@ Asked for after Phase 2: better movement, a better overall look, and a big scrol
 - **Combat:** class basic attacks, all 15 class abilities with MP costs and cooldowns, burn, slow, stun and knockback, shields and buffs, critical hits, and the trait effects (Brave, Determined, Agile, Disciplined, Greedy, Intelligent and Resourceful now do what they say).
 - **Quests:** a quest giver offers, tracks, and pays out through dialogue. Objectives are kill, gather and visit, and rewards are EXP, gold, items and attributes. Progress is saved.
 - **Built with** the Godot skills from GitHub (alexmeckes/godot-claude-skills and Randroids-Dojo/Godot-Claude-Skills): typed GDScript, signals between systems, a collision-layer table (world, player, enemies, water), groups for enemies and interactables, an enemy state machine, a HUD on its own CanvasLayer, Y-sorting, and headless tests.
+
+## Phase 4 notes
+
+- **Growth:** level cap 50; attribute points into STR, AGI, INT, VIT; an advanced ability at level 5; a specialisation at level 10; a skill point every second level (two upgrades per skill); mastery from use (Disciplined is 10% faster). The later milestones (15 to 50) come with the regions that need them.
+- **Voices:** 23 lines in two voices from VARCO Sound text-to-speech (230 credits), on their own bus with a volume slider; music ducks under skill callouts.
+- **Polish:** screen shake and a short impact pause (both can be turned off), squash on hit, four sword-swing takes, and enemy attack raised about a quarter after checking hits-to-kill with `tests/balance.tscn`.
+- **Skills used:** game-feel, audio-design, godot-audio, rpg and game-ui-ux from gamedev-skills/awesome-gamedev-agent-skills (Apache-2.0).

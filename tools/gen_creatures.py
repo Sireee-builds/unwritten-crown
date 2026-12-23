@@ -510,7 +510,34 @@ def icon(glyph):
         L.fill(m, lambda x, y: pick(HOLY, 0.8 - (x - 9) / 18, x, y))
         for x in range(10, 23):
             L.put(x, 6, HOLY[3] if x % 2 else HOLY[2])
-    outline_solid(L, (14, 14, 18)) if False else None
+    elif kind == "spin":  # three blades chasing each other round
+        for k in range(3):
+            start = k * math.tau / 3
+            for i in range(9):
+                a = start + i * 0.17
+                L.put(int(16 + math.cos(a) * 10), int(16 + math.sin(a) * 10), SILVER[1] if i < 6 else SILVER[2])
+                L.put(int(16 + math.cos(a) * 9), int(16 + math.sin(a) * 9), SILVER[0])
+        line(L, 13, 19, 19, 13, G, 2)
+    elif kind == "rain":
+        for x, y in ((8, 8), (16, 5), (23, 9), (12, 16), (20, 17)):
+            line(L, x + 2, y - 2, x - 1, y + 6, (132, 94, 58))
+            L.put(x - 1, y + 7, S)
+            L.put(x - 2, y + 6, S)
+    elif kind == "meteor":
+        for i in range(12):
+            line(L, 25 - i, 5 + i, 27 - i, 7 + i, EMBER[2] if i < 6 else EMBER[3])
+        for y in range(32):
+            for x in range(32):
+                d = math.hypot(x - 12, y - 20)
+                if d < 6:
+                    L.put(x, y, EMBER[4] if d < 2.5 else EMBER[3] if d < 4.5 else EMBER[1])
+    elif kind == "ground":
+        for x in range(6, 27):
+            y = int(23 + math.sin((x - 16) / 11 * 1.4) ** 2 * 3)
+            L.put(x, y, HOLY[2])
+            L.put(x, y + 1, HOLY[1])
+        for x, h in ((9, 6), (13, 11), (16, 15), (19, 11), (23, 6)):
+            line(L, x, 22, x, 22 - h, HOLY[3] if x == 16 else HOLY[2])
     return L.image()
 
 
@@ -520,6 +547,8 @@ ICONS = {
     "firebolt": ("fire", "fire"), "ice_shard": ("ice", "ice"), "mana_shield": ("ice", "bubble"),
     "shadow_strike": ("shadow", "dagger"), "quickstep": ("shadow", "dash"), "backstab": ("shadow", "backstab"),
     "holy_strike": ("holy", "holy"), "minor_heal": ("holy", "heal"), "divine_guard": ("holy", "divine"),
+    "whirlwind": ("blade", "spin"), "arrow_rain": ("nature", "rain"), "meteor": ("fire", "meteor"),
+    "blade_dance": ("shadow", "spin"), "consecration": ("holy", "ground"),
 }
 
 

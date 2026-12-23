@@ -112,6 +112,24 @@ func world_dialogue(scene: Node) -> void:
 			n.interact(scene)
 
 
+func before_world_character() -> void:
+	before_world_village()
+	for i in 9:
+		Progression.grant_exp(Progression.exp_to_next(int(GameManager.character.level)))
+
+
+func world_character(scene: Node) -> void:
+	scene.hud.toggle_character()
+
+
+func before_world_skills() -> void:
+	before_world_character()
+
+
+func world_skills(scene: Node) -> void:
+	scene.hud.toggle_character(1)
+
+
 func before_world_map() -> void:
 	before_world_village()
 

@@ -41,6 +41,7 @@ var _burn_damage := 0
 var _flash := 0.0
 var _facing := 1.0
 var _sprite: Sprite2D
+var _squash_tween: Tween
 var _bar: Node2D
 var _bar_fill: ColorRect
 var _telegraph: Polygon2D
@@ -299,6 +300,11 @@ func take_hit(amount: int, crit: bool, from_pos: Vector2, knockback := 40.0, stu
 	hp -= amount
 	_flash = 0.1
 	_update_bar()
+	_squash()
+	if world != null:
+		world.shake(0.35 if crit else 0.15)
+		if crit or stun > 0.0 or hp <= 0:
+			world.hit_stop(0.07 if crit else 0.045)
 	var fxp: Node = world.fx_layer if world != null else get_parent()
 	Fx.text(fxp, global_position + Vector2(0, -float(data.frame[1]) - 2), str(amount) + ("!" if crit else ""),
 		Color("f2d58a") if crit else Palette.BONE, crit)
@@ -323,6 +329,15 @@ func take_hit(amount: int, crit: bool, from_pos: Vector2, knockback := 40.0, stu
 		_set_state(State.RECOVER)  # a heavy hit interrupts the wind-up
 	if hp <= 0:
 		_die()
+
+
+## A quick squash and spring back on the sprite only (collision is untouched).
+func _squash() -> void:
+	if _squash_tween != null and _squash_tween.is_valid():
+		_squash_tween.kill()
+	_sprite.scale = Vector2(1.25, 0.8)
+	_squash_tween = create_tween()
+	_squash_tween.tween_property(_sprite, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _tick_burn(delta: float) -> void:
