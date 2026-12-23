@@ -59,7 +59,8 @@ func _process(delta: float) -> void:
 
 
 ## Rebuilds the layers for an appearance and class ("" shows the outfit).
-func show_character(new_appearance: Dictionary, new_class_id := "") -> void:
+## A `villager` holds the class's weapon but still wears their own clothes.
+func show_character(new_appearance: Dictionary, new_class_id := "", villager := false) -> void:
 	appearance = new_appearance.duplicate()
 	class_id = new_class_id
 	_material.set_shader_parameter("skin_ramp", GameData.ramp("skin_tone", appearance.get("skin_tone", "")))
@@ -68,7 +69,7 @@ func show_character(new_appearance: Dictionary, new_class_id := "") -> void:
 		remove_child(r)
 		r.queue_free()
 	_layers.clear()
-	for path in layer_paths(kind, appearance, class_id):
+	for path in layer_paths(kind, appearance, class_id, villager):
 		var tex := load(path) as Texture2D
 		if tex == null:
 			continue
@@ -96,21 +97,22 @@ func set_frame(frame: int) -> void:
 
 ## The layer files, back to front:
 ## class back, hair back, body, outfit or class, face, class over, hair front, weapon.
-static func layer_paths(view_kind: Kind, app: Dictionary, cls: String) -> PackedStringArray:
+static func layer_paths(view_kind: Kind, app: Dictionary, cls: String, villager := false) -> PackedStringArray:
 	var root: String = ROOTS[view_kind]
 	var pres := str(app.get("presentation", "neutral"))
 	var hair := str(app.get("hairstyle", "short"))
 	var paths := PackedStringArray()
-	if cls != "":
+	var dressed := cls != "" and not villager
+	if dressed:
 		paths.append(root + "class/%s_%s_back.png" % [cls, pres])
 	paths.append(root + "hair/%s_%s_back.png" % [hair, pres])
 	paths.append(root + "body/%s.png" % pres)
-	if cls != "":
+	if dressed:
 		paths.append(root + "class/%s_%s.png" % [cls, pres])
 	else:
 		paths.append(root + "outfit/%s_%s.png" % [str(app.get("outfit", "patched_tunic")), pres])
 	paths.append(root + "face/%s.png" % str(app.get("face", "bright")))
-	if cls != "":
+	if dressed:
 		paths.append(root + "class/%s_%s_over.png" % [cls, pres])
 	paths.append(root + "hair/%s_%s_front.png" % [hair, pres])
 	if cls != "":

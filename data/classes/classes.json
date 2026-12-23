@@ -9,7 +9,7 @@
  },
  "classes": [
   {
-   "id": "warrior",
+   "id": "warrior", "look": {"presentation": "masculine", "hairstyle": "short", "hair_color": "dark_brown", "skin_tone": "tan", "face": "calm", "outfit": "patched_tunic"},
    "name": "Warrior",
    "role": "Melee damage and physical defense",
    "description": "A front-line fighter who wins by standing firm. Warriors carry the heaviest armour, take the hardest blows and answer them with crushing strikes.",
@@ -20,7 +20,7 @@
    "growth": {"hp": 14, "mp": 2, "strength": 2, "agility": 1, "intelligence": 0, "vitality": 2},
    "move_speed": 0.92,
    "strengths": ["High HP", "High physical defense", "Strong melee attacks", "Heavy armor compatibility", "Strong single-target combat"],
-   "weaknesses": ["Lower movement speed", "Limited ranged attacks", "Some abilities consume substantial stamina"],
+   "weaknesses": ["Lower movement speed", "Limited ranged attacks", "Very little MP for skills"],
    "starting_weapon": {"id": "iron_sword", "name": "Iron Sword", "description": "A plain, well-balanced blade. Heavy, honest and hard to break."},
    "abilities": [
     {"id": "heavy_strike", "name": "Heavy Strike", "description": "A slow overhead blow that deals 180% damage and staggers the target.", "cost": 10, "cooldown": 6.0},
@@ -30,7 +30,7 @@
    "playstyle": "Stay close, absorb the attack, then punish. Forgiving for new players: mistakes cost health, not your life."
   },
   {
-   "id": "archer",
+   "id": "archer", "look": {"presentation": "feminine", "hairstyle": "ponytail", "hair_color": "auburn", "skin_tone": "fair", "face": "sharp", "outfit": "traveler"},
    "name": "Archer",
    "role": "Ranged damage and precision",
    "description": "A hunter who decides the fight before the enemy arrives. Archers keep their distance and pick off the most dangerous foes first.",
@@ -42,7 +42,7 @@
    "move_speed": 1.05,
    "strengths": ["Long attack range", "High agility", "High critical-hit potential", "Excellent positioning", "Effective against dangerous ranged enemies"],
    "weaknesses": ["Low physical defense", "Lower HP", "Vulnerable when surrounded", "Requires accurate aiming"],
-   "starting_weapon": {"id": "wooden_bow", "name": "Wooden Bow", "description": "A hunting bow of seasoned ash. Light to draw, true over a fair distance."},
+   "starting_weapon": {"id": "ash_bow", "name": "Wooden Bow", "description": "A hunting bow of seasoned ash. Light to draw, true over a fair distance."},
    "abilities": [
     {"id": "quick_shot", "name": "Quick Shot", "description": "Loose two arrows in rapid succession, each dealing 80% damage.", "cost": 6, "cooldown": 4.0},
     {"id": "piercing_arrow", "name": "Piercing Arrow", "description": "A charged shot that passes through every enemy in a line for 150% damage.", "cost": 12, "cooldown": 9.0},
@@ -51,7 +51,7 @@
    "playstyle": "Keep moving, keep your distance and aim carefully. Rewarding if you can control space; punishing if enemies reach you."
   },
   {
-   "id": "mage",
+   "id": "mage", "look": {"presentation": "masculine", "hairstyle": "messy", "hair_color": "ash_blonde", "skin_tone": "porcelain", "face": "gentle", "outfit": "farmhand"},
    "name": "Mage",
    "role": "Magic damage and area attacks",
    "description": "A scholar of the old arts who bends fire and frost to their will. Mages strike whole groups at once, but every spell has its price in mana.",
@@ -63,7 +63,7 @@
    "move_speed": 1.0,
    "strengths": ["Powerful magical attacks", "Elemental abilities", "Area damage", "Strong against groups of enemies"],
    "weaknesses": ["Low physical defense", "Depends on MP", "Vulnerable to enemies that reach close range"],
-   "starting_weapon": {"id": "apprentice_staff", "name": "Apprentice Staff", "description": "An oak staff topped with a clouded crystal. It hums faintly when held."},
+   "starting_weapon": {"id": "oak_staff", "name": "Apprentice Staff", "description": "An oak staff topped with a clouded crystal. It hums faintly when held."},
    "abilities": [
     {"id": "firebolt", "name": "Firebolt", "description": "Hurl a bolt of fire for 160% magic damage that sets the target burning.", "cost": 12, "cooldown": 3.0},
     {"id": "ice_shard", "name": "Ice Shard", "description": "A burst of ice shards strikes every enemy in a small area and slows them.", "cost": 18, "cooldown": 8.0},
@@ -72,7 +72,7 @@
    "playstyle": "Control the battlefield from afar and manage your mana. Devastating against groups, but you must never let enemies close in."
   },
   {
-   "id": "assassin",
+   "id": "assassin", "look": {"presentation": "feminine", "hairstyle": "short", "hair_color": "black", "skin_tone": "olive", "face": "sharp", "outfit": "laborer"},
    "name": "Assassin",
    "role": "High-speed combat and critical damage",
    "description": "A blade in the dark. Assassins strike faster than the eye can follow and are gone before the enemy can answer.",
@@ -84,7 +84,7 @@
    "move_speed": 1.12,
    "strengths": ["Fast attacks", "High evasion", "Powerful critical strikes", "Excellent burst damage"],
    "weaknesses": ["Low HP", "Low defensive capabilities", "Requires timing and positioning"],
-   "starting_weapon": {"id": "rusted_daggers", "name": "Rusted Daggers", "description": "A matched pair of old daggers. Rust-pitted, but still wickedly sharp."},
+   "starting_weapon": {"id": "iron_daggers", "name": "Rusted Daggers", "description": "A matched pair of old daggers. Rust-pitted, but still wickedly sharp."},
    "abilities": [
     {"id": "shadow_strike", "name": "Shadow Strike", "description": "Vanish and reappear beside a target within range, striking for 170% damage.", "cost": 12, "cooldown": 8.0},
     {"id": "quickstep", "name": "Quickstep", "description": "A lightning-fast dash that makes you untouchable for an instant.", "cost": 6, "cooldown": 5.0},
@@ -93,7 +93,7 @@
    "playstyle": "Dart in, strike from behind, dart out. The highest damage of any class, for players who master timing and positioning."
   },
   {
-   "id": "paladin",
+   "id": "paladin", "look": {"presentation": "masculine", "hairstyle": "short", "hair_color": "black", "skin_tone": "deep", "face": "bright", "outfit": "farmhand"},
    "name": "Paladin",
    "role": "Defensive combat, healing and holy attacks",
    "description": "A warrior of faith who shields others and mends wounds. Paladins outlast their foes and are the bane of the restless dead.",
@@ -105,7 +105,7 @@
    "move_speed": 0.95,
    "strengths": ["Balanced physical and magical defense", "Healing", "Defensive buffs", "Strong against undead enemies"],
    "weaknesses": ["Lower burst damage", "Some abilities have longer cooldowns", "Requires mana management"],
-   "starting_weapon": {"id": "training_mace", "name": "Training Mace", "description": "A flanged practice mace from a temple yard. Blunt, sturdy, blessed once long ago."},
+   "starting_weapon": {"id": "iron_mace", "name": "Training Mace", "description": "A flanged practice mace from a temple yard. Blunt, sturdy, blessed once long ago."},
    "abilities": [
     {"id": "holy_strike", "name": "Holy Strike", "description": "A radiant blow for 140% damage; triple damage against undead.", "cost": 10, "cooldown": 6.0},
     {"id": "minor_heal", "name": "Minor Heal", "description": "Restore 25% of your maximum HP over 3 seconds.", "cost": 20, "cooldown": 14.0},

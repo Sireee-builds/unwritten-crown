@@ -32,7 +32,7 @@ func _run() -> void:
 	_test_save_validation()
 	_test_scenes_instantiate()
 	_test_game_data()
-	_test_class_search()
+	_test_classes()
 	_test_character_factory()
 	_test_character_art()
 	await _test_transitions()
@@ -246,21 +246,25 @@ func _test_game_data() -> void:
 	check(GameData.APPEARANCE_KEYS.keys().all(func(f): return not GameData.appearance_option(f, random[f]).is_empty()), "random appearance uses real options")
 
 
-func _test_class_search() -> void:
-	print("Class search")
-	var ids := func(q: String) -> Array: return GameData.search_classes(q).map(func(c): return c.id)
-	check(ids.call("") .size() == 5, "an empty search shows every class")
-	check(ids.call("Archer") == ["archer"], "\"Archer\" finds the Archer card")
-	check(ids.call("arc")[0] == "archer", "a partial name finds the class")
-	check(ids.call("  MAGE ")[0] == "mage", "search ignores case and spaces")
-	var ranged: Array = ids.call("ranged")
-	check(ranged.has("archer") and ranged.has("mage") and not ranged.has("warrior"), "\"ranged\" finds Archer and Mage")
-	check(ids.call("heal")[0] == "paladin", "\"heal\" finds the Paladin")
-	check(ids.call("firebolt") == ["mage"], "ability names are searchable")
-	check(ids.call("daggers") == ["assassin"], "weapons are searchable")
-	var both: Array = ids.call("melee shield")
-	check(both[0] == "warrior" and not both.has("archer") and not both.has("mage"), "every word must match, best first")
-	check(ids.call("dragon").is_empty(), "no match returns nothing")
+func _test_classes() -> void:
+	print("Classes")
+	for c in GameData.classes():
+		check(CharacterFactory.validate("Elara", GameData.class_look(c.id), c.id, ["agile", "brave"]) == "", "the %s has a ready-made look" % c.id)
+		var weapon: Dictionary = GameData.item(c.starting_weapon.id)
+		check(Equipment.STARTING_WEAPONS[c.id] == c.starting_weapon.id and weapon.name == c.starting_weapon.name and weapon["class"] == c.id,
+			"the %s card shows the weapon they really carry" % c.id)
+		check(c.abilities.all(func(a): return Art.skill_icon(a.id) != null), "every %s skill has a picture" % c.id)
+	var before := GameManager.character
+	for c in GameData.classes():
+		GameManager.character = CharacterFactory.create("Elara", GameData.class_look(c.id), c.id, ["agile", "brave"])
+		GameManager.character.level = 50
+		var wrong := []
+		for id in GameData.load_json("res://data/items/items.json").items:
+			var item := GameData.item(id)
+			if item.get("slot", "") == "weapon" and (Equipment.refusal(id) == "") != (item["class"] == c.id):
+				wrong.append(id)
+		check(wrong.is_empty(), "a %s can use only their own kind of weapon %s" % [c.id, wrong])
+	GameManager.character = before
 
 
 func _test_character_factory() -> void:
@@ -283,7 +287,7 @@ func _test_character_factory() -> void:
 	var ch := CharacterFactory.create(" Elara ", ELARA, "mage", ["intelligent", "disciplined"])
 	check(ch.name == "Elara" and ch.class == "mage" and ch.level == 1 and ch.exp == 0, "a level 1 mage named Elara")
 	check(ch.hp == 80 and ch.mp == 120 and ch.attributes.magic_attack == 16, "mage starting attributes")
-	check(ch.weapon == "apprentice_staff" and ch.abilities == ["firebolt", "ice_shard", "mana_shield"], "mage weapon and abilities")
+	check(ch.weapon == "oak_staff" and ch.abilities == ["firebolt", "ice_shard", "mana_shield"], "mage weapon and abilities")
 	check(is_equal_approx(ch.modifiers.quest_exp, 0.15) and is_equal_approx(ch.modifiers.cooldown_reduction, 0.08), "trait modifiers are applied")
 	check(ch.appearance == ELARA, "appearance is stored")
 	ch.attributes.hp = 1
@@ -327,27 +331,15 @@ func _test_character_creation() -> void:
 	print("Character creation")
 	await SceneManager.change_scene(SceneManager.CHARACTER_CREATION, 0.05)
 	var cc := get_tree().current_scene
-	check(cc.step == 0 and cc._name_edit.has_focus(), "creation opens on Appearance with the name focused")
+	check(cc.step == 0 and cc._name_edit.has_focus() and cc.class_id == "warrior", "creation opens on Class with the name focused")
 	cc._on_next()
 	check(cc.step == 0 and cc._status.text != "", "Next is refused without a name")
 	cc._name_edit.text = "Elara"
 	cc._on_name_changed("Elara")
-	var before: String = cc.appearance.hairstyle
-	cc._cycle("hairstyle", 1)
-	check(cc.appearance.hairstyle != before and cc._value_labels.hairstyle.text != "", "the hairstyle arrows change the hairstyle")
-	cc._cycle("hairstyle", -1)
-	check(cc.appearance.hairstyle == before, "and back again")
+	cc._class_buttons.archer.pressed.emit()
+	check(cc.class_id == "archer" and cc._portrait.class_id == "archer" and cc.appearance == GameData.class_look("archer"), "picking a class shows its hero")
 	cc._on_next()
-	check(cc.step == 1, "a valid name moves on to Class")
-	cc._on_next()
-	check(cc.step == 1, "Next is refused without a class")
-	cc._search.text = "bow"
-	cc._on_search_changed("bow")
-	check(cc._class_buttons.archer.visible and not cc._class_buttons.warrior.visible, "searching filters the class list")
-	cc._on_search_submitted("bow")
-	check(cc.class_id == "archer" and cc._portrait.class_id == "archer", "Enter selects the first result and dresses the preview")
-	cc._on_next()
-	check(cc.step == 2, "moves on to Traits")
+	check(cc.step == 1, "moves on to Traits")
 	for t in ["brave", "greedy", "agile"]:
 		cc._trait_buttons[t].button_pressed = true
 	check(cc.chosen_traits == ["brave", "greedy"] and cc._trait_buttons.agile.disabled, "only two traits can be chosen")
@@ -355,9 +347,9 @@ func _test_character_creation() -> void:
 	check(not cc._trait_buttons.agile.disabled, "deselecting frees a choice")
 	cc._trait_buttons.agile.button_pressed = true
 	cc._on_next()
-	check(cc.step == 3 and cc._next.text == "Begin Your Story", "moves on to the summary")
+	check(cc.step == 2 and cc._next.text == "Begin Your Story", "moves on to the summary")
 	cc._on_back()
-	check(cc.step == 2, "Back returns a step")
+	check(cc.step == 1, "Back returns a step")
 	cc._on_next()
 	cc._on_next()
 	await SceneManager.transition_finished
@@ -453,6 +445,14 @@ func _test_world_combat() -> void:
 	check(slime.state == Enemy.State.CHASE, "a struck enemy turns on the player")
 	var exp_before := int(GameManager.character.exp)
 	var gold_before := InventoryManager.gold
+	slime.hp = 99999
+	var plain := p.deal(slime, 10.0, {"holy": true})
+	slime.data = slime.data.duplicate()
+	slime.data.tags = ["undead"]
+	var holy := p.deal(slime, 10.0, {"holy": true})
+	slime.data.erase("tags")
+	slime.hp = 1
+	check(plain > 0 and holy > plain, "a holy blow hurts everyone, and the undead most")
 	slime.take_hit(9999, false, p.position)
 	check(not slime.is_alive(), "an enemy dies at zero HP")
 	check(int(GameManager.character.exp) > exp_before and InventoryManager.gold > gold_before, "a kill grants EXP and gold")
@@ -734,7 +734,7 @@ func _test_gear_and_shops() -> void:
 	InventoryManager.add_item(&"copper_ore", 3)
 	var attack := Equipment.stat("attack")
 	check(Shop.upgrade("ash_bow") and Equipment.stat("attack") == attack + 2, "an improved weapon hits harder")
-	check(Equipment.item_name("ash_bow") == "Ash Bow +1", "and says so")
+	check(Equipment.item_name("ash_bow") == "Wooden Bow +1", "and says so")
 	world.hud.toggle_bag()
 	check(world.hud._bag.visible and get_tree().paused, "I opens the bag and pauses")
 	world.hud.toggle_bag()

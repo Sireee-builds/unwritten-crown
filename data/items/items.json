@@ -105,7 +105,7 @@
    "name": "Iron Sword",
    "type": "gear",
    "price": 30,
-   "description": "A weapon for the warrior.",
+   "description": "A plain, well-balanced blade. Heavy, honest and hard to break.",
    "slot": "weapon",
    "stats": {
     "attack": 2
@@ -144,10 +144,10 @@
    "class": "warrior"
   },
   "ash_bow": {
-   "name": "Ash Bow",
+   "name": "Wooden Bow",
    "type": "gear",
    "price": 30,
-   "description": "A weapon for the archer.",
+   "description": "A hunting bow of seasoned ash. Light to draw, true over a fair distance.",
    "slot": "weapon",
    "stats": {
     "attack": 2
@@ -186,10 +186,10 @@
    "class": "archer"
   },
   "oak_staff": {
-   "name": "Oak Staff",
+   "name": "Apprentice Staff",
    "type": "gear",
    "price": 30,
-   "description": "A weapon for the mage.",
+   "description": "An oak staff topped with a clouded crystal. It hums faintly when held.",
    "slot": "weapon",
    "stats": {
     "magic_attack": 2
@@ -228,10 +228,10 @@
    "class": "mage"
   },
   "iron_daggers": {
-   "name": "Iron Daggers",
+   "name": "Rusted Daggers",
    "type": "gear",
    "price": 30,
-   "description": "A weapon for the assassin.",
+   "description": "A matched pair of old daggers. Rust-pitted, but still wickedly sharp.",
    "slot": "weapon",
    "stats": {
     "attack": 2
@@ -270,10 +270,10 @@
    "class": "assassin"
   },
   "iron_mace": {
-   "name": "Iron Mace",
+   "name": "Training Mace",
    "type": "gear",
    "price": 30,
-   "description": "A weapon for the paladin.",
+   "description": "A flanged practice mace from a temple yard. Blunt, sturdy, blessed once long ago.",
    "slot": "weapon",
    "stats": {
     "attack": 2

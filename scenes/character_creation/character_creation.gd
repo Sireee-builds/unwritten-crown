@@ -1,34 +1,27 @@
 extends Control
-## Character creation (GDD section 6) in four steps:
-##   1 Appearance: name, presentation, hairstyle, hair colour, skin tone, face, outfit
-##   2 Class: searchable list and a full class card
-##   3 Traits: choose two
-##   4 Confirm: review, then begin the story
-## A live illustration and the in-game sprite on the left follow every choice.
-## The backdrop, class emblems and frames use the Codex paintings when imported.
+## Character creation in three steps:
+##   1 Class: pick one of five ready-made villagers and give them a name
+##   2 Traits: choose two
+##   3 Begin: review, then start the story
+## The classes stand at the left edge, the hero and their name beside them, and
+## the frame on the right holds the details. Everyone starts as a villager with
+## a plain weapon; armour found later changes how they look.
 
-const STEPS := ["Appearance", "Class", "Traits", "Begin"]
-const APPEARANCE_FIELDS := [
-	["presentation", "Presentation"],
-	["hairstyle", "Hairstyle"],
-	["hair_color", "Hair colour"],
-	["skin_tone", "Skin tone"],
-	["face", "Face"],
-	["outfit", "Starting outfit"],
-]
+const STEPS := ["Class", "Traits", "Begin"]
+const KEY_STATS := [["hp", "HP", "hp"], ["mp", "MP", "mp"], ["attack", "Attack", "attack"],
+	["magic_attack", "Magic", "magic"], ["defense", "Defence", "defence"], ["agility", "Agility", "speed"]]
+const LIST_X := 28.0
+const HERO_X := 392.0  # the middle of the hero
 const DIFFICULTY_NAMES := ["", "Easy", "Moderate", "Demanding", "Hard", "Expert"]
 const CARD_FONT_SIZE := 15
 const STRENGTH_COLOR := Color("8fb59a")
 
 var step := 0
-var appearance: Dictionary = GameData.default_appearance()
-var class_id := ""
+var appearance: Dictionary = GameData.class_look("warrior")
+var class_id := "warrior"
 var chosen_traits: Array[String] = []
 
-var _rng := RandomNumberGenerator.new()
 var _portrait: CharacterView
-var _sprite: CharacterView
-var _name_plate: Label
 var _class_plate: Label
 var _step_buttons: Array[Button] = []
 var _pages: Array[Control] = []
@@ -36,32 +29,26 @@ var _back: Button
 var _next: Button
 var _status: Label
 
-# Step 1
 var _name_edit: LineEdit
-var _value_labels := {}
-# Step 2
-var _search: LineEdit
-var _class_list: VBoxContainer
+# Step 1
 var _class_buttons := {}
-var _no_results: Label
 var _card: VBoxContainer
-var _card_scroll: ScrollContainer
-# Step 3
+var _ability_text: Label
+# Step 2
 var _trait_buttons := {}
 var _trait_detail: Label
 var _trait_count: Label
-# Step 4
+# Step 3
 var _summary: VBoxContainer
 
 
 func _ready() -> void:
-	_rng.randomize()
 	_build_backdrop()
 	_build_showcase()
+	_build_class_list()
 	_build_panel()
+	_select_class(class_id)
 	_show_step(0)
-	_refresh_preview()
-	_name_edit.grab_focus()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -106,8 +93,7 @@ func _build_backdrop() -> void:
 		else:
 			embers.free()
 	if painted != null:  # the painting has no dais, so ground the two figures
-		_shadow(Vector2(204, 522), Vector2(250, 46))
-		_shadow(Vector2(406, 530), Vector2(100, 22))
+		_shadow(Vector2(HERO_X, 516), Vector2(250, 46))
 
 
 func _shadow(at: Vector2, size: Vector2) -> void:
@@ -173,32 +159,60 @@ func _build_showcase() -> void:
 	_portrait = CharacterView.new()
 	_portrait.kind = CharacterView.Kind.PORTRAIT
 	_portrait.pixel_scale = 3
-	_portrait.position = Vector2(60, 100)
+	_portrait.position = Vector2(HERO_X - 144, 94)
 	add_child(_portrait)
 
-	_sprite = CharacterView.new()
-	_sprite.kind = CharacterView.Kind.SPRITE
-	_sprite.pixel_scale = 2
-	_sprite.position = Vector2(372, 436)
-	add_child(_sprite)
-	var plate := Panel.new()
-	plate.add_theme_stylebox_override("panel", _box(Color(0.07, 0.07, 0.09, 0.88), Color(Palette.GOLD, 0.8), 2))
-	plate.position = Vector2(104, 612)
-	plate.size = Vector2(200, 70)
-	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(plate)
-
-	_name_plate = UIBuild.label("", &"GoldLabel")
-	_name_plate.add_theme_font_size_override("font_size", 21)
-	_name_plate.position = Vector2(104, 619)
-	_name_plate.custom_minimum_size.x = 200
-	_name_plate.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	add_child(_name_plate)
-	_class_plate = UIBuild.label("", &"MutedLabel")
-	_class_plate.position = Vector2(104, 650)
-	_class_plate.custom_minimum_size.x = 200
+	_name_edit = LineEdit.new()
+	_name_edit.placeholder_text = "Name your hero"
+	_name_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_name_edit.max_length = CharacterFactory.NAME_MAX
+	_name_edit.position = Vector2(HERO_X - 115, 572)
+	_name_edit.size = Vector2(230, 40)
+	_name_edit.text_changed.connect(_on_name_changed)
+	_name_edit.text_submitted.connect(func(_t): _on_next())
+	add_child(_name_edit)
+	_class_plate = _outlined_label("", Palette.GOLD, 16)
+	_class_plate.position = Vector2(HERO_X - 115, 620)
+	_class_plate.size = Vector2(230, 24)
 	_class_plate.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_class_plate)
+
+
+func _outlined_label(text: String, color: Color, size: int) -> Label:
+	var l := UIBuild.label(text)
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	l.add_theme_constant_override("outline_size", 6)
+	return l
+
+
+## The five classes, outside the frame at the left edge.
+func _build_class_list() -> void:
+	var list := VBoxContainer.new()
+	list.position = Vector2(LIST_X, 108)
+	list.add_theme_constant_override("separation", 12)
+	add_child(list)
+	var group := ButtonGroup.new()
+	group.allow_unpress = false
+	for c in GameData.classes():
+		var b := Button.new()
+		b.text = c.name
+		b.icon = _emblem(c.id)
+		b.add_theme_constant_override("icon_max_width", 48)
+		b.texture_filter = Art.filter_for(b.icon)
+		b.add_theme_constant_override("h_separation", 14)
+		b.add_theme_font_override("font", UITheme.FONT_HEADING)
+		b.add_theme_font_size_override("font_size", 19)
+		_style_card(b)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.toggle_mode = true
+		b.button_group = group
+		b.custom_minimum_size = Vector2(196, 70)
+		AudioManager.wire_button(b)
+		b.pressed.connect(_select_class.bind(c.id))
+		list.add_child(b)
+		_class_buttons[c.id] = b
 
 
 func _build_panel() -> void:
@@ -206,7 +220,7 @@ func _build_panel() -> void:
 	panel.anchor_left = 1.0
 	panel.anchor_right = 1.0
 	panel.anchor_bottom = 1.0
-	panel.offset_left = -768
+	panel.offset_left = -708
 	panel.offset_right = -28
 	panel.offset_top = 24
 	panel.offset_bottom = -24
@@ -240,7 +254,7 @@ func _build_panel() -> void:
 	var pages := Control.new()
 	pages.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(pages)
-	for builder in [_build_appearance, _build_class, _build_traits, _build_confirm]:
+	for builder in [_build_class, _build_traits, _build_confirm]:
 		var page: Control = builder.call()
 		page.set_anchors_preset(Control.PRESET_FULL_RECT)
 		page.visible = false
@@ -266,125 +280,11 @@ func _build_panel() -> void:
 	_next.pressed.connect(_on_next)
 
 
-func _section(text: String) -> Label:
-	var l := UIBuild.label(text, &"GoldLabel")
-	return l
-
-
-# --- step 1: appearance ------------------------------------------------------
-func _build_appearance() -> Control:
-	var page := VBoxContainer.new()
-	page.add_theme_constant_override("separation", 10)
-	page.add_child(_section("Name"))
-	_name_edit = LineEdit.new()
-	_name_edit.placeholder_text = "What are you called?"
-	_name_edit.max_length = CharacterFactory.NAME_MAX
-	_name_edit.custom_minimum_size = Vector2(300, 38)
-	_name_edit.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_name_edit.text_changed.connect(_on_name_changed)
-	_name_edit.text_submitted.connect(func(_t): _on_next())
-	page.add_child(_name_edit)
-
-	page.add_child(_section("Appearance"))
-	var grid := GridContainer.new()
-	grid.columns = 4
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 6)
-	page.add_child(grid)
-	for entry in APPEARANCE_FIELDS:
-		var field: String = entry[0]
-		var label := UIBuild.label(entry[1])
-		label.custom_minimum_size.x = 190
-		grid.add_child(label)
-		var prev := UIBuild.icon_button("arrow_left", 38, "Previous %s" % entry[1].to_lower(), "arrow_left_hover")
-		grid.add_child(prev)
-		var value := UIBuild.label("")
-		value.add_theme_stylebox_override("normal", _box(Color(0, 0, 0, 0.35), Color(Palette.ASHEN, 0.5), 1, 4, 6.0))
-		value.custom_minimum_size.x = 280
-		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		grid.add_child(value)
-		_value_labels[field] = value
-		var nxt := UIBuild.icon_button("arrow_right", 38, "Next %s" % entry[1].to_lower(), "arrow_right_hover")
-		grid.add_child(nxt)
-		for b: Button in [prev, nxt]:
-			AudioManager.wire_button(b, &"ui_hover")
-		prev.pressed.connect(_cycle.bind(field, -1))
-		nxt.pressed.connect(_cycle.bind(field, 1))
-
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	var randomize_button := UIBuild.button("Randomise", 140)
-	randomize_button.custom_minimum_size.y = 40
-	AudioManager.wire_button(randomize_button)
-	randomize_button.pressed.connect(_on_randomize)
-	row.add_child(randomize_button)
-	var note := UIBuild.label("Your outfit is what you wear at home.\nYour class decides the gear you set out with.", &"MutedLabel", true)
-	note.add_theme_font_size_override("font_size", 14)
-	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(note)
-	page.add_child(row)
-	return page
-
-
-# --- step 2: class -----------------------------------------------------------
+# --- step 1: class -----------------------------------------------------------
 func _build_class() -> Control:
-	var page := VBoxContainer.new()
-	page.add_theme_constant_override("separation", 10)
-	_search = LineEdit.new()
-	_search.placeholder_text = "Search classes: try \"archer\", \"ranged\", \"healing\" or \"stealth\""
-	_search.clear_button_enabled = true
-	_search.custom_minimum_size.y = 38
-	_search.text_changed.connect(_on_search_changed)
-	_search.text_submitted.connect(_on_search_submitted)
-	page.add_child(_search)
-
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
-	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	page.add_child(row)
-	_class_list = VBoxContainer.new()
-	_class_list.custom_minimum_size.x = 196
-	_class_list.add_theme_constant_override("separation", 8)
-	row.add_child(_class_list)
-	var group := ButtonGroup.new()
-	group.allow_unpress = false
-	for c in GameData.classes():
-		var b := Button.new()
-		b.text = c.name
-		b.icon = _emblem(c.id)
-		b.add_theme_constant_override("icon_max_width", 48)
-		b.texture_filter = Art.filter_for(b.icon)
-		b.add_theme_constant_override("h_separation", 14)
-		b.add_theme_font_override("font", UITheme.FONT_HEADING)
-		b.add_theme_font_size_override("font_size", 19)
-		_style_card(b)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.toggle_mode = true
-		b.button_group = group
-		b.custom_minimum_size = Vector2(196, 68)
-		AudioManager.wire_button(b)
-		b.pressed.connect(_select_class.bind(c.id))
-		b.focus_entered.connect(_show_card.bind(c.id))
-		_class_list.add_child(b)
-		_class_buttons[c.id] = b
-	_no_results = UIBuild.label("", &"MutedLabel", true)
-	_no_results.custom_minimum_size.x = 196
-	_class_list.add_child(_no_results)
-
-	_card_scroll = ScrollContainer.new()
-	_card_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_card_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	row.add_child(_card_scroll)
-	var margin := MarginContainer.new()
-	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	margin.add_theme_constant_override("margin_right", 16)
-	_card_scroll.add_child(margin)
 	_card = VBoxContainer.new()
-	_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_card.add_theme_constant_override("separation", 8)
-	margin.add_child(_card)
-	_show_card("")
-	return page
+	_card.add_theme_constant_override("separation", 10)
+	return _card
 
 
 static func _emblem(id: String) -> Texture2D:
@@ -392,75 +292,134 @@ static func _emblem(id: String) -> Texture2D:
 	return painted if painted != null else load("res://assets/ui/emblem/%s.png" % id) as Texture2D
 
 
+## Everything that matters about a class, on one page without scrolling.
 func _show_card(id: String) -> void:
-	for child in _card.get_children():
-		child.queue_free()
+	_clear(_card)
 	var c := GameData.get_class_data(id)
-	if c.is_empty():
-		_card.add_child(_card_label("Select a class to read its full description. You can inspect every class before you decide.", &"MutedLabel"))
-		return
-	_card_scroll.scroll_vertical = 0
-
 	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 12)
-	var icon := TextureRect.new()
-	icon.texture = _emblem(id)
-	icon.texture_filter = Art.filter_for(icon.texture)
-	icon.custom_minimum_size = Vector2(72, 72)
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	head.add_child(icon)
+	head.add_theme_constant_override("separation", 14)
+	head.add_child(_icon(_emblem(id), 64))
 	var titles := VBoxContainer.new()
 	titles.add_theme_constant_override("separation", 0)
-	titles.add_child(UIBuild.label(c.name, &"HeadingLabel"))
-	titles.add_child(_card_label(c.role, &"GoldLabel", true))
 	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	titles.add_child(UIBuild.label(c.name, &"HeadingLabel"))
+	titles.add_child(_card_label(c.role, &"MutedLabel"))
 	head.add_child(titles)
 	head.add_child(_difficulty(int(c.difficulty)))
 	_card.add_child(head)
-
 	_card.add_child(_card_label(c.description, &"", true))
-	_card_heading("Combat")
-	_card.add_child(_card_label(c.characteristics, &"", true))
-	_card_heading("Main attributes")
-	_card.add_child(_attribute_grid(c))
 
-	var pros_cons := HBoxContainer.new()
-	pros_cons.add_theme_constant_override("separation", 16)
-	for pair in [["Strengths", c.strengths, "+ ", STRENGTH_COLOR], ["Weaknesses", c.weaknesses, "- ", Palette.EMBER.lightened(0.35)]]:
-		var col := VBoxContainer.new()
-		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		col.add_theme_constant_override("separation", 2)
-		col.add_child(_card_label(pair[0], &"GoldLabel"))
-		for line: String in pair[1]:
-			var l := _card_label(pair[2] + line, &"", true)
-			l.add_theme_color_override("font_color", pair[3])
-			col.add_child(l)
-		pros_cons.add_child(col)
-	_card.add_child(pros_cons)
+	var middle := HBoxContainer.new()
+	middle.add_theme_constant_override("separation", 14)
+	_card.add_child(middle)
+	var stats := _tile(middle, "Attributes")
+	for entry in KEY_STATS:
+		stats.add_child(_stat_row(c, entry))
+	var feel := _tile(middle, "In a fight")
+	for pair in [[c.strengths, "+  ", STRENGTH_COLOR, 3], [c.weaknesses, "-  ", Palette.EMBER.lightened(0.35), 2]]:
+		for line: String in pair[0].slice(0, pair[3]):
+			var l := _card_label(pair[1] + line)
+			l.add_theme_color_override("font_color", pair[2])
+			l.add_theme_font_size_override("font_size", 14)
+			feel.add_child(l)
 
-	_card_heading("Starting weapon")
-	_card.add_child(_card_label(c.starting_weapon.name, &"", false, true))
-	_card.add_child(_card_label(c.starting_weapon.description, &"MutedLabel", true))
-	_card_heading("Starting abilities")
+	var kit := HBoxContainer.new()
+	kit.add_theme_constant_override("separation", 14)
+	_card.add_child(kit)
+	var weapon := _tile(kit, "Weapon")
+	weapon.get_parent().size_flags_stretch_ratio = 0.42
+	weapon.alignment = BoxContainer.ALIGNMENT_BEGIN
+	weapon.add_child(_picture_button(Art.item_icon(c.starting_weapon.id), c.starting_weapon.name,
+		"%s  Only %ss can use %s." % [c.starting_weapon.description, str(c.name).to_lower(), {"warrior": "swords", "archer": "bows", "mage": "staffs", "assassin": "daggers", "paladin": "maces and hammers"}[id]]))
+	var skills := _tile(kit, "Starting skills")
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	skills.add_child(row)
 	for a in c.abilities:
-		var line := HBoxContainer.new()
-		var n := _card_label(a.name, &"", false, true)
-		n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		line.add_child(n)
-		line.add_child(_card_label("%d MP  ·  %s s cooldown" % [int(a.cost), str(a.cooldown).trim_suffix(".0")], &"MutedLabel"))
-		_card.add_child(line)
-		_card.add_child(_card_label(a.description, &"MutedLabel", true))
-	_card_heading("Recommended playstyle")
-	_card.add_child(_card_label(c.playstyle, &"", true))
+		row.add_child(_picture_button(Art.skill_icon(a.id), a.name,
+			"%s  %d MP, ready again after %s s." % [a.description, int(a.cost), str(a.cooldown).trim_suffix(".0")]))
+	_ability_text = _card_label("", &"MutedLabel", true)
+	_ability_text.custom_minimum_size.y = 42
+	_card.add_child(_ability_text)
+	_ability_text.text = "Point at the weapon or a skill to read about it."
 
 
-func _card_heading(text: String) -> void:
-	var spacer := Control.new()
-	spacer.custom_minimum_size.y = 2
-	_card.add_child(spacer)
-	_card.add_child(_card_label(text, &"GoldLabel"))
+func _clear(box: Container) -> void:
+	for child in box.get_children():
+		box.remove_child(child)
+		child.queue_free()
+
+
+func _icon(tex: Texture2D, side: float) -> TextureRect:
+	var r := TextureRect.new()
+	r.texture = tex
+	r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if Art.filter_for(tex) == CanvasItem.TEXTURE_FILTER_LINEAR else CanvasItem.TEXTURE_FILTER_NEAREST
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	r.custom_minimum_size = Vector2(side, side)
+	r.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return r
+
+
+## A quiet box with a gold title. Returns the column to fill.
+func _tile(parent: Container, title: String) -> VBoxContainer:
+	var panel := PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.add_theme_stylebox_override("panel", _box(Color(0, 0, 0, 0.28), Color(Palette.ASHEN, 0.45), 1, 4, 12.0))
+	parent.add_child(panel)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 5)
+	panel.add_child(col)
+	col.add_child(_card_label(title, &"GoldLabel"))
+	return col
+
+
+func _stat_row(c: Dictionary, entry: Array) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	row.add_child(UIBuild.icon("icons/" + entry[2], 16))
+	var name := _card_label(entry[1], &"MutedLabel")
+	name.custom_minimum_size.x = 62
+	row.add_child(name)
+	var top := 0.0
+	for other in GameData.classes():
+		top = maxf(top, float(other.attributes[entry[0]]))
+	var bar := _bar(float(c.attributes[entry[0]]) / top)
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(bar)
+	var value := _card_label(str(int(c.attributes[entry[0]])))
+	value.custom_minimum_size.x = 30
+	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_child(value)
+	return row
+
+
+## A picture over its name. Pointing at it explains it below.
+func _picture_button(tex: Texture2D, text: String, about: String) -> Control:
+	var b := Button.new()
+	b.flat = true
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.custom_minimum_size = Vector2(0, 78)
+	b.add_theme_stylebox_override("hover", _box(Color(Palette.GOLD, 0.10), Color(Palette.GOLD, 0.5), 1, 4))
+	b.add_theme_stylebox_override("focus", _box(Color(0, 0, 0, 0), Color(Palette.GOLD, 0.5), 1, 4))
+	var col := VBoxContainer.new()
+	col.set_anchors_preset(Control.PRESET_FULL_RECT)
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(col)
+	var pic := _icon(tex, 48)
+	pic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.add_child(pic)
+	var l := _card_label(text)
+	l.add_theme_font_size_override("font_size", 13)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(l)
+	var explain := func() -> void: _ability_text.text = about
+	b.mouse_entered.connect(explain)
+	b.focus_entered.connect(explain)
+	b.pressed.connect(explain)
+	return b
 
 
 func _card_label(text: String, variation: StringName = &"", wrap := false, bold := false) -> Label:
@@ -490,34 +449,6 @@ func _difficulty(level: int) -> Control:
 	return box
 
 
-func _attribute_grid(c: Dictionary) -> Control:
-	var grid := GridContainer.new()
-	grid.columns = 6
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 4)
-	for attr: String in GameData.attribute_order():
-		var name := _card_label(GameData.attribute_name(attr), &"MutedLabel")
-		name.custom_minimum_size.x = 100
-		grid.add_child(name)
-		var top := 0.0
-		for other in GameData.classes():
-			top = maxf(top, float(other.attributes[attr]))
-		grid.add_child(_bar(float(c.attributes[attr]) / top))
-		var value := _card_label(_format_attr(attr, c.attributes[attr]))
-		value.custom_minimum_size.x = 42
-		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		grid.add_child(value)
-	return grid
-
-
-static func _format_attr(attr: String, v: Variant) -> String:
-	if attr == "crit_rate":
-		return "%d%%" % roundi(float(v) * 100.0)
-	if attr == "crit_damage":
-		return "%d%%" % roundi(float(v) * 100.0)
-	return str(int(v))
-
-
 func _bar(ratio: float) -> Control:
 	var back := ColorRect.new()
 	back.color = Palette.OBSIDIAN_DEEP
@@ -531,7 +462,7 @@ func _bar(ratio: float) -> Control:
 	return back
 
 
-# --- step 3: traits ----------------------------------------------------------
+# --- step 2: traits ----------------------------------------------------------
 func _build_traits() -> Control:
 	var page := VBoxContainer.new()
 	page.add_theme_constant_override("separation", 10)
@@ -574,56 +505,80 @@ func _show_trait(id: String) -> void:
 	_trait_detail.text = "%s: %s" % [t.name, t.detail]
 
 
-# --- step 4: confirm ---------------------------------------------------------
+# --- step 3: begin -----------------------------------------------------------
 func _build_confirm() -> Control:
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_summary = VBoxContainer.new()
-	_summary.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_summary.add_theme_constant_override("separation", 6)
-	scroll.add_child(_summary)
-	return scroll
+	_summary.add_theme_constant_override("separation", 12)
+	return _summary
 
 
 func _fill_summary() -> void:
-	for child in _summary.get_children():
-		child.queue_free()
+	_clear(_summary)
 	var c := GameData.get_class_data(class_id)
-	_summary.add_child(UIBuild.label(CharacterFactory.clean_name(_name_edit.text), &"HeadingLabel"))
-	_summary.add_child(_card_label("%s  ·  %s" % [c.get("name", ""), c.get("role", "")], &"GoldLabel"))
-	_summary.add_child(_card_label(
-		"Born to a poor family in a small countryside settlement. No coin, no name, no connections. "
-		+ "Only what you make of yourself.", &"", true))
+	var crest := _icon(_emblem(class_id), 84)
+	crest.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_summary.add_child(crest)
+	var titles := VBoxContainer.new()
+	titles.add_theme_constant_override("separation", 0)
+	_summary.add_child(titles)
+	var name := UIBuild.label(CharacterFactory.clean_name(_name_edit.text), &"HeadingLabel")
+	name.add_theme_font_size_override("font_size", 32)
+	var what := _card_label("Level 1 %s" % c.name, &"GoldLabel")
+	var story := _card_label("Born to a poor family in a small village. No coin, no name, no connections.\nOnly what you make of yourself.", &"MutedLabel", true)
+	for l: Label in [name, what, story]:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	titles.add_child(name)
+	titles.add_child(what)
+	_summary.add_child(story)
 
-	_card_heading_in(_summary, "Traits")
+	var traits := HBoxContainer.new()
+	traits.add_theme_constant_override("separation", 14)
+	_summary.add_child(traits)
 	for id in chosen_traits:
 		var t := GameData.get_trait(id)
-		_summary.add_child(_card_label("%s: %s" % [t.name, t.detail], &"", true))
+		var col := _tile(traits, t.name)
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 10)
+		line.add_child(_icon(Art.trait_icon(id), 40))
+		var detail := _card_label(t.detail, &"", true)
+		detail.add_theme_font_size_override("font_size", 14)
+		detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		detail.custom_minimum_size.y = 40
+		line.add_child(detail)
+		col.add_child(line)
 
-	_card_heading_in(_summary, "Appearance")
-	var parts: Array[String] = []
-	for entry in APPEARANCE_FIELDS:
-		parts.append(GameData.appearance_option(entry[0], appearance[entry[0]]).get("name", ""))
-	_summary.add_child(_card_label(", ".join(parts), &"", true))
-
-	_card_heading_in(_summary, "You set out with")
-	_summary.add_child(_card_label("%s, %d gold, 3 loaves of bread and 2 minor health potions" % [
-		c.starting_weapon.name, CharacterFactory.STARTING_GOLD], &"", true))
-	_summary.add_child(_card_label("Abilities: " + ", ".join(c.abilities.map(func(a): return a.name)), &"", true))
-
-	_card_heading_in(_summary, "Level 1 attributes")
-	var a: Dictionary = c.attributes
-	_summary.add_child(_card_label("HP %d  ·  MP %d  ·  Attack %d  ·  Defense %d  ·  Magic Attack %d  ·  Magic Defense %d" % [
-		a.hp, a.mp, a.attack, a.defense, a.magic_attack, a.magic_defense], &"", true))
-	_summary.add_child(_card_label("Strength %d  ·  Agility %d  ·  Intelligence %d  ·  Vitality %d  ·  Critical %s / %s" % [
-		a.strength, a.agility, a.intelligence, a.vitality, _format_attr("crit_rate", a.crit_rate), _format_attr("crit_damage", a.crit_damage)], &"", true))
+	var kit := HBoxContainer.new()
+	kit.add_theme_constant_override("separation", 14)
+	_summary.add_child(kit)
+	var bag := _pictures(_tile(kit, "You set out with"))
+	bag.add_child(_labelled(Art.item_icon(c.starting_weapon.id), c.starting_weapon.name))
+	bag.add_child(_labelled(Art.codex("kit/icons/gold.png"), "%d gold" % CharacterFactory.STARTING_GOLD))
+	for item: StringName in CharacterFactory.STARTING_ITEMS:
+		bag.add_child(_labelled(Art.item_icon(item), "%d × %s" % [CharacterFactory.STARTING_ITEMS[item], "Bread" if item == &"bread" else "Potion"]))
+	var skills := _pictures(_tile(kit, "Skills"))
+	for a in c.abilities:
+		skills.add_child(_labelled(Art.skill_icon(a.id), a.name))
 
 
-func _card_heading_in(box: Container, text: String) -> void:
-	var spacer := Control.new()
-	spacer.custom_minimum_size.y = 4
-	box.add_child(spacer)
-	box.add_child(_card_label(text, &"GoldLabel"))
+func _pictures(col: VBoxContainer) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	col.add_child(row)
+	return row
+
+
+func _labelled(tex: Texture2D, text: String) -> Control:
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var pic := _icon(tex, 40)
+	pic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.add_child(pic)
+	var l := _card_label(text, &"MutedLabel", true)
+	l.add_theme_font_size_override("font_size", 12)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.custom_minimum_size = Vector2(62, 34)
+	col.add_child(l)
+	return col
 
 
 # ---------------------------------------------------------------------------
@@ -651,12 +606,8 @@ func _show_step(i: int) -> void:
 		0:
 			_name_edit.grab_focus()
 		1:
-			_search.grab_focus()
-			_show_card(class_id)
+			_trait_buttons.values()[0].grab_focus()
 		2:
-			var first: Button = _trait_buttons.values()[0]
-			first.grab_focus()
-		3:
 			_fill_summary()
 			_next.grab_focus()
 	_refresh_preview()
@@ -666,11 +617,7 @@ func _show_step(i: int) -> void:
 func _furthest_step() -> int:
 	if CharacterFactory.name_error(_name_edit.text) != "":
 		return 0
-	if class_id == "":
-		return 1
-	if chosen_traits.size() != GameData.trait_pick_count():
-		return 2
-	return 3
+	return 1 if chosen_traits.size() != GameData.trait_pick_count() else 2
 
 
 func _step_error(i: int) -> String:
@@ -678,8 +625,6 @@ func _step_error(i: int) -> String:
 		0:
 			return CharacterFactory.name_error(_name_edit.text)
 		1:
-			return "" if class_id != "" else "Choose a class to continue."
-		2:
 			var n := GameData.trait_pick_count()
 			return "" if chosen_traits.size() == n else "Choose %d traits to continue." % n
 	return ""
@@ -730,7 +675,9 @@ func _begin() -> void:
 
 func _on_name_changed(_text: String) -> void:
 	_status.text = ""
-	_refresh_preview()
+	if step == STEPS.size() - 1:
+		if CharacterFactory.name_error(_name_edit.text) == "":
+			_fill_summary()
 	_show_step_tabs_only()
 
 
@@ -739,50 +686,16 @@ func _show_step_tabs_only() -> void:
 		_step_buttons[b].disabled = b > _furthest_step()
 
 
-func _cycle(field: String, direction: int) -> void:
-	var opts := GameData.appearance_options(field)
-	var index := 0
-	for i in opts.size():
-		if opts[i].id == appearance[field]:
-			index = i
-	appearance[field] = opts[posmod(index + direction, opts.size())].id
-	_refresh_preview()
-
-
-func _on_randomize() -> void:
-	appearance = GameData.random_appearance(_rng)
-	_refresh_preview()
-
-
-func _on_search_changed(text: String) -> void:
-	var results := GameData.search_classes(text)
-	var ids := results.map(func(c): return c.id)
-	for id in _class_buttons:
-		_class_buttons[id].visible = id in ids
-	# Keep the list in relevance order.
-	for i in ids.size():
-		_class_list.move_child(_class_buttons[ids[i]], i)
-	_no_results.text = "" if not ids.is_empty() else "No class matches \"%s\"." % text.strip_edges()
-	if ids.size() == 1 or (not ids.is_empty() and text.strip_edges() != "" and not class_id in ids):
-		_show_card(ids[0])
-	elif class_id in ids or ids.is_empty():
-		_show_card(class_id if not ids.is_empty() else "")
-
-
-func _on_search_submitted(_text: String) -> void:
-	var results := GameData.search_classes(_search.text)
-	if not results.is_empty():
-		_select_class(results[0].id)
-		_class_buttons[results[0].id].grab_focus()
-
-
 func _select_class(id: String) -> void:
 	class_id = id
+	appearance = GameData.class_look(id)
 	_class_buttons[id].button_pressed = true
 	_show_card(id)
 	_status.text = ""
 	_refresh_preview()
 	_show_step_tabs_only()
+	if step == STEPS.size() - 1:
+		_fill_summary()
 
 
 func _on_trait_toggled(on: bool, id: String) -> void:
@@ -812,13 +725,5 @@ func _refresh_traits() -> void:
 
 
 func _refresh_preview() -> void:
-	if _value_labels.is_empty():
-		return
-	for field in _value_labels:
-		_value_labels[field].text = GameData.appearance_option(field, appearance[field]).get("name", "")
-	var shown_class := class_id if step >= 1 else ""
-	_portrait.show_character(appearance, shown_class)
-	_sprite.show_character(appearance, shown_class)
-	var n := CharacterFactory.clean_name(_name_edit.text)
-	_name_plate.text = n if n != "" else "Unnamed"
-	_class_plate.text = GameData.get_class_data(class_id).get("name", "Villager") if step >= 1 else "Villager"
+	_portrait.show_character(appearance, class_id, true)
+	_class_plate.text = "Villager  ·  %s" % GameData.get_class_data(class_id).name
