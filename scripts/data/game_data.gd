@@ -51,45 +51,9 @@ static func attribute_name(attr: String) -> String:
 	return load_json(CLASSES_PATH).get("attribute_names", {}).get(attr, attr.capitalize())
 
 
-## Classes matching a search. Every word must match the name, role, tags,
-## description, strengths, weapon or ability names. Best matches come first:
-## a name that starts with the query beats a tag, which beats description text.
-static func search_classes(query: String) -> Array:
-	var words := query.strip_edges().to_lower().split(" ", false)
-	if words.is_empty():
-		return classes().duplicate()
-	var scored: Array = []
-	for c in classes():
-		var score := 0
-		var all_match := true
-		for w in words:
-			var s := _match_score(c, w)
-			if s == 0:
-				all_match = false
-				break
-			score += s
-		if all_match:
-			scored.append([score, c])
-	scored.sort_custom(func(a, b): return a[0] > b[0])
-	return scored.map(func(pair): return pair[1])
-
-
-static func _match_score(c: Dictionary, word: String) -> int:
-	var name: String = c.name.to_lower()
-	if name.begins_with(word):
-		return 100
-	if word in name:
-		return 60
-	for tag: String in c.get("tags", []):
-		if tag.begins_with(word):
-			return 40
-	var abilities := " ".join(c.get("abilities", []).map(func(a): return a.name)).to_lower()
-	var details := " ".join([c.role, abilities, c.starting_weapon.name, " ".join(c.strengths)]).to_lower()
-	if word in details:
-		return 20
-	if word in (c.description + " " + c.playstyle + " " + c.characteristics).to_lower():
-		return 5
-	return 0
+## How this class's hero looks: one ready-made villager each.
+static func class_look(class_id: String) -> Dictionary:
+	return get_class_data(class_id).get("look", default_appearance()).duplicate()
 
 
 # --- traits ----------------------------------------------------------------

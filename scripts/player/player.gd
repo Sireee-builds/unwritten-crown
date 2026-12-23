@@ -87,7 +87,7 @@ func _ready() -> void:
 ## Redraws the character with what they are wearing.
 func refresh_gear() -> void:
 	var c := GameManager.character
-	rig.build(c.get("appearance", GameData.default_appearance()), str(c.get("class", "")), Equipment.looks())
+	rig.build(c.get("appearance", GameData.default_appearance()), str(c.get("class", "")), Equipment.looks(), true)
 
 
 # --- stats -------------------------------------------------------------------
@@ -384,7 +384,7 @@ func use_ability(index: int, dir: Vector2) -> bool:
 		"backstab":
 			melee(34.0, 90.0, 1.25, {"backstab": true}, 0.9)
 		"holy_strike":
-			melee(48.0, 140.0, 1.4, {"knockback": 60.0}, 1.2, Color(1.0, 0.85, 0.5))
+			melee(48.0, 140.0, 1.4, {"knockback": 60.0, "holy": true}, 1.2, Color(1.0, 0.85, 0.5))
 		"minor_heal":
 			_heal_left = 3.0
 			_heal_rate = max_hp() * 0.25 * _power / 3.0
@@ -564,6 +564,8 @@ func deal(e: Node, mult: float, opts := {}) -> int:
 	if opts.get("backstab", false) and e.facing_vector().dot((e.global_position - global_position).normalized()) > 0.2:
 		mult = 2.5
 		crit_rate *= 2.0
+	if opts.get("holy", false) and "undead" in e.data.get("tags", []):
+		mult *= 3.0
 	if _guaranteed_crit > 0.0 and class_id() == "archer":
 		crit_rate = 1.0
 		_guaranteed_crit = 0.0

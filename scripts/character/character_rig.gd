@@ -32,7 +32,9 @@ func _init() -> void:
 
 
 ## `gear` maps a slot (weapon, helmet, armor, boots) to the look it shows.
-func build(appearance: Dictionary, class_id: String, gear := {}) -> void:
+## A `villager` holds the class's weapon but wears plain clothes under the gear.
+func build(appearance: Dictionary, class_id: String, gear := {}, villager := false) -> void:
+	var dressed := class_id != "" and not villager
 	_material.set_shader_parameter("skin_ramp", GameData.ramp("skin_tone", appearance.get("skin_tone", "")))
 	_material.set_shader_parameter("hair_ramp", GameData.ramp("hair_color", appearance.get("hair_color", "")))
 	for s in _sprites:
@@ -45,7 +47,7 @@ func build(appearance: Dictionary, class_id: String, gear := {}) -> void:
 		["class_back", "class/%s_%s_back.png" % [class_id, pres]],
 		["hair_back", "hair/%s_%s_back.png" % [hair, pres]],
 		["body", "body/%s.png" % pres],
-		["main", "class/%s_%s.png" % [class_id, pres] if class_id != "" else "outfit/%s_%s.png" % [str(appearance.get("outfit", "patched_tunic")), pres]],
+		["main", "class/%s_%s.png" % [class_id, pres] if dressed else "outfit/%s_%s.png" % [str(appearance.get("outfit", "patched_tunic")), pres]],
 		["face", "face/%s.png" % str(appearance.get("face", "bright"))],
 		["class_over", "class/%s_%s_over.png" % [class_id, pres]],
 		["hair_front", "hair/%s_%s_front.png" % [hair, pres]],
@@ -66,7 +68,7 @@ func build(appearance: Dictionary, class_id: String, gear := {}) -> void:
 	if gear.get("weapon", "") != "":
 		layers[layers.size() - 1][1] = "gear/weapon_%s_%s_%s.png" % [class_id, gear.weapon, pres]
 	for entry in layers:
-		if class_id == "" and entry[0] in ["class_back", "class_over", "weapon"]:
+		if (not dressed and entry[0] in ["class_back", "class_over"]) or (class_id == "" and entry[0] == "weapon"):
 			continue
 		var tex := load(ROOT + entry[1]) as Texture2D
 		if tex == null:
