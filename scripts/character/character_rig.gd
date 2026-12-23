@@ -149,7 +149,7 @@ func paint_hero(folder: String, kind: String, weapon: String) -> void:
 		s.queue_free()
 	_sprites.clear()
 	_kinds.clear()
-	_hero = {"who": folder.get_file(), "kind": kind, "base": load(folder + "/base.png"), "attack": load("%s/attack_%s.png" % [folder, kind]),
+	_hero = {"who": folder.get_file(), "kind": kind, "base": load(folder + ("/base_sword.png" if kind == "sword" else "/base.png")), "attack": load("%s/attack_%s.png" % [folder, kind]),
 		"dodge": load(folder + "/dodge.png"), "held_base": null, "held_attack": null}
 	if weapon != "":
 		_hero.held_base = load("%s/%s_base.png" % [folder, weapon])
@@ -221,6 +221,11 @@ func _play(sheet: String, steps: Array) -> void:
 	_apply()
 
 
+## Where the sword is held high in Heavy Strike.
+func raised_sword() -> Vector2:
+	return [Vector2(-12, -52), Vector2(12, -52), Vector2(-14 if facing == Facing.RIGHT else 14, -48)][_row()]
+
+
 ## In the part of a skill that nothing should cut short but a dodge.
 func is_busy() -> bool:
 	return _swing >= 0.0 and _swing < _swing_busy
@@ -229,6 +234,17 @@ func is_busy() -> bool:
 ## The skill being shown: heavy, guard or rush, or nothing.
 func skill_shown() -> String:
 	return _swing_sheet if _swing >= 0.0 and _swing_sheet != "attack" else ""
+
+
+## A still copy of the painted hero as they look right now.
+func ghost() -> Node2D:
+	if _hero.is_empty():
+		return null
+	var copy := Node2D.new()
+	for s: Sprite2D in [_painted, _held]:
+		if s.visible:
+			copy.add_child(s.duplicate(0))
+	return copy
 
 
 func is_attacking() -> bool:

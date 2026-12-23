@@ -458,17 +458,23 @@ func _test_warrior_skills(p: Player) -> void:
 		check(p.use_ability(1, Vector2.DOWN) and p.rig.skill_shown() == "guard" and p.buffs.has("shield_guard"), "Shield Guard lifts the shield")
 		await _frames(60)
 		check(p.rig.skill_shown() == "guard", "and holds it up while standing")
+		check(is_instance_valid(p._ward) and p._ward.frame_coords.y == 0, "with a wall of light in front")
 		p.use_test_input = true
 		p.test_input = Vector2.LEFT
 		await _frames(6)
 		check(p.rig.skill_shown() == "" and p.buffs.has("shield_guard"), "walking lowers it, still protected")
+		check(p.aim == Vector2.LEFT and p._ward.frame_coords.y == 2 and p._ward.flip_h, "and the light goes ahead of them")
 		p.test_input = Vector2.ZERO
 		await _frames(10)
 		p.position = home
 		ch.mp = p.max_mp()
 		check(p.use_ability(2, Vector2.LEFT) and p.rig.skill_shown() == "rush", "Combat Rush charges behind the shield")
+		check(p.get_children().any(func(n: Node) -> bool: return n is SkillFx and n.hframes == 4), "with a wave in front")
 		await _frames(50)
 		check(p.rig.skill_shown() == "" and p.state == Player.State.NORMAL and p.position.distance_to(home) > 40.0, "and covers ground")
+		p.buffs.clear()
+		await _frames(12)
+		check(not is_instance_valid(p._ward), "the light goes out with the guard")
 		p.position = home
 		p.use_test_input = false
 	foe.hp = foe_hp

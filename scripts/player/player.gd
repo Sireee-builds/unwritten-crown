@@ -61,6 +61,7 @@ var _dash_mult := 0.0
 var _heal_left := 0.0
 var _heal_rate := 0.0
 var _aura: Sprite2D
+var _ward: SkillFx  # the wall of light while Shield Guard holds
 var _rng := RandomNumberGenerator.new()
 ## Damage and healing factor of the ability being used (its rank and mastery).
 var _power := 1.0
@@ -306,6 +307,12 @@ func _tick(delta: float) -> void:
 		else:
 			_double.queue_free()
 			_double = null
+	if _ward != null and is_instance_valid(_ward):
+		if not buffs.has("shield_guard") or state == State.DEAD:
+			_ward.finish()
+		elif velocity.length() > 12.0 and _since_attack() > 0.25:
+			aim = velocity.normalized()  # the guard goes ahead of them
+		_ward.turn(aim)
 	_aura.visible = buffs.keys().any(func(b: String) -> bool: return b != "hidden" and b != "vanished")
 	if buffs.has("mana_shield") or buffs.has("arcane_surge") or buffs.has("shadow_double"):
 		_aura.texture = load("res://assets/fx/ring_arcane.png")
@@ -442,11 +449,17 @@ func use_ability(index: int, dir: Vector2) -> bool:
 	say(a.id if a.get("starting", false) else "attack3")
 	match String(a.id):
 		"heavy_strike":
+			if wait > 0.0:
+				SkillFx.charge(self, rig.raised_sword())
 			SkillMoves.later(self, wait, _heavy_blow.bind(_power))
 		"shield_guard":
 			_buff("shield_guard", 3.0)
+			if _ward != null and is_instance_valid(_ward):
+				_ward.queue_free()
+			_ward = SkillFx.ward(self, aim, 3.0)
 		"combat_rush":
 			_dash(aim, 1.2)
+			SkillFx.rush(self, rig, aim, DASH_TIME)
 		"quick_shot":
 			shoot("arrow", aim, 0.8)
 			get_tree().create_timer(0.12).timeout.connect(_second_arrow)
@@ -582,9 +595,8 @@ func _heavy_blow(power: float) -> void:
 	melee(54.0, 150.0, 1.8, {"knockback": 120.0, "stun": 0.8}, 1.35)
 	_trail_drawn = false
 	_power = 1.0
-	if painted:
-		_fx("puff", global_position + aim * Vector2(26, 18), 0, 1.3)
-		SkillMoves.shake(self, 0.4)
+	SkillFx.quake(self, global_position + aim * Vector2(28, 20))
+	SkillMoves.shake(self, 0.55)
 
 
 func _buff(name: String, seconds: float) -> void:
@@ -634,7 +646,8 @@ func _dash_strike() -> void:
 		if e.is_alive() and not _dash_hit.has(e) and global_position.distance_to(e.global_position) < 16.0 + e.radius:
 			_dash_hit.append(e)
 			deal(e, _dash_mult, {"knockback": 150.0, "stun": 0.4})
-			_fx("spark", e.global_position + Vector2(0, -8))
+			SkillFx.crash(_fx_parent(), (global_position + e.global_position) / 2.0 + Vector2(0, -14))
+			SkillMoves.shake(self, 0.45)
 			state = State.NORMAL
 			velocity = Vector2.ZERO
 			return
@@ -757,6 +770,8 @@ func take_damage(attack: float, from_pos: Vector2) -> int:
 	var amount: int = r.amount
 	if buffs.has("shield_guard") and aim.dot((from_pos - global_position).normalized()) > 0.0:
 		amount = int(ceil(amount * 0.4))
+		if _ward != null and is_instance_valid(_ward):
+			_ward.struck(from_pos - global_position)
 	if buffs.has("divine_guard"):
 		amount = int(ceil(amount * 0.7))
 	if buffs.has("iron_will"):
