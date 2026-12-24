@@ -43,6 +43,11 @@ func _run() -> void:
 			print("%d passed, %d failed" % [_passed, _failed.size()])
 			get_tree().quit()
 			return
+		if "--guide" in OS.get_cmdline_user_args():
+			await _test_visits()
+			print("%d passed, %d failed" % [_passed, _failed.size()])
+			get_tree().quit()
+			return
 		await _test_fingers()
 		await _test_quest_list()
 		await _test_village_life()
@@ -51,6 +56,8 @@ func _run() -> void:
 		await _test_loading()
 		await _test_goblin_lord()
 		await _test_tax_collectors()
+		await _test_east_road()
+		await _test_auto_quest()
 		print("%d passed, %d failed" % [_passed, _failed.size()])
 		get_tree().quit()
 		return
@@ -89,6 +96,8 @@ func _run() -> void:
 	await _test_loading()
 	await _test_goblin_lord()
 	await _test_tax_collectors()
+	await _test_east_road()
+	await _test_auto_quest()
 	await _test_level_ten()
 	await _test_path_skills()
 	await _test_grown_looks()
@@ -2154,12 +2163,18 @@ func _test_tax_collectors() -> void:
 	p.position = town.position + Vector2(-600, 900)
 	var foes := get_tree().get_nodes_in_group("enemies")
 	party.arrive()
-	check(party.men.size() == 3 and party.men[0].id == "kingdom_rider", "a rider and two guards come down the north road")
+	check(party.men.size() == 3 and party.men[0].id == "kingdom_rider", "a rider and two guards come down the east road")
 	check(party.men.all(func(s: Soldier) -> bool: return not s.is_in_group("enemies") and s.collision_layer == 0), "and nobody can strike them by accident")
+	check(party.men.all(func(s: Soldier) -> bool: return s.position.x >= world.size.x), "from beyond the edge of the map, not out of thin air")
+	for s in party.men:
+		s.foe = null
+	walk.call(func() -> bool: return party.men[0].position.x < 4300.0, 1600)
+	check(party.men[0].position.x < 4300.0, "and follow the road towards the village")
 	# a slime in their way
 	var slime := _nearest_enemy(world, "green_slime")
 	var was := slime.position
 	slime.position = party.men[0].position + Vector2(30, 10)
+	p.position = party.men[0].position + Vector2(0, 500)
 	var exp_before := int(GameManager.character.exp)
 	for i in 260:
 		await get_tree().physics_frame
@@ -2168,6 +2183,7 @@ func _test_tax_collectors() -> void:
 			break
 	check(not slime.is_alive() and int(GameManager.character.exp) == exp_before, "they cut down a beast in their way, and the player earns nothing for it")
 	slime.home = was
+	p.position = town.position + Vector2(-600, 900)
 	for s in party.men:
 		s.set_physics_process(false)
 		s.foe = null
@@ -2190,8 +2206,21 @@ func _test_tax_collectors() -> void:
 	check(InventoryManager.gold == 500 - TaxParty.due() and party.step == TaxParty.Step.LEAVING, "paying sends them on their way")
 	party._physics_process(0.02)
 	check(not world.hud.is_modal(), "and they ask only once")
-	walk.call(func() -> bool: return party.step == TaxParty.Step.AWAY, 1900)
+	var last := [Vector2.ZERO]
+	walk.call(func() -> bool:
+		if not party.men.is_empty():
+			last[0] = party.men[-1].position
+		return party.step == TaxParty.Step.AWAY, 3600)
 	check(party.step == TaxParty.Step.AWAY and party.men.is_empty(), "then the road is empty again")
+	check(last[0].x > world.size.x, "for they walked all the way to the edge of the map (%d)" % int(last[0].x))
+	# shut out by the evening
+	party.arrive()
+	for s in party.men:
+		s.position = Vector2(4600, 1840)
+	party.turn_in()
+	check(party.step == TaxParty.Step.LEAVING and party.men.size() == 3 and party._path[0].x > 4600.0, "too late for the gates, they turn round and walk back")
+	party.slept()
+	check(party.step == TaxParty.Step.AWAY, "and by the next morning they are gone")
 	# refuse, and fight all three
 	party.arrive()
 	for i in 3:
@@ -2239,6 +2268,259 @@ func _test_tax_collectors() -> void:
 	for s: Array in hud._slots:
 		if s[2] >= 0:
 			check(s[3].visible == not p.ability(s[2]).is_empty(), "key %d of the skill bar shows only a learned skill" % (s[2] + 1))
+
+
+## The road to the border, and the look at the kingdom behind it.
+func _test_east_road() -> void:
+	print("The east road")
+	var world := get_tree().current_scene
+	var p: Player = world.player
+	var road: Array = world.map.kings_road
+	if not world.collectors._threaded:
+		world.collectors._thread_the_road()
+	var walked: Array[Vector2] = world.collectors._road
+	var clear := true
+	for i in walked.size() - 1:
+		var a := walked[i]
+		var b := walked[i + 1]
+		for k in 40:
+			var at := a.lerp(b, k / 40.0)
+			if at.x < world.size.x - 44.0 and not world.is_walkable(at):
+				clear = false
+				print("  in the way at ", at)
+	check(clear, "nothing stands where the king's men walk (%d corners)" % walked.size())
+	check(road[-1][0] > world.size.x, "it runs off the map to the east")
+	p.position = Vector2(world.size.x - 120.0, world.map.border[1])
+	p.use_test_input = true
+	p.test_input = Vector2.RIGHT
+	EventManager.set_flag(&"seen_the_border", false)
+	for i in 120:
+		await get_tree().physics_frame
+		if world.hud.is_modal():
+			break
+	p.test_input = Vector2.ZERO
+	p.use_test_input = false
+	check(p.position.x > world.size.x - 62.0, "the player walks to the very edge (%d)" % int(p.position.x))
+	check(world.hud._dialogue.visible, "and there a word tells of the kingdom to come")
+	check(world.area_at(p.position) == "The King's Border", "the place has a name")
+	world.hud.close_dialogue()
+	await _frames(20)
+	check(not world.hud.is_modal(), "which closes again")
+	p.position = world.home_spot
+
+
+## Walking to quests by themself, and the first lesson.
+func _test_auto_quest() -> void:
+	print("Auto quest")
+	var world := get_tree().current_scene
+	var p: Player = world.player
+	var guide: QuestGuide = world.guide
+	var far: Array = get_tree().get_nodes_in_group("enemies")
+	for e: Node2D in far:
+		e.set_physics_process(false)
+	var time := TimeManager.minute_of_day
+	TimeManager.minute_of_day = 10 * 60
+	p.revive()
+	p.controls_enabled = true
+	var go := func(id: StringName, most: int) -> bool:
+		guide.go(id)
+		for i in most:
+			await get_tree().physics_frame
+			if not guide.walking():
+				return true
+		return false
+	# every quest that is under way or on offer has somewhere to go, or says why not
+	var lost := []
+	for id in QuestManager.upcoming() + QuestManager.ids_in_state(QuestManager.State.ACTIVE):
+		if not QuestManager.is_available(id) and QuestManager.state(id) != QuestManager.State.ACTIVE:
+			continue
+		var g := guide.find_goal(id)
+		if not g.has("why") and guide.way(p.position, g.at).is_empty():
+			lost.append(id)
+	check(lost.is_empty(), "there is a way to every open quest %s" % str(lost))
+	# every place, person and beast of every quest can be found
+	var blind := []
+	for id in QuestManager.upcoming():
+		for goal: Dictionary in QuestManager.definition(id).get("objectives", []):
+			if goal.type in ["visit", "talk", "kill"]:
+				var where := guide._place_of(goal, QuestManager.definition(id))
+				if where.get("why", "") in ["Look at the map for this one.", "They are not here."]:
+					blind.append("%s: %s %s" % [id, goal.type, goal.target])
+	check(blind.is_empty(), "and every goal has a place %s" % str(blind))
+	var offered: Array = QuestManager.upcoming().filter(QuestManager.is_available)
+	check(not offered.is_empty(), "somebody has a quest to give")
+	if not offered.is_empty():
+		var id: StringName = offered[0]
+		p.position = world.home_spot
+		var there: bool = await go.call(id, 60 * 40)
+		check(there and world.hud._dialogue.visible, "the hero walks to %s and speaks with them (%s)" % [QuestManager.definition(id).giver, id])
+		world.hud.close_dialogue()
+		await _frames(20)
+		if world.indoors != "":
+			world.leave()
+			await _frames(40)
+	# the first quest from beginning to end: out to the wood and herbs, and home again
+	var first := &"q001_poor_villagers_task"
+	if QuestManager.is_available(first) or QuestManager.state(first) == QuestManager.State.ACTIVE:
+		if QuestManager.state(first) != QuestManager.State.ACTIVE:
+			QuestManager.start(first)
+		p.position = world.home_spot
+		TimeManager.minute_of_day = 8 * 60
+		var home_again := false
+		for i in 60 * 220:
+			if not guide.walking() and not world._moving:
+				if world.hud._dialogue.visible:
+					home_again = QuestManager.is_ready(first)
+					break
+				guide.go(first)
+			TimeManager.minute_of_day = 8 * 60
+			await get_tree().physics_frame
+		check(home_again, "a whole quest on foot: everything gathered, then back to who asked for it %s" % str(QuestManager.progress(first)))
+		world.hud.close_dialogue()
+		await _frames(20)
+	# somebody who is indoors: through their door, to them, and out again for the next
+	var host: Npc = null
+	for n: Npc in get_tree().get_nodes_in_group("npcs"):
+		if n.room != "" and guide._door_of(n) != null:
+			host = n
+	if host != null:
+		if world.indoors != "":
+			world.leave()
+			await _frames(60)
+		p.position = guide._door_of(host).global_position + Vector2(40, 60)
+		guide.quest = &"visit"
+		guide._forget_way()
+		guide._hp = p.hp()
+		for i in 60 * 20:
+			guide._goal = guide._person(host.npc_id)
+			guide._plan_in = 1.0
+			await get_tree().physics_frame
+			if world.hud._dialogue.visible or not guide.walking():
+				break
+		check(world.indoors == host.room and world.hud._dialogue.visible, "somebody indoors is visited there (%s, %s)" % [host.npc_id, host.room])
+		world.hud.close_dialogue()
+		await _frames(20)
+		guide.quest = &"visit"
+		guide._forget_way()
+		for i in 60 * 10:
+			guide._goal = {"at": world.home_spot, "reach": 10.0, "act": "look", "target": ""}
+			guide._plan_in = 1.0
+			await get_tree().physics_frame
+			if world.indoors == "" and not world._moving:
+				break
+		check(world.indoors == "", "and the hero finds the way out again")
+		guide.stop()
+		await _frames(30)
+	else:
+		print("  nobody indoors now")
+	# into the wild and back, stopped by a step of one's own
+	p.position = world.home_spot
+	guide._to = Vector2.INF
+	var way := guide.way(p.position, Vector2(6700, 2080))
+	check(way.size() > 3 and way[-1].distance_to(Vector2(6700, 2080)) < 40.0, "the way out of the gate to the far east is found (%d corners)" % way.size())
+	var bad := 0
+	for i in way.size() - 1:
+		if not world._clear_between(way[i], way[i + 1]):
+			bad += 1
+	check(bad == 0, "and nothing stands in it (%d)" % bad)
+	if not offered.is_empty():
+		guide.go(offered[0])
+		await _frames(10)
+		check(p.velocity.length() > 20.0, "under way")
+		p.use_test_input = true
+		p.test_input = Vector2.LEFT
+		await _frames(3)
+		p.test_input = Vector2.ZERO
+		p.use_test_input = false
+		check(not guide.walking() and p.auto_way == Vector2.ZERO, "a step of the player's own stops it")
+		guide.go(offered[0])
+		TimeManager.minute_of_day = 10 * 60
+		p._invuln = 0.0
+		GameManager.character.hp = p.hp() - 1
+		await _frames(3)
+		check(not guide.walking(), "so does being hurt")
+	p.revive()
+	guide.stop()
+	TimeManager.minute_of_day = time
+	print("The first lesson")
+	var hud: GameHud = world.hud
+	p.position = world.home_spot
+	hud.start_tutorial()
+	await _frames(3)
+	var t: Tutorial = hud.tutorial
+	check(t != null and t.step == 0 and t._title.text == "Walk", "it begins with walking")
+	p.use_test_input = true
+	for i in 200:
+		p.test_input = Vector2.RIGHT if i % 60 < 30 else Vector2.LEFT
+		await get_tree().physics_frame
+		if t.step > 0:
+			break
+	p.test_input = Vector2.ZERO
+	p.use_test_input = false
+	check(t.step == 1, "and goes on by itself once that is done")
+	p.dodge(Vector2.RIGHT)
+	await _frames(90)
+	check(t.step == 2, "then a roll")
+	p.cooldowns["basic"] = 0.3
+	await _frames(90)
+	check(t.step == 3, "then a blow")
+	var seen := {}
+	for i in 12:
+		if not is_instance_valid(t) or t.is_queued_for_deletion():
+			break
+		seen[t._title.text] = true
+		t._go_on()
+	await _frames(3)
+	check(seen.has("Take a quest") or seen.has("Let your feet find the way"), "it teaches quests")
+	check(seen.has("Your bag") and seen.has("The map") and hud.tutorial == null, "the bag and the map, and then it is over")
+	hud.start_tutorial()
+	await _frames(3)
+	hud.tutorial._skip.pressed.emit()
+	await _frames(3)
+	check(hud.tutorial == null, "it can be skipped")
+	for e in far:
+		if is_instance_valid(e):
+			e.set_physics_process(true)
+
+
+## Everybody in the village can be walked to, at any hour, wherever they are.
+func _test_visits() -> void:
+	print("Visits")
+	var world := get_tree().current_scene
+	var p: Player = world.player
+	var guide: QuestGuide = world.guide
+	TaxParty.enabled = false
+	for e: Node2D in get_tree().get_nodes_in_group("enemies"):
+		e.set_physics_process(false)
+	var failed := []
+	var walks := 0
+	for hour: int in [7, 10, 13, 16, 20]:
+		TimeManager.minute_of_day = hour * 60
+		await _frames(600)  # they go where they go at this hour
+		for n: Npc in get_tree().get_nodes_in_group("npcs"):
+			TimeManager.minute_of_day = hour * 60
+			p._invuln = 99.0
+			if world.gates.any_shut() and world.village.has_point(n.map_position()) != world.village.has_point(world.map_position()):
+				continue  # nobody comes through the gates at night
+			var from := world.map_position() as Vector2
+			guide.quest = StringName("to " + n.npc_id)
+			guide._forget_way()
+			guide._hp = p.hp()
+			var t := 0
+			while t < 60 * 45 and guide.walking():
+				t += 1
+				guide._goal = guide._person(n.npc_id)
+				guide._plan_in = 1.0
+				await get_tree().physics_frame
+			walks += 1
+			if not world.hud._dialogue.visible:
+				failed.append("%d:00 %s in '%s' from %s: %s after %d, now at %s in '%s', they are at %s" % [hour, n.npc_id, n.room, from, guide.last_stop, t, p.position, world.indoors, n.position])
+			guide.stop()
+			world.hud.close_dialogue()
+			await _frames(12)
+	for f in failed:
+		print("  ", f)
+	check(failed.is_empty(), "everybody can be visited at every hour (%d of %d)" % [walks - failed.size(), walks])
 
 
 ## Meteor, Raise Skeleton and the book. Leaves the character as it was.

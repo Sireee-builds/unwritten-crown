@@ -5,18 +5,19 @@ extends RefCounted
 ## own clothes from level 10, and from level 20 the hero is grown up. The older classes have a
 ## look every ten levels, made of the outfits and armour the game already has.
 
-## The young mages: assets/hero/<art>_boy and <art>_girl, painted whole.
+## The young mages: assets/hero/<art>_boy and <art>_girl, painted whole. "girl" is
+## the name a girl has in those clothes, where it is another one.
 const MAGE := [
 	{"id": "village", "name": "Worn clothes", "level": 1, "art": "village"},
 	{"id": "robe", "name": "Blue robe", "level": 5, "art": "teen"},
 	{"id": "archmage", "name": "Archmage", "level": 10, "art": "archmage", "path": "archmage"},
 	{"id": "necromancer", "name": "Necromancer", "level": 10, "art": "necromancer", "path": "necromancer"},
 	{"id": "archmage20", "name": "High Archmage", "level": 20, "art": "archmage20", "path": "archmage"},
-	{"id": "necromancer20", "name": "Bonelord", "level": 20, "art": "necromancer20", "path": "necromancer"},
+	{"id": "necromancer20", "name": "Bone Lord", "girl": "Bone Lady", "level": 20, "art": "necromancer20", "path": "necromancer"},
 	{"id": "sage", "name": "Astral Sage", "level": 30, "art": "sage", "path": "archmage"},
 	{"id": "sovereign", "name": "Soul Sovereign", "level": 30, "art": "sovereign", "path": "necromancer"},
-	{"id": "sage50", "name": "Celestial Sage", "level": 50, "art": "sage50", "path": "archmage"},
-	{"id": "sovereign50", "name": "Soul Emperor", "level": 50, "art": "sovereign50", "path": "necromancer"},
+	{"id": "sage50", "name": "Celestial King", "girl": "Celestial Queen", "level": 50, "art": "sage50", "path": "archmage"},
+	{"id": "sovereign50", "name": "Soul Emperor", "girl": "Soul Empress", "level": 50, "art": "sovereign50", "path": "necromancer"},
 ]
 const MAGES := {"masculine": "boy", "feminine": "girl"}
 
@@ -40,7 +41,12 @@ static func wardrobe() -> Array:
 	if not is_mage():
 		return ALL
 	var path := Equipment.path()  # the clothes of the path not taken are never seen
-	return MAGE.filter(func(l: Dictionary) -> bool: return (not l.has("path") or path == "" or l.path == path) and is_drawn(l))
+	var hers: bool = GameManager.character.appearance.presentation == "feminine"
+	var out := []
+	for l: Dictionary in MAGE:
+		if (not l.has("path") or path == "" or l.path == path) and is_drawn(l):
+			out.append(l.merged({"name": l.girl}, true) if hers and l.has("girl") else l)
+	return out
 
 
 ## Clothes are hidden until their pictures are in the game.

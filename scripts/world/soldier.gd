@@ -7,6 +7,7 @@ extends Enemy
 ## attack 16-23, death 24-31 (tools/soldier_sheet.py).
 
 const SIGHT := 105.0  # how close a beast may come
+const UNSEEN := 900.0  # with the hero farther off than this they just walk on
 
 var angry := false
 var foe: Enemy
@@ -131,7 +132,7 @@ func _guard(delta: float) -> void:
 	if foe != null and (not is_instance_valid(foe) or not foe.is_alive() or foe.global_position.distance_to(global_position) > SIGHT * 2.2):
 		foe = null
 		_swing = -1.0
-	if foe == null:
+	if foe == null and world.player != null and world.player.position.distance_to(position) < UNSEEN:
 		for e in get_tree().get_nodes_in_group("enemies"):
 			if e is Boss or e is Soldier or not e.is_alive() or e.global_position.distance_to(global_position) > SIGHT:
 				continue

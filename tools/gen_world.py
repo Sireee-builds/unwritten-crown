@@ -91,6 +91,16 @@ ROADS = [  # (points, half width in tiles)
     ([(36, 92), (38, 103), (43, 112), (51, 117), (51, 123)], 0.6),                     # the graveyard
     ([(43, 112), (36, 118), (30, 121.4)], 0.55),                                       # the fishers' hut
 ]
+# The king's road, from the village's east gate to the edge of the map, where the
+# kingdom lies: the tax collectors ride along it. The part up to (118, 46) is the
+# eastern road above. It was laid when everything else stood already, so the land is
+# still sown as if it were not there, and cleared afterwards: nothing else moves.
+KINGS_ROAD = [(71, 57.3), (78, 57), (92, 57.5), (96.5, 55.6), (108, 52), (118, 46), (130, 56), (146, 62), (158, 64), (164, 61.5), (168, 57.5),
+              (180, 58.5), (189, 66), (197, 63.6), (206, 65), (218, 65)]
+LATER_ROADS = [(KINGS_ROAD[5:], 0.78)]
+LATER_CLEARINGS = [(209, 66, 5.0)]
+BORDER = (209 * P, 65 * P)  # two watchtowers where the king's own land begins
+sown = False  # True while asking what the land was like before the king's road
 PLAZA = (56, 58, 5.3)
 FIELDS = [  # (x0, y0, x1, y1, kind)
     (74, 60.5, 82, 70, FARM_T),
@@ -180,7 +190,7 @@ def seg_dist(X, Y, ax, ay, bx, by):
 def road_field(X, Y):
     """Signed distance (px) to the nearest road edge: < 0 is on a road."""
     best = np.full(X.shape, 1e9)
-    for pts, hw in ROADS:
+    for pts, hw in ROADS if sown else ROADS + LATER_ROADS:
         for (ax, ay), (bx, by) in zip(pts, pts[1:]):
             d = seg_dist(X, Y, ax * P, ay * P, bx * P, by * P) - hw * P
             best = np.minimum(best, d)
@@ -211,7 +221,7 @@ def forest_amount(X, Y, wobble):
     f = np.maximum(edge, -border)
     for cx, cy, r in GROVES:
         f = np.maximum(f, r - np.hypot(X / P - cx, Y / P - cy) + wobble * 2.0)
-    for cx, cy, r in CLEARINGS:
+    for cx, cy, r in CLEARINGS if sown else CLEARINGS + LATER_CLEARINGS:
         inside = r - np.hypot(X / P - cx, Y / P - cy) + wobble * 1.2
         f = np.where(inside > 0, np.minimum(f, -inside), f)
     return f
@@ -330,6 +340,24 @@ def build_ground():
     return g, types
 
 
+def _sow_at(corner):
+    global sown
+    sown = True
+    x0, y0 = corner
+    Y, X = np.mgrid[y0:min(y0 + CHUNK, H), x0:min(x0 + CHUNK, W)].astype(np.float64)
+    return terrain(X, Y)[0]
+
+
+def before_the_road(types):
+    """The land as it was sown, without the king's road."""
+    old = types.copy()
+    corners = [(x0, y0) for y0 in range(0, H, CHUNK) for x0 in range(3 * CHUNK, W, CHUNK)]
+    with multiprocessing.Pool() as pool:
+        for (x0, y0), block in zip(corners, pool.imap(_sow_at, corners)):
+            old[y0:y0 + CHUNK, x0:x0 + CHUNK] = block
+    return old
+
+
 def paint_block(X, Y):
     Xf, Yf = X.astype(np.float64), Y.astype(np.float64)
     T, f = terrain(Xf, Yf)
@@ -431,7 +459,7 @@ def bridge_span():
 def shade_walls(g):
     """One even band of shade along the foot of the palisade."""
     dark = np.zeros((H, W), np.float32)
-    for x, y, w, h in wall_solids() + camp_solids():
+    for x, y, w, h in wall_solids() + camp_solids() + border_solids():
         x0, y0, x1, y1 = int(x - 24), int(y - 20), int(x + w + 30), int(y + h + 26)
         Y, X = np.mgrid[y0:y1, x0:x1].astype(np.float32)
         out = np.hypot(np.maximum(np.maximum(x - X, X - (x + w + 4)), 0), np.maximum(np.maximum(y - Y, Y - (y + h + 3)), 0))
@@ -734,6 +762,57 @@ def wall_wards():
     return [[gx - 24, y - 16, 48, 14] for gx, y in GATES] + [[x - 10, road - GAP_UP - 10, 20, GAP_UP + GAP_DOWN + 10] for x, road in GAPS]
 
 
+def border_runs():
+    """The palisade on either side of the king's road: (x, y0, y1)."""
+    x, road = BORDER
+    return [(x, road - 260, road - GAP_UP), (x, road + GAP_DOWN, road + 400)]
+
+
+def border_solids():
+    x, road = BORDER
+    return [[x - 11, y0 - 10, 22, y1 - y0 + 10] for x, y0, y1 in border_runs()] + [[x - 22, road + d - 20, 44, 19] for d in (-GAP_UP, GAP_DOWN)]
+
+
+BORDER_THINGS = [  # sprite, tiles
+    ("lamp", (207.4, 63.4)), ("lamp", (211.4, 63.4)), ("signpost", (205.6, 63.2)), ("milestone", (213.6, 63.4)), ("crate", (207.6, 69.6)),
+    ("barrel", (206.7, 69.9)), ("campfire", (205.2, 68.6)), ("bench", (205.2, 67.4)),
+]
+
+
+def lay_the_kings_road(items, gather):
+    """Takes away what grew where the road runs now, and sets up the border."""
+    def off(x, y):
+        return min(float(seg_dist(np.array(float(x)), np.array(float(y)), a * P, b * P, c * P, d * P))
+                   for (a, b), (c, d) in zip(KINGS_ROAD[5:], KINGS_ROAD[6:])) - LATER_ROADS[0][1] * P
+
+    named = {(n, round(x * P), round(y * P)) for n, (x, y) in STATIC}
+    bx, by = BORDER
+
+    def there(it):
+        n, x, y = it["s"], it["x"], it["y"]
+        if x < KINGS_ROAD[5][0] * P or (n, x, y) in named:
+            return False
+        if x > bx - 150 and by - 90 < y < by + 260 and n.startswith(TREES_IN_WAY):
+            return True
+        if any(abs(x - wx) < 34 and y0 - 30 < y < y1 + 30 for wx, y0, y1 in border_runs()):
+            return True
+        if any(math.hypot(x - sx * P, y - sy * P) < 44 for _, (sx, sy) in BORDER_THINGS):
+            return True
+        far = off(x, y)
+        if not n.startswith(TREES_IN_WAY):
+            return far < 8
+        south = off(x, y - 60) < far  # a crown there would hide the road
+        return far < (104 if south and x > 180 * P else 26)
+    gone = [it for it in items if there(it)]
+    print("cleared for the king's road: %d things; gather spots on it: %s" % (len(gone), [g for g in gather if off(g[1], g[2]) < 14]))
+    items[:] = [it for it in items if not there(it)]
+    print("landmarks close to it:", [(n, x, y) for n, x, y in named if off(x, y) < 16])
+    for x, y0, y1 in border_runs():
+        items.extend(dict(s="wall_v", x=x, y=y) for y in range(y0 + 17, y1 - 4 if y1 < by else y1 + 2, 17))
+    items.extend(dict(s="wall_tower", x=bx, y=by + d) for d in (-GAP_UP, GAP_DOWN))
+    items.extend(dict(s=n, x=round(x * P), y=round(y * P)) for n, (x, y) in BORDER_THINGS)
+
+
 def clear_ways_in(items):
     """Nothing grows where the gates close, or where their doors stand open."""
     def there(it):
@@ -812,6 +891,7 @@ AREAS = [  # name, rect (tiles); first match wins
     ("Ancient Beast Den", (139, 0, 165, 20)),
     ("Goblin Outpost", (122, 20, 148, 42)),
     ("Goblin Camp", (170, 22, 209, 60)),
+    ("The King's Border", (203, 60, 216, 73)),
     ("Autumn Wood", (168, 2, 212, 22)),
     ("Standing Stones", (180, 71, 201, 91)),
     ("The Fallen Watch", (185, 100, 209, 123)),
@@ -1143,9 +1223,10 @@ def main():
     for name, p in props.items():
         sprites[name] = {"w": p.w, "h": p.h, "ox": p.ox, "oy": p.oy,
                          "tall": name.startswith(TALL)}
-    items, gather = place_world(props, types)
+    items, gather = place_world(props, before_the_road(types))
     foliage(items, props)
     clear_ways_in(items)
+    lay_the_kings_road(items, gather)
     decals = dress_ground(ground, types, items, props)
     full = save_ground(ground)
     for it in items:
@@ -1170,8 +1251,9 @@ def main():
         "enemy_zones": [{"enemy": e, "rect": [x0 * P, y0 * P, (x1 - x0) * P, (y1 - y0) * P], "count": c, "level": list(lv)}
                         for e, (x0, y0, x1, y1), c, lv in ENEMY_ZONES],
         "areas": [{"name": n, "rect": [x0 * P, y0 * P, (x1 - x0) * P, (y1 - y0) * P]} for n, (x0, y0, x1, y1) in AREAS],
-        "walls": wall_solids() + camp_solids() + arch_legs(items), "wards": wall_wards(),
+        "walls": wall_solids() + camp_solids() + border_solids() + arch_legs(items), "wards": wall_wards(),
         "gates": {"front": [list(g) for g in GATES], "side": [[x, road - GAP_UP, road + GAP_DOWN] for x, road in GAPS]},
+        "kings_road": [tp(*p) for p in KINGS_ROAD], "border": list(BORDER),
         "safe_zone": [33 * P, 45 * P, 73 * P, 32.5 * P],
     }
     path = os.path.join(ROOT, "data", "maps", "greenfield.json")

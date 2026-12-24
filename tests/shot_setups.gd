@@ -1120,8 +1120,7 @@ func world_newfilm(scene: Node) -> void:
 	var c: TaxParty = scene.collectors
 	c.arrive()
 	c.settled = true
-	c._path.assign([Vector2(1600, 1640)])
-	c._path.append_array(scene.route(Vector2(1600, 1640), TaxParty.HALL))
+	c._path.assign(scene.route(Vector2(1600, 1640), TaxParty.HALL))
 	for i in 3:
 		c.men[i].position = Vector2(1600, 1560 - i * 38)
 	c._trail.assign([Vector2(1600, 1400), Vector2(1600, 1560)])
@@ -2029,3 +2028,91 @@ func world_newskill(scene: Node) -> void:
 		for i in 6:
 			await scene.get_tree().create_timer(0.75).timeout
 			p.basic_attack((foes[i % 3].position - p.position).normalized())
+
+
+## The word at the end of the king's road.
+func before_world_roadend() -> void:
+	_teen()
+
+
+func world_roadend(scene: Node) -> void:
+	_go(scene, Vector2(6850, 2080))
+	EventManager.set_flag(&"seen_the_border")
+	scene.hud.visible = true
+	scene.hud.tell_of_the_border()
+
+
+## The end of the king's road, with the tax collectors on it.
+func before_world_border() -> void:
+	_teen()
+
+
+func world_border(scene: Node) -> void:
+	_go(scene, Vector2(6660, 2110))
+	scene.hud.visible = true
+	EventManager.set_flag(&"seen_the_border")
+	var c: TaxParty = scene.collectors
+	c.arrive()
+	for i in 3:
+		c.men[i].position = Vector2(6560 + i * 38, 2080)
+
+
+## The first lesson, and the quest on screen with its "Walk there".
+func before_world_lesson() -> void:
+	_teen()
+
+
+func world_lesson(scene: Node) -> void:
+	_go(scene, Vector2(1700, 1900))
+	scene.hud.visible = true
+	scene.hud.start_tutorial()
+
+
+func before_world_lessonquest() -> void:
+	_teen()
+
+
+func world_lessonquest(scene: Node) -> void:
+	world_lesson(scene)
+	for id in QuestManager.upcoming():
+		if QuestManager.is_available(id):
+			QuestManager.start(id)
+			break
+	scene.hud._news.clear()
+	while scene.hud.tutorial._title.text != "Let your feet find the way":
+		scene.hud.tutorial._go_on()
+
+
+func before_world_firsttime() -> void:
+	_teen()
+
+
+func world_firsttime(scene: Node) -> void:
+	_go(scene, Vector2(1700, 1900))
+	scene.hud.visible = true
+	var pages: Array = scene._intro_pages()
+	scene.hud.narrate("Prologue", [pages[-1]], [["Teach me", scene.hud.start_tutorial], ["I know how to play", scene.hud.close_dialogue]])
+
+
+func before_world_journalwalk() -> void:
+	_teen()
+
+
+func world_journalwalk(scene: Node) -> void:
+	world_lessonquest(scene)
+	scene.hud.tutorial._close()
+	scene.hud.toggle_journal()
+
+
+func before_world_wardrobe_king() -> void:
+	_teen()
+
+
+## The Archmage girl at the end of her road, in the Look row.
+func world_wardrobe_king(scene: Node) -> void:
+	_level_ten(scene, "archmage", "girl")
+	GameManager.character.level = 50
+	Looks.wear("sage50")
+	scene.player.refresh_gear()
+	scene.hud.visible = true
+	scene.hud.toggle_character()

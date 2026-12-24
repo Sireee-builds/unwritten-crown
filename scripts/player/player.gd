@@ -50,6 +50,7 @@ var controls_enabled := true
 ## Tests steer the player through these instead of the keyboard.
 var test_input := Vector2.ZERO
 var use_test_input := false
+var auto_way := Vector2.ZERO  # where the walk to a quest leads (quest_guide.gd)
 
 var state := State.NORMAL
 var aim := Vector2.DOWN
@@ -333,10 +334,16 @@ func _since_attack() -> float:
 
 
 func _move_input() -> Vector2:
+	if not use_test_input and not controls_enabled:
+		return Vector2.ZERO
+	var own := own_input()
+	return own if own != Vector2.ZERO else auto_way
+
+
+## What the player asks for with keys or thumb, without the walk to a quest.
+func own_input() -> Vector2:
 	if use_test_input:
 		return test_input.limit_length(1.0)
-	if not controls_enabled:
-		return Vector2.ZERO
 	if InputManager.stick != Vector2.ZERO:
 		return InputManager.stick
 	return Input.get_vector("move_left", "move_right", "move_up", "move_down")

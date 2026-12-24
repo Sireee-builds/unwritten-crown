@@ -1516,10 +1516,10 @@
    },
    "offer": [
     "Everyone met in the hall last night, all of us, even Hale, who fell asleep only once. We talked until the candles were gone. We will not pay the next tax. Not one coin.",
-    "The collectors are on their way. They will come down the north road by day, the rider and two guards. When they see you, they will ask you too. Refuse them.",
+    "The collectors are on their way. They will come by the east road, by day, the rider and two guards. When they see you, they will ask you too. Refuse them.",
     "There will be a fight, and I will not pretend otherwise. We stand behind you, the whole village does. Quite far behind you. But we will cheer very loudly."
    ],
-   "progress": "The collectors come down the north road during the day, and go to the hall. When they ask you for the tax, choose to refuse and fight. Beat all three of them, or they will be back tomorrow with the same book.",
+   "progress": "The collectors come by the east road during the day, and go to the hall. When they ask you for the tax, choose to refuse and fight. Beat all three of them, or they will be back tomorrow with the same book.",
    "complete": [
     "I saw a king's guard run. I saw it with my own eyes! I will tell that to my grandchildren, and in my story I will be standing much closer.",
     "One thing I did not like. The rider looked at your face before he fell, and he said something. I think it was \"it is true\". Then he stopped fighting. As if he had already found what he came for."
@@ -1608,7 +1608,7 @@
    ]
   },
   "q029_open_the_west_road": {
-   "name": "Open the West Road",
+   "name": "Open the East Road",
    "giver": "villager_2",
    "category": "Main Story",
    "level": 28,
@@ -1651,7 +1651,7 @@
     }
    },
    "offer": [
-    "Half a mountain fell on my road. I have looked at it every day for a year. I know every stone in it by now, and I have started to think that it was pushed.",
+    "Half a mountain fell on my road, out past the king's border. Riders climb over it. Carts cannot. I have looked at it every day for a year. I know every stone in it by now, and I have started to think that it was pushed.",
     "We are going to clear it. All of us, with picks and carts and Hale's new plough. I need twelve bundles of wood to hold up the rock, and eight pieces of iron for the tools.",
     "And we need quiet while we work. There are reavers in the wilds, south of the lake, who sell every cart that they hear of. Ten of them fewer, and we can dig in peace."
    ],
@@ -1756,7 +1756,7 @@
    "progress": "Talk to Bram, to Wenna and to your mother before you go. They have a gold mark over their heads. Nobody will hurry you, and the rider can wait.",
    "complete": [
     "So. You have your cloak, and your good advice, and your letter. Then you are ready, and I have run out of reasons to keep you here.",
-    "The west road leads to Valedorn, and to every answer that we could not give you. Some of them will hurt. Come home when they do.",
+    "The east road leads to Valedorn, and to every answer that we could not give you. Some of them will hurt. Come home when they do.",
     "And whatever they call you there, remember who carried the water here, and the wood, and the wounded. Go well, child of Ashbrook."
    ]
   },

@@ -5,9 +5,9 @@ The project owner's picks, the same for the boy and the girl. The pictures are i
 | Level | Archmage path | Necromancer path | Name in the game |
 |---|---|---|---|
 | 10 | `level10`, arch 1 | `level10`, necro 2 | Archmage, Necromancer |
-| 20 | `level20`, arch 2 | `level20`, necro 2 | High Archmage, Bonelord |
+| 20 | `level20`, arch 2 | `level20`, necro 2 | High Archmage, Bone Lord / Bone Lady |
 | 30 | `level30`, arch 2 | `level40`, necro 1 | Astral Sage, Soul Sovereign |
-| 50 | `level50`, arch 3 | `level50`, necro 1 | Celestial Sage, Soul Emperor |
+| 50 | `level50`, arch 3 | `level50`, necro 1 | Celestial King / Queen, Soul Emperor / Empress |
 
 A new outfit is put on when its level is reached. All opened outfits can be changed on the Character screen (C); the others show there with their level.
 

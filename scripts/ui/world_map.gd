@@ -57,7 +57,7 @@ func _ready() -> void:
 	row.add_child(side)
 	side.add_child(UIBuild.label("Legend", &"GoldLabel"))
 	for entry in [["player", "You"], ["quest", "Quest to take"], ["turnin", "Quest to hand in"], ["goal", "Quest goal"], ["shop", "Shop"],
-			["smith", "Blacksmith"], ["boss", "A boss's lair"], ["door", "Open house"],
+			["smith", "Blacksmith"], ["boss", "A boss's lair"], ["royal", "The king's men"], ["door", "Open house"],
 			["copper", "Copper"], ["iron", "Iron"], ["wood", "Wood"], ["herb", "Herbs"], ["villager", "Villager"], ["chest", "Opened chest"]]:
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override("separation", 8)
@@ -126,6 +126,9 @@ func _draw_map() -> void:
 			_marker(_view, "boss", boss.home * k)
 	for at in world.quests.places():
 		_marker(_view, "goal", at * k)
+	for s in get_tree().get_nodes_in_group("soldiers"):
+		if s.is_alive() and s.position.x < world.size.x:
+			royal_dot(_view, s.position * k, 4.5)
 	_marker(_view, "player", world.map_position() * k)
 
 
@@ -148,6 +151,8 @@ func _marker(c: Control, kind: String, at: Vector2) -> void:
 	match kind:
 		"wood", "herb", "copper", "iron", "door":
 			c.draw_texture_rect(_icon(kind), Rect2(at - Vector2(8, 8), Vector2(16, 16)), false)
+		"royal":
+			royal_dot(c, at, 5.0)
 		"villager":
 			c.draw_texture_rect(_icon(kind), Rect2(at - Vector2(6, 6), Vector2(12, 12)), false)
 		"player" when _icon("player") != null:
@@ -170,6 +175,12 @@ func _marker(c: Control, kind: String, at: Vector2) -> void:
 				HORIZONTAL_ALIGNMENT_CENTER, 12, 14, Palette.OBSIDIAN)
 		_:
 			c.draw_texture_rect(_icon(kind), Rect2(at - Vector2(11, 11), Vector2(22, 22)), false)
+
+
+## One of the king's men.
+static func royal_dot(c: Control, at: Vector2, r: float) -> void:
+	c.draw_circle(at, r, Color("8e1f2b"), true, -1.0, true)
+	c.draw_circle(at, r, Palette.GOLD, false, 1.2, true)
 
 
 ## A marker picture, or null for the ones only Codex draws. Cached: see _painting.

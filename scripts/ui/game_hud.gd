@@ -74,6 +74,7 @@ var _journal: QuestLog
 var _map: WorldMap
 var _buttons: BoxContainer
 var _touch: TouchControls
+var tutorial: Tutorial  # the first lesson, null when nobody is learning
 var _status_panel: PanelContainer
 var _tracker_head: TextureRect
 var _menu: CenterContainer
@@ -101,6 +102,11 @@ func _ready() -> void:
 	_journal.visible = false
 	_journal.closed.connect(toggle_journal)
 	_journal.changed.connect(_refresh_tracker)
+	_journal.walk_wanted.connect(func(id: StringName) -> void:
+		toggle_journal()
+		QuestManager.set_tracked(id, true)
+		_refresh_tracker()
+		world.guide.go(id))
 	_root.add_child(_journal)
 	_map = WorldMap.new()
 	_map.world = world
@@ -145,6 +151,10 @@ func _ready() -> void:
 	QuestManager.quest_progressed.connect(_on_quest_progressed)
 	QuestManager.quest_started.connect(func(_q): _refresh_tracker())
 	QuestManager.quest_completed.connect(func(_q): _refresh_tracker())
+	world.guide.changed.connect(_refresh_tracker)
+	InputManager.binding_changed.connect(func(a: StringName) -> void:
+		if a == &"walk_to_quest":
+			_refresh_tracker())
 	TimeManager.time_changed.connect(func(_d, _m): _refresh_clock())
 	_refresh_status()
 	_refresh_tracker()
@@ -164,7 +174,7 @@ func _set_paused() -> void:
 
 ## The quests on screen make room for a window.
 func _show_tracker() -> void:
-	var there := not QuestManager.tracked().is_empty() and not (_journal.visible or _map.visible or _character.visible or _bag.visible or _shop.visible)
+	var there := not _quests_on_screen().is_empty() and not (_journal.visible or _map.visible or _character.visible or _bag.visible or _shop.visible)
 	_tracker.get_parent().visible = there
 	_tracker_head.visible = there
 
@@ -414,6 +424,9 @@ func _draw_minimap(c: Control) -> void:
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if e.is_alive() and e.position.distance_to(p) < 700:
 			_dot(c, "enemy", to_screen.call(e.position), 8.0)
+	for s in get_tree().get_nodes_in_group("soldiers"):
+		if s.is_alive():
+			WorldMap.royal_dot(c, to_screen.call(s.position), 4.0)
 	for at in world.quests.places():
 		var on_map: Vector2 = to_screen.call(at)
 		_dot(c, "goal", on_map.clamp(Vector2(9, 9), c.size - Vector2(9, 9)), 15.0)
@@ -481,13 +494,89 @@ func _heading(text: String, size: int, color: Color) -> Label:
 	return l
 
 
+## What is on screen: the finished ones first, then the latest. With nothing to do,
+## the next one that somebody has to give, so that there is always a way on.
+func _quests_on_screen() -> Array[StringName]:
+	var ids := QuestManager.tracked()
+	ids.reverse()
+	var out: Array[StringName] = ids.filter(QuestManager.is_ready)
+	out.append_array(ids.filter(func(q: StringName) -> bool: return not QuestManager.is_ready(q)))
+	if out.is_empty() and QuestManager.ids_in_state(QuestManager.State.ACTIVE).is_empty():
+		for id in QuestManager.upcoming():
+			if QuestManager.is_available(id):
+				return [id]
+	return out
+
+
+## The key for it: to the first quest on screen, or no further.
+func walk_to_quest() -> void:
+	if world.guide.walking():
+		world.guide.stop()
+		return
+	var ids := _quests_on_screen()
+	if ids.is_empty():
+		toast("There is no quest to walk to.")
+	else:
+		world.guide.go(ids[0])
+
+
+## One quest on screen. Pressing it anywhere walks the hero to it, or stops them.
+func _quest_block(id: StringName) -> VBoxContainer:
+	var block := PanelContainer.new()
+	block.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	block.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	var b := Button.new()
+	b.name = "Walk"
+	b.focus_mode = Control.FOCUS_NONE
+	b.tooltip_text = "" if InputManager.touch else "Walk there (%s)" % _key(&"walk_to_quest")
+	for state in ["normal", "hover", "pressed"]:
+		var shine := StyleBoxFlat.new()
+		shine.bg_color = Color(Palette.GOLD, 0.0 if state == "normal" else 0.12)
+		shine.set_corner_radius_all(4)
+		shine.set_expand_margin_all(3)
+		b.add_theme_stylebox_override(state, shine)
+	b.pressed.connect(func() -> void:
+		if not is_modal():
+			AudioManager.play_sfx(&"ui_confirm")
+			world.guide.toggle(id))
+	block.add_child(b)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 3)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	block.add_child(box)
+	_tracker.add_child(block)
+	return box
+
+
+## The small plate at the foot of a quest: "Go", or "Stop" on the way there.
+func _go_plate(id: StringName, first: bool) -> Control:
+	var on_the_way: bool = world.guide.quest == id
+	var plate := PanelContainer.new()
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.size_flags_horizontal = Control.SIZE_SHRINK_END
+	var face := StyleBoxFlat.new()
+	face.bg_color = Color(Palette.GOLD, 0.85) if on_the_way else Color(0.2, 0.17, 0.13, 0.9)
+	face.border_color = Palette.GOLD
+	face.set_border_width_all(1)
+	face.set_corner_radius_all(4)
+	face.content_margin_left = 8
+	face.content_margin_right = 8
+	face.content_margin_top = 1
+	face.content_margin_bottom = 1
+	plate.add_theme_stylebox_override("panel", face)
+	var words := "Stop" if on_the_way else "Walk there"
+	if first and not InputManager.touch:
+		words += "  (%s)" % _key(&"walk_to_quest")
+	var l := _small(words, Palette.OBSIDIAN if on_the_way else Palette.GOLD, 11)
+	plate.add_child(l)
+	return plate
+
+
 func _refresh_tracker() -> void:
 	for c in _tracker.get_children():
 		_tracker.remove_child(c)  # at once, or the panel still makes room for it
 		c.queue_free()
-	var ids := QuestManager.tracked()
-	ids.reverse()  # the finished ones first, then the latest
-	ids = ids.filter(QuestManager.is_ready) + ids.filter(func(q: StringName) -> bool: return not QuestManager.is_ready(q))
+	var ids := _quests_on_screen()
 	var most := 1 if InputManager.touch else MOST_TRACKED  # the thumb's buttons begin below
 	var more := ids.size() - most
 	if more > 0:
@@ -506,7 +595,9 @@ func _refresh_tracker() -> void:
 			rule.custom_minimum_size.y = 1
 			rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			_tracker.add_child(rule)
+		var block := _quest_block(id)
 		var top := HBoxContainer.new()
+		top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		top.add_theme_constant_override("separation", 5)
 		var mark := _picture(Art.codex("markers/%s.png" % ("quest_turn_in" if ready else "quest_available")), 15)
 		mark.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -514,25 +605,34 @@ func _refresh_tracker() -> void:
 		var title := _heading(str(def.get("name", id)), 12, Palette.GOLD)
 		_wrap(title)
 		top.add_child(title)
-		_tracker.add_child(top)
-		if ready:
+		block.add_child(top)
+		if ready or QuestManager.state(id) != QuestManager.State.ACTIVE:
 			var giver: String = GameData.npc(def.get("giver", "")).get("name", "")
-			_tracker.add_child(_goal("Return to %s" % giver, "", Palette.BONE))
+			block.add_child(_goal(("Return to %s" if ready else "Talk to %s") % giver, "", Palette.BONE))
+			if n == 0 or world.guide.quest == id:
+				block.add_child(_go_plate(id, n == 0))
 			continue
 		var counts := QuestManager.progress(id)
 		var objs: Array = def.get("objectives", [])
+		var lines := 0
 		for i in objs.size():
+			if InputManager.touch:  # little room over the thumb's buttons: only the next two things to do
+				if QuestManager.is_met(id, i) or lines == 2:
+					continue
+				lines += 1
 			var need := int(objs[i].count)
 			var have: int = mini(counts[i], need) if i < counts.size() else 0
 			var done := have >= need
 			var count := "Done" if done else ("%d/%d" % [have, need] if need > 1 else "")
-			_tracker.add_child(_goal(str(objs[i].label), count, Palette.MUTED_TEXT if done else Palette.BONE))
-			if need > 1 and not done:
+			block.add_child(_goal(str(objs[i].label), count, Palette.MUTED_TEXT if done else Palette.BONE))
+			if need > 1 and not done and not InputManager.touch:
 				var bar := _bar(EXP_COLOR, 0, 8)
 				UIBuild.style_progress(bar)
 				bar.max_value = need
 				bar.value = have
-				_tracker.add_child(bar)
+				block.add_child(bar)
+		if n == 0 or world.guide.quest == id:  # pressing the others does the same
+			block.add_child(_go_plate(id, n == 0))
 	if more > 0:
 		var rest := _goal("and %d more (%s)" % [more, _key(&"journal")], "", Palette.MUTED_TEXT)
 		_tracker.add_child(rest)
@@ -548,6 +648,7 @@ func _fit_tracker() -> void:
 func _goal(text: String, count: String, color: Color) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var what := _outlined(text, color)
 	what.add_theme_font_size_override("font_size", 11)
 	_wrap(what)
@@ -868,10 +969,23 @@ func _show_dialogue(speaker: String, title: String, pages: Array, buttons: Array
 
 
 ## Story pages: each is {"title", "text"} or {"title", "keys"}.
-func narrate(kicker: String, pages: Array, done := "Begin") -> void:
-	_start_pages(pages, [[done, close_dialogue]], func(page: Dictionary, n: int, choices: Array) -> void:
+func narrate(kicker: String, pages: Array, choices_after := []) -> void:
+	_start_pages(pages, choices_after if not choices_after.is_empty() else [["Begin", close_dialogue]], func(page: Dictionary, n: int, choices: Array) -> void:
 		_dialogue.show_story(kicker, page.title, page.get("text", ""), n, _dlg_all, choices, page.get("keys", [])))
 	_put_away([_skillbar, _toasts, _prompt, _status_panel, _buttons, _minimap_box, _tracker.get_parent(), _tracker_head])
+
+
+## The first lesson, for whoever wants it.
+func start_tutorial() -> void:
+	close_dialogue()
+	if tutorial != null:
+		tutorial.queue_free()
+	tutorial = Tutorial.new()
+	tutorial.hud = self
+	tutorial.world = world
+	tutorial.tree_exited.connect(func() -> void: tutorial = null)
+	_root.add_child(tutorial)
+	_root.move_child(tutorial, _buttons.get_index())
 
 
 func _start_pages(pages: Array, buttons: Array, show: Callable) -> void:
@@ -1101,6 +1215,11 @@ func toggle_map() -> void:
 	_set_paused()
 
 
+## Where the king's road leaves the map: the kingdom is not built yet.
+func tell_of_the_border() -> void:
+	narrate("The King's Border", [{"title": "The Road to Valedorn", "text": "Beyond these towers the king's road goes on to Valedorn, the city of the crown.\nThe kingdom opens in a later update."}], [["Turn back", close_dialogue]])
+
+
 ## Clickable shortcuts in a column under the character panel, each with its key.
 func _build_menu_buttons() -> void:
 	_buttons = BoxContainer.new()
@@ -1271,7 +1390,7 @@ func _show_menu_page(status := "") -> void:
 	head.add_child(UIBuild.close_button(toggle_menu))
 	_menu_box.add_child(head)
 	var first: Button = null
-	for entry in [["Resume", toggle_menu], ["Save Game", _show_save_page], ["Settings", _show_settings_page], ["Main Menu", _show_leave_page.bind(_to_main_menu)], ["Exit Game", _show_leave_page.bind(GameManager.quit_game)]]:
+	for entry in [["Resume", toggle_menu], ["Save Game", _show_save_page], ["Settings", _show_settings_page], ["Tutorial", _again], ["Main Menu", _show_leave_page.bind(_to_main_menu)], ["Exit Game", _show_leave_page.bind(GameManager.quit_game)]]:
 		var b := UIBuild.button(entry[0], 210, first == null)
 		b.custom_minimum_size.y = 42
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -1298,6 +1417,11 @@ func _show_menu_page(status := "") -> void:
 		keys.text = "Left thumb walks  ·  Hold the light to attack  ·  Pull a skill to aim it"
 	_menu_box.add_child(keys)
 	first.grab_focus()
+
+
+func _again() -> void:
+	toggle_menu()
+	start_tutorial()
 
 
 func _show_settings_page() -> void:
@@ -1550,6 +1674,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("journal") and not _dialogue.visible and not _map.visible:
 		get_viewport().set_input_as_handled()
 		toggle_journal()
+	elif event.is_action_pressed("walk_to_quest") and not is_modal():
+		get_viewport().set_input_as_handled()
+		walk_to_quest()
 	elif event.is_action_pressed("world_map") and not _dialogue.visible and not _journal.visible:
 		get_viewport().set_input_as_handled()
 		toggle_map()

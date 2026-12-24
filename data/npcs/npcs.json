@@ -155,7 +155,7 @@
    ],
    "lines": [
     "Wheat's coming in well, if the boars leave any of it.",
-    "Carts to the capital have stopped since the rockfall on the west road."
+    "Carts to the capital have stopped since the rockfall."
    ],
    "house": ["farmhouse", 3040, 2054],
    "day": [
@@ -229,7 +229,7 @@
     "q029_open_the_west_road"
    ],
    "lines": [
-    "West road's blocked by a rockfall. Until it is cleared, Ashbrook is the edge of the world.",
+    "Road's blocked by a rockfall. Until it is cleared, Ashbrook is the edge of the world.",
     "Bram says the wolves have a den up north-east. I say stay out of it."
    ],
    "house": ["house_tile", 2182, 2061],

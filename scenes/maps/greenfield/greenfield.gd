@@ -41,6 +41,7 @@ var hud: GameHud
 var camera: Camera2D
 var collectors: TaxParty
 var quests: QuestWorld
+var guide: QuestGuide  # walks the hero to a quest
 var gates: VillageGates  # the doors in the wall, shut at night
 var village := Rect2()  # inside the wall
 var _gatehouses: Array[Sprite2D] = []
@@ -99,6 +100,7 @@ func _ready() -> void:
 	fx_layer.name = "Effects"
 	fx_layer.z_index = 10
 	add_child(fx_layer)
+	entities.add_child(BorderSpot.new(Vector2(size.x - 34.0, map.border[1])))
 	_build_collision()
 	_build_trails()
 	_build_props()
@@ -115,6 +117,10 @@ func _ready() -> void:
 	collectors.world = self
 	add_child(collectors)
 	_build_atmosphere()
+	guide = QuestGuide.new()
+	guide.name = "Guide"
+	guide.world = self
+	add_child(guide)
 	hud = GameHud.new()
 	hud.world = self
 	add_child(hud)
@@ -129,7 +135,7 @@ func _ready() -> void:
 	_update_area(true)
 	if not EventManager.get_flag(&"prologue_intro_seen"):
 		EventManager.set_flag(&"prologue_intro_seen")
-		hud.narrate("Prologue", _intro_pages())
+		hud.narrate("Prologue", _intro_pages(), [["Teach me", hud.start_tutorial], ["I know how to play", hud.close_dialogue]])
 	else:
 		hud.toast("Welcome back, %s." % GameManager.character.get("name", "traveller"))
 	if player.rig.is_hero() and not player.rig.is_caster() and not InputManager.touch:
@@ -139,30 +145,11 @@ func _ready() -> void:
 func _intro_pages() -> Array:
 	var ch := GameManager.character
 	var cls: String = GameData.get_class_data(str(ch.get("class", ""))).get("name", "")
-	var key := func(action: StringName) -> String: return InputManager.binding_label(action)
-	var how := [
-			[[key.call(&"move_up"), key.call(&"move_left"), key.call(&"move_down"), key.call(&"move_right")], "Move"],
-			[[key.call(&"interact")], "Talk and use"],
-			[["Left click"], "Attack"],
-			[[key.call(&"journal")], "Quest journal"],
-			[[key.call(&"skill_1"), key.call(&"skill_2"), key.call(&"skill_3")], "Skills"],
-			[[key.call(&"world_map")], "Map"],
-			[[key.call(&"dodge")], "Dodge"],
-			[[key.call(&"inventory")], "Bag"],
-		]
-	if InputManager.touch:
-		how = [
-			[["Left thumb"], "Walk, any way you like"],
-			[["Hold the light"], "Attack the nearest foe"],
-			[["Tap a skill"], "Use it on the nearest foe"],
-			[["Pull a skill"], "Aim it yourself, then let go"],
-			[["Gold button"], "Talk, open or enter"],
-		]
 	return [
 		{"title": "Dawn over Ashbrook", "text": "Smoke curls from the chimney of the small cottage your family calls home."},
 		{"title": "A Humble Beginning", "text": "Your family has little: a vegetable patch, a few coins and each other.\nYour mother never speaks of the years before Ashbrook.\nYou have a %s's training, and the will to change that." % cls.to_lower()},
 		{"title": "The First Steps", "text": "Your mother is waiting by the door. The village hunter, the farmer and the elder may have work for you too.\nLook for the gold marks over their heads."},
-		{"title": "How to Play", "keys": how},
+		{"title": "Is This Your First Time Here?", "text": "A short lesson can show you how to walk, how to fight and how to take on a quest.\nYou learn it by doing it, one small thing after the other, and you can stop at any time."},
 	]
 
 
@@ -707,6 +694,7 @@ func _process(delta: float) -> void:
 	if _area_timer <= 0.0:
 		_area_timer = 0.25
 		_update_area(false)
+		_at_the_edge()
 	_fade_timer -= delta
 	if _fade_timer <= 0.0:
 		_fade_timer = 0.1
@@ -759,6 +747,37 @@ func _update_area(initial: bool) -> void:
 	QuestManager.record("visit", name)
 	if not initial:
 		hud.show_area(name)
+
+
+## The first time the hero stands where the king's road leaves the map.
+func _at_the_edge() -> void:
+	if indoors == "" and player.position.x > size.x - 60.0 and absf(player.position.y - float(map.border[1])) < 90.0 \
+			and not hud.is_modal() and not EventManager.get_flag(&"seen_the_border"):
+		EventManager.set_flag(&"seen_the_border")
+		hud.tell_of_the_border()
+
+
+## Where the king's road leaves the map: a word on what lies beyond.
+class BorderSpot:
+	extends Node2D
+
+	func _init(at: Vector2) -> void:
+		position = at
+
+	func _ready() -> void:
+		add_to_group("interactable")
+
+	func interact_position() -> Vector2:
+		return global_position
+
+	func interact_prompt() -> String:
+		return "Valedorn"
+
+	func can_interact() -> bool:
+		return true
+
+	func interact(w: Node) -> void:
+		w.hud.tell_of_the_border()
 
 
 func area_at(p: Vector2) -> String:
@@ -909,10 +928,12 @@ func return_home() -> bool:
 ## Sitting out the night in front of the gate: the time passes, wounds stay.
 func wait_for_morning() -> void:
 	TimeManager.sleep()
+	collectors.slept()
 
 
 func rest() -> void:
 	TimeManager.sleep()
+	collectors.slept()
 	player.revive()
 
 
