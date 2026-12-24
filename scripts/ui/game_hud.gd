@@ -10,6 +10,8 @@ extends CanvasLayer
 const MINIMAP := "res://assets/environments/greenfield/minimap.png"
 const SLOT := Vector2(54, 60)     # a skill slot; the menu buttons are a smaller copy
 const MENU_SLOT := Vector2(44, 48)
+const TOUCH_MENU_SLOT := Vector2(58, 58)
+const TOUCH_MENU_ICON := 36.0
 const SLOT_ICON := 28.0
 const SLOT_ICON_TOP := 10.0
 const SLOT_KEY_TOP := 40.0
@@ -70,7 +72,8 @@ var _refused: Array[StringName] = []  # quests turned down
 var _dimmed: Array = []  # parts of the HUD put away while people talk
 var _journal: QuestLog
 var _map: WorldMap
-var _buttons: VBoxContainer
+var _buttons: BoxContainer
+var _touch: TouchControls
 var _status_panel: PanelContainer
 var _tracker_head: TextureRect
 var _menu: CenterContainer
@@ -124,6 +127,14 @@ func _ready() -> void:
 	_root.move_child(_buttons, _journal.get_index())  # windows draw over the buttons
 	_build_boss_bar()
 	_build_death()
+	_touch = TouchControls.new()
+	_touch.hud = self
+	_touch.world = world
+	_root.add_child(_touch)
+	_root.move_child(_touch, _buttons.get_index())
+	InputManager.touch_changed.connect(_fit_touch)
+	_fit_touch()
+	PhonePage.on_away(_step_away)
 	InventoryManager.item_changed.connect(func(_i, _n): _refresh_tracker())
 	var p: Player = world.player
 	p.hp_changed.connect(func(_a, _b): _refresh_status())
@@ -232,7 +243,7 @@ func _build_status() -> void:
 	panel.position = Vector2(16, 14)
 	panel.resized.connect(func() -> void:  # the buttons hang below it
 		if _buttons != null:
-			_buttons.position.y = panel.position.y + panel.size.y + 8)
+			_place_buttons())
 	_status_panel = panel
 	_root.add_child(panel)
 	var box := VBoxContainer.new()
@@ -304,7 +315,7 @@ func _refresh_status() -> void:
 	_exp_bar.value = int(ch.get("exp", 0))
 	_exp_text.text = "%d / %d" % [int(ch.get("exp", 0)), need]
 	_gold_text.text = "%d gold" % InventoryManager.gold
-	_level_hint.text = "Points to spend  ·  press %s" % InputManager.binding_label(&"skills") if Progression.waiting() else ""
+	_level_hint.text = "Points to spend%s" % _press("skills", "  ·  press %s") if Progression.waiting() else ""
 
 
 # --- minimap ------------------------------------------------------------------
@@ -477,9 +488,10 @@ func _refresh_tracker() -> void:
 	var ids := QuestManager.tracked()
 	ids.reverse()  # the finished ones first, then the latest
 	ids = ids.filter(QuestManager.is_ready) + ids.filter(func(q: StringName) -> bool: return not QuestManager.is_ready(q))
-	var more := ids.size() - MOST_TRACKED
+	var most := 1 if InputManager.touch else MOST_TRACKED  # the thumb's buttons begin below
+	var more := ids.size() - most
 	if more > 0:
-		ids.resize(MOST_TRACKED)
+		ids.resize(most)
 	_show_tracker()
 	var room := Control.new()  # under the banner
 	room.custom_minimum_size.y = 4
@@ -651,10 +663,7 @@ func _refresh_skillbar() -> void:
 				left = p.cooldown_left("dodge")
 				total = Player.DODGE_COOLDOWN
 			-3:
-				var n := InventoryManager.count(&"bread")
-				for flask in Player.POTIONS:
-					n += InventoryManager.count(StringName(flask))
-				usable = n > 0
+				usable = _has_drink()
 			_:
 				var a := p.ability(index)
 				s[3].visible = not a.is_empty()  # a key joins the bar with its skill
@@ -773,12 +782,15 @@ func _show_news() -> void:
 	var half := Vector2(180, 48) if big else Vector2(170, 23)
 	_banner_back.offset_left = -half.x
 	_banner_back.offset_right = half.x
-	_banner_back.offset_top = 97 - half.y
-	_banner_back.offset_bottom = 97 + half.y
+	var drop := _news_drop()
+	_banner_back.offset_top = 97 + drop - half.y
+	_banner_back.offset_bottom = 97 + drop + half.y
+	_banner.offset_top = 82 + drop
+	_banner.offset_bottom = _banner.offset_top
 	var shift := 22.0 if art == "quest_done_banner" else 0.0  # the seal takes the left end
 	_banner.offset_left = -400 + shift
 	_banner.offset_right = 400 + shift
-	_banner_sub.offset_top = 148 if big else 122
+	_banner_sub.offset_top = drop + (148 if big else 122)
 	var tw := create_tween()
 	var seen := 0.7 if big else 1.0  # the large ribbons let the world show through
 	for step in [[1.0, 0.4], [0.0, 0.8]]:
@@ -793,16 +805,21 @@ func _show_news() -> void:
 			_show_news())
 
 
+## With fingers the row of menu buttons and the boss's health come first.
+func _news_drop() -> float:
+	return 68.0 if InputManager.touch else 0.0
+
+
 func _on_level_up(level: int) -> void:
 	show_area("Level %d" % level, "", "level_up_banner")  # no words, spoken or written
 	var news := Progression.news(level)
 	if news != "":
-		toast("%s (%s)" % [news, InputManager.binding_label(&"skills")], Palette.GOLD)
+		toast(news + _press("skills"), Palette.GOLD)
 	var look := Looks.opened_at(level)
 	if not look.is_empty():
 		Looks.wear(look.id)
 		world.player.refresh_gear()
-		toast("New look: %s (%s)" % [look.name, InputManager.binding_label(&"character")], Palette.GOLD)
+		toast("New look: %s%s" % [look.name, _press("character")], Palette.GOLD)
 	AudioManager.play_sfx(&"level_up")
 	Fx.ring(world.fx_layer, world.player.position, true, 3.0, 0.9)
 	_refresh_status()
@@ -817,7 +834,7 @@ func _process(delta: float) -> void:
 	_refresh_skillbar()
 	_refresh_boss()
 	var it: Node = world.current_interactable
-	if it != null and not is_modal() and not _death.visible:
+	if it != null and not is_modal() and not _death.visible and not InputManager.touch:
 		var spot: Vector2 = it.interact_position() + Vector2(0, 20)
 		var hero: Vector2 = world.player.position
 		if absf(spot.x - hero.x) < 22.0 and spot.y > hero.y - 44.0:
@@ -1019,7 +1036,7 @@ func _accept(id: StringName) -> void:
 	QuestManager.start(id)
 	AudioManager.play_sfx(&"quest_accept")
 	close_dialogue()
-	show_area(str(QuestManager.definition(id).name), "New quest  ·  press %s for details" % InputManager.binding_label(&"journal"))
+	show_area(str(QuestManager.definition(id).name), "New quest" + _press("journal", "  ·  press %s for details"))
 
 
 func _turn_in(id: StringName, npc: Npc) -> void:
@@ -1086,8 +1103,7 @@ func toggle_map() -> void:
 
 ## Clickable shortcuts in a column under the character panel, each with its key.
 func _build_menu_buttons() -> void:
-	_buttons = VBoxContainer.new()
-	_buttons.position = Vector2(16, _status_panel.position.y + _status_panel.size.y + 8)
+	_buttons = BoxContainer.new()
 	_buttons.add_theme_constant_override("separation", 4)
 	_buttons.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_buttons)
@@ -1113,6 +1129,70 @@ func _build_menu_buttons() -> void:
 		_slot_face(b, Art.ui("hud/%s.png" % entry[0]), entry[1], MENU_SLOT.x / SLOT.x)
 		b.pressed.connect(_on_menu_button.bind(entry[3]))
 		_buttons.add_child(b)
+	_place_buttons()
+
+
+## In a column under the character panel, or for fingers in a row beside it:
+## there the left side belongs to the joystick.
+func _place_buttons() -> void:
+	var under := _status_panel.position + Vector2(0, _status_panel.size.y + 8)
+	_buttons.vertical = not InputManager.touch
+	_buttons.position = _status_panel.position + Vector2(_status_panel.size.x + 10, 0) if InputManager.touch else under
+	if InputManager.touch:
+		_toasts.offset_top = under.y
+	_buttons.add_theme_constant_override("separation", 6 if InputManager.touch else 4)
+
+
+## Changes between fingers and keys.
+func _fit_touch() -> void:
+	var fingers := InputManager.touch
+	_skillbar.visible = not fingers
+	for b: Button in _buttons.get_children():
+		b.custom_minimum_size = TOUCH_MENU_SLOT if fingers else MENU_SLOT
+		b.size = b.custom_minimum_size
+		var icon: TextureRect = b.get_child(0)
+		var key: Label = b.get_child(1)
+		key.visible = not fingers
+		var k := MENU_SLOT.x / SLOT.x
+		icon.size = Vector2.ONE * (TOUCH_MENU_ICON if fingers else SLOT_ICON * k)
+		icon.position = (TOUCH_MENU_SLOT - icon.size) / 2.0 if fingers else Vector2((SLOT.x - SLOT_ICON) / 2.0, SLOT_ICON_TOP) * k
+	_place_buttons()
+	# news sits where no thumb rests, and clear of the row of buttons
+	_toasts.offset_left = 20 if fingers else 74
+	_toasts.anchor_top = 0.0 if fingers else 1.0
+	_toasts.anchor_bottom = _toasts.anchor_top
+	_toasts.offset_top = _status_panel.position.y + _status_panel.size.y + 8 if fingers else -200.0
+	_toasts.offset_bottom = 356 if fingers else -20
+	_toasts.alignment = BoxContainer.ALIGNMENT_BEGIN if fingers else BoxContainer.ALIGNMENT_END
+	_boss_box.offset_top = 86 if fingers else 18
+	_caption.offset_top = 128 + _news_drop()
+	_refresh_tracker()
+	_refresh_status()
+
+
+## Is a finger at `at` on one of the menu buttons?
+func has_button_at(at: Vector2) -> bool:
+	return _buttons.get_children().any(func(b: Button) -> bool: return b.get_global_rect().grow(4.0).has_point(at))
+
+
+## Whether an on-screen button can be used, and how much of its wait is left (0 to 1).
+func slot_state(on: String) -> Dictionary:
+	var p: Player = world.player
+	match on:
+		"attack":
+			return {"usable": true, "left": 0.0}  # held down it simply goes on
+		"dodge":
+			return {"usable": true, "left": clampf(p.cooldown_left("dodge") / Player.DODGE_COOLDOWN, 0.0, 1.0)}
+		"potion":
+			return {"usable": _has_drink(), "left": 0.0}
+		"use":
+			return {"usable": true, "left": 0.0}
+	var a := p.ability(int(on.trim_prefix("skill_")))
+	return {"usable": p.mp() >= p.cost_of(a), "left": clampf(p.cooldown_left(a.id) / maxf(0.01, Progression.ability_cooldown(a)), 0.0, 1.0)}
+
+
+func _has_drink() -> bool:
+	return InventoryManager.count(&"bread") > 0 or Player.POTIONS.any(func(f: Variant) -> bool: return InventoryManager.count(StringName(f)) > 0)
 
 
 func _on_menu_button(action: Callable) -> void:
@@ -1129,9 +1209,38 @@ func _build_menu() -> void:
 	var panel := PanelContainer.new()
 	panel.theme = UITheme.oak()
 	_menu.add_child(panel)
+	UIBuild.fit_screen(panel)
 	_menu_box = VBoxContainer.new()
 	_menu_box.add_theme_constant_override("separation", 10)
 	panel.add_child(_menu_box)
+
+
+## Which key to press, for the end of a sentence. Fingers have no keys.
+func _press(action: StringName, words := " (%s)") -> String:
+	return "" if InputManager.touch else words % InputManager.binding_label(action)
+
+
+## The phone went to another app, or was turned upright. Phones close pages that
+## are not looked at, so the game is saved as well as paused.
+func _step_away() -> void:
+	if not InputManager.touch or not world.player.is_alive() or SceneManager.is_dark():
+		return
+	var to: int = _own_slot()
+	var kept: bool = to > 0 and world.save_to(to)
+	if not is_modal():
+		toggle_menu()
+		_saved = kept
+		_show_menu_page("Saved to slot %d." % to if kept else "")
+
+
+## This game's own slot, or the first empty one; 0 if there is neither.
+func _own_slot() -> int:
+	if GameManager.slot > 0:
+		return GameManager.slot
+	for entry in SaveManager.list_slots():
+		if not entry.exists:
+			return entry.slot
+	return 0
 
 
 func toggle_menu() -> void:
@@ -1185,6 +1294,8 @@ func _show_menu_page(status := "") -> void:
 	var keys := _small("%s%s%s%s move  ·  Left mouse attack  ·  %s %s %s skills  ·  %s dodge  ·  %s interact  ·  %s potion" % [&"move_up", &"move_left", &"move_down", &"move_right",
 		&"skill_1", &"skill_2", &"skill_3", &"dodge", &"interact", &"quick_heal"].map(k))
 	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if InputManager.touch:
+		keys.text = "Left thumb walks  ·  Hold the light to attack  ·  Pull a skill to aim it"
 	_menu_box.add_child(keys)
 	first.grab_focus()
 
@@ -1230,10 +1341,7 @@ func _show_leave_page(leave: Callable) -> void:
 ## Saves to this game's own slot, or the first empty one. If there is neither,
 ## the player says which game to replace.
 func _save_and(leave: Callable) -> void:
-	var to := GameManager.slot
-	for entry in SaveManager.list_slots():
-		if to == 0 and not entry.exists:
-			to = entry.slot
+	var to: int = _own_slot()
 	if to == 0:
 		_show_save_page(leave)
 	elif world.save_to(to):

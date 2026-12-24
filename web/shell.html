@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<!-- Added to a phone's home screen the game opens without the browser's bars. -->
+		<meta name="mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-capable" content="yes">
+		<meta name="apple-mobile-web-app-status-bar-style" content="black">
+		<meta name="theme-color" content="#000000">
+		<title>$GODOT_PROJECT_NAME</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: white;
+	background-color: black;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
+
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
+}
+
+#status {
+	background-color: $GODOT_SPLASH_COLOR;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+}
+
+#status-splash {
+	max-height: 100%;
+	max-width: 100%;
+	margin: auto;
+}
+
+#status-splash.show-image--false {
+	display: none;
+}
+
+#status-splash.fullsize--true {
+	height: 100%;
+	width: 100%;
+	object-fit: contain;
+}
+
+#status-splash.use-filter--false {
+	image-rendering: pixelated;
+}
+
+#status-progress, #status-notice {
+	display: none;
+}
+
+#status-progress {
+	bottom: 10%;
+	width: 50%;
+	margin: 0 auto;
+}
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
+}
+
+/* phones: no selecting, no magnifier, no pull to refresh */
+html, body {
+	position: fixed;
+	inset: 0;
+	overscroll-behavior: none;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
+	-webkit-tap-highlight-color: transparent;
+}
+
+/* an unseen field over the hero's name, because phones open their keyboard for nothing less */
+#field {
+	display: none;
+	position: absolute;
+	z-index: 2;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: transparent;
+	caret-color: transparent;
+	font-size: 16px; /* smaller and an iPhone zooms in */
+	text-align: center;
+	outline: none;
+	-webkit-user-select: text;
+	user-select: text;
+}
+
+#turn {
+	display: none;
+	position: fixed;
+	inset: 0;
+	z-index: 3;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 1.4rem;
+	padding: 2rem;
+	background: #0e0f13;
+	color: #d9d3c4;
+	font-family: Georgia, 'Times New Roman', serif;
+	line-height: 1.45;
+	text-align: center;
+}
+
+#turn b {
+	color: #c5a36a;
+	font-size: 1.5rem;
+	font-weight: normal;
+}
+
+#turn span {
+	max-width: 20rem;
+}
+
+#turn svg {
+	animation: turn 2.6s ease-in-out infinite;
+}
+
+@keyframes turn {
+	0%, 25% { transform: rotate(0deg); }
+	60%, 100% { transform: rotate(-90deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#turn svg { animation: none; transform: rotate(-90deg); }
+}
+
+@media (orientation: portrait) and (pointer: coarse) {
+	#turn { display: flex; }
+}
+		</style>
+		$GODOT_HEAD_INCLUDE
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<img id="status-splash" class="$GODOT_SPLASH_CLASSES" src="$GODOT_SPLASH" alt="">
+			<progress id="status-progress"></progress>
+			<div id="status-notice"></div>
+		</div>
+
+		<input id="field" type="text" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Your hero's name">
+
+		<div id="turn">
+			<svg width="72" height="120" viewBox="0 0 72 120" fill="none" stroke="#c5a36a" stroke-width="4" aria-hidden="true"><rect x="4" y="4" width="64" height="112" rx="11"/><path d="M29 105h14" stroke-linecap="round"/></svg>
+			<b>Turn your phone sideways</b>
+			<span>The Unwritten Crown is played in landscape. If the picture does not turn, switch off your phone's rotation lock.</span>
+		</div>
+
+		<script>
+// What the game needs from a phone's browser; scripts/ui/phone_page.gd is the other side.
+const phonePage = (function () {
+	const field = document.getElementById('field');
+	const canvas = document.getElementById('canvas');
+	const upright = window.matchMedia('(orientation: portrait) and (pointer: coarse)');
+	let away = null;
+	let typed = null;
+
+	function leave() {
+		if (away) {
+			away();
+		}
+	}
+	document.addEventListener('visibilitychange', function () {
+		if (document.hidden) {
+			leave();
+		}
+	});
+	window.addEventListener('pagehide', leave);
+	upright.addEventListener('change', function () {
+		if (upright.matches && document.activeElement !== field) {
+			leave();
+		}
+	});
+
+	// Android can fill the screen and hold it sideways, but only after a tap.
+	// An iPhone can do neither from a page: there the player turns it.
+	if (/Android/i.test(navigator.userAgent)) {
+		window.addEventListener('touchend', function () {
+			if (document.fullscreenElement || !document.documentElement.requestFullscreen || document.activeElement === field) {
+				return;
+			}
+			document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(function () {
+				return screen.orientation.lock('landscape');
+			}).catch(function () { /* not allowed here: the page asks for a turn instead */ });
+		}, { capture: true, once: true });
+	}
+
+	field.addEventListener('input', function () {
+		if (typed) {
+			typed(field.value);
+		}
+	});
+	field.addEventListener('keydown', function (event) {
+		event.stopPropagation(); // the letters are for the name, not for the game
+		if (event.key === 'Enter') {
+			field.blur();
+		}
+	});
+	field.addEventListener('blur', function () {
+		window.scrollTo(0, 0); // the keyboard may have pushed the page up
+	});
+
+	return {
+		onAway: function (call) { away = call; },
+		onTyped: function (call) { typed = call; },
+		showField: function (x, y, w, h, text, most) { // in parts of the canvas
+			const all = canvas.getBoundingClientRect();
+			field.style.left = (all.left + x * all.width) + 'px';
+			field.style.top = (all.top + y * all.height) + 'px';
+			field.style.width = (w * all.width) + 'px';
+			field.style.height = (h * all.height) + 'px';
+			field.style.display = 'block';
+			field.maxLength = most;
+			if (document.activeElement !== field) {
+				field.value = text;
+			}
+		},
+		hideField: function () {
+			field.blur();
+			field.style.display = 'none';
+		},
+	};
+}());
+window.phonePage = phonePage;
+		</script>
+
+		<script src="$GODOT_URL"></script>
+		<script>
+const GODOT_CONFIG = $GODOT_CONFIG;
+const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+			let serviceWorkerRegistrationPromise;
+			try {
+				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
+			} catch (err) {
+				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+			}
+			// There's a chance that installing the service worker would fix the issue
+			Promise.race([
+				serviceWorkerRegistrationPromise.then((registration) => {
+					if (registration != null) {
+						return Promise.reject(new Error('Service worker already exists.'));
+					}
+					return registration;
+				}).then(() => engine.installServiceWorker()),
+				// For some reason, `getRegistration()` can stall
+				new Promise((resolve) => {
+					setTimeout(() => resolve(), 2000);
+				}),
+			]).then(() => {
+				// Reload if there was no error.
+				window.location.reload();
+			}).catch((err) => {
+				console.error('Error while registering service worker:', err);
+			});
+		} else {
+			// Display the message as usual
+			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			displayFailureNotice(missingMsg + missing.join('\n'));
+		}
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.value = current;
+					statusProgress.max = total;
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	</body>
+</html>

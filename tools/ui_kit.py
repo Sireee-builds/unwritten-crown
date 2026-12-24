@@ -11,6 +11,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "hero_source", "ui")
 KIT = os.path.join(ROOT, "assets", "ui", "kit")
+TOUCH = os.path.join(ROOT, "assets", "ui", "touch")
 MENU = os.path.join(ROOT, "assets", "codex", "menu_ui")
 
 
@@ -213,4 +214,19 @@ def main():
         lit(out, bright, colour).save(os.path.join(MENU, "menu_button%s.png" % state))
 
 
+def touch():
+    """The on-screen controls of the phone version, each cut to its disc."""
+    os.makedirs(TOUCH, exist_ok=True)
+    for name, out, r in (("touch_base", "stick_base", 0), ("touch_knob", "stick_knob", 43), ("touch_button", "button", 0)):
+        im = load(name)
+        if r:  # only the gold dome: the base has a rim of its own
+            c, big = im.width / 2 - 0.5, 8
+            mask = Image.new("L", (im.width * big, im.height * big))
+            ImageDraw.Draw(mask).ellipse([(c - r) * big, (c - r) * big, (c + r + 1) * big, (c + r + 1) * big], fill=255)
+            im.putalpha(mask.resize(im.size, Image.LANCZOS))
+            im = im.crop((20, 20, 108, 108))
+        im.save(os.path.join(TOUCH, out + ".png"))
+
+
 main()
+touch()

@@ -63,6 +63,7 @@ const COUNTERS := {
 
 var world: Node
 var _built := {}  # room key -> Rect2
+var _floors := {}  # room key -> the Sprite2D of its painting
 var _lights: Array[PointLight2D] = []
 
 
@@ -94,6 +95,13 @@ func at_exit(key: String, p: Vector2) -> bool:
 	return at.y > SIZE.y - 9.0 and absf(at.x - SIZE.x / 2.0) < 34.0
 
 
+## Keeps the painting of the room the player is in, and only that one: together
+## they take more memory than a phone likes to give.
+func show_room(key: String) -> void:
+	for k: String in _floors:
+		_floors[k].texture = load(ART + "interiors/room_%s.png" % ROOMS[k].art) if k == key else null
+
+
 func _build_room(key: String, rect: Rect2) -> void:
 	_built[key] = rect
 	var def: Dictionary = ROOMS[key]
@@ -105,7 +113,7 @@ func _build_room(key: String, rect: Rect2) -> void:
 	dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dark)
 	var floor_art := Sprite2D.new()
-	floor_art.texture = load(ART + "interiors/room_%s.png" % def.art)
+	_floors[key] = floor_art
 	floor_art.centered = false
 	floor_art.position = rect.position
 	floor_art.z_index = -11

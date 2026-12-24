@@ -512,14 +512,14 @@ def dress_ground(g, types, items, props):
 
 
 def save_ground(g):
-    """Ground maps (red: layer, green: which copy, blue: light), the graded
+    """Ground maps (grey: layer, + 128 for the other copy, alpha: light), the graded
     textures, and a flat picture of the result for the small maps."""
     os.makedirs(os.path.join(OUT, "tex"), exist_ok=True)
-    rgb = np.stack([g.index, (g.patch * 255).astype(np.uint8),
+    maps = np.stack([g.index.astype(np.uint8) + (g.patch > 0.5).astype(np.uint8) * 128,
                     (np.clip(np.round(g.light * 32) * 4, 0, 255)).astype(np.uint8)], axis=-1)
     for y0 in range(0, H, CHUNK):
         for x0 in range(0, W, CHUNK):
-            Image.fromarray(rgb[y0:y0 + CHUNK, x0:x0 + CHUNK], "RGB").save(
+            Image.fromarray(maps[y0:y0 + CHUNK, x0:x0 + CHUNK], "LA").save(
                 os.path.join(OUT, f"ground_{x0 // CHUNK}_{y0 // CHUNK}.png"), optimize=True)
     flat = np.zeros((H, W, 3), np.float32)
     Y, X = np.mgrid[0:H, 0:W].astype(np.int32)

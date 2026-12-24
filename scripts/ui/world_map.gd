@@ -15,7 +15,8 @@ var _view: Control
 var _where: Label
 var _quests: VBoxContainer
 # Held here: a texture dropped right after a draw call is freed and shows white.
-var _painting: Texture2D = load(IMAGE)
+# Loaded when the map is first opened, for the sake of a phone's memory.
+var _painting: Texture2D
 var _icons := {}
 
 
@@ -24,6 +25,7 @@ func _ready() -> void:
 	var panel := PanelContainer.new()
 	UIBuild.window_frame(panel, 22.0)
 	add_child(panel)
+	UIBuild.fit_screen(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	panel.add_child(box)
@@ -75,6 +77,8 @@ func _ready() -> void:
 
 
 func open() -> void:
+	if _painting == null:
+		_painting = load(IMAGE)
 	visible = true
 	_where.text = "You are in %s" % world.current_area if world.current_area != "" else ""
 	for c in _quests.get_children():

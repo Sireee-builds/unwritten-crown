@@ -1,7 +1,8 @@
 shader_type canvas_item;
 // The ground is drawn live from the seamless textures. The sprite's own
-// texture is a map with one pixel per game pixel: red says which texture,
-// green picks a shifted copy (hides the repeat), blue is light and shadow.
+// texture is a map with one pixel per game pixel, kept in two channels to save
+// a phone's memory: grey says which texture, plus 128 for a shifted copy (hides
+// the repeat), and alpha is light and shadow.
 
 uniform sampler2DArray layers : filter_linear_mipmap, repeat_enable;
 
@@ -60,13 +61,14 @@ void fragment() {
 	float total = 0.0;
 	for (int i = 0; i < 4; i++) {
 		ivec2 cell = clamp(base + ivec2(i % 2, i / 2), ivec2(0), size - 1);
-		vec3 map = texelFetch(TEXTURE, cell, 0).rgb;
-		int layer = int(map.r * 255.0 + 0.5);
+		vec4 map = texelFetch(TEXTURE, cell, 0);
+		int kind = int(map.r * 255.0 + 0.5);
+		int layer = kind % 128;
 		// raising the weights narrows the blend: soft, not blurry
 		float w = weights[i] * weights[i] * weights[i];
-		color += ground(layer, map.g > 0.5, dx, dy) * w;
+		color += ground(layer, kind >= 128, dx, dy) * w;
 		total += w;
-		light += map.b * weights[i];
+		light += map.a * weights[i];
 	}
 	COLOR = vec4(color / total * light * (255.0 / 128.0), 1.0);
 }

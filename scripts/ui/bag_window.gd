@@ -68,7 +68,7 @@ func _rebuild() -> void:
 	columns.add_child(right)
 	_detail_host = right
 	if selected == "":
-		_details("Pick something", "Gear makes you stronger. Better pieces need a higher level. I or Esc to close.", Palette.MUTED_TEXT)
+		_details("Pick something", "Gear makes you stronger. Better pieces need a higher level." + ("" if InputManager.touch else " I or Esc to close."), Palette.MUTED_TEXT)
 	elif selected_slot != "":
 		_details(Equipment.item_name(selected), describe(selected), color_of(selected), "Take off", _unequip)
 	else:

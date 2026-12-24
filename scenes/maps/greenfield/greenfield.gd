@@ -132,7 +132,7 @@ func _ready() -> void:
 		hud.narrate("Prologue", _intro_pages())
 	else:
 		hud.toast("Welcome back, %s." % GameManager.character.get("name", "traveller"))
-	if player.rig.is_hero() and not player.rig.is_caster():
+	if player.rig.is_hero() and not player.rig.is_caster() and not InputManager.touch:
 		hud.toast("Press T to try other weapons.")
 
 
@@ -140,11 +140,7 @@ func _intro_pages() -> Array:
 	var ch := GameManager.character
 	var cls: String = GameData.get_class_data(str(ch.get("class", ""))).get("name", "")
 	var key := func(action: StringName) -> String: return InputManager.binding_label(action)
-	return [
-		{"title": "Dawn over Ashbrook", "text": "Smoke curls from the chimney of the small cottage your family calls home."},
-		{"title": "A Humble Beginning", "text": "Your family has little: a vegetable patch, a few coins and each other.\nYour mother never speaks of the years before Ashbrook.\nYou have a %s's training, and the will to change that." % cls.to_lower()},
-		{"title": "The First Steps", "text": "Your mother is waiting by the door. The village hunter, the farmer and the elder may have work for you too.\nLook for the gold marks over their heads."},
-		{"title": "How to Play", "keys": [
+	var how := [
 			[[key.call(&"move_up"), key.call(&"move_left"), key.call(&"move_down"), key.call(&"move_right")], "Move"],
 			[[key.call(&"interact")], "Talk and use"],
 			[["Left click"], "Attack"],
@@ -153,7 +149,20 @@ func _intro_pages() -> Array:
 			[[key.call(&"world_map")], "Map"],
 			[[key.call(&"dodge")], "Dodge"],
 			[[key.call(&"inventory")], "Bag"],
-		]},
+		]
+	if InputManager.touch:
+		how = [
+			[["Left thumb"], "Walk, any way you like"],
+			[["Hold the light"], "Attack the nearest foe"],
+			[["Tap a skill"], "Use it on the nearest foe"],
+			[["Pull a skill"], "Aim it yourself, then let go"],
+			[["Gold button"], "Talk, open or enter"],
+		]
+	return [
+		{"title": "Dawn over Ashbrook", "text": "Smoke curls from the chimney of the small cottage your family calls home."},
+		{"title": "A Humble Beginning", "text": "Your family has little: a vegetable patch, a few coins and each other.\nYour mother never speaks of the years before Ashbrook.\nYou have a %s's training, and the will to change that." % cls.to_lower()},
+		{"title": "The First Steps", "text": "Your mother is waiting by the door. The village hunter, the farmer and the elder may have work for you too.\nLook for the gold marks over their heads."},
+		{"title": "How to Play", "keys": how},
 	]
 
 
@@ -169,7 +178,9 @@ func _build_ground() -> void:
 	material.set_shader_parameter("layers", _ground_layers())
 	for c in map.chunks:
 		var s := Sprite2D.new()
-		s.texture = load(ROOT + "ground_%d_%d.png" % [c[0], c[1]])
+		var kinds: Image = (load(ROOT + "ground_%d_%d.png" % [c[0], c[1]]) as Texture2D).get_image()
+		kinds.convert(Image.FORMAT_LA8)  # imported with twice the channels it has
+		s.texture = ImageTexture.create_from_image(kinds)
 		s.material = material
 		s.centered = false
 		s.position = Vector2(c[0], c[1]) * chunk
@@ -473,6 +484,7 @@ func enter(key: String, from: Vector2, fade := true) -> void:
 		return
 	await _step(fade, func() -> void:
 		indoors = key
+		rooms.show_room(key)
 		_door_spot = from
 		_place_player(rooms.entrance(key)))
 
@@ -482,6 +494,7 @@ func leave(fade := true) -> void:
 		return
 	await _step(fade, func() -> void:
 		indoors = ""
+		rooms.show_room("")
 		_place_player(_door_spot + Vector2(0, 8)))
 
 
@@ -823,6 +836,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("interact") and current_interactable != null:
 		get_viewport().set_input_as_handled()
+		use_nearest()
+
+
+## Talks to, opens or enters whatever is close by.
+func use_nearest() -> void:
+	if current_interactable != null and not hud.is_modal() and not SceneManager.is_dark():
 		current_interactable.interact(self)
 
 

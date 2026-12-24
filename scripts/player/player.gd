@@ -12,6 +12,8 @@ signal ability_used(index: int)
 
 enum State { NORMAL, DODGE, DASH, DEAD, LEAP }
 
+const TOUCH_REACH := 220.0  # how far aimed skills and the finger controls look
+const MOVES := ["blink"]  # skills that carry the hero
 const BASE_SPEED := 88.0
 const ATTACK_WALK := 0.35  # how much of that is left while swinging
 const CAST_WALK := 0.6  # a mage casts on the move
@@ -47,6 +49,8 @@ var use_test_input := false
 
 var state := State.NORMAL
 var aim := Vector2.DOWN
+var _heading := Vector2.DOWN  # the way they last walked
+var _finger := Vector2.ZERO  # how far a skill's button is pulled to aim it
 var rig: CharacterRig
 var buffs: Dictionary = {}  # name -> seconds left
 var cooldowns: Dictionary = {}  # ability id or "basic" or "dodge" -> seconds left
@@ -294,6 +298,8 @@ func _physics_process(delta: float) -> void:
 					_leap.then.call()
 	move_and_slide()
 	var moving := velocity.length() > 12.0
+	if moving:
+		_heading = velocity.normalized()
 	_still = 0.0 if moving else _still + delta
 	rig.moving = moving
 	rig.walk_speed_scale = clampf(velocity.length() / BASE_SPEED, 0.6, 2.0)
@@ -315,6 +321,8 @@ func _move_input() -> Vector2:
 		return test_input.limit_length(1.0)
 	if not controls_enabled:
 		return Vector2.ZERO
+	if InputManager.stick != Vector2.ZERO:
+		return InputManager.stick
 	return Input.get_vector("move_left", "move_right", "move_up", "move_down")
 
 
@@ -381,6 +389,8 @@ func _tick(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not controls_enabled or state == State.DEAD:
 		return
+	if InputManager.touch and event is InputEventMouse:
+		return  # a finger on the ground is no click: the buttons do it all
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_T:
 		var trying := try_next_weapon()
 		if trying != "" and world != null and world.get("hud") != null:
@@ -404,8 +414,62 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _mouse_aim() -> Vector2:
-	var d := get_global_mouse_position() - (global_position + CHEST)
+	var d := _pointer() - (global_position + CHEST)
 	return d.normalized() if d.length() > 2.0 else aim
+
+
+## The spot being aimed at. Fingers have no mouse pointer: there it is where the
+## skill's button is pulled to, or else the best foe, or else straight ahead.
+func _pointer() -> Vector2:
+	if not InputManager.touch:
+		return get_global_mouse_position()
+	if _finger != Vector2.ZERO:
+		return global_position + CHEST + _finger * TOUCH_REACH
+	var foe := _foe_ahead()
+	return foe.global_position + Vector2(0, -10) if foe != null else global_position + CHEST + _heading * 90.0
+
+
+## The nearest foe in reach; one the hero walks towards counts as nearer.
+func _foe_ahead() -> Node2D:
+	var best: Node2D = null
+	var least := INF
+	for e: Node2D in get_tree().get_nodes_in_group("enemies"):
+		var way := e.global_position - global_position
+		var far := way.length()
+		if not e.is_alive() or far > TOUCH_REACH + e.radius:
+			continue
+		far *= 1.25 - 0.5 * way.normalized().dot(_heading)
+		if far < least:
+			least = far
+			best = e
+	return best
+
+
+## From the on-screen buttons. `pull` aims by hand: 1 long is as far as it goes.
+func touch_attack() -> bool:
+	if not controls_enabled or state == State.DEAD:
+		return false
+	_finger = Vector2.ZERO
+	return basic_attack(_mouse_aim())
+
+
+func touch_skill(index: int, pull := Vector2.ZERO) -> bool:
+	if not controls_enabled or state == State.DEAD:
+		return false
+	_finger = pull
+	var id := str(ability(index).get("id", ""))
+	var away := id in MOVES and pull == Vector2.ZERO  # to get out, not into a foe's arms
+	return use_ability(index, _way_ahead() if away else _mouse_aim())
+
+
+func touch_dodge() -> void:
+	if controls_enabled and state != State.DEAD:
+		dodge(_way_ahead())
+
+
+func _way_ahead() -> Vector2:
+	var way := _move_input()
+	return way.normalized() if way != Vector2.ZERO else _heading
 
 
 func _face_attack(dir: Vector2) -> void:
@@ -635,7 +699,7 @@ func _around(radius: float, mult: float, opts: Dictionary, tint: Color) -> void:
 func _target_point() -> Vector2:
 	if use_test_input:
 		return global_position + aim * 90.0
-	return global_position + (get_global_mouse_position() - global_position).limit_length(220.0)
+	return global_position + (_pointer() - global_position).limit_length(TOUCH_REACH)
 
 
 func _strike_at(target: Vector2, radius: float, mult: float, opts: Dictionary, fx: String, tint: Color, bursts: int) -> void:
@@ -823,7 +887,7 @@ func _dash_strike() -> void:
 func _ice_burst() -> void:
 	var target := global_position + aim * 90.0
 	if world != null and use_test_input == false:
-		var m := get_global_mouse_position()
+		var m := _pointer()
 		target = global_position + (m - global_position).limit_length(220.0)
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if e.is_alive() and e.global_position.distance_to(target) < 56.0 + e.radius:
