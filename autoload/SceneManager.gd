@@ -51,12 +51,19 @@ func change_scene(path: String, fade_time := FADE_TIME) -> bool:
 	transition_started.emit(path)
 	_fade.mouse_filter = Control.MOUSE_FILTER_STOP
 	await _tween_fade(1.0, fade_time)
+	var loading: LoadingScreen = null
+	if path == WORLD:
+		loading = LoadingScreen.new()
+		add_child(loading)
+		await loading.run()
 	var err := get_tree().change_scene_to_file(path)
 	if err != OK:
 		push_error("Could not change to %s (%s)" % [path, error_string(err)])
 	# The swap happens at the end of this frame; wait for the new scene.
 	await get_tree().process_frame
 	await get_tree().process_frame
+	if loading != null:
+		loading.queue_free()
 	await _tween_fade(0.0, fade_time)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_busy = false

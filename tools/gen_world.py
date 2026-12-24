@@ -10,16 +10,18 @@ forest edge, fields), so the ground can be painted per pixel with organic
 edges and the same shapes drive collision and prop placement.
 
 Outputs
-  assets/environments/greenfield/ground_<col>_<row>.png  ground in 1024 px chunks
+  assets/environments/greenfield/ground_<col>_<row>.dat  ground in 1024 px chunks (scripts/world/ground.gd)
   assets/environments/greenfield/minimap.png              1/8 scale overview
   assets/environments/greenfield/props/*.png              trees, houses, fences ...
   data/maps/greenfield.json                               layout the game reads
 """
+import io
 import json
 import math
 import multiprocessing
 import os
 import random
+import zlib
 
 import numpy as np
 from PIL import ImageFilter, ImageEnhance, Image
@@ -519,13 +521,16 @@ def save_ground(g):
                     (np.clip(np.round(g.light * 32) * 4, 0, 255)).astype(np.uint8)], axis=-1)
     for y0 in range(0, H, CHUNK):
         for x0 in range(0, W, CHUNK):
-            Image.fromarray(maps[y0:y0 + CHUNK, x0:x0 + CHUNK], "LA").save(
-                os.path.join(OUT, f"ground_{x0 // CHUNK}_{y0 // CHUNK}.png"), optimize=True)
+            with open(os.path.join(OUT, f"ground_{x0 // CHUNK}_{y0 // CHUNK}.dat"), "wb") as f:
+                f.write(zlib.compress(maps[y0:y0 + CHUNK, x0:x0 + CHUNK].tobytes(), 9))
     flat = np.zeros((H, W, 3), np.float32)
     Y, X = np.mgrid[0:H, 0:W].astype(np.int32)
     for i, name in enumerate(LAYERS):
         tex = texture(name)
-        Image.fromarray(tex.astype(np.uint8), "RGB").save(os.path.join(OUT, "tex", f"{i:02d}.png"), optimize=True)
+        packed = io.BytesIO()
+        Image.fromarray(tex.astype(np.uint8), "RGB").save(packed, "WEBP", lossless=True, quality=100, method=6)
+        with open(os.path.join(OUT, "tex", f"{i:02d}.dat"), "wb") as f:
+            f.write(packed.getvalue())
         small = np.asarray(Image.fromarray(tex.astype(np.uint8), "RGB").resize((256, 256), Image.BOX), np.float32)
         here = g.index == i
         x, y = X[here], Y[here]

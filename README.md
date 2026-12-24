@@ -81,6 +81,7 @@ To get a newer phase later, run `git pull` in the project folder.
 To put a new version there:
 
 ```bash
+python3 tools/loading_lists.py godot   # after adding art or scripts, before the export
 godot --headless --export-release Web build/web/index.html
 python3 tools/pack_vercel.py build/web build/vercel
 python3 tools/deploy_vercel.py build/vercel unwrittencrown

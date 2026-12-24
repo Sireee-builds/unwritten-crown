@@ -9,7 +9,7 @@ import os
 import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FOLDERS = ["assets/environments/greenfield", "assets/environments/greenfield/props", "assets/environments/greenfield/tex", "assets/codex/furniture",
+FOLDERS = ["assets/environments/greenfield", "assets/environments/greenfield/props", "assets/codex/furniture",
            "assets/codex/interiors", "assets/codex/menu", "assets/codex/menu_anim", "assets/codex/logo", "assets/codex/portraits", "assets/fx", "assets/ui/touch"]
 KEEP = ("dot.png", "shadow.png")
 
@@ -27,9 +27,7 @@ def main():
             if new != text:
                 open(path, "w").write(new)
                 n += 1
-    # the ground is seen up close all the time: keep every pixel of it
-    lossless = glob.glob(os.path.join(ROOT, "assets/environments/greenfield/tex", "*.png.import"))
-    lossless += glob.glob(os.path.join(ROOT, "assets/hero/portrait_*", "*.png.import"))
+    lossless = glob.glob(os.path.join(ROOT, "assets/hero/portrait_*", "*.png.import"))
     for folder in ("enemies", "bosses", "soldiers"):
         lossless += glob.glob(os.path.join(ROOT, "assets", folder, "*.png.import"))
     for path in lossless:

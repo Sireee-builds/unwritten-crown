@@ -3,77 +3,120 @@
     godot --headless --export-release Web build/web/index.html
     python3 tools/pack_vercel.py build/web build/vercel
 
-Vercel's free plan takes 100 MB an upload and the plain export is 114 MB. Here
-the engine and the game data are stored gzip-compressed and unpacked by the
-browser while they arrive. Their names carry a fingerprint of what is inside, so
-a browser keeps them for good and only fetches again what has changed.
+The plain export is over 100 MB, all of which a phone would have to fetch before
+it sees anything. Here everything travels compressed and in three lots:
+  1. the engine and what the title and the making of a hero need (the "menu" list
+     in data/loading.json, see loading_lists.py): the page waits only for this;
+  2. the world, fetched while the player is busy there (scripts/ui/game_parts.gd);
+  3. the music, which the browser itself unpacks and plays.
+File names carry a fingerprint of what is inside, so a browser keeps them for good
+and only fetches again what has changed. Needs ffmpeg for the music.
 """
-import gzip, hashlib, json, os, shutil, sys
+import gzip, hashlib, json, os, re, shutil, struct, subprocess, sys
 from PIL import Image
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PART = 16 * 1024 * 1024
 SITE = "https://unwrittencrown.vercel.app/"
 TITLE = "The Unwritten Crown"
 ABOUT = ("A 2D dark fantasy action RPG in your browser, on a computer or a phone. "
          "Rise from a poor villager of Ashbrook to a mage of Greenfield.")
 
-SHIM = """		<script>
-// The engine and the game data lie on the server compressed and in parts.
-// They are joined and unpacked here when the loader asks for them.
-{
-	const plainFetch = window.fetch.bind(window);
-	const packed = %s;
-	window.fetch = function (url, options) {
-		const name = typeof url === 'string' ? url.split('/').pop() : '';
-		if (!(name in packed)) {
-			return plainFetch(url, options);
-		}
-		return Promise.all(packed[name].map(function (part) { return plainFetch(part, options); })).then(function (all) {
-			const bad = all.find(function (r) { return !r.ok; });
-			if (bad) return bad;
-			let part = 0;
-			let reader = null;
-			const bytes = new ReadableStream({
-				async pull(out) {
-					for (;;) {
-						if (!reader) {
-							if (part === all.length) {
-								out.close();
-								return;
-							}
-							reader = all[part++].body.getReader();
-						}
-						const got = await reader.read();
-						if (!got.done) {
-							out.enqueue(got.value);
-							return;
-						}
-						reader = null;
-					}
-				}
-			});
-			const type = name.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream';
-			return new Response(bytes.pipeThrough(new DecompressionStream('gzip')), { status: 200, headers: { 'Content-Type': type } });
-		});
-	};
-}
-		</script>
-"""
+SHIM = open(os.path.join(HERE, "web", "parts.js")).read()
+WORLD_PART = 8 * 1024 * 1024  # each is unpacked by itself, so a lost one is cheap to fetch again
+
+
+def read_pck(data):
+    """The files in a Godot 4 pack: [(path, bytes, flags)], and its header."""
+    assert data[:4] == b"GDPC" and struct.unpack("<I", data[4:8])[0] == 2
+    flags, base = struct.unpack("<IQ", data[20:32])
+    assert flags & 1 == 0, "encrypted"
+    at = 96
+    count, = struct.unpack("<I", data[at:at + 4])
+    at += 4
+    files = []
+    for _ in range(count):
+        n, = struct.unpack("<I", data[at:at + 4])
+        path = data[at + 4:at + 4 + n].rstrip(b"\0").decode()
+        at += 4 + n
+        where, size = struct.unpack("<QQ", data[at:at + 16])
+        kind, = struct.unpack("<I", data[at + 32:at + 36])
+        at += 36
+        body = data[base + where:base + where + size]
+        assert hashlib.md5(body).digest() == data[at - 20:at - 4], path
+        files.append((path, body, kind))
+    return files, data[:20]
+
+
+def write_pck(files, head):
+    index, body = b"", b""
+    parts = []
+    where = 0
+    for path, data, kind in files:
+        name = path.encode()
+        name += b"\0" * (-len(name) % 4)
+        index += struct.pack("<I", len(name)) + name + struct.pack("<QQ", where, len(data)) + hashlib.md5(data).digest() + struct.pack("<I", kind)
+        pad = b"\0" * (-len(data) % 32)
+        parts += [data, pad]
+        where += len(data) + len(pad)
+    body = b"".join(parts)
+    base = 100 + len(index)
+    base += -base % 32
+    top = head + struct.pack("<IQ", 0, base) + b"\0" * 64 + struct.pack("<I", len(files)) + index
+    return top + b"\0" * (base - len(top)) + body
+
+
+def split(data):
+    """Two packs: all that is small or needed before the world, and the rest."""
+    menu = set(json.load(open(os.path.join(HERE, "data", "loading.json")))["menu"])
+    files, head = read_pck(data)
+    first = set()
+    for path, body, _ in files:
+        if path.endswith(".import") and path[:-7].replace("res://", "") in {m[6:] for m in menu}:
+            first |= set(re.findall(r"res://(\.godot/imported/[^\"\]]+)", body.decode()))
+    one, two = [], []
+    for f in files:
+        name = f[0].replace("res://", "")
+        if name.endswith(".oggvorbisstr") and "theme_" in name:
+            continue  # the page plays these
+        assert not name.startswith("build/"), name
+        late = name.endswith(".dat") or (name.startswith(".godot/imported/") and name not in first)
+        (two if late else one).append(f)
+    assert len(first) > 80 and len(two) > 300, (len(first), len(two))
+    return write_pck(one, head), write_pck(two, head)
+
+
+def song(path):
+    """The loop as an mp3 with a piece of itself before and after, so that it can
+    be looped inside, clear of the silence that mp3 adds at both ends."""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "2", "-ar", "44100", "-f", "s16le", "-"], capture_output=True, check=True).stdout
+    side = 44100 // 2 * 4
+    mp3 = subprocess.run(["ffmpeg", "-v", "error", "-f", "s16le", "-ar", "44100", "-ac", "2", "-i", "-", "-map_metadata", "-1", "-c:a", "libmp3lame",
+                          "-b:a", "128k", "-f", "mp3", "-"], input=raw[-side:] + raw + raw[:side], capture_output=True, check=True).stdout
+    return mp3, len(raw) / 4 / 44100
 
 
 def main(src, out):
     shutil.rmtree(out, ignore_errors=True)
+    open(os.path.join(os.path.dirname(out.rstrip("/")), ".gdignore"), "w").close()  # or Godot takes it for part of the game
     os.makedirs(os.path.join(out, "data"))
-    packed = {}
-    for name in ("index.wasm", "index.pck"):
-        data = gzip.compress(open(os.path.join(src, name), "rb").read(), 9, mtime=0)
-        packed[name] = []
-        for at in range(0, len(data), PART):
-            piece = data[at:at + PART]
-            to = "data/%s.bin" % hashlib.sha256(piece).hexdigest()[:20]
-            open(os.path.join(out, to), "wb").write(piece)
-            packed[name].append(to)
+
+    def put(data, kind):
+        to = "data/%s.%s" % (hashlib.sha256(data).hexdigest()[:20], kind)
+        open(os.path.join(out, to), "wb").write(data)
+        return to
+    first, world = split(open(os.path.join(src, "index.pck"), "rb").read())
+    for name, data in (("first.pck", first), ("world.pck", world)):  # to try them out: see tests/menu_tour.gd
+        open(os.path.join(os.path.dirname(out.rstrip("/")), name), "wb").write(data)
+    plan = {"first": {}, "world": {"size": len(world), "parts": []}, "music": {}}
+    for name, data in (("index.wasm", open(os.path.join(src, "index.wasm"), "rb").read()), ("index.pck", first)):
+        tight = gzip.compress(data, 9, mtime=0)
+        plan["first"][name] = {"file": put(tight, "bin"), "size": len(tight)}
+    for at in range(0, len(world), WORLD_PART):
+        tight = gzip.compress(world[at:at + WORLD_PART], 9, mtime=0)
+        plan["world"]["parts"].append({"file": put(tight, "bin"), "size": len(tight), "at": at})
+    for n in ("theme_1", "theme_2"):
+        mp3, length = song(os.path.join(HERE, "assets/audio/music", n + ".ogg"))
+        plan["music"][n] = {"file": put(mp3, "mp3"), "length": length}
     for name in sorted(os.listdir(src)):
         if name.endswith((".js", ".png")):
             shutil.copy(os.path.join(src, name), out)
@@ -87,7 +130,10 @@ def main(src, out):
         ('name="description"', ABOUT), ('property="og:title"', TITLE), ('property="og:description"', ABOUT),
         ('property="og:type"', "website"), ('property="og:url"', SITE), ('property="og:image"', SITE + "cover.jpg"),
         ('name="twitter:card"', "summary_large_image")))
-    html = html.replace("</title>\n", "</title>\n" + head).replace(script, SHIM % json.dumps(packed) + script)
+    sizes = re.search(r'"fileSizes":\{[^}]*\}', html).group(0)
+    html = html.replace(sizes, re.sub(r'("index\.pck":)\d+', r"\g<1>%d" % len(first), sizes))
+    shim = "\t\t<script>\n" + SHIM.replace("$PLAN", json.dumps(plan)) + "\t\t</script>\n"
+    html = html.replace("</title>\n", "</title>\n" + head).replace(script, shim + script)
     open(os.path.join(out, "index.html"), "w").write(html)
     json.dump({"$schema": "https://openapi.vercel.sh/vercel.json", "framework": None, "buildCommand": None,
                "installCommand": None, "outputDirectory": ".",
@@ -95,7 +141,8 @@ def main(src, out):
                    {"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]}]},
               open(os.path.join(out, "vercel.json"), "w"), indent=2)
     total = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(out) for f in fs)
-    print("%.1f MB in %s" % (total / 1e6, out))
+    print("%.1f MB in %s: %.1f to the title, then %.1f for the world" % (total / 1e6, out,
+          sum(f["size"] for f in plan["first"].values()) / 1e6, sum(p["size"] for p in plan["world"]["parts"]) / 1e6))
 
 
 main(*sys.argv[1:3])

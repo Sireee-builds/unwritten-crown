@@ -36,6 +36,7 @@ func _run() -> void:
 		await _test_village_life()
 		await _test_room_for_all()
 		await _test_ways_around()
+		await _test_loading()
 		await _test_goblin_lord()
 		await _test_tax_collectors()
 		print("%d passed, %d failed" % [_passed, _failed.size()])
@@ -73,6 +74,7 @@ func _run() -> void:
 	_test_voices()
 	_test_gear_and_shops()
 	await _test_greenfield()
+	await _test_loading()
 	await _test_goblin_lord()
 	await _test_tax_collectors()
 	await _test_begin_and_continue()
@@ -2037,6 +2039,28 @@ func _near_reached(seen: Dictionary, at: Vector2, squares := 2) -> bool:
 	return false
 
 
+func _test_loading() -> void:
+	print("Loading")
+	var lists: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LoadingScreen.LIST))
+	var gone: Array = (lists.menu + lists.world).filter(func(p: String) -> bool: return not ResourceLoader.exists(p))
+	check(gone.is_empty(), "all that is loaded ahead exists: tools/loading_lists.py otherwise (%s)" % str(gone.slice(0, 3)))
+	check(not GameParts.missing(), "outside the browser the whole game is there")
+	var world := get_tree().current_scene
+	var ground: Ground = world.get_node("Ground")
+	var p: Player = world.player
+	var drawn := func() -> Array: return ground._pieces.filter(func(x: Array) -> bool: return x[0].texture != null)
+	for at: Vector2 in [Vector2(1200, 1500), Vector2(5600, 3300)]:
+		p.position = at
+		await _frames(90)
+		var here: Array = ground._pieces.filter(func(x: Array) -> bool: return x[1].has_point(get_viewport().get_camera_2d().get_screen_center_position()))
+		check(here.size() == 1 and here[0][0].texture != null, "the ground is painted where the camera is, at %s" % at)
+		check(drawn.call().size() < ground._pieces.size() * 0.7, "and only around it (%d of %d)" % [drawn.call().size(), ground._pieces.size()])
+	get_tree().paused = true
+	await _frames(3)
+	check(ground.can_process(), "and also while the game is paused")
+	get_tree().paused = false
+
+
 func _test_goblin_lord() -> void:
 	print("Goblin Lord")
 	var world := get_tree().current_scene
@@ -2053,6 +2077,11 @@ func _test_goblin_lord() -> void:
 		check(lord._sprite.frame / 8 < lord.data.clips.size(), "he can %s" % lord.data.pattern[i])
 		p.revive()
 		await _frames(8)
+	for helper in lord._minions:  # they would stop his run, or do the hurting
+		if is_instance_valid(helper):
+			helper.free()
+	lord._minions.clear()
+	await _frames(2)
 	p.position = lord.position + Vector2(-190, 0)
 	p._set_hp(p.max_hp())
 	p._invuln = 0.0
@@ -2065,6 +2094,7 @@ func _test_goblin_lord() -> void:
 	var hurt := 0
 	for i in 150:
 		p.velocity = Vector2.ZERO
+		p._rng.seed = 7
 		await get_tree().physics_frame
 		steps[lord._sprite.frame / 8] = true
 		hurt = maxi(hurt, p.max_hp() - p.hp())
