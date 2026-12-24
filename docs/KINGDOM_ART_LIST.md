@@ -1,6 +1,6 @@
 # The Kingdom of Valedorn: what still has to be made
 
-Only what is really missing; everything we can use again is listed at the end. Nothing here is drawn or in the game yet, and no credits are spent. Every line has a number, so you can answer like this: "remove RF-05, change IR-M2 to a bear".
+Only what is really missing; everything we can use again is listed at the end. Nothing here is drawn or in the game yet, and no credits are spent. Every line has a number, so you can answer like this: "remove RF-05, change IR-M2 to a bear, draw 14 new".
 
 Written by `tools/kingdom_list.py`. The story and the quests are in `docs/KINGDOM_PLAN.md`; a picture of the layout is `docs/samples/kingdom_big_layout.png`.
 
@@ -435,19 +435,244 @@ What each picture shows and its size is in `docs/CODEX_ASSETS_PROMPT_6.md`.
 | UI-16 | Ending picture: share the crown |
 | UI-17 | Ending picture: break the crown |
 
-## Used again, so not drawn
+## Used again, so not drawn: 186
 
-| For | What we already have |
-|---|---|
-| Royal Fields | windmill, farmhouse, cottage, haystack, scarecrow, wheat, sunflowers, beehives, loaded cart, fences, oaks. Burnt farm: the two ruined houses. Bandits' hold: Ashbrook's wooden wall, gate and tower, tents, loot, campfire |
-| Ironridge | cliff rocks, boulders, three pines, caves, broken wagon, crates. Orc camp: the whole goblin camp (great hut, huts, black walls, gate, watchtower, cage, drum, totem, throne) |
-| Shadowfen | willows, dead trees, reeds, lily pads, giant mushrooms, graves, fishing hut on stilts, wooden walkway, altar, ruined arch |
-| Ashenfall | dead trees, boulders, caves, bones and the ruined tower, walls and arch, darkened by the game |
-| Forgotten Crownlands | pillars, standing stones, ruined arch, walls and tower, altar, dead trees and bones, made pale by the game |
-| Pathways and grounds | cobbles, dirt road, wheat field, farm soil, three grasses, ruin floor (temple and dungeon), camp dirt, sand, deep and shallow water (coloured green for the swamp) |
-| City | **walls, gate and towers already drawn**, houses with red and straw roofs, the forge, the hall as the church, market stalls, street lamps, well, benches, flower boxes, notice board, signpost, barrels, crates |
-| Rooms | the forge as the great forge; the shop for the robe maker, the jeweller and the potion seller, with different furniture; the four house rooms for homes and the tavern's bedroom |
-| Furniture | beds, chairs, tables, bookshelves, shop counter and shelf, cupboards, hearth, armour stand, weapon rack, candles, rugs, map table, antlers and 10 more |
-| People | the soldiers and riders as royal guards, and Ashbrook's villagers' bodies for people in the street |
+The same picture can serve in more than one land; then it is counted in each. Pictures of all of it, in the colours it gets there: `docs/samples/kingdom_reuse_lands_1.png`, `_lands_2.png`, `_city.png` and `_furniture.png` (drawn by `tools/kingdom_reuse.py`).
+
+### Royal Fields: 37
+
+| No. | Used as | Picture we have |
+|---|---|---|
+| 1 | Windmill | `windmill` |
+| 2 | Farmhouse | `farmhouse` |
+| 3 | Farm cottage | `cottage` |
+| 4 | Haystack | `haystack` |
+| 5 | Scarecrow | `scarecrow` |
+| 6 | Wheat | `wheat_clump` |
+| 7 | Sunflowers | `sunflowers` |
+| 8 | Beehives | `beehives` |
+| 9 | Harvest cart | `cart` |
+| 10 | Fence | `fence_h` |
+| 11 | Fence, side | `fence_v` |
+| 12 | Cabbages | `crop_cabbage` |
+| 13 | Turnips | `crop_turnip` |
+| 14 | Oak | `oak_0` |
+| 15 | Crooked oak | `oak_1` |
+| 16 | Pale oak | `oak_2` |
+| 17 | Golden oak | `oak_olive` |
+| 18 | Red oak | `autumn_oak` |
+| 19 | Great oak | `great_oak` |
+| 20 | Bush | `bush` |
+| 21 | Berry bush | `bush_berry` |
+| 22 | Log pile | `log_pile` |
+| 23 | Signpost | `signpost` |
+| 24 | Milestone | `milestone` |
+| 25 | Roadside shrine | `shrine` |
+| 26 | Burnt farm, house 1 | `hut_ruin_0` |
+| 27 | Burnt farm, house 2 | `hut_ruin_1` |
+| 28 | Bandits' hold: gate | `wall_gate` |
+| 29 | Bandits' hold: wall | `wall_h` |
+| 30 | Bandits' hold: side wall | `wall_v` |
+| 31 | Bandits' hold: tower | `wall_tower` |
+| 32 | Bandit tent 1 | `tent_0` |
+| 33 | Bandit tent 2 | `tent_1` |
+| 34 | Bandit lookout | `hunter_shelter` |
+| 35 | Campfire | `campfire` |
+| 36 | Cooking pot | `cook_pot` |
+| 37 | Stolen goods | `camp_loot` |
+
+### Ironridge: 29
+
+| No. | Used as | Picture we have |
+|---|---|---|
+| 38 | Mountain crag | `cliff_rock` |
+| 39 | Boulders | `boulders` |
+| 40 | Rock | `rock` |
+| 41 | Green pine | `pine_0` |
+| 42 | Bare pine | `pine_1` |
+| 43 | Blue pine | `pine_2` |
+| 44 | Cave | `cave` |
+| 45 | Wolf den | `den` |
+| 46 | Fallen log | `fallen_log` |
+| 47 | Stump | `stump` |
+| 48 | Broken wagon | `broken_wagon` |
+| 49 | Crate | `crate` |
+| 50 | Barrel | `barrel` |
+| 51 | Orc camp: gate | `camp_gate` |
+| 52 | Orc camp: great hut | `camp_great_hut` |
+| 53 | Orc camp: hut 1 | `camp_hut_a` |
+| 54 | Orc camp: hut 2 | `camp_hut_b` |
+| 55 | Orc camp: wall 1 | `camp_wall_h` |
+| 56 | Orc camp: wall 2 | `camp_wall_h2` |
+| 57 | Orc camp: side wall | `camp_wall_v` |
+| 58 | Orc camp: watchtower | `camp_watch` |
+| 59 | Orc camp: cage | `camp_cage` |
+| 60 | Orc camp: war drum | `camp_drum` |
+| 61 | Orc camp: skulls | `camp_skulls` |
+| 62 | Orc camp: totem | `totem` |
+| 63 | Orc camp: spikes | `spikes` |
+| 64 | Orc camp: weapons | `goblin_rack` |
+| 65 | Orc camp: banner | `goblin_banner` |
+| 66 | Troll Chief's throne | `camp_throne` |
+
+### Shadowfen: 17
+
+| No. | Used as | Picture we have |
+|---|---|---|
+| 67 | Willow | `willow` |
+| 68 | Dead tree | `dead_tree` |
+| 69 | Reeds | `reeds` |
+| 70 | Lily pad | `lily_pad` |
+| 71 | Lily flower | `lily_flower` |
+| 72 | Giant mushrooms | `giant_mushrooms` |
+| 73 | Mushrooms | `mushrooms` |
+| 74 | Ferns | `ferns` |
+| 75 | Thorns | `thorns` |
+| 76 | Rotten log | `giant_log` |
+| 77 | Graves | `graves` |
+| 78 | Witch's hut | `fishing_hut` |
+| 79 | Wooden walkway | `dock` |
+| 80 | Wraith's altar | `altar` |
+| 81 | Temple arch | `ruin_arch` |
+| 82 | Temple column | `pillar` |
+| 83 | Shore rocks | `shore_rocks` |
+
+### Ashenfall: 9
+
+| No. | Used as | Picture we have |
+|---|---|---|
+| 84 | Burnt tree | `dead_tree` |
+| 85 | Black boulders | `boulders` |
+| 86 | Black rock | `rock` |
+| 87 | Fire cavern | `cave` |
+| 88 | Bones | `bones` |
+| 89 | Fortress tower | `ruin_tower` |
+| 90 | Fortress wall | `ruin_wall` |
+| 91 | Fortress gate | `ruin_arch` |
+| 92 | Burnt thorns | `thorns` |
+
+### Forgotten Crownlands: 11
+
+| No. | Used as | Picture we have |
+|---|---|---|
+| 93 | White column | `pillar` |
+| 94 | Broken column | `pillar_short` |
+| 95 | Standing stone | `standing_stone` |
+| 96 | White arch | `ruin_arch` |
+| 97 | White ruined wall | `ruin_wall` |
+| 98 | White ruined tower | `ruin_tower` |
+| 99 | Crown altar | `altar` |
+| 100 | Pale dead tree | `dead_tree` |
+| 101 | Old bones | `bones` |
+| 102 | Soldiers' graves | `graves` |
+| 103 | Battlefield wagon | `broken_wagon` |
+
+### The city: 27
+
+| No. | Used as | Picture we have |
+|---|---|---|
+| 104 | City gate | `p_gate` |
+| 105 | City wall | `p_wallall` |
+| 106 | City wall, side | `p_side` |
+| 107 | City tower | `p_tower` |
+| 108 | House, red roof | `house_tile` |
+| 109 | House, straw roof | `house_stone` |
+| 110 | Small house | `cottage` |
+| 111 | The great forge | `forge` |
+| 112 | The church | `hall` |
+| 113 | Market stall 1 | `stall_red` |
+| 114 | Market stall 2 | `stall_slate` |
+| 115 | Street lamp | `lamp` |
+| 116 | Well | `well` |
+| 117 | Bench | `bench` |
+| 118 | Flower box | `flower_box` |
+| 119 | Notice board | `notice_board` |
+| 120 | Signpost | `signpost` |
+| 121 | Barrel | `barrel` |
+| 122 | Crate | `crate` |
+| 123 | Anvil | `anvil` |
+| 124 | Furnace | `furnace` |
+| 125 | Flowers 1 | `blooms_0` |
+| 126 | Flowers 2 | `blooms_1` |
+| 127 | Flowers 3 | `blooms_2` |
+| 128 | Flowers 4 | `blooms_3` |
+| 129 | Foxgloves | `foxgloves` |
+| 130 | Treasure chest | `chest` |
+
+### People in the city: 6
+
+| No. | Used as | Picture we have |
+|---|---|---|
+| 131 | Royal swordsman | `sword` |
+| 132 | Royal guard | `guard` |
+| 133 | Royal rider | `rider` |
+| 134 | Townswoman 1 | `villager_1` |
+| 135 | Townsman | `villager_2` |
+| 136 | Townswoman 2 | `villager_3` |
+
+### Rooms: 8
+
+| No. | Used as | Picture we have |
+|---|---|---|
+| 137 | The great forge | `room_forge` |
+| 138 | Robe maker, jeweller, potions | `room_shop` |
+| 139 | House 1 | `room_home` |
+| 140 | House 2 | `room_farmhouse` |
+| 141 | House 3 | `room_house_stone` |
+| 142 | Tavern bedroom | `room_house_tile` |
+| 143 | Church | `room_hall` |
+| 144 | Hunter's house | `room_lodge` |
+
+### Furniture: 29
+
+| No. | Used as | Picture we have |
+|---|---|---|
+| 145 | Bed | `bed` |
+| 146 | Royal bed | `bed_double` |
+| 147 | Royal chair | `elder_chair` |
+| 148 | Chair | `chair` |
+| 149 | Stool | `stool` |
+| 150 | Table | `table` |
+| 151 | Long table | `long_table` |
+| 152 | Map table | `map_table` |
+| 153 | Bookshelf | `bookshelf` |
+| 154 | Shop shelf | `shop_shelf` |
+| 155 | Shop counter | `shop_counter` |
+| 156 | Cupboard | `cupboard` |
+| 157 | Wardrobe | `wardrobe` |
+| 158 | Fireplace | `hearth` |
+| 159 | Big pot | `cooking_pot` |
+| 160 | Bucket | `bucket` |
+| 161 | Water tub | `quench_tub` |
+| 162 | Sacks | `sacks` |
+| 163 | Workbench | `workbench` |
+| 164 | Weapon rack | `weapon_rack` |
+| 165 | Suit of armour | `armor_stand` |
+| 166 | Loom | `loom` |
+| 167 | Candle | `candle_stand` |
+| 168 | Plant | `plant_pot` |
+| 169 | Red rug | `rug_red` |
+| 170 | Green rug | `rug_green` |
+| 171 | Bear rug | `pelt_rug` |
+| 172 | Antlers | `trophy_antlers` |
+| 173 | Wall banner | `wall_banner` |
+
+### Grounds: 13
+
+| No. | Used as | Picture we have |
+|---|---|---|
+| 174 | Old streets | `cobble` |
+| 175 | Country roads | `dirt_road` |
+| 176 | Wheat fields | `wheat_field` |
+| 177 | Ploughed fields | `farm_soil` |
+| 178 | Fields' grass | `grass_meadow` |
+| 179 | Mountain forest floor | `grass_forest` |
+| 180 | Swamp grass | `grass_grove` |
+| 181 | Temple and dungeon floor | `flagstone_ruin` |
+| 182 | Orc camp | `camp_dirt` |
+| 183 | Mountain paths | `rocky_ground` |
+| 184 | River bank | `sand_shore` |
+| 185 | Deep water | `water_deep` |
+| 186 | Shallow water | `water_shallow` |
 
 All 96 pieces of gear up to level 50, all skills and all outfits are done as well.
