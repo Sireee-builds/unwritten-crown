@@ -1,11 +1,12 @@
-"""Writes docs/KINGDOM_ART_LIST.md: everything still to be drawn for the kingdom,
-numbered, with the monsters' levels and strength. Nothing of it is in the game.
+"""Writes the two lists for the kingdom's art, so that they always agree:
+docs/KINGDOM_ART_LIST.md (everything, with the monsters' levels and strength) and
+docs/CODEX_ASSETS_PROMPT_6.md (what Codex paints). Nothing of it is in the game.
 
     python3 tools/kingdom_list.py
 """
 import os
 
-OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "KINGDOM_ART_LIST.md")
+DOCS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs")
 
 # The hero at each level in gear of about that level (measured in the game): health, magic, defence.
 HERO = {30: (642, 147, 73), 32: (656, 177, 75), 34: (680, 181, 85), 36: (695, 180, 88), 38: (737, 185, 83), 40: (751, 195, 97),
@@ -17,78 +18,193 @@ SAY = {"light": "Quick, weak", "normal": "Normal", "strong": "Slow, strong", "ca
 LANDS = [
     ("RF", "Royal Fields", "30–34", "west, on the road from Ashbrook", "Gold wheat, stone bridges, windmills. Bandits rob the king's harvest.",
      ["Toll Bridge", "Golden Acres", "Three Mills", "The Burnt Farm", "The Bandits' Hold (boss)"],
-     [("Field Hound", 30, 31, "light", "Runs in packs"), ("Bandit", 30, 32, "normal", "Sword"), ("Bandit Archer", 31, 33, "caster", "Keeps its distance"),
-      ("Bandit Brute", 32, 34, "strong", "Big hammer"), ("Cursed Scarecrow", 32, 34, "normal", "Only at night"),
-      ("The Toll Master", 33, 33, "elite", "At the bridge"), ("Bandit Captain", 34, 34, "boss", "Blade rush, fan of knives, calls his men, fights faster when hurt")],
-     ["Dry golden grass", "Pale farm road"],
-     ["Stone bridge, wide", "Watermill with its wheel", "Big red barn", "Grain silo", "Burnt farmhouse", "Bandit hold: wooden gate", "Bandit hold: palisade", "Bandit hold: watchtower", "Bandit tent, large",
-      "Bandit banner", "Toll gate with its hut", "Loaded harvest wagon", "Apple tree", "Tall poplar tree", "Grape vines on poles", "Stone field wall", "Wheat sheaves", "Pumpkin patch",
-      "Stolen goods pile", "Gallows post", "Captain's war table"]),
+     [("Field Hound", 30, 31, "light", "Runs in packs"),
+      ("Bandit", 30, 32, "normal", "Sword"),
+      ("Bandit Archer", 31, 33, "caster", "Keeps its distance"),
+      ("Bandit Brute", 32, 34, "strong", "Big hammer"),
+      ("Cursed Scarecrow", 32, 34, "normal", "Only at night"),
+      ("The Toll Master", 33, 33, "elite", "At the bridge"),
+      ("Bandit Captain", 34, 34, "boss", "Blade rush, fan of knives, calls his men, fights faster when hurt")]),
     ("IR", "Ironridge", "34–38", "east", "Grey cliffs, old mines, and snow at the top.",
      ["Rocky Pass", "The Abandoned Mine", "The Orc Camp", "Frostpeak", "Ironridge Cavern (boss)"],
-     [("Rock Beetle", 34, 35, "strong", "Hard shell"), ("Mountain Wolf", 34, 36, "light", "Runs in packs"), ("Orc Fighter", 35, 37, "normal", "Axe"),
-      ("Orc Shaman", 36, 37, "caster", "Heals other orcs"), ("Mountain Troll", 36, 38, "strong", "Throws rocks"),
-      ("Ironridge Captain", 37, 37, "elite", "In the orc camp"), ("Ironhide Troll Chief", 38, 38, "boss", "Heavy smash, rock throw, ground quake, enrage")],
-     ["Grey mountain stone", "Snow", "Cave floor", "Cave wall"],
-     ["Tall cliff wall, straight", "Tall cliff wall, corner", "Cliff stairs", "Snowy peak rock", "Snowy pine, large", "Snowy pine, small", "Snowy rocks", "Frozen pond edge", "Icicles",
-      "Mine entrance with beams", "Mine rails, straight", "Mine rails, bend", "Mine cart, full", "Mine crane", "Miner's shack", "Rope bridge", "Orc hut, large", "Orc hut, small", "Orc war totem",
-      "Orc spike wall", "Orc weapon rack", "Troll's bone pile", "Cave stalagmites", "Cave crystals, blue", "Troll Chief's rock throne"]),
+     [("Rock Beetle", 34, 35, "strong", "Hard shell"),
+      ("Mountain Wolf", 34, 36, "light", "Runs in packs"),
+      ("Orc Fighter", 35, 37, "normal", "Axe"),
+      ("Orc Shaman", 36, 37, "caster", "Heals other orcs"),
+      ("Mountain Troll", 36, 38, "strong", "Throws rocks"),
+      ("Ironridge Captain", 37, 37, "elite", "In the orc camp"),
+      ("Ironhide Troll Chief", 38, 38, "boss", "Heavy smash, rock throw, ground quake, enrage")]),
     ("SF", "Shadowfen", "38–42", "south", "Green fog, black water, graves and sunken temples.",
      ["Poisoned Marsh", "The Forgotten Cemetery", "The Ruined Temple", "Shadow Hideout", "Wraith Sanctuary (boss)"],
-     [("Swamp Leech", 38, 39, "light", "Poison bite"), ("Cursed Crow", 38, 40, "light", "Dives from above"), ("Skeleton Warrior", 39, 41, "normal", "Different from your own skeletons"),
-      ("Undead Knight", 40, 42, "strong", "Shield and sword"), ("Shadow Assassin", 41, 42, "caster", "Vanishes, strikes from behind"),
-      ("Cursed Guardian", 41, 41, "elite", "Before the temple"), ("The Swamp Wraith", 42, 42, "boss", "Spectral slash, dark blast, raises the dead, teleports, curse field")],
-     ["Black mud", "Swamp moss", "Poison water", "Temple floor"],
-     ["Giant swamp tree with roots", "Hanging moss tree", "Rotten stump", "Swamp reeds, dark", "Glowing mushrooms, green", "Poison bubbles", "Wooden walkway, straight", "Wooden walkway, corner",
-      "Sunken rowing boat", "Witch's hut on stilts", "Cemetery gate", "Iron cemetery fence", "Gravestone, cross", "Gravestone, angel", "Open grave", "Stone crypt", "Temple front, sunken",
-      "Temple column, broken", "Temple statue, hooded", "Brazier with green fire", "Assassins' tent", "Hanging cage", "Wraith's altar"]),
+     [("Swamp Leech", 38, 39, "light", "Poison bite"),
+      ("Cursed Crow", 38, 40, "light", "Dives from above"),
+      ("Skeleton Warrior", 39, 41, "normal", "Different from your own skeletons"),
+      ("Undead Knight", 40, 42, "strong", "Shield and sword"),
+      ("Shadow Assassin", 41, 42, "caster", "Vanishes, strikes from behind"),
+      ("Cursed Guardian", 41, 41, "elite", "Before the temple"),
+      ("The Swamp Wraith", 42, 42, "boss", "Spectral slash, dark blast, raises the dead, teleports, curse field")]),
     ("AF", "Ashenfall", "42–46", "north", "Black rock, rivers of lava and burnt fortresses.",
      ["Ashen Valley", "Fire Caverns", "The Ruined Fortress", "Demon Battlefield", "The Flame Tyrant's Throne (boss)"],
-     [("Ember Slime", 42, 43, "light", "Bursts when it dies"), ("Fire Wolf", 42, 44, "light", "Leaves fire behind"), ("Ashen Bandit", 43, 45, "normal", "Burning blade"),
-      ("Lava Golem", 44, 46, "strong", "Very tough"), ("Infernal Knight", 45, 46, "strong", "Greatsword"),
-      ("Flame Demon", 45, 45, "elite", "On the battlefield"), ("The Flame Tyrant", 46, 46, "boss", "Flame burst, lava wave, meteors, calls demons, three stages")],
-     ["Ash ground", "Cracked black rock", "Lava, moving", "Burnt stone floor"],
-     ["Volcano, far view", "Black rock spire, tall", "Black rock spire, small", "Obsidian boulders", "Burnt tree, glowing", "Ash heap", "Steaming vent", "Lava fall", "Stone bridge over lava", "Fire cavern entrance",
-      "Fortress wall, broken", "Fortress gate, broken", "Fortress tower, burnt", "Burnt siege tower", "Broken catapult", "Old war banners, burnt", "Heap of swords and shields", "Giant ribcage", "Demon portal",
-      "Demon tent of hide", "Chained fire brazier", "Red fire crystals", "Flame Tyrant's throne"]),
+     [("Ember Slime", 42, 43, "light", "Bursts when it dies"),
+      ("Fire Wolf", 42, 44, "light", "Leaves fire behind"),
+      ("Ashen Bandit", 43, 45, "normal", "Burning blade"),
+      ("Lava Golem", 44, 46, "strong", "Very tough"),
+      ("Infernal Knight", 45, 46, "strong", "Greatsword"),
+      ("Flame Demon", 45, 45, "elite", "On the battlefield"),
+      ("The Flame Tyrant", 46, 46, "boss", "Flame burst, lava wave, meteors, calls demons, three stages")]),
     ("FC", "The Forgotten Crownlands", "46–50", "south-east, opened by the story", "White ruins, broken statues and purple light.",
      ["Forgotten Plains", "The Ancient Battlefield", "The Corrupted Castle", "The Abyssal Dungeon", "Throne of the Forgotten King (boss)"],
-     [("Ancient Guardian", 46, 47, "strong", "Living statue"), ("Corrupted Knight", 46, 48, "normal", "Spear"), ("Abyssal Beast", 47, 49, "strong", "Leaps"),
-      ("Fallen Champion", 48, 50, "normal", "Uses your own tricks: dodges and blocks"), ("Royal Executioner", 49, 50, "strong", "Huge axe"),
-      ("Forgotten Sentinel", 49, 49, "elite", "Guards the throne"), ("The Forgotten King", 50, 50, "boss", "Royal execution, shockwave, calls shadows, King's Judgment, three stages")],
-     ["Pale dead grass", "White marble floor", "Dungeon floor", "Dungeon wall"],
-     ["White dead tree", "Purple crystals, large", "Purple crystals, small", "Marble column, whole", "Marble column, fallen", "Marble stairs", "Marble arch, broken", "Statue of a king, broken", "Statue of a queen",
-      "Giant stone hand", "Giant stone crown", "Battlefield: rusted swords", "Battlefield: skeleton in armour", "Battlefield: torn banners", "Corrupted castle, front", "Corrupted castle wall", "Corrupted castle tower",
-      "Dungeon door", "Dungeon bars", "Dungeon torch, purple", "Sarcophagus", "Floating rocks", "Rune circle on the floor", "Crown altar", "Forgotten King's throne"]),
+     [("Ancient Guardian", 46, 47, "strong", "Living statue"),
+      ("Corrupted Knight", 46, 48, "normal", "Spear"),
+      ("Abyssal Beast", 47, 49, "strong", "Leaps"),
+      ("Fallen Champion", 48, 50, "normal", "Uses your own tricks: dodges and blocks"),
+      ("Royal Executioner", 49, 50, "strong", "Huge axe"),
+      ("The Forgotten King", 50, 50, "boss", "Royal execution, shockwave, calls shadows, King's Judgment, three stages")]),
 ]
 
-CITY = [
-    ("CW", "City, outside", 1.5, ["Street stone, light", "Castle courtyard stone", "The royal castle, front", "Castle side wing", "Castle tower, tall", "Castle bridge over the moat", "Moat edge", "City house, tall, blue roof", "City house, tall, red roof",
-     "City house, narrow", "City house, with balcony", "Noble's mansion", "Row houses", "Robe maker's shop", "Jeweller's shop", "Potion shop", "Spellbook shop", "The great forge", "Adventurers Guild", "The tavern",
-     "Church with bell tower", "Bank", "Stables", "Soldiers' barracks", "Market stall: fruit", "Market stall: fish", "Market stall: cloth", "Market stall: weapons", "Fountain with statue", "King's statue", "Street lamp, iron",
-     "Royal banner, long", "Hedge, trimmed", "Rose garden bed", "City tree in a stone ring", "Park bench, iron", "Stone stairs", "City well", "Horse carriage", "Guard post", "Hanging shop signs", "Flower balcony boxes", "Notice board, large"]),
-    ("RM", "Rooms you can enter", 3, ["Throne room", "Royal dining hall", "Long gallery", "Royal bedroom", "Castle library", "Prison cells", "Secret passage", "Robe maker, inside", "Jeweller, inside", "Potion shop, inside", "Spellbook shop, inside",
-     "Great forge, inside", "Guild hall, inside", "Tavern, inside", "Tavern bedroom", "Church, inside", "City house, inside"]),
-    ("FU", "Furniture", 1.2, ["The king's throne", "The queen's empty throne", "Long royal carpet", "Royal banner for walls", "Chandelier", "Suit of armour", "Marble pillar", "Royal dining table, laid", "Royal chair", "Painting: the king", "Painting: landscape",
-     "Painting turned to the wall", "Painting: the queen and child", "Royal bed", "Large mirror", "Tall library shelf", "Globe", "Prison bed", "Prison bars and door", "Chains on the wall", "Tailor's dummy with robe", "Rolls of cloth",
-     "Jewel display case", "Potion shelf", "Alchemist's table with flasks", "Big cauldron", "Spellbook on a stand", "Floating candles", "Great furnace", "Guild counter", "Guild contract board", "Guild trophy: troll head",
-     "Tavern bar", "Beer barrels", "Tavern table with mugs", "Musicians' corner", "Church altar", "Church bench", "Stained glass window"]),
+# What Codex paints: file, in-game size (it paints four times that), short name, what it draws. "*" = in the first samples.
+CODEX = [
+    ("RF", "Royal Fields", "props", [
+        ("stone_bridge*", (256, 104), "Stone bridge", "a wide old stone bridge crossing a river from left to right, seen like `bridge.png` in the props folder: flat paved walkway, low walls on both sides, moss. No water"),
+        ("watermill*", (168, 168), "Watermill", "a mill of stone and timber with a thatched roof and a large wooden water wheel on its right side. No water"),
+        ("red_barn", (168, 144), "Big red barn", "a large farm barn of weathered dark red boards on a stone base, thatched roof, big double door, hay loft window with a hoist"),
+        ("toll_gate", (176, 112), "Toll gate", "a small guard hut of timber with a striped wooden barrier across the road to its right, a coin box and a lantern"),
+        ("bandit_banner", (36, 72), "Bandits' banner", "a torn black cloth on a rough pole, painted with two crossed daggers in dark red"),
+    ]),
+    ("IR", "Ironridge", "props", [
+        ("cliff_wall", (192, 168), "Cliff wall, straight", "a straight piece of tall grey mountain cliff with a flat top edge. **Its left and right sides fit together** when several stand side by side"),
+        ("cliff_corner", (104, 168), "Cliff wall, corner", "the outer end of `cliff_wall`: the same rock, its left side joins the straight piece, its right side is a rounded rocky corner"),
+        ("cliff_stairs", (112, 168), "Cliff stairs", "a steep flight of worn stone steps cut into the same cliff, from the bottom to the top edge, rock on both sides"),
+        ("snow_pine", (80, 136), "Snowy pine", "the pine of `pine_2.png` heavy with snow"),
+        ("snow_rocks", (88, 64), "Snowy rocks", "a group of grey boulders with thick snow on top and small icicles"),
+        ("mine_entrance*", (168, 132), "Mine entrance", "a mine opening in a grey cliff with snow on top: heavy timber beams, a lantern on each side, dark inside"),
+        ("rail_straight", (64, 40), "Mine rails, straight", "a piece of iron rails on wooden sleepers running left to right, seen from above like a floor. Its left and right ends fit together"),
+        ("rail_bend", (64, 64), "Mine rails, bend", "the same rails turning from the left edge to the bottom edge, fitting `rail_straight`"),
+        ("mine_cart", (56, 48), "Mine cart", "a small iron-bound wooden cart full of grey ore, seen from the side"),
+        ("crystals", (72, 80), "Crystals", "a cluster of tall sharp crystals growing out of rock, **plain light grey-white**: the game colours them blue, red or purple"),
+        ("stalagmites", (88, 80), "Stalagmites", "a group of dark grey pointed cave rocks, wet and shiny"),
+    ]),
+    ("SF", "Shadowfen", "props", [
+        ("swamp_tree*", (160, 196), "Giant swamp tree", "a giant dead swamp tree with thick arched roots, hanging moss and a hollow in the trunk, dark green and grey"),
+        ("cemetery_gate", (136, 128), "Cemetery gate", "an open rusty iron gate between two mossy stone posts with stone skulls on top"),
+        ("iron_fence", (96, 52), "Iron fence", "rusty iron cemetery fence with spikes on a low mossy stone base. Its left and right ends fit together"),
+        ("crypt", (136, 132), "Stone crypt", "a small old stone tomb house with a heavy cracked door, moss, two dead candles"),
+        ("temple_front", (232, 196), "Sunken temple", "the front of a half-sunken ancient temple: cracked dark green stone, four columns, a dark doorway with steps, carvings of snakes, hanging roots"),
+        ("hooded_statue", (56, 112), "Hooded statue", "a tall weathered statue of a hooded figure holding a bowl in both hands, moss on the shoulders"),
+        ("brazier", (40, 64), "Brazier", "a black iron fire bowl on three legs with **pale white-grey flames**: the game colours them green, red or purple"),
+    ]),
+    ("AF", "Ashenfall", "props", [
+        ("rock_spire", (96, 176), "Black rock spire", "a tall sharp spire of black volcanic rock with thin glowing orange cracks near its foot"),
+        ("demon_portal*", (132, 156), "Demon portal", "a ring of black volcanic rock with chains and carved horns, filled with dark red fire"),
+        ("broken_catapult", (120, 92), "Broken catapult", "a burnt wooden war catapult, one wheel broken, arm snapped"),
+        ("giant_ribcage", (176, 112), "Giant ribcage", "the huge old ribs and spine of a dragon-like beast, half sunk in the ground"),
+        ("weapon_heap", (80, 56), "Heap of old weapons", "rusted swords, broken shields, helmets and a torn flag piled up after a battle"),
+        ("flame_throne", (120, 152), "The Flame Tyrant's throne", "a huge throne of black rock and iron spikes with glowing lava cracks and chains"),
+    ]),
+    ("FC", "Forgotten Crownlands", "props", [
+        ("broken_king_statue*", (96, 144), "Broken statue of a king", "an ancient white marble statue of a crowned king on a square base: one arm and half of the face broken off, cracks, a few faint purple crystals"),
+        ("marble_stairs", (176, 88), "Marble stairs", "wide cracked white marble steps leading up, with low side walls"),
+        ("stone_hand", (112, 120), "Giant stone hand", "the hand of a colossal broken marble statue reaching out of the ground"),
+        ("corrupted_castle", (360, 288), "Corrupted castle", "the front of a dead king's castle: pale cracked stone, broken towers, black roots and purple crystals growing through it, a tall dark doorway"),
+        ("dungeon_door", (80, 104), "Dungeon door", "a heavy iron door in a stone arch with a crown-shaped lock"),
+        ("sarcophagus", (96, 64), "Stone coffin", "a royal stone coffin with a knight carved on its lid, seen slightly from above"),
+        ("rune_circle", (192, 120), "Rune circle", "a ring of worn carved signs lying flat on the floor, seen at the game's angle so it looks like a wide oval, pale stone colour. No readable letters"),
+        ("forgotten_throne", (120, 168), "The Forgotten King's throne", "a tall throne of cracked white marble and dull gold, a broken crown carved above it, purple crystals at its foot"),
+    ]),
+    ("GR", "Pathways and grounds", "ground", [
+        ("city_paving", None, "City pathway", "the streets of the royal city: neat light grey paving stones, slightly worn, a little moss between them"),
+        ("castle_tiles", None, "Castle tiles", "the castle's courtyard: large square pale stone tiles, some with a small carved tree in the middle, thin dark joints"),
+        ("mountain_stone", None, "Mountain stone", "bare grey mountain rock with gravel and thin cracks"),
+        ("snow*", None, "Snow", "trodden mountain snow with small stones and blades of dead grass showing through"),
+        ("cave_floor", None, "Cave floor", "dark, damp, uneven cave rock with small pebbles"),
+        ("swamp_mud", None, "Swamp mud", "black-green swamp mud with small puddles, dead leaves and moss"),
+        ("volcanic_rock", None, "Volcanic rock", "cracked black volcanic rock with grey ash in the cracks. No glow"),
+        ("lava", None, "Lava", "slow glowing orange lava with darker crusts floating on it: the game makes it move"),
+        ("marble_floor", None, "White marble floor", "old white marble slabs, cracked and dusty, with thin grey veins and some gaps"),
+    ]),
+    ("CB", "City buildings", "props", [
+        ("castle_front*", (384, 288), "The royal castle, front", "the middle part of the royal castle: a tall grey stone keep with a great arched door, stained glass windows, slate-blue pointed roofs, two round towers, long dark red banners with the same gold tree as on `p_gate.png`. Its left and right sides end in plain wall, because side wings are joined on"),
+        ("castle_wing", (240, 208), "Castle side wing", "a side wing that joins the **right** side of `castle_front.png`: same stone, slate-blue roof, tall windows, one corner tower at its right end. The game mirrors it for the left side"),
+        ("city_house_blue*", (112, 156), "Tall town house, blue roof", "a tall, narrow town house: three floors, grey stone and dark timber, steep slate-blue roof, one chimney, lit windows, a small door with a step"),
+        ("city_house_red", (128, 152), "Tall town house, red roof", "a second, wider town house: two floors and an attic, pale plaster with dark timber, dark red tiles, a small wooden balcony with flowers"),
+        ("mansion", (224, 184), "Noble's mansion", "a rich family's stone house: wide front, pillars beside the door, slate-blue roof with four small windows, ivy, two stone lions"),
+        ("robe_maker*", (148, 144), "Robe maker", "the robe maker's shop: stone ground floor, timber upper floor, blue tiled roof, a show window with a robe on a stand, a hanging sign with a carved robe"),
+        ("jeweller", (140, 144), "Jeweller", "the jeweller's shop: pale stone, narrow barred windows with a glint of gold, dark green roof, a hanging sign with a carved ring"),
+        ("potion_shop", (140, 148), "Potion shop", "the potion shop: crooked timber house, purple-grey roof, round window with coloured bottles, dried herbs by the door, a hanging sign with a carved flask"),
+        ("spellbook_shop", (144, 156), "Spellbook shop", "the spellbook shop: old dark stone with a round corner tower and star-shaped window, midnight blue roof, a hanging sign with a carved open book"),
+        ("guild_hall", (208, 172), "Adventurers Guild", "a strong hall of stone and heavy timber, crossed sword and staff above a wide double door, shields on the wall, two torches"),
+        ("tavern", (176, 156), "Tavern", "a big friendly inn: two timber floors, warm lit windows, beer barrels beside the door, a hanging sign with a carved mug"),
+    ]),
+    ("CS", "Street props", "props", [
+        ("fountain", (112, 104), "Fountain", "a round stone fountain for the market square, two bowls, a carved tree on top, clear water"),
+        ("king_statue", (72, 136), "Statue of the king", "a bronze statue of a crowned king with a sword, point down, on a stone base with wreaths"),
+        ("royal_banner", (40, 104), "Royal banner on a pole", "a long dark red banner with the gold tree of `p_gate.png` on an iron pole"),
+        ("hedge", (80, 40), "Trimmed hedge", "a neat square-cut green hedge for the castle garden. Its left and right ends fit together"),
+        ("stone_steps", (144, 64), "Castle steps", "broad pale stone steps leading up to the castle door, a low wall on each side"),
+    ]),
+    ("RM", "Rooms you can enter", "interiors", [
+        ("room_throne*", None, "Throne room", "marble floor, gold-edged dark red carpet from the door to a raised platform at the back wall, marble pillars, tall stained glass windows, dark red banners with the gold tree"),
+        ("room_dining", None, "Royal dining hall", "dark polished wood floor, a grand fireplace in the back wall, tapestries, tall windows, two iron candle rings"),
+        ("room_gallery", None, "Long gallery", "patterned tile floor with a long blue carpet, wood panels, **a row of empty places on the wall** where paintings are hung by the game, tall windows between them"),
+        ("room_royal_bed", None, "Royal bedroom", "thick carpet over pale wood, blue and gold wall cloth, a small fireplace, curtained windows"),
+        ("room_cells", None, "Prison cells", "damp dark stone, drains in the floor, rusty rings and chains on the wall, two torches, one tiny barred window high up"),
+        ("room_tavern", None, "Tavern, inside", "worn wooden floor, big stone fireplace, timber beams, mugs on wall shelves, warm light"),
+        ("room_guild", None, "Guild hall, inside", "stone floor, weapons and hunting trophies on the back wall, a large faded map, shields, two torches"),
+        ("room_books", None, "Spellbook shop, inside", "dark blue-green floor tiles with a star pattern, the back wall full of old books up to the ceiling, blue candles. Also used as the castle library"),
+    ]),
+    ("FU", "Furniture", "furniture", [
+        ("kings_throne", (64, 104), "The king's throne", "a tall carved throne of dark wood and gold, red velvet, the gold tree on its back"),
+        ("royal_table", (168, 72), "Royal dining table, laid", "a long table with a white and red cloth, silver plates, candles, roast and fruit"),
+        ("painting_king", (56, 64), "Painting of the king", "a gold-framed oil painting of a stern crowned king with a grey beard"),
+        ("painting_turned", (56, 64), "Painting turned to the wall", "the plain back of a framed painting: bare wood, cloth and nails, dust"),
+        ("painting_queen", (56, 64), "Painting of the queen and child", "the same frame: a gentle young queen holding a baby wrapped in a red blanket with gold thread"),
+        ("cell_bars", (96, 88), "Prison bars and door", "a wall of rusty iron bars with a barred door in the middle, closed. Its left and right ends fit together"),
+        ("straw_bed", (64, 40), "Prison bed", "a poor bed of straw on boards with a torn blanket"),
+        ("robe_stand", (40, 76), "Robe on a stand", "a tailor's wooden dummy wearing an unfinished deep blue robe with pins and a measuring tape"),
+        ("cloth_rolls", (72, 60), "Rolls of cloth", "a wooden rack with rolls of coloured cloth"),
+        ("jewel_case", (80, 56), "Jewel case", "a glass-topped wooden show case with rings and necklaces on dark velvet"),
+        ("alchemy_table", (88, 68), "Potion maker's table", "a table with glass flasks, coloured liquids, a small burner, herbs and a mortar"),
+        ("book_stand", (40, 60), "Spellbook on a stand", "a carved stand with a large open spellbook, faint blue signs on the pages. No readable letters"),
+        ("tavern_bar", (152, 72), "Tavern bar", "a long wooden bar with mugs, a beer tap and small barrels behind it"),
+    ]),
+    ("PO", "Portraits", "portraits", [
+        ("goblin_lord", None, "Goblin Lord (Greenfield)", "boss of the goblin camp: heavy green face, tusks, small angry orange eyes, long ears with a gold ring, spiked iron crown, grey-white fur collar, large animal skull on his shoulder, crossed leather straps with a gold buckle. Brutal and proud, not funny. **Look at `docs/samples/codex5/goblin_lord_game_art.png`**: same clothes, colours and face"),
+        ("tax_captain", None, "Tax Collector (Greenfield)", "a captain of the king: open-faced steel helmet with a big black feather plume, hard cold eyes, polished steel armour with gold edges, dark red cloak with a gold clasp, the king's dark red flag with a gold crown behind him. On foot, no horse. **Look at `docs/samples/codex5/tax_collector_game_art.png`**: same clothes and colours"),
+        ("king", None, "The King", "a tired, proud ruler of about fifty-five: short grey beard, heavy gold crown, dark red robe with white fur, eyes that hide something, the throne room dim behind him"),
+        ("royal_advisor", None, "Royal Advisor", "a thin, clever man of about sixty: shaved head, narrow smile, black and dark blue robe, silver chain of office, a dark corridor behind him"),
+        ("guard_captain", None, "Captain of the Guard", "a strong woman of about forty: dark skin, short black braids, steel armour with a dark red sash and the gold tree, castle wall behind her"),
+        ("guild_master*", None, "Guild Master", "the master of the Adventurers Guild: a woman of about fifty, short grey hair, a scar across one eyebrow, calm and sharp eyes, dark leather coat with a fur collar and a silver guild badge, a hall with hunting trophies dim behind her"),
+        ("robe_maker", None, "Robe maker", "an elegant man of about forty-five: neat dark moustache, small round glasses, deep blue waistcoat, pins in his collar, rolls of cloth behind him"),
+        ("jeweller", None, "Jeweller", "a small old woman: white hair in a bun, a magnifying glass on a chain, many fine rings, a warm lamp and jewels behind her"),
+        ("potion_seller", None, "Potion seller", "a cheerful young man: messy red hair, stained green apron, one singed eyebrow, shelves of glowing bottles behind him"),
+        ("book_keeper", None, "Spellbook keeper", "a very old man: long white beard, blind pale eyes, midnight blue hood with silver stars, walls of old books behind him"),
+        ("master_smith", None, "Master smith", "a huge bald man: soot on his face, thick black beard in two braids, leather apron, the great forge glowing behind him"),
+        ("tavern_keeper", None, "Tavern keeper", "a round, laughing woman of about fifty: rosy cheeks, brown curls under a cloth, rolled-up sleeves, the warm tavern behind her"),
+    ]),
 ]
-PEOPLE = [("The King", 1), ("Royal Advisor", 1), ("Captain of the Guard", 1), ("The Queen (in the painting and memories)", 1), ("Guild Master", 1), ("Robe maker", 1), ("Jeweller", 1), ("Potion seller", 1), ("Spellbook keeper", 1),
-          ("Master smith", 1), ("Tavern keeper", 1), ("Priest", 1), ("Royal guard with spear", 0), ("Castle maid", 0), ("Noble man", 0), ("Noble woman", 0), ("City man", 0), ("City woman", 0), ("City child", 0), ("Stable boy", 0)]
-GATHER = ["Mountain herb", "Swamp flower", "Ash root", "Mythril ore", "Dark crystal", "Flame crystal", "Ancient relic pile", "Kingdom treasure chest, closed", "Kingdom treasure chest, open"]
+
+REUSED = [
+    ("Royal Fields", "windmill, farmhouse, cottage, haystack, scarecrow, wheat, sunflowers, beehives, loaded cart, fences, oaks. Burnt farm: the two ruined houses. Bandits' hold: Ashbrook's wooden wall, gate and tower, tents, loot, campfire"),
+    ("Ironridge", "cliff rocks, boulders, three pines, caves, broken wagon, crates. Orc camp: the whole goblin camp (great hut, huts, black walls, gate, watchtower, cage, drum, totem, throne)"),
+    ("Shadowfen", "willows, dead trees, reeds, lily pads, giant mushrooms, graves, fishing hut on stilts, wooden walkway, altar, ruined arch"),
+    ("Ashenfall", "dead trees, boulders, caves, bones and the ruined tower, walls and arch, darkened by the game"),
+    ("Forgotten Crownlands", "pillars, standing stones, ruined arch, walls and tower, altar, dead trees and bones, made pale by the game"),
+    ("Pathways and grounds", "cobbles, dirt road, wheat field, farm soil, three grasses, ruin floor (temple and dungeon), camp dirt, sand, deep and shallow water (coloured green for the swamp)"),
+    ("City", "**walls, gate and towers already drawn**, houses with red and straw roofs, the forge, the hall as the church, market stalls, street lamps, well, benches, flower boxes, notice board, signpost, barrels, crates"),
+    ("Rooms", "the forge as the great forge; the shop for the robe maker, the jeweller and the potion seller, with different furniture; the four house rooms for homes and the tavern's bedroom"),
+    ("Furniture", "beds, chairs, tables, bookshelves, shop counter and shelf, cupboards, hearth, armour stand, weapon rack, candles, rugs, map table, antlers and 10 more"),
+    ("People", "the soldiers and riders as royal guards, and Ashbrook's villagers' bodies for people in the street"),
+]
+PEOPLE = ["The King", "Royal Advisor", "Captain of the Guard", "Guild Master", "Robe maker", "Jeweller", "Potion seller", "Spellbook keeper", "Master smith", "Tavern keeper", "Noble man", "Noble woman"]
+GATHER = ["Swamp flower", "Ash root", "Mythril ore", "Crystal to mine (dark, flame)", "Ancient relic pile"]
 LOOT = ["Hound fang", "Bandit's coin purse", "Stolen royal seal", "Cursed straw", "Beetle shell", "Thick pelt", "Orc tooth", "Troll hide", "Captain's emblem", "Leech extract", "Dark feather", "Bone fragment", "Rusted armour piece", "Shadow essence",
-        "Ancient seal", "Wraith essence", "Ember core", "Flame pelt", "Lava stone", "Infernal plate", "Demon core", "Flame Tyrant's core", "Ancient shard", "Corrupted steel", "Abyssal hide", "Champion's relic", "Executioner's seal", "Sentinel's core",
+        "Ancient seal", "Wraith essence", "Ember core", "Flame pelt", "Lava stone", "Infernal plate", "Demon core", "Flame Tyrant's core", "Ancient shard", "Corrupted steel", "Abyssal hide", "Champion's relic", "Executioner's seal",
         "Forgotten King's fragment", "Mythril ore", "Mountain herb", "Swamp flower", "Ash root", "Dark crystal", "Flame crystal", "Antidote", "Royal letter", "Prison key", "Guild badge", "The queen's portrait"]
 FX = ["Arrow in flight", "Thrown knife", "Thrown rock", "Troll ground quake", "Orc healing magic", "Poison splash", "Poison cloud", "Dark blast", "Wraith slash", "Curse field", "Smoke puff (vanishing)", "Ember burst", "Fire trail", "Lava wave",
       "Falling meteor, enemy", "Demon portal opening", "Execution axe wave", "Purple shockwave", "Shadow rising", "King's Judgment light"]
 UI = ["Kingdom map picture", "Land crest: Royal Fields", "Land crest: Ironridge", "Land crest: Shadowfen", "Land crest: Ashenfall", "Land crest: Crownlands", "Valedorn city crest", "Boss health bar frame", "Poison mark", "Curse mark", "Burning mark",
       "Reputation badges (5 ranks)", "Guild rank badges (4 ranks)", "Loading picture: the city", "Ending picture: wear the crown", "Ending picture: share the crown", "Ending picture: break the crown"]
-
-
-def moves(what):
-    """Drawn by PixelLab, because it is animated; the rest is painted by Codex."""
-    return any(w in what for w in ("monsters", "people", "attack effects")) and "props" not in what
+SPARE = 1.25  # room for pictures that have to be drawn again
 
 
 def hero(level):
@@ -112,74 +228,110 @@ def strength(kind, a, b):
     return span(hp), span(hit)
 
 
-def main():
-    out, sums = [], []
-
-    def rows(code, names, start=1):
-        for i, n in enumerate(names):
-            out.append("| %s%02d | %s |" % (code, start + i, n))
-
-    def table(code, names, start=1):
-        out.extend(["", "| No. | What |", "|---|---|"])
-        rows(code, names, start)
-
-    beasts = sum(len(l[6]) for l in LANDS)
-    for code, name, levels, where, look, places, mobs, floors, props in LANDS:
-        out += ["", "## %s, level %s" % (name, levels), "", "*%s. Lies %s.*" % (look.rstrip("."), where), "", "**Places in it:** " + ", ".join(places) + ".", "", "### Monsters", "",
-                "| No. | Monster | Level | Kind | Health | One hit takes | What it does |", "|---|---|---|---|---|---|---|"]
-        for i, (n, a, b, kind, does) in enumerate(mobs):
-            hp, hit = strength(kind, a, b)
-            who = "**%s**" % n if kind in ("elite", "boss") else n
-            out.append("| %s-M%d | %s | %s | %s | %s | %s | %s |" % (code, i + 1, who, a if a == b else "%d–%d" % (a, b), SAY[kind], hp, hit, does))
-        out += ["", "### Ground and props"]
-        table(code + "-", ["Ground: " + f for f in floors] + props)
-        sums.append((name, "%d monsters" % len(mobs), sum(KIND[m[3]][2] for m in mobs)))
-        sums.append((name, "%d grounds and props" % (len(floors) + len(props)), len(floors) * 2 + len(props) * 1.5))
-    out += ["", "## The city of Valedorn", "", "*Safe, no monsters. Its walls, gate and towers are already drawn and waiting in the project.*"]
-    for code, name, each, names in CITY:
-        out += ["", "### " + name]
-        table(code + "-", names)
-        sums.append(("City", "%d: %s" % (len(names), name.lower()), len(names) * each))
-    out += ["", "### People", "", "Each one stands, walks and turns like the villagers of Ashbrook. The ones who talk in the story also get a large portrait."]
-    table("PE-", [n + (" + portrait" if p else "") for n, p in PEOPLE])
-    sums.append(("City", "%d people" % len(PEOPLE), len(PEOPLE) * 17))
-    sums.append(("City", "%d portraits" % sum(p for _, p in PEOPLE), 0))
-    out += ["", "## Used everywhere"]
-    for code, name, each, names in (("GA", "Things to gather and open", 1.5, GATHER), ("LO", "Item pictures (loot, materials, quest items)", 1, LOOT), ("FX", "Attack effects of monsters and bosses", 2, FX), ("UI", "Menus, map and story pictures", 2, UI)):
-        out += ["", "### " + name]
-        table(code + "-", names)
-        sums.append(("Everywhere", "%d: %s" % (len(names), name.lower()), len(names) * each))
-    drawings = sum(int(w.split()[0].rstrip(":")) for _, w, _ in sums)
-    total = sum(c for _, w, c in sums if moves(w))
-    still = sum(int(w.split()[0].rstrip(":")) for _, w, _ in sums if not moves(w))
-    head = ["# The Kingdom of Valedorn: everything still to be made", "",
-            "Nothing here is drawn or in the game yet, and no credits are spent. Every line has a number, so you can answer like this: \"remove RF-05, change IR-M2 to a bear, add a circus to the city\".", "",
-            "Written by `tools/kingdom_list.py`. The story and the quests are in `docs/KINGDOM_PLAN.md`; a picture of the layout is `docs/samples/kingdom_big_layout.png`.", "",
-            "## The size", "", "| | Greenfield now | Old kingdom plan | **New kingdom** |", "|---|---|---|---|", "| Size | 1 | about 2 | **about 10** |", "| Each land | – | about a third of Greenfield | **about 2 Greenfields** |",
-            "| The city | – | about a third of Greenfield | **1 Greenfield** |", "| Walking straight across | 1 min 20 s | about 2 min | **about 4 min** |", "",
-            "Signposts take you between places you have already visited. Each land is its own download, fetched when you first walk there, so the game does not start any slower.", "",
-            "## Levels", "", "| Land | Level | Mini-boss | Boss |", "|---|---|---|---|"]
+def art_list():
+    painted = sum(len(g[3]) for g in CODEX)
+    beasts = [m for l in LANDS for m in l[6]]
+    elites, bosses = (sum(m[3] == k for m in beasts) for k in ("elite", "boss"))
+    mobs = sum(KIND[m[3]][2] for m in beasts)
+    rest = [("People who walk and talk", len(PEOPLE), 17 * len(PEOPLE)), ("Attack effects", len(FX), 2 * len(FX)), ("Item pictures", len(LOOT), len(LOOT)),
+            ("Menus, map and story pictures", len(UI), 2 * len(UI)), ("Things to gather", len(GATHER), round(1.5 * len(GATHER)))]
+    lab = len(beasts) + sum(r[1] for r in rest)
+    credits = mobs + sum(r[2] for r in rest)
+    o = ["# The Kingdom of Valedorn: what still has to be made", "",
+         "Only what is really missing; everything we can use again is listed at the end. Nothing here is drawn or in the game yet, and no credits are spent. Every line has a number, so you can answer like this: \"remove RF-05, change IR-M2 to a bear\".", "",
+         "Written by `tools/kingdom_list.py`. The story and the quests are in `docs/KINGDOM_PLAN.md`; a picture of the layout is `docs/samples/kingdom_big_layout.png`.", "",
+         "## How much", "", "| Drawn by | What | How many |", "|---|---|---|"]
+    groups = [("Props for the five lands", ("RF", "IR", "SF", "AF", "FC")), ("Pathways and grounds, for the city and the lands", ("GR",)), ("City buildings", ("CB",)), ("Street props", ("CS",)),
+              ("Rooms you can enter", ("RM",)), ("Furniture", ("FU",)), ("Portraits, with the Goblin Lord and the Tax Collector", ("PO",))]
+    for name, codes in groups:
+        o.append("| Codex | %s | %d |" % (name, sum(len(g[3]) for g in CODEX if g[0] in codes)))
+    o.append("| **Codex** | **All together** | **%d** |" % painted)
+    o.append("| PixelLab | Monsters, with %d mini-bosses and %d bosses | %d |" % (elites, bosses, len(beasts)))
+    o += ["| PixelLab | %s | %d |" % r[:2] for r in rest] + ["| **PixelLab** | **All together** | **%d** |" % lab, ""]
+    o += ["## PixelLab credits", "", "### All monsters and bosses", "", "| Land | Normal monsters | Mini-boss | Boss | Credits |", "|---|---|---|---|---|"]
     for l in LANDS:
-        e, b = l[6][-2], l[6][-1]
-        head.append("| %s | %s | %s (%d) | **%s (%d)** |" % (l[1], l[2], e[0], e[1], b[0], b[1]))
-    head += ["", "There are monsters for every level from 30 to 50, with no gap. A land does not grow with you: go in too early and it is hard, come back later and it is easy.", "",
-             "**How strong they are.** Measured from your hero's real numbers in the game at levels 30 to 50, in gear of that level:", "",
-             "| Kind | Basic attacks to beat it (skills are much quicker) | One hit takes, of your health |", "|---|---|---|"]
-    for k, (hits, share, _) in KIND.items():
-        head.append("| %s | about %d | %d%% |" % (SAY[k], hits, round(share * 100)))
-    head += ["", "The rule Greenfield uses cannot simply go on: at level 40 its Goblin Warrior would take about 13 basic attacks to beat (8 at level 8) and one hit would take only 3% of your health (11% at level 8). That is slow and harmless. The numbers below fix that. They are a start and get tuned when you play it.",
-             "", "## How much there is, and who draws it", "", "**Codex** paints everything that stands still, as it did for Greenfield's houses, rooms, grounds and portraits. **PixelLab** draws what moves: monsters, people walking about and attack effects.", "",
-             "| Where | What | Drawn by | PixelLab credits, roughly |", "|---|---|---|---|"]
-    for a, b, c in sums:
-        head.append("| %s | %s | %s | %s |" % (a, b, "PixelLab" if moves(b) else "Codex", round(c) if moves(b) else "0"))
-    head += ["| **All together** | **%d things to make, %d of them monsters** | **Codex %d, PixelLab %d** | **about %s** |" % (drawings, beasts, still, drawings - still, "{:,}".format(int(round(total, -1)))), "",
-             "The credits are counted from what earlier art cost (a villager about 17), with more for monsters than in Greenfield, because these are larger and have more attacks. You get an exact number and samples before each part.", "",
-             "**Already there, so not in the list:** city wall, gate and towers; soldiers and riders; windmill, farmhouse, haystack, scarecrow, wheat, pines, oaks, willows, dead trees, cliffs, caves, graves, tents, carts, fences and about 60 more props from Greenfield; all 96 pieces of gear up to level 50; all skills and outfits.", "",
-             "**Sound is separate** (VARCO credits): about 500 for monster voices and about 600 for six pieces of music (city, castle, lands, bosses). Older sounds can stand in until then."]
-    open(OUT, "w").write("\n".join(head + out) + "\n")
-    print(drawings, "things,", beasts, "monsters, credits", round(total))
-    for s in sums:
-        print(s)
+        k = [m[3] for m in l[6]]
+        n = len(k) - k.count("elite") - 1
+        o.append("| %s | %d × 9 = %d | %s | 28 | %d |" % (l[1], n, n * 9, "15" if "elite" in k else "none", sum(KIND[x][2] for x in k)))
+    o += ["| **All %d** | **%d** | **%d** | **%d** | **about %d, at most %d** |" % (len(beasts), 9 * (len(beasts) - elites - bosses), 15 * elites, 28 * bosses, mobs, round(mobs * SPARE, -1)), "",
+          "Greenfield's monsters cost 4 to 7 credits each. These are counted at 9 because they are larger and have better attacks. A boss has four or five attacks of its own, so it is counted at 28. \"At most\" leaves room for drawing one in four again.", "",
+          "### Everything PixelLab makes", "", "| What | Credits |", "|---|---|", "| Monsters and bosses | %d |" % mobs]
+    o += ["| %s | %d |" % (r[0], r[2]) for r in rest] + ["| **All together** | **about %d, at most %d** |" % (round(credits, -1), round(credits * SPARE, -1)), "",
+          "You get samples and an exact number before each part. Sound is separate (VARCO credits): about 500 for monster voices and about 600 for six pieces of music.", ""]
+    o += ["## The size", "", "About **ten times** Greenfield: each land is about two Greenfields, and the city is as big as one. Walking straight across takes about 4 minutes. Signposts take you between places you have already visited, and each land is its own download, fetched when you first walk there.", "",
+          "## Monsters", "", "| Land | Level | Mini-boss | Boss |", "|---|---|---|---|"]
+    for l in LANDS:
+        e = next(("%s (%d)" % (m[0], m[1]) for m in l[6] if m[3] == "elite"), "none, only the boss")
+        o.append("| %s | %s | %s | **%s (%d)** |" % (l[1], l[2], e, l[6][-1][0], l[6][-1][1]))
+    o += ["", "There are monsters for every level from 30 to 50, with no gap. A land does not grow with you: go in too early and it is hard, come back later and it is easy.", "",
+          "Their strength is measured from your hero's real numbers in the game at those levels:", "", "| Kind | Basic attacks to beat it (skills are much quicker) | One hit takes, of your health |", "|---|---|---|"]
+    o += ["| %s | about %d | %d%% |" % (SAY[k], h, round(sh * 100)) for k, (h, sh, _) in KIND.items()] + ["", "These numbers are a start and get tuned when you play it."]
+    for code, name, levels, where, look, places, foes in LANDS:
+        o += ["", "### %s, level %s" % (name, levels), "", "%s Lies %s." % (look, where), "", "**Places in it:** " + ", ".join(places) + ".", "",
+              "| No. | Monster | Level | Kind | Health | One hit takes | What it does |", "|---|---|---|---|---|---|---|"]
+        for i, (n, a, b, kind, does) in enumerate(foes):
+            hp, hit = strength(kind, a, b)
+            o.append("| %s-M%d | %s | %s | %s | %s | %s | %s |" % (code, i + 1, "**%s**" % n if kind in ("elite", "boss") else n, a if a == b else "%d–%d" % (a, b), SAY[kind], hp, hit, does))
+    o += ["", "## Painted by Codex: %d" % painted, "", "What each picture shows and its size is in `docs/CODEX_ASSETS_PROMPT_6.md`."]
+    for code, name, _, things in CODEX:
+        o += ["", "### %s: %d" % (name if code not in ("RF", "IR", "SF", "AF", "FC") else "Props for " + name, len(things)), "", "| No. | What |", "|---|---|"]
+        o += ["| %s-%02d | %s |" % (code, i + 1, t[2]) for i, t in enumerate(things)]
+    o += ["", "## Made with PixelLab, besides the monsters"]
+    for code, name, things in (("PE", "People who walk and talk", PEOPLE), ("FX", "Attack effects of monsters and bosses", FX), ("GA", "Things to gather", GATHER), ("LO", "Item pictures", LOOT), ("UI", "Menus, map and story pictures", UI)):
+        o += ["", "### %s: %d" % (name, len(things)), "", "| No. | What |", "|---|---|"]
+        o += ["| %s-%02d | %s |" % (code, i + 1, t) for i, t in enumerate(things)]
+    o += ["", "## Used again, so not drawn", "", "| For | What we already have |", "|---|---|"] + ["| %s | %s |" % r for r in REUSED]
+    o += ["", "All 96 pieces of gear up to level 50, all skills and all outfits are done as well."]
+    print("Codex %d, PixelLab %d; monsters %d for %d credits, all %d" % (painted, lab, len(beasts), mobs, credits))
+    return o
+
+
+def codex_prompt():
+    painted = sum(len(g[3]) for g in CODEX)
+    first = [t[0][:-1] for g in CODEX for t in g[3] if t[0].endswith("*")]
+    o = ["# Codex art request 6: the Kingdom of Valedorn", "",
+         "You are painting art for **The Unwritten Crown**, a 2D dark fantasy action RPG made in Godot. The next map is a kingdom: a royal city with five lands around it. This file lists **%d images**: only what the game does not have yet. No monsters, no walking people, no attack effects, no item pictures and no menus: those are made elsewhere." % painted, "",
+         "## Two steps", "",
+         "**Step 1: %d samples, marked ★ below.** Paint only these, make the preview sheet, and **stop**. The owner approves the look first." % len(first), "",
+         "**Step 2: the other %d.** Start only when the owner says \"go on with step 2\". Work through the sections in order and make a preview sheet after each one." % (painted - len(first)), "",
+         "## Rules (read first)", "",
+         "1. Run `git pull` on `main` first. Work in the local clone of `unwritten-crown` on this computer and save everything under `codex_assets/batch6/`. **Do not commit, push or open a pull request** unless the owner asks for it.",
+         "2. **Do not change anything outside `codex_assets/batch6/`.** No game code, no existing images.",
+         "3. Use exactly the folder and file names below, all lowercase PNG.",
+         "4. **Match what is already in the game.** Before painting, open these and work as the same painter:",
+         "   - buildings and nature: `assets/environments/greenfield/props/` (above all `cottage.png`, `windmill.png`, `hall.png`, `great_oak.png`, `ruin_tower.png`, `cliff_rock.png`)",
+         "   - the city's stone: `hero_source/kingdom_walls/p_gate.png`, `p_tower.png` and `p_wallall.png` (grey stone, dark red banners with a gold tree). These walls are finished: do not paint them again",
+         "   - rooms: `assets/codex/interiors/`; furniture: `assets/codex/furniture/`; ground: `assets/codex/ground/`; portraits: `assets/codex/portraits/`",
+         "   - where it all goes: `docs/samples/kingdom_big_layout.png` (layout only, put together from old art)",
+         "5. **Style:** detailed, grounded medieval dark fantasy pixel art. Hard pixel edges, clean dark outline, no blur, no soft glow around the object. Light comes from the upper left.",
+         "6. **View:** the same as `cottage.png`: seen from the front and slightly above, standing upright, front side facing the viewer. Not isometric, not turned to the side.",
+         "7. **Size:** paint props and furniture at **4 times** the in-game size listed, keeping the exact width-to-height ratio. For scale: the hero is about 48 pixels tall in the game and `cottage.png` is 136×132.",
+         "8. **Props and furniture:** transparent background, one object per image, nothing cut off at the edges, the object standing on the bottom edge. No ground, no grass patch and no shadow under it: the game adds those.",
+         "9. **No words, letters, watermark, frame or border** on any image. A shop shows what it sells by a carved picture on its sign.",
+         "10. **Preview:** `codex_assets/batch6/preview_<section>.png` (for step 1: `preview_step1.png`), a sheet of the new images next to `cottage.png` and `windmill.png` at the same scale. Report any file you could not make."]
+    notes = {"ground": "Final size 1024×1024 (not times 4). Seen from straight above, **seamless on all four sides**, evenly lit, no large single object that would repeat visibly.",
+             "interiors": "Final size 1792×1152 (not times 4). **Exactly the same layout as `assets/codex/interiors/room_hall.png`**: same wall height, same outer wall, same gap for the door in the middle of the bottom edge. Empty rooms: no furniture and no people, except what is part of the wall. The game adds the rest.",
+             "portraits": "Final size 1024×1024 (not times 4). Head and shoulders, the face large and in the middle with all headgear inside the picture, a dark, quiet background, like the portraits already in the game."}
+    for n, (code, name, folder, things) in enumerate(CODEX):
+        o += ["", "## %d. %s: `batch6/%s/`" % (n + 1, name, folder), ""]
+        if folder in notes:
+            o += [notes[folder], "", "| No. | File | Draws |", "|---|---|---|"]
+        else:
+            o += ["| No. | File | In-game size | Draws |", "|---|---|---|---|"]
+        for i, (f, size, _, draws) in enumerate(things):
+            star = " ★" if f.endswith("*") else ""
+            cells = ["%s-%02d%s" % (code, i + 1, star), "`%s.png`" % f.rstrip("*")] + (["%d×%d" % size] if size else []) + [draws]
+            o.append("| " + " | ".join(cells) + " |")
+    print("prompt: %d images, %d samples: %s" % (painted, len(first), ", ".join(first)))
+    return o
+
+
+def main():
+    names = [(g[2], t[0].rstrip("*")) for g in CODEX for t in g[3]]
+    assert len(names) == len(set(names)), "a file is listed twice"
+    for name, lines in (("KINGDOM_ART_LIST.md", art_list()), ("CODEX_ASSETS_PROMPT_6.md", codex_prompt())):
+        with open(os.path.join(DOCS, name), "w") as f:
+            f.write("\n".join(lines) + "\n")
 
 
 main()
