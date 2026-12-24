@@ -13,6 +13,9 @@ const INTERACT_RANGE := 44.0
 const ZOOM := 2.0
 ## Door position of each building, from the middle of its base.
 const DOORS := {"cottage": 0, "lodge": -2, "hall": 0, "house_tile": 0, "house_stone": -3, "farmhouse": 0, "shop": -2, "forge": -34}
+## Torches and candles painted on things out in the wild.
+const FLAMES := {"camp_gate": [Vector2(-53, -66), Vector2(53, -66)], "camp_great_hut": [Vector2(-80, -78), Vector2(80, -78)],
+	"altar": [Vector2(0, -32)], "shrine": [Vector2(-6, -26)], "graves": [Vector2(24, -10)]}
 ## The colour of the light through the day: [minute, colour, how dark it is 0..1].
 const SKY := [
 	[0, Color(0.150, 0.185, 0.360), 1.0],
@@ -357,6 +360,9 @@ func _build_props() -> void:
 		elif DOORS.has(name):
 			_add_windows(s, name)
 			_add_lamp(s.position + Vector2(0, -float(spec.h) * 0.2), 1.1, 0.38)
+		elif FLAMES.has(name):
+			for at: Vector2 in FLAMES[name]:
+				_add_lamp(s.position + at, 0.8, 0.9)
 		elif name == "wall_gate":  # a lantern on each side of the way through
 			_add_windows(s, name)
 			for side in [-42.0, 42.0]:

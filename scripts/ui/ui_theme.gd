@@ -51,21 +51,7 @@ static func build() -> Theme:
 	for kind in [["PrimaryButton", gold, Color(0.17, 0.115, 0.07), ruby, "gold"], ["SecondaryButton", steel, dark, Color(0.30, 0.31, 0.35), "steel"],
 			["Button", steel, dark, Color(0.30, 0.31, 0.35), "steel"], ["PayButton", gold, Color(0.17, 0.115, 0.07), ruby, "pay"],
 			["FightButton", ruby, Color(0.16, 0.05, 0.06), steel, "fight"]]:
-		if kind[0] != "Button":
-			t.set_type_variation(kind[0], "Button")
-			t.set_font("font", kind[0], FONT_HEADING)
-			t.set_font_size("font_size", kind[0], 18)
-			t.set_color("font_outline_color", kind[0], Color(0, 0, 0, 0.7))
-			t.set_constant("outline_size", kind[0], 4)
-		var lit: Color = kind[1].lightened(0.25) if kind[0] == "PrimaryButton" else gold
-		t.set_stylebox("normal", kind[0], PlateBox.create(kind[4], ButtonBox.create(kind[1], kind[2], kind[3])))
-		t.set_stylebox("disabled", kind[0], PlateBox.create(kind[4],
-			ButtonBox.create(Color(0.25, 0.25, 0.27), Color(0.06, 0.06, 0.075), Color(0.13, 0.13, 0.15)), Color(0.42, 0.42, 0.45)))
-		for state in ["pressed", "hover_pressed"]:
-			t.set_stylebox(state, kind[0], PlateBox.create(kind[4], ButtonBox.create(gold.darkened(0.15), kind[2].darkened(0.4), ruby), Color(0.72, 0.7, 0.68)))
-		for state in ["hover", "focus"]:
-			t.set_stylebox(state, kind[0], PlateBox.create(kind[4],
-				ButtonBox.create(lit, kind[2].lightened(0.06), ruby.lightened(0.15), 1.0), Color(1.28, 1.24, 1.16), 1.0))
+		_named_button(t, kind)
 	t.set_color("font_color", "PrimaryButton", Palette.GOLD.lightened(0.25))
 	t.set_color("font_focus_color", "PrimaryButton", Palette.GOLD.lightened(0.4))
 	t.set_color("font_hover_color", "PrimaryButton", Palette.GOLD.lightened(0.4))
@@ -127,27 +113,22 @@ static func build() -> Theme:
 	t.set_stylebox("tab_focus", "TabContainer", _box(Color(0, 0, 0, 0), Palette.GOLD, 1, 2))
 	t.set_stylebox("panel", "TabContainer", _box(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0, 0, Vector2(4, 16)))
 
-	# Sliders
-	var track := _box(Palette.OBSIDIAN_DEEP, Palette.ASHEN, 1, 3, Vector2(0, 3))
-	t.set_stylebox("slider", "HSlider", track)
-	var fill := _box(Palette.GOLD.darkened(0.25), Palette.GOLD.darkened(0.25), 1, 3, Vector2(0, 3))
-	t.set_stylebox("grabber_area", "HSlider", fill)
-	t.set_stylebox("grabber_area_highlight", "HSlider", _box(Palette.GOLD, Palette.GOLD, 1, 3, Vector2(0, 3)))
-	t.set_icon("grabber", "HSlider", _dot(14, Palette.BONE))
-	t.set_icon("grabber_highlight", "HSlider", _dot(14, Palette.GOLD))
-	t.set_stylebox("focus", "HSlider", _box(Color(0, 0, 0, 0), Palette.GOLD, 1, 3))
+	# Sliders: an iron trough that fills with gold, moved by a ruby
+	for part in [["slider", "slider_trough", Color.WHITE], ["grabber_area", "slider_fill", Color.WHITE], ["grabber_area_highlight", "slider_fill", Color(1.2, 1.15, 1.05)]]:
+		var bar := StyleBoxTexture.new()
+		bar.texture = load("res://assets/ui/kit/%s.png" % part[1])
+		bar.texture_margin_left = 12
+		bar.texture_margin_right = 12 if part[1] == "slider_trough" else 2
+		bar.content_margin_top = 9
+		bar.content_margin_bottom = 9
+		bar.modulate_color = part[2]
+		t.set_stylebox(part[0], "HSlider", bar)
+	t.set_stylebox("focus", "HSlider", StyleBoxEmpty.new())
+	t.set_icon("grabber", "HSlider", load("res://assets/codex/menu_ui/slider_knob.png"))
+	t.set_icon("grabber_highlight", "HSlider", load("res://assets/codex/menu_ui/slider_knob.png"))
 
 	# Check buttons and scroll areas
 	t.set_color("font_color", "CheckButton", Palette.BONE)
-	var groove := StyleBoxTexture.new()
-	groove.texture = load("res://assets/codex/menu_ui/slider_track.png")
-	groove.texture_margin_left = 16
-	groove.texture_margin_right = 16
-	groove.content_margin_top = 12
-	groove.content_margin_bottom = 12
-	t.set_stylebox("slider", "HSlider", groove)
-	t.set_icon("grabber", "HSlider", load("res://assets/codex/menu_ui/slider_knob.png"))
-	t.set_icon("grabber_highlight", "HSlider", load("res://assets/codex/menu_ui/slider_knob.png"))
 	for state in ["checked", "checked_disabled"]:
 		t.set_icon(state, "CheckButton", load("res://assets/codex/menu_ui/check_on.png"))
 	for state in ["unchecked", "unchecked_disabled"]:
@@ -156,6 +137,89 @@ static func build() -> Theme:
 		t.set_stylebox(state, "CheckButton", _box(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 1, 3))
 	t.set_stylebox("focus", "CheckButton", _box(Color(0, 0, 0, 0), Palette.GOLD, 1, 3))
 	t.set_stylebox("panel", "ScrollContainer", StyleBoxEmpty.new())
+	return t
+
+
+static func _named_button(t: Theme, kind: Array) -> void:
+	var gold := Color(0.80, 0.62, 0.32)
+	var ruby := Color(0.72, 0.16, 0.16)
+	if kind[0] != "Button":
+		t.set_type_variation(kind[0], "Button")
+		t.set_font("font", kind[0], FONT_HEADING)
+		t.set_font_size("font_size", kind[0], 18)
+		t.set_color("font_outline_color", kind[0], Color(0, 0, 0, 0.7))
+		t.set_constant("outline_size", kind[0], 4)
+	var lit: Color = kind[1].lightened(0.25) if kind[0] == "PrimaryButton" else gold
+	t.set_stylebox("normal", kind[0], PlateBox.create(kind[4], ButtonBox.create(kind[1], kind[2], kind[3])))
+	t.set_stylebox("disabled", kind[0], PlateBox.create(kind[4],
+		ButtonBox.create(Color(0.25, 0.25, 0.27), Color(0.06, 0.06, 0.075), Color(0.13, 0.13, 0.15)), Color(0.42, 0.42, 0.45)))
+	for state in ["pressed", "hover_pressed"]:
+		t.set_stylebox(state, kind[0], PlateBox.create(kind[4], ButtonBox.create(gold.darkened(0.15), kind[2].darkened(0.4), ruby), Color(0.72, 0.7, 0.68)))
+	for state in ["hover", "focus"]:
+		t.set_stylebox(state, kind[0], PlateBox.create(kind[4],
+			ButtonBox.create(lit, kind[2].lightened(0.06), ruby.lightened(0.15), 1.0), Color(1.22, 1.18, 1.12), 1.0))
+
+
+static var _oak: Theme
+
+
+## The same controls in oak and iron, for the
+## menus: set as the `theme` of a window, it changes everything inside it.
+static func oak() -> Theme:
+	if _oak != null:
+		return _oak
+	var t := Theme.new()
+	var iron := Color(0.44, 0.45, 0.48)
+	var board := Color(0.17, 0.115, 0.08)
+	_named_button(t, ["PrimaryButton", Color(0.80, 0.62, 0.32), board.lightened(0.06), iron, "oak"])
+	_named_button(t, ["SecondaryButton", iron, board, iron.lightened(0.2), "iron"])
+	_named_button(t, ["SlotButton", iron, board, iron, "slot"])
+	for kind in ["PrimaryButton", "SecondaryButton", "SlotButton"]:
+		t.set_color("font_outline_color", kind, Color(0.05, 0.03, 0.02, 0.92))
+		t.set_constant("outline_size", kind, 7)
+	t.set_color("font_color", "PrimaryButton", Color(1.0, 0.87, 0.6))
+	for state in ["font_focus_color", "font_hover_color"]:
+		t.set_color(state, "PrimaryButton", Color(1.0, 0.94, 0.76))
+	# the tabs are the same plates: bright oak for the open one
+	var none := StyleBoxEmpty.new()
+	for tab in [["tab_selected", "oak", Color.WHITE, 0.0], ["tab_unselected", "iron", Color(0.8, 0.8, 0.8), 0.0], ["tab_hovered", "iron", Color(1.2, 1.17, 1.1), 0.9]]:
+		var plate := PlateBox.create(tab[1], ButtonBox.create(iron, board, iron), tab[2], tab[3])
+		plate.gap = 5.0
+		plate.content_margin_left += 9
+		plate.content_margin_right += 9
+		plate.content_margin_top = 9
+		plate.content_margin_bottom = 9
+		t.set_stylebox(tab[0], "TabContainer", plate)
+	t.set_stylebox("tab_focus", "TabContainer", none)
+	t.set_stylebox("panel", "TabContainer", _box(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0, 0, Vector2(4, 18)))
+	t.set_constant("side_margin", "TabContainer", 0)
+	t.set_color("font_selected_color", "TabContainer", Color(1.0, 0.9, 0.66))
+	t.set_color("font_unselected_color", "TabContainer", Palette.BONE.darkened(0.12))
+	t.set_color("font_outline_color", "TabContainer", Color(0.05, 0.03, 0.02, 0.92))
+	t.set_constant("outline_size", "TabContainer", 7)
+	t.set_stylebox("panel", "PanelContainer", TalkFrame.create(50, 44, 50, 42))
+	_oak = t
+	return t
+
+
+static var _talk: Theme
+
+
+## The answers in a conversation: rounded planks, honey oak for the main one
+## and dark walnut for the rest. Used by DialogueBox alone.
+static func talk() -> Theme:
+	if _talk != null:
+		return _talk
+	var t := Theme.new()
+	var iron := Color(0.44, 0.45, 0.48)
+	var board := Color(0.17, 0.115, 0.08)
+	_named_button(t, ["PrimaryButton", iron, board.lightened(0.06), iron, "plank"])
+	_named_button(t, ["SecondaryButton", iron, board, iron, "walnut"])
+	for kind in ["PrimaryButton", "SecondaryButton"]:
+		t.set_color("font_outline_color", kind, Color(0.07, 0.035, 0.015, 0.92))
+		t.set_constant("outline_size", kind, 6)
+	t.set_color("font_color", "PrimaryButton", Color(1.0, 0.93, 0.76))
+	_talk = t
 	return t
 
 
@@ -177,14 +241,3 @@ static func _box(bg: Color, border: Color, border_width := 1, radius := 3, paddi
 	box.content_margin_top = padding.y
 	box.content_margin_bottom = padding.y
 	return box
-
-
-static func _dot(size: int, color: Color) -> ImageTexture:
-	var img := Image.create(size, size, false, Image.FORMAT_RGBA8)
-	var r := size / 2.0
-	for y in size:
-		for x in size:
-			var d := Vector2(x + 0.5 - r, y + 0.5 - r).length()
-			if d <= r - 0.5:
-				img.set_pixel(x, y, color if d < r - 2 else Palette.OBSIDIAN_DEEP)
-	return ImageTexture.create_from_image(img)

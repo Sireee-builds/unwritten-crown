@@ -62,6 +62,49 @@
     "guardian_fragment": 1,
     "mana_potion": 3
    }
+  },
+  "outpost": {
+   "gold": 55,
+   "items": {
+    "goblin_coin": 3,
+    "health_potion": 1
+   }
+  },
+  "hunter": {
+   "gold": 70,
+   "items": {
+    "wolf_pelt": 3,
+    "bread": 2
+   }
+  },
+  "stones": {
+   "gold": 130,
+   "items": {
+    "guardian_fragment": 1,
+    "mana_potion": 3
+   }
+  },
+  "watch": {
+   "gold": 160,
+   "items": {
+    "iron_ore": 4,
+    "iron_scrap": 4,
+    "health_potion": 2
+   }
+  },
+  "hollow": {
+   "gold": 95,
+   "items": {
+    "slime_gel": 5,
+    "mana_potion": 2
+   }
+  },
+  "graveyard": {
+   "gold": 80,
+   "items": {
+    "copper_ore": 4,
+    "health_potion": 2
+   }
   }
  }
 }

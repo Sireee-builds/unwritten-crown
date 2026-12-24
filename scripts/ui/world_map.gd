@@ -6,7 +6,9 @@ signal closed
 
 const IMAGE := "res://assets/environments/greenfield/worldmap.png"
 const VIEW := Vector2(864, 555)
-const UNLABELLED := ["Greenfield Forest", "Eastern Wilds"]
+## Names moved a little, clear of a neighbour's name or a boss's mark.
+const NUDGE := {"Guardian Grove": Vector2(0, 20), "Goblin Camp": Vector2(0, 22), "Fishers' Bank": Vector2(-6, -22), "Old Graveyard": Vector2(0, 8)}
+const UNLABELLED := ["Greenfield Forest", "Eastern Wilds", "Southern Reaches"]
 
 var world: Node
 var _view: Control
@@ -53,7 +55,7 @@ func _ready() -> void:
 	row.add_child(side)
 	side.add_child(UIBuild.label("Legend", &"GoldLabel"))
 	for entry in [["player", "You"], ["quest", "Quest to take"], ["turnin", "Quest to hand in"], ["shop", "Shop"],
-			["smith", "Blacksmith"], ["boss", "The beast's den"], ["door", "Open house"],
+			["smith", "Blacksmith"], ["boss", "A boss's lair"], ["door", "Open house"],
 			["copper", "Copper"], ["iron", "Iron"], ["wood", "Wood"], ["herb", "Herbs"], ["villager", "Villager"], ["chest", "Opened chest"]]:
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override("separation", 8)
@@ -99,8 +101,7 @@ func _draw_map() -> void:
 		var at: Vector2 = r.get_center() * k + Vector2(-100, 4)
 		at.x = clampf(at.x, -40.0, VIEW.x - 160.0)
 		at.y = maxf(at.y, 16.0)
-		if a.name == "Guardian Grove":  # keeps clear of its neighbour's name
-			at.y += 20.0
+		at += NUDGE.get(a.name, Vector2.ZERO)
 		_view.draw_string_outline(font, at, a.name, HORIZONTAL_ALIGNMENT_CENTER, 200, 14, 6, Color(Palette.OBSIDIAN_DEEP, 0.95))
 		_view.draw_string(font, at, a.name, HORIZONTAL_ALIGNMENT_CENTER, 200, 14, Palette.BONE)
 	for c in get_tree().get_nodes_in_group("chests"):
@@ -116,9 +117,9 @@ func _draw_map() -> void:
 			_marker(_view, "quest" if m == "!" else "turnin", at + Vector2(0, -12 if service != "" else 0))
 		elif service == "":
 			_marker(_view, "villager", at)
-	var boss: Node = get_tree().get_first_node_in_group("boss")
-	if boss != null and boss.is_alive():
-		_marker(_view, "boss", boss.home * k)
+	for boss in get_tree().get_nodes_in_group("boss"):
+		if boss.is_alive():
+			_marker(_view, "boss", boss.home * k)
 	_marker(_view, "player", world.map_position() * k)
 
 

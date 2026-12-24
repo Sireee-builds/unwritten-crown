@@ -1120,9 +1120,8 @@ func before_world_lord() -> void:
 
 
 func world_lord(scene: Node) -> void:
-	_go(scene, Vector2(4260, 960))
+	_go(scene, Vector2(5990, 1330))
 	scene.player.set_process(false)
-	scene.spawn_enemy("goblin_lord", 8, Vector2(4350, 960), Rect2(4300, 900, 100, 100))
 
 
 func before_world_wild() -> void:
@@ -1183,3 +1182,133 @@ func world_newfilm(scene: Node) -> void:
 			await wait.call(0.5)
 	await wait.call(1.5)
 	print("END ", Engine.get_process_frames())
+
+
+## The way into the goblins' stockade.
+func before_world_campgate() -> void:
+	_teen()
+
+
+func world_campgate(scene: Node) -> void:
+	_go(scene, Vector2(189, 56.6) * 32.0)
+	scene.player.set_process(false)
+
+
+## Inside the goblin camp, among the huts.
+func before_world_campfires() -> void:
+	_teen()
+
+
+func world_campfires(scene: Node) -> void:
+	_go(scene, Vector2(186, 44.6) * 32.0)
+	scene.player.set_process(false)
+
+
+## The camp gate after dark.
+func before_world_campnight() -> void:
+	_teen()
+	TimeManager.minute_of_day = 22 * 60
+
+func world_campnight(scene: Node) -> void:
+	_go(scene, Vector2(189, 54.6) * 32.0)
+	scene.player.set_process(false)
+
+
+## Hale mill and its sunflowers.
+func before_world_mill() -> void:
+	_teen()
+
+
+func world_mill(scene: Node) -> void:
+	_go(scene, Vector2(87, 121) * 32.0)
+	scene.player.set_process(false)
+
+
+## The standing stones.
+func before_world_stones() -> void:
+	_teen()
+
+
+func world_stones(scene: Node) -> void:
+	_go(scene, Vector2(190, 83.6) * 32.0)
+	scene.player.set_process(false)
+
+
+## The fallen watch.
+func before_world_watch() -> void:
+	_teen()
+
+
+func world_watch(scene: Node) -> void:
+	_go(scene, Vector2(198.4, 112.6) * 32.0)
+	scene.player.set_process(false)
+
+
+## The hollow of the great mushrooms.
+func before_world_hollow() -> void:
+	_teen()
+
+
+func world_hollow(scene: Node) -> void:
+	_go(scene, Vector2(150.6, 121.6) * 32.0)
+	scene.player.set_process(false)
+
+
+## The old graveyard.
+func before_world_graves() -> void:
+	_teen()
+
+
+func world_graves(scene: Node) -> void:
+	_go(scene, Vector2(51, 121.6) * 32.0)
+	scene.player.set_process(false)
+
+
+## The fishers' hut on the Wend.
+func before_world_fishers() -> void:
+	_teen()
+
+
+func world_fishers(scene: Node) -> void:
+	_go(scene, Vector2(29, 122.6) * 32.0)
+	scene.player.set_process(false)
+
+
+## The autumn wood.
+func before_world_autumn() -> void:
+	_teen()
+
+
+func world_autumn(scene: Node) -> void:
+	_go(scene, Vector2(185.6, 14) * 32.0)
+	scene.player.set_process(false)
+
+
+## The goblins' outpost.
+func before_world_outpost() -> void:
+	_teen()
+
+
+func world_outpost(scene: Node) -> void:
+	_go(scene, Vector2(136, 31.6) * 32.0)
+	scene.player.set_process(false)
+
+
+## The Ancient Beast in its den.
+func before_world_bear() -> void:
+	_teen()
+
+
+func world_bear(scene: Node) -> void:
+	_go(scene, Vector2(150.6, 14.6) * 32.0)
+	scene.player.set_process(false)
+
+
+## The pause menu.
+func before_world_pause() -> void:
+	_teen()
+
+
+func world_pause(scene: Node) -> void:
+	scene.hud.close_dialogue()
+	scene.hud.toggle_menu()
