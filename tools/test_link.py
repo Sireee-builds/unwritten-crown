@@ -13,7 +13,10 @@ def main(src, out):
     html = open(page).read()
     assert html.count("<title>") == 1 and html.count("</title>\n") == 1
     html = html.replace("<title>", "<title>TEST: ")
-    html = html.replace("</title>\n", '</title>\n\t\t<meta name="robots" content="noindex">\n\t\t<script>window.testHero = { level: 50 };</script>\n')
+    html = html.replace("</title>\n", '</title>\n\t\t<meta name="robots" content="noindex">\n')
+    switch = "window.testHero = { level: 0 };"
+    assert html.count(switch) == 1
+    html = html.replace(switch, "window.testHero = { level: 50 };")
     open(page, "w").write(html)
 
 

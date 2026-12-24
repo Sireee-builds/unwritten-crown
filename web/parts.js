@@ -106,6 +106,10 @@ const lot = (plan, home, then) => ({
 window.grownLooks = lot(PLAN.grown, '/grown.pck');
 window.restOfGame = lot(PLAN.world, '/world.pck', function () { window.grownLooks.start(); });
 
+// The level new heroes start at, 0 for the story's own beginning. Only the test link
+// (tools/test_link.py) has another; scripts/world/test_hero.gd is the other side.
+window.testHero = { level: 0 };
+
 // 3. The music; autoload/AudioManager.gd says what to play and how loud.
 window.gameMusic = {
 	sound: null,
