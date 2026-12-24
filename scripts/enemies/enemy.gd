@@ -35,6 +35,9 @@ var radius := 10.0
 var home := Vector2.ZERO
 var zone := Rect2()
 var respawns := true
+var tag := ""  # the name a quest knows it by
+var tint := Color.WHITE
+var pale := 0.0  # how white it has gone
 var world: Node
 var state := State.IDLE
 
@@ -79,6 +82,28 @@ func setup(enemy_id: String, lvl: int, at: Vector2, area: Rect2) -> void:
 	zone = area
 
 
+## A stronger or special one of its kind (the "spawns" of quests.json).
+func dress(spec: Dictionary) -> void:
+	data = data.duplicate()
+	tag = spec.get("tag", "")
+	data.name = spec.get("name", data.name)
+	data.title = data.name
+	var grown := float(spec.get("scale", 1.0))
+	for key in ["scale", "tall", "radius"]:
+		data[key] = float(data[key]) * grown
+	data.hp = float(data.hp) * float(spec.get("hp", 1.0))
+	data.attack = float(data.attack) * float(spec.get("attack", 1.0))
+	data.exp = float(data.exp) * float(spec.get("exp", 1.0))
+	if spec.has("tint"):
+		tint = Color(spec.tint[0], spec.tint[1], spec.tint[2])
+	pale = float(spec.get("pale", 0.0))
+	if spec.get("unique", false):
+		respawns = false
+		data.flag = ""
+		data.loot = []
+		data.fallen = ["%s is slain" % data.name, "Ashbrook will want to hear of this."]
+
+
 func _ready() -> void:
 	_rng.randomize()
 	add_to_group("enemies")
@@ -107,6 +132,10 @@ func _ready() -> void:
 	_sprite.offset = Vector2(-float(data.frame[0]) / 2.0, -float(data.foot))
 	_size = float(data.scale)
 	Hd.fit(_sprite, 1.0 / _size)
+	if pale > 0.0:
+		_sprite.material = ShaderMaterial.new()
+		_sprite.material.shader = preload("res://scripts/enemies/pale.gdshader")
+		_sprite.material.set_shader_parameter("pale", pale)
 	add_child(_sprite)
 	_build_bar(tall())
 	_wait = _rng.randf_range(0.2, 2.0)
@@ -360,7 +389,7 @@ func _pace() -> float:
 
 
 func _colour() -> void:
-	_sprite.modulate = Color(3, 3, 3) if _flash > 0.0 else (Color(0.7, 0.85, 1.0) if _slow > 0.0 else Color.WHITE)
+	_sprite.modulate = Color(3, 3, 3) if _flash > 0.0 else (Color(0.7, 0.85, 1.0) if _slow > 0.0 else tint)
 
 
 ## A player's hit lands. Knockback pushes away from `from_pos`.
@@ -439,13 +468,27 @@ func _die() -> void:
 	collision_layer = 0
 	cry("hurt", 0.78)  # lower and longer than a hurt cry
 	AudioManager.play_sfx(&"enemy_die", 0.1)
-	_sprite.modulate = Color.WHITE
+	_sprite.modulate = tint
 	_sprite.z_index = -1  # the living walk over it
 	var tw := create_tween()
 	tw.tween_interval(BODY_TIME)
 	tw.tween_property(_sprite, "modulate:a", 0.0, 0.6)
 	tw.parallel().tween_property(_shadow, "modulate:a", 0.0, 0.6)
 	killed.emit(self)
+
+
+## Gone with the night, whether anybody beat it or not.
+func fade() -> void:
+	respawns = false
+	if state == State.DEAD:
+		return
+	_set_state(State.DEAD)
+	_state_time = BODY_TIME  # no fall: it slips away
+	_bar.visible = false
+	collision_layer = 0
+	var tw := create_tween().set_parallel()
+	tw.tween_property(_sprite, "modulate:a", 0.0, 0.6)
+	tw.tween_property(_shadow, "modulate:a", 0.0, 0.6)
 
 
 func _dead(_delta: float) -> void:
@@ -471,7 +514,7 @@ func _dead(_delta: float) -> void:
 	_burn_ticks = 0
 	_slow = 0.0
 	collision_layer = Combat.LAYER_ENEMY
-	_sprite.modulate = Color(1, 1, 1, 0)
+	_sprite.modulate = Color(tint, 0.0)
 	_sprite.z_index = 0
 	_shadow.modulate.a = 1.0
 	create_tween().tween_property(_sprite, "modulate:a", 1.0, 0.6)

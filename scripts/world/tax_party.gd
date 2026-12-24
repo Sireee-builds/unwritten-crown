@@ -11,6 +11,7 @@ const ROAD := [Vector2(1984, 960), Vector2(1696, 1056), Vector2(1728, 1184), Vec
 const HALL := Vector2(1824, 1790)
 const ELDER_SPOT := [1798, 1760, "down"]
 const MEET := 120.0
+const LAST_CALL := 15 * 60 + 30  # later than this they would find the gates shut on the way back
 const GAP := 40.0  # between one man and the next
 const TALK := [
 	[0, "The crown's tax, Elder. All of it."], [1, "Last month you took half our grain..."],
@@ -35,6 +36,13 @@ var _rng := RandomNumberGenerator.new()
 func _ready() -> void:
 	_rng.randomize()
 	next_visit = TimeManager.absolute_minutes() + _rng.randi_range(150, 330)
+	QuestManager.quest_started.connect(func(_id: StringName) -> void: _hurry())
+
+
+## The village waits for them (the quest No More Tithe): they come soon.
+func _hurry() -> void:
+	if not QuestManager.wanted("kill", "tax_collectors").is_empty():
+		next_visit = mini(next_visit, TimeManager.absolute_minutes() + 45)
 
 
 ## What the player owes: a little more as they grow.
@@ -51,7 +59,7 @@ func _physics_process(delta: float) -> void:
 	match step:
 		Step.AWAY:
 			if enabled and TimeManager.absolute_minutes() >= next_visit:
-				if TimeManager.period() in [TimeManager.Period.MORNING, TimeManager.Period.AFTERNOON]:
+				if TimeManager.period() == TimeManager.Period.MORNING or TimeManager.minute_of_day in range(12 * 60, LAST_CALL):
 					arrive()
 				else:
 					next_visit += 60
@@ -177,6 +185,13 @@ func _go() -> void:
 	men.clear()
 	step = Step.AWAY
 	next_visit = TimeManager.absolute_minutes() + _rng.randi_range(900, 2600)
+	_hurry()
+
+
+## The gates are shut: they have gone back to the north.
+func turn_in() -> void:
+	if step in [Step.COMING, Step.COLLECTING, Step.LEAVING]:
+		_go()
 
 
 func _look_for_player() -> void:
@@ -214,6 +229,7 @@ func _fight() -> void:
 		step = Step.AWAY
 		next_visit = TimeManager.absolute_minutes() + _rng.randi_range(1800, 4000)
 		EventManager.set_flag(&"beat_tax_collectors")
+		QuestManager.record("kill", "tax_collectors")
 		world.hud.show_area("The collectors are beaten", "Ashbrook keeps its gold today. The crown will hear of it.")
 	elif not world.player.is_alive():
 		for s: Soldier in standing:

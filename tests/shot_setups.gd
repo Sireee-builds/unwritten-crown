@@ -1325,3 +1325,156 @@ func world_level5(scene: Node) -> void:
 	_go(scene, Vector2(1820, 2010))
 	GameManager.character.level = 5
 	scene.hud._on_level_up(5)
+
+
+## The gates in the evening, from outside and from inside.
+func before_world_shutgate() -> void:
+	_teen()
+	TimeManager.from_dict({"day": 2, "minute": 18 * 60 + 40})
+
+
+func world_shutgate(scene: Node) -> void:
+	_go(scene, Vector2(1950, 2456))
+
+
+func before_world_shutwest() -> void:
+	before_world_shutgate()
+
+
+func world_shutwest(scene: Node) -> void:
+	_go(scene, Vector2(1060, 1975))
+
+
+func before_world_shuteast() -> void:
+	before_world_shutgate()
+
+
+func world_shuteast(scene: Node) -> void:
+	_go(scene, Vector2(2300, 1900))
+
+
+func before_world_openwest() -> void:
+	_teen()
+
+
+func world_openwest(scene: Node) -> void:
+	_go(scene, Vector2(1070, 1975))
+
+
+func before_world_openeast() -> void:
+	_teen()
+
+
+func world_openeast(scene: Node) -> void:
+	_go(scene, Vector2(2300, 1870))
+
+
+func before_world_knock() -> void:
+	before_world_shutgate()
+
+
+func world_knock(scene: Node) -> void:
+	_go(scene, Vector2(1950, 2448))
+	scene.gates.knock()
+
+
+## Both heroes in both clothes: the walk towards us, then casting on the move.
+func before_world_stride() -> void:
+	_teen()
+
+
+func world_stride(scene: Node) -> void:
+	_go(scene, Vector2(1820, 1960))
+	scene.player.visible = false
+	scene.hud.visible = false
+	var n := 0
+	for art in ["village_boy", "village_girl", "teen_boy", "teen_girl"]:
+		for col in 8:
+			var rig := CharacterRig.new()
+			rig.position = scene.player.position + Vector2(-270 + col * 76, -120 + n * 80)
+			scene.player.get_parent().add_child(rig)
+			rig.paint_hero("res://assets/hero/" + art, "magic", "")
+			rig.moving = true
+			rig.set_process(false)
+			rig.face(Vector2.DOWN if col < 4 else [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN][col - 4])
+			if col >= 4:
+				rig.attack(0.8)
+				rig._swing = 0.1 if n % 2 == 1 else 0.42
+			rig._frame = 8 + (col * 2) % 8
+			rig._apply()
+		n += 1
+
+
+## The hero far enough into the story for the quests that come later.
+func _story(level: int, active: Array, minute := 11 * 60) -> void:
+	_teen()
+	GameManager.character.level = level
+	TimeManager.from_dict({"day": 9, "minute": minute})
+	for id: String in GameData.quests():
+		if not id in active and id < "q030" and QuestManager.level_of(id) <= level:
+			QuestManager._states[StringName(id)] = QuestManager.State.COMPLETED
+	for id: String in active:
+		QuestManager.start(StringName(id))
+
+
+func before_world_upcoming() -> void:
+	_story(12, ["q018_teeth_in_the_dark"])
+
+
+func world_upcoming(scene: Node) -> void:
+	scene.hud.toggle_journal()
+	scene.hud._journal.tab = 1
+	scene.hud._journal._rebuild()
+
+
+func before_world_soon() -> void:
+	_story(12, ["q018_teeth_in_the_dark"])
+
+
+func world_soon(scene: Node) -> void:
+	scene.hud.toggle_journal()
+	scene.hud._journal.tab = 1
+	scene.hud._journal.selected = &"k06_the_unwritten_name"
+	scene.hud._journal._rebuild()
+
+
+func before_world_direwolves() -> void:
+	_story(12, ["q018_teeth_in_the_dark"])
+
+
+func world_direwolves(scene: Node) -> void:
+	_go(scene, Vector2(2860, 420))
+
+
+func before_world_moonpetals() -> void:
+	_story(5, ["n02_moonpetals"], 21 * 60)
+
+
+func world_moonpetals(scene: Node) -> void:
+	_go(scene, Vector2(1480, 1200))
+
+
+func before_world_goalmap() -> void:
+	_story(17, ["q023_the_fallen_watch", "q020_the_ploughbreaker"])
+
+
+func world_goalmap(scene: Node) -> void:
+	scene.hud.toggle_map()
+
+
+func before_world_logbook() -> void:
+	_story(17, ["q023_the_fallen_watch"])
+
+
+func world_logbook(scene: Node) -> void:
+	_go(scene, Vector2(6410, 3530))
+	scene.hud.open_find(QuestManager.definition(&"q023_the_fallen_watch").objectives[1])
+
+
+func before_world_palebeast() -> void:
+	_story(26, ["q028_the_pale_beast"])
+	EventManager.set_flag(&"boss_beast_defeated")
+
+
+func world_palebeast(scene: Node) -> void:
+	_go(scene, Vector2(4830, 520))

@@ -18,7 +18,8 @@
    ],
    "class": "",
    "quests": [
-    "q001_poor_villagers_task"
+    "q001_poor_villagers_task",
+    "q024_the_box_by_the_river"
    ],
    "lines": [
     "Mind the road, love. The wolves have been bold this year.",
@@ -48,8 +49,14 @@
    },
    "class": "archer",
    "quests": [
+    "n03_the_howling_hour",
+    "n05_the_black_howler",
     "q002_first_blood",
-    "q006_break_the_camp"
+    "q006_break_the_camp",
+    "q016_lord_of_the_camp",
+    "q018_teeth_in_the_dark",
+    "q023_the_fallen_watch",
+    "q026_the_red_warband"
    ],
    "lines": [
     "Slimes are slow. Wolves are not. Learn the difference before it learns you.",
@@ -79,10 +86,16 @@
    },
    "class": "mage",
    "quests": [
+    "n04_the_grave_robbers",
     "q004_eyes_on_the_forest",
     "q005_trouble_in_the_east",
     "q007_the_woken_grove",
-    "q008_the_ancient_beast"
+    "q008_the_ancient_beast",
+    "q015_the_nameless_grave",
+    "q017_what_the_stones_say",
+    "q025_the_second_waking",
+    "q028_the_pale_beast",
+    "q030_a_letter_with_a_crown"
    ],
    "lines": [
     "Ashbrook has stood two hundred years. It will stand two hundred more, if its children are brave.",
@@ -112,7 +125,9 @@
    },
    "class": "",
    "quests": [
-    "q003_tusks_in_the_turnips"
+    "q003_tusks_in_the_turnips",
+    "q014_lights_at_the_mill",
+    "q020_the_ploughbreaker"
    ],
    "lines": [
     "Wheat's coming in well, if the boars leave any of it.",
@@ -141,7 +156,10 @@
     "outfit": "traveler"
    },
    "class": "",
-   "quests": [],
+   "quests": [
+    "n02_moonpetals",
+    "q011_wool_and_wolves"
+   ],
    "lines": [
     "Fine wool needs patience. So does everything worth having.",
     "Tansy's shop is south of the square. She drives a hard bargain."
@@ -168,7 +186,12 @@
     "outfit": "patched_tunic"
    },
    "class": "",
-   "quests": [],
+   "quests": [
+    "q013_the_missing_cart",
+    "q019_questions_at_the_door",
+    "q027_no_more_tithe",
+    "q029_open_the_west_road"
+   ],
    "lines": [
     "West road's blocked by a rockfall. Until it is cleared, Ashbrook is the edge of the world.",
     "Bram says the wolves have a den up north-east. I say stay out of it."
@@ -196,7 +219,10 @@
     "outfit": "laborer"
    },
    "class": "",
-   "quests": [],
+   "quests": [
+    "n01_the_light_in_the_well",
+    "q010_slime_for_the_quench"
+   ],
    "lines": [
     "Master Brannoc lets me work the bellows now. Only the bellows.",
     "Slime gel makes a decent quench, if you can stand the smell."
@@ -215,7 +241,10 @@
    "name": "Tansy",
    "title": "Shopkeeper",
    "service": "shop",
-   "quests": [],
+   "quests": [
+    "q012_bitter_medicine",
+    "q022_the_mushroom_mother"
+   ],
    "appearance": {
     "presentation": "feminine",
     "hairstyle": "ponytail",
@@ -243,7 +272,8 @@
    "title": "Blacksmith",
    "service": "smith",
    "quests": [
-    "q009_ore_for_the_forge"
+    "q009_ore_for_the_forge",
+    "q021_iron_for_the_gate"
    ],
    "appearance": {
     "presentation": "masculine",

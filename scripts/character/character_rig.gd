@@ -32,6 +32,7 @@ var _habit := -1.0  # seconds into the habit, below zero when not doing it
 var _painted: Sprite2D  # a villager or the hero drawn whole, instead of in layers
 ## The painted hero (tools/hero_sheet.py): a body, and a weapon on top of it.
 var _held: Sprite2D
+var _legs: Sprite2D  # a caster's legs, walking under the casting body
 var _hero := {}  # {who, kind, weapon, folder, base, held_base, ...} textures
 var _swing := -1.0  # seconds into an attack or a skill, below zero when doing neither
 var _swing_steps := []  # its frames: [frame, seconds]
@@ -69,6 +70,9 @@ const HANDS := {
 	"raise": [[Vector2(-14, -42), Vector2(14, -42)], [Vector2(-13, -43), Vector2(13, -43)], [Vector2(9, -43), Vector2(14, -42)]],
 	"channel": [[Vector2(0, -30)], [Vector2(0, -32)], [Vector2(6, -31)]],
 }
+## The texture row that parts a mage's body from the legs (tools/teen_sheet.py): down, up, side.
+const HEM := {"village_boy": [78, 78, 78], "village_girl": [76, 78, 77], "teen_boy": [90, 91, 90], "teen_girl": [88, 89, 88]}
+const CELL := Vector2(144, 136)
 const HEAVY_HIT := {"boy_1": [2, 3, 3], "girl_1": [2, 2, 3]}  # the frame that lands Heavy Strike
 
 
@@ -82,6 +86,8 @@ func build(appearance: Dictionary, class_id: String, gear := {}, villager := fal
 	if not _hero.is_empty():
 		_painted.queue_free()
 		_held.queue_free()
+		_legs.queue_free()
+		_legs = null
 		_painted = null
 		_held = null
 		_hero = {}
@@ -170,9 +176,12 @@ func paint_hero(folder: String, kind: String, weapon: String) -> void:
 	for move: String in SKILLS.get(kind, {}).values():
 		_hero[move] = load("%s/skill_%s.png" % [folder, move])
 		_hero["held_" + move] = load("%s/%s_%s.png" % [folder, weapon, move]) if weapon != "" else null
+	if kind == "magic":
+		_hero.legs = load(folder + "/legs.png")
 	_painted = Sprite2D.new()
 	_held = Sprite2D.new()
-	for s: Sprite2D in [_painted, _held]:
+	_legs = Sprite2D.new()
+	for s: Sprite2D in [_legs, _painted, _held]:
 		s.centered = false
 		s.offset = Vector2(-72, -112)
 		Hd.fit(s, 2.0)
@@ -280,7 +289,7 @@ func ghost() -> Node2D:
 	if _hero.is_empty():
 		return null
 	var copy := Node2D.new()
-	for s: Sprite2D in [_painted, _held]:
+	for s: Sprite2D in [_legs, _painted, _held]:
 		if s.visible:
 			copy.add_child(s.duplicate(0))
 	return copy
@@ -376,6 +385,8 @@ func _swing_frame() -> int:
 
 func _apply_hero(row: int) -> void:
 	_held.visible = _roll < 0.0  # tucked away while he tumbles
+	_legs.visible = false
+	_painted.region_enabled = false
 	if _roll >= 0.0:
 		_painted.texture = _hero.dodge
 		_painted.frame = 0
@@ -394,6 +405,28 @@ func _apply_hero(row: int) -> void:
 		s.frame = _swing_row * 8 + mini(7, _swing_frame()) if swinging else row * 16 + _frame
 		s.flip_h = _swing_flip if swinging else _going.x < 0.0 if row > 2 else facing == Facing.LEFT
 		s.modulate = Color(3, 3, 3) if _flash > 0.0 else Color.WHITE
+	if swinging and moving and is_caster():
+		_walk_under(mini(7, _swing_frame()))
+
+
+## Casting on the move: the body casts, and the legs go on walking.
+func _walk_under(cast: int) -> void:
+	var hem: float = HEM[_hero.who][_swing_row]
+	var ahead: Vector2 = [Vector2.DOWN, Vector2.UP, Vector2.LEFT if _swing_flip else Vector2.RIGHT][_swing_row]
+	var step := _frame - 8 if _going.dot(ahead) > -0.1 else 15 - _frame  # stepping back while facing the enemy
+	_legs.visible = true
+	_legs.texture = _hero.legs
+	_legs.frame = 0
+	_legs.hframes = 8
+	_legs.vframes = 3
+	_legs.frame = _swing_row * 8 + clampi(step, 0, 7)
+	_legs.flip_h = _swing_flip
+	_legs.modulate = _painted.modulate
+	_painted.frame = 0
+	_painted.hframes = 1
+	_painted.vframes = 1
+	_painted.region_enabled = true
+	_painted.region_rect = Rect2(Vector2(cast, _swing_row) * CELL, Vector2(CELL.x, hem))
 
 
 func _apply() -> void:

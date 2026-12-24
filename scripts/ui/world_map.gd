@@ -54,7 +54,7 @@ func _ready() -> void:
 	side.add_theme_constant_override("separation", 4)
 	row.add_child(side)
 	side.add_child(UIBuild.label("Legend", &"GoldLabel"))
-	for entry in [["player", "You"], ["quest", "Quest to take"], ["turnin", "Quest to hand in"], ["shop", "Shop"],
+	for entry in [["player", "You"], ["quest", "Quest to take"], ["turnin", "Quest to hand in"], ["goal", "Quest goal"], ["shop", "Shop"],
 			["smith", "Blacksmith"], ["boss", "A boss's lair"], ["door", "Open house"],
 			["copper", "Copper"], ["iron", "Iron"], ["wood", "Wood"], ["herb", "Herbs"], ["villager", "Villager"], ["chest", "Opened chest"]]:
 		var line := HBoxContainer.new()
@@ -120,6 +120,8 @@ func _draw_map() -> void:
 	for boss in get_tree().get_nodes_in_group("boss"):
 		if boss.is_alive():
 			_marker(_view, "boss", boss.home * k)
+	for at in world.quests.places():
+		_marker(_view, "goal", at * k)
 	_marker(_view, "player", world.map_position() * k)
 
 

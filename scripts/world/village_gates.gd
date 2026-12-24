@@ -1,0 +1,232 @@
+class_name VillageGates
+extends Node
+## The doors in Ashbrook's wall. They stand open by day and are shut in the
+## evening, at 6 PM, until 6 in the morning: whoever is still outside has to
+## wait there. The north and south gatehouses have two leaves each, seen from
+## the front; the west and east roads pass between towers with
+## long leaves that close across them.
+
+signal last_call  # an hour before: villagers go to the side they live on
+
+const CALL := 17 * 60
+const SHUT := 18 * 60
+const OPEN := 6 * 60
+const LATEST := 18 * 60 + 30  # nobody is waited for any longer
+const ROOT := "res://assets/environments/greenfield/props/"
+const SWING := 1.1  # seconds
+const AJAR := 0.3  # how wide an open leaf looks from the front
+const STEP := 17.0  # one piece of the shut side gates
+const RAISED := 58.0  # the shut leaves are this high, so they are drawn that much up the screen
+const THICK := 32.0
+
+var world: Node2D
+var gates: Array[Dictionary] = []  # {area, front, shut, body, open_body, leaves, pieces, spot}
+var _minute := -1
+
+
+static func night(minute: int) -> bool:
+	return minute >= SHUT or minute < OPEN
+
+
+## From the last call on, nobody sets out across the wall.
+static func closing(minute: int) -> bool:
+	return minute >= CALL or minute < OPEN
+
+
+func build(w: Node2D, gatehouses: Array[Sprite2D]) -> void:
+	world = w
+	for i in world.map.gates.front.size():
+		var g: Array = world.map.gates.front[i]
+		var house: Sprite2D = gatehouses.filter(func(s: Sprite2D) -> bool: return s.position == Vector2(g[0], g[1]))[0]
+		_add_front(Vector2(g[0], g[1]), house)
+	for g: Array in world.map.gates.side:
+		_add_side(float(g[0]), float(g[1]), float(g[2]))
+	_minute = TimeManager.minute_of_day
+	for g in gates:
+		_set_shut(g, night(_minute) and _is_clear(g), false)
+		var bell := GateSpot.new()
+		bell.gates = self
+		bell.gate = g
+		world.entities.add_child(bell)
+
+
+func _add_front(at: Vector2, house: Sprite2D) -> void:
+	var leaves := []
+	for side in [0, 1]:
+		var leaf := Sprite2D.new()
+		leaf.texture = load(ROOT + ("wall_leaf_l.png" if side == 0 else "wall_leaf_r.png"))
+		leaf.centered = false
+		leaf.texture_filter = house.texture_filter
+		leaf.offset.x = 0.0 if side == 0 else -float(leaf.texture.get_width())
+		# in the drawing's pixels, from the gatehouse's corner: under the lintel
+		leaf.position = house.offset + Vector2(236 if side == 0 else 408, 354)
+		house.add_child(leaf)  # so that it fades with the gatehouse
+		leaves.append(leaf)
+	_add(Rect2(at.x - 24, at.y - 16, 48, 14), true, leaves, [], [])
+
+
+func _add_side(x: float, y0: float, y1: float) -> void:
+	var inward := 1.0 if x < world.village.get_center().x else -1.0
+	var leaves := []
+	var stops := []
+	for y: float in [y0 + 2.0, y1 - 1.0]:  # standing open against each tower
+		var leaf := Sprite2D.new()
+		leaf.texture = load(ROOT + "wall_leaf_open.png")
+		leaf.centered = false
+		leaf.offset = Vector2(0, -leaf.texture.get_height())
+		leaf.position = Vector2(x + inward * 16.0, y)
+		Hd.fit(leaf)
+		leaf.set_meta("wide", leaf.scale.x * inward)
+		leaf.scale.x *= inward
+		world.entities.add_child(leaf)
+		leaves.append(leaf)
+		var size := Vector2(leaf.texture.get_size()) / Hd.PX
+		var left := leaf.position.x if inward > 0.0 else leaf.position.x - size.x
+		stops.append(Rect2(left, y - 9.0, size.x, 8.0))
+		world.cover(leaf, Rect2(left, y - size.y, size.x, size.y))
+	var pieces := []
+	var count := int((y1 - y0) / STEP)
+	for i in count:
+		var piece := Sprite2D.new()
+		piece.texture = load(ROOT + "wall_leaf_shut.png")
+		piece.region_enabled = true
+		piece.region_rect = Rect2(0, i * STEP * Hd.PX, piece.texture.get_width(), STEP * Hd.PX)
+		piece.centered = false
+		piece.offset = Vector2(-piece.texture.get_width() / 2.0, -(STEP + RAISED) * Hd.PX)
+		piece.position = Vector2(x, minf(y0 + (i + 1) * STEP, y1 - 1.0))
+		Hd.fit(piece)
+		world.entities.add_child(piece)
+		pieces.append(piece)
+	_add(Rect2(x - THICK / 2.0, y0 - 10, THICK, y1 - y0 + 10), false, leaves, pieces, stops)
+
+
+func _add(area: Rect2, front: bool, leaves: Array, pieces: Array, stops: Array) -> void:
+	gates.append({"area": area, "front": front, "shut": false, "leaves": leaves, "pieces": pieces,
+		"body": _body([area]), "open_body": _body(stops)})
+
+
+func _body(rects: Array) -> StaticBody2D:
+	var body := StaticBody2D.new()
+	body.collision_mask = 0
+	for r: Rect2 in rects:
+		var shape := CollisionShape2D.new()
+		var box := RectangleShape2D.new()
+		box.size = r.size
+		shape.shape = box
+		shape.position = r.get_center()
+		body.add_child(shape)
+	world.add_child(body)
+	return body
+
+
+func any_shut() -> bool:
+	return gates.any(func(g: Dictionary) -> bool: return g.shut)
+
+
+## Whether there is a shut gate between two places.
+func parts(a: Vector2, b: Vector2) -> bool:
+	return closing(TimeManager.minute_of_day) and world.village.has_point(a) != world.village.has_point(b)
+
+
+## Nobody stands in the way of the doors.
+func _is_clear(g: Dictionary) -> bool:
+	var room: Rect2 = g.area.grow(16.0)
+	if world.player != null and world.indoors == "" and room.has_point(world.player.position):
+		return false
+	if TimeManager.minute_of_day >= LATEST or TimeManager.minute_of_day < OPEN:
+		return true
+	if g.front and world.collectors != null and world.collectors.step != TaxParty.Step.AWAY:
+		return false  # the watch waits for the king's men
+	for n in get_tree().get_nodes_in_group("npcs"):
+		if n.room == "" and (room.has_point(n.position) or n.on_the_wrong_side()):
+			return false
+	return true
+
+
+func _process(_delta: float) -> void:
+	var now := TimeManager.minute_of_day
+	if now != _minute:
+		var was := _minute
+		_minute = now
+		if not closing(was) and closing(now):
+			last_call.emit()
+			if not night(now):
+				world.hud.toast("The village gates close in an hour, at 6 PM.", Palette.GOLD)
+		if not night(was) and night(now):
+			world.hud.toast("Evening. The village gates are shut. Sleep in your bed at home until morning.", Palette.GOLD)
+		elif night(was) and not night(now):
+			world.hud.toast("Morning. The village gates are open.", Palette.GOLD)
+		if night(now) and (now >= LATEST or now < OPEN):
+			if world.collectors != null:
+				world.collectors.turn_in()
+			for n in get_tree().get_nodes_in_group("npcs"):
+				if n.on_the_wrong_side():
+					n.be_home()
+	for g in gates:
+		if g.shut != night(now) and (g.shut or _is_clear(g)):
+			_set_shut(g, not g.shut, world.near(g.area.get_center()))
+
+
+func _set_shut(g: Dictionary, shut: bool, seen: bool) -> void:
+	g.shut = shut
+	g.body.collision_layer = Combat.LAYER_WORLD if shut else 0
+	g.open_body.collision_layer = 0 if shut else Combat.LAYER_WORLD
+	if g.has("move") and g.move.is_valid():
+		g.move.kill()
+	var time := SWING if seen else 0.0
+	if seen and world.indoors == "" and g.area.get_center().distance_to(world.player.position) < 420.0:
+		AudioManager.play_sfx(&"gate")
+	var t: Tween = create_tween().set_parallel()
+	t.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	g.move = t
+	if g.front:
+		for leaf: Sprite2D in g.leaves:
+			t.tween_property(leaf, "scale:x", 1.0 if shut else AJAR, time)
+		return
+	for leaf: Sprite2D in g.leaves:
+		leaf.visible = true
+		t.tween_property(leaf, "scale:x", float(leaf.get_meta("wide")) * (0.06 if shut else 1.0), time)
+	# the shut leaves reach from both towers to the middle
+	var last: int = g.pieces.size() - 1
+	for i in g.pieces.size():
+		var from_end := float(mini(i, last - i)) / maxf(1.0, last / 2.0)
+		var piece: Sprite2D = g.pieces[i]
+		t.tween_callback(piece.set_visible.bind(shut)).set_delay(time * (from_end if shut else 1.0 - from_end))
+	if shut:
+		t.chain().tween_callback(func() -> void:
+			for leaf: Sprite2D in g.leaves:
+				leaf.visible = false)
+
+
+## The hero has come to a shut gate.
+func knock() -> void:
+	if world.village.has_point(world.player.position):
+		world.hud.open_gate("The gates stay shut until 6 in the morning. Go home and sleep in your bed until then.", false)
+	elif get_tree().get_nodes_in_group("enemies").any(func(e: Node2D) -> bool: return e.is_alive() and e.position.distance_to(world.player.position) < 230.0):
+		world.hud.open_gate("Nobody opens after dark, not even for you. Something is moving close by: this is no place to sit down.", false)
+	else:
+		world.hud.open_gate("Nobody opens after dark, not even for you. The gates open at 6 in the morning.", true)
+
+
+## The place at a shut gate where E asks to be let in.
+class GateSpot:
+	extends Node2D
+
+	var gates: VillageGates
+	var gate: Dictionary
+
+	func _ready() -> void:
+		add_to_group("interactable")
+
+	func interact_position() -> Vector2:
+		var p: Vector2 = gates.world.player.position
+		return p.clamp(gate.area.position, gate.area.end)
+
+	func interact_prompt() -> String:
+		return "Gate"
+
+	func can_interact() -> bool:
+		return gate.shut and interact_position().distance_to(gates.world.player.position) < 26.0
+
+	func interact(_w: Node) -> void:
+		gates.knock()
