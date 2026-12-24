@@ -151,11 +151,14 @@ func _process(_delta: float) -> void:
 		if not closing(was) and closing(now):
 			last_call.emit()
 			if not night(now):
+				_call("closing")
+			if not night(now):
 				world.hud.toast("The village gates close in an hour, at 6 PM.", Palette.GOLD)
 		if not night(was) and night(now):
 			world.hud.toast("Evening. The village gates are shut. Sleep in your bed at home until morning.", Palette.GOLD)
 		elif night(was) and not night(now):
 			world.hud.toast("Morning. The village gates are open.", Palette.GOLD)
+			_call("open")
 		if night(now) and (now >= LATEST or now < OPEN):
 			if world.collectors != null:
 				world.collectors.turn_in()
@@ -165,6 +168,13 @@ func _process(_delta: float) -> void:
 	for g in gates:
 		if g.shut != night(now) and (g.shut or _is_clear(g)):
 			_set_shut(g, not g.shut, world.near(g.area.get_center()))
+
+
+## The watch shouts from the towers. One hears it in the village and near it.
+func _call(line: String) -> void:
+	var p: Vector2 = world.player.position
+	if world.indoors == "" or line == "open":
+		AudioManager.say_aloud("gate_" + line, p.distance_to(p.clamp(world.village.position, world.village.end)), false, 700.0)
 
 
 func _set_shut(g: Dictionary, shut: bool, seen: bool) -> void:
@@ -203,9 +213,9 @@ func knock() -> void:
 	if world.village.has_point(world.player.position):
 		world.hud.open_gate("The gates stay shut from six in the evening until six in the morning. It is for your own good. There are things out there that only come after dark, and they know the way to our door. Go home and sleep in your bed. It will be morning before you know it.", false)
 	elif get_tree().get_nodes_in_group("enemies").any(func(e: Node2D) -> bool: return e.is_alive() and e.position.distance_to(world.player.position) < 230.0):
-		world.hud.open_gate("Nobody opens after dark, not even for you. And something is moving close by, we can hear it from up here. This is no place to sit down. Deal with it, or lead it away, and then come back to us.", false)
+		world.hud.open_gate("Something is moving close by, we can hear it from up here. This is no place to sit down. Deal with it, or lead it away, and then come back to us.", false)
 	else:
-		world.hud.open_gate("Nobody opens after dark, not even for you. We gave the elder our word on it. But it looks quiet, and there is a dry spot under the lantern. Sit there with your back to the wall, and we will keep an eye on you until the gates open, at six in the morning.", true)
+		world.hud.open_gate("We gave the elder our word on it. But it looks quiet, and there is a dry spot under the lantern. Sit there with your back to the wall, and we will keep an eye on you until the gates open, at six in the morning.", true)
 
 
 ## The place at a shut gate where E asks to be let in.

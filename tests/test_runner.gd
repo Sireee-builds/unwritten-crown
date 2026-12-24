@@ -1314,9 +1314,29 @@ func _test_voices() -> void:
 	for id in people.get("npcs", people):
 		for n in GameData.npc(id).get("lines", []).size():
 			spoken += 1
-			if not AudioManager.play_npc_line(id, n):
+			if not AudioManager.play_npc_line("%s_%d" % [id, n + 1]):
 				silent.append("%s %d" % [id, n + 1])
-	check(spoken == 21 and silent.is_empty(), "every everyday line of the villagers is spoken (%d) %s" % [spoken, silent])
+		for n in GameData.npc(id).get("tales", []).size():
+			spoken += 1
+			var clip := "%s_%d" % [id, GameData.npc(id).lines.size() + n + 1]
+			if not AudioManager.play_npc_line(clip):
+				silent.append(clip)
+	var loud: Dictionary = GameData.load_json("res://data/npcs/spoken.json")
+	var said := 0
+	for who: String in loud:
+		for line: String in loud[who]:
+			said += 1
+			if AudioManager.say_aloud(who + "_" + line) < 1.0:
+				silent.append(who + "_" + line)
+	check(said == 25 and AudioManager.say_aloud("goblin_lord_sight", 9999.0) == 0.0, "soldiers, bosses and the gate watch speak (%d), and are not heard from far away" % said)
+	var world := get_tree().current_scene
+	var lord: Boss = get_tree().get_nodes_in_group("boss").filter(func(b: Boss) -> bool: return b.id == "goblin_lord")[0]
+	var stood: Vector2 = world.player.position
+	world.player.position = lord.position + Vector2(-80, 0)
+	check(lord.speak("rage", true) and "angry" in world.hud._caption.text, "the Goblin Lord's words are heard and can be read")
+	world.hud._caption_for = 0.0
+	world.player.position = stood
+	check(spoken == 57 and silent.is_empty(), "every line of the villagers is spoken (%d) %s" % [spoken, silent])
 	for i in AudioManager.THEMES.size():
 		SettingsManager.set_value("audio", "theme", i + 1)
 		check(AudioManager.current_music() == AudioManager.THEMES[i] and load(AudioManager.THEMES[i]).loop, "theme %d plays when picked, and loops" % (i + 1))

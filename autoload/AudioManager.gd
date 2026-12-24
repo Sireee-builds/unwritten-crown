@@ -64,6 +64,7 @@ var _music_tween: Tween
 var _sfx_players: Array[AudioStreamPlayer] = []
 var _voice: AudioStreamPlayer
 var _voice_priority := 0
+var _others: AudioStreamPlayer  # soldiers and bosses: the hero's shouts do not cut them off
 var _voice_cache: Dictionary = {}
 var _last_variant: Dictionary = {}
 var _duck := 0.0
@@ -77,6 +78,9 @@ func _ready() -> void:
 	_voice = AudioStreamPlayer.new()
 	_voice.bus = BUS_VOICE
 	add_child(_voice)
+	_others = AudioStreamPlayer.new()
+	_others.bus = BUS_VOICE
+	add_child(_others)
 	for i in 2:
 		var player := AudioStreamPlayer.new()
 		player.bus = BUS_MUSIC
@@ -224,9 +228,34 @@ func play_voice(voice: String, line: String, kind := "ability") -> bool:
 	return _speak(voice_path(voice, line), priority)
 
 
-## A villager's everyday line; `n` counts from 0, in the order of npcs.json.
-func play_npc_line(npc: String, n: int) -> bool:
-	return _speak("res://assets/audio/voice/npc/%s_%d.wav" % [npc, n + 1], VOICE_PRIORITY.talk)
+func _npc_path(clip: String) -> String:
+	return "res://assets/audio/voice/npc/%s.ogg" % clip
+
+
+## A line in a conversation: "mother_3", "tax_captain_halt".
+func play_npc_line(clip: String) -> bool:
+	return _speak(_npc_path(clip), VOICE_PRIORITY.talk)
+
+
+## Someone out in the world speaks, more quietly from further off. Nobody
+## talks over another unless `now`. Returns how long the line takes, or 0.
+func say_aloud(clip: String, distance := 0.0, now := false, reach := 420.0) -> float:
+	if not ResourceLoader.exists(_npc_path(clip)):
+		push_warning("No recording: %s" % clip)
+		return 0.0
+	if distance > reach or (_others.playing and not now):
+		return 0.0
+	var stream: AudioStream = load(_npc_path(clip))
+	if DisplayServer.get_name() != "headless":
+		_others.stream = stream
+		_others.volume_db = linear_to_db(lerpf(1.0, 0.25, clampf(distance / reach, 0.0, 1.0)))
+		_others.play()
+	return stream.get_length()
+
+
+## Whether nobody out in the world is speaking.
+func is_quiet() -> bool:
+	return not _others.playing
 
 
 func stop_voice() -> void:
@@ -249,7 +278,7 @@ func _speak(path: String, priority: int) -> bool:
 
 func _process(delta: float) -> void:
 	# Duck the music under speech (not the player's slider: added on top of it).
-	var speaking := _voice != null and _voice.playing and _voice_priority >= 2
+	var speaking := _voice != null and ((_voice.playing and _voice_priority >= 2) or _others.playing)
 	var target := DUCK_DB if speaking else 0.0
 	if _duck != target:
 		_apply_duck(move_toward(_duck, target, delta * 30.0))
@@ -301,6 +330,6 @@ func _on_setting_changed(section: String, key: String, _value: Variant) -> void:
 func _exit_tree() -> void:
 	# Release streams so quitting mid-song leaves nothing behind.
 	_voice_cache.clear()
-	for player in _music_players + _sfx_players + [_voice]:
+	for player in _music_players + _sfx_players + [_voice, _others]:
 		player.stop()
 		player.stream = null

@@ -164,6 +164,11 @@ static func npc(npc_id: String) -> Dictionary:
 	return npcs().get(npc_id, {})
 
 
+## What soldiers, bosses and the gate watch say aloud: by speaker, then by line.
+static func spoken(who: String, line: String) -> String:
+	return load_json("res://data/npcs/spoken.json").get(who, {}).get(line, "")
+
+
 static func item(item_id: String) -> Dictionary:
 	return load_json(ITEMS_PATH).get("items", {}).get(item_id, {})
 

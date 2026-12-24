@@ -1537,3 +1537,27 @@ func world_longtalk(scene: Node) -> void:
 		if n.npc_id == "elder":
 			scene.hud._show_dialogue("Osric", "Village elder", [GameData.quests()["q028_the_pale_beast"].complete[1]], [["Hand in quest", scene.hud.close_dialogue], ["Farewell", scene.hud.close_dialogue]], {"id": "elder", "appearance": n.rig_appearance(), "class": ""})
 	scene.hud._dialogue.finish_words()
+
+
+func world_taxone(scene: Node) -> void:
+	scene.hud.open_tax("The Tax Collector", 15, func(_paid: bool) -> void: pass)
+	scene.hud._dialogue.finish_words()
+
+
+func world_taxtwo(scene: Node) -> void:
+	world_taxone(scene)
+	for i in 2:
+		scene.hud._next_page()
+	scene.hud._dialogue.finish_words()
+
+
+func before_world_lordspeaks() -> void:
+	before_world_lord()
+
+
+func world_lordspeaks(scene: Node) -> void:
+	world_lord(scene)
+	for b in scene.get_tree().get_nodes_in_group("boss"):
+		if b.id == "goblin_lord":
+			b._physics_process(0.01)
+			b.speak("sight", true)

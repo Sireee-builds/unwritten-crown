@@ -1,0 +1,39 @@
+{
+ "tax_captain": {
+  "halt": "Halt! In the name of the king. Where are your taxes?",
+  "pay": "Pay the crown what you owe, or my men will take it out of your hide.",
+  "poor": "Is that all you carry? Then you will pay with your blood.",
+  "thanks": "The king thanks you.",
+  "refuse": "You refuse the king? Take them!",
+  "tax": "The crown's tax, Elder. All of it.",
+  "half": "And this month I take the other half.",
+  "king": "Long live the king.",
+  "fall": "It is true, then. It is you."
+ },
+ "guard": {
+  "taxes": "Where are your taxes?",
+  "fight": "Nobody cheats the king!"
+ },
+ "goblin_lord": {
+  "sight": "Who dares to walk into my camp?",
+  "start": "Fresh meat for the pot!",
+  "summon": "Up, you maggots! Kill! Kill!",
+  "slam": "I will break your bones!",
+  "rage": "Enough! Now you make me angry!",
+  "win": "Ha! Too weak. Throw them out.",
+  "fall": "The red men... promised me... gold."
+ },
+ "red_warlord": {
+  "sight": "The crown pays well for your head!",
+  "fall": "More will come. The king never stops."
+ },
+ "elder": {
+  "grain": "Last month you took half our grain.",
+  "here": "Here. It is everything we have."
+ },
+ "gate": {
+  "closing": "The gates are closing! Get inside!",
+  "open": "The gates are open. Good morning!",
+  "knock": "Nobody opens after dark. Not even for you."
+ }
+}

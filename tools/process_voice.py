@@ -8,12 +8,15 @@ not kept in the repository.
 
     python3 tools/process_voice.py --npc <dir>
 
-prepares the villagers' lines, <dir>/<npc>_<n>.wav, all equally loud."""
-import os, sys, wave
+prepares the lines of the villagers, soldiers and bosses, <dir>/<who>_<line>.wav,
+all equally loud, as Ogg Vorbis (needs ffmpeg with rubberband). DEEPER lowers a
+voice without slowing it down."""
+import os, subprocess, sys, tempfile, wave
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RATE = 24000
+DEEPER = {"goblin_lord": 0.74, "red_warlord": 0.84}
 
 
 def read(path):
@@ -55,13 +58,27 @@ def whoosh(x, length=0.45):
 
 
 def npc(raw):
-    for f in sorted(os.listdir(raw)):
-        x = trim(read(os.path.join(raw, f)), 0.03)
-        speech = np.abs(x) > 0.1 * np.abs(x).max()
-        level = np.sqrt(np.mean(x[speech] ** 2))
-        peak = min(0.89, 0.2 * np.abs(x).max() / level)
-        s = finish(x, peak, os.path.join(ROOT, "assets", "audio", "voice", "npc", f))
-        print("npc", f, round(s, 2), round(peak, 2))
+    out = os.path.join(ROOT, "assets", "audio", "voice", "npc")
+    with tempfile.TemporaryDirectory() as tmp:
+        for f in sorted(os.listdir(raw)):
+            src, name = os.path.join(raw, f), f[:-4]
+            pitch = DEEPER.get(name.rsplit("_", 1)[0], 1.0)
+            if pitch != 1.0:
+                low = os.path.join(tmp, "low.wav")
+                run(src, "-af", "rubberband=pitch=%s:formant=shifted,bass=g=4:f=160" % pitch, "-c:a", "pcm_s16le", low)
+                src = low
+            x = trim(read(src), 0.03)
+            speech = np.abs(x) > 0.1 * np.abs(x).max()
+            level = np.sqrt(np.mean(x[speech] ** 2))
+            peak = min(0.89, 0.2 * np.abs(x).max() / level)
+            even = os.path.join(tmp, "even.wav")
+            s = finish(x, peak, even)
+            run(even, "-c:a", "libvorbis", "-q:a", "4", os.path.join(out, name + ".ogg"))
+            print("npc", name, round(s, 2), round(peak, 2))
+
+
+def run(src, *args):
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, *args], check=True)
 
 
 def main(raw):

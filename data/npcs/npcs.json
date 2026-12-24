@@ -58,7 +58,7 @@
     [1, "Every beast has one habit that will get it killed. A boar cannot turn. A slime cannot hurry. Find the habit, and you hardly have to fight at all."],
     [1, "I don't go far any more. My knees tell me about the weather, and they are usually right. But I still walk around the wall once every evening, before they shut the gates."],
     [8, "I was wrong about you, I'll admit it. I thought you would be back after the first wolf, crying for bread. You were back after the third, asking for more."],
-    [17, "I sleep badly since you read me that log. Forty men, and not one of us asked why. You should always ask why. It's the only thing that I am sure of now."]
+    [17, "I sleep badly since you read me that log. Forty men, and not one of us asked why. You should always ask why. It's the only thing that I am sure of now.", "q023_the_fallen_watch"]
    ],
    "quests": [
     "n03_the_howling_hour",
@@ -321,7 +321,7 @@
    "service": "smith",
    "tales": [
     [1, "Steel remembers everything that you do to it. Hit it in anger, and it will crack in anger, a year later, when you need it most. So I only work when I am in a good mood. It is why I am slow."],
-    [1, "Pell talks from sunrise to sunset. The bellows are quieter. The forge would be very quiet without all that. Do not tell anyone I said so."],
+    [1, "Pell talks from sunrise to sunset. Some days I count the words. The forge would be very quiet without all that. Do not tell anyone I said so."],
     [8, "I have seen what you bring home from the forest, and I have seen what you wear when you go in. We should talk about that. Bring gold, and bring ore."],
     [17, "I was a master in the royal armoury, once. I made a mark for them, to stamp on every blade. I left when they stopped telling me who the blades were for."]
    ],

@@ -44,6 +44,8 @@ var _boss_box: VBoxContainer
 var _boss_bar: ProgressBar
 var _boss_name: Label
 var _boss_face: TextureRect
+var _caption: Label
+var _caption_for := 0.0
 var _shop: ShopWindow
 var _level_hint: Label
 var _slots: Array = []  # [icon, shade, ability index or -1/-2/-3, panel]
@@ -769,7 +771,10 @@ func _on_level_up(level: int) -> void:
 	_refresh_status()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_caption_for -= delta
+	if _caption_for <= 0.0:
+		_caption.visible = false
 	_area_label.text = world.current_area
 	_minimap.queue_redraw()
 	_refresh_skillbar()
@@ -796,12 +801,15 @@ func _build_dialogue() -> void:
 
 
 ## Shows pages of text; the last page gets `buttons` ([label, callable] pairs).
-## Each page is what is said, or {"words", "quest"} with the goals and rewards of
-## that quest under it.
+## Each page is what is said, or {"words"} with "voice", its recording, or
+## "quest", to show the goals and rewards of that quest under it.
 func _show_dialogue(speaker: String, title: String, pages: Array, buttons: Array, portrait := {}) -> void:
 	_start_pages(pages, buttons, func(page: Variant, n: int, choices: Array) -> void:
-		var card: Control = QuestCard.card(page.quest, page.get("pay", {})) if page is Dictionary else null
-		_dialogue.show_talk(speaker, title, page.words if card != null else page, n, _dlg_all, choices, portrait, card))
+		var more: Dictionary = page if page is Dictionary else {}
+		var card: Control = QuestCard.card(more.quest, more.get("pay", {})) if more.has("quest") else null
+		_dialogue.show_talk(speaker, title, more.get("words", page), n, _dlg_all, choices, portrait, card)
+		if more.has("voice"):
+			AudioManager.play_npc_line(more.voice))
 	_put_away([_skillbar, _toasts, _prompt])
 
 
@@ -857,6 +865,7 @@ func open_npc(npc: Npc) -> void:
 	# Quest text has no recordings yet, so a spoken everyday line comes first.
 	var lines: Array = npc.def.get("lines", ["..."])
 	var n := randi() % lines.size()
+	var hello := {"words": lines[n], "voice": "%s_%d" % [npc.npc_id, n + 1]}
 	var asked := QuestManager.wanted("talk", npc.npc_id)
 	if not asked.is_empty():  # somebody sent the hero to hear this
 		_show_dialogue(npc.display_name(), title, asked.text, [["Thank you", close_dialogue]], portrait)
@@ -873,16 +882,13 @@ func open_npc(npc: Npc) -> void:
 				[["Hand in quest", _turn_in.bind(id, npc)]] + _service(npc), portrait)
 			return
 		if QuestManager.is_available(id):
-			_show_dialogue(npc.display_name(), title, [lines[n]] + def.get("offer", []) + [_quest_page("New quest", id)],
+			_show_dialogue(npc.display_name(), title, [hello] + def.get("offer", []) + [_quest_page("New quest", id)],
 				[["Accept", _accept.bind(id)]] + _service(npc) + [["Not now", close_dialogue]], portrait)
-			AudioManager.play_npc_line(npc.npc_id, n)
 			return
 		if QuestManager.state(id) == QuestManager.State.ACTIVE:
-			_show_dialogue(npc.display_name(), title, [lines[n], str(def.get("progress", "")), _quest_page("Under way", id)], _service(npc) + [["Farewell", close_dialogue]], portrait)
-			AudioManager.play_npc_line(npc.npc_id, n)
+			_show_dialogue(npc.display_name(), title, [hello, str(def.get("progress", "")), _quest_page("Under way", id)], _service(npc) + [["Farewell", close_dialogue]], portrait)
 			return
-	_show_dialogue(npc.display_name(), title, [lines[n]] + _tale(npc), _service(npc) + [["Farewell", close_dialogue]], portrait)
-	AudioManager.play_npc_line(npc.npc_id, n)
+	_show_dialogue(npc.display_name(), title, [hello] + _tale(npc), _service(npc) + [["Farewell", close_dialogue]], portrait)
 
 
 func _quest_page(kicker: String, id: StringName) -> Dictionary:
@@ -893,14 +899,22 @@ func _quest_page(kicker: String, id: StringName) -> Dictionary:
 ## Something longer a villager has on their mind, newer things as the story goes on.
 func _tale(npc: Npc) -> Array:
 	var level := Progression.level()
-	var known: Array = npc.def.get("tales", []).filter(func(t: Array) -> bool: return int(t[0]) <= level)
-	return [] if known.is_empty() else [known[randi_range(maxi(0, known.size() - 3), known.size() - 1)][1]]
+	var known: Array = npc.def.get("tales", []).filter(func(t: Array) -> bool: return int(t[0]) <= level and (t.size() < 3 or QuestManager.state(StringName(t[2])) == QuestManager.State.COMPLETED))
+	if known.is_empty():
+		return []
+	var tale: Array = known[randi_range(maxi(0, known.size() - 3), known.size() - 1)]
+	return [{"words": tale[1], "voice": "%s_%d" % [npc.npc_id, npc.def.lines.size() + npc.def.tales.find(tale) + 1]}]
 
 
 ## What a searched place tells.
 func open_find(goal: Dictionary) -> void:
 	_show_dialogue(str(goal.title), "", goal.text, [["Continue", close_dialogue]])
 	AudioManager.play_sfx(&"pickup")
+
+
+## A page with a line of spoken.json, and more after it that is only written.
+func _spoken(who: String, line: String, more := "") -> Dictionary:
+	return {"words": GameData.spoken(who, line) + more, "voice": who + "_" + line}
 
 
 ## The king's collectors want their due. `answer` is told whether it was paid.
@@ -913,10 +927,10 @@ func open_tax(captain: String, due: int, answer: Callable) -> void:
 	if have >= due:
 		buttons.append(["Pay %d gold" % due, reply.bind(true), &"PayButton"])
 	buttons.append(["Refuse and fight", reply.bind(false), &"FightButton"])
-	var ask := "%d gold for the crown. Pay it, or my men will take it out of your hide." % due
+	var ask := _spoken("tax_captain", "pay", "\n\nThe tax is %d gold. You carry %d." % [due, have])
 	if have < due:
-		ask = "%d gold for the crown. You carry only %d? Then you will pay with your blood." % [due, have]
-	_show_dialogue(captain, "Collector of the Crown", ["Halt! In the name of the king. Every soul in Ashbrook owes the crown its tax, and I have the book here to prove it. Your name is new in it. How old are you, by the way?", ask], buttons, {"id": "tax_captain", "appearance": {}, "royal": true})
+		ask = _spoken("tax_captain", "poor", "\n\nThe tax is %d gold. You carry %d." % [due, have])
+	_show_dialogue(captain, "Collector of the Crown", [_spoken("tax_captain", "halt"), "Every soul in Ashbrook owes the crown its tax, and I have the book here to prove it. Your name is new in it. How old are you, by the way?", ask], buttons, {"id": "tax_captain", "appearance": {}, "royal": true})
 
 
 ## The "trade" button of a shopkeeper or smith.
@@ -974,7 +988,7 @@ func _turn_in(id: StringName, npc: Npc) -> void:
 
 ## At a shut gate. `may_wait` offers to sit there until it opens.
 func open_gate(words: String, may_wait: bool) -> void:
-	_show_dialogue("The Gate Watch", "", [words],
+	_show_dialogue("The Gate Watch", "", [_spoken("gate", "knock"), words],
 		[["Wait until morning", _wait_at_gate], ["Not now", close_dialogue]] if may_wait else [["Farewell", close_dialogue]])
 
 
@@ -1242,6 +1256,23 @@ func _build_boss_bar() -> void:
 			ring.size = Vector2(80, 80)
 			_boss_bar.add_child(ring)
 	_root.add_child(_boss_box)
+	_caption = _outlined("", Palette.BONE)
+	_caption.anchor_left = 0.5
+	_caption.anchor_right = 0.5
+	_caption.offset_left = -320
+	_caption.offset_right = 320
+	_caption.offset_top = 128
+	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_caption.add_theme_font_size_override("font_size", 20)
+	_caption.visible = false
+	_root.add_child(_caption)
+
+
+## What a boss is saying, under its health bar.
+func caption(words: String, seconds: float) -> void:
+	_caption.text = "\"%s\"" % words
+	_caption.visible = true
+	_caption_for = seconds
 
 
 func _refresh_boss() -> void:

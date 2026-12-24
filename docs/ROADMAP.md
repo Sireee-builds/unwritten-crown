@@ -51,6 +51,6 @@ Asked for after Phase 2: better movement, a better overall look, and a big scrol
 ## Phase 4 notes
 
 - **Growth:** level cap 50; attribute points into STR, AGI, INT, VIT; an advanced ability at level 5; a specialisation at level 10; a skill point every second level (two upgrades per skill); mastery from use (Disciplined is 10% faster). The later milestones (15 to 50) come with the regions that need them.
-- **Voices:** 23 lines in two voices from VARCO Sound text-to-speech (230 credits), on their own bus with a volume slider; music ducks under skill callouts.
+- **Voices:** 23 lines in two voices from VARCO Sound text-to-speech (230 credits), later 61 more for the villagers, soldiers, Goblin Lord and gate watch (755 credits, listed in VOICE_LINES.md), on their own bus with a volume slider; music ducks under skill callouts.
 - **Polish:** screen shake and a short impact pause (both can be turned off), squash on hit, four sword-swing takes, and enemy attack raised about a quarter after checking hits-to-kill with `tests/balance.tscn`.
 - **Skills used:** game-feel, audio-design, godot-audio, rpg and game-ui-ux from gamedev-skills/awesome-gamedev-agent-skills (Apache-2.0).
