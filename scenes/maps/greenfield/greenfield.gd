@@ -725,7 +725,7 @@ func _physics_process(_delta: float) -> void:
 	if player == null:
 		return
 	_was[player] = player.position
-	for group in ["enemies", "npcs"]:
+	for group in ["enemies", "npcs", "skeletons"]:
 		for n in get_tree().get_nodes_in_group(group):
 			if near(n.position):
 				_was[n] = n.position

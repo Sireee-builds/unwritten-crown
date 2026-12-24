@@ -1731,6 +1731,18 @@ func world_pathlook(scene: Node) -> void:
 	scene.hud.toggle_character()
 
 
+func before_world_pathtreeb() -> void:
+	_teen()
+
+
+func world_pathtreeb(scene: Node) -> void:
+	world_pathtree(scene)
+	GameManager.character.level = 12
+	Progression.choose_specialization("necromancer")
+	Progression.learn("blink")
+	scene.hud._character.tree._press("raise_skeleton")
+
+
 func before_world_pathtree() -> void:
 	_teen()
 
@@ -1788,3 +1800,53 @@ func world_thumbs(scene: Node) -> void:
 	pad._move(0, Vector2(246, pad.size.y - 196))
 	pad._down(1, pad.middle("skill_1"))
 	pad._move(1, pad.middle("skill_1") + Vector2(-60, -34))
+
+
+# --- the skills of level 10 --------------------------------------------------------
+func _level_ten(scene: Node, path: String, look: String) -> void:
+	GameManager.character = CharacterFactory.create("Rowan", GameData.hero_look(look), "mage", ["agile", "brave"])
+	while Progression.level() < 12:
+		Progression.grant_exp(Progression.exp_to_next(Progression.level()))
+	scene.hud._news.clear()
+	Progression.choose_specialization(path)
+	Looks.wear(path)
+	for id in ["blink", "meteor", "raise_skeleton"]:
+		Progression.learn(id)
+	TimeManager.minute_of_day = 13 * 60
+	var p: Player = scene.player
+	for e in scene.get_tree().get_nodes_in_group("enemies"):
+		e.position += Vector2(0, 9000)
+	_go(scene, Vector2(3190, 2150))
+	scene.hud.visible = false
+	p.use_test_input = true
+	p.aim = Vector2.RIGHT
+	p._set_mp(p.max_mp())
+	p.set_meta("foes", [])
+	for i in 3:
+		var at := p.position + Vector2(100 + (i % 2) * 24, (i - 1) * 34)
+		var e: Enemy = scene.spawn_enemy("goblin_warrior", 10, at, Rect2(at, Vector2(20, 20)))
+		p.get_meta("foes").append(e)
+
+
+func _first(scene: Node, id: String) -> void:
+	Progression.set_slot(0, id)
+	await scene.get_tree().create_timer(0.4).timeout
+	scene.player.use_ability(0, Vector2.RIGHT)
+
+
+func before_world_newmeteor() -> void:
+	before_world_firstwalk()
+
+
+func world_newmeteor(scene: Node) -> void:
+	_level_ten(scene, "archmage", "girl")
+	await _first(scene, "meteor")
+
+
+func before_world_newraise() -> void:
+	before_world_firstwalk()
+
+
+func world_newraise(scene: Node) -> void:
+	_level_ten(scene, "necromancer", "boy")
+	await _first(scene, "raise_skeleton")

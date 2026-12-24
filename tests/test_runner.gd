@@ -31,6 +31,11 @@ func _run() -> void:
 		EventManager.set_flag(&"prologue_intro_seen")
 		await SceneManager.change_scene(SceneManager.WORLD, 0.01)
 		await _frames(3)
+		if "--skills" in OS.get_cmdline_user_args():
+			await _test_level_ten()
+			print("%d passed, %d failed" % [_passed, _failed.size()])
+			get_tree().quit()
+			return
 		await _test_fingers()
 		await _test_quest_list()
 		await _test_village_life()
@@ -77,6 +82,7 @@ func _run() -> void:
 	await _test_loading()
 	await _test_goblin_lord()
 	await _test_tax_collectors()
+	await _test_level_ten()
 	await _test_begin_and_continue()
 	_clean()
 	print("\n%d passed, %d failed" % [_passed, _failed.size()])
@@ -2224,6 +2230,96 @@ func _test_tax_collectors() -> void:
 	for s: Array in hud._slots:
 		if s[2] >= 0:
 			check(s[3].visible == not p.ability(s[2]).is_empty(), "key %d of the skill bar shows only a learned skill" % (s[2] + 1))
+
+
+## Meteor, Raise Skeleton and the book. Leaves the character as it was.
+func _test_level_ten() -> void:
+	print("The skills of level 10")
+	var world := get_tree().current_scene
+	var p: Player = world.player
+	var kept: Dictionary = GameManager.character
+	var far: Array = get_tree().get_nodes_in_group("enemies")
+	for e: Node2D in far:
+		e.set_physics_process(false)
+	var mage := func(path: String) -> void:
+		GameManager.character = CharacterFactory.create("Test", GameData.hero_look("boy"), "mage", ["agile", "brave"])
+		GameManager.character.level = 20
+		Progression.learn("blink")
+		Progression.choose_specialization(path)
+		Looks.wear(path)
+		p.refresh_gear()
+		p.revive()
+		p.cooldowns.clear()
+		p.position = Vector2(3190, 2150)
+		p.velocity = Vector2.ZERO
+		p.use_test_input = true
+		p.test_input = Vector2.ZERO
+	mage.call("archmage")
+	check(Progression.refusal("raise_skeleton") != "" and Progression.learn("meteor"), "an Archmage learns Meteor, not Raise Skeleton")
+	Progression.set_slot(0, "meteor")
+	var foe: Enemy = world.spawn_enemy("goblin_warrior", 10, p.position + Vector2(95, 0), Rect2(p.position, Vector2(9, 9)))
+	foe.max_hp = 90000
+	foe.hp = 90000
+	foe._stun = 9.0
+	check(p.use_ability(0, Vector2.RIGHT), "Meteor is cast")
+	check(not p._book.is_open(), "an Archmage needs no book")
+	await _frames(40)
+	check(foe.hp == 90000, "the star is still falling")
+	await _frames(30)
+	var after := foe.hp
+	check(after < 90000, "it strikes what stands in the circle")
+	foe.position = p.position + Vector2(95, 0)
+	foe._burn_ticks = 0
+	await _frames(100)
+	check(foe.hp < after, "and the crater burns")
+	mage.call("necromancer")
+	check(Progression.refusal("meteor") != "" and Progression.learn("raise_skeleton"), "a Necromancer learns Raise Skeleton, not Meteor")
+	Progression.set_slot(0, "raise_skeleton")
+	foe._stun = 0.0
+	foe.hp = 90000
+	foe.attack = 1.0
+	foe.position = p.position + Vector2(130, 0)
+	check(p.use_ability(0, Vector2.RIGHT) and p._book.is_open(), "the book opens for the spell")
+	await _frames(45)
+	var dead := Skeleton.all(p)
+	check(dead.size() == 2 and not dead[0].fights(), "two skeletons climb out")
+	await _frames(300)
+	check(foe.hp < 90000 and foe.by_player, "they fight, and their kills count as the hero's")
+	check(foe.prey() is Skeleton, "and draw the enemy onto themselves")
+	check(not p._book.visible, "the book shuts when no more spells come")
+	var hurt: Skeleton = dead[0]
+	hurt.take_damage(99999.0, foe.position)
+	check(not hurt.is_alive() and Skeleton.all(p).size() == 1, "one falls when it is beaten")
+	foe.fade()
+	p.position += Vector2(-900, 0)
+	await _frames(6)
+	check(dead[1].position.distance_to(p.position) < 70.0, "one left far behind comes back to the hero")
+	p.cooldowns.clear()
+	p._set_mp(p.max_mp())
+	p.use_ability(0, Vector2.LEFT)
+	await _frames(120)
+	check(Skeleton.all(p).size() == 2, "a new call replaces the old ones")
+	GameManager.character.equipment["book"] = "tome_of_hollow_kings"
+	check(Skeleton.most() == 3, "the Tome of Hollow Kings calls one more")
+	for s: Skeleton in Skeleton.all(p):
+		s.life = 0.01
+	await _frames(10)
+	check(Skeleton.all(p).is_empty(), "their time runs out")
+	await _frames(110)
+	check(get_tree().get_nodes_in_group("skeletons").is_empty(), "and nothing of them stays")
+	# a hero who learned Meteor before the paths parted
+	var old := {"level": 14, "class": "mage", "specialization": "necromancer", "tree": {"meteor": 2}, "loadout": ["firebolt", "meteor", "", ""]}
+	Progression.migrate(old)
+	check(old.tree == {"raise_skeleton": 2} and old.loadout[1] == "raise_skeleton", "an older Necromancer's Meteor becomes Raise Skeleton")
+	GameManager.character = kept
+	for e: Variant in far:
+		if is_instance_valid(e):
+			e.set_physics_process(true)
+	p.refresh_gear()
+	p.revive()
+	p.cooldowns.clear()
+	p.position = world.home_spot
+	await _frames(3)
 
 
 func _test_begin_and_continue() -> void:

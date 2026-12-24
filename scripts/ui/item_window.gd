@@ -231,7 +231,7 @@ static func describe(id: String) -> String:
 		return out + ("\n" + does if does != "" else "")
 	out += "\n" + stat_text(Equipment.stats_of(id))
 	if item.has("trait"):
-		out += "\n%s%s." % [item.trait, "  (Waits for the Necromancer's own skills)" if item.get("later", false) else ""]
+		out += "\n%s%s." % [item.trait, "  (Waits for a skill still to come)" if item.get("later", false) else ""]
 	var current := Equipment.item_in(str(item.slot))
 	if current != "" and current != id:
 		out += "\nWorn: %s (%s)" % [Equipment.item_name(current), stat_text(Equipment.stats_of(current))]

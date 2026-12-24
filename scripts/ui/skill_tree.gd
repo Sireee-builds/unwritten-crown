@@ -13,6 +13,7 @@ const TOP := 26.0
 const STAT_ROWS := {"attack": 0, "critical": 1, "haste": 2, "speed": 3, "health": 7, "defence": 8, "mana": 9}
 const KEYS := [&"skill_1", &"skill_2", &"skill_3", &"skill_4"]
 const SKILL_SIDE := 46.0
+const PATH_ROWS := [3.72, 4.5, 5.52, 6.3]  # path, its skill, the other skill, the other path
 const STAT_SIDE := 34.0
 
 var picked := ""
@@ -68,11 +69,14 @@ func _place() -> void:
 		else:
 			var row := 5.0
 			if n.has("path"):
-				row = 4.0 if n.path == Progression.specialization_choices()[0].id else 6.0
+				var first: bool = n.path == Progression.specialization_choices()[0].id
+				row = 4.0 if first else 6.0
+				if int(n.level) == 10:  # it shares the column with the paths
+					row = PATH_ROWS[1] if first else PATH_ROWS[2]
 			_add(n.id, _spot(int(n.level), row), SKILL_SIDE, Art.skill_icon(n.id))
 	var paths := Progression.specialization_choices()
 	for i in paths.size():
-		_add("path:" + paths[i].id, _spot(10, 4 + i * 2), SKILL_SIDE, null, paths[i].name)
+		_add("path:" + paths[i].id, _spot(10, PATH_ROWS[i * 3]), SKILL_SIDE, null, paths[i].name)
 	_add("signature", _spot(45, 5), SKILL_SIDE, Art.codex("kit/icons/exp.png"))
 
 
@@ -169,6 +173,9 @@ func _draw_links() -> void:
 		var from: Vector2 = _at[a]
 		var to: Vector2 = _at[b]
 		var bend := to.x - half
+		if from.x == to.x:
+			_map.draw_line(from, to, Palette.GOLD if lit else Color(Palette.ASHEN, 0.55), 2.0 if lit else 1.0)
+			return
 		_map.draw_polyline(PackedVector2Array([from, Vector2(bend, from.y), Vector2(bend, to.y), to]),
 			Palette.GOLD if lit else Color(Palette.ASHEN, 0.55), 2.0 if lit else 1.0)
 	for n in Progression.nodes().values():

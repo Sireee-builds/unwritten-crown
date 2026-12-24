@@ -62,7 +62,7 @@ A piece cannot be worn below its level. Brannoc's own work is bought with gold a
 | Level | Tier | Kind | Name | Strength | Trait |
 |---|---|---|---|---|---|
 | 10 | Uncommon | Spellbook | Book of Embers (Archmage) | +13 magic | Fire skills +8% damage |
-| 10 | Uncommon | Spellbook | Gravedigger's Notes (Necromancer) | +13 magic | Raised skeletons have 10% more health *(waits for the Necromancer's skills)* |
+| 10 | Uncommon | Spellbook | Gravedigger's Notes (Necromancer) | +13 magic | Raised skeletons have 10% more health |
 | 11 | Uncommon | Robe | Bluethread Robe (Archmage) | +5 defence, +37 health, +20 mana | +20 mana |
 | 11 | Uncommon | Robe | Mourning Robe (Necromancer) | +5 defence, +62 health | +25 health |
 | 12 | Uncommon | Boots | Wayfarer Boots | +3 defence, +2 agility | Move 4% faster |
@@ -74,7 +74,7 @@ A piece cannot be worn below its level. Brannoc's own work is bought with gold a
 | 20 | Rare | Spellbook | Codex of Storms (Archmage) | +24 magic | Chain Lightning jumps to 1 more enemy |
 | 20 | Rare | Spellbook | Book of Quiet Bones (Necromancer) | +24 magic | Every enemy you defeat gives back 3% health |
 | 21 | Rare | Robe | Starwoven Robe (Archmage) | +8 defence, +63 health | Mana Shield holds 15% more |
-| 21 | Rare | Robe | Gravecloth Robe (Necromancer) | +8 defence, +63 health | Life Drain heals 15% more *(waits for the Necromancer's skills)* |
+| 21 | Rare | Robe | Gravecloth Robe (Necromancer) | +8 defence, +63 health | Life Drain heals 15% more *(waits for that skill)* |
 | 22 | Rare | Boots | Windstep Boots | +5 defence, +4 agility | Blink is ready 15% sooner |
 | 23 | Rare | Hood | Seer's Hood | +9 magic defence, +31 mana | +5% critical chance |
 | 24 | Rare | Gloves | Frostbitten Gloves | +8 magic, +2 defence | Ice slows enemies for 1 second longer |
@@ -82,7 +82,7 @@ A piece cannot be worn below its level. Brannoc's own work is bought with gold a
 | 26 | Rare | Necklace | Warden's Pendant | +47 health, +3 vitality | Below 30% health: take 15% less damage |
 | 28 | Rare | Bracelet | Runed Bracelet | +5 defence, +31 mana | Skills are ready 5% sooner |
 | 30 | Epic | Spellbook | Astral Codex (Archmage) | +35 magic | +10% skill damage. Every fifth skill costs no mana |
-| 30 | Epic | Spellbook | Tome of Hollow Kings (Necromancer) | +35 magic | 1 more skeleton, and they hit 10% harder *(waits for the Necromancer's skills)* |
+| 30 | Epic | Spellbook | Tome of Hollow Kings (Necromancer) | +35 magic | 1 more skeleton, and they hit 10% harder |
 | 31 | Epic | Robe | Robe of the Ninth Star (Archmage) | +12 defence, +89 health, +60 mana | +60 mana. Mana comes back 15% faster |
 | 31 | Epic | Robe | Soulbinder Robe (Necromancer) | +12 defence, +169 health | +80 health. 5% of skill damage comes back as health |
 | 32 | Epic | Boots | Emberstride Boots | +7 defence, +5 agility | Move 7% faster. Dodging leaves fire behind |
@@ -92,7 +92,7 @@ A piece cannot be worn below its level. Brannoc's own work is bought with gold a
 | 36 | Epic | Necklace | Heart of the Grove | +123 health, +3 vitality | +60 health. Heals slowly, also in fights |
 | 38 | Epic | Bracelet | Oathkeeper | +7 defence, +41 mana | Take 6% less damage. Skills are ready 6% sooner |
 | 40 | Legendary | Spellbook | The First Spell (Archmage) | +46 magic | +18% skill damage. Meteor falls twice |
-| 40 | Legendary | Spellbook | The Book Without a Name (Necromancer) | +46 magic | 2 more skeletons. An enemy killed by a skill may rise for you *(waits for the Necromancer's skills)* |
+| 40 | Legendary | Spellbook | The Book Without a Name (Necromancer) | +46 magic | 2 more skeletons. An enemy killed by a skill may rise for you |
 | 41 | Legendary | Robe | Mantle of the Falling Sky (Archmage) | +15 defence, +115 health, +120 mana | +120 mana. A broken Mana Shield bursts and hurts everything near |
 | 41 | Legendary | Robe | Shroud of the Soul Sovereign (Necromancer) | +15 defence, +265 health | +150 health. Once every 3 minutes, death leaves you at 25% health instead |
 | 42 | Legendary | Boots | Steps of the Unseen | +9 defence, +7 agility | Move 10% faster. Blink can be used twice in a row |

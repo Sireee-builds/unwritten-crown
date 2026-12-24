@@ -1105,7 +1105,6 @@
     "summon_health": 0.1
    },
    "path": "necromancer",
-   "later": true,
    "recipe": {
     "gold": 75,
     "items": {
@@ -1639,7 +1638,6 @@
     "summon_damage": 0.1
    },
    "path": "necromancer",
-   "later": true,
    "recipe": {
     "gold": 540,
     "items": {
@@ -1920,7 +1918,6 @@
     "raise_on_kill": 0.2
    },
    "path": "necromancer",
-   "later": true,
    "recipe": {
     "gold": 940,
     "items": {
