@@ -134,9 +134,9 @@ static func _chain(p: Player, pw: float) -> void:
 	var next := SkillMoves.nearest(p, p._target_point(), 240.0)
 	if next != null and next.global_position.distance_to(p.global_position) > 260.0:
 		next = null
-	var hand := p.global_position + Player.CHEST + p.aim * 9.0
+	var hand := p.palm()
 	if next == null:
-		Bolt.strike(p._fx_parent(), hand, hand + p.aim * 95.0, 0.35)
+		Bolt.strike(p._fx_parent(), hand, p.global_position + Player.CHEST + p.aim * 104.0, 0.35)
 	while next != null and struck.size() < 4 + int(Progression.modifier("lightning_jumps")):
 		struck.append(next)
 		next = SkillMoves.nearest(p, struck.back().global_position, 130.0, struck)
@@ -149,7 +149,7 @@ static func _chain(p: Player, pw: float) -> void:
 		SkillMoves.later(p, 0.09 * i, func() -> void:
 			if not is_instance_valid(e) or not is_instance_valid(from):
 				return
-			var link := Bolt.strike(p._fx_parent(), from.global_position + Vector2(0, -16), e.global_position + Vector2(0, -14), 0.75 - 0.09 * i)
+			var link := Bolt.strike(p._fx_parent(), hand if from == p else from.global_position + Vector2(0, -16), e.global_position + Vector2(0, -14), 0.75 - 0.09 * i)
 			link.from = from
 			link.to = e
 			_shock(p, e.global_position + Vector2(0, -14), 14)
@@ -235,7 +235,7 @@ static func _spear(p: Player, pw: float) -> void:
 	wait.texture = load("res://assets/fx/bone_spear.png")
 	wait.hframes = 8
 	Hd.fit(wait, 1.0 / GreatFx.DOT)
-	wait.position = Player.CHEST + Vector2(0, -8) + p.aim * 6.0
+	wait.position = p.palm() - p.global_position + p.aim * 15.0
 	wait.rotation = p.aim.angle()
 	wait.z_index = 5
 	p.add_child(wait)
@@ -251,6 +251,7 @@ static func _spear(p: Player, pw: float) -> void:
 		wait.queue_free()
 		var spear := p.shoot("spear", p.aim, 0.0, {"knockback": 90.0, "stun": 0.3})
 		spear.data.mult = 2.3 * pw  # of the moment it was cast
+		spear._sprite.position.x += 15.0  # where it was waiting, before the palm
 		spear.pierce = true
 		spear.max_range = 380.0
 		spear.hit_enemy.connect(func(e: Enemy, _b: Projectile) -> void:

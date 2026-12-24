@@ -76,7 +76,7 @@ func _process(delta: float) -> void:
 
 
 func _hand() -> Vector2:
-	return _p.global_position + Player.CHEST + Vector2(0, -3) + _p.aim * 10.0
+	return _p.palm()
 
 
 func _stop() -> void:

@@ -33,6 +33,11 @@ func _run() -> void:
 		await _frames(3)
 		if "--skills" in OS.get_cmdline_user_args():
 			await _test_level_ten()
+		if "--looks" in OS.get_cmdline_user_args():
+			await _test_grown_looks()
+			print("%d passed, %d failed" % [_passed, _failed.size()])
+			get_tree().quit()
+			return
 		if "--paths" in OS.get_cmdline_user_args():
 			await _test_path_skills()
 			print("%d passed, %d failed" % [_passed, _failed.size()])
@@ -86,6 +91,7 @@ func _run() -> void:
 	await _test_tax_collectors()
 	await _test_level_ten()
 	await _test_path_skills()
+	await _test_grown_looks()
 	await _test_begin_and_continue()
 	_clean()
 	print("\n%d passed, %d failed" % [_passed, _failed.size()])
@@ -2326,6 +2332,44 @@ func _test_level_ten() -> void:
 
 
 ## What the Archmage and the Necromancer learn from level 15 to 50.
+func _test_grown_looks() -> void:
+	print("The clothes of levels 20, 30 and 50")
+	var p: Player = get_tree().current_scene.player
+	var kept: Dictionary = GameManager.character
+	for who in ["boy", "girl"]:
+		for path in ["archmage", "necromancer"]:
+			GameManager.character = CharacterFactory.create("Test", GameData.hero_look(who), "mage", ["agile", "brave"])
+			GameManager.character.level = 19
+			Progression.choose_specialization(path)
+			var ids := [["archmage20", 20], ["sage", 30], ["sage50", 50]] if path == "archmage" else [["necromancer20", 20], ["sovereign", 30], ["sovereign50", 50]]
+			for look: Array in ids:
+				var id: String = look[0]
+				GameManager.character.level = look[1] - 1
+				var early := Looks.wear(id)
+				GameManager.character.level = look[1]
+				check(not early and Looks.opened_at(look[1]).get("id", "") == id and Looks.wear(id), "%s %s opens at level %d" % [who, id, look[1]])
+				p.refresh_gear()
+				await _frames(2)
+				var wrong := []
+				for way: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.RIGHT, Vector2.LEFT]:
+					p.rig.face(way)
+					for spell in ["attack", "firebolt", "meteor", "mana_shield"]:
+						var wait: float = p.rig.attack(0.6) if spell == "attack" else p.rig.skill(spell)
+						p.rig._swing = wait + 0.005
+						var move: String = "throw" if p.rig._swing_sheet == "attack" else p.rig._swing_sheet
+						var at := p.rig.casting_point()
+						if p.rig._swing_frame() != p.rig._goes(move, p.rig._swing_row) or at.y > -20.0 or at.y < -62.0 or absf(at.x) > 32.0 or (move == "throw" and way.x * at.x < 0.0):
+							wrong.append([way, spell, at])
+				check(p.rig.is_grown() and wrong.is_empty(), "every spell leaves the open hands %s" % [wrong])
+				check(p._look_auras[0].visible == (look[1] == 50), "only level 50 has an aura")
+			GameManager.character.level = 32
+			check(Looks.best().level == 30 and Looks.wear(ids[0][0]) and Looks.current().id == ids[0][0], "older clothes can be worn again")
+	p.rig._swing = -1.0
+	GameManager.character = kept
+	p.refresh_gear()
+	check(not p._look_auras[0].visible, "and the aura goes with the clothes")
+
+
 func _test_path_skills() -> void:
 	print("The skills of the two paths")
 	var world := get_tree().current_scene

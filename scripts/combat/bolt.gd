@@ -35,7 +35,7 @@ func _process(delta: float) -> void:
 		queue_free()
 		return
 	if is_instance_valid(from):
-		_a = from.global_position + Vector2(0, -16)
+		_a = (from as Player).palm() if from is Player else from.global_position + Vector2(0, -16)
 	if is_instance_valid(to):
 		_b = to.global_position + Vector2(0, -14)
 	if _next <= 0.0:

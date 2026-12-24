@@ -5,7 +5,7 @@ extends Sprite2D
 
 const RATE := 20.0
 const STAYS := 1.8
-const PLACE := [Vector2(17, -25), Vector2(16, -30), Vector2(19, -26)]  # facing down, up, side
+const PLACE := [Vector2(17, -24), Vector2(16, -28), Vector2(18, -22)]  # facing down, up, side
 
 var _open := 0.0  # 0 is away, 8 is open
 var _wanted := 0.0
@@ -17,6 +17,7 @@ func _ready() -> void:
 	hframes = 16
 	visible = false
 	Hd.fit(self, 2.4)
+	show_behind_parent = true  # the hand that casts goes over the page
 
 
 func open() -> void:
@@ -39,5 +40,4 @@ func _process(delta: float) -> void:
 	var left := rig.facing == CharacterRig.Facing.LEFT
 	var place: Vector2 = PLACE[rig._row()]
 	position = Vector2(-place.x if left else place.x, place.y + sin(_t * 3.0) * 1.5)
-	show_behind_parent = rig.seen_from_behind()
 	modulate.a = get_parent().rig.modulate.a

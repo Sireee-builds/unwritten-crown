@@ -166,9 +166,9 @@ func _look_tile(look: Dictionary) -> Button:
 			changed.emit()
 		_rebuild())
 	var rig := CharacterRig.new()
-	Looks.dress(rig, look)
+	Looks.dress(rig, look, "", true)
 	rig.position = Vector2(49, 104)
-	rig.scale = Vector2(2, 2)
+	rig.scale = Vector2.ONE * (1.8 if rig.is_grown() else 2.0)
 	rig.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if not unlocked:
 		rig.modulate = Color(0.08, 0.08, 0.1)
