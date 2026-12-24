@@ -62,9 +62,9 @@ const SKILLS := {"sword": {"heavy_strike": "heavy", "shield_guard": "guard", "co
 		"wall_of_fire": "raise", "starfall": "raise", "mana_shield": "channel", "arcane_surge": "channel", "frozen_ring": "channel"}}
 ## Where a caster's hands are while the light gathers: down, up, side (facing right).
 const HANDS := {
-	"attack": [[Vector2(-10, -34)], [Vector2(4, -36)], [Vector2(-11, -38)]],
-	"throw": [[Vector2(-10, -34)], [Vector2(4, -36)], [Vector2(-11, -38)]],
-	"raise": [[Vector2(-14, -42), Vector2(14, -42)], [Vector2(-13, -43), Vector2(13, -43)], [Vector2(-9, -42), Vector2(8, -44)]],
+	"attack": [[Vector2(-10, -39)], [Vector2(-11, -36)], [Vector2(-8, -38)]],
+	"throw": [[Vector2(-10, -39)], [Vector2(-11, -36)], [Vector2(-8, -38)]],
+	"raise": [[Vector2(-14, -42), Vector2(14, -42)], [Vector2(-13, -43), Vector2(13, -43)], [Vector2(9, -43), Vector2(14, -42)]],
 	"channel": [[Vector2(0, -30)], [Vector2(0, -32)], [Vector2(6, -31)]],
 }
 const HEAVY_HIT := {"boy_1": [2, 3, 3], "girl_1": [2, 2, 3]}  # the frame that lands Heavy Strike

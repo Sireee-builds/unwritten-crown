@@ -21,7 +21,9 @@ from PIL import Image
 W, H, FEET, GROUND = 144, 136, 112, 45
 WAYS = ["south", "north", "east", "south-east", "north-east"]
 # Frames drawn wrong, and the ones shown in their place.
-INSTEAD = {"dodge/north": {6: 1, 7: 0}}
+INSTEAD = {"raise/south": {2: 6}}
+# Movements that were drawn again under another name.
+AGAIN = {"throw/south": "throw2", "dodge/south": "dodge2"}
 
 
 def clean(im):
@@ -51,7 +53,8 @@ def clean(im):
 
 def clip(z, name, way):
     names = z.namelist()
-    for folder in ("%s_%s/%s" % (name, way, way), "%s/%s" % (name, way)):
+    drawn = AGAIN.get("%s/%s" % (name, way), name)
+    for folder in ("%s_%s/%s" % (drawn, way, way), "%s/%s" % (name, way)):
         found = sorted(n for n in names if "/animations/%s/" % folder in n and n.endswith(".png"))
         if found:
             break
