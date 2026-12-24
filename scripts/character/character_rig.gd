@@ -93,6 +93,7 @@ func build(appearance: Dictionary, class_id: String, gear := {}, villager := fal
 		_hero = {}
 		_swing = -1.0
 		_roll = -1.0
+		_frame = 0  # the painted sheets are longer than the ones built here
 	var dressed := class_id != "" and not villager
 	_material.set_shader_parameter("skin_ramp", GameData.ramp("skin_tone", appearance.get("skin_tone", "")))
 	_material.set_shader_parameter("hair_ramp", GameData.ramp("hair_color", appearance.get("hair_color", "")))

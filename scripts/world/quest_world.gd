@@ -15,6 +15,7 @@ var _open: Array[StringName] = []  # quests on offer, to tell of the new ones
 
 func _ready() -> void:
 	QuestManager.quest_started.connect(func(id: StringName) -> void:
+		QuestManager.record("visit", world.current_area)  # they may be standing there already
 		_populate(id)
 		_refresh_spots())
 	QuestManager.quest_progressed.connect(func(_id: StringName) -> void: _refresh_spots())
@@ -127,9 +128,14 @@ func places() -> Array[Vector2]:
 						if a.name == goal.target:
 							out.append(_rect(a.rect).get_center())
 				"kill":
-					for s: Dictionary in def.get("spawns", []):
-						if s.tag == goal.target:
-							out.append(_rect(s.rect).get_center())
+					var there: Array = def.get("spawns", []).filter(func(s: Dictionary) -> bool: return s.tag == goal.target)
+					if there.is_empty():  # an ordinary creature: where it lives closest to the hero
+						there = world.map.enemy_zones.filter(func(z: Dictionary) -> bool: return z.enemy == goal.target)
+						var from: Vector2 = world.map_position()
+						there.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _rect(a.rect).get_center().distance_squared_to(from) < _rect(b.rect).get_center().distance_squared_to(from))
+						there.resize(mini(1, there.size()))
+					for s: Dictionary in there:
+						out.append(_rect(s.rect).get_center())
 	return out
 
 

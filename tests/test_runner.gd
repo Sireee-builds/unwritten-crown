@@ -950,6 +950,21 @@ func _test_story() -> void:
 	await _frames(2)
 	check(QuestManager.is_met(&"q018_teeth_in_the_dark", 1) and not QuestManager.is_met(&"q018_teeth_in_the_dark", 0), "beating it counts for the quest")
 	check(not world.quests.places().is_empty(), "the maps show where to go")
+	QuestManager.start(&"q002_first_blood")
+	check(world.quests.places().size() == 3, "and where ordinary creatures live (%d)" % world.quests.places().size())
+	for q in ["q003_tusks_in_the_turnips", "q009_ore_for_the_forge", "q010_slime_for_the_quench", "q011_wool_and_wolves"]:
+		QuestManager.start(StringName(q))
+	await _frames(2)
+	check(world.hud._tracker.get_parent().get_global_rect().end.y < 560.0, "many quests still fit on the screen")
+	# a boar hit from inside the farm's edge fights back instead of healing
+	p.position = Vector2(2568, 1519)
+	var boar: Enemy = world.spawn_enemy("wild_boar", 4, Vector2(2495, 1420), Rect2(2440, 1380, 120, 80))
+	await _frames(3)
+	boar.take_hit(20, false, p.position)
+	await _frames(20)
+	check(world.in_safe_zone(p.position) and boar.hp < boar.max_hp and boar.state != Enemy.State.RETURN, "a boar hit from the farm does not heal at once")
+	boar.queue_free()
+	p.position = Vector2(1702, 2060)
 	# after dark
 	QuestManager.start(&"n03_the_howling_hour")
 	QuestManager.start(&"n02_moonpetals")
@@ -979,6 +994,56 @@ func _test_story() -> void:
 	spots[0].interact(world)
 	check(QuestManager.is_met(&"q013_the_missing_cart", 0) and world.hud._dialogue.visible, "searching it tells and counts")
 	world.hud.close_dialogue()
+	# saying no to one quest lets the others be heard, and E does what the only button says
+	var hunter: Npc = get_tree().get_nodes_in_group("npcs").filter(func(n: Node) -> bool: return n.npc_id == "hunter")[0]
+	var asks := func() -> StringName:
+		world.hud.open_npc(hunter)
+		while world.hud._dlg_pages.size() > 0:
+			world.hud._next_page()
+		return world.hud._dlg_buttons[0][1].get_bound_arguments()[0]
+	QuestManager._states[&"q006_break_the_camp"] = QuestManager.State.COMPLETED
+	QuestManager._states[&"q002_first_blood"] = QuestManager.State.INACTIVE
+	var heard := []
+	for turn in 3:
+		heard.append(asks.call())
+		world.hud._dlg_buttons.filter(func(b: Array) -> bool: return b[0] == "Not now")[0][1].call()
+	check(heard[0] != heard[1], "a quest turned down makes room for the next one %s" % [heard])
+	QuestManager.start(heard[0])
+	for o: Dictionary in QuestManager.definition(heard[0]).objectives:
+		QuestManager.record(o.type, o.target, int(o.count))
+	asks.call()
+	world.hud._dialogue.finish_words()
+	var press := InputEventAction.new()
+	press.action = "interact"
+	press.pressed = true
+	world.hud._unhandled_input(press)
+	check(QuestManager.state(heard[0]) == QuestManager.State.COMPLETED, "E on the last page hands the quest in")
+	world.hud.close_dialogue()
+	# what a quest takes away must still be in the bag
+	QuestManager._states[&"q009_ore_for_the_forge"] = QuestManager.State.INACTIVE
+	InventoryManager.add_item(&"copper_ore", 5)
+	QuestManager.start(&"q009_ore_for_the_forge")
+	var full := QuestManager.is_ready(&"q009_ore_for_the_forge")
+	Shop.sell("copper_ore")
+	check(full and not QuestManager.is_ready(&"q009_ore_for_the_forge"), "ore that was sold does not count for the quest")
+	# the fallen open no windows
+	p.state = Player.State.DEAD
+	press.action = "journal"
+	world.hud._unhandled_input(press)
+	check(not world.hud.is_modal(), "no window opens while the hero is down")
+	p.state = Player.State.NORMAL
+	world.hud._unhandled_input(press)
+	check(world.hud._journal.visible and not world.hud._tracker_head.visible, "the quests on screen make room for a window")
+	world.hud.toggle_journal()
+	# leaving asks first, unless the game was just saved
+	world.hud.toggle_menu()
+	var left := [0]
+	world.hud._show_leave_page(func() -> void: left[0] += 1)
+	var asked: int = left[0]
+	world.hud._saved = true
+	world.hud._show_leave_page(func() -> void: left[0] += 1)
+	check(asked == 0 and left[0] == 1, "leaving without a save is asked about first")
+	world.hud.toggle_menu()
 	# the elder with a finished and an unfinished quest: the finished one first
 	QuestManager._states[&"q004_eyes_on_the_forest"] = QuestManager.State.INACTIVE
 	QuestManager.start(&"q004_eyes_on_the_forest")

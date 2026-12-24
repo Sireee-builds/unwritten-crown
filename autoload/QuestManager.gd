@@ -15,6 +15,10 @@ var _tracked: Array[StringName] = []
 var _progress: Dictionary = {}  # quest_id -> Array[int], one count per objective
 
 
+func _ready() -> void:
+	InventoryManager.item_changed.connect(_on_item_changed)
+
+
 func state(quest_id: StringName) -> State:
 	return _states.get(quest_id, State.INACTIVE)
 
@@ -115,6 +119,20 @@ func fail(quest_id: StringName) -> bool:
 	_tracked.erase(quest_id)
 	quest_failed.emit(quest_id)
 	return true
+
+
+## What a quest will take away has to be in the bag still: selling it, or handing
+## it to somebody else, takes it off the count.
+func _on_item_changed(item: StringName, left: int) -> void:
+	for id in ids_in_state(State.ACTIVE):
+		var def := definition(id)
+		if not def.get("consume", false):
+			continue
+		var counts: Array = _progress.get(id, [])
+		for i in mini(counts.size(), def.objectives.size()):
+			if def.objectives[i].type == "gather" and StringName(def.objectives[i].target) == item and counts[i] > left:
+				counts[i] = left
+				quest_progressed.emit(id)
 
 
 ## Counts an event toward every active quest that wants it.
