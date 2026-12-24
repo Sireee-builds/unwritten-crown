@@ -10,7 +10,7 @@ You are painting art for **The Unwritten Crown**, a 2D dark fantasy action RPG m
 
 **Already painted and approved, do not paint again:** `props/stone_bridge.png`, `props/watermill.png`, `props/mine_entrance.png`, `props/swamp_tree.png`, `props/broken_king_statue.png`, `ground/snow.png`, `props/castle_front.png`, `props/city_house_blue.png`, `props/robe_maker.png`, `props/city_forge.png`, `props/chest_city.png`, `props/chest_city_open.png`, `interiors/room_throne.png`, `portraits/guild_master.png`.
 
-**Also keep `props/demon_portal.png` as it is.** It will be animated elsewhere. If you still have the picture of the **fire cauldron** (a round bowl of black rock with horns, chains and red fire), save it as `props/fire_cauldron.png` with a transparent background. Do not paint a new one.
+**Also keep `props/demon_portal.png` as it is.** It will be animated elsewhere. The fire cauldron is finished as well: do not paint one.
 
 ## Rules (read first)
 

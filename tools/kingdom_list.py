@@ -221,8 +221,8 @@ FX = ["Arrow in flight", "Thrown knife", "Thrown rock", "Troll ground quake", "O
 UI = ["Kingdom map picture", "Land crest: Royal Fields", "Land crest: Ironridge", "Land crest: Shadowfen", "Land crest: Ashenfall", "Land crest: Crownlands", "Valedorn city crest", "Boss health bar frame", "Poison mark", "Curse mark", "Burning mark",
       "Reputation badges (5 ranks)", "Guild rank badges (4 ranks)", "Loading picture: the city", "Ending picture: wear the crown", "Ending picture: share the crown", "Ending picture: break the crown"]
 # These move in the game, so PixelLab draws them; their numbers on Codex's list stay empty.
-MOVING = [("demon_portal", "Demon portal", "the red fire turns inside the ring. Codex's picture is the first frame"),
-          ("fire_cauldron", "Fire cauldron", "a horned black rock bowl with chains, for Ashenfall; the red fire burns. After `docs/samples/kingdom_fire_cauldron.png`"),
+MOVING = [("demon_portal", "Demon portal", "the red fire turns inside the ring. **Drawn** ✓"),
+          ("fire_cauldron", "Fire cauldron", "a horned black rock bowl with chains, for Ashenfall; the red fire burns. **Drawn** ✓"),
           ("brazier", "Brazier", "an iron fire bowl; the flames burn. Coloured green, red or purple by the game"),
           ("fountain", "Fountain", "the market's fountain; the water runs and splashes"),
           ("royal_banner", "Royal banner on a pole", "dark red with the gold tree; waves in the wind"),
@@ -309,7 +309,7 @@ def art_list():
     o += ["", "## Made with PixelLab, besides the monsters"]
     o += ["", "### Props that move: %d" % len(MOVING), "", "| No. | What | How it moves |", "|---|---|---|"]
     o += ["| MV-%02d | %s | %s |" % (i + 1, m[1], m[2]) for i, m in enumerate(MOVING)]
-    o += ["", "The game moves these by itself, for no credits: the lava, the watermill's wheel, the forge's fire and smoke, and everything that glows (crystals, rune circle, thrones, windows)."]
+    o += ["", "The two that are drawn cost 13 credits, tries included; their frames are in `hero_source/kingdom_moving/`.", "", "The game moves these by itself, for no credits: the lava, the watermill's wheel, the forge's fire and smoke, and everything that glows (crystals, rune circle, thrones, windows)."]
     for code, name, things in (("PE", "People who walk and talk", PEOPLE), ("FX", "Attack effects of monsters and bosses", FX), ("GA", "Things to gather", GATHER), ("LO", "Item pictures", LOOT), ("UI", "Menus, map and story pictures", UI)):
         o += ["", "### %s: %d" % (name, len(things)), "", "| No. | What |", "|---|---|"]
         o += ["| %s-%02d | %s |" % (code, i + 1, t) for i, t in enumerate(things)]
@@ -335,7 +335,7 @@ def codex_prompt():
          "2. After each section, make its preview sheet and push (rule 11). Do not wait for an answer: go on with the next section until everything is done.",
          "3. If a file from the list is already in `codex_assets/batch6/`, keep it and go on with the next one.", "",
          "**Already painted and approved, do not paint again:** " + ", ".join("`%s/%s.png`" % d for d in done) + ".", "",
-         "**Also keep `props/demon_portal.png` as it is.** It will be animated elsewhere. If you still have the picture of the **fire cauldron** (a round bowl of black rock with horns, chains and red fire), save it as `props/fire_cauldron.png` with a transparent background. Do not paint a new one.", "",
+         "**Also keep `props/demon_portal.png` as it is.** It will be animated elsewhere. The fire cauldron is finished as well: do not paint one.", "",
          "## Rules (read first)", "",
          "1. Work on the branch you already have, `codex-assets-batch6`, and first bring the newest `main` into it: `git fetch origin`, `git switch codex-assets-batch6`, `git merge origin/main`. Save everything under `codex_assets/batch6/`.",
          "2. **Do not change anything outside `codex_assets/batch6/`.** No game code, no existing images.",
