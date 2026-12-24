@@ -14,6 +14,7 @@ enum State { NORMAL, DODGE, DASH, DEAD, LEAP }
 
 const TOUCH_REACH := 220.0  # how far aimed skills and the finger controls look
 const MOVES := ["blink"]  # skills that carry the hero
+const ROOTED := ["ultimate"]  # movements that keep the hero where they stand
 const BASE_SPEED := 88.0
 const ATTACK_WALK := 0.35  # how much of that is left while swinging
 const CAST_WALK := 0.6  # a mage casts on the move
@@ -39,6 +40,9 @@ const ULTIMATE := 4
 const CAST_TINT := {
 	"basic": Color(0.7, 0.88, 1.0), "firebolt": Color(1.0, 0.68, 0.3), "meteor": Color(1.0, 0.55, 0.25), "raise_skeleton": Color(0.78, 0.45, 1.0), "wall_of_fire": Color(1.0, 0.55, 0.25),
 	"ice_shard": Color(0.65, 0.97, 1.0), "frozen_ring": Color(0.65, 0.97, 1.0), "mana_shield": Color(0.55, 0.75, 1.0), "arcane_surge": Color(0.8, 0.65, 1.0),
+	"chain_lightning": Color(0.6, 0.8, 1.0), "arcane_beam": Color(0.7, 0.85, 1.0), "starfall": Color(1.0, 0.9, 0.6),
+	"life_drain": Color(1.0, 0.4, 0.45), "bone_spear": Color(0.8, 0.5, 1.0), "curse_of_decay": Color(0.6, 1.0, 0.55), "corpse_explosion": Color(0.78, 0.45, 1.0),
+	"wraith_form": Color(0.6, 1.0, 0.65), "army_of_the_dead": Color(0.6, 1.0, 0.65),
 }
 
 var world: Node  # the Greenfield scene, for spawning effects
@@ -62,6 +66,7 @@ var _since_hurt := 99.0
 var _regen_acc := 0.0
 var _step_time := 0.0
 var _guaranteed_crit := 0.0
+var element := ""  # of the last spell, for the Astral Sage
 var mark := {}  # Death Mark: {enemy, damage, left}
 var _still := 0.0  # seconds spent standing still
 var _leap := {}  # {from, to, time, height, then}
@@ -126,7 +131,7 @@ func _ready() -> void:
 
 ## Redraws the character with what they are wearing.
 func refresh_gear() -> void:
-	GreatFx.warm(Equipment.path())
+	GreatFx.warm()
 	Looks.dress(rig, {}, trial_class)
 
 
@@ -176,12 +181,12 @@ func is_alive() -> bool:
 
 
 func is_invulnerable() -> bool:
-	return _invuln > 0.0 or state == State.DODGE
+	return _invuln > 0.0 or state == State.DODGE or buffs.has("wraith_form")
 
 
 func speed() -> float:
 	return BASE_SPEED * float(ch().get("move_speed", 1.0)) \
-		* (1.0 + 0.004 * Equipment.bonus("agility") + Progression.modifier("speed_bonus"))
+		* (1.0 + 0.004 * Equipment.bonus("agility") + Progression.modifier("speed_bonus") + (WraithForm.FASTER if buffs.has("wraith_form") else 0.0))
 
 
 ## "m" or "f": which recorded voice this character speaks with.
@@ -276,6 +281,8 @@ func _physics_process(delta: float) -> void:
 	var input := _move_input()
 	match state:
 		State.NORMAL:
+			if rig.skill_shown() in ROOTED and rig.is_busy():
+				input = Vector2.ZERO
 			var target := input * speed() * (1.0 if not rig.is_attacking() else CAST_WALK if rig.is_caster() else ATTACK_WALK)
 			var rate := ACCEL if input != Vector2.ZERO else FRICTION
 			velocity = velocity.move_toward(target, rate * delta)
@@ -358,12 +365,12 @@ func _tick(delta: float) -> void:
 		_ward.turn(aim)
 	if _bubble != null and is_instance_valid(_bubble) and (not (buffs.has("mana_shield") or buffs.has("dawn")) or state == State.DEAD):
 		_bubble.finish()
-	_aura.visible = buffs.keys().any(func(b: String) -> bool: return not b in ["hidden", "vanished", "mana_shield", "dawn"])
-	if buffs.has("arcane_surge") or buffs.has("shadow_double"):
+	_aura.visible = buffs.keys().any(func(b: String) -> bool: return not b in ["hidden", "vanished", "mana_shield", "dawn", "arcane_surge", "wraith_form"])
+	if buffs.has("elements") or buffs.has("shadow_double"):
 		_aura.texture = load("res://assets/fx/ring_arcane.png")
 	elif not buffs.is_empty():
 		_aura.texture = load("res://assets/fx/ring_gold.png")
-	rig.modulate.a = 0.0 if buffs.has("vanished") else 0.35 if buffs.has("hidden") else 0.55 if (state == State.DODGE and not rig.is_rolling()) or (_invuln > 0.0 and int(_invuln * 20) % 2 == 0) else 1.0
+	rig.modulate.a = 0.0 if buffs.has("vanished") or buffs.has("wraith_form") else 0.35 if buffs.has("hidden") else 0.55 if (state == State.DODGE and not rig.is_rolling()) or (_invuln > 0.0 and int(_invuln * 20) % 2 == 0) else 1.0
 	if state == State.DEAD:
 		return
 	_regen_acc += delta
@@ -548,8 +555,12 @@ func _strike(spec: Dictionary) -> void:
 			_strikes += 1
 			var every := int(Progression.modifier("triple_bolt"))
 			for turn in ([-0.2, 0.0, 0.2] if every > 0 and _strikes % every == 0 else [0.0]):
-				var ball := shoot("light" if rig.is_caster() else "bolt", aim.rotated(turn), spec.power, {"basic": true})
-				ball._sprite.modulate = _light() if Equipment.path() == "necromancer" else Color.WHITE
+				var kind := PathMoves.ball(rig.is_caster())
+				var ball := shoot(kind, aim.rotated(turn), spec.power, {"basic": true})
+				if kind in ["star", "skull"]:
+					PathMoves.bursts(self, ball, kind)
+				elif Equipment.path() == "necromancer":
+					ball._sprite.modulate = _light()
 			AudioManager.play_sfx(&"cast", 0.1)
 	_trail_drawn = false
 
@@ -560,6 +571,11 @@ func use_ability(index: int, dir: Vector2) -> bool:
 	if a.is_empty() or state != State.NORMAL or rig.is_busy():
 		return false
 	if cooldown_left(a.id) > 0.0 or mp() < cost_of(a):
+		return false
+	if a.id == "corpse_explosion" and PathMoves.bodies(self).is_empty():
+		if cooldown_left("_no_bodies") <= 0.0 and world != null and world.get("hud") != null:
+			cooldowns["_no_bodies"] = 2.5
+			world.hud.toast("No fallen enemy nearby")
 		return false
 	_open_book()
 	_paid = cost_of(a)
@@ -579,6 +595,7 @@ func use_ability(index: int, dir: Vector2) -> bool:
 			SkillFx.casting(self, rig.casting_hands(), CAST_TINT.get(a.id, CAST_TINT.basic), rig.seen_from_behind())
 	elif a.id != "blink":
 		rig.attack(0.65, true)
+	PathMoves.mix(self, a.id)
 	_power = _might(a.id)
 	Progression.record_use(a.id)
 	# skills learned later share the "Take this!" shout
@@ -941,6 +958,8 @@ func deal(e: Node, mult: float, opts := {}) -> int:
 		mult *= 2.0
 	if buffs.has("war_cry") or buffs.has("arcane_surge"):
 		mult *= 1.25
+	if buffs.has("elements"):
+		mult *= 1.0 + PathMoves.MIX_BONUS
 	if _still >= 1.0 and Progression.knows("steady_hands"):
 		mult *= 1.15
 	if e.hp >= e.max_hp and Progression.knows("first_blood"):
@@ -979,7 +998,7 @@ func deal(e: Node, mult: float, opts := {}) -> int:
 		heal(r.amount * Progression.modifier("lifesteal"))
 	if not e.is_alive() and Progression.modifier("kill_heal") > 0.0:
 		heal(max_hp() * Progression.modifier("kill_heal"))
-	if not e.is_alive() and not opts.has("basic") and randf() < Progression.modifier("raise_on_kill") and Skeleton.all(self).size() < Skeleton.most():
+	if not e.is_alive() and not opts.has("basic") and randf() < Progression.modifier("raise_on_kill") and Skeleton.knights(self).size() < Skeleton.most():
 		Skeleton.raise(self, e.global_position, 1.0)
 	if mark.get("enemy") == e:
 		mark.damage += r.amount
@@ -988,8 +1007,8 @@ func deal(e: Node, mult: float, opts := {}) -> int:
 			if is_instance_valid(e) and e.is_alive():
 				_fx("slash", e.global_position + Vector2(0, -10), aim.angle() + 0.6, 0.6, SkillMoves.SHADE)
 				deal(e, mult * 0.4, {"echo": true, "knockback": 10.0}))
-	if not e.is_alive() and Progression.knows("mana_well"):
-		_set_mp(mp() + int(ceil(max_mp() * 0.05)))
+	if not e.is_alive():
+		PathMoves.reap(self, e.global_position)
 	return r.amount
 
 

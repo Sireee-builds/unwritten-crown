@@ -179,9 +179,13 @@ func _draw_links() -> void:
 		_map.draw_polyline(PackedVector2Array([from, Vector2(bend, from.y), Vector2(bend, to.y), to]),
 			Palette.GOLD if lit else Color(Palette.ASHEN, 0.55), 2.0 if lit else 1.0)
 	for n in Progression.nodes().values():
+		var after := false  # on its own path already
 		for need in n.needs:
-			link.call(need, n.id)
-		if n.has("path"):
+			var other := str(Progression.node(need).get("path", ""))
+			if not n.has("path") or other == "" or other == n.path:
+				link.call(need, n.id)
+				after = after or other != ""
+		if n.has("path") and not after:
 			link.call("path:" + n.path, n.id)
 	var first := ""
 	for n in Progression.nodes().values():
@@ -327,9 +331,13 @@ func _explain_path(id: String) -> void:
 			continue
 		_title(s.name, "Path  ·  level %d  ·  free" % int(Progression.skills().specialization_level))
 		_text(s.description)
-		for n in Progression.nodes().values():
-			if n.get("path", "") == id:
+		var leads := Progression.nodes().values().filter(func(n: Dictionary) -> bool: return n.get("path", "") == id)
+		if leads.size() < 3:
+			for n: Dictionary in leads:
 				_text("Leads to %s at level %d: %s" % [n.name, int(n.level), n.description], Palette.DISABLED_TEXT.lightened(0.25))
+		else:
+			_text("Its own skills:", Palette.DISABLED_TEXT.lightened(0.25))
+			_text("\n".join(leads.map(func(n: Dictionary) -> String: return "%d  %s" % [int(n.level), n.name])), Palette.DISABLED_TEXT.lightened(0.25))
 		var mine := str(Progression.specialization().get("id", ""))
 		if mine == id:
 			_text("This is your path.", Palette.GOLD)

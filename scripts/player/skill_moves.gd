@@ -1,6 +1,7 @@
 class_name SkillMoves
 extends RefCounted
-## The skills learned in the tree from level 15 on, and the ultimates.
+## The skills learned in the tree from level 15 on, and the ultimates. Those of
+## the Archmage and the Necromancer are in path_moves.gd.
 ## Names and numbers shown to the player are in data/progression/skills.json;
 ## keep the two in step. `pw` is the skill's strength from its rank.
 
@@ -117,72 +118,12 @@ static func use(p: Player, id: String) -> bool:
 					fall(p, a.global_position + scatter(95.0), Color(0.95, 0.9, 0.75))
 				AudioManager.play_sfx(&"bow", 0.2))
 		# --- mage
-		"chain_lightning":
-			var from := at + Player.CHEST
-			var struck := []
-			var next := nearest(p, p._target_point(), 240.0)
-			if next == null or next.global_position.distance_to(at) > 260.0:
-				bolt(p, from, from + p.aim * 90.0)
-			while next != null and struck.size() < 4 + int(Progression.modifier("lightning_jumps")):
-				var chest: Vector2 = next.global_position + Vector2(0, -10)
-				bolt(p, from, chest)
-				struck.append(next)
-				var here: Vector2 = next.global_position
-				p.deal(next, 1.5 * pw, {"stun": 0.3})
-				from = chest
-				next = nearest(p, here, 130.0, struck)
-			AudioManager.play_sfx(&"ice")
 		"blink":
 			SkillFx.flash(p._fx_parent(), at)
 			p.global_position = reachable(p, at + p.aim * 140.0, 140.0)
 			p._invuln = maxf(p._invuln, 0.35)
 			SkillFx.flash(p._fx_parent(), p.global_position)
 			AudioManager.play_sfx(&"cast")
-		"wall_of_fire":
-			var side := p.aim.orthogonal() * 150.0
-			var wall := area(p, at + p.aim * 64.0 - side / 2.0, 14.0, 5.0, 0.5, Color(1.0, 0.45, 0.15), func(a: SkillArea) -> void:
-				for e in a.enemies():
-					p.deal(e, 0.6 * pw, {"burn": 2, "knockback": 20.0})
-				for i in 8:
-					var f := Fx.anim(p._fx_parent(), "fire", a.global_position + a.line * (i + 0.5) / 8.0, -PI / 2, 1.8, Color.WHITE, 9.0)
-					f.z_index = 2)
-			wall.line = side
-			AudioManager.play_sfx(&"fire")
-		"arcane_surge":
-			p._buff("arcane_surge", 8.0)
-		"frozen_ring":
-			hit_around(p, at, 92.0, 1.8 * pw, {"stun": 2.0, "slow": 4.0, "knockback": 0.0})
-			for i in 10:
-				p._fx("ice", at + Vector2.from_angle(TAU * i / 10) * Vector2(62, 44), 0, 0.9)
-			AudioManager.play_sfx(&"ice")
-			shake(p, 0.4)
-		"arcane_beam":
-			var beam := area(p, at, 9.0, 3.0, 0.3, Color(0.55, 0.6, 1.0), func(a: SkillArea) -> void:
-				for e in a.enemies():
-					p.deal(e, 0.3 * pw, {"knockback": 6.0}))
-			beam.solid = 0.5
-			beam.line = p.aim * 240.0
-			beam.z_index = 4
-			beam.on_draw = func(a: SkillArea, _delta: float) -> void:
-				if not p.is_alive():
-					a.queue_free()
-					return
-				if not p.use_test_input:
-					p._face_attack(p._mouse_aim())
-				a.global_position = p.global_position + Vector2(0, -16)
-				a.line = p.aim * 240.0
-			AudioManager.play_sfx(&"cast")
-		"starfall":
-			for i in 7:
-				later(p, 0.28 * i, func() -> void:
-					var near := around(p, p.global_position, 190.0)
-					var spot: Vector2 = near.pick_random().global_position if not near.is_empty() else p.global_position + scatter(130.0)
-					fall(p, spot, Color(1.0, 0.6, 0.3), 5.0)
-					later(p, 0.16, func() -> void:
-						hit_around(p, spot, 60.0, 10.0 / 7.0 * pw, {"burn": 2, "knockback": 60.0})
-						burst(p, spot, 30.0, "fire", 6)
-						AudioManager.play_sfx(&"fire", 0.1)
-						shake(p, 0.5)))
 		# --- assassin
 		"throwing_knives":
 			for i in 3:
@@ -281,7 +222,7 @@ static func use(p: Player, id: String) -> bool:
 				AudioManager.play_sfx(&"slam")
 				shake(p, 1.0))
 		_:
-			return false
+			return PathMoves.use(p, id)
 	return true
 
 
@@ -366,17 +307,6 @@ static func _streak(p: Player, points: PackedVector2Array, width: float, color: 
 	tw.tween_property(l, "modulate:a", 0.0, time)
 	tw.tween_callback(l.queue_free)
 	return l
-
-
-## A jagged flash of lightning.
-static func bolt(p: Player, from: Vector2, to: Vector2) -> void:
-	var pts := PackedVector2Array([from])
-	var side := (to - from).orthogonal().normalized()
-	for i in range(1, 7):
-		pts.append(from.lerp(to, i / 7.0) + side * randf_range(-7, 7))
-	pts.append(to)
-	_streak(p, pts, 5.0, Color(0.5, 0.65, 1.0, 0.5), 0.3)
-	_streak(p, pts, 1.6, Color(0.92, 0.96, 1.0), 0.3)
 
 
 ## Something dropping out of the sky.

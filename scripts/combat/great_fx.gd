@@ -7,13 +7,23 @@ extends Sprite2D
 const SHEETS := {  # columns, how many of them are the opening, drawings a second
 	"star_circle": [22, 6, 18.0], "soul_circle": [22, 6, 18.0], "meteor": [8, 0, 16.0],
 	"meteor_blast": [12, 12, 14.0], "meteor_crater": [1, 0, 1.0], "meteor_fire": [8, 0, 12.0], "grave": [16, 8, 18.0],
+	"zap": [9, 9, 16.0], "frost": [1, 0, 1.0], "surge_aura": [8, 0, 10.0], "fire_wall": [16, 8, 13.0], "nova": [13, 13, 16.0],
+	"sky_gate": [6, 0, 8.0], "star_hit": [4, 4, 12.0], "star_crater": [7, 0, 8.0], "star_blast": [13, 13, 13.0],
+	"vortex": [8, 0, 12.0], "bone_shards": [9, 9, 15.0], "rot": [1, 0, 1.0], "soul_burst": [17, 17, 16.0], "stain": [1, 0, 1.0],
 }
 const DOT := 0.5
 const UNDER := -2  # below the fallen, above the ground
 
-const NEEDS := {
-	"archmage": ["star_circle", "meteor", "meteor_blast", "meteor_crater", "meteor_fire"],
-	"necromancer": ["soul_circle", "grave", "../enemies/skeleton_knight"],
+const NEEDS := {  # what each skill shows
+	"meteor": ["star_circle", "meteor", "meteor_blast", "meteor_crater", "meteor_fire"],
+	"raise_skeleton": ["soul_circle", "grave", "../enemies/skeleton_knight"],
+	"chain_lightning": ["zap"], "frozen_ring": ["star_circle", "frost", "ice_spire"], "arcane_surge": ["star_circle", "surge_aura"],
+	"astral_sage": ["star_shot", "zap"], "wall_of_fire": ["fire_wall", "meteor_fire"], "arcane_beam": ["beam_lens", "nova"],
+	"starfall": ["star_circle", "sky_gate", "star_spin", "star_big", "star_tail", "star_hit", "star_crater", "star_blast", "nova"],
+	"life_drain": ["drain", "vortex"], "bone_spear": ["bone_spear", "bone_shards"], "curse_of_decay": ["soul_circle", "reaper", "rot"],
+	"soul_sovereign": ["soul_skull", "bone_shards"], "corpse_explosion": ["soul_circle", "soul_burst", "bone_shards", "stain"],
+	"wraith_form": ["wraith"],
+	"army_of_the_dead": ["soul_circle", "crypt", "soul_skull", "soul_burst", "bone_shards", "../enemies/skeleton_knight", "../enemies/lich", "../enemies/bone_colossus"],
 }
 
 static var _warm := {}  # kept, so that the first cast does not wait for its pictures
@@ -25,11 +35,14 @@ var _rate := 12.0
 var _shuts := false  # leaves by playing its opening backwards
 
 
-## Loads what a path's skills show, before they are needed.
-static func warm(path: String) -> void:
-	for kind: String in NEEDS.get(path, []):
-		if not _warm.has(kind):
-			_warm[kind] = load("res://assets/fx/%s.png" % kind if not kind.begins_with("..") else "res://assets/" + kind.trim_prefix("../") + ".png")
+## Loads what the hero's skills show, before they are needed.
+static func warm() -> void:
+	for skill: String in NEEDS:
+		if not Progression.knows(skill):
+			continue
+		for kind: String in NEEDS[skill]:
+			if not _warm.has(kind):
+				_warm[kind] = load("res://assets/fx/%s.png" % kind if not kind.begins_with("..") else "res://assets/" + kind.trim_prefix("../") + ".png")
 
 
 ## `foot` lifts the picture so that this row of the sheet stands on `at`;
@@ -81,6 +94,34 @@ static func glow(world: Node, at: Vector2, color: Color, reach: float, peak: flo
 	tw.tween_property(light, "energy", peak, rise)
 	tw.tween_property(light, "energy", 0.0, fall)
 	tw.tween_callback(light.queue_free)
+
+
+## A quick white-out of the whole picture.
+static func flash(p: Player, color: Color, strength: float, seconds := 0.3) -> void:
+	var r := _sheet_over(p, Color(color, strength * (0.3 if SettingsManager.calm() else 1.0)), 12)
+	var tw := r.create_tween()
+	tw.tween_property(r, "color:a", 0.0, seconds)
+	tw.tween_callback(r.queue_free)
+
+
+## Darkness over the land, so that a great spell is the brightest thing in it.
+static func dim(p: Player, color: Color, comes: float, stays: float, goes: float) -> void:
+	var r := _sheet_over(p, Color(color, 0.0), 6)
+	var tw := r.create_tween()
+	tw.tween_property(r, "color:a", color.a, comes)
+	tw.tween_interval(stays)
+	tw.tween_property(r, "color:a", 0.0, goes)
+	tw.tween_callback(r.queue_free)
+
+
+static func _sheet_over(p: Player, color: Color, height: int) -> Polygon2D:
+	var r := Polygon2D.new()
+	r.polygon = PackedVector2Array([Vector2(-1100, -800), Vector2(1100, -800), Vector2(1100, 800), Vector2(-1100, 800)])
+	r.position = p.global_position
+	r.color = color
+	r.z_index = height
+	(p.world if p.world != null else p.get_parent()).add_child(r)
+	return r
 
 
 # --- Meteor --------------------------------------------------------------------------

@@ -1850,3 +1850,61 @@ func before_world_newraise() -> void:
 func world_newraise(scene: Node) -> void:
 	_level_ten(scene, "necromancer", "boy")
 	await _first(scene, "raise_skeleton")
+
+
+func before_world_newskill() -> void:
+	before_world_firstwalk()
+
+
+## Any skill of the two paths, from the variables SKILL and WHO:
+##   SKILL=starfall WHO=girl
+func world_newskill(scene: Node) -> void:
+	var id := OS.get_environment("SKILL")
+	var n: Dictionary = {}
+	for a: Dictionary in Progression.skills().skills.mage:
+		if a.id == id:
+			n = a
+	var who := OS.get_environment("WHO")
+	_level_ten(scene, n.path, who if who != "" else "girl")
+	while Progression.level() < 50:
+		Progression.grant_exp(Progression.exp_to_next(Progression.level()))
+	for a: Dictionary in Progression.skills().skills.mage:
+		Progression.learn(a.id)
+	var p: Player = scene.player
+	p.refresh_gear()
+	p._set_mp(p.max_mp())
+	p._set_hp(int(p.max_hp() * 0.6))
+	scene.hud._news.clear()
+	var foes: Array = p.get_meta("foes")
+	for at: Vector2 in [Vector2(150, -58), Vector2(165, 52), Vector2(-120, 30), Vector2(60, 78)]:
+		foes.append(scene.spawn_enemy("goblin_warrior", 40, p.position + at, Rect2(p.position + at, Vector2(20, 20))))
+	for i in foes.size():
+		var e: Enemy = foes[i]
+		e.max_hp = 2600 if n.level < 50 else 5200
+		e.hp = e.max_hp
+		e.attack = 20.0
+	await scene.get_tree().create_timer(0.4).timeout
+	if id == "corpse_explosion":
+		for i in [0, 2, 4]:
+			foes[i].take_hit(99999, false, p.position)
+		await scene.get_tree().create_timer(0.8).timeout
+	if n.get("kind", "") == "passive":
+		for i in 5:
+			p.basic_attack((foes[i % 3].position - p.position).normalized())
+			await scene.get_tree().create_timer(0.95).timeout
+		return
+	if n.get("kind", "") == "ultimate":
+		p.use_ability(Player.ULTIMATE, Vector2.RIGHT)
+		return
+	Progression.set_slot(0, id)
+	p.use_ability(0, Vector2.RIGHT)
+	if id == "wraith_form":
+		await scene.get_tree().create_timer(0.7).timeout
+		for way: Vector2 in [Vector2(1, 0), Vector2(0.6, 0.8), Vector2(1, -0.6), Vector2(-1, -0.4), Vector2(-1, 0.3)]:
+			p.test_input = way
+			await scene.get_tree().create_timer(0.8).timeout
+		p.test_input = Vector2.ZERO
+	elif id == "arcane_surge":
+		for i in 6:
+			await scene.get_tree().create_timer(0.75).timeout
+			p.basic_attack((foes[i % 3].position - p.position).normalized())

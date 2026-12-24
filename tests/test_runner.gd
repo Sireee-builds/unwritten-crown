@@ -33,6 +33,8 @@ func _run() -> void:
 		await _frames(3)
 		if "--skills" in OS.get_cmdline_user_args():
 			await _test_level_ten()
+		if "--paths" in OS.get_cmdline_user_args():
+			await _test_path_skills()
 			print("%d passed, %d failed" % [_passed, _failed.size()])
 			get_tree().quit()
 			return
@@ -83,6 +85,7 @@ func _run() -> void:
 	await _test_goblin_lord()
 	await _test_tax_collectors()
 	await _test_level_ten()
+	await _test_path_skills()
 	await _test_begin_and_continue()
 	_clean()
 	print("\n%d passed, %d failed" % [_passed, _failed.size()])
@@ -2318,6 +2321,198 @@ func _test_level_ten() -> void:
 	p.refresh_gear()
 	p.revive()
 	p.cooldowns.clear()
+	p.position = world.home_spot
+	await _frames(3)
+
+
+## What the Archmage and the Necromancer learn from level 15 to 50.
+func _test_path_skills() -> void:
+	print("The skills of the two paths")
+	var world := get_tree().current_scene
+	var p: Player = world.player
+	var kept: Dictionary = GameManager.character
+	var far: Array = get_tree().get_nodes_in_group("enemies")
+	for e: Node2D in far:
+		e.set_physics_process(false)
+	var foes: Array[Enemy] = []
+	# a fresh hero of level 50 who knows the whole path, and foes that stand still
+	var ready := func(path: String, places: Array) -> void:
+		for e: Variant in foes:
+			if is_instance_valid(e):
+				e.queue_free()
+		foes.clear()
+		for s: Skeleton in Skeleton.all(p):
+			s.queue_free()
+		GameManager.character = CharacterFactory.create("Test", GameData.hero_look("girl"), "mage", ["agile", "brave"])
+		while Progression.level() < 50:
+			Progression.grant_exp(Progression.exp_to_next(Progression.level()))
+		Progression.choose_specialization(path)
+		for n: Dictionary in Progression.skills().skills.mage:
+			if n.get("path", path) == path:
+				Progression.learn(n.id)
+		Looks.wear(path)
+		p.refresh_gear()
+		p.revive()
+		p.cooldowns.clear()
+		p.buffs.clear()
+		p.element = ""
+		p.position = Vector2(3190, 2150)
+		p.velocity = Vector2.ZERO
+		p.use_test_input = true
+		p.test_input = Vector2.ZERO
+		p._set_mp(p.max_mp())
+		for at: Vector2 in places:
+			var e: Enemy = world.spawn_enemy("goblin_warrior", 10, p.position + at, Rect2(p.position + at, Vector2(5, 5)))
+			e.max_hp = 90000
+			e.hp = 90000
+			e._stun = 99.0
+			foes.append(e)
+	var cast := func(id: String) -> bool:
+		p.cooldowns.clear()
+		p._set_mp(p.max_mp())
+		Progression.set_slot(0, id)
+		return p.use_ability(0, Vector2.RIGHT)
+	var lost := func(i: int) -> int: return 90000 - foes[i].hp
+
+	ready.call("archmage", [Vector2(70, 0), Vector2(110, 30), Vector2(150, 0), Vector2(170, -40), Vector2(-160, 0)])
+	var of_path := func(path: String) -> Array: return Progression.nodes().values().filter(func(n: Dictionary) -> bool: return n.get("path", "") == path)
+	check(of_path.call("archmage").size() == 8 and of_path.call("necromancer").size() == 8, "each path has eight skills of its own")
+	check(of_path.call("necromancer").all(func(n: Dictionary) -> bool: return Progression.tree_rank(n.id) == 0) and Progression.refusal("life_drain") != "", "an Archmage cannot learn those of the dead")
+	check(Progression.ultimate().id == "starfall", "the Archmage's ultimate is Starfall")
+	for n: Dictionary in of_path.call("archmage") + of_path.call("necromancer"):
+		check(ResourceLoader.exists("res://assets/codex/skills/%s.png" % n.id), "%s has its picture" % n.name)
+	check(cast.call("chain_lightning"), "Chain Lightning is cast")
+	await _frames(45)
+	var first: int = lost.call(3)
+	check(first > 0 and lost.call(4) == 0, "it runs to four enemies, not to the fifth")
+	await _frames(45)
+	check(lost.call(3) > first, "then goes off in all of them")
+	p.cooldowns["_element"] = 8.0
+	check(p.element == "lightning" and not p.buffs.has("elements"), "one element alone does nothing more")
+	var held: float = p.cooldowns["_element"]
+	Progression.set_slot(0, "frozen_ring")
+	p.cooldowns = {"_element": held}
+	p._set_mp(p.max_mp())
+	p.use_ability(0, Vector2.RIGHT)
+	await _frames(30)
+	check(p.buffs.has("elements"), "a second element after it makes an Astral Sage stronger")
+	check(foes[0]._slow > 0.0 and lost.call(4) == 0, "Frozen Ring holds those close by only")
+	await _frames(190)
+	check(world.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is IceSpire).is_empty(), "the ice breaks and is gone")
+	ready.call("archmage", [Vector2(80, 0), Vector2(92, 0)])
+	check(cast.call("arcane_surge"), "Arcane Surge is cast")
+	await _frames(40)
+	check(p.buffs.has("arcane_surge") and p.cost_of(Progression.node("starfall")) == 90, "spells cost half")
+	p.buffs.clear()
+	p.basic_attack(Vector2.RIGHT)
+	await _frames(45)
+	check(lost.call(0) > 0 and lost.call(1) > 0, "an Astral Sage's star bursts on both")
+	ready.call("archmage", [Vector2(100, 0), Vector2(-80, 0)])
+	cast.call("wall_of_fire")
+	await _frames(150)
+	first = lost.call(0)
+	await _frames(60)
+	check(first > 0 and lost.call(0) > first and lost.call(1) == 0, "Wall of Fire goes on burning those in it")
+	ready.call("archmage", [Vector2(60, 0), Vector2(200, 0), Vector2(100, 60)])
+	cast.call("arcane_beam")
+	await _frames(100)
+	first = lost.call(1)
+	check(lost.call(0) > 0 and first > 0 and lost.call(2) == 0, "Arcane Beam burns all in its line")
+	check(p.rig.is_busy(), "the mage stands to it")
+	p.dodge(Vector2.LEFT)
+	await _frames(4)
+	check(world.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is ArcaneBeam).is_empty(), "a roll breaks it off")
+	ready.call("archmage", [Vector2(80, 0), Vector2(100, 20)])
+	check(p.use_ability(Player.ULTIMATE, Vector2.RIGHT), "Starfall is cast")
+	await _frames(40)
+	check(p.is_invulnerable() and lost.call(0) == 0, "nothing can touch the mage who calls it")
+	await _frames(35)
+	var stars := world.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is Starfall.FallingStar)
+	check(not stars.is_empty(), "stars are falling")
+	var turned: float = stars[0]._star.rotation if not stars.is_empty() else 0.0
+	var drawn: int = stars[0]._star.frame if not stars.is_empty() else 0
+	await _frames(8)
+	check(not stars.is_empty() and (not is_instance_valid(stars[0]) or stars[0]._star.rotation != turned and stars[0]._star.frame != drawn), "and they tumble as they fall")
+	await _frames(110)
+	first = lost.call(0)
+	await _frames(80)
+	check(first > 0 and lost.call(0) > first, "the great star falls last")
+	await _frames(70)
+	check(world.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is Starfall or n is Starfall.FallingStar).is_empty(), "and the sky closes")
+
+	ready.call("necromancer", [Vector2(100, 0), Vector2(130, 0), Vector2(-150, 0)])
+	check(Progression.ultimate().id == "army_of_the_dead", "the Necromancer's ultimate is Army of the Dead")
+	p._set_hp(1)
+	check(cast.call("life_drain"), "Life Drain is cast")
+	await _frames(60)
+	check(lost.call(0) > 0 and p.hp() > 1 and lost.call(2) == 0, "it takes life from one and gives it to the hero")
+	await _frames(130)
+	ready.call("necromancer", [Vector2(60, 0), Vector2(100, 0), Vector2(0, 100)])
+	cast.call("bone_spear")
+	await _frames(70)
+	check(lost.call(0) > 0 and lost.call(1) > 0 and lost.call(2) == 0, "Bone Spear goes through all in a line")
+	ready.call("necromancer", [Vector2(100, 0), Vector2(-170, 0)])
+	cast.call("curse_of_decay")
+	await _frames(100)
+	check(foes[0].is_decaying() and not foes[1].is_decaying(), "Curse of Decay takes those where it is aimed")
+	check(is_equal_approx(foes[0].might(), foes[0].attack * 0.7), "the cursed strike weaker")
+	var before := foes[0].hp
+	foes[0].take_hit(100, false, p.position)
+	check(before - foes[0].hp == 125, "and suffer more")
+	ready.call("necromancer", [Vector2(100, 0), Vector2(125, 0)])
+	check(not cast.call("corpse_explosion") and p.mp() == p.max_mp(), "Corpse Explosion costs nothing where nobody has fallen")
+	p._set_hp(1)
+	foes[0].hp = 1
+	p.deal(foes[0], 5.0)
+	check(not foes[0].is_alive() and p.hp() > 1, "a kill heals a Soul Sovereign")
+	await _frames(20)
+	check(cast.call("corpse_explosion"), "a fallen one is there to use")
+	await _frames(60)
+	check(lost.call(1) > 0 and not foes[0].is_body(), "it bursts, and is used up")
+	ready.call("necromancer", [Vector2(40, 0), Vector2(-200, 0)])
+	cast.call("wraith_form")
+	await _frames(40)
+	check(p.is_invulnerable() and p.buffs.has("wraith_form") and p.rig.modulate.a == 0.0, "the hero becomes a wraith nothing can touch")
+	p.test_input = Vector2.RIGHT
+	await _frames(40)
+	p.test_input = Vector2.ZERO
+	check(p.position.x > foes[0].position.x and lost.call(0) > 0 and lost.call(1) == 0, "and hurts what it passes through")
+	await _frames(270)
+	check(not p.buffs.has("wraith_form") and p.rig.modulate.a > 0.9, "then turns back")
+	ready.call("necromancer", [Vector2(170, 30)])
+	Skeleton.call_up(p, 1.0)
+	check(p.use_ability(Player.ULTIMATE, Vector2.RIGHT), "Army of the Dead is called")
+	await _frames(230)
+	var kinds := Skeleton.all(p).map(func(s: Skeleton) -> String: return s.kind)
+	check(kinds.count("knight") == 4 and kinds.count("lich") == 2 and kinds.count("colossus") == 1, "four knights, two liches and a giant come")
+	await _frames(200)
+	check(lost.call(0) > 0, "and they fight")
+	for s: Skeleton in Skeleton.all(p):
+		s.life = 0.01
+	await _frames(150)
+	check(get_tree().get_nodes_in_group("skeletons").is_empty(), "until their time is over")
+
+	# a hero from before the paths had their own skills
+	var tree := {"chain_lightning": 2, "frozen_ring": 1, "mana_well": 1, "arcane_beam": 3, "starfall": 1, "blink": 1}
+	var old := {"level": 50, "class": "mage", "specialization": "necromancer", "tree": tree.duplicate(), "loadout": ["firebolt", "chain_lightning", "arcane_beam", "blink"], "signature": "arcane_beam"}
+	Progression.migrate(old)
+	check(old.tree == {"life_drain": 2, "bone_spear": 1, "soul_sovereign": 1, "wraith_form": 3, "army_of_the_dead": 1, "blink": 1}, "an older Necromancer's points move to the skills of the dead")
+	check(old.loadout == ["firebolt", "life_drain", "wraith_form", "blink"] and old.signature == "wraith_form", "with their keys and the signature")
+	old = {"level": 50, "class": "mage", "specialization": "archmage", "tree": tree.duplicate(), "loadout": ["firebolt", "chain_lightning", "", ""]}
+	Progression.migrate(old)
+	check(old.tree.get("astral_sage") == 1 and not old.tree.has("mana_well") and old.tree.chain_lightning == 2 and old.loadout[1] == "chain_lightning", "an older Archmage keeps all, and Mana Well becomes Astral Sage")
+
+	for e: Variant in foes:
+		if is_instance_valid(e):
+			e.queue_free()
+	GameManager.character = kept
+	for e: Variant in far:
+		if is_instance_valid(e):
+			e.set_physics_process(true)
+	p.refresh_gear()
+	p.revive()
+	p.cooldowns.clear()
+	p.buffs.clear()
 	p.position = world.home_spot
 	await _frames(3)
 
