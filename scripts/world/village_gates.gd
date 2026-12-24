@@ -20,6 +20,7 @@ const RAISED := 58.0  # the shut leaves are this high, so they are drawn that mu
 const THICK := 32.0
 
 var world: Node2D
+var doorstops: Array = []  # where the open doors stand
 var gates: Array[Dictionary] = []  # {area, front, shut, body, open_body, leaves, pieces, spot}
 var _minute := -1
 
@@ -101,6 +102,7 @@ func _add_side(x: float, y0: float, y1: float) -> void:
 
 
 func _add(area: Rect2, front: bool, leaves: Array, pieces: Array, stops: Array) -> void:
+	doorstops.append_array(stops)
 	gates.append({"area": area, "front": front, "shut": false, "leaves": leaves, "pieces": pieces,
 		"body": _body([area]), "open_body": _body(stops)})
 
@@ -133,10 +135,10 @@ func _is_clear(g: Dictionary) -> bool:
 	var room: Rect2 = g.area.grow(16.0)
 	if world.player != null and world.indoors == "" and room.has_point(world.player.position):
 		return false
+	if world.collectors != null and world.collectors.waits_at(g.area):
+		return false  # the watch waits for the king's men, however late
 	if TimeManager.minute_of_day >= LATEST or TimeManager.minute_of_day < OPEN:
 		return true
-	if g.front and world.collectors != null and world.collectors.step != TaxParty.Step.AWAY:
-		return false  # the watch waits for the king's men
 	for n in get_tree().get_nodes_in_group("npcs"):
 		if n.room == "" and (room.has_point(n.position) or n.on_the_wrong_side()):
 			return false
@@ -159,9 +161,9 @@ func _process(_delta: float) -> void:
 		elif night(was) and not night(now):
 			world.hud.toast("Morning. The village gates are open.", Palette.GOLD)
 			_call("open")
+		if night(now) and world.collectors != null:
+			world.collectors.turn_in()
 		if night(now) and (now >= LATEST or now < OPEN):
-			if world.collectors != null:
-				world.collectors.turn_in()
 			for n in get_tree().get_nodes_in_group("npcs"):
 				if n.on_the_wrong_side():
 					n.be_home()

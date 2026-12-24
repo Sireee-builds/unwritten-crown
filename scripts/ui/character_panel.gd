@@ -138,7 +138,7 @@ func _build_character() -> void:
 	var more := all.any(func(l): return not Looks.unlocked(l))
 	var wardrobe := _card(_box, "Look", "Better clothes as you grow" if more else "")
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+	row.add_theme_constant_override("separation", 10)
 	wardrobe.add_child(row)
 	for look in all:
 		row.add_child(_look_tile(look))
@@ -149,13 +149,14 @@ func _look_tile(look: Dictionary) -> Button:
 	var unlocked := Looks.unlocked(look)
 	var chosen: bool = Looks.current().id == look.id
 	var tile := Button.new()
-	tile.custom_minimum_size = Vector2(98, 150)
+	tile.custom_minimum_size = Vector2(92, 154)
+	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL  # few or many, they fill the row
 	tile.disabled = not unlocked
 	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
 		var style := StyleBoxFlat.new()
 		style.bg_color = Color(Palette.GOLD, 0.1) if chosen else Color(0, 0, 0, 0.3)
 		style.draw_center = state != "focus"
-		style.border_color = Palette.GOLD if chosen or state in ["hover", "focus"] else Color(Palette.ASHEN, 0.7)
+		style.border_color = Palette.GOLD if chosen else Color(Palette.SILVER, 0.55) if state in ["hover", "focus"] else Color(Palette.ASHEN, 0.7)  # gold is only for the one that is worn
 		style.set_border_width_all(2 if chosen else 1)
 		style.set_corner_radius_all(5)
 		tile.add_theme_stylebox_override(state, style)
@@ -167,7 +168,7 @@ func _look_tile(look: Dictionary) -> Button:
 		_rebuild())
 	var rig := CharacterRig.new()
 	Looks.dress(rig, look, "", true)
-	rig.position = Vector2(49, 104)
+	tile.resized.connect(func() -> void: rig.position = Vector2(tile.size.x / 2.0, 104))
 	rig.scale = Vector2.ONE * (1.8 if rig.is_grown() else 2.0)
 	rig.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if not unlocked:
@@ -175,12 +176,19 @@ func _look_tile(look: Dictionary) -> Button:
 	tile.add_child(rig)
 	var names := VBoxContainer.new()
 	names.add_theme_constant_override("separation", -3)
-	names.position = Vector2(0, 110)
-	names.size.x = 98
+	names.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	names.offset_top = -48
+	names.offset_left = 4
+	names.offset_right = -4
+	names.alignment = BoxContainer.ALIGNMENT_CENTER
 	names.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for line in [look.name, "Wearing" if chosen else "" if unlocked else "Level %d" % int(look.level)]:
+	for line in [look.name] if unlocked else [look.name, "Level %d" % int(look.level)]:
 		var l := _note(line)
+		if chosen:
+			l.add_theme_color_override("font_color", Palette.GOLD)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD
+		l.add_theme_constant_override("line_spacing", -2)
 		names.add_child(l)
 	tile.add_child(names)
 	return tile

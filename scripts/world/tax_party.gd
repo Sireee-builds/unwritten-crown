@@ -1,18 +1,19 @@
 class_name TaxParty
 extends Node
 ## The king's tax collectors: a rider with the crown's flag and two guards. Now
-## and then they come down the north road, past the slime meadows, to the hall,
-## take the village's tax from Elder Osric and leave again. If they meet the
+## and then they come down the king's road from the east edge of the map, where the
+## kingdom lies, through the east gate and to the hall, take the village's tax from
+## Elder Osric and walk all the way back: they can be followed. If they meet the
 ## player inside the village they want gold from them too: pay, or fight all three.
 
 enum Step { AWAY, COMING, COLLECTING, LEAVING, FIGHTING }
 
-const ROAD := [Vector2(1984, 960), Vector2(1696, 1056), Vector2(1728, 1184), Vector2(1664, 1344), Vector2(1600, 1504), Vector2(1600, 1640)]
+const BEYOND := Vector2(150, 0)  # past the edge of the map, where nobody sees them any more
 const HALL := Vector2(1824, 1790)
 const ELDER_SPOT := [1798, 1760, "down"]
 const MEET := 120.0
 const CALLS := 280.0  # a guard shouts at the hero from this far
-const LAST_CALL := 15 * 60 + 30  # later than this they would find the gates shut on the way back
+const LAST_CALL := 14 * 60 + 30  # the road takes two hours: later than this they would find the gates shut
 const GAP := 40.0  # between one man and the next
 const TALK := [
 	["tax_captain", "tax"], ["elder", "grain"], ["tax_captain", "half"], ["elder", "here"], ["tax_captain", "king"]]
@@ -28,6 +29,8 @@ var settled := false  # the player has paid, or fought, this time
 var _ask_again := 0.0  # walking away from the question is no answer
 var next_visit := 0  # in minutes since the beginning
 
+var _road: Array[Vector2] = []  # from the edge of the map to the village
+var _threaded := false
 var _path: Array[Vector2] = []
 var _trail: Array[Vector2] = []
 var _line := 0
@@ -37,6 +40,8 @@ var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	_rng.randomize()
+	for p: Array in world.map.kings_road:
+		_road.push_front(Vector2(p[0], p[1]))
 	next_visit = TimeManager.absolute_minutes() + _rng.randi_range(150, 330)
 	QuestManager.quest_started.connect(func(_id: StringName) -> void: _hurry())
 
@@ -80,21 +85,35 @@ func _physics_process(delta: float) -> void:
 			_fight()
 
 
+## The road as a man walks it: around the pond and the crags beside it.
+func _thread_the_road() -> void:
+	var out: Array[Vector2] = [_road[0]]
+	for next: Vector2 in _road.slice(1):
+		if out.size() == 1 or world._clear_between(out[-1], next):
+			out.append(next)
+		else:
+			out.append_array(world.guide.way(out[-1], next))
+	_road = out
+	_threaded = true
+
+
 ## They come down the road.
 func arrive() -> void:
+	if not _threaded:
+		_thread_the_road()
 	settled = false
 	_called = false
 	var lvl := maxi(1, int(GameManager.character.get("level", 1)))
 	for kind in ["rider", "sword", "guard"]:
-		var s := Soldier.enlist(kind, lvl, ROAD[0] + Vector2(men.size() * 34.0, -men.size() * 10.0), world)
+		var s := Soldier.enlist(kind, lvl, _road[0] + Vector2(men.size() * GAP, 0), world)
 		s.killed.connect(world.on_enemy_killed)
 		world.entities.add_child(s)
 		men.append(s)
 	_trail = [men[2].position, men[1].position, men[0].position]
-	_path.assign(ROAD.slice(1))
-	_path.append_array(world.route(ROAD[-1], HALL))
+	_path.assign(_road.slice(1))
+	_path.append_array(world.route(_road[-1], HALL))
 	step = Step.COMING
-	world.hud.toast("The king's tax collectors are on the north road.", Palette.GOLD)
+	world.hud.toast("The king's tax collectors are on the east road.", Palette.GOLD)
 
 
 ## The rider leads; the guards follow in his track. True at the end of the way.
@@ -170,13 +189,27 @@ func _collect(delta: float) -> void:
 		_wait = maxf(3.4, time + 0.7)
 		return
 	_leave()
+	if world.in_safe_zone(world.player.position):
+		world.hud.toast("The tax collectors go home by the east road.")
 
 
+## Back to the kingdom: through the gate, and along the road to the edge of the map.
 func _leave() -> void:
 	step = Step.LEAVING
-	_path = world.route(collector().position, ROAD[-1])
-	for i in range(ROAD.size() - 2, -1, -1):
-		_path.append(ROAD[i])
+	var at := collector().position
+	_path.clear()
+	var from := _road.size() - 1  # where they join the road
+	if at.x < _road[-1].x or world.village.has_point(at):
+		_path = world.route(at, _road[-1])
+	else:
+		for i in _road.size():
+			if at.distance_to(_road[i]) < at.distance_to(_road[from]):
+				from = i
+		if from > 0 and at.distance_to(_road[from - 1]) < _road[from].distance_to(_road[from - 1]):
+			from -= 1  # already past that corner
+	for i in range(from, -1, -1):
+		_path.append(_road[i])
+	_path.append(_road[0] + BEYOND)
 	_trail.clear()
 	for i in [2, 1, 0]:
 		_trail.append(men[i].position)
@@ -192,10 +225,22 @@ func _go() -> void:
 	_hurry()
 
 
-## The gates are shut: they have gone back to the north.
+## The gates are shut: if they are still on their way they turn round.
 func turn_in() -> void:
+	if step == Step.COMING and not world.village.has_point(collector().position):
+		_leave()
+
+
+## The hero has slept until morning: they are long gone.
+func slept() -> void:
 	if step in [Step.COMING, Step.COLLECTING, Step.LEAVING]:
 		_go()
+
+
+## The watch keeps the east gate open while they have to go through it.
+func waits_at(gate: Rect2) -> bool:
+	return step != Step.AWAY and gate.get_center().distance_to(_road[-1]) < 300.0 \
+			and men.any(func(s: Variant) -> bool: return is_instance_valid(s) and s.is_alive() and (world.village.has_point(s.position) or gate.grow(60.0).has_point(s.position)))
 
 
 func _look_for_player() -> void:

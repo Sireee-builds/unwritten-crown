@@ -26,6 +26,7 @@ const ACTIONS: Array[Dictionary] = [
 	{"id": &"character", "label": "Character screen", "key": KEY_C},
 	{"id": &"journal", "label": "Quest journal", "key": KEY_J},
 	{"id": &"world_map", "label": "World map", "key": KEY_M},
+	{"id": &"walk_to_quest", "label": "Walk to the quest", "key": KEY_X},
 	{"id": &"skills", "label": "Skills", "key": KEY_K},
 	{"id": &"pause", "label": "Pause menu", "key": KEY_ESCAPE},
 ]

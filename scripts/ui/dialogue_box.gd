@@ -344,25 +344,7 @@ func _key_row(caps: Array, does: String) -> HBoxContainer:
 	group.add_theme_constant_override("separation", 4)
 	row.add_child(group)
 	for cap: String in caps:
-		var plate := PanelContainer.new()
-		var face := StyleBoxFlat.new()
-		face.bg_color = Color(0.17, 0.165, 0.185)
-		face.border_color = Palette.SILVER.darkened(0.25)
-		face.set_border_width_all(1)
-		face.border_width_bottom = 4
-		face.set_corner_radius_all(5)
-		face.content_margin_left = 9
-		face.content_margin_right = 9
-		face.content_margin_top = 3
-		face.content_margin_bottom = 5
-		plate.add_theme_stylebox_override("panel", face)
-		plate.custom_minimum_size = Vector2(32, 32)
-		var l := UIBuild.label(cap)
-		l.add_theme_font_override("font", UITheme.FONT_BODY_BOLD)
-		l.add_theme_font_size_override("font_size", 14)
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		plate.add_child(l)
-		group.add_child(plate)
+		group.add_child(key_cap(cap))
 	var gap := Control.new()
 	gap.custom_minimum_size.x = 6
 	row.add_child(gap)
@@ -370,6 +352,30 @@ func _key_row(caps: Array, does: String) -> HBoxContainer:
 	what.add_theme_font_size_override("font_size", 17)
 	row.add_child(what)
 	return row
+
+
+## A key as it looks on a keyboard.
+static func key_cap(cap: String) -> PanelContainer:
+	var plate := PanelContainer.new()
+	var face := StyleBoxFlat.new()
+	face.bg_color = Color(0.17, 0.165, 0.185)
+	face.border_color = Palette.SILVER.darkened(0.25)
+	face.set_border_width_all(1)
+	face.border_width_bottom = 4
+	face.set_corner_radius_all(5)
+	face.content_margin_left = 9
+	face.content_margin_right = 9
+	face.content_margin_top = 3
+	face.content_margin_bottom = 5
+	plate.add_theme_stylebox_override("panel", face)
+	plate.custom_minimum_size = Vector2(32, 32)
+	plate.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var l := UIBuild.label(cap)
+	l.add_theme_font_override("font", UITheme.FONT_BODY_BOLD)
+	l.add_theme_font_size_override("font_size", 14)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	plate.add_child(l)
+	return plate
 
 
 func _fill_choices(row: HBoxContainer, choices: Array) -> void:

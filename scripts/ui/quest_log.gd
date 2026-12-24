@@ -5,6 +5,7 @@ extends CenterContainer
 
 signal closed
 signal changed
+signal walk_wanted(id: StringName)  # the hero shall walk there by themself
 
 const TABS := ["Active", "Upcoming", "Completed"]
 
@@ -266,6 +267,8 @@ func _detail(box: VBoxContainer, id: StringName) -> void:
 	if QuestManager.state(id) == QuestManager.State.INACTIVE:
 		var need := QuestManager.missing(id)
 		box.add_child(UIBuild.label(need if need != "" else "Speak with %s to take it on." % giver, &"GoldLabel", true))
+		if need == "":
+			box.add_child(_walk_button(id))
 		return
 	if done:
 		box.add_child(UIBuild.label("Completed.", &"GoldLabel"))
@@ -273,11 +276,22 @@ func _detail(box: VBoxContainer, id: StringName) -> void:
 	if QuestManager.is_ready(id):
 		box.add_child(UIBuild.label("Ready: return to %s to claim your reward." % giver, &"GoldLabel"))
 	var tracked := id in QuestManager.tracked()
-	var track := UIBuild.button("Stop showing on screen" if tracked else "Show on screen", 260)
-	track.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.add_child(_walk_button(id))
+	var track := UIBuild.button("Stop showing on screen" if tracked else "Show on screen", 250)
 	AudioManager.wire_button(track)
 	track.pressed.connect(func() -> void:
 		QuestManager.set_tracked(id, not tracked)
 		changed.emit()
 		_fill_page())
-	box.add_child(track)
+	row.add_child(track)
+	box.add_child(row)
+
+
+func _walk_button(id: StringName) -> Button:
+	var b := UIBuild.button("Walk there", 170, true)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	AudioManager.wire_button(b)
+	b.pressed.connect(func() -> void: walk_wanted.emit(id))
+	return b

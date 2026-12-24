@@ -1,7 +1,7 @@
 class_name LookAura
 extends Node2D
 ## What surrounds a hero in the clothes of level 50: slow stars for the
-## Celestial Sage, ghost fire for the Soul Emperor. Drawn by code, half
+## Celestial King or Queen, ghost fire for the Soul Emperor or Empress. Drawn by code, half
 ## of it behind the hero and half in front.
 
 const KINDS := {"sage50": [Color(0.55, 0.85, 1.0), Color(1.0, 0.85, 0.5)], "sovereign50": [Color(0.35, 1.0, 0.45), Color(0.65, 0.4, 1.0)]}

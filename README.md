@@ -62,6 +62,9 @@ To get a newer phase later, run `git pull` in the project folder.
 - **Level up** with EXP from kills and quests: your HP and MP refill and your stats rise.
 - **Rest** at the cottage door to sleep until morning and fully heal. Time passes as you gather and rest; evening and night tint the world and light the street lamps.
 - **If you fall,** you wake at home with full health, minus a tenth of your gold.
+- **Walk there:** press a quest on screen (or **X**) and your hero walks to its next goal, or to whoever gave it. Any step of your own stops the walk.
+- **The first lesson** is offered after the prologue, and again under **Tutorial** in the pause menu.
+- **The king's road** runs from the east gate to the right edge of the map. The tax collectors come and go by it, and can be followed.
 - **M** opens the painted world map, with places, people, quest markers and a legend.
 - **Buttons** down the left side, under your character panel, open the bag, character, skills, map, quests and settings, and every window has an **X** to close it.
 - **Esc** opens the pause menu: Save Game (three slots), Main Menu or Quit. Continue on the main menu puts you back where you saved, with your quests intact.
@@ -111,6 +114,7 @@ and pauses when the phone goes to another app.
 | 1 | Drink a potion |
 | J | Quests |
 | M | World map |
+| X | Walk to the quest by yourself (or click the quest on screen) |
 | Esc | Pause menu |
 
 ## Running the tests

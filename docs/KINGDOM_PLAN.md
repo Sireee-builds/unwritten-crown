@@ -7,7 +7,7 @@ Nothing here is built yet. Greenfield carries the hero from level 1 to 30. Valed
 | Level | What happens | What the player knows |
 |---|---|---|
 | 1–30 | Ashbrook. The king's men ask about a person of the hero's age. | Something is hidden. Nobody says what. |
-| 30 | The west road opens and a letter comes from the king. | The mother says: "Look at the paintings." |
+| 30 | The east road opens and a letter comes from the king. | The mother says: "Look at the paintings." |
 | 31–37 | The hero makes a name in the city, dines with the king, finds a painting turned to the wall. | The woman in it holds a child, wrapped in the blanket from the box. |
 | 38 | Arrested at night. Escape from the cell before sunrise. | Someone at court knows who the hero is. |
 | 40 | Home again. The mother tells the truth. | **The hero is the lost heir.** Mira was the queen's maid. She carried the child out in the winter of the long snow and raised it as her own. |
@@ -21,20 +21,18 @@ Clues already in the game: the red cloth in the cart, the nameless grave, the ca
 
 ## The map
 
-About twice the size of Greenfield.
+About twice the size of Greenfield. Its west edge joins the east edge of Greenfield: the king's road runs from Ashbrook's east gate to the border, and the tax collectors walk it. A sample of the layout: `docs/samples/kingdom_layout.png` (drawn by `tools/kingdom_sample.py`; not in the game).
 
 ```
                  ASHENFALL (43-47)
               volcanoes, ash, lava rivers
                          |
- SHADOWFEN (37-41) --- VALEDORN --- IRONRIDGE (33-37)
- swamp, dead trees     the city     mountains, mines
-                         |
-                 ROYAL FIELDS (30-33)
-            farms, mills, the road from Ashbrook
-                         .
-              THE FORGOTTEN CROWNLANDS (47-50)
-              ruins, opened late by a story quest
+ ROYAL FIELDS (30-33) --- VALEDORN --- IRONRIDGE (33-37)
+ farms, mills, the        the city     mountains, mines
+ road from Ashbrook      |                    .
+                         |                    .
+                 SHADOWFEN (37-41)     THE FORGOTTEN CROWNLANDS (47-50)
+                 swamp, dead trees     ruins, opened late by a story quest
 ```
 
 ### Lands and monsters
@@ -68,7 +66,7 @@ Stone walls and gates like Ashbrook's, only much larger. They stay open at night
 
 ## New things to do
 
-1. **Travel** between Ashbrook and Valedorn by the west road, and by signposts you have already visited.
+1. **Travel** between Ashbrook and Valedorn by the king's road at the east edge of Greenfield, and by signposts you have already visited.
 2. **Reputation.** Quests raise your name in the city: Stranger, Known, Trusted, Friend of the Crown, Hero of Valedorn. Higher names open shops, rooms and quests.
 3. **Guild contracts.** Small hunting quests that change every day.
 4. **Evening quests**, as in Ashbrook: some people only talk in the tavern after dark, some monsters only come at night.
