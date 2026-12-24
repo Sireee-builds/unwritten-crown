@@ -4,7 +4,8 @@ extends Enemy
 ## `pattern`, `minion`, `blows` and `flag` in enemies.json tell them apart. The
 ## body announces each attack:
 ##   slam       a heavy blow straight down, or a wide swing
-##   charge     it opens its jaws and rushes straight ahead
+##   charge     it opens its jaws and rushes straight ahead; the Goblin Lord
+##              coils up first, and ends the run by bringing down his hammer
 ##   shockwave  a roar that rolls outward as dust: roll through it or outrun it
 ##   summon     a howl that calls two helpers
 ## Below half health it is enraged: quicker warnings and shorter rests.
@@ -13,6 +14,7 @@ extends Enemy
 const FLAG := &"boss_beast_defeated"
 const WAVE_REACH := 190.0
 const WAVE_SPEED := 230.0
+const CRASH_AT := 0.4  # the hammer lands this long after the run
 
 var enraged := false
 var move := ""
@@ -25,6 +27,7 @@ var _dust := 0.0  # how far out the roar last threw up dust
 var _minions: Array = []
 var _opened := false  # the first threat of this fight has been said
 var _quiet := 0.0
+var _trail := 0.0
 
 
 func _ready() -> void:
@@ -81,11 +84,23 @@ func _physics_process(delta: float) -> void:
 				_release()
 		State.ATTACK:
 			if move == "charge":
-				velocity = _attack_dir * 340.0
+				velocity = _attack_dir * _rush_speed()
+				_rush_marks(delta)
 				if not _hit_this_attack and alive and dist < radius + 14.0:
 					_hit_this_attack = true
 					p.take_damage(attack * 1.25, global_position)
-				if _state_time > 0.75 or (get_slide_collision_count() > 0 and _state_time > 0.15):
+				if _state_time > 0.75 or (get_slide_collision_count() > 0 and _state_time > 0.15) or (_crashes() and alive and _state_time > 0.2 and dist < 44.0):
+					if _crashes():
+						move = "crash"
+						_set_state(State.ATTACK)
+					else:
+						_rest()
+			elif move == "crash":  # still sliding while the hammer goes up
+				velocity = _attack_dir * 340.0 * maxf(0.0, 0.4 - _state_time)
+				if _state_time >= CRASH_AT and not _hit_this_attack:
+					_hit_this_attack = true
+					_impact(global_position + _attack_dir * 30.0, radius + 34.0)
+				if _state_time > CRASH_AT + 0.1:
 					_rest()
 			else:
 				velocity = Vector2.ZERO
@@ -110,6 +125,44 @@ func _physics_process(delta: float) -> void:
 		_sprite.modulate = Color(1.15, 0.82, 0.8) * tint if enraged else tint
 
 
+## Does its run end in a blow with the hammer?
+func _crashes() -> bool:
+	return data.clips.has("crash")
+
+
+## Off the mark slowly, then faster and faster.
+func _rush_speed() -> float:
+	return lerpf(200.0, 400.0, clampf(_state_time / 0.3, 0.0, 1.0)) if _crashes() else 340.0
+
+
+## Dust under the feet and a fading shape of itself behind.
+func _rush_marks(delta: float) -> void:
+	if world == null or not _crashes():
+		return
+	_trail -= delta
+	if _trail > 0.0:
+		return
+	_trail = 0.07
+	Fx.anim(world.fx_layer, "puff", global_position - _attack_dir * 16.0, 0, 1.3)
+	var ghost := Sprite2D.new()
+	ghost.texture = _sprite.texture
+	ghost.hframes = _sprite.hframes
+	ghost.vframes = _sprite.vframes
+	ghost.frame = _sprite.frame
+	ghost.centered = false
+	ghost.offset = _sprite.offset
+	ghost.scale = _sprite.scale
+	ghost.flip_h = _sprite.flip_h
+	ghost.texture_filter = _sprite.texture_filter
+	ghost.modulate = Color(0.75, 0.35, 0.25, 0.4)
+	ghost.position = position - Vector2(0, 1)
+	get_parent().add_child(ghost)
+	ghost.create_tween().tween_property(ghost, "modulate:a", 0.0, 0.3)
+	get_tree().create_timer(0.3, false).timeout.connect(ghost.queue_free)
+	if int(_state_time / 0.07) % 3 == 0:
+		world.shake(0.2)
+
+
 func windup_time() -> float:
 	return float(data.windup) * (0.7 if enraged else 1.0) * (1.3 if move == "summon" else 1.0)
 
@@ -126,6 +179,8 @@ func _animate() -> void:
 			var t := clampf(_state_time / windup_time(), 0.0, 0.999)
 			if roaring:
 				_show("roar", int(t * 2))
+			elif move == "charge" and data.clips.has("ready"):
+				_show("ready", int(t * 6))
 			elif move == "charge":
 				_show("charge", int(t * 3))
 			else:
@@ -133,6 +188,10 @@ func _animate() -> void:
 		State.ATTACK:
 			if roaring:
 				_show("roar", 2 + int(_state_time / 0.11) % 4)
+			elif move == "crash":
+				_show("crash", int(clampf(_state_time / CRASH_AT, 0.0, 1.0) * 4.0))
+			elif move == "charge" and _crashes():
+				_show("charge", int(_state_time / 0.06) % 8)
 			elif move == "charge":
 				_show("charge", 2 + int(_state_time / 0.065) % 6)
 			else:
@@ -140,7 +199,9 @@ func _animate() -> void:
 		State.RECOVER:
 			if roaring and _state_time < 0.24:
 				_show("roar", 6 + int(_state_time / 0.12))
-			elif not roaring and move != "charge" and _state_time < (8 - share[0] - share[1]) * 0.14:
+			elif move == "crash" and _state_time < 0.55:
+				_show("crash", 4 + int(_state_time / 0.14))
+			elif not roaring and move != "charge" and move != "crash" and _state_time < (8 - share[0] - share[1]) * 0.14:
 				_show(_clip, share[0] + share[1] + int(_state_time / 0.14))
 			else:
 				_show("idle", int(_t / 0.17) % 8)

@@ -68,6 +68,14 @@ func interact(w: Node) -> int:
 		amount += 1
 	InventoryManager.add_item(StringName(item_id()), amount)
 	QuestManager.record("gather", item_id(), amount)
+	var lucky := ""  # richer hills for those who have seen some of the world
+	if kind == "iron" and int(GameManager.character.get("level", 1)) >= 10:
+		var r := _rng.randf()
+		lucky = "moonstone" if r < 0.05 and int(GameManager.character.level) >= 18 else "silver_ore" if r < 0.3 else ""
+	if lucky != "":
+		InventoryManager.add_item(StringName(lucky))
+		if w != null and w.hud != null:
+			w.hud.toast("+1 %s" % GameData.item_name(lucky), Palette.GOLD)
 	TimeManager.advance_activity(&"gather")
 	AudioManager.play_sfx(KINDS[kind].sound, 0.1)
 	available = false

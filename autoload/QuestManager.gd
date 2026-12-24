@@ -181,7 +181,7 @@ func turn_in(quest_id: StringName) -> Dictionary:
 				InventoryManager.remove_item(StringName(o.target), mini(int(o.count), InventoryManager.count(StringName(o.target))))
 	complete(quest_id)
 	var r: Dictionary = def.get("rewards", {})
-	var exp := int(round(int(r.get("exp", 0)) * (1.0 + Progression.modifier("quest_exp"))))
+	var exp := int(round(int(r.get("exp", 0)) * (1.0 + Progression.modifier("quest_exp") + Progression.modifier("exp_gain"))))
 	var gold := Progression.gold_with_bonus(int(r.get("gold", 0)))
 	InventoryManager.add_gold(gold)
 	for item_id in r.get("items", {}):

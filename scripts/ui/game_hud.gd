@@ -651,7 +651,9 @@ func _refresh_skillbar() -> void:
 				left = p.cooldown_left("dodge")
 				total = Player.DODGE_COOLDOWN
 			-3:
-				var n := InventoryManager.count(&"minor_health_potion") + InventoryManager.count(&"health_potion") + InventoryManager.count(&"bread")
+				var n := InventoryManager.count(&"bread")
+				for flask in Player.POTIONS:
+					n += InventoryManager.count(StringName(flask))
 				usable = n > 0
 			_:
 				var a := p.ability(index)
@@ -981,6 +983,13 @@ func open_shop(kind: String, keeper: String) -> void:
 	close_dialogue()
 	_shop.open(kind, keeper)
 	AudioManager.play_sfx(&"shop_bell" if kind == "shop" else &"anvil")
+	_set_paused()
+
+
+## Whatever is open, for something that happens in the world.
+func close_windows() -> void:
+	_bag.visible = false
+	_shop.visible = false
 	_set_paused()
 
 

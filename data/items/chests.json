@@ -5,7 +5,7 @@
    "gold": 40,
    "items": {
     "mana_potion": 2,
-    "tusk_charm": 1
+    "arcane_dust": 3
    }
   },
   "den_of_wolves": {
@@ -18,7 +18,7 @@
   "hamlet": {
    "gold": 45,
    "items": {
-    "leather_cap": 1,
+    "linen_hood": 1,
     "bread": 3
    }
   },
@@ -26,21 +26,21 @@
    "gold": 90,
    "items": {
     "iron_ore": 4,
-    "iron_greaves": 1
+    "studded_boots": 1
    }
   },
   "lake_cave": {
    "gold": 120,
    "items": {
-    "health_potion": 3,
-    "iron_scrap": 3
+    "greater_health_potion": 2,
+    "silver_ore": 4
    }
   },
   "goblin_hoard": {
    "gold": 150,
    "items": {
     "goblin_coin": 6,
-    "iron_helm": 1
+    "copper_ring": 1
    }
   },
   "pond": {
@@ -53,14 +53,15 @@
    "gold": 35,
    "items": {
     "copper_ore": 4,
-    "worn_boots": 1
+    "tusk_charm": 1
    }
   },
   "grove": {
    "gold": 100,
    "items": {
     "guardian_fragment": 1,
-    "mana_potion": 3
+    "arcane_dust": 4,
+    "mana_potion": 2
    }
   },
   "outpost": {
@@ -81,28 +82,28 @@
    "gold": 130,
    "items": {
     "guardian_fragment": 1,
-    "mana_potion": 3
+    "moonstone": 2
    }
   },
   "watch": {
    "gold": 160,
    "items": {
     "iron_ore": 4,
-    "iron_scrap": 4,
-    "health_potion": 2
+    "silver_ore": 4,
+    "greater_health_potion": 2
    }
   },
   "hollow": {
    "gold": 95,
    "items": {
     "slime_gel": 5,
-    "mana_potion": 2
+    "arcane_dust": 4
    }
   },
   "graveyard": {
    "gold": 80,
    "items": {
-    "copper_ore": 4,
+    "silver_ore": 3,
     "health_potion": 2
    }
   }

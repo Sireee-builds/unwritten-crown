@@ -123,7 +123,7 @@ static func use(p: Player, id: String) -> bool:
 			var next := nearest(p, p._target_point(), 240.0)
 			if next == null or next.global_position.distance_to(at) > 260.0:
 				bolt(p, from, from + p.aim * 90.0)
-			while next != null and struck.size() < 4:
+			while next != null and struck.size() < 4 + int(Progression.modifier("lightning_jumps")):
 				var chest: Vector2 = next.global_position + Vector2(0, -10)
 				bolt(p, from, chest)
 				struck.append(next)

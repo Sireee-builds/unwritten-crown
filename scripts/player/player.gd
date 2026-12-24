@@ -78,6 +78,18 @@ var _shake_owner: Node
 var trial_class := ""
 var _trail_drawn := false  # the painted attack has its own slash trail
 
+const POTIONS := ["minor_health_potion", "health_potion", "greater_health_potion", "supreme_health_potion"]
+const FIRE_SKILLS := ["firebolt", "meteor", "wall_of_fire", "starfall"]
+const FREE_CAST := 5  # with the right book every fifth skill costs nothing
+# What the traits of the gear keep count of (see "modifiers" in data/items/items.json).
+var _casts := 0
+var _strikes := 0
+var _paid := 0  # MP the spell on its way cost
+var _mp_part := 0.0
+var _hp_part := 0.0
+var _shell := 0.0  # damage the dawn shield still takes
+var _meal := {}  # {hp, mp, left}: what the last meal still gives each second
+
 
 func _ready() -> void:
 	collision_layer = Combat.LAYER_PLAYER
@@ -191,7 +203,19 @@ func ability(index: int) -> Dictionary:
 
 ## MP a skill costs right now.
 func cost_of(a: Dictionary) -> int:
-	return int(a.get("cost", 0)) / (2 if buffs.has("arcane_surge") else 1)
+	if Progression.modifier("free_cast") > 0.0 and _casts % FREE_CAST == FREE_CAST - 1:
+		return 0
+	return int(int(a.get("cost", 0)) * (1.0 - minf(0.5, Progression.modifier("mana_cost")))) / (2 if buffs.has("arcane_surge") else 1)
+
+
+## The light of the basic attack: pale blue, or violet for a Necromancer.
+func _light() -> Color:
+	return Color(0.82, 0.5, 1.0) if Equipment.path() == "necromancer" else CAST_TINT.basic
+
+
+## Damage and healing factor of a skill: its rank and mastery, and the gear.
+func _might(id: String) -> float:
+	return Progression.ability_power(id) * (1.0 + Progression.modifier("skill_damage") + (Progression.modifier("fire_damage") if id in FIRE_SKILLS else 0.0))
 
 
 func heal(amount: float) -> void:
@@ -320,9 +344,9 @@ func _tick(delta: float) -> void:
 		elif velocity.length() > 12.0 and _since_attack() > 0.25:
 			aim = velocity.normalized()  # the guard goes ahead of them
 		_ward.turn(aim)
-	if _bubble != null and is_instance_valid(_bubble) and (not buffs.has("mana_shield") or state == State.DEAD):
+	if _bubble != null and is_instance_valid(_bubble) and (not (buffs.has("mana_shield") or buffs.has("dawn")) or state == State.DEAD):
 		_bubble.finish()
-	_aura.visible = buffs.keys().any(func(b: String) -> bool: return not b in ["hidden", "vanished", "mana_shield"])
+	_aura.visible = buffs.keys().any(func(b: String) -> bool: return not b in ["hidden", "vanished", "mana_shield", "dawn"])
 	if buffs.has("arcane_surge") or buffs.has("shadow_double"):
 		_aura.texture = load("res://assets/fx/ring_arcane.png")
 	elif not buffs.is_empty():
@@ -335,9 +359,18 @@ func _tick(delta: float) -> void:
 		_regen_acc -= 1.0
 		var mp_regen := 3 if class_id() == "mage" else 2
 		if mp() < max_mp():
-			_set_mp(mp() + mp_regen)
-		if _since_hurt > 6.0 and hp() < max_hp():
-			_set_hp(hp() + maxi(1, max_hp() / 60))
+			_mp_part += mp_regen * (1.0 + Progression.modifier("mana_regen"))
+			_set_mp(mp() + int(_mp_part))
+			_mp_part = fmod(_mp_part, 1.0)
+		if hp() < max_hp():
+			_hp_part += max_hp() * Progression.modifier("regen_fight")
+			if _since_hurt > 6.0:
+				_hp_part += maxf(1.0, max_hp() / 60) + max_hp() * Progression.modifier("regen")
+			if _hp_part >= 1.0:
+				_set_hp(hp() + int(_hp_part))
+				_hp_part = fmod(_hp_part, 1.0)
+		_tick_meal()
+	_tick_brews(delta)
 	if _heal_left > 0.0:
 		var amount := _heal_rate * _healing() * delta
 		_heal_left -= delta
@@ -396,6 +429,9 @@ func dodge(dir: Vector2) -> bool:
 		return false
 	roll(dir if dir != Vector2.ZERO else aim)
 	cooldowns["dodge"] = DODGE_COOLDOWN
+	if Progression.modifier("dodge_fire") > 0.0:
+		for i in 3:
+			SkillMoves.later(self, 0.02 + 0.15 * i, _leave_fire)
 	AudioManager.play_sfx(&"dodge", 0.1)
 	if randf() < 0.35:
 		say("dodge", "dodge")
@@ -412,7 +448,7 @@ func basic_attack(dir: Vector2) -> bool:
 	_shout()
 	var wait := rig.attack(float(cooldowns.basic) * 0.95)
 	if rig.is_caster():
-		SkillFx.casting(self, rig.casting_hands(), CAST_TINT.get("basic"), rig.seen_from_behind())
+		SkillFx.casting(self, rig.casting_hands(), _light(), rig.seen_from_behind())
 	if wait > 0.0:
 		get_tree().create_timer(wait, false).timeout.connect(_strike.bind(spec))
 	else:
@@ -434,7 +470,11 @@ func _strike(spec: Dictionary) -> void:
 			shoot("arrow", aim, spec.power)
 			AudioManager.play_sfx(&"bow", 0.1)
 		"bolt":
-			shoot("light" if rig.is_caster() else "bolt", aim, spec.power)
+			_strikes += 1
+			var every := int(Progression.modifier("triple_bolt"))
+			for turn in ([-0.2, 0.0, 0.2] if every > 0 and _strikes % every == 0 else [0.0]):
+				var ball := shoot("light" if rig.is_caster() else "bolt", aim.rotated(turn), spec.power, {"basic": true})
+				ball._sprite.modulate = _light() if Equipment.path() == "necromancer" else Color.WHITE
 			AudioManager.play_sfx(&"cast", 0.1)
 	_trail_drawn = false
 
@@ -446,8 +486,15 @@ func use_ability(index: int, dir: Vector2) -> bool:
 		return false
 	if cooldown_left(a.id) > 0.0 or mp() < cost_of(a):
 		return false
-	_set_mp(mp() - cost_of(a))
+	_paid = cost_of(a)
+	_set_mp(mp() - _paid)
+	_casts += 1
 	cooldowns[a.id] = Progression.ability_cooldown(a)
+	if a.id == "blink":
+		cooldowns.blink *= 1.0 - Progression.modifier("blink_haste")
+		if Progression.modifier("blink_twice") > 0.0 and cooldown_left("_blinked") <= 0.0:
+			cooldowns["_blinked"] = cooldowns.blink
+			cooldowns.blink = 0.25
 	_face_attack(dir)
 	var wait := 0.0  # until the blow lands
 	if rig.has_skill(a.id):
@@ -456,7 +503,7 @@ func use_ability(index: int, dir: Vector2) -> bool:
 			SkillFx.casting(self, rig.casting_hands(), CAST_TINT.get(a.id, CAST_TINT.basic), rig.seen_from_behind())
 	elif a.id != "blink":
 		rig.attack(0.65, true)
-	_power = Progression.ability_power(a.id)
+	_power = _might(a.id)
 	Progression.record_use(a.id)
 	# skills learned later share the "Take this!" shout
 	say(a.id if a.get("starting", false) else "attack3")
@@ -473,10 +520,11 @@ func use_ability(index: int, dir: Vector2) -> bool:
 ## The spell leaves the mage's hands. A dodge that broke it off gives the MP back.
 func _release(a: Dictionary, movement: String) -> void:
 	if rig.skill_shown() != movement:
-		_set_mp(mini(max_mp(), mp() + cost_of(a)))
+		_set_mp(mini(max_mp(), mp() + _paid))
+		_casts -= 1
 		cooldowns.erase(a.id)
 		return
-	_power = Progression.ability_power(a.id)
+	_power = _might(a.id)
 	_unleash(a, 0.0)
 	_power = 1.0
 
@@ -546,8 +594,16 @@ func _unleash(a: Dictionary, wait: float) -> void:
 			_strike_at(_target_point(), 70.0, 1.4, {"stun": 0.6}, "spark", Color(0.95, 0.9, 0.75), 6)
 			AudioManager.play_sfx(&"bow")
 		"meteor":
-			_strike_at(_target_point(), 72.0, 2.4, {"burn": 3, "knockback": 120.0}, "fire", Color.WHITE, 5)
+			var under := _target_point()
+			_strike_at(under, 72.0, 2.4, {"burn": 3, "knockback": 120.0}, "fire", Color.WHITE, 5)
 			AudioManager.play_sfx(&"fire")
+			if Progression.modifier("meteor_twice") > 0.0:
+				var strength := _power
+				SkillMoves.later(self, 0.7, func() -> void:
+					_power = strength
+					_strike_at(under, 72.0, 2.4, {"burn": 3, "knockback": 120.0}, "fire", Color.WHITE, 5)
+					AudioManager.play_sfx(&"fire")
+					_power = 1.0)
 		"blade_dance":
 			for i in 3:
 				_around(48.0, 0.7, {}, Color(0.75, 0.7, 1.0))
@@ -593,18 +649,34 @@ func _strike_at(target: Vector2, radius: float, mult: float, opts: Dictionary, f
 		world.shake(0.45)
 
 
+## The smallest carried potion that heals enough, else the strongest; bread if
+## there is none.
 func drink_potion() -> bool:
 	if hp() >= max_hp():
 		return false
-	for item_id in [&"minor_health_potion", &"health_potion", &"bread"]:
-		if InventoryManager.count(item_id) > 0:
-			return use_item(String(item_id))
-	return false
+	var best := ""
+	for item_id in POTIONS:
+		if InventoryManager.count(StringName(item_id)) > 0:
+			best = item_id
+			if int(GameData.item(item_id).heal) >= max_hp() - hp():
+				break
+	if best == "" and _meal.is_empty():
+		for item_id in ["bread", "apple", "meat_pie", "hunters_stew"]:
+			if InventoryManager.count(StringName(item_id)) > 0:
+				best = item_id
+				break
+	return best != "" and use_item(best)
 
 
-## Eats or drinks something from the bag.
+## Eats, drinks or reads something from the bag.
 func use_item(item_id: String) -> bool:
 	var item := GameData.item(item_id)
+	if item.has("over"):
+		return _eat(item_id, item.over)
+	if item.has("buff"):
+		return _brew(item_id, item.buff)
+	if item.get("use", "") == "return":
+		return world != null and world.can_return() and InventoryManager.remove_item(StringName(item_id)) and world.return_home()
 	var heals := int(item.get("heal", 0))
 	var restore := int(item.get("mana", 0))
 	if not ((heals > 0 and hp() < max_hp()) or (restore > 0 and mp() < max_mp())):
@@ -619,6 +691,62 @@ func use_item(item_id: String) -> bool:
 		Fx.text(_fx_parent(), global_position + Vector2(0, -44), "+%d MP" % restore, Color("8fb4e0"))
 	AudioManager.play_sfx(&"heal")
 	return true
+
+
+## Food works slowly: its worth is spread over some seconds.
+func _eat(item_id: String, over: Dictionary) -> bool:
+	if not ((over.has("hp") and hp() < max_hp()) or (over.has("mp") and mp() < max_mp())):
+		return false
+	if not InventoryManager.remove_item(StringName(item_id)):
+		return false
+	_meal = {"hp": float(over.get("hp", 0)) / float(over.seconds), "mp": float(over.get("mp", 0)) / float(over.seconds), "left": int(over.seconds)}
+	Fx.text(_fx_parent(), global_position + Vector2(0, -44), GameData.item_name(item_id), Color("8fd07a"))
+	AudioManager.play_sfx(&"heal")
+	return true
+
+
+func _tick_meal() -> void:
+	if _meal.is_empty():
+		return
+	_meal.left -= 1
+	if _meal.hp > 0.0:
+		_set_hp(hp() + int(round(_meal.hp * _healing())))
+	if _meal.mp > 0.0:
+		_set_mp(mp() + int(round(_meal.mp)))
+	if _meal.left <= 0:
+		_meal = {}
+
+
+## An elixir. It is part of the character, so it is still working after a save.
+func _brew(item_id: String, buff: Dictionary) -> bool:
+	if not InventoryManager.remove_item(StringName(item_id)):
+		return false
+	var brews: Dictionary = ch().get("brews", {})
+	brews[buff.id] = {"id": item_id, "left": float(buff.seconds)}
+	ch()["brews"] = brews
+	Fx.ring(_fx_parent(), global_position, true, 1.8, 0.5)
+	AudioManager.play_sfx(&"heal")
+	if world != null and world.get("hud") != null:
+		world.hud.toast("%s: %s for %d minutes" % [GameData.item_name(item_id), buff.text, int(buff.seconds) / 60], Palette.GOLD)
+	return true
+
+
+func _tick_brews(delta: float) -> void:
+	var brews: Dictionary = ch().get("brews", {})
+	for kind in brews.keys():
+		brews[kind].left -= delta
+		if brews[kind].left <= 0.0:
+			if world != null and world.get("hud") != null:
+				world.hud.toast("%s has worn off" % GameData.item_name(brews[kind].id))
+			brews.erase(kind)
+
+
+## Emberstride: a patch of fire where the hero rolled.
+func _leave_fire() -> void:
+	SkillMoves.area(self, global_position, 20.0, 2.0, 0.5, Color(1.0, 0.45, 0.15), func(a: SkillArea) -> void:
+		for e in a.enemies():
+			deal(e, 0.4, {"burn": 1, "knockback": 0.0})
+		_fx("fire", a.global_position, 0, 1.4))
 
 
 ## Heavy Strike as it lands, unless a dodge broke it off.
@@ -750,6 +878,12 @@ func deal(e: Node, mult: float, opts := {}) -> int:
 		opts = opts.duplicate()
 		opts.burn = 4
 		opts.poison = true
+	if opts.has("slow") and Progression.modifier("slow_bonus") > 0.0:
+		opts = opts.duplicate()
+		opts.slow += Progression.modifier("slow_bonus")
+	if opts.has("burn") and Progression.modifier("burn_bonus") > 0.0:
+		opts = opts.duplicate()
+		opts.burn += int(Progression.modifier("burn_bonus"))
 	buffs.erase("hidden")
 	if _guaranteed_crit > 0.0:
 		crit_rate = 1.0
@@ -765,6 +899,13 @@ func deal(e: Node, mult: float, opts := {}) -> int:
 	e.take_hit(r.amount, r.crit, global_position, float(opts.get("knockback", 40.0)), float(opts.get("stun", 0.0)), opts)
 	if r.crit:
 		_fx("spark", e.global_position + Vector2(0, -10), 0, 1.3, Color(1, 0.85, 0.5))
+		if Progression.modifier("crit_heal") > 0.0 and cooldown_left("_crit_heal") <= 0.0:
+			cooldowns["_crit_heal"] = 0.5
+			heal(max_hp() * Progression.modifier("crit_heal"))
+	if not opts.has("basic") and Progression.modifier("lifesteal") > 0.0:
+		heal(r.amount * Progression.modifier("lifesteal"))
+	if not e.is_alive() and Progression.modifier("kill_heal") > 0.0:
+		heal(max_hp() * Progression.modifier("kill_heal"))
 	if mark.get("enemy") == e:
 		mark.damage += r.amount
 	if buffs.has("shadow_double") and not opts.get("echo", false):
@@ -794,8 +935,9 @@ func _tick_mark(delta: float) -> void:
 
 
 # --- taking damage ----------------------------------------------------------
-## An enemy's attack lands. Returns the damage taken (0 if avoided).
-func take_damage(attack: float, from_pos: Vector2) -> int:
+## An enemy's attack lands: a blow is weakened by defence, a spell or a shot by
+## ward as well. Returns the damage taken (0 if avoided).
+func take_damage(attack: float, from_pos: Vector2, spell := false) -> int:
 	if state == State.DEAD or is_invulnerable():
 		return 0
 	for dome in get_tree().get_nodes_in_group("sanctuary"):
@@ -805,7 +947,7 @@ func take_damage(attack: float, from_pos: Vector2) -> int:
 		Fx.text(_fx_parent(), global_position + Vector2(0, -44), "Evaded", Palette.SILVER)
 		_invuln = 0.2
 		return 0
-	var r := Combat.roll(attack, 1.0, Equipment.stat("defense") * 0.75, 0.0, 1.5, _rng)
+	var r := Combat.roll(attack, 1.0, Equipment.stat("defense") * 0.75 + (Equipment.stat("magic_defense") * 0.5 if spell else 0.0), 0.0, 1.5, _rng)
 	var amount: int = r.amount
 	if buffs.has("shield_guard") and aim.dot((from_pos - global_position).normalized()) > 0.0:
 		amount = int(ceil(amount * 0.4))
@@ -816,12 +958,30 @@ func take_damage(attack: float, from_pos: Vector2) -> int:
 	if buffs.has("iron_will"):
 		amount = int(ceil(amount * 0.6))
 	if buffs.has("mana_shield") and mp() > 0:
-		var absorbed := mini(mp(), amount)
-		_set_mp(mp() - absorbed)
+		var worth := 1.0 + Progression.modifier("shield_bonus")  # damage taken by each MP
+		var absorbed := mini(int(mp() * worth), amount)
+		_set_mp(mp() - int(ceil(absorbed / worth)))
 		if _bubble != null and is_instance_valid(_bubble):
 			_bubble.struck(from_pos - global_position)
 		amount -= absorbed
-	amount = maxi(1, int(round(amount * (1.0 - Progression.modifier("damage_reduction")))))
+		if mp() <= 0:
+			buffs.erase("mana_shield")
+			if Progression.modifier("shield_burst") > 0.0:
+				SkillMoves.hit_around(self, global_position, 80.0, 2.0, {"knockback": 160.0, "stun": 0.6})
+				SkillMoves.burst(self, global_position, 50.0, "arcane", 8)
+				AudioManager.play_sfx(&"ice")
+	var guard := Progression.modifier("damage_reduction")
+	if hp() < max_hp() * 0.3:
+		guard += Progression.modifier("low_hp_guard")
+	amount = maxi(1, int(round(amount * (1.0 - minf(0.6, guard)))))
+	if buffs.has("dawn"):
+		var taken := mini(int(_shell), amount - 1)
+		_shell -= taken
+		amount -= taken
+		if _bubble != null and is_instance_valid(_bubble):
+			_bubble.struck(from_pos - global_position)
+		if _shell < 1.0:
+			buffs.erase("dawn")
 	_invuln = HURT_INVULN
 	_since_hurt = 0.0
 	if not buffs.has("iron_will"):
@@ -840,7 +1000,21 @@ func take_damage(attack: float, from_pos: Vector2) -> int:
 		amount = hp() - 1
 		_invuln = 1.5
 		Fx.text(_fx_parent(), global_position + Vector2(0, -56), "Unbroken", Palette.GOLD, true)
+	if amount >= hp() and Progression.modifier("cheat_death") > 0.0 and cooldown_left("cheat_death") <= 0.0:
+		cooldowns["cheat_death"] = 180.0
+		amount = 0
+		_rise(Progression.modifier("cheat_death"), "The shroud holds")
+	elif amount >= hp() and InventoryManager.remove_item(&"phoenix_feather"):
+		amount = 0
+		_rise(0.5, "Phoenix Feather")
 	_set_hp(hp() - amount)
+	if hp() > 0 and hp() < max_hp() * 0.3 and Progression.modifier("low_shield") > 0.0 and cooldown_left("low_shield") <= 0.0:
+		cooldowns["low_shield"] = 60.0
+		_shell = max_hp() * Progression.modifier("low_shield")
+		buffs["dawn"] = 8.0
+		if _bubble != null and is_instance_valid(_bubble):
+			_bubble.queue_free()
+		_bubble = SkillFx.bubble(self, 8.0)
 	if hp() <= 0:
 		state = State.DEAD
 		rig.modulate = Color(0.6, 0.5, 0.5, 0.7)
@@ -849,6 +1023,15 @@ func take_damage(attack: float, from_pos: Vector2) -> int:
 	elif randf() < 0.7:
 		say("hurt", "hurt")
 	return amount
+
+
+## Something held death off: back up with part of the health.
+func _rise(part: float, words: String) -> void:
+	_set_hp(int(max_hp() * part))
+	_invuln = 2.0
+	Fx.ring(_fx_parent(), global_position, true, 3.0, 0.8)
+	Fx.text(_fx_parent(), global_position + Vector2(0, -56), words, Palette.GOLD, true)
+	AudioManager.play_sfx(&"heal")
 
 
 func revive() -> void:

@@ -4,13 +4,13 @@ extends ItemWindow
 ## everything they carry.
 
 const FILTERS := ["All", "Gear", "Potions", "Materials"]
-const TYPES := [[], ["gear"], ["potion", "food"], ["material", "key"]]
+const TYPES := [[], ["gear"], ["potion", "food", "elixir", "special"], ["material", "key"]]
 
 var selected_slot := ""  # set when a worn item is selected
 
 # Where each worn slot sits around the hero.
-const SLOT_AT := {"helmet": Vector2(100, 0), "weapon": Vector2(0, 72), "armor": Vector2(200, 72),
-	"boots": Vector2(0, 148), "accessory": Vector2(200, 148)}
+const SLOT_AT := {"hood": Vector2(0, 0), "robe": Vector2(0, 66), "gloves": Vector2(0, 132), "boots": Vector2(0, 198),
+	"book": Vector2(200, 0), "necklace": Vector2(200, 66), "bracelet": Vector2(200, 132), "ring": Vector2(200, 198)}
 
 
 func _ready() -> void:
@@ -68,14 +68,13 @@ func _rebuild() -> void:
 	columns.add_child(right)
 	_detail_host = right
 	if selected == "":
-		_details("Pick something", "%s I or Esc to close." % ("Gear makes you stronger. Your clothes change as you grow." if Looks.is_mage() else "Gear you wear shows on your character."), Palette.MUTED_TEXT)
+		_details("Pick something", "Gear makes you stronger. Better pieces need a higher level. I or Esc to close.", Palette.MUTED_TEXT)
 	elif selected_slot != "":
-		var can := selected_slot != "weapon"
-		_details(Equipment.item_name(selected), "%s\n%s" % [GameData.item(selected).description, stat_text(Equipment.stats_of(selected))],
-			color_of(selected), "Take off" if can else "", _unequip, can)
+		_details(Equipment.item_name(selected), describe(selected), color_of(selected), "Take off", _unequip)
 	else:
 		var type := str(GameData.item(selected).get("type", ""))
-		var action := "Wear" if type == "gear" else "Use" if type in ["potion", "food"] else ""
+		var action := "Wear" if type == "gear" else "Use" if type in ["potion", "food", "elixir"] or GameData.item(selected).get("use", "") == "return" else ""
+		_warning = Equipment.refusal(selected) if type == "gear" else ""
 		var call := _wear if type == "gear" else _use
 		_details(Equipment.item_name(selected), describe(selected), color_of(selected), action, call,
 			type != "gear" or Equipment.refusal(selected) == "")
@@ -86,11 +85,11 @@ func _worn_column() -> Control:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 10)
 	var doll := Control.new()
-	doll.custom_minimum_size = Vector2(262, 244)
+	doll.custom_minimum_size = Vector2(262, 260)
 	column.add_child(doll)
 	var view := Control.new()
-	view.position = Vector2(68, 68)
-	view.size = Vector2(126, 172)
+	view.position = Vector2(68, 0)
+	view.size = Vector2(126, 260)
 	view.clip_contents = true
 	var floor_rect := ColorRect.new()
 	floor_rect.color = Color(Palette.OBSIDIAN_DEEP, 0.7)
@@ -99,7 +98,7 @@ func _worn_column() -> Control:
 	var rig := CharacterRig.new()
 	var c := GameManager.character
 	Looks.dress(rig)
-	rig.position = Vector2(63, 158)
+	rig.position = Vector2(63, 205)
 	rig.scale = Vector2(3, 3)
 	rig.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	view.add_child(rig)
@@ -126,7 +125,8 @@ func _stats_card() -> Control:
 	grid.add_theme_constant_override("h_separation", 7)
 	grid.add_theme_constant_override("v_separation", 2)
 	card.add_child(grid)
-	var stats := [["HP", "hp", "hp"], ["Attack", "attack", "attack"], ["MP", "mp", "mp"], ["Magic", "magic_attack", "magic"], ["Defence", "defense", "defence"]]
+	var power := ["Magic", "magic_attack", "magic"] if world.player.class_id() == "mage" else ["Attack", "attack", "attack"]
+	var stats := [["HP", "hp", "hp"], ["Defence", "defense", "defence"], ["MP", "mp", "mp"], ["Ward", "magic_defense", "defence"], power]
 	for i in stats.size():
 		grid.add_child(UIBuild.icon("icons/" + stats[i][2], 17))
 		var name := UIBuild.label(stats[i][0], &"MutedLabel")
@@ -175,6 +175,8 @@ func _unequip() -> void:
 
 func _use() -> void:
 	if world.player.use_item(selected):
+		if not visible:  # it took the hero elsewhere
+			return
 		if InventoryManager.count(StringName(selected)) == 0:
 			selected = ""
 		changed.emit()

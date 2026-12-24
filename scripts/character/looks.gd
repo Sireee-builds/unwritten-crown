@@ -9,6 +9,8 @@ extends RefCounted
 const MAGE := [
 	{"id": "village", "name": "Worn clothes", "level": 1, "art": "village"},
 	{"id": "robe", "name": "Blue robe", "level": 5, "art": "teen"},
+	{"id": "archmage", "name": "Archmage", "level": 10, "art": "archmage", "path": "archmage"},
+	{"id": "necromancer", "name": "Necromancer", "level": 10, "art": "necromancer", "path": "necromancer"},
 ]
 const MAGES := {"masculine": "boy", "feminine": "girl"}
 
@@ -29,7 +31,10 @@ static func is_mage() -> bool:
 
 ## Every look this hero has or can get.
 static func wardrobe() -> Array:
-	return MAGE if is_mage() else ALL
+	if not is_mage():
+		return ALL
+	var path := Equipment.path()  # the clothes of the path not taken are never seen
+	return MAGE.filter(func(l: Dictionary) -> bool: return not l.has("path") or path == "" or l.path == path)
 
 
 ## The look by that name; else the first, or a mage's best so far.
@@ -43,11 +48,11 @@ static func find(id: String) -> Dictionary:
 
 static func current() -> Dictionary:
 	var l := find(str(GameManager.character.get("look", "gear")))
-	return l if unlocked(l) else wardrobe()[0]
+	return l if unlocked(l) else find("")
 
 
 static func unlocked(look: Dictionary) -> bool:
-	return int(GameManager.character.get("level", 1)) >= int(look.level)
+	return int(GameManager.character.get("level", 1)) >= int(look.level) and look.get("path", Equipment.path()) == Equipment.path()
 
 
 static func wear(id: String) -> bool:
@@ -60,7 +65,7 @@ static func wear(id: String) -> bool:
 ## The look that opens at exactly this level, or {}.
 static func opened_at(level: int) -> Dictionary:
 	for l in wardrobe():
-		if int(l.level) == level and level > 1:
+		if int(l.level) == level and level > 1 and unlocked(l):
 			return l
 	return {}
 
@@ -84,18 +89,12 @@ static func dress(rig: CharacterRig, look := {}, trial := "") -> void:
 		rig.paint_hero("res://assets/hero/%s_%s" % [wearing.art, MAGES[app.presentation]], "magic", "")
 		return
 	app.outfit = wearing.get("outfit", app.get("outfit", ""))
-	var worn := Equipment.looks()
 	var painted: String = PAINTED.get(str(app.get("presentation", "")), "")
 	if wearing.id == "gear" and painted != "":
 		var cls := trial if trial != "" else str(ch.get("class", "warrior"))
 		var weapon: Array = WEAPONS.get(cls, WEAPONS.warrior)
-		var own := str(Equipment.worn().get("weapon", ""))
-		var shown: String = weapon[1] if trial != "" or not ResourceLoader.exists("%s/%s_base.png" % [painted, own]) else own
-		rig.paint_hero(painted, weapon[0], shown if trial != "" or own != "" else "")
+		rig.paint_hero(painted, weapon[0], weapon[1])
 		return
-	var gear := worn
-	if wearing.id != "gear":
-		gear = wearing.get("gear", {}).duplicate()
-		if worn.has("weapon"):
-			gear.weapon = worn.weapon  # the weapon in hand is always the real one
+	var gear: Dictionary = wearing.get("gear", {}).duplicate()
+	gear.weapon = "iron"
 	rig.build(app, str(ch.get("class", "")), gear, not wearing.has("class_costume"))

@@ -38,8 +38,8 @@ To get a newer phase later, run `git pull` in the project folder.
 
 ### New in Phase 5
 
-- **Bag (I):** five gear slots (weapon, helmet, armour, boots, accessory). What you wear shows on your character.
-- **Shop and forge:** Tansy sells food, potions and travelling gear; Brannoc sells weapons and armour and improves what you wear with gold and ore. Both buy what you do not need.
+- **Bag (I):** eight gear slots (spellbook, hood, robe, gloves, boots, ring, necklace, bracelet) in five tiers, from common to legendary. Each piece has a level, and many have a trait. The clothes change with the level and the path, not with the gear. The full list is in `docs/ITEMS.md`, made by `tools/make_items.py`.
+- **Shop and forge:** Tansy sells food, potions, elixirs and curios. Brannoc sells his own plain gear, makes stronger pieces from materials, improves what you wear and takes gear apart for Arcane Dust. Bosses drop a piece of their own.
 - **A bigger Greenfield:** 168 × 108 tiles, with the Goblin Camp, Guardian Grove, Copper Hills, Broken Hamlet, Mirror Lake and nine treasure chests. Mine copper and iron.
 - **New enemies:** goblin scouts that throw stones, goblin warriors and forest guardians.
 - **The Ancient Forest Beast:** a slam, a charge, a roaring shockwave you can roll through, and a howl that calls wolves. It grows angrier below half health.

@@ -59,7 +59,7 @@ static func _apply_growth(ch: Dictionary) -> void:
 ## A modifier from traits, specialisation and the tree (0.0 without).
 static func modifier(key: String) -> float:
 	var total := float(GameManager.character.get("modifiers", {}).get(key, 0.0))
-	return total + float(specialization().get("modifiers", {}).get(key, 0.0)) + tree_bonus("modifier", key)
+	return total + float(specialization().get("modifiers", {}).get(key, 0.0)) + tree_bonus("modifier", key) + Equipment.modifier(key)
 
 
 static func gold_with_bonus(amount: int) -> int:
@@ -221,6 +221,7 @@ static func reset_tree() -> bool:
 	ch.erase("specialization")
 	ch.erase("signature")
 	ch.erase("loadout")
+	Equipment.shed()
 	Equipment.clamp_vitals()
 	return true
 
@@ -349,6 +350,7 @@ static func ability_cooldown(ability: Dictionary) -> float:
 ## Brings a character saved before the tree up to date: attribute points already
 ## spent are taken back out, so all of them can be spent again in the tree.
 static func migrate(ch: Dictionary) -> void:
+	ch.merge({"specialization": {"pyromancer": "archmage", "arcanist": "necromancer"}.get(ch.get("specialization", ""), ch.get("specialization", ""))}, true)
 	if ch.is_empty() or ch.has("tree"):
 		return
 	var tree := {}

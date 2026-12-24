@@ -51,12 +51,16 @@ const FIRST_FRAME := {
 	"boy_1": {"sword": [1, 1, 1], "bow": [1, 1, 1], "staff": [0, 0, 0], "daggers": [1, 0, 1], "mace": [1, 2, 2]},
 	"teen_boy": {"magic": [1, 1, 1]}, "village_boy": {"magic": [1, 1, 1]},
 	"teen_girl": {"magic": [1, 1, 1]}, "village_girl": {"magic": [0, 1, 0]},
+	"archmage_boy": {"magic": [1, 1, 1]}, "archmage_girl": {"magic": [1, 1, 1]},
+	"necromancer_boy": {"magic": [1, 1, 1]}, "necromancer_girl": {"magic": [1, 1, 1]},
 	"girl_1": {"sword": [2, 0, 2], "bow": [1, 1, 1], "staff": [0, 0, 0], "daggers": [0, 1, 0], "mace": [0, 1, 1]},
 }
 const HIT_FRAME := {
 	"boy_1": {"sword": [3, 3, 3], "bow": [6, 6, 5], "staff": [2, 2, 2], "daggers": [2, 1, 2], "mace": [3, 4, 5]},
 	"teen_boy": {"magic": [3, 3, 3]}, "village_boy": {"magic": [3, 3, 3]},
 	"teen_girl": {"magic": [3, 3, 3]}, "village_girl": {"magic": [2, 3, 2]},
+	"archmage_boy": {"magic": [3, 3, 3]}, "archmage_girl": {"magic": [3, 3, 3]},
+	"necromancer_boy": {"magic": [3, 3, 3]}, "necromancer_girl": {"magic": [3, 3, 3]},
 	"girl_1": {"sword": [4, 3, 4], "bow": [6, 5, 5], "staff": [2, 2, 2], "daggers": [1, 2, 1], "mace": [2, 3, 4]},
 }
 ## The skills with an animation of their own, for each kind of weapon.
@@ -71,7 +75,8 @@ const HANDS := {
 	"channel": [[Vector2(0, -30)], [Vector2(0, -32)], [Vector2(6, -31)]],
 }
 ## The texture row that parts a mage's body from the legs (tools/teen_sheet.py): down, up, side.
-const HEM := {"village_boy": [78, 78, 78], "village_girl": [76, 78, 77], "teen_boy": [90, 91, 90], "teen_girl": [88, 89, 88]}
+const HEM := {"village_boy": [78, 78, 78], "village_girl": [76, 78, 77], "teen_boy": [90, 91, 90], "teen_girl": [88, 89, 88],
+	"archmage_boy": [102, 101, 101], "archmage_girl": [104, 103, 103], "necromancer_boy": [100, 100, 98], "necromancer_girl": [101, 100, 100]}
 const CELL := Vector2(144, 136)
 const HEAVY_HIT := {"boy_1": [2, 3, 3], "girl_1": [2, 2, 3]}  # the frame that lands Heavy Strike
 

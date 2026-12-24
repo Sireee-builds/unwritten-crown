@@ -1,7 +1,8 @@
 class_name ShopWindow
 extends ItemWindow
-## Buying and selling at the village shop, and at the blacksmith also the
-## improvement of what you wear.
+## Buying and selling at the village shop. The blacksmith sells his own plain
+## gear, makes better pieces from materials, improves what you wear and takes
+## apart what you no longer need.
 
 const MOST := 20  # at once
 
@@ -29,7 +30,7 @@ func open(which: String, keeper_name: String) -> void:
 
 
 func _tabs() -> Array:
-	return ["Buy", "Improve", "Sell"] if kind == "smith" else ["Buy", "Sell"]
+	return ["Buy", "Make", "Improve", "Sell"] if kind == "smith" else ["Buy", "Sell"]
 
 
 func mode() -> String:
@@ -43,12 +44,14 @@ func _rebuild() -> void:
 	row.add_theme_constant_override("separation", 18)
 	_box.add_child(row)
 	row.add_child(_keeper())
-	var grid := _grid(6)
+	var grid := _grid(8 if kind == "smith" else 6)  # his wares stand in rows of one set
 	(grid.get_parent() as ScrollContainer).custom_minimum_size.y = 198  # three rows
 	var list: Array = []
 	match mode():
 		"Buy":
 			list = Shop.stock(kind)
+		"Make":
+			list = Shop.craftable()
 		"Sell":
 			list = InventoryManager.items().keys().map(func(k): return String(k)).filter(func(id): return Shop.sell_price(id) > 0)
 		"Improve":
@@ -67,6 +70,12 @@ func _rebuild() -> void:
 			"Buy":
 				corner = "%dg" % Shop.buy_price(id)
 				dim = Shop.buy_price(id) > InventoryManager.gold
+				if Shop.locked(id) != "":
+					corner = "Lv %d" % int(GameData.item(id).level)
+					dim = true
+			"Make":
+				corner = "Lv %d" % int(GameData.item(id).level)
+				dim = not Shop.can_craft(id)
 			"Sell":
 				corner = "x%d" % InventoryManager.count(StringName(id))
 			"Improve":
@@ -117,23 +126,74 @@ func _build_details(list: Array) -> void:
 			var price := Shop.buy_price(selected)
 			var gear := str(GameData.item(selected).get("type", "")) == "gear"
 			amount = clampi(amount, 1, 1 if gear else maxi(1, mini(MOST, InventoryManager.gold / price)))
+			_warning = Shop.locked(selected)
 			_details("%s  ·  %d gold" % [GameData.item_name(selected), price * amount],
 				describe(selected) + "\nYou have %d." % InventoryManager.count(StringName(selected)),
-				color_of(selected), "Buy", _buy, price <= InventoryManager.gold, null if gear else _amount_row(mini(MOST, InventoryManager.gold / price)))
+				color_of(selected), "Buy", _buy, price <= InventoryManager.gold and Shop.locked(selected) == "", null if gear else _amount_row(mini(MOST, InventoryManager.gold / price)))
+		"Make":
+			var recipe: Dictionary = GameData.item(selected).recipe
+			_warning = Shop.locked(selected)
+			_details("%s  ·  %d gold" % [GameData.item_name(selected), int(recipe.gold)], describe(selected),
+				color_of(selected), "Make", _make, Shop.can_craft(selected), _needs(recipe["items"]))
 		"Sell":
 			var have := InventoryManager.count(StringName(selected))
 			amount = clampi(amount, 1, mini(MOST, have))
 			_details("%s  ·  sells for %d" % [GameData.item_name(selected), Shop.sell_price(selected) * amount],
-				describe(selected), color_of(selected), "Sell", _sell, true, _amount_row(mini(MOST, have)) if have > 1 else null)
+				describe(selected), color_of(selected), "Sell", _sell, true,
+				_apart_button() if kind == "smith" and GameData.item(selected).type == "gear" else _amount_row(mini(MOST, have)) if have > 1 else null)
 		"Improve":
 			var cost := Shop.upgrade_cost(selected)
-			var next := Equipment.stats_of(selected)
-			for k in next:
-				next[k] += int(Equipment.UPGRADE_STEP.get(k, 0))
+			var next := Equipment.stats_of(selected, Equipment.upgrade_level(selected) + 1)
 			_details(Equipment.item_name(selected),
 				"Now: %s\nImproved: %s\nCost: %d gold and %d %s (you have %d)." % [stat_text(Equipment.stats_of(selected)), stat_text(next),
 					int(cost.gold), int(cost.count), GameData.item_name(cost.item), InventoryManager.count(StringName(cost.item))],
 				color_of(selected), "Improve", _improve, Shop.can_upgrade(selected))
+
+
+## What a piece is made of: each material with how many you have.
+func _needs(what: Dictionary) -> Control:
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 4)
+	grid.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	for id in what:
+		var row := HBoxContainer.new()
+		row.tooltip_text = GameData.item_name(id)
+		var pic := TextureRect.new()
+		pic.texture = Art.item_icon(id)
+		pic.texture_filter = Art.filter_for(pic.texture)
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.custom_minimum_size = Vector2(30, 30)
+		row.add_child(pic)
+		var have := InventoryManager.count(StringName(id))
+		var text := UIBuild.label("%s  %d/%d" % [GameData.item_name(id), have, int(what[id])], &"MutedLabel")
+		text.add_theme_font_size_override("font_size", 13)
+		text.add_theme_color_override("font_color", Color("8fd07a") if have >= int(what[id]) else WARNING)
+		row.add_child(text)
+		grid.add_child(row)
+	return grid
+
+
+func _apart_button() -> Control:
+	var b := _button("Take apart (%d dust)" % Shop.DUST[GameData.item(selected).rarity], "apart", _take_apart, 170)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return b
+
+
+func _take_apart() -> void:
+	if Shop.take_apart(selected) > 0:
+		AudioManager.play_sfx(&"anvil")
+		changed.emit()
+	_rebuild()
+
+
+func _make() -> void:
+	if Shop.craft(selected):
+		AudioManager.play_sfx(&"anvil")
+		world.hud.toast("Made: %s" % GameData.item_name(selected), color_of(selected))
+		changed.emit()
+	_rebuild()
 
 
 ## Minus, the number, plus: how many to buy or sell at once.

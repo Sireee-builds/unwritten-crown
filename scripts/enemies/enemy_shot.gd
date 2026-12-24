@@ -28,7 +28,7 @@ func _physics_process(delta: float) -> void:
 	_travelled += step.length()
 	if target != null and target.is_alive() and position.distance_to(target.global_position + Vector2(0, -16)) < 12.0:
 		if not target.is_invulnerable():
-			target.take_damage(attack, position - step * 4.0)
+			target.take_damage(attack, position - step * 4.0, true)
 			queue_free()
 			return
 	if _travelled > 280.0:
