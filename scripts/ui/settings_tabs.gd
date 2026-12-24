@@ -11,7 +11,8 @@ func _ready() -> void:
 	UIBuild.expand(self)
 	_build_audio()
 	_build_display()
-	_build_controls()
+	if not InputManager.touch:  # fingers have no keys to choose
+		_build_controls()
 	InputManager.binding_changed.connect(_refresh_binding)
 	get_tab_bar().grab_focus()
 
@@ -43,7 +44,7 @@ func _build_audio() -> void:
 
 func _build_display() -> void:
 	var page := _page("Display")
-	for entry in [["fullscreen", "Fullscreen"], ["vsync", "Vertical sync"]]:
+	for entry in [["vsync", "Vertical sync"]] if InputManager.is_phone() else [["fullscreen", "Fullscreen"], ["vsync", "Vertical sync"]]:
 		_row(page, entry[1]).add_child(_toggle("display", entry[0]))
 	var shake := CheckButton.new()
 	shake.button_pressed = float(SettingsManager.get_value("game", "screen_shake")) > 0.0

@@ -37,7 +37,7 @@ func _build_slots() -> void:
 				first = b
 		_slots_box.add_child(b)
 	if first == null:
-		_status.text = "No saved games yet. Press Esc in the world to save."
+		_status.text = "No saved games yet. Save from the menu in the world."
 	(first if first else back_button).grab_focus()
 
 

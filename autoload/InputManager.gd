@@ -4,6 +4,7 @@ extends Node
 ## table and player overrides are stored in the "controls" settings section.
 
 signal binding_changed(action: StringName)
+signal touch_changed  # fingers took over from the keyboard and mouse, or gave it back
 
 const SECTION := "controls"
 const ACTIONS: Array[Dictionary] = [
@@ -30,8 +31,52 @@ const ACTIONS: Array[Dictionary] = [
 ]
 
 
+## A phone is held at arm's length and is hardly 7 cm tall, so everything is
+## drawn this much larger while the game is played with fingers.
+const TOUCH_SCALE := 1.2
+
+var touch := false  # played with fingers: on-screen controls, no key names
+var roomy := false:  # a screen that needs all the height there is
+	set(on):
+		roomy = on
+		_fit_screen()
+var stick := Vector2.ZERO  # the on-screen joystick, up to 1 long
+
+
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(FingerScroll.new())
 	apply_all()
+	if is_phone() or "--touch" in OS.get_cmdline_user_args():
+		set_touch(true)
+
+
+## A device that has nothing but fingers.
+static func is_phone() -> bool:
+	return ["web_android", "web_ios", "android", "ios"].any(OS.has_feature)
+
+
+## Tablets and laptops with a touch screen change over with the first tap, and
+## back with the first key or mouse button.
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		set_touch(true)
+	elif touch and not is_phone() and event.is_pressed() and event.device != InputEvent.DEVICE_ID_EMULATION \
+			and (event is InputEventKey or event is InputEventMouseButton):
+		set_touch(false)
+
+
+func set_touch(on: bool) -> void:
+	if touch == on:
+		return
+	touch = on
+	stick = Vector2.ZERO
+	_fit_screen()
+	touch_changed.emit()
+
+
+func _fit_screen() -> void:
+	get_tree().root.content_scale_factor = TOUCH_SCALE if touch and not roomy else 1.0
 
 
 ## Registers every action and applies saved overrides on top of defaults.

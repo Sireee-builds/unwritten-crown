@@ -35,8 +35,7 @@ func creation_begin(scene: Node) -> void:
 
 func before_world_new() -> void:
 	GameManager.reset_state()
-	GameManager.character = CharacterFactory.create("Elara", {"presentation": "feminine", "hairstyle": "long",
-		"hair_color": "auburn", "skin_tone": "fair", "face": "gentle", "outfit": "traveler"}, "archer", ["agile", "resourceful"])
+	GameManager.character = CharacterFactory.create("Elara", GameData.hero_look("girl"), "mage", ["agile", "resourceful"])
 	CharacterFactory.grant_starting_kit()
 
 
@@ -1774,3 +1773,18 @@ func world_wolfaround(scene: Node) -> void:
 	scene.player.use_test_input = true
 	var wolf: Enemy = scene.spawn_enemy("forest_wolf", 3, at + Vector2(0, -110), Rect2(at - Vector2(400, 400), Vector2(800, 800)))
 	wolf._set_state(Enemy.State.CHASE)
+
+
+func before_world_thumbs() -> void:
+	before_world_teenbar()
+
+
+## Two thumbs at work: walking, a skill pulled to aim it, and a villager close by.
+func world_thumbs(scene: Node) -> void:
+	world_teenbar(scene)
+	await scene.get_tree().create_timer(0.8).timeout
+	var pad: TouchControls = scene.hud._touch
+	pad._down(0, Vector2(210, pad.size.y - 170))
+	pad._move(0, Vector2(246, pad.size.y - 196))
+	pad._down(1, pad.middle("skill_1"))
+	pad._move(1, pad.middle("skill_1") + Vector2(-60, -34))

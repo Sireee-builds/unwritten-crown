@@ -32,5 +32,5 @@ func _ready() -> void:
 	await get_tree().create_timer(wait).timeout
 	var img := get_viewport().get_texture().get_image()
 	img.save_png(out)
-	print("saved ", out, " ", img.get_size())
+	print("saved ", out, " ", img.get_size(), " pictures in memory: %d MB" % (RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) >> 20))
 	get_tree().quit()

@@ -31,6 +31,7 @@ func _run() -> void:
 		EventManager.set_flag(&"prologue_intro_seen")
 		await SceneManager.change_scene(SceneManager.WORLD, 0.01)
 		await _frames(3)
+		await _test_fingers()
 		await _test_quest_list()
 		await _test_village_life()
 		await _test_room_for_all()
@@ -65,6 +66,7 @@ func _run() -> void:
 	await _test_quest_list()
 	await _test_room_for_all()
 	await _test_ways_around()
+	await _test_fingers()
 	await _test_houses()
 	_test_progression()
 	_test_phase_four()
@@ -1280,6 +1282,121 @@ func _test_room_for_all() -> void:
 		n.set_physics_process(true)
 
 
+## The joystick and the buttons of a phone.
+func _test_fingers() -> void:
+	print("Fingers")
+	var world := get_tree().current_scene
+	var hud: GameHud = world.hud
+	var p: Player = world.player
+	var pad: TouchControls = hud._touch
+	var stood: Vector2 = p.position
+	var steered := p.use_test_input
+	p.use_test_input = false
+	check(not pad.visible and hud._skillbar.visible, "no thumb controls with a keyboard")
+	InputManager.set_touch(true)
+	await _frames(3)
+	check(pad.visible and not hud._skillbar.visible, "thumb controls take the skill bar's place")
+	check(get_tree().root.content_scale_factor > 1.0, "everything is larger for fingers")
+	check(pad.size.is_equal_approx(hud._root.size), "the controls reach the corners")
+	p.position = world.home_spot
+	for at: Vector2 in [Vector2(200, 400), Vector2(90, 300)]:  # wherever the thumb lands
+		var from := p.position
+		pad._down(0, at)
+		check(InputManager.stick == Vector2.ZERO, "a resting thumb is no step")
+		pad._move(0, at + Vector2(40, 23))
+		check(absf(InputManager.stick.angle_to(Vector2(40, 23))) < 0.01, "the joystick turns any way")
+		for i in 20:
+			await get_tree().physics_frame
+		check(p.position.distance_to(from) > 15.0, "the thumb walks the hero")
+		pad._move(0, at + Vector2(300, 0))
+		pad._move(0, at + Vector2(200, 0))
+		check(InputManager.stick.x < 0.0, "turning back is instant, however far the thumb went")
+		pad._up(0)
+		check(InputManager.stick == Vector2.ZERO and pad._stick_finger == -1, "the joystick lets go with the thumb")
+		for i in 20:
+			await get_tree().physics_frame
+		check(p.velocity.length() < 1.0, "and the hero stands")
+	var others := get_tree().get_nodes_in_group("enemies")
+	for e in others:  # nobody else to aim at
+		e.set_physics_process(false)
+		e.remove_from_group("enemies")
+	p.position = Vector2(2800, 1200)
+	p._heading = Vector2.LEFT
+	p.state = Player.State.NORMAL
+	p.cooldowns.clear()
+	p._set_mp(p.max_mp())
+	var far: Enemy = world.spawn_enemy("green_slime", 1, p.position + Vector2(-150, 0), Rect2(p.position, Vector2(10, 10)))
+	var near: Enemy = world.spawn_enemy("green_slime", 1, p.position + Vector2(0, 80), Rect2(p.position, Vector2(10, 10)))
+	for e: Enemy in [far, near]:
+		e.respawns = false
+		e.set_physics_process(false)
+	pad._down(1, pad.middle("attack"))
+	pad._down(0, Vector2(150, 400))
+	pad._move(0, Vector2(100, 400))
+	await _frames(2)
+	check(p.cooldown_left("basic") > 0.0 and InputManager.stick.x < -0.9, "one thumb walks while the other attacks")
+	check(p.aim.dot(Vector2.DOWN) > 0.9, "the attack finds the nearest foe")
+	pad.let_go()
+	for wait in 90:
+		await get_tree().physics_frame
+	p.position = Vector2(2800, 1200)
+	p._heading = Vector2.UP
+	pad._down(1, pad.middle("skill_0"))
+	pad._move(1, pad.middle("skill_0") + Vector2(70, 0))
+	check(p.cooldown_left(str(p.ability(0).id)) <= 0.0, "a skill waits while it is being aimed")
+	pad._up(1)
+	check(p.cooldown_left(str(p.ability(0).id)) > 0.0 and p.aim.dot(Vector2.RIGHT) > 0.98, "and goes where it was pulled")
+	pad._down(1, pad.middle("dodge"))
+	pad._up(1)
+	hud.toggle_menu()
+	var touch := InputEventScreenTouch.new()
+	touch.position = Vector2(150, 400)
+	touch.pressed = true
+	pad._input(touch)
+	check(pad._stick_finger == -1, "no joystick under a window")
+	hud.toggle_menu()
+	hud.toggle_character(1)
+	await _frames(3)
+	var window: Control = hud._character.get_child(0)
+	check(get_viewport().get_visible_rect().encloses(window.get_global_rect()), "the skill tree fits on a phone")
+	hud.toggle_character()
+	hud.toggle_map()
+	await _frames(3)
+	window = hud._map.get_child(0)
+	check(get_viewport().get_visible_rect().encloses(window.get_global_rect()), "the map fits on a phone")
+	hud.toggle_map()
+	for e: Enemy in [far, near]:
+		e.queue_free()
+	for e in others:
+		e.add_to_group("enemies")
+		e.set_physics_process(true)
+	hud.toggle_journal()
+	hud._journal.tab = 1
+	hud._journal._rebuild()
+	await _frames(3)
+	var rows: ScrollContainer = hud._journal._list.get_parent()
+	var chosen: String = str(hud._journal.selected)
+	var finger := rows.get_global_rect().get_center()
+	for step in 6:  # down on a quest, then drawn upwards
+		var press := InputEventScreenTouch.new()
+		press.pressed = true
+		press.position = finger
+		var draw := InputEventScreenDrag.new()
+		draw.position = finger - Vector2(0, 30 * step)
+		draw.relative = Vector2(0, -30)
+		InputManager.get_child(0)._input(press if step == 0 else draw)
+	check(rows.scroll_vertical > 100 and str(hud._journal.selected) == chosen, "a finger scrolls the quests without choosing one (%d)" % rows.scroll_vertical)
+	var lift := InputEventScreenTouch.new()
+	InputManager.get_child(0)._input(lift)
+	hud.toggle_journal()
+	InputManager.set_touch(false)
+	await _frames(2)
+	check(not pad.visible and hud._skillbar.visible and get_tree().root.content_scale_factor == 1.0, "the keyboard takes over again")
+	p.use_test_input = steered
+	p.position = stood
+	p.revive()
+
+
 ## Beasts run around trees and rocks, and never run on the spot.
 func _test_ways_around() -> void:
 	print("Ways around")
@@ -1421,6 +1538,7 @@ func _test_houses() -> void:
 		p.position = door.position + Vector2(0, 4)
 		await world.enter(key, door.position, false)
 		check(world.indoors == key and world.rooms.room(key).has_point(p.position), "going into the %s" % key)
+		check(world.rooms._floors.values().filter(func(f: Sprite2D) -> bool: return f.texture != null).size() == 1, "only the %s's painting is in memory" % key)
 		check(world.map_position() == door.position, "the maps keep showing the doorstep")
 		p.use_test_input = true
 		p.test_input = Vector2.DOWN
@@ -1938,6 +2056,7 @@ func _test_goblin_lord() -> void:
 	p.position = lord.position + Vector2(-190, 0)
 	p._set_hp(p.max_hp())
 	p._invuln = 0.0
+	p._rng.seed = 7  # no lucky dodge this time
 	lord.start_move("charge", Vector2.LEFT)
 	lord._animate()
 	check(lord._sprite.frame / 8 == int(lord.data.clips.ready), "he crouches before he runs")

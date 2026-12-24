@@ -22,6 +22,7 @@ func _ready() -> void:
 	panel.minimum_size_changed.connect(func() -> void: panel.set_deferred("size", Vector2.ZERO))
 	UIBuild.window_frame(panel, 24.0)
 	add_child(panel)
+	UIBuild.fit_screen(panel)
 	_box = VBoxContainer.new()
 	_box.add_theme_constant_override("separation", 14)
 	panel.add_child(_box)

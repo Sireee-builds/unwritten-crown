@@ -39,6 +39,8 @@ var _summary: VBoxContainer
 
 
 func _ready() -> void:
+	InputManager.roomy = true
+	tree_exiting.connect(func() -> void: InputManager.roomy = false)
 	_build_backdrop()
 	_build_showcase()
 	_build_panel()
@@ -173,6 +175,7 @@ func _build_showcase() -> void:
 	_name_edit.text_changed.connect(_on_name_changed)
 	_name_edit.text_submitted.connect(func(_t): _on_next())
 	_stage.add_child(_name_edit)
+	PhonePage.lend_keyboard(_name_edit)
 	_class_plate = _outlined_label("", Palette.GOLD, 16)
 	_class_plate.position = Vector2(-115, 620)
 	_class_plate.size = Vector2(230, 24)
@@ -519,7 +522,8 @@ func _show_step(i: int) -> void:
 	_status.text = ""
 	match i:
 		0:
-			_name_edit.grab_focus()
+			if not InputManager.touch:
+				_name_edit.grab_focus()
 		1:
 			_trait_buttons.values()[0].grab_focus()
 		2:

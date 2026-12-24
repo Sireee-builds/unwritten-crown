@@ -116,6 +116,19 @@ static func style_tab(b: Button, active: bool) -> void:
 
 
 ## The window frame used by every pop-up screen.
+## Shrinks a window that is larger than the screen (a phone's) until it fits.
+## `panel` sits in a container that fills the screen.
+static func fit_screen(panel: Control) -> void:
+	var around: Container = panel.get_parent()
+	around.sort_children.connect(func() -> void:
+		var room := panel.get_viewport_rect().size
+		var k := minf((room.x - 12.0) / panel.size.x, (room.y - 8.0) / panel.size.y)
+		if k < 1.0:
+			panel.scale = Vector2.ONE * k
+			panel.position = ((room - panel.size * k) / 2.0).round())
+	around.get_viewport().size_changed.connect(around.queue_sort)
+
+
 static func window_frame(panel: PanelContainer, pad := 26.0) -> void:
 	var box := Art.frame("window", 24.0, pad)
 	if box != null:
@@ -132,7 +145,7 @@ static func style_progress(bar: ProgressBar, tint := Color.WHITE) -> void:
 
 ## The round "X" that closes a window.
 static func close_button(action: Callable) -> Button:
-	var b := icon_button("close", 36, "Close (Esc)", "close_hover", "close_pressed")
+	var b := icon_button("close", 36, "Close" if InputManager.touch else "Close (Esc)", "close_hover", "close_pressed")
 	b.name = "Close"
 	b.focus_mode = Control.FOCUS_NONE
 	b.set_meta("key", "close")

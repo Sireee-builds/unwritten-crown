@@ -13,6 +13,8 @@ extends Control
 
 func _ready() -> void:
 	AudioManager.play_theme()
+	$Hint.visible = not InputManager.touch
+	InputManager.touch_changed.connect(func() -> void: $Hint.visible = not InputManager.touch)
 	_version.text = "v%s  ·  Phase 5: Greenfield, Gear and the Beast" % GameManager.version()
 
 	var has_save := SaveManager.has_any_save()

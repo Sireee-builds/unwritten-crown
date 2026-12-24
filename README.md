@@ -78,6 +78,12 @@ To get a newer phase later, run `git pull` in the project folder.
 
 All controls can be remapped in Settings → Controls.
 
+On a phone or tablet the game is played in landscape with two thumbs: a free
+joystick that appears wherever the left thumb lands, and on the right the attack
+(hold it), the skills (tap to aim at the nearest foe, or pull and let go to aim
+by hand), dodge, potion and a button for whatever is close by. The game saves
+and pauses when the phone goes to another app.
+
 | Input | Action |
 |---|---|
 | W A S D | Move |
