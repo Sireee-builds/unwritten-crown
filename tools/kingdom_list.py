@@ -86,6 +86,11 @@ UI = ["Kingdom map picture", "Land crest: Royal Fields", "Land crest: Ironridge"
       "Reputation badges (5 ranks)", "Guild rank badges (4 ranks)", "Loading picture: the city", "Ending picture: wear the crown", "Ending picture: share the crown", "Ending picture: break the crown"]
 
 
+def moves(what):
+    """Drawn by PixelLab, because it is animated; the rest is painted by Codex."""
+    return any(w in what for w in ("monsters", "people", "attack effects")) and "props" not in what
+
+
 def hero(level):
     """The straight line through those numbers, so that every level is a little harder than the last."""
     k = sorted(HERO)
@@ -137,14 +142,16 @@ def main():
         sums.append(("City", "%d: %s" % (len(names), name.lower()), len(names) * each))
     out += ["", "### People", "", "Each one stands, walks and turns like the villagers of Ashbrook. The ones who talk in the story also get a large portrait."]
     table("PE-", [n + (" + portrait" if p else "") for n, p in PEOPLE])
-    sums.append(("City", "%d: people (%d) and portraits (%d)" % (len(PEOPLE) + sum(p for _, p in PEOPLE), len(PEOPLE), sum(p for _, p in PEOPLE)), len(PEOPLE) * 17 + 2 * sum(p for _, p in PEOPLE)))
+    sums.append(("City", "%d people" % len(PEOPLE), len(PEOPLE) * 17))
+    sums.append(("City", "%d portraits" % sum(p for _, p in PEOPLE), 0))
     out += ["", "## Used everywhere"]
     for code, name, each, names in (("GA", "Things to gather and open", 1.5, GATHER), ("LO", "Item pictures (loot, materials, quest items)", 1, LOOT), ("FX", "Attack effects of monsters and bosses", 2, FX), ("UI", "Menus, map and story pictures", 2, UI)):
         out += ["", "### " + name]
         table(code + "-", names)
         sums.append(("Everywhere", "%d: %s" % (len(names), name.lower()), len(names) * each))
     drawings = sum(int(w.split()[0].rstrip(":")) for _, w, _ in sums)
-    total = sum(c for _, _, c in sums)
+    total = sum(c for _, w, c in sums if moves(w))
+    still = sum(int(w.split()[0].rstrip(":")) for _, w, _ in sums if not moves(w))
     head = ["# The Kingdom of Valedorn: everything still to be made", "",
             "Nothing here is drawn or in the game yet, and no credits are spent. Every line has a number, so you can answer like this: \"remove RF-05, change IR-M2 to a bear, add a circus to the city\".", "",
             "Written by `tools/kingdom_list.py`. The story and the quests are in `docs/KINGDOM_PLAN.md`; a picture of the layout is `docs/samples/kingdom_big_layout.png`.", "",
@@ -161,11 +168,12 @@ def main():
     for k, (hits, share, _) in KIND.items():
         head.append("| %s | about %d | %d%% |" % (SAY[k], hits, round(share * 100)))
     head += ["", "The rule Greenfield uses cannot simply go on: at level 40 its Goblin Warrior would take about 13 basic attacks to beat (8 at level 8) and one hit would take only 3% of your health (11% at level 8). That is slow and harmless. The numbers below fix that. They are a start and get tuned when you play it.",
-             "", "## How much there is", "", "| Where | What | PixelLab credits, roughly |", "|---|---|---|"]
+             "", "## How much there is, and who draws it", "", "**Codex** paints everything that stands still, as it did for Greenfield's houses, rooms, grounds and portraits. **PixelLab** draws what moves: monsters, people walking about and attack effects.", "",
+             "| Where | What | Drawn by | PixelLab credits, roughly |", "|---|---|---|---|"]
     for a, b, c in sums:
-        head.append("| %s | %s | %d |" % (a, b, round(c)))
-    head += ["| **All together** | **%d things to make, %d of them monsters** | **about %s** |" % (drawings, beasts, "{:,}".format(int(round(total, -1)))), "",
-             "The credits are counted from what earlier art cost (a prop 1 to 2 with redraws, a villager about 17), with more for monsters than in Greenfield, because these are larger and have more attacks. You get an exact number and samples before each part.", "",
+        head.append("| %s | %s | %s | %s |" % (a, b, "PixelLab" if moves(b) else "Codex", round(c) if moves(b) else "0"))
+    head += ["| **All together** | **%d things to make, %d of them monsters** | **Codex %d, PixelLab %d** | **about %s** |" % (drawings, beasts, still, drawings - still, "{:,}".format(int(round(total, -1)))), "",
+             "The credits are counted from what earlier art cost (a villager about 17), with more for monsters than in Greenfield, because these are larger and have more attacks. You get an exact number and samples before each part.", "",
              "**Already there, so not in the list:** city wall, gate and towers; soldiers and riders; windmill, farmhouse, haystack, scarecrow, wheat, pines, oaks, willows, dead trees, cliffs, caves, graves, tents, carts, fences and about 60 more props from Greenfield; all 96 pieces of gear up to level 50; all skills and outfits.", "",
              "**Sound is separate** (VARCO credits): about 500 for monster voices and about 600 for six pieces of music (city, castle, lands, bosses). Older sounds can stand in until then."]
     open(OUT, "w").write("\n".join(head + out) + "\n")

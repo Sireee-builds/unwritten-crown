@@ -81,19 +81,19 @@ Nine main quests are already listed in the game under Quests, Upcoming, and open
 
 ## Building it, step by step
 
-Each step ends with a version you can play and check. The credit numbers are rough guesses for PixelLab, added up from the art list. You get an exact number, and samples, before each step.
+Each step ends with a version you can play and check. Codex paints everything that stands still, and PixelLab draws what moves. The credit numbers are rough guesses for PixelLab, added up from the art list. You get an exact number, and samples, before each step.
 
 | Step | What you get | Credits, roughly |
 |---|---|---|
-| 1. Samples | One picture each of the castle, a city shop and one monster per land | 15 |
-| 2. Royal Fields | The first big land, seven monsters, its boss, quests from 30 | 150 |
-| 3. The city, outside | Streets, castle front, market, houses, people walking about | 200 |
-| 4. Inside | Castle rooms, shops, guild, tavern, cells, the king and the shopkeepers | 310 |
-| 5. Ironridge | One land, seven monsters, its boss | 160 |
-| 6. Shadowfen and the escape | One land, seven monsters, its boss, the truth | 155 |
-| 7. Ashenfall | One land, seven monsters, its boss | 155 |
-| 8. The Forgotten Crownlands and the ending | One land, seven monsters, the last boss, the three endings | 160 |
-| **All together** | | **about 1,300** |
+| 1. Samples | Twelve paintings by Codex (`docs/CODEX_ASSETS_PROMPT_6.md`), then one monster per land | 10 |
+| 2. Royal Fields | The first big land, seven monsters, its boss, quests from 30 | 95 |
+| 3. The city, outside | Streets, castle front, market, houses, people walking about | 135 |
+| 4. Inside | Castle rooms, shops, guild, tavern, cells, the king and the shopkeepers | 205 |
+| 5. Ironridge | One land, seven monsters, its boss | 95 |
+| 6. Shadowfen and the escape | One land, seven monsters, its boss, the truth | 95 |
+| 7. Ashenfall | One land, seven monsters, its boss | 95 |
+| 8. The Forgotten Crownlands and the ending | One land, seven monsters, the last boss, the three endings | 95 |
+| **All together** | | **about 820** |
 
 ## To decide before step 1
 
