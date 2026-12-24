@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Turns a teen mage's PixelLab frames into game sheets.
 
-  python3 -I tools/teen_sheet.py hero_source/teen_boy.zip assets/hero/teen_boy
+  python3 -I tools/teen_sheet.py hero_source/village/boy.zip assets/hero/village_boy     (and girl)
+  python3 -I tools/teen_sheet.py hero_source/teen_boy.zip assets/hero/teen_boy           (and girl)
 
 The mage casts with bare hands, so there is no weapon to put in place:
 
@@ -21,16 +22,23 @@ from PIL import Image
 W, H, FEET, GROUND = 144, 136, 112, 45
 WAYS = ["south", "north", "east", "south-east", "north-east"]
 # Frames drawn wrong, and the ones shown in their place.
-INSTEAD = {"raise/south": {2: 6}}
+INSTEAD = {"teen_boy": {"raise/south": {2: 6}}, "village_boy": {"dodge/north": {7: 0}},
+           "village_girl": {"throw/north": {2: 3}, "dodge/north": {3: 2}}, "teen_girl": {"raise/east": {1: 0}}}
 # Movements that were drawn again under another name.
-AGAIN = {"throw/south": "throw2", "dodge/south": "dodge2"}
+AGAIN = {"throw/south": ["throw2"], "dodge/south": ["dodge2"]}
+WHO = ""
+
+
+def glow(p):
+    """A spark of light left in by the drawing."""
+    return p[0] < 120 and p[1] > 150 and p[2] > 170
 
 
 def clean(im):
     """Hard edges, and no stray dots away from the figure."""
     im = im.convert("RGBA")
     px = im.load()
-    left = {(x, y) for y in range(im.height) for x in range(im.width) if px[x, y][3] >= 60}
+    left = {(x, y) for y in range(im.height) for x in range(im.width) if px[x, y][3] >= 60 and not glow(px[x, y])}
     keep = set()
     while left:
         todo = [left.pop()]
@@ -53,14 +61,14 @@ def clean(im):
 
 def clip(z, name, way):
     names = z.namelist()
-    drawn = AGAIN.get("%s/%s" % (name, way), name)
-    for folder in ("%s_%s/%s" % (drawn, way, way), "%s/%s" % (name, way)):
+    folders = ["%s_%s/%s" % (n, way, way) for n in AGAIN.get("%s/%s" % (name, way), []) + [name]]
+    for folder in folders + ["%s/%s" % (name, way)]:
         found = sorted(n for n in names if "/animations/%s/" % folder in n and n.endswith(".png"))
         if found:
             break
     assert len(found) == 8, (name, way, len(found))
     frames = [clean(Image.open(io.BytesIO(z.read(n)))) for n in found]
-    for bad, good in INSTEAD.get("%s/%s" % (name, way), {}).items():
+    for bad, good in INSTEAD.get(WHO, {}).get("%s/%s" % (name, way), {}).items():
         frames[bad] = frames[good]
     return frames
 
@@ -72,6 +80,8 @@ def paste(sheet, im, column, row):
 
 
 def main(source, target):
+    global WHO
+    WHO = os.path.basename(target)
     z = zipfile.ZipFile(source)
     os.makedirs(target, exist_ok=True)
     base = Image.new("RGBA", (16 * W, 5 * H))

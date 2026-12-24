@@ -6,7 +6,18 @@ extends RefCounted
 func creation_class(scene: Node) -> void:
 	scene._name_edit.text = "Elara"
 	scene._on_name_changed("Elara")
-	scene._select_class("archer")
+
+
+func creation_girl(scene: Node) -> void:
+	creation_class(scene)
+	scene._choose_hero("girl")
+
+
+## The boy and the girl throwing their ball of light.
+func creation_magic(scene: Node) -> void:
+	creation_girl(scene)
+	scene._figure.set_process(false)
+	scene._figure._sprite.frame = 4
 
 
 func creation_traits(scene: Node) -> void:
@@ -20,19 +31,6 @@ func creation_traits(scene: Node) -> void:
 func creation_begin(scene: Node) -> void:
 	creation_traits(scene)
 	scene._show_step(2)
-
-
-func creation_mage(scene: Node) -> void:
-	creation_class(scene)
-	scene._select_class("mage")
-
-
-func creation_warrior(_scene: Node) -> void:
-	pass
-
-
-func creation_girl(scene: Node) -> void:
-	scene._choose_hero("girl")
 
 
 func before_world_new() -> void:
@@ -190,16 +188,6 @@ func world_night(scene: Node) -> void:
 	scene.camera.reset_smoothing()
 
 
-func creation_paladin(scene: Node) -> void:
-	creation_class(scene)
-	scene._select_class("paladin")
-
-
-func creation_assassin(scene: Node) -> void:
-	creation_class(scene)
-	scene._select_class("assassin")
-
-
 # --- Phase 5 -------------------------------------------------------------------
 func _equip_all() -> void:
 	for id in ["iron_helm", "iron_mail", "iron_greaves", "hunter_bow", "tusk_charm", "bread", "minor_health_potion", "wolf_pelt", "copper_ore", "goblin_coin", "slime_gel", "guardian_armor", "leather_cap", "mana_potion"]:
@@ -291,7 +279,6 @@ func before_world_hills() -> void:
 func world_hills(scene: Node) -> void:
 	_equip_all()
 	_go(scene, Vector2(103 * 32, 94 * 32))
-
 
 
 func before_world_quests() -> void:
@@ -700,11 +687,6 @@ func world_boychar(scene: Node) -> void:
 	world_character(scene)
 
 
-func creation_boypaladin(scene: Node) -> void:
-	scene._choose_hero("boy")
-	scene._select_class("paladin")
-
-
 ## The painted boy attacking again and again, as in play.
 func _keep_attacking(scene: Node, presses: int, dir: Vector2) -> void:
 	_go(scene, Vector2(1820, 2010))
@@ -735,11 +717,6 @@ func before_world_boywarrior() -> void:
 
 func world_boywarrior(scene: Node) -> void:
 	_keep_attacking(scene, 4, Vector2.DOWN)
-
-
-func creation_boyarcher(scene: Node) -> void:
-	scene._choose_hero("boy")
-	scene._select_class("archer")
 
 
 func before_world_boyroll() -> void:
@@ -826,21 +803,6 @@ func world_girlmage(scene: Node) -> void:
 	_keep_attacking(scene, 0, Vector2.RIGHT)
 
 
-func creation_girlwarrior(scene: Node) -> void:
-	scene._choose_hero("girl")
-	scene._select_class("warrior")
-
-
-func creation_girlarcher(scene: Node) -> void:
-	scene._choose_hero("girl")
-	scene._select_class("archer")
-
-
-func creation_girlmage(scene: Node) -> void:
-	scene._choose_hero("girl")
-	scene._select_class("mage")
-
-
 ## The Warrior's skills with their light and dust, each at its best moment.
 func world_skillfx(scene: Node) -> void:
 	_go(scene, Vector2(1820, 1960))
@@ -876,11 +838,6 @@ func _show_skill(scene: Node, id: String, dir: Vector2, who: int, at: Vector2, w
 			SkillFx.rush(spot, rig, dir, 0.32)
 			spot.position -= dir * 40.0
 			spot.create_tween().tween_property(spot, "position", spot.position + dir * 80.0, 0.3)
-
-
-func creation_girlpaladin(scene: Node) -> void:
-	scene._choose_hero("girl")
-	scene._select_class("paladin")
 
 
 func before_world_intro4() -> void:
@@ -1312,3 +1269,59 @@ func before_world_pause() -> void:
 func world_pause(scene: Node) -> void:
 	scene.hud.close_dialogue()
 	scene.hud.toggle_menu()
+
+
+## Both heroes in both of their clothes, walking and casting.
+func before_world_clothes() -> void:
+	_teen()
+
+
+func world_clothes(scene: Node) -> void:
+	_go(scene, Vector2(1820, 1960))
+	scene.player.visible = false
+	scene.hud.visible = false
+	var n := 0
+	for art in ["village_boy", "village_girl", "teen_boy", "teen_girl"]:
+		for col in 6:
+			var rig := CharacterRig.new()
+			rig.position = scene.player.position + Vector2(-240 + col * 90, -130 + n * 92)
+			scene.player.get_parent().add_child(rig)
+			rig.paint_hero("res://assets/hero/" + art, "magic", "")
+			rig.face([Vector2.DOWN, Vector2.RIGHT, Vector2.UP, Vector2.DOWN, Vector2.RIGHT, Vector2.UP][col])
+			if col >= 3:
+				rig.skill(["ice_shard", "firebolt", "mana_shield"][col - 3])
+		n += 1
+	await scene.get_tree().create_timer(0.42).timeout
+	scene.get_tree().paused = true
+
+
+## The Character screen of a level 5 girl.
+func before_world_closet() -> void:
+	_teen()
+	GameManager.character.appearance = GameData.hero_look("girl")
+	GameManager.character.level = 5
+
+
+func world_closet(scene: Node) -> void:
+	world_character(scene)
+
+
+## A new girl's first bag: bare hands and nothing worn.
+func before_world_firstbag() -> void:
+	_teen()
+	GameManager.character.appearance = GameData.hero_look("girl")
+
+
+func world_firstbag(scene: Node) -> void:
+	scene.hud.toggle_bag()
+
+
+## The girl reaching level 5: the blue robe.
+func before_world_level5() -> void:
+	before_world_firstbag()
+
+
+func world_level5(scene: Node) -> void:
+	_go(scene, Vector2(1820, 2010))
+	GameManager.character.level = 5
+	scene.hud._on_level_up(5)

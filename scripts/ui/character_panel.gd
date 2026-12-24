@@ -133,12 +133,13 @@ func _build_character() -> void:
 	right.add_child(_stat("attack", "Critical", "%d%%" % roundi((float(a.crit_rate) + Progression.modifier("crit_bonus")) * 100)))
 	right.add_child(_stat("exp", "Crit hit", "%d%%" % roundi((float(a.crit_damage) + Progression.modifier("crit_damage_bonus")) * 100)))
 
-	var open := Looks.ALL.filter(Looks.unlocked).size()
-	var wardrobe := _card(_box, "Look", "A new one every 10 levels" if open < Looks.ALL.size() else "")
+	var all := Looks.wardrobe()
+	var more := all.any(func(l): return not Looks.unlocked(l))
+	var wardrobe := _card(_box, "Look", "Better clothes as you grow" if more else "")
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	wardrobe.add_child(row)
-	for look in Looks.ALL:
+	for look in all:
 		row.add_child(_look_tile(look))
 
 
