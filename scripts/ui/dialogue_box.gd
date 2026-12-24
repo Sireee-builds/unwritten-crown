@@ -13,6 +13,8 @@ signal close_wanted
 
 const LETTERS_A_SECOND := 62.0
 const FACE := 208.0
+const FACE_RIM := 26.0  # the portrait frame outside the picture
+const TEXT_LEFT := 34.0 + FACE + FACE_RIM * 2.0 + 18.0
 const PANEL_FADE := 0.55  # seconds the story panel takes to come and go
 const PAGE_OUT := 0.3
 const PAGE_IN := 0.45
@@ -108,10 +110,10 @@ func _build_talk() -> void:
 	_talk.anchor_bottom = 1.0
 	_talk.offset_left = -500
 	_talk.offset_right = 500
-	_talk.offset_top = -218
-	_talk.offset_bottom = -26
+	_talk.offset_top = -246
+	_talk.offset_bottom = -20
 	_talk.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_talk.add_theme_stylebox_override("panel", TalkFrame.create(32 + FACE + 22, 20, 30, 20))
+	_talk.add_theme_stylebox_override("panel", TalkFrame.create(TEXT_LEFT, 40, 46, 38))
 	add_child(_talk)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 5)
@@ -148,43 +150,43 @@ func _build_talk() -> void:
 
 	# the portrait stands on the frame's foot and rises above its top edge
 	_face_frame = Panel.new()
-	_face_frame.add_theme_stylebox_override("panel", TalkFrame.create())
+	_face_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	_face_frame.anchor_left = 0.5
 	_face_frame.anchor_right = 0.5
 	_face_frame.anchor_top = 1.0
 	_face_frame.anchor_bottom = 1.0
-	_face_frame.offset_left = -500 + 22
-	_face_frame.offset_right = _face_frame.offset_left + FACE + 14
+	_face_frame.offset_left = -500 + 20
+	_face_frame.offset_right = _face_frame.offset_left + FACE + FACE_RIM * 2.0
 	_face_frame.offset_bottom = -42
-	_face_frame.offset_top = _face_frame.offset_bottom - FACE - 14
+	_face_frame.offset_top = _face_frame.offset_bottom - FACE - FACE_RIM * 2.0
 	_face_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_face_frame)
 	_face = TextureRect.new()
 	_face.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_face.offset_left = 7
-	_face.offset_top = 7
-	_face.offset_right = -7
-	_face.offset_bottom = -7
+	_face.offset_left = FACE_RIM
+	_face.offset_top = FACE_RIM
+	_face.offset_right = -FACE_RIM
+	_face.offset_bottom = -FACE_RIM
 	_face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_face.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_face.show_behind_parent = false
+	var back := ColorRect.new()  # behind the picture
+	back.color = Color(0.03, 0.03, 0.04)
+	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 12)
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_face_frame.add_child(back)
 	_face_frame.add_child(_face)
-	var rim := Panel.new()  # the frame's edge again, over the picture
-	var edge := StyleBoxFlat.new()
-	edge.draw_center = false
-	edge.set_border_width_all(1)
-	edge.border_color = Color(0, 0, 0, 0.85)
-	edge.shadow_color = Color(0, 0, 0, 0)
-	rim.add_theme_stylebox_override("panel", edge)
-	rim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	rim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_face.add_child(rim)
 	_figure = CharacterView.new()
 	_figure.kind = CharacterView.Kind.PORTRAIT
 	_figure.pixel_scale = 1
 	_figure.set_anchors_preset(Control.PRESET_CENTER)
 	_face_frame.add_child(_figure)
+	var rim := Panel.new()  # the frame lies over the picture
+	rim.add_theme_stylebox_override("panel", TalkFrame.for_face())
+	rim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_face_frame.add_child(rim)
 
 
 func _build_story() -> void:
@@ -193,8 +195,8 @@ func _build_story() -> void:
 	middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(middle)
 	_story = PanelContainer.new()
-	_story.custom_minimum_size = Vector2(760, 404)  # tall enough for every page, so it never jumps
-	_story.add_theme_stylebox_override("panel", TalkFrame.create(62, 34, 62, 28))
+	_story.custom_minimum_size = Vector2(800, 440)  # tall enough for every page, so it never jumps
+	_story.add_theme_stylebox_override("panel", TalkFrame.create(76, 54, 76, 46))
 	middle.add_child(_story)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
@@ -262,7 +264,7 @@ func show_talk(who: String, trade: String, words: String, page: int, pages: int,
 	if _figure.visible:
 		_figure.show_character(portrait.appearance, portrait.get("class", ""))
 	_face_frame.visible = not portrait.is_empty()
-	(_talk.get_theme_stylebox("panel") as TalkFrame).content_margin_left = 32 + FACE + 22 if _face_frame.visible else 34.0
+	(_talk.get_theme_stylebox("panel") as TalkFrame).content_margin_left = TEXT_LEFT if _face_frame.visible else 50.0
 	_dots.set_pages(pages, page)
 	_fill_choices(_choices, choices)
 	_begin(_words, words)
@@ -375,7 +377,10 @@ func _fill_choices(row: HBoxContainer, choices: Array) -> void:
 	var list := choices if not choices.is_empty() else [["Continue", _go_on]]
 	var first: Button = null
 	for c in list:
-		var b := UIBuild.button(c[0], 150, first == null and not c[0] in ["Farewell", "Not now"])
+		var b := UIBuild.button(c[0], 160, first == null and not c[0] in ["Farewell", "Not now"])
+		b.custom_minimum_size.y = 48
+		if c.size() > 2:  # a plate of its own ("PayButton", "FightButton")
+			b.theme_type_variation = c[2]
 		AudioManager.wire_button(b)
 		b.pressed.connect(c[1])
 		row.add_child(b)

@@ -1,18 +1,21 @@
 class_name TalkFrame
 extends StyleBox
-## The frame of a conversation, drawn to its own size so it is sharp at any
-## width: a dark plate that fades towards the foot, a gold edge with stepped
-## corners, a fine inner line and a small jewel at each corner.
+## The frame of a conversation: dark stone with gold scrolls, a ruby at each
+## corner and a crown on top (assets/ui/kit, see tools/ui_kit.py), stretched to
+## its panel without blurring. The inside is one dark plate.
 
-const CUT := 14.0
+const FRAME := preload("res://assets/ui/kit/talk_frame.png")
+const CROWN := preload("res://assets/ui/kit/talk_crown.png")
+const FACE := preload("res://assets/ui/kit/face_frame.png")
+const CAP := Vector2(95, 45)  # the corners, which are never stretched
+const FACE_CAP := Vector2(84, 84)
 
-var edge := Palette.GOLD
-var top_color := Color(0.115, 0.105, 0.125, 0.97)
-var foot_color := Color(0.035, 0.035, 0.05, 0.97)
-var jewel := Color(0.72, 0.16, 0.16)
+var top_color := Color(0.095, 0.092, 0.105, 0.98)
+var foot_color := Color(0.03, 0.03, 0.04, 0.98)
+var portrait := false  # the frame round a face, with nothing inside
 
 
-static func create(pad_left := 30.0, pad_top := 22.0, pad_right := 30.0, pad_bottom := 20.0) -> TalkFrame:
+static func create(pad_left := 44.0, pad_top := 40.0, pad_right := 44.0, pad_bottom := 36.0) -> TalkFrame:
 	var f := TalkFrame.new()
 	f.content_margin_left = pad_left
 	f.content_margin_top = pad_top
@@ -21,49 +24,27 @@ static func create(pad_left := 30.0, pad_top := 22.0, pad_right := 30.0, pad_bot
 	return f
 
 
+static func for_face() -> TalkFrame:
+	var f := create()
+	f.portrait = true
+	return f
+
+
 func _draw(item: RID, rect: Rect2) -> void:
 	var r := Rect2(rect.position.round(), rect.size.round())
-	for i in 5:  # a soft shadow all round
-		_fill(item, r.grow(2.0 + i * 3.0), CUT + i, Color(0, 0, 0, 0.13))
-	# one plate with lines on it, and no layers under it, so that nothing shows
-	# through while the panel fades
-	var p := _steps(r, CUT)
-	var shades := PackedColorArray()
-	for v in p:
-		shades.append(top_color.lerp(foot_color, (v.y - r.position.y) / maxf(r.size.y, 1.0)))
-	RenderingServer.canvas_item_add_polygon(item, p, shades)
-	_ring(item, r.grow(-1.0), CUT, Color(0.02, 0.02, 0.03), 2.0)
-	_ring(item, r.grow(-3.0), CUT, edge, 2.0)
-	_ring(item, r.grow(-4.8), CUT - 0.5, Color(0.02, 0.02, 0.03), 1.5)
-	var line := _steps(r.grow(-11.0), CUT - 4.0)
-	line.append(line[0])
-	RenderingServer.canvas_item_add_polyline(item, line, PackedColorArray([Color(edge, 0.30)]), 1.0, true)
-	for c: Vector2 in [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]:
-		var at := c + (r.get_center() - c).sign() * (CUT * 0.62)
-		_diamond(item, at, 7.5, Color(0.02, 0.02, 0.03))
-		_diamond(item, at, 6.0, edge)
-		_diamond(item, at, 3.2, jewel)
+	if portrait:
+		_nine(item, r, FACE, FACE_CAP)
+		return
+	for i in 4:  # a soft shadow all round
+		RenderingServer.canvas_item_add_rect(item, r.grow(-4.0 + i * 3.0), Color(0, 0, 0, 0.12))
+	var p := r.grow(-25.0)
+	RenderingServer.canvas_item_add_polygon(item, PackedVector2Array([p.position, Vector2(p.end.x, p.position.y), p.end, Vector2(p.position.x, p.end.y)]),
+		PackedColorArray([top_color, top_color, foot_color, foot_color]))
+	_nine(item, r, FRAME, CAP)
+	var c := CROWN.get_size()
+	RenderingServer.canvas_item_add_texture_rect(item, Rect2(Vector2(roundf(r.get_center().x - c.x / 2.0), r.position.y), c), CROWN.get_rid())
 
 
-## A rectangle with a square step taken out of each corner.
-static func _steps(r: Rect2, cut: float) -> PackedVector2Array:
-	var a := r.position
-	var b := r.end
-	return PackedVector2Array([Vector2(a.x + cut, a.y), Vector2(b.x - cut, a.y), Vector2(b.x - cut, a.y + cut), Vector2(b.x, a.y + cut),
-		Vector2(b.x, b.y - cut), Vector2(b.x - cut, b.y - cut), Vector2(b.x - cut, b.y), Vector2(a.x + cut, b.y),
-		Vector2(a.x + cut, b.y - cut), Vector2(a.x, b.y - cut), Vector2(a.x, a.y + cut), Vector2(a.x + cut, a.y + cut)])
-
-
-static func _fill(item: RID, r: Rect2, cut: float, color: Color) -> void:
-	RenderingServer.canvas_item_add_polygon(item, _steps(r, cut), PackedColorArray([color]))
-
-
-static func _ring(item: RID, r: Rect2, cut: float, color: Color, width: float) -> void:
-	var p := _steps(r, cut)
-	p.append(p[0])
-	p.append(p[1])  # past the start, so the first corner is closed too
-	RenderingServer.canvas_item_add_polyline(item, p, PackedColorArray([color]), width)
-
-
-static func _diamond(item: RID, c: Vector2, s: float, color: Color) -> void:
-	RenderingServer.canvas_item_add_polygon(item, PackedVector2Array([c + Vector2(0, -s), c + Vector2(s, 0), c + Vector2(0, s), c + Vector2(-s, 0)]), PackedColorArray([color]))
+static func _nine(item: RID, r: Rect2, tex: Texture2D, cap: Vector2, tint := Color.WHITE) -> void:
+	RenderingServer.canvas_item_add_nine_patch(item, r, Rect2(Vector2.ZERO, tex.get_size()), tex.get_rid(), cap, cap,
+		RenderingServer.NINE_PATCH_TILE_FIT, RenderingServer.NINE_PATCH_TILE_FIT, false, tint)

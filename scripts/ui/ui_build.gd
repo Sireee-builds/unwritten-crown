@@ -107,9 +107,10 @@ static func theme_picker(width := 112.0, height := 34.0) -> HBoxContainer:
 
 ## Gives a tab button its painted look; the open tab is the disabled one.
 static func style_tab(b: Button, active: bool) -> void:
+	b.custom_minimum_size.x = maxf(b.custom_minimum_size.x, 104.0)  # room for the plate's ends
 	b.theme_type_variation = &"SecondaryButton"
 	b.add_theme_color_override("font_disabled_color", Palette.GOLD.lightened(0.2))
-	b.add_theme_stylebox_override("disabled", ButtonBox.create(Color(0.80, 0.62, 0.32), Color(0.17, 0.115, 0.07), Color(0.72, 0.16, 0.16)))
+	b.add_theme_stylebox_override("disabled", PlateBox.create("gold", ButtonBox.create(Color(0.80, 0.62, 0.32), Color(0.17, 0.115, 0.07), Color(0.72, 0.16, 0.16))))
 	b.disabled = active
 
 
