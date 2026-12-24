@@ -40,31 +40,34 @@ There are monsters for every level from 30 to 50, with no gap. A land does not g
 
 The rule Greenfield uses cannot simply go on: at level 40 its Goblin Warrior would take about 13 basic attacks to beat (8 at level 8) and one hit would take only 3% of your health (11% at level 8). That is slow and harmless. The numbers below fix that. They are a start and get tuned when you play it.
 
-## How much there is
+## How much there is, and who draws it
 
-| Where | What | PixelLab credits, roughly |
-|---|---|---|
-| Royal Fields | 7 monsters | 88 |
-| Royal Fields | 23 grounds and props | 36 |
-| Ironridge | 7 monsters | 88 |
-| Ironridge | 29 grounds and props | 46 |
-| Shadowfen | 7 monsters | 88 |
-| Shadowfen | 27 grounds and props | 42 |
-| Ashenfall | 7 monsters | 88 |
-| Ashenfall | 27 grounds and props | 42 |
-| The Forgotten Crownlands | 7 monsters | 88 |
-| The Forgotten Crownlands | 29 grounds and props | 46 |
-| City | 43: city, outside | 64 |
-| City | 17: rooms you can enter | 51 |
-| City | 39: furniture | 47 |
-| City | 32: people (20) and portraits (12) | 364 |
-| Everywhere | 9: things to gather and open | 14 |
-| Everywhere | 40: item pictures (loot, materials, quest items) | 40 |
-| Everywhere | 20: attack effects of monsters and bosses | 40 |
-| Everywhere | 17: menus, map and story pictures | 34 |
-| **All together** | **387 things to make, 35 of them monsters** | **about 1,310** |
+**Codex** paints everything that stands still, as it did for Greenfield's houses, rooms, grounds and portraits. **PixelLab** draws what moves: monsters, people walking about and attack effects.
 
-The credits are counted from what earlier art cost (a prop 1 to 2 with redraws, a villager about 17), with more for monsters than in Greenfield, because these are larger and have more attacks. You get an exact number and samples before each part.
+| Where | What | Drawn by | PixelLab credits, roughly |
+|---|---|---|---|
+| Royal Fields | 7 monsters | PixelLab | 88 |
+| Royal Fields | 23 grounds and props | Codex | 0 |
+| Ironridge | 7 monsters | PixelLab | 88 |
+| Ironridge | 29 grounds and props | Codex | 0 |
+| Shadowfen | 7 monsters | PixelLab | 88 |
+| Shadowfen | 27 grounds and props | Codex | 0 |
+| Ashenfall | 7 monsters | PixelLab | 88 |
+| Ashenfall | 27 grounds and props | Codex | 0 |
+| The Forgotten Crownlands | 7 monsters | PixelLab | 88 |
+| The Forgotten Crownlands | 29 grounds and props | Codex | 0 |
+| City | 43: city, outside | Codex | 0 |
+| City | 17: rooms you can enter | Codex | 0 |
+| City | 39: furniture | Codex | 0 |
+| City | 20 people | PixelLab | 340 |
+| City | 12 portraits | Codex | 0 |
+| Everywhere | 9: things to gather and open | Codex | 0 |
+| Everywhere | 40: item pictures (loot, materials, quest items) | Codex | 0 |
+| Everywhere | 20: attack effects of monsters and bosses | PixelLab | 40 |
+| Everywhere | 17: menus, map and story pictures | Codex | 0 |
+| **All together** | **387 things to make, 35 of them monsters** | **Codex 312, PixelLab 75** | **about 820** |
+
+The credits are counted from what earlier art cost (a villager about 17), with more for monsters than in Greenfield, because these are larger and have more attacks. You get an exact number and samples before each part.
 
 **Already there, so not in the list:** city wall, gate and towers; soldiers and riders; windmill, farmhouse, haystack, scarecrow, wheat, pines, oaks, willows, dead trees, cliffs, caves, graves, tents, carts, fences and about 60 more props from Greenfield; all 96 pieces of gear up to level 50; all skills and outfits.
 
