@@ -8,22 +8,23 @@ Written by `tools/kingdom_list.py`. The story and the quests are in `docs/KINGDO
 
 | Drawn by | What | How many |
 |---|---|---|
-| Codex | Props for the five lands | 40 |
+| Codex | Props for the five lands | 36 |
 | Codex | Pathways and grounds, for the city and the lands | 9 |
 | Codex | City buildings | 15 |
-| Codex | Street props | 7 |
+| Codex | Street props | 5 |
 | Codex | Treasure chests: six kinds, each closed and open | 12 |
 | Codex | Rooms you can enter | 8 |
 | Codex | Furniture | 15 |
 | Codex | Portraits, with the Goblin Lord and the Tax Collector | 12 |
-| **Codex** | **All together** | **118** |
+| **Codex** | **All together: 14 painted, 98 to go** | **112** |
 | PixelLab | Monsters, with 4 mini-bosses and 5 bosses | 34 |
 | PixelLab | People who walk and talk | 16 |
+| PixelLab | Props that move | 7 |
 | PixelLab | Attack effects | 20 |
 | PixelLab | Item pictures | 39 |
 | PixelLab | Menus, map and story pictures | 17 |
 | PixelLab | Things to gather | 5 |
-| **PixelLab** | **All together** | **131** |
+| **PixelLab** | **All together** | **138** |
 
 ## PixelLab credits
 
@@ -46,11 +47,12 @@ Greenfield's monsters cost 4 to 7 credits each. These are counted at 9 because t
 |---|---|
 | Monsters and bosses | 425 |
 | People who walk and talk | 272 |
+| Props that move | 28 |
 | Attack effects | 40 |
 | Item pictures | 39 |
 | Menus, map and story pictures | 34 |
 | Things to gather | 8 |
-| **All together** | **about 820, at most 1020** |
+| **All together** | **about 850, at most 1060** |
 
 You get samples and an exact number before each part. Sound is separate (VARCO credits): about 500 for monster voices and about 600 for six pieces of music.
 
@@ -162,21 +164,20 @@ White ruins, broken statues and purple light. Lies south-east, opened by the sto
 | FC-M5 | Royal Executioner | 49–50 | Slow, strong | 2,540–2,590 | 105–107 | Huge axe |
 | FC-M6 | **The Forgotten King** | 50 | BOSS | 31,830 | 178 | Royal execution, shockwave, calls shadows, King's Judgment, three stages |
 
-## Painted by Codex: 118
+## Painted by Codex: 112
 
-What each picture shows and its size is in `docs/CODEX_ASSETS_PROMPT_6.md`.
+What each picture shows and its size is in `docs/CODEX_ASSETS_PROMPT_6.md`. ✓ = painted and approved; they are on the branch `codex-assets-batch6`. A number that is missing moves in the game, so PixelLab makes it.
 
-### Props for Royal Fields: 5
+### Props for Royal Fields: 4
 
 | No. | What |
 |---|---|
-| RF-01 | Stone bridge |
-| RF-02 | Watermill |
+| RF-01 | Stone bridge ✓ |
+| RF-02 | Watermill ✓ |
 | RF-03 | Big red barn |
 | RF-04 | Toll gate |
-| RF-05 | Bandits' banner |
 
-### Props for Ironridge: 13
+### Props for Ironridge: 12
 
 | No. | What |
 |---|---|
@@ -185,34 +186,31 @@ What each picture shows and its size is in `docs/CODEX_ASSETS_PROMPT_6.md`.
 | IR-03 | Cliff stairs |
 | IR-04 | Snowy pine |
 | IR-05 | Snowy rocks |
-| IR-06 | Mine entrance |
+| IR-06 | Mine entrance ✓ |
 | IR-07 | Mine rails, straight |
 | IR-08 | Mine rails, bend |
 | IR-09 | Mine cart |
 | IR-10 | Crystals |
 | IR-11 | Stalagmites |
 | IR-12 | Orc totem |
-| IR-13 | Orc war banner |
 
-### Props for Shadowfen: 8
+### Props for Shadowfen: 7
 
 | No. | What |
 |---|---|
-| SF-01 | Giant swamp tree |
+| SF-01 | Giant swamp tree ✓ |
 | SF-02 | Cemetery gate |
 | SF-03 | Iron fence |
 | SF-04 | Stone crypt |
 | SF-05 | Sunken temple |
 | SF-06 | Hooded statue |
-| SF-07 | Brazier |
 | SF-08 | Witch's hut |
 
-### Props for Ashenfall: 6
+### Props for Ashenfall: 5
 
 | No. | What |
 |---|---|
 | AF-01 | Black rock spire |
-| AF-02 | Demon portal |
 | AF-03 | Broken catapult |
 | AF-04 | Giant ribcage |
 | AF-05 | Heap of old weapons |
@@ -222,7 +220,7 @@ What each picture shows and its size is in `docs/CODEX_ASSETS_PROMPT_6.md`.
 
 | No. | What |
 |---|---|
-| FC-01 | Broken statue of a king |
+| FC-01 | Broken statue of a king ✓ |
 | FC-02 | Marble stairs |
 | FC-03 | Giant stone hand |
 | FC-04 | Corrupted castle |
@@ -238,7 +236,7 @@ What each picture shows and its size is in `docs/CODEX_ASSETS_PROMPT_6.md`.
 | GR-01 | City pathway |
 | GR-02 | Castle tiles |
 | GR-03 | Mountain stone |
-| GR-04 | Snow |
+| GR-04 | Snow ✓ |
 | GR-05 | Cave floor |
 | GR-06 | Swamp mud |
 | GR-07 | Volcanic rock |
@@ -249,29 +247,27 @@ What each picture shows and its size is in `docs/CODEX_ASSETS_PROMPT_6.md`.
 
 | No. | What |
 |---|---|
-| CB-01 | The royal castle, front |
+| CB-01 | The royal castle, front ✓ |
 | CB-02 | Castle side wing |
-| CB-03 | Tall town house, blue roof |
+| CB-03 | Tall town house, blue roof ✓ |
 | CB-04 | Tall town house, red roof |
 | CB-05 | Noble's mansion |
-| CB-06 | Robe maker |
+| CB-06 | Robe maker ✓ |
 | CB-07 | Jeweller |
 | CB-08 | Potion shop |
 | CB-09 | Spellbook shop |
 | CB-10 | Adventurers Guild |
 | CB-11 | Tavern |
-| CB-12 | The Great Forge |
+| CB-12 | The Great Forge ✓ |
 | CB-13 | House, red roof |
 | CB-14 | House, straw roof |
 | CB-15 | Small house |
 
-### Street props: 7
+### Street props: 5
 
 | No. | What |
 |---|---|
-| CS-01 | Fountain |
 | CS-02 | Statue of the king |
-| CS-03 | Royal banner on a pole |
 | CS-04 | Trimmed hedge |
 | CS-05 | Castle steps |
 | CS-06 | Market stall 1 |
@@ -291,14 +287,14 @@ What each picture shows and its size is in `docs/CODEX_ASSETS_PROMPT_6.md`.
 | CH-08 | Ashenfall: chest, open |
 | CH-09 | Forgotten Crownlands: chest, closed |
 | CH-10 | Forgotten Crownlands: chest, open |
-| CH-11 | Valedorn, the city: chest, closed |
-| CH-12 | Valedorn, the city: chest, open |
+| CH-11 | Valedorn, the city: chest, closed ✓ |
+| CH-12 | Valedorn, the city: chest, open ✓ |
 
 ### Rooms you can enter: 8
 
 | No. | What |
 |---|---|
-| RM-01 | Throne room |
+| RM-01 | Throne room ✓ |
 | RM-02 | Royal dining hall |
 | RM-03 | Long gallery |
 | RM-04 | Royal bedroom |
@@ -336,7 +332,7 @@ What each picture shows and its size is in `docs/CODEX_ASSETS_PROMPT_6.md`.
 | PO-03 | The King |
 | PO-04 | Royal Advisor |
 | PO-05 | Captain of the Guard |
-| PO-06 | Guild Master |
+| PO-06 | Guild Master ✓ |
 | PO-07 | Robe maker |
 | PO-08 | Jeweller |
 | PO-09 | Potion seller |
@@ -345,6 +341,20 @@ What each picture shows and its size is in `docs/CODEX_ASSETS_PROMPT_6.md`.
 | PO-12 | Tavern keeper |
 
 ## Made with PixelLab, besides the monsters
+
+### Props that move: 7
+
+| No. | What | How it moves |
+|---|---|---|
+| MV-01 | Demon portal | the red fire turns inside the ring. Codex's picture is the first frame |
+| MV-02 | Fire cauldron | a horned black rock bowl with chains, for Ashenfall; the red fire burns. After `docs/samples/kingdom_fire_cauldron.png` |
+| MV-03 | Brazier | an iron fire bowl; the flames burn. Coloured green, red or purple by the game |
+| MV-04 | Fountain | the market's fountain; the water runs and splashes |
+| MV-05 | Royal banner on a pole | dark red with the gold tree; waves in the wind |
+| MV-06 | Bandits' banner | torn black cloth with two daggers; waves in the wind |
+| MV-07 | Orc war banner | torn dark red cloth with a tusked skull; waves in the wind |
+
+The game moves these by itself, for no credits: the lava, the watermill's wheel, the forge's fire and smoke, and everything that glows (crystals, rune circle, thrones, windows).
 
 ### People who walk and talk: 16
 
