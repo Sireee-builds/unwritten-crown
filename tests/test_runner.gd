@@ -272,21 +272,7 @@ func _test_classes() -> void:
 		check(CharacterFactory.validate("Elara", GameData.hero_look(who), "warrior", ["agile", "brave"]) == "", "the %s is a valid hero" % who)
 	for c in GameData.classes():
 		check(c.has("starting_weapon") == (c.id != "mage"), "only the mage starts with bare hands")
-		var weapon: Dictionary = GameData.item(c.get("starting_weapon", {}).get("id", ""))
-		check(c.id == "mage" or Equipment.STARTING_WEAPONS[c.id] == c.starting_weapon.id and weapon.name == c.starting_weapon.name and weapon["class"] == c.id,
-			"the %s card shows the weapon they really carry" % c.id)
 		check(c.abilities.all(func(a): return Art.skill_icon(a.id) != null), "every %s skill has a picture" % c.id)
-	var before := GameManager.character
-	for c in GameData.classes():
-		GameManager.character = CharacterFactory.create("Elara", GameData.hero_look("girl"), c.id, ["agile", "brave"])
-		GameManager.character.level = 50
-		var wrong := []
-		for id in GameData.load_json("res://data/items/items.json").items:
-			var item := GameData.item(id)
-			if item.get("slot", "") == "weapon" and (Equipment.refusal(id) == "") != (item["class"] == c.id):
-				wrong.append(id)
-		check(wrong.is_empty(), "a %s can use only their own kind of weapon %s" % [c.id, wrong])
-	GameManager.character = before
 
 
 func _test_character_factory() -> void:
@@ -1455,48 +1441,160 @@ func _test_voices() -> void:
 	check(AudioManager.voice_path("m", "attack") != first, "the same shout is never chosen twice running")
 
 
+## A piece's numbers added up, to compare two of the same kind.
+func _worth(item: Dictionary) -> float:
+	var sum := 0.0
+	for k in item.stats:
+		sum += float(item.stats[k]) * (0.2 if k in ["hp", "mp"] else 1.0)
+	return sum
+
+
+func _test_craft_and_traits(p: Player) -> void:
+	var ch := GameManager.character
+	var kept: Dictionary = ch.duplicate(true)
+	ch.level = 50
+	ch.specialization = "archmage"
+	check(Equipment.refusal("the_first_spell") == "" and Equipment.refusal("the_book_without_a_name") == "Only for the Necromancer.", "a path's books are for that path only")
+	check(not Shop.can_craft("the_unwritten_crown"), "a legendary piece asks for rare things")
+	InventoryManager.add_gold(9000)
+	for m in GameData.item("the_unwritten_crown").recipe["items"]:
+		InventoryManager.add_item(StringName(m), int(GameData.item("the_unwritten_crown").recipe["items"][m]))
+	var shards := InventoryManager.count(&"star_shard")
+	check(Shop.craft("the_unwritten_crown") and InventoryManager.count(&"star_shard") < shards and InventoryManager.count(&"the_unwritten_crown") == 1, "the smith makes it from them")
+	var crit := Progression.modifier("crit_bonus")
+	check(Equipment.equip("the_unwritten_crown") and is_equal_approx(Progression.modifier("crit_bonus"), crit + 0.1), "and its trait works")
+	for id in GameData.item_ids():  # each piece can be put on and does what it says without error
+		var item := GameData.item(id)
+		if item.type == "gear" and item.get("path", "archmage") == "archmage" and item.rarity == "legendary" and Equipment.item_in(item.slot) != id:
+			InventoryManager.add_item(StringName(id))
+			Equipment.equip(id)
+	check(Equipment.SLOTS.all(func(s): return GameData.item(Equipment.item_in(s)).get("rarity", "") == "legendary"), "all eight legendary pieces can be worn together")
+	p._set_hp(p.max_hp())
+	p._invuln = 0.0
+	ch.modifiers.evasion = -1.0
+	ch.hp = int(p.max_hp() * 0.31)
+	p.take_damage(ch.hp * 0.3, p.position + Vector2(20, 0))
+	check(p.buffs.has("dawn") and p._shell > 0.0, "Dawnkeeper shields a hero in danger")
+	p.buffs.erase("dawn")
+	InventoryManager.add_item(&"phoenix_feather")
+	p._invuln = 0.0
+	p.take_damage(99999.0, p.position + Vector2(20, 0))
+	check(p.is_alive() and p.hp() >= p.max_hp() / 3 and InventoryManager.count(&"phoenix_feather") == 0, "a Phoenix Feather burns instead of you")
+	p._invuln = 0.0
+	var damage := Progression.modifier("damage_bonus")
+	InventoryManager.add_item(&"elixir_of_power")
+	check(p.use_item("elixir_of_power") and is_equal_approx(Progression.modifier("damage_bonus"), damage + 0.12), "an elixir works for a while")
+	p._tick_brews(200.0)
+	check(is_equal_approx(Progression.modifier("damage_bonus"), damage), "and wears off")
+	ch.hp = 10
+	InventoryManager.add_item(&"bread")
+	check(p.use_item("bread"), "bread can be eaten")
+	for i in 12:
+		p._tick_meal()
+	check(p.hp() >= 45 and p._meal.is_empty(), "food heals little by little")
+	ch.specialization = "necromancer"
+	Equipment.shed()
+	check(Equipment.item_in("book") == "" and InventoryManager.count(&"the_first_spell") == 1, "a changed path puts its gear into the bag")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	for tier in [[12, "uncommon"], [30, "epic"]]:
+		var id := Loot.piece(tier[0], rng)
+		check(id != "" and int(GameData.item(id).level) <= maxi(10, tier[0]) and GameData.item(id).rarity != "legendary", "a level %d foe can drop a piece that suits it (%s)" % [tier[0], id])
+	for who in Loot.NAMED.values():
+		check(GameData.item_ids().any(func(id): return GameData.item(id).get("boss", "") == who), "%s has a piece of its own" % who)
+	var bag := InventoryManager.to_dict()
+	var old := {"level": 9, "class": "mage", "specialization": "pyromancer", "equipment": {"weapon": "rune_staff", "helmet": "iron_helm", "boots": "worn_boots"}, "upgrades": {"rune_staff": 2}}
+	InventoryManager.add_item(&"guardian_armor")
+	GameManager.character = old
+	Progression.migrate(old)
+	Equipment.migrate(old)
+	check(old.specialization == "archmage" and old.equipment.get("book", "") == "copper_primer" and old.equipment.get("hood", "") == "leather_cap" and old.equipment.get("boots", "") == "worn_boots"
+		and InventoryManager.count(&"guardian_armor") == 0, "a save from before the five tiers gets the new gear %s" % [old.equipment])
+	GameManager.character = ch
+	ch.clear()
+	ch.merge(kept)
+	InventoryManager.from_dict(bag)
+	for id in GameData.item_ids():
+		if GameData.item(id).get("rarity", "") == "legendary":
+			InventoryManager.remove_item(StringName(id), InventoryManager.count(StringName(id)))
+	p.revive()
+
+
 func _test_gear_and_shops() -> void:
 	print("Bag, gear, shop and forge")
 	var world := get_tree().current_scene
 	var p: Player = world.player
 	var ch := GameManager.character
+	var level: int = ch.level
 	var missing: Array = []
+	var odd: Array = []
 	for id in GameData.item_ids():
-		if not ResourceLoader.exists("res://assets/ui/icons/item/%s.png" % id):
+		var path := "res://assets/ui/icons/item/%s.png" % id
+		if not ResourceLoader.exists(path) or (load(path) as Texture2D).get_width() != 96:
 			missing.append(id)
 		var item := GameData.item(id)
-		if item.get("type", "") == "gear" and item.slot != "accessory":
-			for pres in ["masculine", "feminine", "neutral"]:
-				var name: String = "weapon_%s_%s" % [item["class"], item.look] if item.slot == "weapon" else "%s_%s" % [item.slot, item.look]
-				if not ResourceLoader.exists("res://assets/characters/walk/gear/%s_%s.png" % [name, pres]):
-					missing.append(name + "_" + pres)
-	check(missing.is_empty(), "every item has an icon and every piece of gear shows on the character %s" % [missing])
-	check(Equipment.item_in("weapon") == "ash_bow", "an archer starts with a bow in hand")
+		if item.type == "gear":
+			if not item.slot in Equipment.SLOTS or not ItemWindow.RARITY.has(item.rarity) or item.stats.is_empty():
+				odd.append(id)
+			if item.get("source", "") == "craft" and not item.has("recipe"):
+				odd.append(id)
+		for m in item.get("recipe", {}).get("items", {}):
+			if GameData.item(m).is_empty():
+				odd.append(id)
+	check(missing.is_empty(), "every item has its picture %s" % [missing])
+	check(odd.is_empty(), "every piece of gear has a slot, a tier, numbers and a way to get it %s" % [odd])
+	for q in GameData.load_json("res://data/quests/quests.json").quests.values():
+		for id in q.get("rewards", {}).get("items", {}):
+			if GameData.item(id).is_empty():
+				odd.append(id)
+	for c in GameData.load_json(Chest.PATH).chests.values():
+		for id in c.get("items", {}):
+			if GameData.item(id).is_empty():
+				odd.append(id)
+	for e in GameData.enemy_table().enemies:
+		for l in e.get("loot", []):
+			if GameData.item(l.item).is_empty():
+				odd.append(l.item)
+	check(odd.is_empty(), "quests, chests and monsters give only what exists %s" % [odd])
+	check(Equipment.item_in("book") == "worn_primer", "a hero starts with a worn primer")
+	var tiers := {}
+	for slot in Equipment.SLOTS:
+		var worst := {}
+		for id in GameData.item_ids():
+			var item := GameData.item(id)
+			if item.get("slot", "") == slot and item.get("source", "") == "craft":
+				tiers[item.rarity] = true
+				for other in GameData.item_ids():  # Brannoc's piece of about the same level is the weaker one
+					var his := GameData.item(other)
+					if his.get("slot", "") == slot and his.get("source", "") == "smith" and absi(int(his.level) - int(item.level)) <= 4:
+						if _worth(his) >= _worth(item):
+							worst[other] = id
+		check(worst.is_empty(), "what the smith sells is weaker than what is made or won (%s) %s" % [slot, worst])
+	check(tiers.has_all(["uncommon", "rare", "epic", "legendary"]), "there are sets of every tier")
 	InventoryManager.add_gold(5000)
+	ch.level = 8
 	var gold := InventoryManager.gold
-	check(not Shop.stock("smith").has("iron_sword") and Shop.stock("smith").has("hunter_bow"), "the smith offers your class's weapons")
-	check(Shop.buy("iron_helm") and InventoryManager.gold == gold - Shop.buy_price("iron_helm"), "buying takes gold and fills the bag")
-	var defence := Equipment.stat("defense")
-	var max_hp := p.max_hp()
-	var layers: int = p.rig.get_child_count()
-	check(Equipment.equip("iron_helm") and InventoryManager.count(&"iron_helm") == 0, "wearing it takes it out of the bag")
-	p.refresh_gear()
-	check(Equipment.stat("defense") == defence + 3 and p.max_hp() == max_hp + 12, "and it raises defence and HP")
-	check(Shop.buy("padded_vest") and Equipment.equip("padded_vest"), "armour can be worn too")
-	p.refresh_gear()
-	check(p.rig.get_child_count() > layers, "and the character shows it")
-	check(not Equipment.equip("iron_sword"), "nothing that is not carried can be worn")
-	InventoryManager.add_item(&"iron_sword")
-	check(Equipment.refusal("iron_sword") != "", "an archer cannot use a sword")
-	check(Shop.sell("iron_sword") and InventoryManager.count(&"iron_sword") == 0, "what you cannot use can be sold")
+	var wares := Shop.stock("smith")
+	check(wares.size() == 24 and wares.has("leather_cap") and wares.all(func(id): return GameData.item(id).source == "smith"), "the smith sells his own plain pieces, set by set")
+	check(Shop.buy("leather_cap") and InventoryManager.gold == gold - Shop.buy_price("leather_cap"), "buying takes gold and fills the bag")
+	check(not Shop.buy("iron_book"), "what is too high for you is not sold to you")
+	var defence := Equipment.stat("magic_defense")
+	check(Equipment.equip("leather_cap") and InventoryManager.count(&"leather_cap") == 0 and Equipment.stat("magic_defense") > defence, "wearing it takes it out of the bag and protects")
+	check(not Equipment.equip("padded_robe"), "nothing that is not carried can be worn")
+	InventoryManager.add_item(&"windstep_boots")
+	check(Equipment.refusal("windstep_boots") == "Needs level 22." and not Equipment.equip("windstep_boots"), "gear above your level cannot be worn")
+	var dust := InventoryManager.count(&"arcane_dust")
+	check(Shop.take_apart("windstep_boots") == 6 and InventoryManager.count(&"arcane_dust") == dust + 6, "gear can be taken apart for dust")
 	check(not Shop.sell("ashwood_grip"), "quest rewards are not for sale")
-	check(Equipment.unequip("armor") and InventoryManager.count(&"padded_vest") == 1, "armour comes off into the bag")
-	check(not Equipment.unequip("weapon"), "the weapon can only be swapped")
-	check(not Shop.can_upgrade("ash_bow"), "the smith needs ore")
+	check(Shop.buy("padded_robe") and Equipment.equip("padded_robe") and Equipment.unequip("robe") and InventoryManager.count(&"padded_robe") == 1, "a robe comes off into the bag")
+	_test_craft_and_traits(p)
+	ch.level = level
+	Equipment.clamp_vitals()
+	check(not Shop.can_upgrade("worn_primer"), "the smith needs ore")
 	InventoryManager.add_item(&"copper_ore", 3)
-	var attack := Equipment.stat("attack")
-	check(Shop.upgrade("ash_bow") and Equipment.stat("attack") == attack + 2, "an improved weapon hits harder")
-	check(Equipment.item_name("ash_bow") == "Wooden Bow +1", "and says so")
+	var magic := Equipment.stat("magic_attack")
+	check(Shop.upgrade("worn_primer") and Equipment.stat("magic_attack") == magic + 2, "an improved book hits harder")
+	check(Equipment.item_name("worn_primer") == "Worn Primer +1", "and says so")
 	world.hud.toggle_bag()
 	check(world.hud._bag.visible and get_tree().paused, "I opens the bag and pauses")
 	world.hud.toggle_bag()
@@ -1599,8 +1697,8 @@ func _test_greenfield() -> void:
 	QuestManager.reset()
 	boss.take_hit(99999, false, p.global_position)
 	await get_tree().physics_frame
-	check(EventManager.get_flag(Boss.FLAG) and InventoryManager.count(&"guardian_armor") >= 1
-		and InventoryManager.count(&"ancient_beast_fang") >= 1, "slaying it yields the fang and the armour")
+	check(EventManager.get_flag(Boss.FLAG) and InventoryManager.count(&"beast_eye_ring") >= 1
+		and InventoryManager.count(&"ancient_beast_fang") >= 1, "slaying it yields the fang and its ring")
 	QuestManager.start(&"q008_the_ancient_beast")
 	check(QuestManager.is_ready(&"q008_the_ancient_beast"), "a beast slain early still counts for the elder")
 	QuestManager.from_dict(quests)
@@ -1684,6 +1782,24 @@ func _test_goblin_lord() -> void:
 		check(lord._sprite.frame / 8 < lord.data.clips.size(), "he can %s" % lord.data.pattern[i])
 		p.revive()
 		await _frames(8)
+	p.position = lord.position + Vector2(-190, 0)
+	p._set_hp(p.max_hp())
+	p._invuln = 0.0
+	lord.start_move("charge", Vector2.LEFT)
+	lord._animate()
+	check(lord._sprite.frame / 8 == int(lord.data.clips.ready), "he crouches before he runs")
+	var began := lord.position.x
+	var steps := {}
+	var hurt := 0
+	for i in 150:
+		p.velocity = Vector2.ZERO
+		await get_tree().physics_frame
+		steps[lord._sprite.frame / 8] = true
+		hurt = maxi(hurt, p.max_hp() - p.hp())
+		if lord.move == "crash" and lord.state == Enemy.State.CHASE:
+			break
+	check(steps.has(int(lord.data.clips.charge)) and steps.has(int(lord.data.clips.crash)) and began - lord.position.x > 60.0 and hurt > 0,
+		"then sprints and brings down his hammer (ran %d, hurt %d)" % [began - lord.position.x, hurt])
 	lord.summon()
 	check(lord._living_minions() >= 2 and lord._minions[0].id == "goblin_scout", "and calls goblins")
 	lord.take_hit(99999, false, p.position)
@@ -1824,7 +1940,7 @@ func _test_begin_and_continue() -> void:
 	check(QuestManager.progress(&"q003_tusks_in_the_turnips") == progress, "quest progress survives saving")
 	check(Progression.specialization().get("id", "") == "ranger" and Progression.tree_rank("quick_shot") == 2
 		and Progression.tree_rank("health_1") == 1 and Looks.current().id == "wayfarer", "the path, the tree and the look survive saving")
-	check(Equipment.item_in("helmet") == "iron_helm" and Equipment.upgrade_level("ash_bow") == 1, "worn gear and improvements survive saving")
+	check(Equipment.item_in("hood") == "leather_cap" and Equipment.upgrade_level("worn_primer") == 1, "worn gear and improvements survive saving")
 	check(EventManager.get_flag(Boss.FLAG) and not get_tree().get_nodes_in_group("boss").any(func(b): return b.id == "ancient_beast"), "the slain beast stays slain")
 	check(QuestManager.state(&"q001_poor_villagers_task") == QuestManager.State.COMPLETED, "finished quests stay finished")
 	SaveManager.write_slot(2, {"summary": {}, "character": {}})

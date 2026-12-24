@@ -6,7 +6,9 @@ extends CenterContainer
 signal changed
 signal closed
 
-const RARITY := {"common": Color("aeb2b7"), "uncommon": Color("7fb069"), "rare": Color("6f9fd8"), "epic": Color("b48ad6")}
+const RARITY := {"common": Color("aeb2b7"), "uncommon": Color("7fb069"), "rare": Color("6f9fd8"), "epic": Color("b48ad6"), "legendary": Color("f0a63c")}
+const WARNING := Color("e06a5a")
+const KIND_NAMES := {"food": "Food", "potion": "Potion", "elixir": "Elixir", "special": "Curio", "material": "Material", "key": "Keepsake"}
 
 var world: Node
 var tab := 0
@@ -22,6 +24,7 @@ var _show_count := false
 var _name: Label
 var _info: Label
 var _action: Button
+var _warning := ""  # why it cannot be worn, for the next _details()
 
 
 func _ready() -> void:
@@ -118,6 +121,8 @@ func _slot(id: String, key: String, corner: String, on_pick: Callable, dim := fa
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		icon.modulate = Color(0.45, 0.45, 0.5) if dim else Color.WHITE
 		b.add_child(icon)
+		if GameData.item(id).get("type", "") == "gear":
+			b.add_child(_tier_edge(id, dim))
 	var text := corner if id != "" else caption
 	if text != "":
 		var l := Label.new()
@@ -139,6 +144,22 @@ func _slot(id: String, key: String, corner: String, on_pick: Callable, dim := fa
 		AudioManager.play_sfx(&"ui_hover")
 		on_pick.call())
 	return b
+
+
+## A thin edge in the colour of the piece's tier.
+func _tier_edge(id: String, dim: bool) -> Control:
+	var edge := Panel.new()
+	var line := StyleBoxFlat.new()
+	var color := color_of(id)
+	line.bg_color = Color(color, 0.03 if dim else 0.09)
+	line.border_color = Color(color, 0.45 if dim else 0.95)
+	line.set_border_width_all(2)
+	line.set_corner_radius_all(3)
+	edge.add_theme_stylebox_override("panel", line)
+	edge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 5)
+	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	edge.show_behind_parent = false
+	return edge
 
 
 func _grid(columns := 7) -> GridContainer:
@@ -172,6 +193,11 @@ func _details(title: String, info: String, color := Palette.GOLD, action_text :=
 	_name = UIBuild.label(title, &"GoldLabel")
 	_name.add_theme_color_override("font_color", color)
 	text.add_child(_name)
+	if _warning != "":
+		var no := UIBuild.label(_warning, &"MutedLabel")
+		no.add_theme_color_override("font_color", WARNING)
+		text.add_child(no)
+		_warning = ""
 	_info = UIBuild.label(info, &"MutedLabel", true)
 	_info.custom_minimum_size = Vector2(_info_width, 72)
 	text.add_child(_info)
@@ -188,7 +214,7 @@ func _details(title: String, info: String, color := Palette.GOLD, action_text :=
 
 
 static func stat_text(stats: Dictionary) -> String:
-	var names := {"attack": "attack", "magic_attack": "magic attack", "defense": "defence", "magic_defense": "magic defence",
+	var names := {"attack": "attack", "magic_attack": "magic", "defense": "defence", "magic_defense": "ward",
 		"hp": "HP", "mp": "MP", "strength": "strength", "agility": "agility", "intelligence": "intelligence", "vitality": "vitality"}
 	var parts: Array = []
 	for k in stats:
@@ -196,20 +222,45 @@ static func stat_text(stats: Dictionary) -> String:
 	return ",  ".join(parts)
 
 
-## What an item does, and how it compares with what is worn.
+## What an item is and does, and how it compares with what is worn.
 static func describe(id: String) -> String:
 	var item := GameData.item(id)
-	var out := str(item.get("description", ""))
+	var out := kind_line(id) + "\n" + str(item.get("description", ""))
 	if item.get("type", "") != "gear":
-		return out
+		var does := effect(item)
+		return out + ("\n" + does if does != "" else "")
 	out += "\n" + stat_text(Equipment.stats_of(id))
+	if item.has("trait"):
+		out += "\n%s%s." % [item.trait, "  (Waits for the Necromancer's own skills)" if item.get("later", false) else ""]
 	var current := Equipment.item_in(str(item.slot))
 	if current != "" and current != id:
-		out += "      Worn: %s (%s)" % [Equipment.item_name(current), stat_text(Equipment.stats_of(current))]
-	var no := Equipment.refusal(id)
-	if no != "":
-		out += "\n" + no
+		out += "\nWorn: %s (%s)" % [Equipment.item_name(current), stat_text(Equipment.stats_of(current))]
 	return out
+
+
+## "Rare ring  ·  level 25  ·  Archmage"
+static func kind_line(id: String) -> String:
+	var item := GameData.item(id)
+	if item.get("type", "") != "gear":
+		return KIND_NAMES.get(str(item.get("type", "")), "")
+	return "%s %s  ·  level %d%s" % [str(item.rarity).capitalize(), str(Equipment.SLOT_NAMES[item.slot]).to_lower(), int(item.level),
+		"  ·  " + Equipment.PATH_NAMES[item.path] if item.has("path") else ""]
+
+
+## What eating, drinking or keeping it does.
+static func effect(item: Dictionary) -> String:
+	if item.has("over"):
+		var o: Dictionary = item.over
+		return "Gives back %s over %d seconds." % ["%d HP" % int(o.hp) if o.has("hp") else "%d MP" % int(o.mp), int(o.seconds)]
+	if item.has("buff"):
+		return "%s for %d minutes." % [str(item.buff.text)[0].to_upper() + str(item.buff.text).substr(1), int(item.buff.seconds) / 60]
+	if item.get("use", "") == "return":
+		return "Takes you home."
+	if item.get("use", "") == "keep":
+		return "Works by itself, once: you get up again with half your health."
+	if int(item.get("heal", 0)) > 0:
+		return "Gives back %d HP." % int(item.heal)
+	return "Gives back %d MP." % int(item.mana) if int(item.get("mana", 0)) > 0 else ""
 
 
 static func color_of(id: String) -> Color:

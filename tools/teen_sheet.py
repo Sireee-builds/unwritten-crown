@@ -3,6 +3,7 @@
 
   python3 -I tools/teen_sheet.py hero_source/village/boy.zip assets/hero/village_boy     (and girl)
   python3 -I tools/teen_sheet.py hero_source/teen_boy.zip assets/hero/teen_boy           (and girl)
+  python3 -I tools/teen_sheet.py hero_source/archmage/boy.zip assets/hero/archmage_boy   (and girl, and necromancer)
 
 The mage casts with bare hands, so there is no weapon to put in place:
 
@@ -118,8 +119,13 @@ FRONT = {
     "village_girl": (76, 72, (54, 63, 57, 75), (83, 90, 62, 75)),
     "teen_boy": (88, 72, (50, 60, 62, 76), (84, 93, 62, 76)),
     "teen_girl": (88, 72, (54, 62, 66, 75), (82, 90, 60, 75)),
+    "archmage_boy": (102, 72, (52, 63, 60, 76), (84, 93, 61, 76)),
+    "archmage_girl": (104, 72, (53, 63, 60, 75), (84, 92, 61, 75)),
+    "necromancer_boy": (100, 72, (52, 62, 60, 82), (84, 92, 60, 82)),
+    "necromancer_girl": (101, 72, (55, 64, 62, 78), (83, 90, 62, 78)),
 }
-OPEN_EYES = {"village_boy": 0, "village_girl": 0, "teen_boy": 0, "teen_girl": 3}  # a standing frame that does not blink
+OPEN_EYES = {"village_boy": 0, "village_girl": 0, "teen_boy": 0, "teen_girl": 3,
+             "archmage_boy": 0, "archmage_girl": 0, "necromancer_boy": 0, "necromancer_girl": 0}  # a standing frame that does not blink
 STEP = [2, 1, -1, -3, -5, -8, -5, -1]  # one foot: planted and carried back, then lifted forward
 BOB = [1, 0, -1, 0, 1, 0, -1, 0]
 
@@ -167,7 +173,8 @@ def front_walk(still):
 
 
 # The row that parts the body from the legs: down, up, side (CharacterRig.HEM).
-HEM = {"village_boy": (78, 78, 78), "village_girl": (76, 78, 77), "teen_boy": (90, 91, 90), "teen_girl": (88, 89, 88)}
+HEM = {"village_boy": (78, 78, 78), "village_girl": (76, 78, 77), "teen_boy": (90, 91, 90), "teen_girl": (88, 89, 88),
+       "archmage_boy": (102, 101, 101), "archmage_girl": (104, 103, 103), "necromancer_boy": (100, 100, 98), "necromancer_girl": (101, 100, 100)}
 
 
 def legs(im, hem):

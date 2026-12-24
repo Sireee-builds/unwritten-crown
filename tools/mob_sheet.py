@@ -19,7 +19,7 @@ import zipfile
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CLIPS = ["idle", "move", "charge", "attack", "swipe", "sweep", "roar", "death"]
+CLIPS = ["idle", "move", "ready", "charge", "crash", "attack", "swipe", "sweep", "roar", "death"]
 MOBS = {  # drawings: (enemy id, sheet, scale)
     "slime": ("green_slime", "enemies/green_slime", 0.55),
     "boar": ("wild_boar", "enemies/wild_boar", 0.5),
@@ -32,7 +32,7 @@ MOBS = {  # drawings: (enemy id, sheet, scale)
 }
 FOOT = 10
 INSTEAD = {("bear", "swipe", 5): 6}  # a frame that is only a smear: use this one
-ALONE = {("scout", "attack")}  # only the figure itself, without the drawn motion lines
+ALONE = {("scout", "attack"), ("lord", "crash")}  # only the figure itself, without the drawn motion lines
 
 
 def tidy(im, alone):

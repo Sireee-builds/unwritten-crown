@@ -109,6 +109,7 @@ func load_from_slot(from: int) -> String:
 	apply_save_data(data)
 	slot = from
 	Progression.migrate(character)
+	Equipment.migrate(character)
 	if float(character.get("hp", 1)) < 1.0:  # older games could be saved in the moment of falling
 		character.hp = int(Equipment.stat("hp"))
 		character.erase("position")

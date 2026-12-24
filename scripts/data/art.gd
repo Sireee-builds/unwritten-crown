@@ -11,14 +11,21 @@ static func codex(path: String) -> Texture2D:
 	return load(CODEX + path) as Texture2D if ResourceLoader.exists(CODEX + path) else null
 
 
+const DRAWN := 96  # the item pictures from this size on are painted ones
+
+
 static func item_icon(id: String) -> Texture2D:
+	var path := "res://assets/ui/icons/item/%s.png" % id
+	var own := load(path) as Texture2D if ResourceLoader.exists(path) else null
+	if own != null and own.get_width() >= DRAWN:
+		return own
 	var painted := codex("icons/%s.png" % id)
-	return painted if painted != null else load("res://assets/ui/icons/item/%s.png" % id) as Texture2D
+	return painted if painted != null else own
 
 
 ## Painted art is shrunk smoothly; code-drawn pixel art stays crisp.
 static func filter_for(tex: Texture2D) -> CanvasItem.TextureFilter:
-	return CanvasItem.TEXTURE_FILTER_LINEAR if tex != null and tex.resource_path.begins_with(CODEX) else CanvasItem.TEXTURE_FILTER_NEAREST
+	return CanvasItem.TEXTURE_FILTER_LINEAR if tex != null and (tex.resource_path.begins_with(CODEX) or tex.get_width() >= DRAWN) else CanvasItem.TEXTURE_FILTER_NEAREST
 
 
 ## The painted image for `path` if there is one, else the code-drawn assets/ui one.

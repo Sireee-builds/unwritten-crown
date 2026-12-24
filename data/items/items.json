@@ -5,29 +5,198 @@
    "name": "Bread",
    "type": "food",
    "price": 4,
-   "description": "A heel of yesterday's loaf. Restores 15 HP.",
-   "heal": 15
+   "description": "A heel of yesterday's loaf.",
+   "over": {
+    "hp": 40,
+    "seconds": 10
+   }
+  },
+  "apple": {
+   "name": "Apple",
+   "type": "food",
+   "price": 3,
+   "description": "Red, crisp, and only a little bruised.",
+   "over": {
+    "hp": 30,
+    "seconds": 10
+   }
+  },
+  "meat_pie": {
+   "name": "Meat Pie",
+   "type": "food",
+   "price": 24,
+   "description": "Better not to ask which meat.",
+   "level": 8,
+   "over": {
+    "hp": 120,
+    "seconds": 15
+   }
+  },
+  "hunters_stew": {
+   "name": "Hunter's Stew",
+   "type": "food",
+   "price": 60,
+   "description": "Thick enough to stand a spoon in.",
+   "level": 16,
+   "over": {
+    "hp": 250,
+    "seconds": 15
+   }
+  },
+  "honey_cake": {
+   "name": "Honey Cake",
+   "type": "food",
+   "price": 55,
+   "description": "Sweet, sticky, good for the mind.",
+   "level": 16,
+   "over": {
+    "mp": 80,
+    "seconds": 15
+   }
   },
   "minor_health_potion": {
    "name": "Minor Health Potion",
    "type": "potion",
    "price": 20,
-   "description": "A bitter red draught. Restores 40 HP.",
+   "description": "A bitter red draught.",
    "heal": 40
   },
   "health_potion": {
    "name": "Health Potion",
    "type": "potion",
    "price": 55,
-   "description": "A thick red draught. Restores 110 HP.",
+   "description": "A thick red draught.",
    "heal": 110
+  },
+  "greater_health_potion": {
+   "name": "Greater Health Potion",
+   "type": "potion",
+   "price": 110,
+   "description": "Warm to the touch.",
+   "heal": 220,
+   "level": 12
+  },
+  "supreme_health_potion": {
+   "name": "Supreme Health Potion",
+   "type": "potion",
+   "price": 240,
+   "description": "The healers' guild keeps the recipe under lock.",
+   "heal": 450,
+   "level": 28
   },
   "mana_potion": {
    "name": "Mana Potion",
    "type": "potion",
    "price": 30,
-   "description": "Cool and faintly sweet. Restores 35 MP.",
+   "description": "Cool and faintly sweet.",
    "mana": 35
+  },
+  "greater_mana_potion": {
+   "name": "Greater Mana Potion",
+   "type": "potion",
+   "price": 75,
+   "description": "It tastes of cold mornings.",
+   "mana": 80,
+   "level": 12
+  },
+  "supreme_mana_potion": {
+   "name": "Supreme Mana Potion",
+   "type": "potion",
+   "price": 170,
+   "description": "Starlight, bottled. So they say.",
+   "mana": 170,
+   "level": 28
+  },
+  "elixir_of_power": {
+   "name": "Elixir of Power",
+   "type": "elixir",
+   "price": 90,
+   "description": "The heart beats like a drum.",
+   "level": 10,
+   "buff": {
+    "id": "power",
+    "seconds": 180,
+    "text": "+12% damage",
+    "modifiers": {
+     "damage_bonus": 0.12
+    }
+   }
+  },
+  "stoneskin_elixir": {
+   "name": "Stoneskin Elixir",
+   "type": "elixir",
+   "price": 90,
+   "description": "Gritty. Do not chew.",
+   "level": 10,
+   "buff": {
+    "id": "stoneskin",
+    "seconds": 180,
+    "text": "take 12% less damage",
+    "modifiers": {
+     "damage_reduction": 0.12
+    }
+   }
+  },
+  "swift_elixir": {
+   "name": "Swift Elixir",
+   "type": "elixir",
+   "price": 100,
+   "description": "Your feet arrive before you do.",
+   "level": 15,
+   "buff": {
+    "id": "swift",
+    "seconds": 180,
+    "text": "move 12% faster",
+    "modifiers": {
+     "speed_bonus": 0.12
+    }
+   }
+  },
+  "scholars_elixir": {
+   "name": "Scholar's Elixir",
+   "type": "elixir",
+   "price": 120,
+   "description": "Every scratch becomes a lesson.",
+   "level": 15,
+   "buff": {
+    "id": "scholar",
+    "seconds": 180,
+    "text": "+15% experience",
+    "modifiers": {
+     "exp_gain": 0.15
+    }
+   }
+  },
+  "scroll_of_return": {
+   "name": "Scroll of Return",
+   "type": "special",
+   "price": 40,
+   "description": "Read it aloud and think of your own door.",
+   "level": 5,
+   "use": "return"
+  },
+  "phoenix_feather": {
+   "name": "Phoenix Feather",
+   "type": "special",
+   "price": 600,
+   "description": "Keep it in the bag. When you would fall, it burns instead of you.",
+   "level": 20,
+   "use": "keep"
+  },
+  "lucky_coin": {
+   "name": "Lucky Coin",
+   "type": "special",
+   "price": 70,
+   "description": "Heads on both sides.",
+   "level": 10,
+   "buff": {
+    "id": "luck",
+    "seconds": 300,
+    "text": "better finds",
+    "modifiers": {
+     "luck": 0.5
+    }
+   }
   },
   "wood": {
    "name": "Wood",
@@ -52,6 +221,12 @@
    "type": "material",
    "price": 14,
    "description": "Heavy dark ore."
+  },
+  "silver_ore": {
+   "name": "Silver Ore",
+   "type": "material",
+   "price": 26,
+   "description": "Bright veins in dull stone. Found beside iron."
   },
   "slime_gel": {
    "name": "Slime Gel",
@@ -83,11 +258,35 @@
    "price": 12,
    "description": "Broken blades and buckles."
   },
+  "arcane_dust": {
+   "name": "Arcane Dust",
+   "type": "material",
+   "price": 15,
+   "description": "What is left when a good piece is taken apart."
+  },
+  "moonstone": {
+   "name": "Moonstone",
+   "type": "material",
+   "price": 45,
+   "description": "It holds a little of the night."
+  },
   "guardian_fragment": {
    "name": "Guardian Fragment",
    "type": "material",
    "price": 40,
    "description": "Living wood that hums faintly."
+  },
+  "soul_ember": {
+   "name": "Soul Ember",
+   "type": "material",
+   "price": 180,
+   "description": "Only the great beasts leave one behind."
+  },
+  "star_shard": {
+   "name": "Star Shard",
+   "type": "material",
+   "price": 400,
+   "description": "It fell over the kingdom, a long time ago."
   },
   "ancient_beast_fang": {
    "name": "Ancient Beast Fang",
@@ -99,374 +298,2015 @@
    "name": "Ashwood Grip",
    "type": "key",
    "price": 0,
-   "description": "A well-made weapon grip, a reward from a grateful neighbour."
+   "description": "A well-made grip, a gift from a grateful neighbour."
   },
-  "iron_sword": {
-   "name": "Iron Sword",
+  "worn_primer": {
+   "name": "Worn Primer",
    "type": "gear",
-   "price": 30,
-   "description": "A plain, well-balanced blade. Heavy, honest and hard to break.",
-   "slot": "weapon",
-   "stats": {
-    "attack": 2
-   },
-   "look": "iron",
+   "price": 23,
+   "description": "Half the pages are missing. The good half is left.",
+   "slot": "book",
    "level": 1,
    "rarity": "common",
-   "class": "warrior"
-  },
-  "steel_sword": {
-   "name": "Steel Sword",
-   "type": "gear",
-   "price": 120,
-   "description": "A weapon for the warrior.",
-   "slot": "weapon",
-   "stats": {
-    "attack": 6
-   },
-   "look": "steel",
-   "level": 4,
-   "rarity": "uncommon",
-   "class": "warrior"
-  },
-  "knight_blade": {
-   "name": "Knight's Blade",
-   "type": "gear",
-   "price": 340,
-   "description": "A weapon for the warrior.",
-   "slot": "weapon",
-   "stats": {
-    "attack": 12
-   },
-   "look": "gold",
-   "level": 8,
-   "rarity": "rare",
-   "class": "warrior"
-  },
-  "ash_bow": {
-   "name": "Wooden Bow",
-   "type": "gear",
-   "price": 30,
-   "description": "A hunting bow of seasoned ash. Light to draw, true over a fair distance.",
-   "slot": "weapon",
-   "stats": {
-    "attack": 2
-   },
-   "look": "iron",
-   "level": 1,
-   "rarity": "common",
-   "class": "archer"
-  },
-  "hunter_bow": {
-   "name": "Hunter's Bow",
-   "type": "gear",
-   "price": 120,
-   "description": "A weapon for the archer.",
-   "slot": "weapon",
-   "stats": {
-    "attack": 6
-   },
-   "look": "steel",
-   "level": 4,
-   "rarity": "uncommon",
-   "class": "archer"
-  },
-  "warden_bow": {
-   "name": "Warden Bow",
-   "type": "gear",
-   "price": 340,
-   "description": "A weapon for the archer.",
-   "slot": "weapon",
-   "stats": {
-    "attack": 12
-   },
-   "look": "gold",
-   "level": 8,
-   "rarity": "rare",
-   "class": "archer"
-  },
-  "oak_staff": {
-   "name": "Apprentice Staff",
-   "type": "gear",
-   "price": 30,
-   "description": "An oak staff topped with a clouded crystal. It hums faintly when held.",
-   "slot": "weapon",
+   "source": "smith",
    "stats": {
     "magic_attack": 2
-   },
-   "look": "iron",
+   }
+  },
+  "patched_robe": {
+   "name": "Patched Robe",
+   "type": "gear",
+   "price": 20,
+   "description": "More patch than robe.",
+   "slot": "robe",
    "level": 1,
    "rarity": "common",
-   "class": "mage"
-  },
-  "rune_staff": {
-   "name": "Rune Staff",
-   "type": "gear",
-   "price": 120,
-   "description": "A weapon for the mage.",
-   "slot": "weapon",
-   "stats": {
-    "magic_attack": 6
-   },
-   "look": "steel",
-   "level": 4,
-   "rarity": "uncommon",
-   "class": "mage"
-  },
-  "star_staff": {
-   "name": "Star Staff",
-   "type": "gear",
-   "price": 340,
-   "description": "A weapon for the mage.",
-   "slot": "weapon",
-   "stats": {
-    "magic_attack": 12
-   },
-   "look": "gold",
-   "level": 8,
-   "rarity": "rare",
-   "class": "mage"
-  },
-  "iron_daggers": {
-   "name": "Rusted Daggers",
-   "type": "gear",
-   "price": 30,
-   "description": "A matched pair of old daggers. Rust-pitted, but still wickedly sharp.",
-   "slot": "weapon",
-   "stats": {
-    "attack": 2
-   },
-   "look": "iron",
-   "level": 1,
-   "rarity": "common",
-   "class": "assassin"
-  },
-  "shadow_daggers": {
-   "name": "Shadow Daggers",
-   "type": "gear",
-   "price": 120,
-   "description": "A weapon for the assassin.",
-   "slot": "weapon",
-   "stats": {
-    "attack": 6
-   },
-   "look": "steel",
-   "level": 4,
-   "rarity": "uncommon",
-   "class": "assassin"
-  },
-  "night_fangs": {
-   "name": "Night Fangs",
-   "type": "gear",
-   "price": 340,
-   "description": "A weapon for the assassin.",
-   "slot": "weapon",
-   "stats": {
-    "attack": 12
-   },
-   "look": "gold",
-   "level": 8,
-   "rarity": "rare",
-   "class": "assassin"
-  },
-  "iron_mace": {
-   "name": "Training Mace",
-   "type": "gear",
-   "price": 30,
-   "description": "A flanged practice mace from a temple yard. Blunt, sturdy, blessed once long ago.",
-   "slot": "weapon",
-   "stats": {
-    "attack": 2
-   },
-   "look": "iron",
-   "level": 1,
-   "rarity": "common",
-   "class": "paladin"
-  },
-  "temple_hammer": {
-   "name": "Temple Hammer",
-   "type": "gear",
-   "price": 120,
-   "description": "A weapon for the paladin.",
-   "slot": "weapon",
-   "stats": {
-    "attack": 6
-   },
-   "look": "steel",
-   "level": 4,
-   "rarity": "uncommon",
-   "class": "paladin"
-  },
-  "dawn_hammer": {
-   "name": "Dawn Hammer",
-   "type": "gear",
-   "price": 340,
-   "description": "A weapon for the paladin.",
-   "slot": "weapon",
-   "stats": {
-    "attack": 12
-   },
-   "look": "gold",
-   "level": 8,
-   "rarity": "rare",
-   "class": "paladin"
-  },
-  "leather_cap": {
-   "name": "Leather Cap",
-   "type": "gear",
-   "price": 25,
-   "description": "Better than hair.",
-   "slot": "helmet",
+   "source": "smith",
    "stats": {
     "defense": 1,
-    "hp": 5
-   },
-   "look": "leather",
-   "level": 1,
-   "rarity": "common"
-  },
-  "iron_helm": {
-   "name": "Iron Helm",
-   "type": "gear",
-   "price": 110,
-   "description": "Rings like a bell when struck.",
-   "slot": "helmet",
-   "stats": {
-    "defense": 3,
-    "hp": 12
-   },
-   "look": "iron",
-   "level": 4,
-   "rarity": "uncommon"
-  },
-  "guardian_helm": {
-   "name": "Guardian Helm",
-   "type": "gear",
-   "price": 300,
-   "description": "Grown as much as forged.",
-   "slot": "helmet",
-   "stats": {
-    "defense": 5,
-    "hp": 25,
-    "magic_defense": 2
-   },
-   "look": "guardian",
-   "level": 8,
-   "rarity": "rare"
-  },
-  "padded_vest": {
-   "name": "Padded Vest",
-   "type": "gear",
-   "price": 40,
-   "description": "Layers of stitched linen.",
-   "slot": "armor",
-   "stats": {
-    "defense": 2,
-    "hp": 10
-   },
-   "look": "leather",
-   "level": 1,
-   "rarity": "common"
-  },
-  "iron_mail": {
-   "name": "Iron Mail",
-   "type": "gear",
-   "price": 180,
-   "description": "Heavy, honest protection.",
-   "slot": "armor",
-   "stats": {
-    "defense": 5,
-    "hp": 25
-   },
-   "look": "iron",
-   "level": 4,
-   "rarity": "uncommon"
-  },
-  "guardian_armor": {
-   "name": "Guardian Armor",
-   "type": "gear",
-   "price": 520,
-   "description": "Taken from the Ancient Forest Beast's den.",
-   "slot": "armor",
-   "stats": {
-    "defense": 9,
-    "hp": 60,
-    "magic_defense": 4
-   },
-   "look": "guardian",
-   "level": 8,
-   "rarity": "epic"
+    "hp": 6
+   }
   },
   "worn_boots": {
    "name": "Worn Boots",
    "type": "gear",
-   "price": 18,
+   "price": 14,
    "description": "They know the road.",
    "slot": "boots",
-   "stats": {
-    "defense": 1
-   },
-   "look": "leather",
    "level": 1,
-   "rarity": "common"
-  },
-  "hide_boots": {
-   "name": "Hide Boots",
-   "type": "gear",
-   "price": 90,
-   "description": "Light and tough.",
-   "slot": "boots",
+   "rarity": "common",
+   "source": "smith",
    "stats": {
-    "defense": 2,
-    "agility": 2
-   },
-   "look": "hide",
+    "defense": 1,
+    "agility": 1
+   }
+  },
+  "linen_hood": {
+   "name": "Linen Hood",
+   "type": "gear",
+   "price": 15,
+   "description": "Keeps the rain out. Mostly.",
+   "slot": "hood",
+   "level": 2,
+   "rarity": "common",
+   "source": "smith",
+   "stats": {
+    "magic_defense": 1,
+    "mp": 3
+   }
+  },
+  "wool_wraps": {
+   "name": "Wool Wraps",
+   "type": "gear",
+   "price": 17,
+   "description": "Warm hands cast better.",
+   "slot": "gloves",
    "level": 3,
-   "rarity": "uncommon"
-  },
-  "iron_greaves": {
-   "name": "Iron Greaves",
-   "type": "gear",
-   "price": 220,
-   "description": "Plant your feet.",
-   "slot": "boots",
+   "rarity": "common",
+   "source": "smith",
    "stats": {
-    "defense": 4,
-    "hp": 10
-   },
-   "look": "iron",
-   "level": 6,
-   "rarity": "uncommon"
+    "magic_attack": 1,
+    "defense": 1
+   }
   },
   "tusk_charm": {
    "name": "Tusk Charm",
    "type": "gear",
-   "price": 90,
+   "price": 23,
    "description": "For courage.",
-   "slot": "accessory",
+   "slot": "necklace",
+   "level": 4,
+   "rarity": "common",
+   "source": "smith",
    "stats": {
-    "strength": 2,
-    "hp": 10
+    "hp": 7,
+    "vitality": 1
+   }
+  },
+  "copper_ring": {
+   "name": "Copper Ring",
+   "type": "gear",
+   "price": 27,
+   "description": "It turns the finger green.",
+   "slot": "ring",
+   "level": 5,
+   "rarity": "common",
+   "source": "smith",
+   "stats": {
+    "magic_attack": 1,
+    "intelligence": 1
+   }
+  },
+  "braided_cord": {
+   "name": "Braided Cord",
+   "type": "gear",
+   "price": 29,
+   "description": "Somebody's sister made it.",
+   "slot": "bracelet",
+   "level": 6,
+   "rarity": "common",
+   "source": "smith",
+   "stats": {
+    "defense": 1,
+    "mp": 5
+   }
+  },
+  "copper_primer": {
+   "name": "Copper-Bound Primer",
+   "type": "gear",
+   "price": 40,
+   "description": "Brannoc's own work: plain, sound, and paid for.",
+   "slot": "book",
+   "level": 5,
+   "rarity": "common",
+   "source": "smith",
+   "stats": {
+    "magic_attack": 4
+   }
+  },
+  "leather_cap": {
+   "name": "Leather Cowl",
+   "type": "gear",
+   "price": 24,
+   "description": "Brannoc's own work: plain, sound, and paid for.",
+   "slot": "hood",
+   "level": 5,
+   "rarity": "common",
+   "source": "smith",
+   "stats": {
+    "magic_defense": 2,
+    "mp": 5
+   }
+  },
+  "padded_robe": {
+   "name": "Padded Robe",
+   "type": "gear",
+   "price": 40,
+   "description": "Brannoc's own work: plain, sound, and paid for.",
+   "slot": "robe",
+   "level": 6,
+   "rarity": "common",
+   "source": "smith",
+   "stats": {
+    "defense": 2,
+    "hp": 14
+   }
+  },
+  "leather_gloves": {
+   "name": "Leather Gloves",
+   "type": "gear",
+   "price": 35,
+   "description": "Brannoc's own work: plain, sound, and paid for.",
+   "slot": "gloves",
+   "level": 7,
+   "rarity": "common",
+   "source": "smith",
+   "stats": {
+    "magic_attack": 2,
+    "defense": 1
+   }
+  },
+  "hide_boots": {
+   "name": "Hide Boots",
+   "type": "gear",
+   "price": 29,
+   "description": "Brannoc's own work: plain, sound, and paid for.",
+   "slot": "boots",
+   "level": 6,
+   "rarity": "common",
+   "source": "smith",
+   "stats": {
+    "defense": 1,
+    "agility": 1
+   }
+  },
+  "iron_ring": {
+   "name": "Iron Ring",
+   "type": "gear",
+   "price": 45,
+   "description": "Brannoc's own work: plain, sound, and paid for.",
+   "slot": "ring",
+   "level": 8,
+   "rarity": "common",
+   "source": "smith",
+   "stats": {
+    "magic_attack": 2,
+    "intelligence": 1
+   }
+  },
+  "bone_charm": {
+   "name": "Bone Charm",
+   "type": "gear",
+   "price": 55,
+   "description": "Brannoc's own work: plain, sound, and paid for.",
+   "slot": "necklace",
+   "level": 9,
+   "rarity": "common",
+   "source": "smith",
+   "stats": {
+    "hp": 12,
+    "vitality": 1
+   }
+  },
+  "leather_cuff": {
+   "name": "Leather Cuff",
+   "type": "gear",
+   "price": 50,
+   "description": "Brannoc's own work: plain, sound, and paid for.",
+   "slot": "bracelet",
+   "level": 9,
+   "rarity": "common",
+   "source": "smith",
+   "stats": {
+    "defense": 1,
+    "mp": 7
+   }
+  },
+  "iron_book": {
+   "name": "Iron-Clasped Book",
+   "type": "gear",
+   "price": 165,
+   "description": "Brannoc's own work. It will not let you down, and it will not surprise you.",
+   "slot": "book",
+   "level": 14,
+   "rarity": "common",
+   "source": "smith",
+   "stats": {
+    "magic_attack": 10
+   }
+  },
+  "travellers_cowl": {
+   "name": "Traveller's Cowl",
+   "type": "gear",
+   "price": 100,
+   "description": "Brannoc's own work. It will not let you down, and it will not surprise you.",
+   "slot": "hood",
+   "level": 14,
+   "rarity": "common",
+   "source": "smith",
+   "stats": {
+    "magic_defense": 4,
+    "mp": 12
+   }
+  },
+  "quilted_robe": {
+   "name": "Quilted Robe",
+   "type": "gear",
+   "price": 160,
+   "description": "Brannoc's own work. It will not let you down, and it will not surprise you.",
+   "slot": "robe",
+   "level": 15,
+   "rarity": "common",
+   "source": "smith",
+   "stats": {
+    "defense": 4,
+    "hp": 28
+   }
+  },
+  "riding_gloves": {
+   "name": "Riding Gloves",
+   "type": "gear",
+   "price": 125,
+   "description": "Brannoc's own work. It will not let you down, and it will not surprise you.",
+   "slot": "gloves",
+   "level": 16,
+   "rarity": "common",
+   "source": "smith",
+   "stats": {
+    "magic_attack": 3,
+    "defense": 1
+   }
+  },
+  "studded_boots": {
+   "name": "Studded Boots",
+   "type": "gear",
+   "price": 110,
+   "description": "Brannoc's own work. It will not let you down, and it will not surprise you.",
+   "slot": "boots",
+   "level": 15,
+   "rarity": "common",
+   "source": "smith",
+   "stats": {
+    "defense": 2,
+    "agility": 2
+   }
+  },
+  "brass_ring": {
+   "name": "Brass Ring",
+   "type": "gear",
+   "price": 155,
+   "description": "Brannoc's own work. It will not let you down, and it will not surprise you.",
+   "slot": "ring",
+   "level": 17,
+   "rarity": "common",
+   "source": "smith",
+   "stats": {
+    "magic_attack": 3,
+    "intelligence": 2
+   }
+  },
+  "glass_pendant": {
+   "name": "Glass Pendant",
+   "type": "gear",
+   "price": 170,
+   "description": "Brannoc's own work. It will not let you down, and it will not surprise you.",
+   "slot": "necklace",
+   "level": 18,
+   "rarity": "common",
+   "source": "smith",
+   "stats": {
+    "hp": 20,
+    "vitality": 1
+   }
+  },
+  "copper_bangle": {
+   "name": "Copper Bangle",
+   "type": "gear",
+   "price": 155,
+   "description": "Brannoc's own work. It will not let you down, and it will not surprise you.",
+   "slot": "bracelet",
+   "level": 18,
+   "rarity": "common",
+   "source": "smith",
+   "stats": {
+    "defense": 2,
+    "mp": 13
+   }
+  },
+  "steel_book": {
+   "name": "Steel-Bound Book",
+   "type": "gear",
+   "price": 435,
+   "description": "Brannoc's better work. He knocks on the steel twice for luck.",
+   "slot": "book",
+   "level": 24,
+   "rarity": "uncommon",
+   "source": "smith",
+   "stats": {
+    "magic_attack": 17
    },
-   "look": "",
-   "level": 2,
-   "rarity": "uncommon"
+   "trait": "+2% skill damage",
+   "modifiers": {
+    "skill_damage": 0.02
+   }
+  },
+  "steelthread_cowl": {
+   "name": "Steelthread Cowl",
+   "type": "gear",
+   "price": 260,
+   "description": "Brannoc's better work. He knocks on the steel twice for luck.",
+   "slot": "hood",
+   "level": 24,
+   "rarity": "uncommon",
+   "source": "smith",
+   "stats": {
+    "magic_defense": 6,
+    "mp": 19
+   },
+   "trait": "+2% critical chance",
+   "modifiers": {
+    "crit_bonus": 0.02
+   }
+  },
+  "steelthread_robe": {
+   "name": "Steelthread Robe",
+   "type": "gear",
+   "price": 410,
+   "description": "Brannoc's better work. He knocks on the steel twice for luck.",
+   "slot": "robe",
+   "level": 25,
+   "rarity": "uncommon",
+   "source": "smith",
+   "stats": {
+    "defense": 6,
+    "hp": 44
+   },
+   "trait": "Take 2% less damage",
+   "modifiers": {
+    "damage_reduction": 0.02
+   }
+  },
+  "banded_gloves": {
+   "name": "Banded Gloves",
+   "type": "gear",
+   "price": 305,
+   "description": "Brannoc's better work. He knocks on the steel twice for luck.",
+   "slot": "gloves",
+   "level": 26,
+   "rarity": "uncommon",
+   "source": "smith",
+   "stats": {
+    "magic_attack": 5,
+    "defense": 2
+   },
+   "trait": "Attacks and skills 2% quicker",
+   "modifiers": {
+    "haste": 0.02
+   }
+  },
+  "irontoe_boots": {
+   "name": "Iron-Toed Boots",
+   "type": "gear",
+   "price": 285,
+   "description": "Brannoc's better work. He knocks on the steel twice for luck.",
+   "slot": "boots",
+   "level": 25,
+   "rarity": "uncommon",
+   "source": "smith",
+   "stats": {
+    "defense": 4,
+    "agility": 3
+   },
+   "trait": "Move 3% faster",
+   "modifiers": {
+    "speed_bonus": 0.03
+   }
+  },
+  "garnet_ring": {
+   "name": "Garnet Ring",
+   "type": "gear",
+   "price": 365,
+   "description": "Brannoc's better work. He knocks on the steel twice for luck.",
+   "slot": "ring",
+   "level": 27,
+   "rarity": "uncommon",
+   "source": "smith",
+   "stats": {
+    "magic_attack": 5,
+    "intelligence": 2
+   },
+   "trait": "+6% critical damage",
+   "modifiers": {
+    "crit_damage_bonus": 0.06
+   }
+  },
+  "silver_pendant": {
+   "name": "Silver Pendant",
+   "type": "gear",
+   "price": 390,
+   "description": "Brannoc's better work. He knocks on the steel twice for luck.",
+   "slot": "necklace",
+   "level": 28,
+   "rarity": "uncommon",
+   "source": "smith",
+   "stats": {
+    "hp": 30,
+    "vitality": 2
+   },
+   "trait": "Slowly restores health outside of fights",
+   "modifiers": {
+    "regen": 0.004
+   }
+  },
+  "steel_cuff": {
+   "name": "Steel Cuff",
+   "type": "gear",
+   "price": 350,
+   "description": "Brannoc's better work. He knocks on the steel twice for luck.",
+   "slot": "bracelet",
+   "level": 28,
+   "rarity": "uncommon",
+   "source": "smith",
+   "stats": {
+    "defense": 3,
+    "mp": 19
+   },
+   "trait": "Skills cost 3% less mana",
+   "modifiers": {
+    "mana_cost": 0.03
+   }
+  },
+  "silver_tome": {
+   "name": "Silver-Clasped Tome",
+   "type": "gear",
+   "price": 855,
+   "description": "Brannoc's best silver. He only makes one at a time.",
+   "slot": "book",
+   "level": 34,
+   "rarity": "rare",
+   "source": "smith",
+   "stats": {
+    "magic_attack": 24
+   },
+   "trait": "+4% skill damage",
+   "modifiers": {
+    "skill_damage": 0.04
+   }
+  },
+  "silverthread_cowl": {
+   "name": "Silverthread Cowl",
+   "type": "gear",
+   "price": 515,
+   "description": "Brannoc's best silver. He only makes one at a time.",
+   "slot": "hood",
+   "level": 34,
+   "rarity": "rare",
+   "source": "smith",
+   "stats": {
+    "magic_defense": 8,
+    "mp": 26
+   },
+   "trait": "+3% critical chance",
+   "modifiers": {
+    "crit_bonus": 0.03
+   }
+  },
+  "silverthread_robe": {
+   "name": "Silverthread Robe",
+   "type": "gear",
+   "price": 785,
+   "description": "Brannoc's best silver. He only makes one at a time.",
+   "slot": "robe",
+   "level": 35,
+   "rarity": "rare",
+   "source": "smith",
+   "stats": {
+    "defense": 8,
+    "hp": 59
+   },
+   "trait": "Take 3% less damage",
+   "modifiers": {
+    "damage_reduction": 0.03
+   }
+  },
+  "silverstitch_gloves": {
+   "name": "Silver-Stitched Gloves",
+   "type": "gear",
+   "price": 575,
+   "description": "Brannoc's best silver. He only makes one at a time.",
+   "slot": "gloves",
+   "level": 36,
+   "rarity": "rare",
+   "source": "smith",
+   "stats": {
+    "magic_attack": 7,
+    "defense": 2
+   },
+   "trait": "Attacks and skills 4% quicker",
+   "modifiers": {
+    "haste": 0.04
+   }
+  },
+  "silverheel_boots": {
+   "name": "Silverheel Boots",
+   "type": "gear",
+   "price": 545,
+   "description": "Brannoc's best silver. He only makes one at a time.",
+   "slot": "boots",
+   "level": 35,
+   "rarity": "rare",
+   "source": "smith",
+   "stats": {
+    "defense": 5,
+    "agility": 3
+   },
+   "trait": "Move 4% faster",
+   "modifiers": {
+    "speed_bonus": 0.04
+   }
+  },
+  "sapphire_ring": {
+   "name": "Sapphire Ring",
+   "type": "gear",
+   "price": 670,
+   "description": "Brannoc's best silver. He only makes one at a time.",
+   "slot": "ring",
+   "level": 37,
+   "rarity": "rare",
+   "source": "smith",
+   "stats": {
+    "magic_attack": 6,
+    "intelligence": 3
+   },
+   "trait": "+12% critical damage",
+   "modifiers": {
+    "crit_damage_bonus": 0.12
+   }
+  },
+  "sapphire_pendant": {
+   "name": "Sapphire Pendant",
+   "type": "gear",
+   "price": 710,
+   "description": "Brannoc's best silver. He only makes one at a time.",
+   "slot": "necklace",
+   "level": 38,
+   "rarity": "rare",
+   "source": "smith",
+   "stats": {
+    "hp": 39,
+    "vitality": 2
+   },
+   "trait": "Slowly restores health outside of fights",
+   "modifiers": {
+    "regen": 0.006
+   }
+  },
+  "silver_cuff": {
+   "name": "Silver Cuff",
+   "type": "gear",
+   "price": 635,
+   "description": "Brannoc's best silver. He only makes one at a time.",
+   "slot": "bracelet",
+   "level": 38,
+   "rarity": "rare",
+   "source": "smith",
+   "stats": {
+    "defense": 4,
+    "mp": 25
+   },
+   "trait": "Skills cost 5% less mana",
+   "modifiers": {
+    "mana_cost": 0.05
+   }
+  },
+  "gold_tome": {
+   "name": "Gold-Bound Tome",
+   "type": "gear",
+   "price": 1415,
+   "description": "Brannoc says it is too fine for Ashbrook. He is right.",
+   "slot": "book",
+   "level": 44,
+   "rarity": "epic",
+   "source": "smith",
+   "stats": {
+    "magic_attack": 30
+   },
+   "trait": "+6% skill damage",
+   "modifiers": {
+    "skill_damage": 0.06
+   }
+  },
+  "goldthread_cowl": {
+   "name": "Goldthread Cowl",
+   "type": "gear",
+   "price": 850,
+   "description": "Brannoc says it is too fine for Ashbrook. He is right.",
+   "slot": "hood",
+   "level": 44,
+   "rarity": "epic",
+   "source": "smith",
+   "stats": {
+    "magic_defense": 10,
+    "mp": 33
+   },
+   "trait": "+4% critical chance",
+   "modifiers": {
+    "crit_bonus": 0.04
+   }
+  },
+  "goldthread_robe": {
+   "name": "Goldthread Robe",
+   "type": "gear",
+   "price": 1285,
+   "description": "Brannoc says it is too fine for Ashbrook. He is right.",
+   "slot": "robe",
+   "level": 45,
+   "rarity": "epic",
+   "source": "smith",
+   "stats": {
+    "defense": 10,
+    "hp": 75
+   },
+   "trait": "Take 4% less damage",
+   "modifiers": {
+    "damage_reduction": 0.04
+   }
+  },
+  "goldstitch_gloves": {
+   "name": "Gold-Stitched Gloves",
+   "type": "gear",
+   "price": 930,
+   "description": "Brannoc says it is too fine for Ashbrook. He is right.",
+   "slot": "gloves",
+   "level": 46,
+   "rarity": "epic",
+   "source": "smith",
+   "stats": {
+    "magic_attack": 9,
+    "defense": 3
+   },
+   "trait": "Attacks and skills 6% quicker",
+   "modifiers": {
+    "haste": 0.06
+   }
+  },
+  "goldheel_boots": {
+   "name": "Goldheel Boots",
+   "type": "gear",
+   "price": 890,
+   "description": "Brannoc says it is too fine for Ashbrook. He is right.",
+   "slot": "boots",
+   "level": 45,
+   "rarity": "epic",
+   "source": "smith",
+   "stats": {
+    "defense": 6,
+    "agility": 4
+   },
+   "trait": "Move 5% faster",
+   "modifiers": {
+    "speed_bonus": 0.05
+   }
+  },
+  "ruby_ring": {
+   "name": "Ruby Ring",
+   "type": "gear",
+   "price": 1075,
+   "description": "Brannoc says it is too fine for Ashbrook. He is right.",
+   "slot": "ring",
+   "level": 47,
+   "rarity": "epic",
+   "source": "smith",
+   "stats": {
+    "magic_attack": 8,
+    "intelligence": 4
+   },
+   "trait": "+18% critical damage",
+   "modifiers": {
+    "crit_damage_bonus": 0.18
+   }
+  },
+  "ruby_pendant": {
+   "name": "Ruby Pendant",
+   "type": "gear",
+   "price": 1120,
+   "description": "Brannoc says it is too fine for Ashbrook. He is right.",
+   "slot": "necklace",
+   "level": 48,
+   "rarity": "epic",
+   "source": "smith",
+   "stats": {
+    "hp": 49,
+    "vitality": 3
+   },
+   "trait": "Slowly restores health outside of fights",
+   "modifiers": {
+    "regen": 0.008
+   }
+  },
+  "golden_cuff": {
+   "name": "Golden Cuff",
+   "type": "gear",
+   "price": 1010,
+   "description": "Brannoc says it is too fine for Ashbrook. He is right.",
+   "slot": "bracelet",
+   "level": 48,
+   "rarity": "epic",
+   "source": "smith",
+   "stats": {
+    "defense": 5,
+    "mp": 31
+   },
+   "trait": "Skills cost 7% less mana",
+   "modifiers": {
+    "mana_cost": 0.07
+   }
+  },
+  "book_of_embers": {
+   "name": "Book of Embers",
+   "type": "gear",
+   "price": 150,
+   "description": "The pages are warm.",
+   "slot": "book",
+   "level": 10,
+   "rarity": "uncommon",
+   "source": "craft",
+   "stats": {
+    "magic_attack": 13
+   },
+   "trait": "Fire skills +8% damage",
+   "modifiers": {
+    "fire_damage": 0.08
+   },
+   "path": "archmage",
+   "recipe": {
+    "gold": 75,
+    "items": {
+     "arcane_dust": 2,
+     "silver_ore": 3,
+     "iron_scrap": 2
+    }
+   }
+  },
+  "gravediggers_notes": {
+   "name": "Gravedigger's Notes",
+   "type": "gear",
+   "price": 150,
+   "description": "Dirt between the pages. Names, dates, depths.",
+   "slot": "book",
+   "level": 10,
+   "rarity": "uncommon",
+   "source": "craft",
+   "stats": {
+    "magic_attack": 13
+   },
+   "trait": "Raised skeletons have 10% more health",
+   "modifiers": {
+    "summon_health": 0.1
+   },
+   "path": "necromancer",
+   "later": true,
+   "recipe": {
+    "gold": 75,
+    "items": {
+     "arcane_dust": 2,
+     "silver_ore": 3,
+     "iron_scrap": 2
+    }
+   }
+  },
+  "bluethread_robe": {
+   "name": "Bluethread Robe",
+   "type": "gear",
+   "price": 150,
+   "description": "One blue thread runs through all of it.",
+   "slot": "robe",
+   "level": 11,
+   "rarity": "uncommon",
+   "source": "craft",
+   "stats": {
+    "defense": 5,
+    "hp": 37,
+    "mp": 20
+   },
+   "trait": "+20 mana",
+   "path": "archmage",
+   "recipe": {
+    "gold": 75,
+    "items": {
+     "arcane_dust": 2,
+     "wolf_pelt": 3,
+     "iron_scrap": 2
+    }
+   }
+  },
+  "mourning_robe": {
+   "name": "Mourning Robe",
+   "type": "gear",
+   "price": 150,
+   "description": "Worn once. Not by you.",
+   "slot": "robe",
+   "level": 11,
+   "rarity": "uncommon",
+   "source": "craft",
+   "stats": {
+    "defense": 5,
+    "hp": 62
+   },
+   "trait": "+25 health",
+   "path": "necromancer",
+   "recipe": {
+    "gold": 75,
+    "items": {
+     "arcane_dust": 2,
+     "wolf_pelt": 3,
+     "iron_scrap": 2
+    }
+   }
+  },
+  "wayfarer_boots": {
+   "name": "Wayfarer Boots",
+   "type": "gear",
+   "price": 120,
+   "description": "The soles have been replaced nine times.",
+   "slot": "boots",
+   "level": 12,
+   "rarity": "uncommon",
+   "source": "craft",
+   "stats": {
+    "defense": 3,
+    "agility": 2
+   },
+   "trait": "Move 4% faster",
+   "modifiers": {
+    "speed_bonus": 0.04
+   },
+   "recipe": {
+    "gold": 60,
+    "items": {
+     "arcane_dust": 2,
+     "wolf_pelt": 3,
+     "iron_scrap": 2
+    }
+   }
+  },
+  "scholars_hood": {
+   "name": "Scholar's Hood",
+   "type": "gear",
+   "price": 140,
+   "description": "It smells of candles.",
+   "slot": "hood",
+   "level": 13,
+   "rarity": "uncommon",
+   "source": "craft",
+   "stats": {
+    "magic_defense": 6,
+    "mp": 19
+   },
+   "trait": "+5% experience from quests",
+   "modifiers": {
+    "quest_exp": 0.05
+   },
+   "recipe": {
+    "gold": 70,
+    "items": {
+     "arcane_dust": 2,
+     "wolf_pelt": 3,
+     "iron_scrap": 2
+    }
+   }
+  },
+  "stitched_gloves": {
+   "name": "Stitched Gloves",
+   "type": "gear",
+   "price": 155,
+   "description": "Every stitch is a small spell.",
+   "slot": "gloves",
+   "level": 14,
+   "rarity": "uncommon",
+   "source": "craft",
+   "stats": {
+    "magic_attack": 5,
+    "defense": 2
+   },
+   "trait": "+3% critical chance",
+   "modifiers": {
+    "crit_bonus": 0.03
+   },
+   "recipe": {
+    "gold": 80,
+    "items": {
+     "arcane_dust": 2,
+     "wolf_pelt": 3,
+     "iron_scrap": 2
+    }
+   }
+  },
+  "silver_band": {
+   "name": "Silver Band",
+   "type": "gear",
+   "price": 195,
+   "description": "Plain, until you cast.",
+   "slot": "ring",
+   "level": 15,
+   "rarity": "uncommon",
+   "source": "craft",
+   "stats": {
+    "magic_attack": 5,
+    "intelligence": 2
+   },
+   "trait": "Skills cost 5% less mana",
+   "modifiers": {
+    "mana_cost": 0.05
+   },
+   "recipe": {
+    "gold": 100,
+    "items": {
+     "arcane_dust": 2,
+     "silver_ore": 3,
+     "iron_scrap": 2
+    }
+   }
+  },
+  "moonpetal_locket": {
+   "name": "Moonpetal Locket",
+   "type": "gear",
+   "price": 220,
+   "description": "A white petal under glass.",
+   "slot": "necklace",
+   "level": 16,
+   "rarity": "uncommon",
+   "source": "craft",
+   "stats": {
+    "hp": 31,
+    "vitality": 2
+   },
+   "trait": "Slowly restores health outside of fights",
+   "modifiers": {
+    "regen": 0.008
+   },
+   "recipe": {
+    "gold": 110,
+    "items": {
+     "arcane_dust": 2,
+     "silver_ore": 3,
+     "iron_scrap": 2
+    }
+   }
+  },
+  "iron_bangle": {
+   "name": "Iron Bangle",
+   "type": "gear",
+   "price": 245,
+   "description": "It has stopped a knife before.",
+   "slot": "bracelet",
+   "level": 18,
+   "rarity": "uncommon",
+   "source": "craft",
+   "stats": {
+    "defense": 4,
+    "mp": 21
+   },
+   "trait": "Take 3% less damage",
+   "modifiers": {
+    "damage_reduction": 0.03
+   },
+   "recipe": {
+    "gold": 120,
+    "items": {
+     "arcane_dust": 2,
+     "silver_ore": 3,
+     "iron_scrap": 2
+    }
+   }
+  },
+  "codex_of_storms": {
+   "name": "Codex of Storms",
+   "type": "gear",
+   "price": 495,
+   "description": "Do not open it near a tree.",
+   "slot": "book",
+   "level": 20,
+   "rarity": "rare",
+   "source": "craft",
+   "stats": {
+    "magic_attack": 24
+   },
+   "trait": "Chain Lightning jumps to 1 more enemy",
+   "modifiers": {
+    "lightning_jumps": 1
+   },
+   "path": "archmage",
+   "recipe": {
+    "gold": 250,
+    "items": {
+     "arcane_dust": 4,
+     "silver_ore": 3,
+     "moonstone": 2,
+     "guardian_fragment": 3
+    }
+   }
+  },
+  "book_of_quiet_bones": {
+   "name": "Book of Quiet Bones",
+   "type": "gear",
+   "price": 495,
+   "description": "It is written in a very small hand.",
+   "slot": "book",
+   "level": 20,
+   "rarity": "rare",
+   "source": "craft",
+   "stats": {
+    "magic_attack": 24
+   },
+   "trait": "Every enemy you defeat gives back 3% health",
+   "modifiers": {
+    "kill_heal": 0.03
+   },
+   "path": "necromancer",
+   "recipe": {
+    "gold": 250,
+    "items": {
+     "arcane_dust": 4,
+     "silver_ore": 3,
+     "moonstone": 2,
+     "guardian_fragment": 3
+    }
+   }
+  },
+  "starwoven_robe": {
+   "name": "Starwoven Robe",
+   "type": "gear",
+   "price": 470,
+   "description": "Hold it to the sky and count.",
+   "slot": "robe",
+   "level": 21,
+   "rarity": "rare",
+   "source": "craft",
+   "stats": {
+    "defense": 8,
+    "hp": 63
+   },
+   "trait": "Mana Shield holds 15% more",
+   "modifiers": {
+    "shield_bonus": 0.15
+   },
+   "path": "archmage",
+   "recipe": {
+    "gold": 235,
+    "items": {
+     "arcane_dust": 4,
+     "silver_ore": 3,
+     "moonstone": 2,
+     "boar_hide": 3
+    }
+   }
+  },
+  "gravecloth_robe": {
+   "name": "Gravecloth Robe",
+   "type": "gear",
+   "price": 470,
+   "description": "Older than the church it was found in.",
+   "slot": "robe",
+   "level": 21,
+   "rarity": "rare",
+   "source": "craft",
+   "stats": {
+    "defense": 8,
+    "hp": 63
+   },
+   "trait": "Life Drain heals 15% more",
+   "modifiers": {
+    "drain_bonus": 0.15
+   },
+   "path": "necromancer",
+   "later": true,
+   "recipe": {
+    "gold": 235,
+    "items": {
+     "arcane_dust": 4,
+     "silver_ore": 3,
+     "moonstone": 2,
+     "boar_hide": 3
+    }
+   }
+  },
+  "windstep_boots": {
+   "name": "Windstep Boots",
+   "type": "gear",
+   "price": 355,
+   "description": "They never leave a print.",
+   "slot": "boots",
+   "level": 22,
+   "rarity": "rare",
+   "source": "craft",
+   "stats": {
+    "defense": 5,
+    "agility": 4
+   },
+   "trait": "Blink is ready 15% sooner",
+   "modifiers": {
+    "blink_haste": 0.15
+   },
+   "recipe": {
+    "gold": 180,
+    "items": {
+     "arcane_dust": 4,
+     "silver_ore": 3,
+     "moonstone": 2,
+     "boar_hide": 3
+    }
+   }
+  },
+  "seers_hood": {
+   "name": "Seer's Hood",
+   "type": "gear",
+   "price": 385,
+   "description": "Stitched with an open eye.",
+   "slot": "hood",
+   "level": 23,
+   "rarity": "rare",
+   "source": "craft",
+   "stats": {
+    "magic_defense": 9,
+    "mp": 31
+   },
+   "trait": "+5% critical chance",
+   "modifiers": {
+    "crit_bonus": 0.05
+   },
+   "recipe": {
+    "gold": 190,
+    "items": {
+     "arcane_dust": 4,
+     "silver_ore": 3,
+     "moonstone": 2,
+     "boar_hide": 3
+    }
+   }
+  },
+  "frostbitten_gloves": {
+   "name": "Frostbitten Gloves",
+   "type": "gear",
+   "price": 420,
+   "description": "They never quite thaw.",
+   "slot": "gloves",
+   "level": 24,
+   "rarity": "rare",
+   "source": "craft",
+   "stats": {
+    "magic_attack": 8,
+    "defense": 2
+   },
+   "trait": "Ice slows enemies for 1 second longer",
+   "modifiers": {
+    "slow_bonus": 1.0
+   },
+   "recipe": {
+    "gold": 210,
+    "items": {
+     "arcane_dust": 4,
+     "silver_ore": 3,
+     "moonstone": 2,
+     "boar_hide": 3
+    }
+   }
+  },
+  "moonstone_ring": {
+   "name": "Moonstone Ring",
+   "type": "gear",
+   "price": 505,
+   "description": "Brightest on the darkest nights.",
+   "slot": "ring",
+   "level": 25,
+   "rarity": "rare",
+   "source": "craft",
+   "stats": {
+    "magic_attack": 7,
+    "intelligence": 4
+   },
+   "trait": "+20% critical damage",
+   "modifiers": {
+    "crit_damage_bonus": 0.2
+   },
+   "recipe": {
+    "gold": 250,
+    "items": {
+     "arcane_dust": 4,
+     "silver_ore": 3,
+     "moonstone": 2,
+     "guardian_fragment": 3
+    }
+   }
+  },
+  "wardens_pendant": {
+   "name": "Warden's Pendant",
+   "type": "gear",
+   "price": 545,
+   "description": "Every warden wore one. Few came home.",
+   "slot": "necklace",
+   "level": 26,
+   "rarity": "rare",
+   "source": "craft",
+   "stats": {
+    "hp": 47,
+    "vitality": 3
+   },
+   "trait": "Below 30% health: take 15% less damage",
+   "modifiers": {
+    "low_hp_guard": 0.15
+   },
+   "recipe": {
+    "gold": 270,
+    "items": {
+     "arcane_dust": 4,
+     "silver_ore": 3,
+     "moonstone": 2,
+     "guardian_fragment": 3
+    }
+   }
+  },
+  "runed_bracelet": {
+   "name": "Runed Bracelet",
+   "type": "gear",
+   "price": 565,
+   "description": "The runes move when nobody looks.",
+   "slot": "bracelet",
+   "level": 28,
+   "rarity": "rare",
+   "source": "craft",
+   "stats": {
+    "defense": 5,
+    "mp": 31
+   },
+   "trait": "Skills are ready 5% sooner",
+   "modifiers": {
+    "cooldown_reduction": 0.05
+   },
+   "recipe": {
+    "gold": 280,
+    "items": {
+     "arcane_dust": 4,
+     "silver_ore": 3,
+     "moonstone": 2,
+     "guardian_fragment": 3
+    }
+   }
+  },
+  "astral_codex": {
+   "name": "Astral Codex",
+   "type": "gear",
+   "price": 1075,
+   "description": "Its last page is always blank.",
+   "slot": "book",
+   "level": 30,
+   "rarity": "epic",
+   "source": "craft",
+   "stats": {
+    "magic_attack": 35
+   },
+   "trait": "+10% skill damage. Every fifth skill costs no mana",
+   "modifiers": {
+    "skill_damage": 0.1,
+    "free_cast": 5
+   },
+   "path": "archmage",
+   "recipe": {
+    "gold": 540,
+    "items": {
+     "arcane_dust": 8,
+     "silver_ore": 5,
+     "moonstone": 4,
+     "soul_ember": 1
+    }
+   }
+  },
+  "tome_of_hollow_kings": {
+   "name": "Tome of Hollow Kings",
+   "type": "gear",
+   "price": 1075,
+   "description": "Nine crowns on the cover, all of them empty.",
+   "slot": "book",
+   "level": 30,
+   "rarity": "epic",
+   "source": "craft",
+   "stats": {
+    "magic_attack": 35
+   },
+   "trait": "1 more skeleton, and they hit 10% harder",
+   "modifiers": {
+    "summon_count": 1,
+    "summon_damage": 0.1
+   },
+   "path": "necromancer",
+   "later": true,
+   "recipe": {
+    "gold": 540,
+    "items": {
+     "arcane_dust": 8,
+     "silver_ore": 5,
+     "moonstone": 4,
+     "soul_ember": 1
+    }
+   }
+  },
+  "robe_of_the_ninth_star": {
+   "name": "Robe of the Ninth Star",
+   "type": "gear",
+   "price": 990,
+   "description": "Eight stars are known. This is the other one.",
+   "slot": "robe",
+   "level": 31,
+   "rarity": "epic",
+   "source": "craft",
+   "stats": {
+    "defense": 12,
+    "hp": 89,
+    "mp": 60
+   },
+   "trait": "+60 mana. Mana comes back 15% faster",
+   "modifiers": {
+    "mana_regen": 0.15
+   },
+   "path": "archmage",
+   "recipe": {
+    "gold": 495,
+    "items": {
+     "arcane_dust": 8,
+     "silver_ore": 5,
+     "moonstone": 4,
+     "soul_ember": 1
+    }
+   }
+  },
+  "soulbinder_robe": {
+   "name": "Soulbinder Robe",
+   "type": "gear",
+   "price": 990,
+   "description": "It breathes when you do.",
+   "slot": "robe",
+   "level": 31,
+   "rarity": "epic",
+   "source": "craft",
+   "stats": {
+    "defense": 12,
+    "hp": 169
+   },
+   "trait": "+80 health. 5% of skill damage comes back as health",
+   "modifiers": {
+    "lifesteal": 0.05
+   },
+   "path": "necromancer",
+   "recipe": {
+    "gold": 495,
+    "items": {
+     "arcane_dust": 8,
+     "silver_ore": 5,
+     "moonstone": 4,
+     "soul_ember": 1
+    }
+   }
+  },
+  "emberstride_boots": {
+   "name": "Emberstride Boots",
+   "type": "gear",
+   "price": 730,
+   "description": "The grass remembers them.",
+   "slot": "boots",
+   "level": 32,
+   "rarity": "epic",
+   "source": "craft",
+   "stats": {
+    "defense": 7,
+    "agility": 5
+   },
+   "trait": "Move 7% faster. Dodging leaves fire behind",
+   "modifiers": {
+    "speed_bonus": 0.07,
+    "dodge_fire": 1
+   },
+   "recipe": {
+    "gold": 365,
+    "items": {
+     "arcane_dust": 8,
+     "silver_ore": 5,
+     "moonstone": 4,
+     "soul_ember": 1
+    }
+   }
+  },
+  "crownless_hood": {
+   "name": "Crownless Hood",
+   "type": "gear",
+   "price": 775,
+   "description": "For heads that never asked for one.",
+   "slot": "hood",
+   "level": 33,
+   "rarity": "epic",
+   "source": "craft",
+   "stats": {
+    "magic_defense": 13,
+    "mp": 43
+   },
+   "trait": "+7% critical chance. +10% experience from quests",
+   "modifiers": {
+    "crit_bonus": 0.07,
+    "quest_exp": 0.1
+   },
+   "recipe": {
+    "gold": 390,
+    "items": {
+     "arcane_dust": 8,
+     "silver_ore": 5,
+     "moonstone": 4,
+     "soul_ember": 1
+    }
+   }
+  },
+  "hands_of_the_magister": {
+   "name": "Hands of the Magister",
+   "type": "gear",
+   "price": 820,
+   "description": "He is still looking for them.",
+   "slot": "gloves",
+   "level": 34,
+   "rarity": "epic",
+   "source": "craft",
+   "stats": {
+    "magic_attack": 11,
+    "defense": 3
+   },
+   "trait": "Attacks and skills 8% quicker. +4% critical chance",
+   "modifiers": {
+    "haste": 0.08,
+    "crit_bonus": 0.04
+   },
+   "recipe": {
+    "gold": 410,
+    "items": {
+     "arcane_dust": 8,
+     "silver_ore": 5,
+     "moonstone": 4,
+     "soul_ember": 1
+    }
+   }
+  },
+  "bloodstone_ring": {
+   "name": "Bloodstone Ring",
+   "type": "gear",
+   "price": 965,
+   "description": "Warm. Always warm.",
+   "slot": "ring",
+   "level": 35,
+   "rarity": "epic",
+   "source": "craft",
+   "stats": {
+    "magic_attack": 10,
+    "intelligence": 5
+   },
+   "trait": "+30% critical damage. Critical hits give back 2% health",
+   "modifiers": {
+    "crit_damage_bonus": 0.3,
+    "crit_heal": 0.02
+   },
+   "recipe": {
+    "gold": 480,
+    "items": {
+     "arcane_dust": 8,
+     "silver_ore": 5,
+     "moonstone": 4,
+     "soul_ember": 1
+    }
+   }
+  },
+  "heart_of_the_grove": {
+   "name": "Heart of the Grove",
+   "type": "gear",
+   "price": 1020,
+   "description": "You can feel it beat.",
+   "slot": "necklace",
+   "level": 36,
+   "rarity": "epic",
+   "source": "craft",
+   "stats": {
+    "hp": 123,
+    "vitality": 3
+   },
+   "trait": "+60 health. Heals slowly, also in fights",
+   "modifiers": {
+    "regen_fight": 0.004
+   },
+   "recipe": {
+    "gold": 510,
+    "items": {
+     "arcane_dust": 8,
+     "silver_ore": 5,
+     "moonstone": 4,
+     "soul_ember": 1
+    }
+   }
+  },
+  "oathkeeper": {
+   "name": "Oathkeeper",
+   "type": "gear",
+   "price": 1020,
+   "description": "It closes once and opens for no one else.",
+   "slot": "bracelet",
+   "level": 38,
+   "rarity": "epic",
+   "source": "craft",
+   "stats": {
+    "defense": 7,
+    "mp": 41
+   },
+   "trait": "Take 6% less damage. Skills are ready 6% sooner",
+   "modifiers": {
+    "damage_reduction": 0.06,
+    "cooldown_reduction": 0.06
+   },
+   "recipe": {
+    "gold": 510,
+    "items": {
+     "arcane_dust": 8,
+     "silver_ore": 5,
+     "moonstone": 4,
+     "soul_ember": 1
+    }
+   }
+  },
+  "the_first_spell": {
+   "name": "The First Spell",
+   "type": "gear",
+   "price": 1880,
+   "description": "Before this there was only silence.",
+   "slot": "book",
+   "level": 40,
+   "rarity": "legendary",
+   "source": "craft",
+   "stats": {
+    "magic_attack": 46
+   },
+   "trait": "+18% skill damage. Meteor falls twice",
+   "modifiers": {
+    "skill_damage": 0.18,
+    "meteor_twice": 1
+   },
+   "path": "archmage",
+   "recipe": {
+    "gold": 940,
+    "items": {
+     "arcane_dust": 15,
+     "moonstone": 8,
+     "soul_ember": 3,
+     "star_shard": 2
+    }
+   }
+  },
+  "the_book_without_a_name": {
+   "name": "The Book Without a Name",
+   "type": "gear",
+   "price": 1880,
+   "description": "You forget its cover as soon as you look away.",
+   "slot": "book",
+   "level": 40,
+   "rarity": "legendary",
+   "source": "craft",
+   "stats": {
+    "magic_attack": 46
+   },
+   "trait": "2 more skeletons. An enemy killed by a skill may rise for you",
+   "modifiers": {
+    "summon_count": 2,
+    "raise_on_kill": 0.2
+   },
+   "path": "necromancer",
+   "later": true,
+   "recipe": {
+    "gold": 940,
+    "items": {
+     "arcane_dust": 15,
+     "moonstone": 8,
+     "soul_ember": 3,
+     "star_shard": 2
+    }
+   }
+  },
+  "mantle_of_the_falling_sky": {
+   "name": "Mantle of the Falling Sky",
+   "type": "gear",
+   "price": 1710,
+   "description": "The stars on it are slowly moving.",
+   "slot": "robe",
+   "level": 41,
+   "rarity": "legendary",
+   "source": "craft",
+   "stats": {
+    "defense": 15,
+    "hp": 115,
+    "mp": 120
+   },
+   "trait": "+120 mana. A broken Mana Shield bursts and hurts everything near",
+   "modifiers": {
+    "shield_burst": 1
+   },
+   "path": "archmage",
+   "recipe": {
+    "gold": 855,
+    "items": {
+     "arcane_dust": 15,
+     "moonstone": 8,
+     "soul_ember": 3,
+     "star_shard": 2
+    }
+   }
+  },
+  "shroud_of_the_sovereign": {
+   "name": "Shroud of the Soul Sovereign",
+   "type": "gear",
+   "price": 1710,
+   "description": "Death has already asked for it back.",
+   "slot": "robe",
+   "level": 41,
+   "rarity": "legendary",
+   "source": "craft",
+   "stats": {
+    "defense": 15,
+    "hp": 265
+   },
+   "trait": "+150 health. Once every 3 minutes, death leaves you at 25% health instead",
+   "modifiers": {
+    "cheat_death": 0.25
+   },
+   "path": "necromancer",
+   "recipe": {
+    "gold": 855,
+    "items": {
+     "arcane_dust": 15,
+     "moonstone": 8,
+     "soul_ember": 3,
+     "star_shard": 2
+    }
+   }
+  },
+  "steps_of_the_unseen": {
+   "name": "Steps of the Unseen",
+   "type": "gear",
+   "price": 1240,
+   "description": "Two footprints, then none.",
+   "slot": "boots",
+   "level": 42,
+   "rarity": "legendary",
+   "source": "craft",
+   "stats": {
+    "defense": 9,
+    "agility": 7
+   },
+   "trait": "Move 10% faster. Blink can be used twice in a row",
+   "modifiers": {
+    "speed_bonus": 0.1,
+    "blink_twice": 1
+   },
+   "recipe": {
+    "gold": 620,
+    "items": {
+     "arcane_dust": 15,
+     "moonstone": 8,
+     "soul_ember": 3,
+     "star_shard": 2
+    }
+   }
+  },
+  "hands_of_the_maker": {
+   "name": "Hands of the Maker",
+   "type": "gear",
+   "price": 1360,
+   "description": "The world has his fingerprints.",
+   "slot": "gloves",
+   "level": 44,
+   "rarity": "legendary",
+   "source": "craft",
+   "stats": {
+    "magic_attack": 14,
+    "defense": 4
+   },
+   "trait": "Attacks and skills 14% quicker. Every fourth basic attack fires three bolts",
+   "modifiers": {
+    "haste": 0.14,
+    "triple_bolt": 4
+   },
+   "recipe": {
+    "gold": 680,
+    "items": {
+     "arcane_dust": 15,
+     "moonstone": 8,
+     "soul_ember": 3,
+     "star_shard": 2
+    }
+   }
+  },
+  "ring_of_the_last_queen": {
+   "name": "Ring of the Last Queen",
+   "type": "gear",
+   "price": 1580,
+   "description": "She took it off only once.",
+   "slot": "ring",
+   "level": 45,
+   "rarity": "legendary",
+   "source": "craft",
+   "stats": {
+    "magic_attack": 12,
+    "intelligence": 6
+   },
+   "trait": "+45% critical damage. +6% critical chance",
+   "modifiers": {
+    "crit_damage_bonus": 0.45,
+    "crit_bonus": 0.06
+   },
+   "recipe": {
+    "gold": 790,
+    "items": {
+     "arcane_dust": 15,
+     "moonstone": 8,
+     "soul_ember": 3,
+     "star_shard": 2
+    }
+   }
+  },
+  "dawnkeeper": {
+   "name": "Dawnkeeper",
+   "type": "gear",
+   "price": 1650,
+   "description": "It has never seen a night.",
+   "slot": "necklace",
+   "level": 46,
+   "rarity": "legendary",
+   "source": "craft",
+   "stats": {
+    "hp": 79,
+    "vitality": 4
+   },
+   "trait": "Heals slowly, also in fights. Below 30% health it shields you, once a minute",
+   "modifiers": {
+    "regen_fight": 0.006,
+    "low_shield": 0.25
+   },
+   "recipe": {
+    "gold": 825,
+    "items": {
+     "arcane_dust": 15,
+     "moonstone": 8,
+     "soul_ember": 3,
+     "star_shard": 2
+    }
+   }
+  },
+  "bond_of_two_worlds": {
+   "name": "Bond of Two Worlds",
+   "type": "gear",
+   "price": 1615,
+   "description": "One half is warm and one half is cold.",
+   "slot": "bracelet",
+   "level": 48,
+   "rarity": "legendary",
+   "source": "craft",
+   "stats": {
+    "defense": 8,
+    "mp": 51
+   },
+   "trait": "Skills are ready 12% sooner. Take 8% less damage",
+   "modifiers": {
+    "cooldown_reduction": 0.12,
+    "damage_reduction": 0.08
+   },
+   "recipe": {
+    "gold": 810,
+    "items": {
+     "arcane_dust": 15,
+     "moonstone": 8,
+     "soul_ember": 3,
+     "star_shard": 2
+    }
+   }
+  },
+  "the_unwritten_crown": {
+   "name": "The Unwritten Crown",
+   "type": "gear",
+   "price": 1750,
+   "description": "It was never given to a name. Only to a deed.",
+   "slot": "hood",
+   "level": 50,
+   "rarity": "legendary",
+   "source": "craft",
+   "stats": {
+    "magic_defense": 18,
+    "mp": 63
+   },
+   "trait": "+12% to all damage. +10% critical chance",
+   "modifiers": {
+    "damage_bonus": 0.12,
+    "crit_bonus": 0.1
+   },
+   "recipe": {
+    "gold": 875,
+    "items": {
+     "arcane_dust": 15,
+     "moonstone": 8,
+     "soul_ember": 3,
+     "star_shard": 2
+    }
+   }
   },
   "beast_eye_ring": {
    "name": "Beast Eye Ring",
    "type": "gear",
-   "price": 400,
+   "price": 75,
    "description": "It seems to watch.",
-   "slot": "accessory",
+   "slot": "ring",
+   "level": 8,
+   "rarity": "rare",
+   "source": "boss",
    "stats": {
+    "magic_attack": 3,
+    "intelligence": 5,
     "strength": 3,
     "agility": 3,
-    "intelligence": 3,
     "vitality": 3
    },
-   "look": "",
-   "level": 8,
-   "rarity": "epic"
+   "trait": "+3 to strength, agility, intelligence and vitality",
+   "boss": "The Ancient Forest Beast"
+  },
+  "lords_stolen_seal": {
+   "name": "Lord's Stolen Seal",
+   "type": "gear",
+   "price": 100,
+   "description": "A noble's seal on a goblin's string.",
+   "slot": "necklace",
+   "level": 10,
+   "rarity": "uncommon",
+   "source": "boss",
+   "stats": {
+    "hp": 23,
+    "vitality": 1
+   },
+   "trait": "+10% gold",
+   "modifiers": {
+    "gold_gain": 0.1
+   },
+   "boss": "The Goblin Lord"
+  },
+  "ironhide_boots": {
+   "name": "Ironhide Boots",
+   "type": "gear",
+   "price": 140,
+   "description": "The hide broke three knives.",
+   "slot": "boots",
+   "level": 13,
+   "rarity": "rare",
+   "source": "boss",
+   "stats": {
+    "defense": 4,
+    "agility": 3
+   },
+   "trait": "Take 5% less damage",
+   "modifiers": {
+    "damage_reduction": 0.05
+   },
+   "boss": "The Ploughbreaker"
+  },
+  "sporecap_hood": {
+   "name": "Sporecap Hood",
+   "type": "gear",
+   "price": 175,
+   "description": "Soft, spotted, and still growing.",
+   "slot": "hood",
+   "level": 15,
+   "rarity": "rare",
+   "source": "boss",
+   "stats": {
+    "magic_defense": 7,
+    "mp": 23
+   },
+   "trait": "Fire burns enemies for 1 second longer",
+   "modifiers": {
+    "burn_bonus": 1.0
+   },
+   "boss": "The Mushroom Mother"
+  },
+  "howlers_claws": {
+   "name": "Howler's Claws",
+   "type": "gear",
+   "price": 270,
+   "description": "They twitch at night.",
+   "slot": "gloves",
+   "level": 19,
+   "rarity": "rare",
+   "source": "boss",
+   "stats": {
+    "magic_attack": 7,
+    "defense": 2
+   },
+   "trait": "Attacks and skills 6% quicker",
+   "modifiers": {
+    "haste": 0.06
+   },
+   "boss": "The Black Howler"
+  },
+  "living_heartwood": {
+   "name": "Living Heartwood",
+   "type": "gear",
+   "price": 300,
+   "description": "It put out a leaf this morning.",
+   "slot": "bracelet",
+   "level": 20,
+   "rarity": "rare",
+   "source": "boss",
+   "stats": {
+    "defense": 4,
+    "mp": 25
+   },
+   "trait": "Heals slowly, also in fights",
+   "modifiers": {
+    "regen_fight": 0.003
+   },
+   "boss": "The Heartwood Warden"
+  },
+  "warlords_knuckle": {
+   "name": "Warlord's Knuckle",
+   "type": "gear",
+   "price": 395,
+   "description": "Far too big. It fits anyway.",
+   "slot": "ring",
+   "level": 22,
+   "rarity": "rare",
+   "source": "boss",
+   "stats": {
+    "magic_attack": 7,
+    "intelligence": 3
+   },
+   "trait": "+8% damage to enemies of a higher level",
+   "modifiers": {
+    "damage_vs_stronger": 0.08
+   },
+   "boss": "The Red Warlord"
+  },
+  "pale_hide_mantle": {
+   "name": "Pale Hide Mantle",
+   "type": "gear",
+   "price": 705,
+   "description": "Snow does not melt on it.",
+   "slot": "robe",
+   "level": 26,
+   "rarity": "epic",
+   "source": "boss",
+   "stats": {
+    "defense": 11,
+    "hp": 153
+   },
+   "trait": "+70 health. Take 4% less damage",
+   "modifiers": {
+    "damage_reduction": 0.04
+   },
+   "boss": "The Pale Beast"
   }
  }
 }

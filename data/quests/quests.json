@@ -218,7 +218,7 @@
     "exp": 220,
     "gold": 90,
     "items": {
-     "iron_mail": 1
+     "padded_robe": 1
     }
    },
    "offer": [
@@ -229,7 +229,7 @@
    "progress": "The warriors hold the camp itself, in the north-east. Draw them out one at a time. If three come at once, run, drink something and go back.",
    "complete": [
     "That'll do it. The rest will argue for a month about who is in charge now, and goblins argue with knives.",
-    "Here, my old mail shirt. It never fit me right anyway. It has a hole under the arm where a wolf got me, so do not let anything get you there."
+    "Here, my old padded coat. It never fit me right anyway. It has a hole under the arm where a wolf got me, so do not let anything get you there."
    ],
    "level": 4
   },
@@ -395,7 +395,7 @@
     "exp": 220,
     "gold": 45,
     "items": {
-     "hide_boots": 1
+     "wool_wraps": 1
     }
    },
    "offer": [
@@ -519,8 +519,8 @@
     "exp": 560,
     "gold": 95,
     "items": {
-     "bread": 4,
-     "health_potion": 1
+     "iron_ring": 1,
+     "bread": 4
     }
    },
    "offer": [
@@ -637,6 +637,7 @@
     "exp": 1100,
     "gold": 180,
     "items": {
+     "leather_cuff": 1,
      "health_potion": 3
     },
     "attributes": {
@@ -698,6 +699,7 @@
     "exp": 1550,
     "gold": 200,
     "items": {
+     "wayfarer_boots": 1,
      "mana_potion": 3
     },
     "attributes": {
@@ -743,6 +745,7 @@
     "exp": 1780,
     "gold": 210,
     "items": {
+     "scholars_hood": 1,
      "health_potion": 3
     },
     "attributes": {
@@ -899,7 +902,7 @@
     "exp": 2290,
     "gold": 230,
     "items": {
-     "tusk_charm": 1,
+     "stitched_gloves": 1,
      "health_potion": 2
     },
     "attributes": {
@@ -995,7 +998,8 @@
     "exp": 2570,
     "gold": 260,
     "items": {
-     "health_potion": 3
+     "silver_ore": 3,
+     "greater_health_potion": 2
     },
     "attributes": {
      "magic_attack": 3,
@@ -1072,7 +1076,8 @@
     "exp": 2860,
     "gold": 260,
     "items": {
-     "health_potion": 4,
+     "moonpetal_locket": 1,
+     "greater_health_potion": 3,
      "mana_potion": 3
     },
     "attributes": {
@@ -1179,7 +1184,8 @@
     "exp": 3490,
     "gold": 320,
     "items": {
-     "health_potion": 4
+     "iron_bangle": 1,
+     "greater_health_potion": 3
     },
     "attributes": {
      "magic_attack": 4,
@@ -1257,7 +1263,8 @@
     "exp": 3820,
     "gold": 150,
     "items": {
-     "health_potion": 3
+     "moonstone": 1,
+     "greater_health_potion": 2
     },
     "attributes": {
      "hp": 25,
@@ -1309,8 +1316,9 @@
     "exp": 4540,
     "gold": 400,
     "items": {
-     "mana_potion": 4,
-     "health_potion": 3
+     "windstep_boots": 1,
+     "greater_mana_potion": 3,
+     "greater_health_potion": 3
     },
     "attributes": {
      "magic_attack": 5,
@@ -1408,7 +1416,8 @@
     "exp": 5310,
     "gold": 450,
     "items": {
-     "health_potion": 5
+     "seers_hood": 1,
+     "greater_health_potion": 4
     },
     "attributes": {
      "magic_attack": 5,
@@ -1496,8 +1505,9 @@
     "exp": 6130,
     "gold": 500,
     "items": {
-     "health_potion": 5,
-     "mana_potion": 3
+     "frostbitten_gloves": 1,
+     "greater_health_potion": 4,
+     "greater_mana_potion": 2
     },
     "attributes": {
      "hp": 30,
@@ -1536,8 +1546,9 @@
     "exp": 7020,
     "gold": 700,
     "items": {
-     "health_potion": 5,
-     "mana_potion": 5
+     "wardens_pendant": 1,
+     "greater_health_potion": 4,
+     "greater_mana_potion": 3
     },
     "attributes": {
      "magic_attack": 6,
@@ -1629,7 +1640,9 @@
     "exp": 7960,
     "gold": 800,
     "items": {
-     "health_potion": 6
+     "runed_bracelet": 1,
+     "phoenix_feather": 1,
+     "supreme_health_potion": 3
     },
     "attributes": {
      "magic_attack": 6,
@@ -1724,8 +1737,10 @@
     "exp": 8960,
     "gold": 1000,
     "items": {
-     "health_potion": 8,
-     "mana_potion": 8
+     "emberstride_boots": 1,
+     "soul_ember": 1,
+     "supreme_health_potion": 4,
+     "supreme_mana_potion": 4
     },
     "attributes": {
      "magic_attack": 8,
@@ -1956,7 +1971,8 @@
     "exp": 520,
     "gold": 90,
     "items": {
-     "health_potion": 2
+     "braided_cord": 1,
+     "health_potion": 1
     }
    },
    "offer": [
@@ -1992,6 +2008,7 @@
     "exp": 1250,
     "gold": 140,
     "items": {
+     "elixir_of_power": 1,
      "health_potion": 3
     },
     "attributes": {
@@ -2072,7 +2089,8 @@
     "exp": 3170,
     "gold": 290,
     "items": {
-     "health_potion": 4
+     "silver_band": 1,
+     "greater_health_potion": 2
     },
     "attributes": {
      "magic_attack": 3,
@@ -2146,8 +2164,9 @@
     "exp": 4170,
     "gold": 380,
     "items": {
-     "health_potion": 4,
-     "mana_potion": 2
+     "moonstone": 2,
+     "greater_health_potion": 3,
+     "greater_mana_potion": 2
     },
     "attributes": {
      "magic_attack": 4,

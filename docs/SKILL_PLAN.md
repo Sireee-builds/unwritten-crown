@@ -86,11 +86,11 @@ Seven lines of five steps, three ranks each, one point a rank. The steps open at
 | 1 | **Ice Shard** | A burst of ice shards strikes every enemy in a small area and slows them. | 18 | 8 s | Raises the staff and points |
 | 1 | **Mana Shield** | For 5 seconds, damage you take drains MP instead of HP. | 15 | 15 s | Holds the staff close |
 | 5 | **Meteor** | Call down a burning stone where you aim: 240% damage, then fire. | 22 | 12 s | Lifts the staff high, then drops it |
-| 10 | **Path: Pyromancer or Arcanist** | Pyromancer: +12% damage. Arcanist: Skills cool down 15% faster. | | | |
+| 10 | **Path: Archmage or Necromancer** | Archmage: +12% damage. Necromancer: Skills cool down 15% faster. | | | |
 | 15 | **Chain Lightning** | Lightning jumps between up to four enemies, 150% damage each. | 34 | 9 s | Thrusts the staff forward |
 | 20 | **Blink** | Vanish and reappear a short way off, out of danger. | 22 | 8 s | Folds inward and reappears |
-| 25 | **Wall of Fire** (Pyromancer) | A burning wall stands for 5 seconds and hurts all who cross it. | 60 | 16 s | Sweeps the staff sideways |
-| 25 | **Arcane Surge** (Arcanist) | For 8 seconds spells cost half and deal 25% more. | 40 | 28 s | Lifts off the ground, staff glowing |
+| 25 | **Wall of Fire** (Archmage) | A burning wall stands for 5 seconds and hurts all who cross it. | 60 | 16 s | Sweeps the staff sideways |
+| 25 | **Arcane Surge** (Necromancer) | For 8 seconds spells cost half and deal 25% more. | 40 | 28 s | Lifts off the ground, staff glowing |
 | 30 | **Frozen Ring** | Ice bursts all around you: 180% damage and a 2 second freeze. | 55 | 15 s | Slams the staff down |
 | 35 | **Mana Well (passive)** | Every enemy you defeat gives back 5% of your MP. | | | |
 | 40 | **Arcane Beam** | A steady beam for 3 seconds: 300% damage in all. | 80 | 16 s | Braces and holds the staff level |

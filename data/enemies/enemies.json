@@ -216,7 +216,7 @@
      "chance": 0.3
     },
     {
-     "item": "iron_helm",
+     "item": "leather_cap",
      "chance": 0.05
     }
    ],
@@ -263,7 +263,7 @@
      "chance": 0.75
     },
     {
-     "item": "guardian_helm",
+     "item": "arcane_dust",
      "chance": 0.06
     }
    ],
@@ -309,14 +309,6 @@
     {
      "item": "ancient_beast_fang",
      "chance": 1
-    },
-    {
-     "item": "guardian_armor",
-     "chance": 1
-    },
-    {
-     "item": "beast_eye_ring",
-     "chance": 1
     }
    ],
    "voice": "beast",
@@ -356,7 +348,7 @@
    "title": "Ancient Forest Beast",
    "fallen": [
     "The Ancient Forest Beast is slain",
-    "You take its fang, the Guardian Armour and its amber ring. Press I."
+    "You take its fang and its amber ring. Press I."
    ],
    "portrait": "ancient_forest_beast"
   },
@@ -393,10 +385,6 @@
     {
      "item": "iron_scrap",
      "chance": 1
-    },
-    {
-     "item": "iron_helm",
-     "chance": 0.6
     }
    ],
    "voice": "goblin",
@@ -407,18 +395,22 @@
    "clips": {
     "idle": 0,
     "move": 1,
-    "attack": 2,
-    "sweep": 3,
-    "roar": 4,
-    "death": 5
+    "ready": 2,
+    "charge": 3,
+    "crash": 4,
+    "attack": 5,
+    "sweep": 6,
+    "roar": 7,
+    "death": 8
    },
    "flag": "boss_goblin_lord_defeated",
    "pattern": [
     "slam",
+    "charge",
     "shockwave",
     "slam",
     "summon",
-    "slam"
+    "charge"
    ],
    "minion": "goblin_scout",
    "blows": {

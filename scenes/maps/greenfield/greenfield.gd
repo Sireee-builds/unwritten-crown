@@ -798,21 +798,30 @@ func on_enemy_killed(e: Enemy) -> void:
 	if not e.by_player:
 		return
 	var table := GameData.enemy_table()
-	var exp := int(round(float(e.data.exp) * (1.0 + float(table.exp_per_level) * (e.level - 1))))
+	var exp := int(round(float(e.data.exp) * (1.0 + float(table.exp_per_level) * (e.level - 1)) * (1.0 + Progression.modifier("exp_gain"))))
 	var gold := Progression.gold_with_bonus(_rng.randi_range(int(e.data.gold[0]), int(e.data.gold[1])))
 	InventoryManager.add_gold(gold)
 	var loot: Array = []
 	for l in e.data.get("loot", []):
 		if _rng.randf() < float(l.chance):
+			loot.append(GameData.item_name(l.item))
 			InventoryManager.add_item(StringName(l.item))
 			QuestManager.record("gather", l.item)
-			loot.append(GameData.item_name(l.item))
+	var pieces: Array = []
+	for id in Loot.roll(e, _rng):
+		InventoryManager.add_item(StringName(id))
+		if GameData.item(id).type == "gear":
+			pieces.append(id)
+		else:
+			loot.append(GameData.item_name(id))
 	QuestManager.record("kill", e.id)
 	if e.tag != "":
 		QuestManager.record("kill", e.tag)
 	Fx.text(fx_layer, e.global_position + Vector2(0, -40), "+%d EXP" % exp, Color("c5a36a"))
 	Progression.grant_exp(exp)
 	hud.toast("%s defeated  ·  +%d gold%s" % [e.data.name, gold, ("  ·  " + ", ".join(loot)) if not loot.is_empty() else ""])
+	for id in pieces:
+		hud.toast("Found: %s (%s)" % [GameData.item_name(id), GameData.item(id).rarity], ItemWindow.color_of(id))
 	if e is Boss:
 		AudioManager.play_sfx(&"quest_complete")
 		hud.show_area(e.data.fallen[0], e.data.fallen[1])
@@ -829,6 +838,24 @@ func _on_player_died() -> void:
 	player.revive()
 	TimeManager.advance(60)
 	hud.hide_death(lost)
+
+
+## A Scroll of Return works anywhere outside, unless something is after you.
+func can_return() -> bool:
+	if _moving or indoors != "":
+		hud.toast("Read it outside.")
+		return false
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e.is_alive() and e.global_position.distance_to(player.position) < 200.0 and not e.state in [Enemy.State.IDLE, Enemy.State.PATROL, Enemy.State.RETURN]:
+			hud.toast("Not while something is after you.")
+			return false
+	return true
+
+
+func return_home() -> bool:
+	hud.close_windows()
+	_step(true, func() -> void: _place_player(home_spot))
+	return true
 
 
 ## Sitting out the night in front of the gate: the time passes, wounds stay.

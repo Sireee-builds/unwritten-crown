@@ -190,10 +190,10 @@ func world_night(scene: Node) -> void:
 
 # --- Phase 5 -------------------------------------------------------------------
 func _equip_all() -> void:
-	for id in ["iron_helm", "iron_mail", "iron_greaves", "hunter_bow", "tusk_charm", "bread", "minor_health_potion", "wolf_pelt", "copper_ore", "goblin_coin", "slime_gel", "guardian_armor", "leather_cap", "mana_potion"]:
+	for id in ["leather_cap", "padded_robe", "hide_boots", "copper_primer", "tusk_charm", "beast_eye_ring", "bread", "minor_health_potion", "wolf_pelt", "copper_ore", "goblin_coin", "slime_gel", "windstep_boots", "book_of_embers", "gravediggers_notes", "the_unwritten_crown", "linen_hood", "mana_potion", "arcane_dust", "silver_ore", "elixir_of_power", "scroll_of_return"]:
 		InventoryManager.add_item(StringName(id), 1 if GameData.item(id).type == "gear" else 4)
 	GameManager.character.level = 8
-	for id in ["iron_helm", "iron_mail", "iron_greaves", "hunter_bow", "tusk_charm"]:
+	for id in ["leather_cap", "padded_robe", "hide_boots", "copper_primer", "tusk_charm", "beast_eye_ring"]:
 		Equipment.equip(id)
 	InventoryManager.add_gold(400)
 
@@ -1582,3 +1582,161 @@ func world_manyquests(scene: Node) -> void:
 	GameManager.character.level = 9
 	for q in ["q001_poor_villagers_task", "q002_first_blood", "q003_tusks_in_the_turnips", "q005_trouble_in_the_east", "q009_ore_for_the_forge", "q010_slime_for_the_quench", "q011_wool_and_wolves", "q012_bitter_medicine", "q013_the_missing_cart"]:
 		QuestManager.start(StringName(q))
+
+
+# --- items and gear in five tiers --------------------------------------------------
+func _kitted(level: int, path: String) -> void:
+	_equip_all()
+	GameManager.character.level = level
+	GameManager.character.specialization = path
+	Looks.wear(path)
+	for id in ["moonstone", "soul_ember", "guardian_fragment", "star_shard"]:
+		InventoryManager.add_item(StringName(id), 3)
+	InventoryManager.add_gold(3000)
+
+
+func before_world_gearbag() -> void:
+	_teen()
+
+
+func world_gearbag(scene: Node) -> void:
+	_kitted(24, "archmage")
+	for id in ["codex_of_storms", "starwoven_robe", "moonstone_ring", "seers_hood", "astral_codex", "oathkeeper", "pale_hide_mantle"]:
+		InventoryManager.add_item(StringName(id))
+	for id in ["codex_of_storms", "seers_hood"]:
+		Equipment.equip(id)
+	_go(scene, scene.player.position)
+	scene.hud.toggle_bag()
+	scene.hud._bag._pick("starwoven_robe", "")
+
+
+func before_world_gearlock() -> void:
+	_teen()
+
+
+func world_gearlock(scene: Node) -> void:
+	world_gearbag(scene)
+	scene.hud._bag._pick("astral_codex", "")
+
+
+func before_world_gearbuy() -> void:
+	_teen()
+
+
+func world_gearbuy(scene: Node) -> void:
+	_kitted(15, "archmage")
+	_go(scene, Vector2(2250, 1850))
+	scene.hud.open_shop("smith", "Brannoc")
+	scene.hud._shop._pick("steel_book")
+
+
+func before_world_gearmake() -> void:
+	_teen()
+
+
+func world_gearmake(scene: Node) -> void:
+	_kitted(24, "necromancer")
+	_go(scene, Vector2(2250, 1850))
+	scene.hud.open_shop("smith", "Brannoc")
+	scene.hud._shop._show_tab(1)
+	scene.hud._shop._pick("moonstone_ring")
+
+
+func before_world_gearsell() -> void:
+	_teen()
+
+
+func world_gearsell(scene: Node) -> void:
+	_kitted(24, "necromancer")
+	_go(scene, Vector2(2250, 1850))
+	scene.hud.open_shop("smith", "Brannoc")
+	scene.hud._shop._show_tab(3)
+	scene.hud._shop._pick("windstep_boots")
+
+
+func before_world_gearshop() -> void:
+	_teen()
+
+
+func world_gearshop(scene: Node) -> void:
+	_kitted(24, "archmage")
+	_go(scene, Vector2(1650, 2290))
+	scene.hud.open_shop("shop", "Tansy")
+	scene.hud._shop._pick("elixir_of_power")
+
+
+func before_world_paths() -> void:
+	_teen()
+
+
+## The four level 10 outfits: standing and casting, seen from the front, the side and behind.
+func world_paths(scene: Node) -> void:
+	_go(scene, Vector2(1820, 1960))
+	scene.player.visible = false
+	scene.hud.visible = false
+	var n := 0
+	for art in ["archmage_boy", "archmage_girl", "necromancer_boy", "necromancer_girl"]:
+		for col in 6:
+			var rig := CharacterRig.new()
+			rig.position = scene.player.position + Vector2(-240 + col * 90, -130 + n * 92)
+			scene.player.get_parent().add_child(rig)
+			rig.paint_hero("res://assets/hero/" + art, "magic", "")
+			rig.face([Vector2.DOWN, Vector2.RIGHT, Vector2.UP, Vector2.DOWN, Vector2.RIGHT, Vector2.UP][col])
+			if col >= 3:
+				rig.skill(["ice_shard", "firebolt", "mana_shield"][col - 3])
+		n += 1
+	await scene.get_tree().create_timer(0.42).timeout
+	scene.get_tree().paused = true
+
+
+func before_world_lordrush() -> void:
+	_teen()
+
+
+## The Goblin Lord's charge from start to end, for a film (--write-movie).
+func world_lordrush(scene: Node) -> void:
+	GameManager.character.level = 9
+	var lord: Boss
+	for e in scene.get_tree().get_nodes_in_group("enemies"):
+		if e.id == "goblin_lord":
+			lord = e
+		else:
+			e.position += Vector2(0, 6000)
+	_go(scene, lord.position + Vector2(190, 6))
+	scene.hud.visible = false
+	scene.player.use_test_input = true
+	scene.player._set_hp(scene.player.max_hp())
+	lord.engaged = true
+	lord.start_move("charge", Vector2.RIGHT)
+
+
+func before_world_gearup() -> void:
+	_teen()
+
+
+func world_gearup(scene: Node) -> void:
+	_kitted(24, "archmage")
+	_go(scene, Vector2(2250, 1850))
+	scene.hud.open_shop("smith", "Brannoc")
+	scene.hud._shop._show_tab(2)
+
+
+func before_world_pathlook() -> void:
+	_teen()
+	GameManager.character.appearance = GameData.hero_look("girl")
+
+
+func world_pathlook(scene: Node) -> void:
+	_kitted(12, "necromancer")
+	_go(scene, scene.player.position)
+	scene.hud.toggle_character()
+
+
+func before_world_pathtree() -> void:
+	_teen()
+
+
+func world_pathtree(scene: Node) -> void:
+	GameManager.character.level = 12
+	scene.hud.toggle_character(1)
+	scene.hud._character.tree._press("path:necromancer")
