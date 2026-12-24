@@ -20,6 +20,8 @@ const RUNES := [  # strokes on a 4 x 6 grid
 var _p: Player
 var _power := 1.0
 var _t := 0.0
+var _from := Vector2.ZERO
+var _way := Vector2.RIGHT
 var _blows := 0
 var _on := 0.0
 var _lens: Array[Sprite2D] = []
@@ -56,8 +58,12 @@ func _process(delta: float) -> void:
 		return
 	if not _p.use_test_input:
 		_p._face_attack(_p._mouse_aim())
-	rotation = _p.aim.angle()
-	position = _p.global_position + Player.CHEST + Vector2(0, -4) + _p.aim * 20.0
+	var palm := _p.palm()
+	_from = palm - _p.global_position if _t <= delta else _from.lerp(palm - _p.global_position, minf(1.0, delta * 18.0))
+	var end := Player.CHEST + Vector2(0, -4) + _p.aim * (LONG + 20.0)
+	_way = (end - _from).normalized()  # from the open palm to where the hero aims
+	rotation = _way.angle()
+	position = _p.global_position + _from + _way * 5.0
 	var ends := clampf((OPENS + LASTS - _t) / 0.25, 0.0, 1.0)
 	for i in LENSES.size():
 		var up := clampf((_t - 0.1 * i) / 0.22, 0.0, 1.0) * ends
@@ -71,13 +77,13 @@ func _process(delta: float) -> void:
 	elif _on <= 0.0 and ends > 0.9:
 		GreatFx.flash(_p, Color(0.88, 0.94, 1.0), 0.35, 0.2)
 		GreatFx.put(get_parent(), "nova", position)
-		GreatFx.glow(_p.world, position + _p.aim * 70.0, Color(0.5, 0.65, 1.0), 2.6, 1.0, 0.08, LASTS)
+		GreatFx.glow(_p.world, position + _way * 70.0, Color(0.5, 0.65, 1.0), 2.6, 1.0, 0.08, LASTS)
 		SkillMoves.shake(_p, 0.6)
 		AudioManager.play_sfx(&"fire")
 	_on = clampf((_t - OPENS) / 0.12, 0.0, 1.0) * ends
 	if _on > 0.0:
 		SkillMoves.shake(_p, delta * 2.6)
-		_sparks.spray(position + _p.aim * randf() * LONG, 2, 46.0, [PathMoves.GOLD, PathMoves.BLUE, Color(0.75, 0.5, 1.0)], 0.6)
+		_sparks.spray(position + _way * randf() * LONG, 2, 46.0, [PathMoves.GOLD, PathMoves.BLUE, Color(0.75, 0.5, 1.0)], 0.6)
 		while _blows < BLOWS and _t > OPENS + EVERY * (_blows + 0.4):
 			_blows += 1
 			_burn()
@@ -85,7 +91,7 @@ func _process(delta: float) -> void:
 
 
 func _burn() -> void:
-	var end := position + _p.aim * LONG
+	var end := position + _way * LONG
 	for e: Enemy in get_tree().get_nodes_in_group("enemies"):
 		var chest := e.global_position + Vector2(0, -12)
 		var at := Geometry2D.get_closest_point_to_segment(chest, position, end)

@@ -79,6 +79,7 @@ var _aura: Sprite2D
 var _ward: SkillFx  # the wall of light while Shield Guard holds
 var _bubble: SkillFx  # the clear bubble of Mana Shield
 var _book: SpellBook
+var _look_auras: Array[LookAura] = []
 var _rng := RandomNumberGenerator.new()
 ## Damage and healing factor of the ability being used (its rank and mastery).
 var _power := 1.0
@@ -133,6 +134,10 @@ func _ready() -> void:
 func refresh_gear() -> void:
 	GreatFx.warm()
 	Looks.dress(rig, {}, trial_class)
+	if _look_auras.is_empty():
+		_look_auras = LookAura.surround(self)
+	for a in _look_auras:
+		a.wear(str(Looks.current().id))
 
 
 ## Puts the next class's weapon in the painted hero's hand.
@@ -530,7 +535,7 @@ func basic_attack(dir: Vector2) -> bool:
 	_shout()
 	var wait := rig.attack(float(cooldowns.basic) * 0.95)
 	if rig.is_caster():
-		SkillFx.casting(self, rig.casting_hands(), _light(), rig.seen_from_behind())
+		SkillFx.casting(self, rig, _light())
 	if wait > 0.0:
 		get_tree().create_timer(wait, false).timeout.connect(_strike.bind(spec))
 	else:
@@ -592,7 +597,7 @@ func use_ability(index: int, dir: Vector2) -> bool:
 	if rig.has_skill(a.id):
 		wait = rig.skill(a.id)
 		if rig.is_caster():
-			SkillFx.casting(self, rig.casting_hands(), CAST_TINT.get(a.id, CAST_TINT.basic), rig.seen_from_behind())
+			SkillFx.casting(self, rig, CAST_TINT.get(a.id, CAST_TINT.basic))
 	elif a.id != "blink":
 		rig.attack(0.65, true)
 	PathMoves.mix(self, a.id)
@@ -883,9 +888,14 @@ func shoot(kind: String, dir: Vector2, mult: float, opts := {}) -> Projectile:
 			deal(e, proj.data.mult, proj.data.opts))
 	_fx_parent().add_child(p)
 	if rig.is_caster():  # it leaves the open palm, then settles on its line
-		p._sprite.position = Vector2(0, -9).rotated(-p.rotation)
+		p._sprite.position = (palm() - p.global_position).rotated(-p.rotation)
 		p._sprite.create_tween().tween_property(p._sprite, "position", Vector2.ZERO, 0.22)
 	return p
+
+
+## Where a mage's spell leaves the hands.
+func palm() -> Vector2:
+	return global_position + (rig.casting_point() if rig.is_caster() else CHEST + aim * 9.0)
 
 
 func _dash(dir: Vector2, mult: float) -> void:

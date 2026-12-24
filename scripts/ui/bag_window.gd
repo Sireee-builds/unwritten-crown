@@ -97,7 +97,7 @@ func _worn_column() -> Control:
 	view.add_child(floor_rect)
 	var rig := CharacterRig.new()
 	var c := GameManager.character
-	Looks.dress(rig)
+	Looks.dress(rig, {}, "", true)
 	rig.position = Vector2(63, 205)
 	rig.scale = Vector2(3, 3)
 	rig.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

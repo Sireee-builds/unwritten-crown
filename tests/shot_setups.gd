@@ -1856,6 +1856,125 @@ func before_world_newskill() -> void:
 	before_world_firstwalk()
 
 
+func before_world_wardrobe() -> void:
+	before_world_firstwalk()
+
+
+## The Character screen of a grown hero: what is open, and what is still ahead.
+func world_wardrobe(scene: Node) -> void:
+	_level_ten(scene, "necromancer", "girl")
+	GameManager.character.level = 32
+	Looks.wear("necromancer20")
+	scene.player.refresh_gear()
+	scene.hud.visible = true
+	scene.hud.toggle_character()
+
+
+func before_world_grownbag() -> void:
+	before_world_firstwalk()
+
+
+func world_grownbag(scene: Node) -> void:
+	_level_ten(scene, "archmage", "boy")
+	GameManager.character.level = 25
+	Looks.wear("archmage20")
+	scene.player.refresh_gear()
+	scene.hud.visible = true
+	scene.hud.toggle_bag()
+
+
+func before_world_parade() -> void:
+	before_world_firstwalk()
+
+
+## One look shown off: it walks, attacks, casts two real spells and rolls.
+##   LOOK=sage WHO=girl MOVES=chain_lightning,meteor
+func world_parade(scene: Node) -> void:
+	var look := OS.get_environment("LOOK")
+	_level_ten(scene, "necromancer" if look[0] == "n" or "sov" in look else "archmage", OS.get_environment("WHO"))
+	while Progression.level() < 50:
+		Progression.grant_exp(Progression.exp_to_next(Progression.level()))
+	for a: Dictionary in Progression.skills().skills.mage:
+		Progression.learn(a.id)
+	Looks.wear(look)
+	var p: Player = scene.player
+	for e in p.get_meta("foes"):
+		e.queue_free()
+	p.refresh_gear()
+	scene.hud._news.clear()
+	scene.camera.zoom = Vector2(3.2, 3.2)
+	for way: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.RIGHT, Vector2.LEFT]:
+		p.test_input = way
+		await scene.get_tree().create_timer(0.75).timeout
+	p.test_input = Vector2.ZERO
+	for way: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.RIGHT]:
+		p.cooldowns.clear()
+		p.basic_attack(way)
+		await scene.get_tree().create_timer(0.8).timeout
+	var foes := []
+	for at: Vector2 in [Vector2(72, -16), Vector2(84, 18)]:
+		var e: Enemy = scene.spawn_enemy("goblin_warrior", 10, p.position + at, Rect2(p.position + at, Vector2(8, 8)))
+		e.max_hp = 9000
+		e.hp = 9000
+		e.attack = 0.0
+		e.set_physics_process(false)
+		foes.append(e)
+	for id in OS.get_environment("MOVES").split(","):
+		p.cooldowns.clear()
+		p._set_mp(p.max_mp())
+		if id in ["starfall", "army_of_the_dead"]:
+			p.use_ability(Player.ULTIMATE, Vector2.RIGHT)
+			await scene.get_tree().create_timer(4.2).timeout
+		else:
+			Progression.set_slot(0, id)
+			p.use_ability(0, Vector2.RIGHT)
+			await scene.get_tree().create_timer(3.7 if id in ["life_drain", "arcane_beam"] else 2.3).timeout
+	p.roll(Vector2.LEFT)
+	await scene.get_tree().create_timer(0.7).timeout
+
+
+func before_world_palms() -> void:
+	before_world_firstwalk()
+
+
+## A look casting its basic attack and three skills to every side, from close up:
+##   LOOK=sage WHO=girl MOVES=basic,firebolt,meteor
+func world_palms(scene: Node) -> void:
+	_level_ten(scene, "necromancer" if OS.get_environment("LOOK")[0] == "n" or "sov" in OS.get_environment("LOOK") else "archmage", OS.get_environment("WHO"))
+	GameManager.character.level = 50
+	Looks.wear(OS.get_environment("LOOK"))
+	var p: Player = scene.player
+	for e in p.get_meta("foes"):
+		e.queue_free()
+	p.refresh_gear()
+	scene.camera.zoom = Vector2(4, 4)
+	for id in OS.get_environment("MOVES").split(","):
+		for way: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.RIGHT, Vector2.LEFT]:
+			p.cooldowns.clear()
+			p._set_mp(p.max_mp())
+			p.aim = way
+			p.rig.face(way)
+			await scene.get_tree().create_timer(0.1).timeout
+			if id == "walk":
+				p.test_input = way
+				await scene.get_tree().create_timer(0.8).timeout
+				p.test_input = Vector2.ZERO
+			elif id == "stride":  # attacks on the move
+				p.test_input = way
+				await scene.get_tree().create_timer(0.15).timeout
+				p.basic_attack(way)
+				await scene.get_tree().create_timer(0.55).timeout
+				p.test_input = Vector2.ZERO
+			elif id == "roll":
+				p.roll(way)
+			elif id == "basic":
+				p.basic_attack(way)
+			else:
+				p.rig.skill(id)
+				SkillFx.casting(p, p.rig, Color(0.6, 0.8, 1.0))
+			await scene.get_tree().create_timer(0.8).timeout
+
+
 ## Any skill of the two paths, from the variables SKILL and WHO:
 ##   SKILL=starfall WHO=girl
 func world_newskill(scene: Node) -> void:
@@ -1866,10 +1985,12 @@ func world_newskill(scene: Node) -> void:
 			n = a
 	var who := OS.get_environment("WHO")
 	_level_ten(scene, n.path, who if who != "" else "girl")
-	while Progression.level() < 50:
+	while Progression.level() < (int(OS.get_environment("LV")) if OS.get_environment("LV") != "" else 50):
 		Progression.grant_exp(Progression.exp_to_next(Progression.level()))
 	for a: Dictionary in Progression.skills().skills.mage:
 		Progression.learn(a.id)
+	if OS.get_environment("LOOK") != "":
+		Looks.wear(OS.get_environment("LOOK"))
 	var p: Player = scene.player
 	p.refresh_gear()
 	p._set_mp(p.max_mp())

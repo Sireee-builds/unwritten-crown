@@ -14,6 +14,8 @@ var _seconds := 0.0      # how long a looping effect lasts, 0 for one that plays
 var _t := 0.0
 var _rate := 12.0
 var _ghost_in := 0.0
+var _hands: CharacterRig  # light that keeps to a mage's moving hand
+var _hand := 0
 var _rig: CharacterRig   # a charge leaves pale copies of this figure behind
 
 
@@ -46,9 +48,13 @@ static func quake(hero: Node2D, pos: Vector2) -> void:
 
 
 ## Light gathers in the mage's hands, in the colour of the spell to come.
-static func casting(hero: Node2D, hands: Array, tint: Color, behind: bool) -> void:
-	for at: Vector2 in hands:
-		var s := _make(hero, "cast_glow", at)
+static func casting(hero: Node2D, rig: CharacterRig, tint: Color) -> void:
+	var behind := rig.seen_from_behind()
+	var hands := rig.casting_hands()
+	for i in hands.size():
+		var s := _make(hero, "cast_glow", hands[i])
+		s._hands = rig
+		s._hand = i
 		s.z_index = 0 if behind else 5
 		s.show_behind_parent = behind
 		s.modulate = tint
@@ -127,6 +133,9 @@ func _process(delta: float) -> void:
 	if _t < 0.0:
 		return
 	visible = true
+	if _hands != null and _hands.is_attacking():
+		var hands := _hands.casting_hands()
+		position = hands[mini(_hand, hands.size() - 1)]
 	var step := int(_t * _rate)
 	if _seconds <= 0.0:
 		if step >= hframes:

@@ -45,6 +45,8 @@ var _roll := -1.0  # seconds into a dodge roll, below zero when not rolling
 var _roll_step := 0.06
 
 
+## Spells that take a moment to leave: the palm stays open for them.
+const OPEN_PALM := {"bone_spear": 0.36, "chain_lightning": 0.5}
 const WINDUP := 0.8  # the wind-up is a little faster than the follow-through
 ## For each hero and weapon, the frame an attack starts on and the one that
 ## lands the blow or lets the arrow go: down, up, side.
@@ -84,6 +86,12 @@ const HANDS := {
 const HEM := {"village_boy": [78, 78, 78], "village_girl": [76, 78, 77], "teen_boy": [90, 91, 90], "teen_girl": [88, 89, 88],
 	"archmage_boy": [102, 101, 101], "archmage_girl": [104, 103, 103], "necromancer_boy": [100, 100, 98], "necromancer_girl": [101, 100, 100]}
 const CELL := Vector2(144, 136)
+## The grown heroes are drawn in more than twice the detail (tools/grown_sheet.py).
+const GROWN_FEET := 244.0  # the row of their cells the feet stand on
+const GROWN_DOTS := 4.16  # their texture pixels for every game pixel
+## Where a mage's hands are in every frame of a casting movement, and the frame
+## in which the spell leaves them: {who: {move: {"go": [row], "hands": [row][frame]}}}.
+static var _places := {}
 const HEAVY_HIT := {"boy_1": [2, 3, 3], "girl_1": [2, 2, 3]}  # the frame that lands Heavy Strike
 
 
@@ -172,26 +180,34 @@ func paint(sheet: Texture2D) -> void:
 	_apply()
 
 
+func _attack_sheet(folder: String, kind: String) -> String:
+	var own := "%s/attack_%s.png" % [folder, kind]
+	return own if ResourceLoader.exists(own) else folder + "/skill_throw.png"  # a grown mage throws every spell alike
+
+
 ## Shows the painted hero from `folder` with a weapon of this kind in hand
 ## (sword, bow, staff, daggers or mace). An empty weapon leaves the hands empty.
-func paint_hero(folder: String, kind: String, weapon: String) -> void:
+## A `still` figure stands in a window, and needs no more than its first sheet.
+func paint_hero(folder: String, kind: String, weapon: String, still := false) -> void:
 	build({}, "")
 	for s in _sprites:
 		s.queue_free()
 	_sprites.clear()
 	_kinds.clear()
-	_hero = {"who": folder.get_file(), "kind": kind, "base": load(folder + ("/base_sword.png" if kind == "sword" else "/base.png")), "attack": load("%s/attack_%s.png" % [folder, kind]),
-		"dodge": load(folder + "/dodge.png"), "held_base": null, "held_attack": null}
+	_hero = {"who": folder.get_file(), "kind": kind, "base": load(folder + ("/base_sword.png" if kind == "sword" else "/base.png")), "attack": null if still else load(_attack_sheet(folder, kind)),
+		"dodge": null if still else load(folder + "/dodge.png"), "held_base": null, "held_attack": null}
 	if weapon != "":
 		_hero.held_base = load("%s/%s_base.png" % [folder, weapon])
 		_hero.held_attack = load("%s/%s_attack.png" % [folder, weapon])
-	for move: String in SKILLS.get(kind, {}).values():
+	for move: String in [] if still else SKILLS.get(kind, {}).values():
 		if move == "ultimate" and not ResourceLoader.exists(folder + "/skill_ultimate.png"):
 			continue  # only the clothes of the two paths have it
 		_hero[move] = load("%s/skill_%s.png" % [folder, move])
 		_hero["held_" + move] = load("%s/%s_%s.png" % [folder, weapon, move]) if weapon != "" else null
 	if kind == "magic":
-		_hero.legs = load(folder + "/legs.png")
+		_hero.legs = null if still else load(folder + "/legs.png")
+		if _places.is_empty():
+			_places = JSON.parse_string(FileAccess.get_file_as_string("res://data/casting_hands.json"))
 	_painted = Sprite2D.new()
 	_held = Sprite2D.new()
 	_legs = Sprite2D.new()
@@ -200,7 +216,15 @@ func paint_hero(folder: String, kind: String, weapon: String) -> void:
 		s.offset = Vector2(-72, -112)
 		Hd.fit(s, 2.0)
 		add_child(s)
+	if is_grown():
+		for s: Sprite2D in [_legs, _painted]:
+			Hd.fit(s, GROWN_DOTS)
 	_apply()
+
+
+## Drawn as an adult, in fine detail.
+func is_grown() -> bool:
+	return not _hero.is_empty() and _hero.base.get_width() > 2400
 
 
 func is_hero() -> bool:
@@ -213,8 +237,8 @@ func attack(seconds: float, quick := false) -> float:
 	if _hero.is_empty():
 		return 0.0
 	var row := _row()
-	var hit: int = HIT_FRAME[_hero.who][_hero.kind][row]
-	var from: int = maxi(0, hit - 1) if quick else FIRST_FRAME[_hero.who][_hero.kind][row]
+	var hit: int = HIT_FRAME[_hero.who][_hero.kind][row] if HIT_FRAME.has(_hero.who) else _goes("throw", row)
+	var from: int = maxi(0, hit - 1) if quick else FIRST_FRAME[_hero.who][_hero.kind][row] if FIRST_FRAME.has(_hero.who) else mini(1, hit - 1)
 	var step := seconds / (8 - from)
 	var steps := []
 	for i in range(from, 8):
@@ -245,19 +269,19 @@ func skill(id: String) -> float:
 			_play(move, [[0, 0.05], [1, 0.07], [2, 0.3], [3, 0.3], [4, 0.3], [5, 0.3], [6, 0.3], [5, 0.3], [4, 0.3], [3, 0.3], [2, 0.3], [7, 0.12]])
 			_swing_busy = 0.2
 		"throw":  # back beside the shoulder, then the open palm forward
-			_play(move, [[0, 0.05], [1, 0.08], [2, 0.1], [3, 0.13], [4, 0.1], [5, 0.09], [6, 0.08], [7, 0.07]])
+			_play(move, _timed(move, 0.23, OPEN_PALM.get(id, 0.13)))
 			_swing_busy = 0.36
 			return 0.23
 		"raise":  # both hands low, then high above the head
-			_play(move, [[0, 0.08], [1, 0.1], [2, 0.08], [3, 0.14], [4, 0.12], [5, 0.12], [6, 0.09], [7, 0.08]])
+			_play(move, _timed(move, 0.26, 0.2))
 			_swing_busy = 0.4
 			return 0.26
 		"channel":  # the hands together, then out to both sides
-			_play(move, [[0, 0.1], [1, 0.13], [2, 0.12], [3, 0.12], [4, 0.12], [5, 0.12], [6, 0.09], [7, 0.08]])
+			_play(move, _timed(move, 0.23, 0.2))
 			_swing_busy = 0.35
 			return 0.23
 		"ultimate":
-			if str(_hero.who).begins_with("necromancer"):  # a hand on the ground, then the dead are called up
+			if "necromancer" in _hero.who or "sovereign" in _hero.who:  # a hand on the ground, then the dead are called up
 				_play(move, [[0, 0.2], [1, 0.16], [2, 0.16], [3, 0.16], [4, 0.14], [5, 0.14], [6, 0.35], [7, 0.45]])
 			else:  # gathers, then throws both arms up to the sky
 				_play(move, [[0, 0.18], [1, 0.16], [2, 0.2], [3, 0.18], [4, 0.16], [3, 0.18], [2, 0.18], [3, 0.18], [5, 0.12], [6, 0.12], [7, 0.1]])
@@ -271,9 +295,10 @@ func skill(id: String) -> float:
 ## Keeps the movement at its height while a spell goes on.
 func hold(id: String) -> void:
 	var lasts := float(LASTS[id])
-	var steps := [[0, 0.05], [1, 0.08], [2, 0.1]]
+	var go := _goes(_swing_sheet, _swing_row)
+	var steps := _timed(_swing_sheet, 0.23, 0.0).slice(0, go)
 	for i in int(ceil(lasts / 0.32)):
-		steps.append_array([[3, 0.16], [4, 0.16]])
+		steps.append_array([[go, 0.16], [mini(go + 1, 7), 0.16]])
 	_swing_steps = steps + [[5, 0.09], [6, 0.08], [7, 0.07]]
 	_swing_busy = 0.23 + lasts
 	_holds = true
@@ -309,9 +334,41 @@ func is_caster() -> bool:
 	return not _hero.is_empty() and _hero.kind == "magic"
 
 
-## The caster's hands in the movement being shown.
+## The caster's hands as they are now, in the movement being shown.
 func casting_hands() -> Array:
-	return HANDS.get(_swing_sheet, HANDS.throw)[_swing_row].map(func(at: Vector2) -> Vector2: return Vector2(-at.x if _swing_flip else at.x, at.y))
+	var move := "throw" if _swing_sheet == "attack" else _swing_sheet
+	var known: Dictionary = _places.get(_hero.get("who", ""), {}).get(move, {})
+	var at: Array = HANDS.get(_swing_sheet, HANDS.throw)[_swing_row]
+	if not known.is_empty():
+		at = known.hands[_swing_row][mini(7, _swing_frame())]
+	return at.map(func(a: Variant) -> Vector2: return Vector2(-a[0] if _swing_flip else a[0], a[1]))
+
+
+## Where a spell leaves the caster: the open palm, or between both hands.
+func casting_point() -> Vector2:
+	var sum := Vector2.ZERO
+	var all := casting_hands()
+	for at: Vector2 in all:
+		sum += at / all.size()
+	return sum
+
+
+## The frame in which the spell leaves the hands.
+func _goes(move: String, row: int) -> int:
+	return int(_places.get(_hero.who, {}).get(move, {}).get("go", [3, 3, 3])[row])
+
+
+## A casting movement whose spell leaves the hands after exactly `wait` seconds:
+## the frames before share that time, and the open hands stay for `stays`.
+func _timed(move: String, wait: float, stays: float) -> Array:
+	var go := _goes(move, _row())
+	var steps := []
+	for i in go:
+		steps.append([i, wait / go])
+	steps.append([go, stays])
+	for i in range(go + 1, 8):
+		steps.append([i, 0.36 / (7 - go)])
+	return steps
 
 
 func seen_from_behind() -> bool:
@@ -430,26 +487,36 @@ func _swing_frame() -> int:
 	return 8
 
 
+## Shows one frame of a sheet. The grown heroes' cells differ in width.
+func _show(s: Sprite2D, sheet: Texture2D, columns: int, rows: int, at: int) -> void:
+	s.texture = sheet
+	s.frame = 0
+	s.hframes = columns
+	s.vframes = rows
+	s.frame = at
+	if is_grown():
+		s.offset = Vector2(-sheet.get_width() / columns / 2.0, -GROWN_FEET)
+
+
 func _apply_hero(row: int) -> void:
 	_held.visible = _roll < 0.0  # tucked away while he tumbles
 	_legs.visible = false
 	_painted.region_enabled = false
 	if _roll >= 0.0:
-		_painted.texture = _hero.dodge
-		_painted.frame = 0
-		_painted.hframes = 8
-		_painted.vframes = 3
-		_painted.frame = _swing_row * 8 + mini(7, int(_roll / _roll_step))
+		_show(_painted, _hero.dodge, 8, 3, _swing_row * 8 + mini(7, int(_roll / _roll_step)))
 		_painted.flip_h = _swing_flip
 		_painted.modulate = Color(3, 3, 3) if _flash > 0.0 else Color.WHITE
 		return
 	var swinging := _swing >= 0.0
 	for s: Sprite2D in [_painted, _held]:
-		s.texture = _hero[("held_" if s == _held else "") + (_swing_sheet if swinging else "base")]
-		s.frame = 0
-		s.hframes = 8 if swinging else 16
-		s.vframes = 3 if swinging else 5
-		s.frame = _swing_row * 8 + mini(7, _swing_frame()) if swinging else row * 16 + _frame
+		var sheet: Texture2D = _hero[("held_" if s == _held else "") + (_swing_sheet if swinging else "base")]
+		if sheet == null:
+			s.texture = null
+			continue
+		if swinging:
+			_show(s, sheet, 8, 3, _swing_row * 8 + mini(7, _swing_frame()))
+		else:
+			_show(s, sheet, 16, 5, row * 16 + _frame)
 		s.flip_h = _swing_flip if swinging else _going.x < 0.0 if row > 2 else facing == Facing.LEFT
 		s.modulate = Color(3, 3, 3) if _flash > 0.0 else Color.WHITE
 	if swinging and moving and is_caster() and _swing_sheet != "ultimate":
@@ -458,22 +525,19 @@ func _apply_hero(row: int) -> void:
 
 ## Casting on the move: the body casts, and the legs go on walking.
 func _walk_under(cast: int) -> void:
-	var hem: float = HEM[_hero.who][_swing_row]
+	var hem: float = _places[_hero.who].hem[_swing_row] if is_grown() else float(HEM[_hero.who][_swing_row])
 	var ahead: Vector2 = [Vector2.DOWN, Vector2.UP, Vector2.LEFT if _swing_flip else Vector2.RIGHT][_swing_row]
 	var step := _frame - 8 if _going.dot(ahead) > -0.1 else 15 - _frame  # stepping back while facing the enemy
 	_legs.visible = true
-	_legs.texture = _hero.legs
-	_legs.frame = 0
-	_legs.hframes = 8
-	_legs.vframes = 3
-	_legs.frame = _swing_row * 8 + clampi(step, 0, 7)
+	_show(_legs, _hero.legs, 8, 3, _swing_row * 8 + clampi(step, 0, 7))
 	_legs.flip_h = _swing_flip
 	_legs.modulate = _painted.modulate
 	_painted.frame = 0
 	_painted.hframes = 1
 	_painted.vframes = 1
 	_painted.region_enabled = true
-	_painted.region_rect = Rect2(Vector2(cast, _swing_row) * CELL, Vector2(CELL.x, hem))
+	var cell := _painted.texture.get_size() / Vector2(8, 3)
+	_painted.region_rect = Rect2(Vector2(cast, _swing_row) * cell, Vector2(cell.x, hem))
 
 
 func _apply() -> void:

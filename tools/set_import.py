@@ -28,6 +28,8 @@ def main():
                 open(path, "w").write(new)
                 n += 1
     lossless = glob.glob(os.path.join(ROOT, "assets/hero/portrait_*", "*.png.import"))
+    for look in ("archmage20", "necromancer20", "sage", "sovereign", "sage50", "sovereign50"):
+        lossless += glob.glob(os.path.join(ROOT, "assets/hero", look + "_*", "*.png.import"))
     for folder in ("enemies", "bosses", "soldiers"):
         lossless += glob.glob(os.path.join(ROOT, "assets", folder, "*.png.import"))
     for path in lossless:

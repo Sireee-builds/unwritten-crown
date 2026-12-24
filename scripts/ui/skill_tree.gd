@@ -347,7 +347,7 @@ func _explain_path(id: String) -> void:
 			_action("Take this path", true, func() -> void:
 				if Progression.choose_specialization(id):
 					if Looks.is_mage():
-						Looks.wear(id)  # the path has its own clothes
+						Looks.wear(Looks.best().id)  # the path has its own clothes
 					AudioManager.play_sfx(&"level_up")
 					changed.emit()
 				refresh())

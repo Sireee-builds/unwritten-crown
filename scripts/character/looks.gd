@@ -1,8 +1,8 @@
 class_name Looks
 extends RefCounted
 ## The hero's clothes, changed on the Character screen (GameManager.character.look).
-## A mage starts in worn-out clothes and gets a robe at level 5; the clothes of
-## the Archmage and the Necromancer are for level 10. The older classes have a
+## A mage starts in worn-out clothes and gets a robe at level 5; each path has its
+## own clothes from level 10, and from level 20 the hero is grown up. The older classes have a
 ## look every ten levels, made of the outfits and armour the game already has.
 
 ## The young mages: assets/hero/<art>_boy and <art>_girl, painted whole.
@@ -11,6 +11,12 @@ const MAGE := [
 	{"id": "robe", "name": "Blue robe", "level": 5, "art": "teen"},
 	{"id": "archmage", "name": "Archmage", "level": 10, "art": "archmage", "path": "archmage"},
 	{"id": "necromancer", "name": "Necromancer", "level": 10, "art": "necromancer", "path": "necromancer"},
+	{"id": "archmage20", "name": "High Archmage", "level": 20, "art": "archmage20", "path": "archmage"},
+	{"id": "necromancer20", "name": "Bonelord", "level": 20, "art": "necromancer20", "path": "necromancer"},
+	{"id": "sage", "name": "Astral Sage", "level": 30, "art": "sage", "path": "archmage"},
+	{"id": "sovereign", "name": "Soul Sovereign", "level": 30, "art": "sovereign", "path": "necromancer"},
+	{"id": "sage50", "name": "Celestial Sage", "level": 50, "art": "sage50", "path": "archmage"},
+	{"id": "sovereign50", "name": "Soul Emperor", "level": 50, "art": "sovereign50", "path": "necromancer"},
 ]
 const MAGES := {"masculine": "boy", "feminine": "girl"}
 
@@ -34,7 +40,17 @@ static func wardrobe() -> Array:
 	if not is_mage():
 		return ALL
 	var path := Equipment.path()  # the clothes of the path not taken are never seen
-	return MAGE.filter(func(l: Dictionary) -> bool: return not l.has("path") or path == "" or l.path == path)
+	return MAGE.filter(func(l: Dictionary) -> bool: return (not l.has("path") or path == "" or l.path == path) and is_drawn(l))
+
+
+## Clothes are hidden until their pictures are in the game.
+static func is_drawn(look: Dictionary) -> bool:
+	return ResourceLoader.exists("res://assets/hero/%s_%s/base.png" % [look.art, MAGES[GameManager.character.appearance.presentation]])
+
+
+## The last look this hero has opened.
+static func best() -> Dictionary:
+	return wardrobe().filter(unlocked).back()
 
 
 ## The look by that name; else the first, or a mage's best so far.
@@ -43,7 +59,7 @@ static func find(id: String) -> Dictionary:
 	for l in all:
 		if l.id == id:
 			return l
-	return all.filter(unlocked).back() if is_mage() else all[0]
+	return best() if is_mage() else all[0]
 
 
 static func current() -> Dictionary:
@@ -80,13 +96,13 @@ const WEAPONS := {"warrior": ["sword", "iron_sword"], "archer": ["bow", "ash_bow
 
 
 ## Draws the hero on `rig` in a look (the current one by default). `trial` shows
-## the painted hero with another class's weapon.
-static func dress(rig: CharacterRig, look := {}, trial := "") -> void:
+## the painted hero with another class's weapon. A `still` one only stands there.
+static func dress(rig: CharacterRig, look := {}, trial := "", still := false) -> void:
 	var ch := GameManager.character
 	var wearing := look if not look.is_empty() else current()
 	var app: Dictionary = ch.get("appearance", GameData.default_appearance()).duplicate()
 	if trial == "" and wearing.has("art"):  # a mage, who casts with bare hands
-		rig.paint_hero("res://assets/hero/%s_%s" % [wearing.art, MAGES[app.presentation]], "magic", "")
+		rig.paint_hero("res://assets/hero/%s_%s" % [wearing.art, MAGES[app.presentation]], "magic", "", still)
 		return
 	app.outfit = wearing.get("outfit", app.get("outfit", ""))
 	var painted: String = PAINTED.get(str(app.get("presentation", "")), "")
