@@ -1561,3 +1561,24 @@ func world_lordspeaks(scene: Node) -> void:
 		if b.id == "goblin_lord":
 			b._physics_process(0.01)
 			b.speak("sight", true)
+
+
+func before_world_leave() -> void:
+	before_world_pause()
+
+
+func world_leave(scene: Node) -> void:
+	scene.hud.close_dialogue()
+	scene.hud.toggle_menu()
+	scene.hud._show_leave_page(func() -> void: pass)
+
+
+func before_world_manyquests() -> void:
+	before_world_pause()
+
+
+func world_manyquests(scene: Node) -> void:
+	scene.hud.close_dialogue()
+	GameManager.character.level = 9
+	for q in ["q001_poor_villagers_task", "q002_first_blood", "q003_tusks_in_the_turnips", "q005_trouble_in_the_east", "q009_ore_for_the_forge", "q010_slime_for_the_quench", "q011_wool_and_wolves", "q012_bitter_medicine", "q013_the_missing_cart"]:
+		QuestManager.start(StringName(q))

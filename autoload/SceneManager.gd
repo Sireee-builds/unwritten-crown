@@ -34,6 +34,11 @@ func is_transitioning() -> bool:
 	return _busy
 
 
+## True while the screen is dark or on its way there and back.
+func is_dark() -> bool:
+	return _fade.mouse_filter == Control.MOUSE_FILTER_STOP
+
+
 ## Fades out, changes to the scene at `path`, then fades in.
 ## Returns false if a transition is already running or the scene is missing.
 func change_scene(path: String, fade_time := FADE_TIME) -> bool:

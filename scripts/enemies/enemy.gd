@@ -16,6 +16,7 @@ signal killed(enemy: Enemy)
 enum State { IDLE, PATROL, CHASE, WINDUP, ATTACK, RECOVER, RETURN, DEAD }
 
 const RESPAWN_TIME := 40.0
+const GRUDGE := 6.0  # seconds it stays after whoever hurt it
 const BODY_TIME := 2.2  # how long the fallen lie there before they fade
 ## How each attack's eight drawings are shared out: how many of them draw back
 ## and how many strike. The rest bring the creature back to its feet.
@@ -55,6 +56,7 @@ var _burn_timer := 0.0
 var _burn_damage := 0
 var _poisoned := false  # the burn is a poison
 var _flash := 0.0
+var _since_hurt := 99.0
 var _facing := 1.0
 var _sprite: Sprite2D
 var _squash_tween: Tween
@@ -192,6 +194,7 @@ func _set_state(s: State) -> void:
 func _physics_process(delta: float) -> void:
 	_t += delta
 	_state_time += delta
+	_since_hurt += delta
 	_cooldown = maxf(0.0, _cooldown - delta)
 	_slow = maxf(0.0, _slow - delta)
 	_flash = maxf(0.0, _flash - delta)
@@ -277,9 +280,10 @@ func _physics_process(delta: float) -> void:
 		State.RETURN:
 			var back := home - global_position
 			velocity = back.normalized() * float(data.speed) * 1.6
-			if back.length() < 10.0:
-				hp = max_hp
-				_update_bar()
+			if back.length() < 10.0 or _state_time > 14.0:  # or something is in the way: here will do
+				if _since_hurt > GRUDGE:
+					hp = max_hp
+					_update_bar()
 				_set_state(State.IDLE)
 	if state in [State.IDLE, State.PATROL, State.CHASE, State.RETURN]:
 		velocity += _separation()
@@ -321,9 +325,13 @@ func _player_hidden() -> bool:
 	return world != null and world.player != null and world.player.buffs.has("hidden")
 
 
-## Beasts do not follow anyone into the village.
+## Beasts leave people alone in the village and on the farm. But nobody can stand
+## on the farm and hurt them in peace: only the wall keeps an angry one out.
 func _player_safe() -> bool:
-	return world != null and world.player != null and world.in_safe_zone(world.player.global_position)
+	if world == null or world.player == null:
+		return false
+	var at: Vector2 = world.player.global_position
+	return world.in_safe_zone(at) and (_since_hurt > GRUDGE or world.village.has_point(at))
 
 
 func _patrol_point() -> Vector2:
@@ -397,6 +405,7 @@ func take_hit(amount: int, crit: bool, from_pos: Vector2, knockback := 40.0, stu
 	if state == State.DEAD:
 		return
 	hp -= amount
+	_since_hurt = 0.0
 	by_player = not opts.has("ally")
 	_flash = 0.1
 	_update_bar()

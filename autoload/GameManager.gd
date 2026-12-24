@@ -14,6 +14,8 @@ const TAGLINE := "No bloodline defines you. No throne awaits you. Your legacy is
 
 ## The created character (see CharacterFactory.create for its fields).
 var character: Dictionary = {}
+## The save slot this game was last loaded from or saved to; 0 for none yet.
+var slot := 0
 
 
 func _ready() -> void:
@@ -42,8 +44,8 @@ func begin_story(new_character: Dictionary) -> void:
 
 
 ## Loads a slot and enters the world. Returns "" or a player-facing error.
-func continue_from_slot(slot: int) -> String:
-	var error := load_from_slot(slot)
+func continue_from_slot(from: int) -> String:
+	var error := load_from_slot(from)
 	if error == "":
 		SceneManager.change_scene(SceneManager.WORLD)
 	return error
@@ -55,6 +57,7 @@ func has_character() -> bool:
 
 func reset_state() -> void:
 	character = {}
+	slot = 0
 	TimeManager.reset()
 	InventoryManager.reset()
 	QuestManager.reset()
@@ -88,20 +91,27 @@ func apply_save_data(data: Dictionary) -> void:
 	game_state_loaded.emit()
 
 
-func save_to_slot(slot: int) -> bool:
-	return SaveManager.write_slot(slot, collect_save_data())
+func save_to_slot(to: int) -> bool:
+	var ok := SaveManager.write_slot(to, collect_save_data())
+	if ok:
+		slot = to
+	return ok
 
 
 ## Loads a slot into memory. Returns "" on success or a player-facing error.
-func load_from_slot(slot: int) -> String:
-	var result := SaveManager.load_slot(slot)
+func load_from_slot(from: int) -> String:
+	var result := SaveManager.load_slot(from)
 	if not result.ok:
 		return result.error
 	var data: Dictionary = result.save.data
 	if GameData.get_class_data(str(data.get("character", {}).get("class", ""))).is_empty():
 		return "This save has no character in it."
 	apply_save_data(data)
+	slot = from
 	Progression.migrate(character)
+	if float(character.get("hp", 1)) < 1.0:  # older games could be saved in the moment of falling
+		character.hp = int(Equipment.stat("hp"))
+		character.erase("position")
 	return ""
 
 
@@ -121,7 +131,7 @@ const FAREWELL := """
 	again.onclick = function () { window.location.reload(); };
 	page.append(title, words, again);
 	document.body.appendChild(page);
-	window.setTimeout(function () { window.close(); }, 600);
+	window.setTimeout(function () { window.close(); }, 3500);
 })();
 """
 
@@ -131,4 +141,7 @@ func quit_game() -> void:
 	await SceneManager.fade_out(0.4)
 	if OS.has_feature("web"):  # a page may not close its own tab: leave a last page behind
 		JavaScriptBridge.eval(FAREWELL, true)
+		# the browser stores saves a moment after they are written: closing at once loses them
+		JavaScriptBridge.force_fs_sync()
+		await get_tree().create_timer(2.5).timeout
 	get_tree().quit()

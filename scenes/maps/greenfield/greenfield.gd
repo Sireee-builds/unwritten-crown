@@ -652,7 +652,7 @@ func _light_up() -> void:
 func _process(delta: float) -> void:
 	if player == null:
 		return
-	player.controls_enabled = not hud.is_modal() and not _moving
+	player.controls_enabled = not hud.is_modal() and not _moving and not SceneManager.is_dark()
 	if indoors != "" and rooms.at_exit(indoors, player.position):
 		leave()
 	_feel(delta)
@@ -758,7 +758,7 @@ func _find_interactable() -> Node:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if hud.is_modal():
+	if hud.is_modal() or SceneManager.is_dark():
 		return
 	if event.is_action_pressed("interact") and current_interactable != null:
 		get_viewport().set_input_as_handled()

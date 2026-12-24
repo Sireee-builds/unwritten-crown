@@ -16,6 +16,7 @@ const SLOT_KEY_TOP := 40.0
 const MINI_SCALE := 4.0  # world px per minimap px
 const MINI_ZOOM := 0.8   # minimap px drawn per screen px in the corner
 const MINI_SIZE := Vector2(176, 132)  # the whole framed map
+const MOST_TRACKED := 4  # quests on screen at once; the window (J) has them all
 const MINI_INSET := 7.0             # how far the map sits under the frame
 const HP_COLOR := Color("b5534a")
 const MP_COLOR := Color("4f6fa8")
@@ -51,6 +52,7 @@ var _level_hint: Label
 var _slots: Array = []  # [icon, shade, ability index or -1/-2/-3, panel]
 var _prompt: PanelContainer
 var _settings_open := false  # the pause menu is showing the settings
+var _saved := false  # nothing has happened since the last save
 var _clock_icon: TextureRect
 var _toasts: VBoxContainer
 var _banner: Label
@@ -64,6 +66,7 @@ var _dlg_pages: Array = []  # still to come
 var _dlg_all := 0
 var _dlg_show: Callable  # shows one page: (page, its number, buttons)
 var _dlg_buttons: Array = []
+var _refused: Array[StringName] = []  # quests turned down
 var _dimmed: Array = []  # parts of the HUD put away while people talk
 var _journal: QuestLog
 var _map: WorldMap
@@ -143,6 +146,16 @@ func is_modal() -> bool:
 
 func _set_paused() -> void:
 	get_tree().paused = is_modal()
+	if is_modal():
+		Engine.time_scale = 1.0  # a hit's short freeze must not slow the windows down
+	_show_tracker()
+
+
+## The quests on screen make room for a window.
+func _show_tracker() -> void:
+	var there := not QuestManager.tracked().is_empty() and not (_journal.visible or _map.visible or _character.visible or _bag.visible or _shop.visible)
+	_tracker.get_parent().visible = there
+	_tracker_head.visible = there
 
 
 ## A compact framed panel for the always-on HUD.
@@ -337,6 +350,15 @@ func _build_minimap() -> void:
 	holder.add_child(_area_label)
 	_clock = _outlined("", Palette.BONE)
 	_clock.add_theme_font_size_override("font_size", 11)
+	var back := Panel.new()  # so that it can be read over a bright roof
+	var dark := StyleBoxFlat.new()
+	dark.bg_color = Color(Palette.OBSIDIAN_DEEP, 0.72)
+	dark.set_corner_radius_all(4)
+	back.add_theme_stylebox_override("panel", dark)
+	back.position = Vector2(4, MINI_SIZE.y + 1)
+	back.size = Vector2(MINI_SIZE.x - 8, 18)
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(back)
 	var time := HBoxContainer.new()
 	time.alignment = BoxContainer.ALIGNMENT_CENTER
 	time.add_theme_constant_override("separation", 5)
@@ -453,8 +475,12 @@ func _refresh_tracker() -> void:
 		_tracker.remove_child(c)  # at once, or the panel still makes room for it
 		c.queue_free()
 	var ids := QuestManager.tracked()
-	_tracker.get_parent().visible = not ids.is_empty()
-	_tracker_head.visible = not ids.is_empty()
+	ids.reverse()  # the finished ones first, then the latest
+	ids = ids.filter(QuestManager.is_ready) + ids.filter(func(q: StringName) -> bool: return not QuestManager.is_ready(q))
+	var more := ids.size() - MOST_TRACKED
+	if more > 0:
+		ids.resize(MOST_TRACKED)
+	_show_tracker()
 	var room := Control.new()  # under the banner
 	room.custom_minimum_size.y = 4
 	_tracker.add_child(room)
@@ -495,6 +521,9 @@ func _refresh_tracker() -> void:
 				bar.max_value = need
 				bar.value = have
 				_tracker.add_child(bar)
+	if more > 0:
+		var rest := _goal("and %d more (%s)" % [more, _key(&"journal")], "", Palette.MUTED_TEXT)
+		_tracker.add_child(rest)
 	_fit_tracker.call_deferred()
 
 
@@ -559,16 +588,16 @@ func _build_skillbar() -> void:
 	var p: Player = world.player
 	var cls := p.class_id()
 	var strike := Art.codex("skills/light_ball.png" if p.rig.is_caster() else "hud/attack_%s.png" % cls)
-	_add_slot(bar, strike if strike != null else load("res://assets/ui/icons/class/%s.png" % cls), "LMB", -1)
+	_add_slot(bar, strike if strike != null else load("res://assets/ui/icons/class/%s.png" % cls), &"attack", -1)
 	for i in 5:
-		_add_slot(bar, null, InputManager.binding_label(StringName("skill_%d" % (i + 1))), i)
+		_add_slot(bar, null, StringName("skill_%d" % (i + 1)), i)
 	var roll := Art.codex("hud/dodge.png")
-	_add_slot(bar, roll if roll != null else Art.trait_icon("agile"), "Space", -2)
+	_add_slot(bar, roll if roll != null else Art.trait_icon("agile"), &"dodge", -2)
 	var flask := Art.codex("hud/potion.png")
-	_add_slot(bar, flask if flask != null else load("res://assets/ui/icons/item/potion.png"), "1", -3)
+	_add_slot(bar, flask if flask != null else load("res://assets/ui/icons/item/potion.png"), &"quick_heal", -3)
 
 
-func _add_slot(bar: HBoxContainer, tex: Texture2D, key: String, index: int) -> Control:
+func _add_slot(bar: HBoxContainer, tex: Texture2D, key: StringName, index: int) -> Control:
 	var panel := _panel(SLOT, 0.9, Vector2.ZERO, "skill_slot", 8.0)
 	panel.size_flags_vertical = Control.SIZE_SHRINK_END
 	bar.add_child(panel)
@@ -585,13 +614,19 @@ func _add_slot(bar: HBoxContainer, tex: Texture2D, key: String, index: int) -> C
 	return panel
 
 
+## A key's name, short enough for a slot.
+static func _key(action: StringName) -> String:
+	return InputManager.binding_label(action).replace("Left mouse", "LMB").replace("Right mouse", "RMB").replace("Middle mouse", "MMB").replace("Mouse ", "M").replace("Escape", "Esc")
+
+
 ## The picture and the key under it, the same on skill slots and menu buttons.
-func _slot_face(parent: Control, tex: Texture2D, key: String, k := 1.0) -> TextureRect:
+func _slot_face(parent: Control, tex: Texture2D, action: StringName, k := 1.0) -> TextureRect:
 	var icon := _picture(tex, SLOT_ICON * k)
 	icon.texture_filter = Art.filter_for(tex)
 	icon.position = Vector2((SLOT.x - SLOT_ICON) / 2.0, SLOT_ICON_TOP) * k
 	parent.add_child(icon)
-	var l := _outlined(key, Palette.BONE)
+	var l := _outlined(_key(action), Palette.BONE)
+	InputManager.binding_changed.connect(func(_a: StringName) -> void: l.text = _key(action))
 	l.add_theme_font_size_override("font_size", 11 if k == 1.0 else 10)
 	l.position = Vector2(0, SLOT_KEY_TOP * k)
 	l.size = Vector2(SLOT.x * k, 16)
@@ -873,8 +908,9 @@ func open_npc(npc: Npc) -> void:
 		return
 	# what is done comes before what is new, and that before what is under way
 	var order := npc.quests().map(func(q: String) -> StringName: return StringName(q))
-	var rank := func(q: StringName) -> int: return 0 if QuestManager.is_ready(q) else 1 if QuestManager.is_available(q) else 2
-	order.sort_custom(func(a: StringName, b: StringName) -> bool: return [rank.call(a), String(a)] < [rank.call(b), String(b)])
+	# (those turned down wait behind the others), the lowest level first
+	var rank := func(q: StringName) -> int: return -2 if QuestManager.is_ready(q) else _refused.find(q) if QuestManager.is_available(q) else 999
+	order.sort_custom(func(a: StringName, b: StringName) -> bool: return [rank.call(a), QuestManager.level_of(a), String(a)] < [rank.call(b), QuestManager.level_of(b), String(b)])
 	for id: StringName in order:
 		var def := QuestManager.definition(id)
 		if QuestManager.is_ready(id):
@@ -883,7 +919,7 @@ func open_npc(npc: Npc) -> void:
 			return
 		if QuestManager.is_available(id):
 			_show_dialogue(npc.display_name(), title, [hello] + def.get("offer", []) + [_quest_page("New quest", id)],
-				[["Accept", _accept.bind(id)]] + _service(npc) + [["Not now", close_dialogue]], portrait)
+				[["Accept", _accept.bind(id)]] + _service(npc) + [["Not now", _refuse.bind(id)]], portrait)
 			return
 		if QuestManager.state(id) == QuestManager.State.ACTIVE:
 			_show_dialogue(npc.display_name(), title, [hello, str(def.get("progress", "")), _quest_page("Under way", id)], _service(npc) + [["Farewell", close_dialogue]], portrait)
@@ -964,11 +1000,17 @@ func toggle_bag() -> void:
 	_set_paused()
 
 
+func _refuse(id: StringName) -> void:
+	_refused.erase(id)  # the latest goes to the end of the line
+	_refused.append(id)
+	close_dialogue()
+
+
 func _accept(id: StringName) -> void:
 	QuestManager.start(id)
 	AudioManager.play_sfx(&"quest_accept")
 	close_dialogue()
-	show_area(str(QuestManager.definition(id).name), "New quest  ·  press J for details")
+	show_area(str(QuestManager.definition(id).name), "New quest  ·  press %s for details" % InputManager.binding_label(&"journal"))
 
 
 func _turn_in(id: StringName, npc: Npc) -> void:
@@ -1040,12 +1082,12 @@ func _build_menu_buttons() -> void:
 	_buttons.add_theme_constant_override("separation", 4)
 	_buttons.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_buttons)
-	for entry in [["bag", "I", "Bag", toggle_bag], ["character", "C", "Character", toggle_character],
-			["skills", "K", "Skills", toggle_character.bind(1)], ["map", "M", "Map", toggle_map],
-			["journal", "J", "Quests", toggle_journal], ["menu", "Esc", "Menu", toggle_menu]]:
+	for entry in [["bag", &"inventory", "Bag", toggle_bag], ["character", &"character", "Character", toggle_character],
+			["skills", &"skills", "Skills", toggle_character.bind(1)], ["map", &"world_map", "Map", toggle_map],
+			["journal", &"journal", "Quests", toggle_journal], ["menu", &"pause", "Menu", toggle_menu]]:
 		var b := Button.new()
 		b.name = str(entry[2])
-		b.tooltip_text = "%s (%s)" % ["Settings" if entry[0] == "menu" else entry[2], entry[1]]
+		b.tooltip_text = "%s (%s)" % ["Settings" if entry[0] == "menu" else entry[2], _key(entry[1])]
 		b.custom_minimum_size = MENU_SLOT
 		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		b.focus_mode = Control.FOCUS_NONE
@@ -1059,13 +1101,13 @@ func _build_menu_buttons() -> void:
 			if painted != null and state != "normal":
 				painted.modulate_color = Color(1.45, 1.3, 1.0)
 			b.add_theme_stylebox_override(state, painted if painted != null else box)
-		_slot_face(b, Art.ui("hud/%s.png" % entry[0]), str(entry[1]), MENU_SLOT.x / SLOT.x)
+		_slot_face(b, Art.ui("hud/%s.png" % entry[0]), entry[1], MENU_SLOT.x / SLOT.x)
 		b.pressed.connect(_on_menu_button.bind(entry[3]))
 		_buttons.add_child(b)
 
 
 func _on_menu_button(action: Callable) -> void:
-	if not is_modal() and world.player.is_alive():
+	if not is_modal() and world.player.is_alive() and not SceneManager.is_dark():
 		action.call()
 
 
@@ -1088,6 +1130,7 @@ func toggle_menu() -> void:
 		_menu.visible = false
 		AudioManager.play_sfx(&"ui_back")
 	else:
+		_saved = false
 		_show_menu_page()
 		_menu.visible = true
 		AudioManager.play_sfx(&"ui_confirm")
@@ -1110,7 +1153,7 @@ func _show_menu_page(status := "") -> void:
 	head.add_child(UIBuild.close_button(toggle_menu))
 	_menu_box.add_child(head)
 	var first: Button = null
-	for entry in [["Resume", toggle_menu], ["Save Game", _show_save_page], ["Settings", _show_settings_page], ["Main Menu", _to_main_menu], ["Exit Game", GameManager.quit_game]]:
+	for entry in [["Resume", toggle_menu], ["Save Game", _show_save_page], ["Settings", _show_settings_page], ["Main Menu", _show_leave_page.bind(_to_main_menu)], ["Exit Game", _show_leave_page.bind(GameManager.quit_game)]]:
 		var b := UIBuild.button(entry[0], 210, first == null)
 		b.custom_minimum_size.y = 42
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -1129,7 +1172,9 @@ func _show_menu_page(status := "") -> void:
 		var news := UIBuild.label(status, &"GoldLabel")
 		news.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_menu_box.add_child(news)
-	var keys := _small("WASD move  ·  Left mouse attack  ·  Q R F skills  ·  Space dodge  ·  E interact  ·  1 potion")
+	var k := func(action: StringName) -> String: return InputManager.binding_label(action)
+	var keys := _small("%s%s%s%s move  ·  Left mouse attack  ·  %s %s %s skills  ·  %s dodge  ·  %s interact  ·  %s potion" % [&"move_up", &"move_left", &"move_down", &"move_right",
+		&"skill_1", &"skill_2", &"skill_3", &"dodge", &"interact", &"quick_heal"].map(k))
 	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_menu_box.add_child(keys)
 	first.grab_focus()
@@ -1152,7 +1197,43 @@ func _show_settings_page() -> void:
 	_settings_open = true
 
 
-func _show_save_page() -> void:
+## Before the title screen or the way out: what was not saved would be lost.
+func _show_leave_page(leave: Callable) -> void:
+	if _saved:
+		leave.call()
+		return
+	_clear_menu()
+	_menu_box.add_child(UIBuild.label("Leave the game?", &"HeadingLabel"))
+	_menu_box.add_child(UIBuild.label("What you did since you last saved is lost if you leave without saving.", &"MutedLabel"))
+	var first: Button = null
+	for entry in [["Save and leave", _save_and.bind(leave)], ["Leave without saving", leave], ["Back", _show_menu_page]]:
+		var b := UIBuild.button(entry[0], 260, first == null)
+		b.custom_minimum_size.y = 42
+		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		AudioManager.wire_button(b, &"ui_back" if entry[0] == "Back" else &"ui_confirm")
+		b.pressed.connect(entry[1])
+		_menu_box.add_child(b)
+		if first == null:
+			first = b
+	first.grab_focus()
+
+
+## Saves to this game's own slot, or the first empty one. If there is neither,
+## the player says which game to replace.
+func _save_and(leave: Callable) -> void:
+	var to := GameManager.slot
+	for entry in SaveManager.list_slots():
+		if to == 0 and not entry.exists:
+			to = entry.slot
+	if to == 0:
+		_show_save_page(leave)
+	elif world.save_to(to):
+		leave.call()
+	else:
+		_show_menu_page("Could not save to slot %d." % to)
+
+
+func _show_save_page(leave := Callable()) -> void:
 	_clear_menu()
 	_menu_box.add_child(UIBuild.label("Save Game", &"HeadingLabel"))
 	_menu_box.add_child(UIBuild.label("Choose a slot. Saving over a slot replaces what was there.", &"MutedLabel", true))
@@ -1161,7 +1242,7 @@ func _show_save_page() -> void:
 		var b := UIBuild.button(UIBuild.save_slot_text(entry), 600)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		AudioManager.wire_button(b)
-		b.pressed.connect(save_to.bind(entry.slot))
+		b.pressed.connect(save_to.bind(entry.slot, leave))
 		_menu_box.add_child(b)
 		if first == null:
 			first = b
@@ -1172,8 +1253,12 @@ func _show_save_page() -> void:
 	first.grab_focus()
 
 
-func save_to(slot: int) -> void:
+func save_to(slot: int, leave := Callable()) -> void:
 	var ok: bool = world.save_to(slot)
+	_saved = ok
+	if ok and leave.is_valid():
+		leave.call()
+		return
 	_show_menu_page("Saved to slot %d." % slot if ok else "Could not save to slot %d." % slot)
 
 
@@ -1302,6 +1387,8 @@ func toggle_character(tab := 0) -> void:
 
 # --- input ------------------------------------------------------------------------
 func _unhandled_input(event: InputEvent) -> void:
+	if not world.player.is_alive() or SceneManager.is_dark():
+		return  # nothing to open until they are back on their feet
 	if event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
 		if _bag.visible:
@@ -1328,8 +1415,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			_next_page()
 		elif event.is_action_pressed("interact") and _dlg_buttons.size() == 1:
-			get_viewport().set_input_as_handled()  # nothing to choose: the same key ends the talk
-			close_dialogue()
+			get_viewport().set_input_as_handled()  # nothing to choose: the same key does it
+			if _dlg_buttons[0].size() < 3:  # but nobody starts a fight by leafing through
+				_dlg_buttons[0][1].call()
 	elif _menu.visible or _shop.visible:
 		return
 	elif event.is_action_pressed("inventory") and not _dialogue.visible and not _journal.visible and not _map.visible and not _character.visible:
