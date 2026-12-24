@@ -34,10 +34,11 @@ window.gameLoad = gameLoad;
 	};
 }
 
-// 2. The world, once the title is up; scripts/ui/game_parts.gd is the other side.
-window.restOfGame = {
+// 2. The world, once the title is up, and after it the clothes of grown heroes;
+//    scripts/ui/game_parts.gd is the other side.
+const lot = (plan, home, then) => ({
 	got: 0,
-	total: PLAN.world.parts.reduce(function (sum, p) { return sum + p.size; }, 0),
+	total: plan.parts.reduce(function (sum, p) { return sum + p.size; }, 0),
 	ready: false,
 	failed: false,
 	busy: false,
@@ -48,8 +49,8 @@ window.restOfGame = {
 		}
 		this.busy = true;
 		this.failed = false;
-		this.whole = this.whole || new Uint8Array(PLAN.world.size);
-		const todo = PLAN.world.parts.filter(function (p) { return !p.done; });
+		this.whole = this.whole || new Uint8Array(plan.size);
+		const todo = plan.parts.filter(function (p) { return !p.done; });
 		const lane = async () => {
 			while (todo.length && !this.failed) {
 				await this.fetchPart(todo.shift());
@@ -57,14 +58,17 @@ window.restOfGame = {
 		};
 		try {
 			await Promise.all([lane(), lane(), lane()]);
-			engine.copyToFS('/world.pck', this.whole.buffer);
+			engine.copyToFS(home, this.whole.buffer);
 			this.whole = null;
 			this.ready = true;
 		} catch (err) {
-			console.warn('The world did not come through:', err);
+			console.warn(home + ' did not come through:', err);
 			this.failed = true;
 		}
 		this.busy = false;
+		if (this.ready && then) {
+			then();
+		}
 	},
 	fetchPart: async function (part) {
 		for (let turn = 0; ; turn++) {
@@ -98,7 +102,9 @@ window.restOfGame = {
 			}
 		}
 	},
-};
+});
+window.grownLooks = lot(PLAN.grown, '/grown.pck');
+window.restOfGame = lot(PLAN.world, '/world.pck', function () { window.grownLooks.start(); });
 
 // 3. The music; autoload/AudioManager.gd says what to play and how loud.
 window.gameMusic = {

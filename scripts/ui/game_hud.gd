@@ -538,7 +538,7 @@ func _quest_block(id: StringName) -> VBoxContainer:
 	b.pressed.connect(func() -> void:
 		if not is_modal():
 			AudioManager.play_sfx(&"ui_confirm")
-			world.guide.toggle(id))
+			world.guide.toggle.call_deferred(id))  # it builds this box anew, so not during the press
 	block.add_child(b)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 3)
