@@ -34,7 +34,7 @@ grow_vertical = 2
 alignment = 1
 
 [node name="Logo" type="TextureRect" parent="Column"]
-custom_minimum_size = Vector2(330, 214)
+custom_minimum_size = Vector2(330, 200)
 layout_mode = 2
 size_flags_horizontal = 4
 texture_filter = 4
@@ -59,7 +59,7 @@ layout_mode = 2
 [node name="Buttons" type="VBoxContainer" parent="Column"]
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_constants/separation = 0
+theme_override_constants/separation = 6
 
 [node name="NewGame" type="Button" parent="Column/Buttons"]
 unique_name_in_owner = true

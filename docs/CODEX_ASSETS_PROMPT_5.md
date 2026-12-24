@@ -21,3 +21,7 @@ Head and shoulders, the face large and in the middle with the whole headgear ins
 | `tax_captain.png` | 1024×1024 | the Tax Collector, a captain of the king: open-faced steel helmet with a big black feather plume, hard cold eyes, polished steel armour with gold edges, dark red cloak with a gold clasp, the king's dark red flag with a gold crown behind him. He is on foot in this picture: no horse | `docs/samples/codex5/tax_collector_game_art.png` |
 
 Until these are painted the game shows a close-up of each character's own game art under the same file names in `assets/codex/portraits/`.
+
+## Planned for later (do not paint yet)
+
+- Pictures for everything that can be looted. The owner will say when, and the list of items will be added here.

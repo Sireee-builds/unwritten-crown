@@ -47,19 +47,25 @@ static func build() -> Theme:
 	var ruby := Color(0.72, 0.16, 0.16)
 	var steel := Color(0.56, 0.55, 0.52)
 	var gold := Color(0.80, 0.62, 0.32)
-	for kind in [["PrimaryButton", gold, Color(0.17, 0.115, 0.07), ruby], ["SecondaryButton", steel, Color(0.095, 0.10, 0.125), Color(0.30, 0.31, 0.35)],
-			["Button", steel, Color(0.095, 0.10, 0.125), Color(0.30, 0.31, 0.35)]]:
+	var dark := Color(0.095, 0.10, 0.125)
+	for kind in [["PrimaryButton", gold, Color(0.17, 0.115, 0.07), ruby, "gold"], ["SecondaryButton", steel, dark, Color(0.30, 0.31, 0.35), "steel"],
+			["Button", steel, dark, Color(0.30, 0.31, 0.35), "steel"], ["PayButton", gold, Color(0.17, 0.115, 0.07), ruby, "pay"],
+			["FightButton", ruby, Color(0.16, 0.05, 0.06), steel, "fight"]]:
 		if kind[0] != "Button":
 			t.set_type_variation(kind[0], "Button")
 			t.set_font("font", kind[0], FONT_HEADING)
 			t.set_font_size("font_size", kind[0], 18)
+			t.set_color("font_outline_color", kind[0], Color(0, 0, 0, 0.7))
+			t.set_constant("outline_size", kind[0], 4)
 		var lit: Color = kind[1].lightened(0.25) if kind[0] == "PrimaryButton" else gold
-		t.set_stylebox("normal", kind[0], ButtonBox.create(kind[1], kind[2], kind[3]))
-		t.set_stylebox("disabled", kind[0], ButtonBox.create(Color(0.25, 0.25, 0.27), Color(0.06, 0.06, 0.075), Color(0.13, 0.13, 0.15)))
+		t.set_stylebox("normal", kind[0], PlateBox.create(kind[4], ButtonBox.create(kind[1], kind[2], kind[3])))
+		t.set_stylebox("disabled", kind[0], PlateBox.create(kind[4],
+			ButtonBox.create(Color(0.25, 0.25, 0.27), Color(0.06, 0.06, 0.075), Color(0.13, 0.13, 0.15)), Color(0.42, 0.42, 0.45)))
 		for state in ["pressed", "hover_pressed"]:
-			t.set_stylebox(state, kind[0], ButtonBox.create(gold.darkened(0.15), kind[2].darkened(0.4), ruby))
+			t.set_stylebox(state, kind[0], PlateBox.create(kind[4], ButtonBox.create(gold.darkened(0.15), kind[2].darkened(0.4), ruby), Color(0.72, 0.7, 0.68)))
 		for state in ["hover", "focus"]:
-			t.set_stylebox(state, kind[0], ButtonBox.create(lit, kind[2].lightened(0.06), ruby.lightened(0.15), 1.0))
+			t.set_stylebox(state, kind[0], PlateBox.create(kind[4],
+				ButtonBox.create(lit, kind[2].lightened(0.06), ruby.lightened(0.15), 1.0), Color(1.28, 1.24, 1.16), 1.0))
 	t.set_color("font_color", "PrimaryButton", Palette.GOLD.lightened(0.25))
 	t.set_color("font_focus_color", "PrimaryButton", Palette.GOLD.lightened(0.4))
 	t.set_color("font_hover_color", "PrimaryButton", Palette.GOLD.lightened(0.4))

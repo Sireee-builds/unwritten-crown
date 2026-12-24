@@ -879,8 +879,8 @@ func open_tax(captain: String, due: int, answer: Callable) -> void:
 		answer.call(paid)
 	var buttons := []
 	if have >= due:
-		buttons.append(["Pay %d gold" % due, reply.bind(true)])
-	buttons.append(["Refuse and fight", reply.bind(false)])
+		buttons.append(["Pay %d gold" % due, reply.bind(true), &"PayButton"])
+	buttons.append(["Refuse and fight", reply.bind(false), &"FightButton"])
 	var ask := "%d gold for the crown. Pay it, or my men will take it out of your hide." % due
 	if have < due:
 		ask = "%d gold for the crown. You carry only %d? Then you will pay with your blood." % [due, have]

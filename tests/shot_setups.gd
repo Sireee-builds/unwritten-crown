@@ -1131,3 +1131,55 @@ func before_world_wild() -> void:
 
 func world_wild(scene: Node) -> void:
 	_go(scene, Vector2(1500, 1240))
+
+
+func before_world_newfilm() -> void:
+	_teen()
+	InventoryManager.gold = 60
+
+
+## The monsters' movements, then the tax collectors: for a film.
+func world_newfilm(scene: Node) -> void:
+	var tree := scene.get_tree()
+	var p: Player = scene.player
+	var wait := func(s: float) -> Signal: return tree.create_timer(s).timeout
+	scene.hud.visible = false
+	TaxParty.enabled = false
+	for e in tree.get_nodes_in_group("enemies"):
+		e.position += Vector2(0, 6000)
+		e.home = e.position
+	_go(scene, Vector2(1500, 2640))
+	scene.camera.zoom *= 1.2
+	p._invuln = 9999.0
+	print("FILM ", Engine.get_process_frames())
+	for id in ["green_slime", "wild_boar", "forest_wolf", "goblin_scout", "goblin_warrior", "forest_guardian", "goblin_lord"]:
+		p.position = Vector2(1500, 2640)
+		var at := Vector2(1610, 2640)
+		var e: Enemy = scene.spawn_enemy(id, 1, at, Rect2(at - Vector2(10, 10), Vector2(20, 20)))
+		e.respawns = false
+		await wait.call(3.4 if id != "goblin_lord" else 5.0)
+		e.take_hit(99999, false, p.position)
+		await wait.call(1.5)
+	print("SOLDIERS ", Engine.get_process_frames())
+	_go(scene, Vector2(1600, 1690))
+	var c: TaxParty = scene.collectors
+	c.arrive()
+	c.settled = true
+	c._path.assign([Vector2(1600, 1640)])
+	c._path.append_array(scene.route(Vector2(1600, 1640), TaxParty.HALL))
+	for i in 3:
+		c.men[i].position = Vector2(1600, 1560 - i * 38)
+	c._trail.assign([Vector2(1600, 1400), Vector2(1600, 1560)])
+	p.position = Vector2(1540, 1700)
+	for i in 70:
+		await wait.call(0.1)
+		scene.camera.position = c.men[0].position
+		p.position = c.men[0].position + Vector2(-90, 50)
+	c.answer(false)
+	await wait.call(4.5)
+	for s in c.men.duplicate():
+		if is_instance_valid(s):
+			s.take_hit(99999, false, p.position)
+			await wait.call(0.5)
+	await wait.call(1.5)
+	print("END ", Engine.get_process_frames())
