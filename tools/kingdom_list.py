@@ -316,7 +316,7 @@ def codex_prompt():
          "**Step 1: %d samples, marked ★ below.** Paint only these, make the preview sheet, and **stop**. The owner approves the look first." % len(first), "",
          "**Step 2: the other %d.** Start only when the owner says \"go on with step 2\". Work through the sections in order and make a preview sheet after each one." % (painted - len(first)), "",
          "## Rules (read first)", "",
-         "1. Run `git pull` on `main` first. Work in the local clone of `unwritten-crown` on this computer and save everything under `codex_assets/batch6/`. **Do not commit, push or open a pull request** unless the owner asks for it.",
+         "1. Run `git pull` on `main` first, then work on a branch called `codex-assets-batch6` (make it from `main`; if it is already there, continue on it). Save everything under `codex_assets/batch6/`.",
          "2. **Do not change anything outside `codex_assets/batch6/`.** No game code, no existing images.",
          "3. Use exactly the folder and file names below, all lowercase PNG.",
          "4. **Match what is already in the game.** Before painting, open these and work as the same painter:",
@@ -330,7 +330,8 @@ def codex_prompt():
          "7. **Size:** paint props and furniture at **4 times** the in-game size listed, keeping the exact width-to-height ratio. For scale: the hero is about 48 pixels tall in the game and `cottage.png` is 136×132.",
          "8. **Props and furniture:** transparent background, one object per image, nothing cut off at the edges, the object standing on the bottom edge. No ground, no grass patch and no shadow under it: the game adds those.",
          "9. **No words, letters, watermark, frame or border** on any image. A shop shows what it sells by a carved picture on its sign.",
-         "10. **Preview:** `codex_assets/batch6/preview_<section>.png` (for step 1: `preview_step1.png`), a sheet of the new images next to `cottage.png` and `windmill.png` at the same scale. Report any file you could not make."]
+         "10. **Preview:** `codex_assets/batch6/preview_<section>.png` (for step 1: `preview_step1.png`), a sheet of the new images next to `cottage.png` and `windmill.png` at the same scale. Report any file you could not make.",
+         "11. **Put it on GitHub when a step is finished:** commit only `codex_assets/batch6/` and push the branch `codex-assets-batch6` to `origin`. Commit with the owner's GitHub account, **Sireee-builds**, with no other author and no \"Co-authored-by\" line. Do not push to `main`, do not merge and do not open a pull request. Then tell the owner that it is pushed."]
     notes = {"ground": "Final size 1024×1024 (not times 4). Seen from straight above, **seamless on all four sides**, evenly lit, no large single object that would repeat visibly.",
              "interiors": "Final size 1792×1152 (not times 4). **Exactly the same layout as `assets/codex/interiors/room_hall.png`**: same wall height, same outer wall, same gap for the door in the middle of the bottom edge. Empty rooms: no furniture and no people, except what is part of the wall. The game adds the rest.",
              "portraits": "Final size 1024×1024 (not times 4). Head and shoulders, the face large and in the middle with all headgear inside the picture, a dark, quiet background, like the portraits already in the game."}

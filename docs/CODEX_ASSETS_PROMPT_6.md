@@ -10,7 +10,7 @@ You are painting art for **The Unwritten Crown**, a 2D dark fantasy action RPG m
 
 ## Rules (read first)
 
-1. Run `git pull` on `main` first. Work in the local clone of `unwritten-crown` on this computer and save everything under `codex_assets/batch6/`. **Do not commit, push or open a pull request** unless the owner asks for it.
+1. Run `git pull` on `main` first, then work on a branch called `codex-assets-batch6` (make it from `main`; if it is already there, continue on it). Save everything under `codex_assets/batch6/`.
 2. **Do not change anything outside `codex_assets/batch6/`.** No game code, no existing images.
 3. Use exactly the folder and file names below, all lowercase PNG.
 4. **Match what is already in the game.** Before painting, open these and work as the same painter:
@@ -25,6 +25,7 @@ You are painting art for **The Unwritten Crown**, a 2D dark fantasy action RPG m
 8. **Props and furniture:** transparent background, one object per image, nothing cut off at the edges, the object standing on the bottom edge. No ground, no grass patch and no shadow under it: the game adds those.
 9. **No words, letters, watermark, frame or border** on any image. A shop shows what it sells by a carved picture on its sign.
 10. **Preview:** `codex_assets/batch6/preview_<section>.png` (for step 1: `preview_step1.png`), a sheet of the new images next to `cottage.png` and `windmill.png` at the same scale. Report any file you could not make.
+11. **Put it on GitHub when a step is finished:** commit only `codex_assets/batch6/` and push the branch `codex-assets-batch6` to `origin`. Commit with the owner's GitHub account, **Sireee-builds**, with no other author and no "Co-authored-by" line. Do not push to `main`, do not merge and do not open a pull request. Then tell the owner that it is pushed.
 
 ## 1. Royal Fields: `batch6/props/`
 
