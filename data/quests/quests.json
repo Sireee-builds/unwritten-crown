@@ -1,5 +1,5 @@
 {
- "_comment": "Quests (GDD section 24). Objective types: gather <item>, kill <enemy>, visit <area>.",
+ "_comment": "Quests (GDD section 24). \"level\" is the hero level a quest asks for. Objective types: gather <item>, kill <enemy or tag>, visit <area>, talk <villager>, find <place at x, y>. \"spawns\" are stronger creatures that come with a quest and stay afterwards; \"clear\" sends the ordinary ones of that place away, \"unique\" is a single named one. \"soon\": the kingdom chapter, shown but not open yet.",
  "quests": {
   "q001_poor_villagers_task": {
    "name": "A Poor Villager's Task",
@@ -34,7 +34,8 @@
    "progress": "Wood lies in fallen piles along the forest's edge, north of the grasslands. Herbs grow by the river.",
    "complete": [
     "Oh, that is a weight off. Here, take this. No arguing, I saved it for you."
-   ]
+   ],
+   "level": 1
   },
   "q002_first_blood": {
    "name": "First Blood",
@@ -74,7 +75,8 @@
    "progress": "Slimes in the grasslands north of the village. Wolves past the forest road, north-east. Dodge with Space when they crouch.",
    "complete": [
     "Ha. Not bad at all. Here, I reworked the grip on your weapon. It'll bite deeper now."
-   ]
+   ],
+   "level": 1
   },
   "q003_tusks_in_the_turnips": {
    "name": "Tusks in the Turnips",
@@ -104,7 +106,8 @@
    "progress": "Boars roam the grasslands north-east of the farm. When one lowers its head, get out of its line.",
    "complete": [
     "The fields are quiet for the first time in weeks. Take this, and some bread for the road."
-   ]
+   ],
+   "level": 1
   },
   "q004_eyes_on_the_forest": {
    "name": "Eyes on the Forest",
@@ -142,7 +145,8 @@
    "progress": "The ruins lie at the end of the north-west forest road; the wolf territory at the end of the north-east one.",
    "complete": [
     "Wolves at their den and ruins undisturbed. Better than I feared. Thank you."
-   ]
+   ],
+   "level": 1
   },
   "q005_trouble_in_the_east": {
    "name": "Trouble in the East",
@@ -180,7 +184,8 @@
    "progress": "The camp lies north-east, at the end of the eastern road.",
    "complete": [
     "A camp that size does not feed itself. Something is pushing them out of the deep forest."
-   ]
+   ],
+   "level": 3
   },
   "q006_break_the_camp": {
    "name": "Break the Camp",
@@ -213,7 +218,8 @@
    "progress": "Goblin warriors hold the camp itself, north-east.",
    "complete": [
     "That'll do it. Here, my old mail shirt. It never fit me right anyway."
-   ]
+   ],
+   "level": 4
   },
   "q007_the_woken_grove": {
    "name": "The Woken Grove",
@@ -252,7 +258,8 @@
    "progress": "The Guardian Grove lies north of the goblin camp.",
    "complete": [
     "This rune... the guardians were set to watch a beast. If they are mad, it is awake."
-   ]
+   ],
+   "level": 6
   },
   "q008_the_ancient_beast": {
    "name": "The Ancient Forest Beast",
@@ -282,7 +289,8 @@
    "progress": "The Ancient Beast Den is at the far north-east of Greenfield.",
    "complete": [
     "It is done. Ashbrook will hear of this, and so, I fear, will the capital. The crown notices people who do what its knights could not."
-   ]
+   ],
+   "level": 8
   },
   "q009_ore_for_the_forge": {
    "name": "Ore for the Forge",
@@ -313,7 +321,1830 @@
    "complete": [
     "That's good rock. Here's some iron for your trouble. Bring it back when you want that gear improved."
    ],
+   "consume": true,
+   "level": 1
+  },
+  "q010_slime_for_the_quench": {
+   "name": "Slime for the Quench",
+   "giver": "villager_3",
+   "category": "Village",
+   "level": 2,
+   "requires": [],
+   "summary": "Pell swears that slime gel makes the best quench for hot steel, and wants to prove it to Brannoc.",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "slime_gel",
+     "count": 6,
+     "label": "Bring Slime Gel"
+    }
+   ],
+   "rewards": {
+    "exp": 120,
+    "gold": 35,
+    "items": {
+     "mana_potion": 2
+    }
+   },
+   "offer": [
+    "Do you want to help me prove something? Slime gel cools steel better than water. I know it does.",
+    "Six lumps of it. Master Brannoc will have to let me hold the hammer after that."
+   ],
+   "progress": "Slimes leave gel behind. The grasslands north of the village are full of them.",
+   "complete": [
+    "Look at that edge! He is going to be so angry that I was right. Take this, it is all I have saved."
+   ],
    "consume": true
+  },
+  "q011_wool_and_wolves": {
+   "name": "Wool and Wolves",
+   "giver": "villager_1",
+   "category": "Village",
+   "level": 3,
+   "requires": [],
+   "summary": "Winter is coming and the wool is short. Wenna wants wolf pelts to line the cloaks of the village children.",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "wolf_pelt",
+     "count": 3,
+     "label": "Bring Wolf Pelts"
+    }
+   ],
+   "rewards": {
+    "exp": 220,
+    "gold": 45,
+    "items": {
+     "hide_boots": 1
+    }
+   },
+   "offer": [
+    "There is not enough wool this year, and there are nine children in Ashbrook who will feel the frost.",
+    "Three wolf pelts would line every cloak. I would ask Bram, but his knees are older than he says."
+   ],
+   "progress": "Wolves hunt in the woods to the north-east.",
+   "complete": [
+    "Thick and warm. You were wrapped in a cloak finer than any of mine when Mira first carried you in, did you know?",
+    "Oh, never mind me. An old weaver remembers cloth, not manners. Here, wear these in good health."
+   ],
+   "consume": true
+  },
+  "q012_bitter_medicine": {
+   "name": "Bitter Medicine",
+   "giver": "shopkeeper",
+   "category": "Village",
+   "level": 4,
+   "requires": [],
+   "summary": "Tansy's shelf of potions is empty. She will brew more if somebody picks the herbs.",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "medicinal_herb",
+     "count": 6,
+     "label": "Bring Medicinal Herbs"
+    }
+   ],
+   "rewards": {
+    "exp": 300,
+    "gold": 40,
+    "items": {
+     "health_potion": 2,
+     "mana_potion": 2
+    }
+   },
+   "offer": [
+    "No carts, no potions. No potions, and you will all come crying to me. So I brew them myself now.",
+    "Six herbs, fresh ones. They like the river and the old ruins."
+   ],
+   "progress": "Herbs grow by the river in the west and in the old ruins.",
+   "complete": [
+    "These will do. Bitter as my grandmother. Here, the first of the batch is yours."
+   ],
+   "consume": true
+  },
+  "q013_the_missing_cart": {
+   "name": "The Missing Cart",
+   "giver": "villager_2",
+   "category": "Village",
+   "level": 5,
+   "requires": [],
+   "summary": "Corin sent a cart along the southern road before the rockfall. It never came home. Find out what happened to it.",
+   "objectives": [
+    {
+     "type": "find",
+     "target": "missing_cart",
+     "count": 1,
+     "label": "Find the cart in the Broken Hamlet",
+     "x": 1216,
+     "y": 2712,
+     "title": "The Broken Cart",
+     "text": [
+      "The axle is cut through, not broken. The flour is gone, but the driver's purse is still here, full.",
+      "Under the seat lies a strip of red cloth with a gold thread in it. Goblins do not sew."
+     ]
+    },
+    {
+     "type": "kill",
+     "target": "goblin_scout",
+     "count": 5,
+     "label": "Defeat Goblin Scouts"
+    }
+   ],
+   "rewards": {
+    "exp": 420,
+    "gold": 80,
+    "items": {
+     "health_potion": 1
+    }
+   },
+   "offer": [
+    "My second cart went south three weeks ago and did not come back. The driver walked home. He will not talk about it.",
+    "Look for it in the Broken Hamlet. And if there are goblins about, let them know I am cross."
+   ],
+   "progress": "The Broken Hamlet lies south-west, down the southern road. Goblin scouts roam the hills and the east.",
+   "complete": [
+    "Red cloth with gold thread? That is the king's livery. Why would the king's men stop a flour cart?",
+    "They were looking for something, then. Or someone. Keep this between us."
+   ]
+  },
+  "q014_lights_at_the_mill": {
+   "name": "Lights at the Mill",
+   "giver": "farmer",
+   "category": "Village",
+   "level": 6,
+   "requires": [
+    "q003_tusks_in_the_turnips"
+   ],
+   "summary": "There are lights in Hale's old mill at night, and nobody lives there. See who has moved in.",
+   "objectives": [
+    {
+     "type": "visit",
+     "target": "Hale Mill",
+     "count": 1,
+     "label": "Go to Hale Mill"
+    },
+    {
+     "type": "kill",
+     "target": "mill_thief",
+     "count": 5,
+     "label": "Drive out the Mill Thieves"
+    }
+   ],
+   "rewards": {
+    "exp": 560,
+    "gold": 95,
+    "items": {
+     "bread": 4,
+     "health_potion": 1
+    }
+   },
+   "offer": [
+    "My mill has stood empty since the wheel cracked. But there are lights in it now. I saw them from the hill.",
+    "It is a long way south. Whoever it is, they are eating my grain."
+   ],
+   "progress": "Hale Mill stands far to the south, past the Copper Hills.",
+   "complete": [
+    "Goblins, in my mill! Well, now it is only mice again. I thank you, and so do the mice."
+   ],
+   "spawns": [
+    {
+     "enemy": "goblin_scout",
+     "tag": "mill_thief",
+     "name": "Mill Thief",
+     "level": [
+      6,
+      7
+     ],
+     "rect": [
+      2560,
+      3560,
+      520,
+      330
+     ],
+     "count": 5,
+     "scale": 1.0,
+     "clear": false
+    }
+   ]
+  },
+  "q015_the_nameless_grave": {
+   "name": "The Nameless Grave",
+   "giver": "elder",
+   "category": "Village",
+   "level": 7,
+   "requires": [
+    "q004_eyes_on_the_forest"
+   ],
+   "summary": "Osric wants the wolves driven from the Old Graveyard, and asks you to look for a stone without a name.",
+   "objectives": [
+    {
+     "type": "visit",
+     "target": "Old Graveyard",
+     "count": 1,
+     "label": "Go to the Old Graveyard"
+    },
+    {
+     "type": "kill",
+     "target": "forest_wolf",
+     "count": 5,
+     "label": "Defeat Forest Wolves"
+    },
+    {
+     "type": "find",
+     "target": "nameless_grave",
+     "count": 1,
+     "label": "Look for the nameless stone",
+     "x": 1632,
+     "y": 4072,
+     "title": "A Stone Without a Name",
+     "text": [
+      "No name, no year. Somebody has cut a crown into the stone, and somebody else has scratched it out again.",
+      "Fresh flowers lie in front of it. They are the kind that grows behind your mother's house."
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 700,
+    "gold": 90,
+    "items": {
+     "mana_potion": 2,
+     "health_potion": 1
+    }
+   },
+   "offer": [
+    "Wolves are digging in the old graveyard, far to the south. That will not do. The dead have earned their quiet.",
+    "And while you are there: one stone has no name on it. Tell me if it still stands."
+   ],
+   "progress": "The Old Graveyard lies far to the south, west of Hale Mill.",
+   "complete": [
+    "Flowers, you say. So she still walks all that way.",
+    "Who? Did I say she? I am an old man. Take your reward."
+   ]
+  },
+  "q016_lord_of_the_camp": {
+   "name": "Lord of the Camp",
+   "giver": "hunter",
+   "category": "Village",
+   "level": 8,
+   "requires": [
+    "q006_break_the_camp"
+   ],
+   "summary": "The goblins have a lord in the great camp in the east. While he stands, they will always come back.",
+   "objectives": [
+    {
+     "type": "visit",
+     "target": "Goblin Camp",
+     "count": 1,
+     "label": "Find the great camp"
+    },
+    {
+     "type": "kill",
+     "target": "goblin_lord",
+     "count": 1,
+     "label": "Defeat the Goblin Lord"
+    }
+   ],
+   "rewards": {
+    "exp": 1100,
+    "gold": 180,
+    "items": {
+     "health_potion": 3
+    },
+    "attributes": {
+     "magic_attack": 2,
+     "attack": 2
+    }
+   },
+   "offer": [
+    "We cut the grass and left the root. There is a bigger camp, further east, with a wall around it. And a lord.",
+    "Do not run in at the front. Thin them out, then take him."
+   ],
+   "progress": "The great Goblin Camp is in the far east, past the outpost.",
+   "complete": [
+    "The lord himself. I have hunted here for thirty years and I would not have tried it.",
+    "He wore a king's coin on his neck, you say? Goblins do not get those by trading."
+   ]
+  },
+  "q017_what_the_stones_say": {
+   "name": "What the Stones Say",
+   "giver": "elder",
+   "category": "Main Story",
+   "level": 10,
+   "requires": [
+    "q008_the_ancient_beast"
+   ],
+   "summary": "The guardians were set to watch the beast by the people who raised the old stones. Osric wants to know what they wrote.",
+   "objectives": [
+    {
+     "type": "find",
+     "target": "ruin_wall",
+     "count": 1,
+     "label": "Read the wall in the Old Forest Ruins",
+     "x": 928,
+     "y": 552,
+     "title": "The Old Wall",
+     "text": [
+      "The letters are worn, but the pictures are not. A crowd stands in a ring, and in the middle someone kneels.",
+      "The crowd is putting a crown on the one who kneels. Nobody in the picture sits on a throne."
+     ]
+    },
+    {
+     "type": "find",
+     "target": "altar_stone",
+     "count": 1,
+     "label": "Read the altar at the Standing Stones",
+     "x": 6080,
+     "y": 2604,
+     "title": "The Altar Stone",
+     "text": [
+      "\"Whoever would wear it must first carry the water, the wood and the wounded.\"",
+      "Below it is an empty hollow, round, as wide as a head. Something was taken from here long ago."
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 1550,
+    "gold": 200,
+    "items": {
+     "mana_potion": 3
+    },
+    "attributes": {
+     "magic_attack": 3,
+     "attack": 3
+    }
+   },
+   "offer": [
+    "You killed what they could only chain. Now I would like to know who they were.",
+    "There is writing in the ruins to the north-west, and on the altar of the Standing Stones in the east. My legs will not take me. Yours will."
+   ],
+   "progress": "The ruins are in the north-west of the forest. The Standing Stones are in the far east, south of the goblin camp.",
+   "complete": [
+    "So the crown was once given, and not inherited. No wonder nobody at court talks about it.",
+    "I will write this down and hide it well. You should forget that you read it, until you need it."
+   ]
+  },
+  "q018_teeth_in_the_dark": {
+   "name": "Teeth in the Dark",
+   "giver": "hunter",
+   "category": "Village",
+   "level": 11,
+   "requires": [
+    "q008_the_ancient_beast"
+   ],
+   "summary": "With the beast dead, something hungrier has taken the wolf territory. Bram has seen tracks as wide as his hand.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "dire_wolf",
+     "count": 6,
+     "label": "Defeat Dire Wolves"
+    },
+    {
+     "type": "kill",
+     "target": "old_greyfang",
+     "count": 1,
+     "label": "Defeat Old Greyfang"
+    }
+   ],
+   "rewards": {
+    "exp": 1780,
+    "gold": 210,
+    "items": {
+     "health_potion": 3
+    },
+    "attributes": {
+     "hp": 15,
+     "vitality": 1
+    }
+   },
+   "offer": [
+    "You killed the biggest thing in the forest, and now everything else wants its place.",
+    "Dire wolves. They came down from the mountains. The old one with the grey muzzle leads them. Go by day."
+   ],
+   "progress": "The dire wolves hold the Wolf Territory, north-east of the village.",
+   "complete": [
+    "Greyfang. My father had a scar from that one. He would have bought you a drink.",
+    "Wear his strength well."
+   ],
+   "spawns": [
+    {
+     "enemy": "forest_wolf",
+     "tag": "dire_wolf",
+     "name": "Dire Wolf",
+     "level": [
+      11,
+      13
+     ],
+     "rect": [
+      2480,
+      130,
+      860,
+      560
+     ],
+     "count": 6,
+     "scale": 1.2,
+     "clear": true,
+     "tint": [
+      0.72,
+      0.74,
+      0.86
+     ]
+    },
+    {
+     "enemy": "forest_wolf",
+     "tag": "old_greyfang",
+     "name": "Old Greyfang",
+     "level": [
+      14,
+      14
+     ],
+     "rect": [
+      2820,
+      200,
+      240,
+      200
+     ],
+     "count": 1,
+     "scale": 1.6,
+     "unique": true,
+     "hp": 2.2,
+     "attack": 1.15,
+     "exp": 4,
+     "pale": 0.45
+    }
+   ]
+  },
+  "q019_questions_at_the_door": {
+   "name": "Questions at the Door",
+   "giver": "villager_2",
+   "category": "Main Story",
+   "level": 12,
+   "requires": [
+    "q013_the_missing_cart",
+    "q017_what_the_stones_say"
+   ],
+   "summary": "The king's collectors ask for more than gold. Find out what they asked the others.",
+   "objectives": [
+    {
+     "type": "talk",
+     "target": "shopkeeper",
+     "count": 1,
+     "label": "Ask Tansy",
+     "text": [
+      "The collectors? They paid for bread, for once. Then they asked how many people your age live in Ashbrook.",
+      "I said I sell bread, not names. They did not like that."
+     ]
+    },
+    {
+     "type": "talk",
+     "target": "farmer",
+     "count": 1,
+     "label": "Ask Hale",
+     "text": [
+      "They wanted to know who came here in the winter of the long snow. That was the winter you were a baby.",
+      "I told them nobody comes to Ashbrook. Which is nearly true."
+     ]
+    },
+    {
+     "type": "talk",
+     "target": "mother",
+     "count": 1,
+     "label": "Ask your mother",
+     "text": [
+      "They asked that? In those words?",
+      "Listen to me, love. If a man in red ever asks your age, you do not know it. Promise me."
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 2030,
+    "gold": 160,
+    "items": {
+     "health_potion": 2,
+     "mana_potion": 2
+    }
+   },
+   "offer": [
+    "You remember the red cloth in my cart. I kept my ears open since then. The collectors are not only counting coins.",
+    "Ask Tansy. Ask Hale. And ask your mother, she went quite white when I told her."
+   ],
+   "progress": "Talk to Tansy, Hale and your mother. They have a gold mark while they have something to tell you.",
+   "complete": [
+    "A person of your age, who came in the winter of the long snow. That is what they want.",
+    "I do not know who that is. And if I did, I would not say it out loud."
+   ]
+  },
+  "q020_the_ploughbreaker": {
+   "name": "The Ploughbreaker",
+   "giver": "farmer",
+   "category": "Village",
+   "level": 13,
+   "requires": [
+    "q014_lights_at_the_mill"
+   ],
+   "summary": "A herd of iron-hided boars has come over the hills, and their leader has already eaten a plough.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "ironhide_boar",
+     "count": 6,
+     "label": "Defeat Ironhide Boars"
+    },
+    {
+     "type": "kill",
+     "target": "ploughbreaker",
+     "count": 1,
+     "label": "Defeat the Ploughbreaker"
+    }
+   ],
+   "rewards": {
+    "exp": 2290,
+    "gold": 230,
+    "items": {
+     "tusk_charm": 1,
+     "health_potion": 2
+    },
+    "attributes": {
+     "defense": 3
+    }
+   },
+   "offer": [
+    "It ate my plough. Not broke it. Ate it. I am still not over it.",
+    "They are in the wild land east of my fields. The big one has a tusk like a scythe."
+   ],
+   "progress": "The ironhide boars are in the Eastern Wilds, by the lake, east of Hale Farm.",
+   "complete": [
+    "Gone? All of them? Then I will buy a new plough and name it after you."
+   ],
+   "spawns": [
+    {
+     "enemy": "wild_boar",
+     "tag": "ironhide_boar",
+     "name": "Ironhide Boar",
+     "level": [
+      13,
+      15
+     ],
+     "rect": [
+      3560,
+      1740,
+      420,
+      440
+     ],
+     "count": 6,
+     "scale": 1.2,
+     "clear": true,
+     "tint": [
+      0.66,
+      0.7,
+      0.78
+     ]
+    },
+    {
+     "enemy": "wild_boar",
+     "tag": "ploughbreaker",
+     "name": "The Ploughbreaker",
+     "level": [
+      16,
+      16
+     ],
+     "rect": [
+      3640,
+      2200,
+      240,
+      160
+     ],
+     "count": 1,
+     "scale": 1.7,
+     "unique": true,
+     "tint": [
+      0.6,
+      0.6,
+      0.68
+     ],
+     "hp": 2.2,
+     "attack": 1.15,
+     "exp": 4
+    }
+   ]
+  },
+  "q021_iron_for_the_gate": {
+   "name": "Iron for the Gate",
+   "giver": "blacksmith",
+   "category": "Village",
+   "level": 14,
+   "requires": [
+    "q009_ore_for_the_forge"
+   ],
+   "summary": "Brannoc wants to strengthen the village gates. The iron is in the Copper Hills, and so are the raiders.",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "iron_ore",
+     "count": 8,
+     "label": "Mine Iron Ore"
+    },
+    {
+     "type": "kill",
+     "target": "hill_raider",
+     "count": 6,
+     "label": "Defeat Hill Raiders"
+    }
+   ],
+   "rewards": {
+    "exp": 2570,
+    "gold": 260,
+    "items": {
+     "health_potion": 3
+    },
+    "attributes": {
+     "magic_attack": 3,
+     "attack": 3
+    }
+   },
+   "offer": [
+    "Those gates will stop a wolf. They will not stop what I hear is coming. I want iron on them, thick as my thumb.",
+    "Eight pieces of ore. There are raiders in the hills now, so bring your fire as well as your pick."
+   ],
+   "progress": "Iron lies in the Copper Hills, south of the village.",
+   "complete": [
+    "Good ore. Heavy. The next one who kicks our gate will limp home.",
+    "Here, I had a little silver left over. It will hold a charm."
+   ],
+   "spawns": [
+    {
+     "enemy": "goblin_warrior",
+     "tag": "hill_raider",
+     "name": "Hill Raider",
+     "level": [
+      14,
+      16
+     ],
+     "rect": [
+      2260,
+      2820,
+      900,
+      430
+     ],
+     "count": 6,
+     "scale": 1.12,
+     "clear": true,
+     "tint": [
+      0.95,
+      0.78,
+      0.7
+     ]
+    }
+   ],
+   "consume": true
+  },
+  "q022_the_mushroom_mother": {
+   "name": "The Mushroom Mother",
+   "giver": "shopkeeper",
+   "category": "Village",
+   "level": 15,
+   "requires": [
+    "q012_bitter_medicine"
+   ],
+   "summary": "The river tastes wrong. Tansy traces it to Mushroom Hollow, where the slimes have grown fat and purple.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "blight_slime",
+     "count": 8,
+     "label": "Defeat Blight Slimes"
+    },
+    {
+     "type": "kill",
+     "target": "mushroom_mother",
+     "count": 1,
+     "label": "Defeat the Mushroom Mother"
+    },
+    {
+     "type": "gather",
+     "target": "medicinal_herb",
+     "count": 6,
+     "label": "Bring Medicinal Herbs"
+    }
+   ],
+   "rewards": {
+    "exp": 2860,
+    "gold": 260,
+    "items": {
+     "health_potion": 4,
+     "mana_potion": 3
+    },
+    "attributes": {
+     "mp": 20,
+     "magic_defense": 3
+    }
+   },
+   "offer": [
+    "Three people with stomach pains this week, and none of them ate my pies. It is the water.",
+    "It comes from Mushroom Hollow. Burn out whatever lives there, and bring me herbs for the sick."
+   ],
+   "progress": "Mushroom Hollow is far to the south-east.",
+   "complete": [
+    "The water is clear again. I will never look at a mushroom the same way."
+   ],
+   "spawns": [
+    {
+     "enemy": "green_slime",
+     "tag": "blight_slime",
+     "name": "Blight Slime",
+     "level": [
+      15,
+      17
+     ],
+     "rect": [
+      4480,
+      3600,
+      640,
+      600
+     ],
+     "count": 8,
+     "scale": 1.4,
+     "clear": true,
+     "tint": [
+      0.85,
+      0.62,
+      1.0
+     ]
+    },
+    {
+     "enemy": "green_slime",
+     "tag": "mushroom_mother",
+     "name": "The Mushroom Mother",
+     "level": [
+      18,
+      18
+     ],
+     "rect": [
+      4700,
+      3820,
+      240,
+      200
+     ],
+     "count": 1,
+     "scale": 2.6,
+     "unique": true,
+     "tint": [
+      0.8,
+      0.5,
+      0.95
+     ],
+     "hp": 4.5,
+     "attack": 1.15,
+     "exp": 4
+    }
+   ],
+   "consume": true
+  },
+  "q023_the_fallen_watch": {
+   "name": "The Fallen Watch",
+   "giver": "hunter",
+   "category": "Main Story",
+   "level": 17,
+   "requires": [
+    "q016_lord_of_the_camp",
+    "q019_questions_at_the_door"
+   ],
+   "summary": "The Fallen Watch once guarded the south for the crown. One night its soldiers all left. Bram wants to know why.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "watch_breaker",
+     "count": 8,
+     "label": "Clear the Fallen Watch"
+    },
+    {
+     "type": "find",
+     "target": "watch_log",
+     "count": 1,
+     "label": "Find the captain's log",
+     "x": 6426,
+     "y": 3512,
+     "title": "The Captain's Log",
+     "text": [
+      "\"Winter of the long snow, ninth night. By order of the palace the watch leaves its post. We are to look for a woman and a newborn child.\"",
+      "\"I have sent the men the wrong way. May the king forgive me. May the child live.\""
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 3490,
+    "gold": 320,
+    "items": {
+     "health_potion": 4
+    },
+    "attributes": {
+     "magic_attack": 4,
+     "attack": 4
+    }
+   },
+   "offer": [
+    "I served at the Fallen Watch, before I was a hunter. Forty men. One night in the long snow we got an order and marched away.",
+    "I was never told what we were looking for. The captain kept a log. Go and read it for me."
+   ],
+   "progress": "The Fallen Watch is in the far south-east corner of the forest.",
+   "complete": [
+    "A woman and a child. So that is why he sent us north, when all the tracks went west. To Ashbrook.",
+    "I will tell you something. I do not want to know more. And you should talk to your mother."
+   ],
+   "spawns": [
+    {
+     "enemy": "goblin_warrior",
+     "tag": "watch_breaker",
+     "name": "Watchbreaker",
+     "level": [
+      17,
+      19
+     ],
+     "rect": [
+      5990,
+      3340,
+      580,
+      500
+     ],
+     "count": 8,
+     "scale": 1.15,
+     "clear": true,
+     "tint": [
+      0.78,
+      0.82,
+      0.95
+     ]
+    }
+   ]
+  },
+  "q024_the_box_by_the_river": {
+   "name": "The Box by the River",
+   "giver": "mother",
+   "category": "Main Story",
+   "level": 18,
+   "requires": [
+    "q023_the_fallen_watch"
+   ],
+   "summary": "Your mother buried a box by the river the winter she came to Ashbrook. She asks you to bring it home, unopened.",
+   "objectives": [
+    {
+     "type": "find",
+     "target": "buried_box",
+     "count": 1,
+     "label": "Dig by the shrine near the Fishers' Bank",
+     "x": 1274,
+     "y": 3366,
+     "title": "A Small Iron Box",
+     "text": [
+      "It is no bigger than a loaf of bread, and it is locked. Something soft shifts inside when you lift it.",
+      "On the lid is a crown with no jewels in it. Someone tried to file it off, and stopped."
+     ]
+    },
+    {
+     "type": "gather",
+     "target": "medicinal_herb",
+     "count": 4,
+     "label": "Bring Medicinal Herbs"
+    }
+   ],
+   "rewards": {
+    "exp": 3820,
+    "gold": 150,
+    "items": {
+     "health_potion": 3
+    },
+    "attributes": {
+     "hp": 25,
+     "vitality": 2
+    }
+   },
+   "offer": [
+    "Bram has been talking to you. I can see it in how you stand.",
+    "There is a box, by the little shrine near the Fishers' Bank. I put it there the winter I came here. Bring it home, love. And do not open it."
+   ],
+   "progress": "The shrine stands near the Fishers' Bank, far down the river in the south-west.",
+   "complete": [
+    "You did not open it. Thank you.",
+    "It is a blanket. Only a blanket. One day I will tell you whose it was. Not today. Today you are mine."
+   ],
+   "consume": true
+  },
+  "q025_the_second_waking": {
+   "name": "The Second Waking",
+   "giver": "elder",
+   "category": "Village",
+   "level": 20,
+   "requires": [
+    "q017_what_the_stones_say"
+   ],
+   "summary": "More guardians have risen in the grove, older than the first. One of them carries a light in its chest.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "elder_guardian",
+     "count": 6,
+     "label": "Defeat Elder Guardians"
+    },
+    {
+     "type": "kill",
+     "target": "heartwood_warden",
+     "count": 1,
+     "label": "Defeat the Heartwood Warden"
+    },
+    {
+     "type": "gather",
+     "target": "guardian_fragment",
+     "count": 3,
+     "label": "Bring Guardian Fragments"
+    }
+   ],
+   "rewards": {
+    "exp": 4540,
+    "gold": 400,
+    "items": {
+     "mana_potion": 4,
+     "health_potion": 3
+    },
+    "attributes": {
+     "magic_attack": 5,
+     "attack": 5
+    }
+   },
+   "offer": [
+    "The grove is awake again, and it is not the beast this time. They are walking in rings, as if they looked for someone.",
+    "Fell them, and bring me three shards. I want to see what is written inside."
+   ],
+   "progress": "The Guardian Grove lies in the north, between the wolves and the beast's den.",
+   "complete": [
+    "The same word in every shard. \"Return.\" They were not guarding against something. They were waiting for it.",
+    "They woke when you came of age. I am sure that means nothing."
+   ],
+   "spawns": [
+    {
+     "enemy": "forest_guardian",
+     "tag": "elder_guardian",
+     "name": "Elder Guardian",
+     "level": [
+      20,
+      22
+     ],
+     "rect": [
+      3400,
+      170,
+      620,
+      470
+     ],
+     "count": 6,
+     "scale": 1.08,
+     "clear": true,
+     "tint": [
+      0.78,
+      0.95,
+      0.8
+     ],
+     "hp": 0.8
+    },
+    {
+     "enemy": "forest_guardian",
+     "tag": "heartwood_warden",
+     "name": "The Heartwood Warden",
+     "level": [
+      23,
+      23
+     ],
+     "rect": [
+      3620,
+      300,
+      220,
+      160
+     ],
+     "count": 1,
+     "scale": 1.4,
+     "unique": true,
+     "tint": [
+      1.0,
+      0.86,
+      0.62
+     ],
+     "hp": 2.2,
+     "attack": 1.15,
+     "exp": 4
+    }
+   ],
+   "consume": true
+  },
+  "q026_the_red_warband": {
+   "name": "The Red Warband",
+   "giver": "hunter",
+   "category": "Village",
+   "level": 22,
+   "requires": [
+    "q023_the_fallen_watch"
+   ],
+   "summary": "Goblins in red paint hold the great camp again, and their weapons carry the smith's mark of the capital.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "red_goblin",
+     "count": 10,
+     "label": "Defeat Red Warband Goblins"
+    },
+    {
+     "type": "kill",
+     "target": "red_warlord",
+     "count": 1,
+     "label": "Defeat the Red Warlord"
+    }
+   ],
+   "rewards": {
+    "exp": 5310,
+    "gold": 450,
+    "items": {
+     "health_potion": 5
+    },
+    "attributes": {
+     "magic_attack": 5,
+     "attack": 5,
+     "defense": 3
+    }
+   },
+   "offer": [
+    "New goblins in the old camp. Red paint, drilled like soldiers. And their steel is better than ours.",
+    "Someone arms them. Take their warlord down, and look at what he carries."
+   ],
+   "progress": "The Red Warband holds the great Goblin Camp in the far east.",
+   "complete": [
+    "The mark of the royal armoury. So the crown pays goblins to burn its own villages.",
+    "They cannot find who they look for. So they want everyone here to run, and see who does."
+   ],
+   "spawns": [
+    {
+     "enemy": "goblin_warrior",
+     "tag": "red_goblin",
+     "name": "Red Warband Goblin",
+     "level": [
+      22,
+      24
+     ],
+     "rect": [
+      5620,
+      1060,
+      900,
+      520
+     ],
+     "count": 10,
+     "scale": 1.12,
+     "clear": true,
+     "tint": [
+      1.0,
+      0.62,
+      0.56
+     ]
+    },
+    {
+     "enemy": "goblin_lord",
+     "tag": "red_warlord",
+     "name": "The Red Warlord",
+     "level": [
+      24,
+      24
+     ],
+     "rect": [
+      5960,
+      1130,
+      240,
+      170
+     ],
+     "count": 1,
+     "scale": 1.0,
+     "unique": true,
+     "tint": [
+      1.0,
+      0.68,
+      0.6
+     ]
+    }
+   ]
+  },
+  "q027_no_more_tithe": {
+   "name": "No More Tithe",
+   "giver": "villager_2",
+   "category": "Main Story",
+   "level": 24,
+   "requires": [
+    "q026_the_red_warband"
+   ],
+   "summary": "The king's collectors are on their way again. This time Ashbrook says no, and somebody has to stand in front.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "tax_collectors",
+     "count": 1,
+     "label": "Refuse the collectors and beat them"
+    }
+   ],
+   "rewards": {
+    "exp": 6130,
+    "gold": 500,
+    "items": {
+     "health_potion": 5,
+     "mana_potion": 3
+    },
+    "attributes": {
+     "hp": 30,
+     "vitality": 2
+    }
+   },
+   "offer": [
+    "Everyone met in the hall last night. All of us. We will not pay the next tax. Not one coin.",
+    "They will come down the north road, by day. When they ask you, refuse. We stand behind you. Quite far behind you."
+   ],
+   "progress": "The collectors come by the north road during the day. When they ask for the tax, refuse and fight.",
+   "complete": [
+    "I saw a king's guard run. I will tell that to my grandchildren.",
+    "One of them looked at you very strangely before he fell. As if he knew your face."
+   ]
+  },
+  "q028_the_pale_beast": {
+   "name": "The Pale Beast",
+   "giver": "elder",
+   "category": "Main Story",
+   "level": 26,
+   "requires": [
+    "q025_the_second_waking"
+   ],
+   "summary": "The den is not empty. The beast had a mate, white as bone, and it has come to look for its killer.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "pale_beast",
+     "count": 1,
+     "label": "Defeat the Pale Beast"
+    }
+   ],
+   "rewards": {
+    "exp": 7020,
+    "gold": 700,
+    "items": {
+     "health_potion": 5,
+     "mana_potion": 5
+    },
+    "attributes": {
+     "magic_attack": 6,
+     "attack": 6,
+     "magic_defense": 4
+    }
+   },
+   "offer": [
+    "Bram found tracks at the den. The same feet, but larger. I should have known. Such things do not live alone.",
+    "You are stronger than you were. So is this one."
+   ],
+   "progress": "The Ancient Beast Den is at the far north-east, past the grove.",
+   "complete": [
+    "Twice now. In the old days they would have made a song of it, and then a ring around you, and a crown.",
+    "Forgive me. I read too many old stones."
+   ],
+   "spawns": [
+    {
+     "enemy": "ancient_beast",
+     "tag": "pale_beast",
+     "name": "The Pale Beast",
+     "level": [
+      27,
+      27
+     ],
+     "rect": [
+      4672,
+      352,
+      320,
+      160
+     ],
+     "count": 1,
+     "scale": 1.12,
+     "unique": true,
+     "pale": 0.85
+    },
+    {
+     "enemy": "forest_wolf",
+     "tag": "bone_wolf",
+     "name": "Bone Wolf",
+     "level": [
+      25,
+      27
+     ],
+     "rect": [
+      4500,
+      300,
+      700,
+      300
+     ],
+     "count": 4,
+     "scale": 1.2,
+     "clear": false,
+     "pale": 0.7
+    }
+   ]
+  },
+  "q029_open_the_west_road": {
+   "name": "Open the West Road",
+   "giver": "villager_2",
+   "category": "Main Story",
+   "level": 28,
+   "requires": [
+    "q027_no_more_tithe"
+   ],
+   "summary": "It is time to clear the rockfall. The village needs timber and iron for the work, and nobody who disturbs it.",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "wood",
+     "count": 12,
+     "label": "Bring Wood for the props"
+    },
+    {
+     "type": "gather",
+     "target": "iron_ore",
+     "count": 8,
+     "label": "Bring Iron Ore for the tools"
+    },
+    {
+     "type": "kill",
+     "target": "road_reaver",
+     "count": 10,
+     "label": "Defeat Road Reavers"
+    }
+   ],
+   "rewards": {
+    "exp": 7960,
+    "gold": 800,
+    "items": {
+     "health_potion": 6
+    },
+    "attributes": {
+     "magic_attack": 6,
+     "attack": 6,
+     "defense": 4
+    }
+   },
+   "offer": [
+    "Half a mountain fell on my road. I have looked at it for a year. Now I think it was pushed.",
+    "Bring me wood and iron, and clear out the reavers in the wilds. They sell every cart they hear of. Then we dig."
+   ],
+   "progress": "Wood lies at the forest's edge, iron in the Copper Hills. The reavers camp in the Eastern Wilds, south of the lake.",
+   "complete": [
+    "There were drill holes in the rock. The crown closed this road itself, the week the search ended.",
+    "Well. It is open now. Nearly. One more week, and you can walk to Valedorn."
+   ],
+   "spawns": [
+    {
+     "enemy": "goblin_warrior",
+     "tag": "road_reaver",
+     "name": "Road Reaver",
+     "level": [
+      27,
+      30
+     ],
+     "rect": [
+      4380,
+      2060,
+      860,
+      700
+     ],
+     "count": 10,
+     "scale": 1.18,
+     "clear": true,
+     "tint": [
+      0.72,
+      0.74,
+      0.8
+     ]
+    }
+   ],
+   "consume": true
+  },
+  "q030_a_letter_with_a_crown": {
+   "name": "A Letter with a Crown",
+   "giver": "elder",
+   "category": "Main Story",
+   "level": 30,
+   "requires": [
+    "q028_the_pale_beast",
+    "q029_open_the_west_road",
+    "q024_the_box_by_the_river"
+   ],
+   "summary": "A royal rider left a letter with your name on it. Before you answer the king, speak with the people who raised you.",
+   "objectives": [
+    {
+     "type": "talk",
+     "target": "hunter",
+     "count": 1,
+     "label": "Say goodbye to Bram",
+     "text": [
+      "So you are going. Good. A bow that is never drawn goes slack.",
+      "If they ask who taught you to watch before you strike, tell them. I would like them to worry."
+     ]
+    },
+    {
+     "type": "talk",
+     "target": "villager_1",
+     "count": 1,
+     "label": "Visit Wenna",
+     "text": [
+      "I made you a travelling cloak. The thread in the hem is gold. I found it on a blanket, once, and I kept the end.",
+      "Show it to nobody until you know who is looking."
+     ]
+    },
+    {
+     "type": "talk",
+     "target": "mother",
+     "count": 1,
+     "label": "Talk to your mother",
+     "text": [
+      "I always knew that road would open one day.",
+      "Everything I told you about your father is true, except his name. When you stand in the castle, look at the paintings. Then come home and ask me again."
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 8960,
+    "gold": 1000,
+    "items": {
+     "health_potion": 8,
+     "mana_potion": 8
+    },
+    "attributes": {
+     "magic_attack": 8,
+     "attack": 8,
+     "hp": 40
+    }
+   },
+   "offer": [
+    "A rider came at dawn, with a letter. For you, by name. The king wishes to meet the hero of Ashbrook.",
+    "An invitation from the crown is not a question. But say your farewells first. And listen well to what they tell you."
+   ],
+   "progress": "Talk to Bram, Wenna and your mother.",
+   "complete": [
+    "Then you are ready. The west road leads to Valedorn, and to every answer we could not give you.",
+    "Whatever they call you there, remember who carried the water here. Go well, child of Ashbrook."
+   ]
+  },
+  "k01_the_gates_of_valedorn": {
+   "name": "The Gates of Valedorn",
+   "giver": "",
+   "from": "the king's herald",
+   "category": "Main Story",
+   "level": 30,
+   "soon": true,
+   "requires": [],
+   "summary": "The road is open. Walk to the capital, show the letter at the gate, and see a real city for the first time.",
+   "objectives": [],
+   "rewards": {}
+  },
+  "k02_a_name_in_the_guild_book": {
+   "name": "A Name in the Guild Book",
+   "giver": "",
+   "from": "the guild master",
+   "category": "Guild",
+   "level": 31,
+   "soon": true,
+   "requires": [],
+   "summary": "The Adventurers Guild takes anyone who can prove themselves. Take your first contract in the lands around the city.",
+   "objectives": [],
+   "rewards": {}
+  },
+  "k03_the_kings_table": {
+   "name": "The King's Table",
+   "giver": "",
+   "from": "the king",
+   "category": "Royal",
+   "level": 34,
+   "soon": true,
+   "requires": [],
+   "summary": "Dine in the castle. The king thanks you for Ashbrook, and looks at you a moment too long.",
+   "objectives": [],
+   "rewards": {}
+  },
+  "k04_the_long_gallery": {
+   "name": "The Long Gallery",
+   "giver": "",
+   "from": "a castle maid",
+   "category": "Main Story",
+   "level": 36,
+   "soon": true,
+   "requires": [],
+   "summary": "Your mother told you to look at the paintings. One of them has been turned to the wall.",
+   "objectives": [],
+   "rewards": {}
+  },
+  "k05_the_cell_below": {
+   "name": "The Cell Below",
+   "giver": "",
+   "from": "nobody you can see",
+   "category": "Main Story",
+   "level": 38,
+   "soon": true,
+   "requires": [],
+   "summary": "Someone at court wants you gone. Wake in a cell, find your things, and be out before sunrise.",
+   "objectives": [],
+   "rewards": {}
+  },
+  "k06_the_unwritten_name": {
+   "name": "The Unwritten Name",
+   "giver": "",
+   "from": "your mother",
+   "category": "Main Story",
+   "level": 40,
+   "soon": true,
+   "requires": [],
+   "summary": "Go home and ask again. It is time to learn who you really are.",
+   "objectives": [],
+   "rewards": {}
+  },
+  "k07_five_banners": {
+   "name": "Five Banners",
+   "giver": "",
+   "from": "the elder of each land",
+   "category": "Royal",
+   "level": 44,
+   "soon": true,
+   "requires": [],
+   "summary": "A name alone is worth nothing. Win the trust of the people in every land around the kingdom.",
+   "objectives": [],
+   "rewards": {}
+  },
+  "k08_the_forgotten_king": {
+   "name": "The Forgotten King",
+   "giver": "",
+   "from": "the old stones",
+   "category": "Main Story",
+   "level": 48,
+   "soon": true,
+   "requires": [],
+   "summary": "The first crown was taken from its altar and hidden with the king who stole it. He is still wearing it.",
+   "objectives": [],
+   "rewards": {}
+  },
+  "k09_the_unwritten_crown": {
+   "name": "The Unwritten Crown",
+   "giver": "",
+   "from": "the people of Valedorn",
+   "category": "Main Story",
+   "level": 50,
+   "soon": true,
+   "requires": [],
+   "summary": "The ring is drawn and the crown is in your hands. Wear it, share it, or break it. How the story ends is yours to write.",
+   "objectives": [],
+   "rewards": {}
+  },
+  "n01_the_light_in_the_well": {
+   "name": "The Light in the Well",
+   "giver": "villager_3",
+   "category": "Night",
+   "level": 3,
+   "requires": [],
+   "summary": "Pell has seen a light at the bottom of the village well. It is only there after dark, and nobody believes it.",
+   "objectives": [
+    {
+     "type": "find",
+     "target": "well_light",
+     "count": 1,
+     "label": "Look into the well after dark",
+     "x": 1792,
+     "y": 1912,
+     "title": "The Light in the Well",
+     "text": [
+      "Far below, something small and gold catches the lamplight. You fish it up with the bucket.",
+      "It is a button. A crown is stamped on it, and a bit of red thread still hangs from the back."
+     ],
+     "night": true
+    }
+   ],
+   "rewards": {
+    "exp": 240,
+    "gold": 40,
+    "items": {
+     "mana_potion": 1
+    }
+   },
+   "offer": [
+    "Do not laugh. There is a light in the well. Every night. I told Master Brannoc and he sent me to bed.",
+    "It is gone by day. Would you look, after dark? The well is inside the gates, so it is safe. Probably."
+   ],
+   "progress": "The well stands on the village square. The light shows only after dark, from 6 PM.",
+   "complete": [
+    "A button! Only a button. It must have caught the light of the lamps.",
+    "A crown on it, though. Who in Ashbrook would own a button like that?"
+   ]
+  },
+  "n02_moonpetals": {
+   "name": "Moonpetals",
+   "giver": "villager_1",
+   "category": "Night",
+   "level": 5,
+   "requires": [
+    "q011_wool_and_wolves"
+   ],
+   "summary": "Moonpetals open only after dark. Wenna needs five of them for a blue that does not fade.",
+   "objectives": [
+    {
+     "type": "pick",
+     "target": "moonpetal",
+     "count": 5,
+     "label": "Pick Moonpetals after dark",
+     "places": [
+      [
+       1010,
+       1330
+      ],
+      [
+       1240,
+       1250
+      ],
+      [
+       1500,
+       1180
+      ],
+      [
+       1330,
+       960
+      ],
+      [
+       1720,
+       1010
+      ],
+      [
+       2010,
+       1180
+      ],
+      [
+       2230,
+       1040
+      ]
+     ],
+     "night": true
+    }
+   ],
+   "rewards": {
+    "exp": 520,
+    "gold": 90,
+    "items": {
+     "health_potion": 2
+    }
+   },
+   "offer": [
+    "There is a flower that opens only at night. Moonpetal. It makes a blue that lasts longer than the cloth.",
+    "They grow in the grass north of the village. But the gates shut at six, so be outside before then, and take care until morning."
+   ],
+   "progress": "Moonpetals glow in the grasslands north of the village, from 6 PM to 6 AM. Leave before the gates close.",
+   "complete": [
+    "Oh, look at that colour. I have seen it only once before, on a blanket.",
+    "Here, and stay in your bed tonight."
+   ]
+  },
+  "n03_the_howling_hour": {
+   "name": "The Howling Hour",
+   "giver": "hunter",
+   "category": "Night",
+   "level": 9,
+   "requires": [
+    "q006_break_the_camp"
+   ],
+   "summary": "A pack comes out only at night and circles the walls. Bram wants it gone before somebody forgets the hour.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "night_wolf",
+     "count": 6,
+     "label": "Hunt Night Wolves after dark",
+     "night": true
+    }
+   ],
+   "rewards": {
+    "exp": 1250,
+    "gold": 140,
+    "items": {
+     "health_potion": 3
+    },
+    "attributes": {
+     "agility": 2
+    }
+   },
+   "offer": [
+    "You hear them, don't you? Every night, all the way round the wall. By day there is not one track.",
+    "Be outside when the gates shut. They will find you. That is the easy part."
+   ],
+   "progress": "Night Wolves run in the grasslands north of the village, only from 6 PM to 6 AM.",
+   "complete": [
+    "It was quiet last night. I could not sleep, it was so quiet.",
+    "You spent a night outside the wall and came back. Not many can say that."
+   ],
+   "spawns": [
+    {
+     "enemy": "forest_wolf",
+     "tag": "night_wolf",
+     "name": "Night Wolf",
+     "level": [
+      9,
+      10
+     ],
+     "rect": [
+      1500,
+      960,
+      1300,
+      420
+     ],
+     "count": 6,
+     "scale": 1.1,
+     "clear": false,
+     "tint": [
+      0.5,
+      0.54,
+      0.78
+     ],
+     "night": true
+    }
+   ]
+  },
+  "n04_the_grave_robbers": {
+   "name": "The Grave Robbers",
+   "giver": "elder",
+   "category": "Night",
+   "level": 16,
+   "requires": [
+    "q015_the_nameless_grave"
+   ],
+   "summary": "Somebody digs in the Old Graveyard after dark, and always beside the stone without a name.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "grave_robber",
+     "count": 6,
+     "label": "Catch the Grave Robbers after dark",
+     "night": true
+    },
+    {
+     "type": "find",
+     "target": "robbers_order",
+     "count": 1,
+     "label": "Search the robbers' lantern light",
+     "x": 1786,
+     "y": 3850,
+     "title": "A Folded Order",
+     "text": [
+      "\"Forty gold for whatever lies under the stone with the crown. Bring it by night and show it to no one.\"",
+      "There is no name under it. Only a red wax seal, broken in half."
+     ],
+     "night": true
+    }
+   ],
+   "rewards": {
+    "exp": 3170,
+    "gold": 290,
+    "items": {
+     "health_potion": 4
+    },
+    "attributes": {
+     "magic_attack": 3,
+     "attack": 3
+    }
+   },
+   "offer": [
+    "Fresh earth in the graveyard, three mornings in a row. Always beside the same stone.",
+    "Goblins do not care for the dead. Somebody pays them. Go after dark, when they work."
+   ],
+   "progress": "The Old Graveyard is far to the south. The robbers come only after dark, from 6 PM to 6 AM.",
+   "complete": [
+    "A seal from the palace. And they found nothing, because nothing is buried there. That grave has always been empty.",
+    "It was made so that someone would believe a child had died. Now you know more than is good for you."
+   ],
+   "spawns": [
+    {
+     "enemy": "goblin_scout",
+     "tag": "grave_robber",
+     "name": "Grave Robber",
+     "level": [
+      16,
+      17
+     ],
+     "rect": [
+      1400,
+      3720,
+      500,
+      400
+     ],
+     "count": 6,
+     "scale": 1.08,
+     "clear": false,
+     "tint": [
+      0.62,
+      0.66,
+      0.8
+     ],
+     "night": true
+    }
+   ]
+  },
+  "n05_the_black_howler": {
+   "name": "The Black Howler",
+   "giver": "hunter",
+   "category": "Night",
+   "level": 19,
+   "requires": [
+    "q018_teeth_in_the_dark",
+    "n03_the_howling_hour"
+   ],
+   "summary": "Greyfang had a brother. It is black, it hunts only after dark, and it is following your tracks.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "shadow_wolf",
+     "count": 6,
+     "label": "Hunt Shadow Wolves after dark",
+     "night": true
+    },
+    {
+     "type": "kill",
+     "target": "black_howler",
+     "count": 1,
+     "label": "Defeat the Black Howler after dark",
+     "night": true
+    }
+   ],
+   "rewards": {
+    "exp": 4170,
+    "gold": 380,
+    "items": {
+     "health_potion": 4,
+     "mana_potion": 2
+    },
+    "attributes": {
+     "magic_attack": 4,
+     "attack": 4,
+     "agility": 2
+    }
+   },
+   "offer": [
+    "I found your boot prints by the autumn trees. There were other prints on top of them. It has been walking behind you.",
+    "It never shows itself by day. So go at night, and let it think it is the hunter."
+   ],
+   "progress": "The Black Howler hunts in the Autumn Wood in the far north-east, only from 6 PM to 6 AM.",
+   "complete": [
+    "Then the forest is yours after dark. Nobody has been able to say that since my grandfather.",
+    "Sleep. That is not advice, that is an order."
+   ],
+   "spawns": [
+    {
+     "enemy": "forest_wolf",
+     "tag": "shadow_wolf",
+     "name": "Shadow Wolf",
+     "level": [
+      19,
+      20
+     ],
+     "rect": [
+      5500,
+      150,
+      1100,
+      480
+     ],
+     "count": 6,
+     "scale": 1.18,
+     "clear": false,
+     "tint": [
+      0.42,
+      0.44,
+      0.6
+     ],
+     "night": true
+    },
+    {
+     "enemy": "forest_wolf",
+     "tag": "black_howler",
+     "name": "The Black Howler",
+     "level": [
+      21,
+      21
+     ],
+     "rect": [
+      5900,
+      260,
+      300,
+      240
+     ],
+     "count": 1,
+     "scale": 1.7,
+     "unique": true,
+     "tint": [
+      0.34,
+      0.34,
+      0.46
+     ],
+     "hp": 2.2,
+     "attack": 1.15,
+     "exp": 4,
+     "night": true
+    }
+   ]
   }
  }
 }

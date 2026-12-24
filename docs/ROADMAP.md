@@ -10,14 +10,16 @@ From the game design document, Part XVIII. Each phase ends with a playable build
 | 4 | Progression: EXP, levelling, attributes and allocation, class growth, skill unlocks and cooldowns | **Done** (`phase-4`), then rebuilt as one skill tree for attributes and skills (`docs/SKILL_PLAN.md`) |
 | 5 | Map 1, Greenfield Forest: environment, tilesets, sub-areas, enemies, farming, gathering, treasure, quests, boss | **Done** (`phase-5`): larger map, goblins and guardians, ore, chests, nine quests and the Ancient Forest Beast |
 | 6 | Inventory and equipment: item database, slots, weapons, armour, accessories, loot, rarity, blacksmith, merchants | Mostly brought forward into Phase 5: bag, slots, visible gear, shop, forge |
-| 7 | Quests and dialogue: quest database, objectives, tracking, NPCs, dialogue choices, rewards, story flags | |
-| 8 | The kingdom: hub map, shops, blacksmith, potion shop, guild, tavern, castle, NPC schedules, reputation | |
+| 7 | Quests and dialogue: quest database, objectives, tracking, NPCs, dialogue choices, rewards, story flags | Greenfield's part done: 35 quests from level 1 to 30, five of them only after dark |
+| 8 | The kingdom of Valedorn: one big map for levels 30 to 50 with the city, the castle and five lands around it. Planned in `docs/KINGDOM_PLAN.md` | Planned |
 | 9 | Day/night and the royal story: clock, NPC schedules, royal invitation and missions, prison escape, political choices | |
-| 10 | Maps 2–5 | |
+| 10 | Maps 2–5 | Now part of the kingdom map (phase 8) |
 | 11 | Additional systems: crafting, housing, achievements, collections, fast travel, relationships | |
 | 12 | Saving and polish: save slots, autosave, settings, audio, UI, balancing, optimisation, full playthrough | |
 
 The first playable release (MVP, GDD section 70) is reached at the end of Phase 7 plus basic saving.
+
+**The hero's origin.** The project owner has decided that the hero is the lost heir of Valedorn and does not know it: the mother hid it. This replaces the line in the design document that says the hero is not of royal blood. In Greenfield there are only hints; the truth comes at level 40.
 
 ## Phase 1 notes
 

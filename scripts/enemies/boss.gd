@@ -103,7 +103,7 @@ func _physics_process(delta: float) -> void:
 		_facing = signf(_attack_dir.x)
 	_animate()
 	if _flash <= 0.0:
-		_sprite.modulate = Color(1.15, 0.82, 0.8) if enraged else Color.WHITE
+		_sprite.modulate = Color(1.15, 0.82, 0.8) * tint if enraged else tint
 
 
 func windup_time() -> float:
@@ -192,7 +192,7 @@ func summon() -> void:
 		var at: Vector2 = global_position + Vector2(side * 70, 30)
 		if not world.is_walkable(at):
 			at = global_position
-		var ally: Enemy = world.spawn_enemy(data.minion, 4, at, Rect2(at - Vector2(60, 60), Vector2(120, 120)))
+		var ally: Enemy = world.spawn_enemy(data.minion, maxi(4, level - 4), at, Rect2(at - Vector2(60, 60), Vector2(120, 120)))
 		ally.respawns = false
 		_minions.append(ally)
 
@@ -265,7 +265,8 @@ func take_hit(amount: int, crit: bool, from_pos: Vector2, _knockback := 0.0, _st
 func _die() -> void:
 	engaged = false
 	_wave = -1.0
-	EventManager.set_flag(StringName(data.flag))
+	if data.flag != "":
+		EventManager.set_flag(StringName(data.flag))
 	cry("call", 0.8)
 	for m in _minions:
 		if is_instance_valid(m) and m.is_alive():

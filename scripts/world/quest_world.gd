@@ -1,0 +1,221 @@
+class_name QuestWorld
+extends Node
+## What the quests put into the world: the stronger creatures that come with a
+## quest and stay after it ("spawns" in quests.json), the single named ones that
+## wait until they are beaten, the hidden places to search ("find") and the
+## things to pick ("pick"). What is marked "night" is there from 6 PM to 6 AM.
+
+var world: Node2D
+var _spots := {}  # "quest/objective/place" -> QuestSpot
+var _picked := {}  # the keys of the places emptied this night
+var _night := []  # what goes away at dawn
+var _dark := false
+var _open: Array[StringName] = []  # quests on offer, to tell of the new ones
+
+
+func _ready() -> void:
+	QuestManager.quest_started.connect(func(id: StringName) -> void:
+		_populate(id)
+		_refresh_spots())
+	QuestManager.quest_progressed.connect(func(_id: StringName) -> void: _refresh_spots())
+	QuestManager.quest_completed.connect(func(_id: StringName) -> void:
+		_refresh_spots()
+		_tell.call_deferred())
+	GameManager.leveled_up.connect(func(_level: int) -> void: _tell.call_deferred())
+	_dark = VillageGates.night(TimeManager.minute_of_day)
+	# in the order of the story, so that the latest to take a place keeps it
+	for id: String in GameData.quests():
+		if QuestManager.state(StringName(id)) in [QuestManager.State.ACTIVE, QuestManager.State.COMPLETED]:
+			_populate(StringName(id))
+	_refresh_spots()
+	_open = _offers()
+
+
+func _process(_delta: float) -> void:
+	if VillageGates.night(TimeManager.minute_of_day) == _dark:
+		return
+	_dark = not _dark
+	_picked.clear()
+	_refresh_spots()
+	if _dark:
+		for id: String in GameData.quests():
+			if QuestManager.state(StringName(id)) in [QuestManager.State.ACTIVE, QuestManager.State.COMPLETED]:
+				_populate(StringName(id), true)
+		return
+	for e: Variant in _night:
+		if is_instance_valid(e):
+			e.fade()
+	_night.clear()
+
+
+func _populate(id: StringName, only_night := false) -> void:
+	var def := QuestManager.definition(id)
+	for s: Dictionary in def.get("spawns", []):
+		var by_night: bool = s.get("night", false)
+		if (by_night and not _dark) or (only_night and not by_night):
+			continue
+		if s.get("unique", false) and _beaten(id, s.tag):
+			continue
+		var rect := _rect(s.rect)
+		if s.get("clear", false):
+			for e: Enemy in get_tree().get_nodes_in_group("enemies"):
+				if not e is Boss and not e is Soldier and e.respawns and rect.has_point(e.home):
+					e.queue_free()
+		for i in int(s.count):
+			var lvl := randi_range(int(s.level[0]), int(s.level[1]))
+			var e: Enemy = world.spawn_enemy(s.enemy, lvl, world.random_point_in(rect), rect, s)
+			if by_night:
+				_night.append(e)
+
+
+func _beaten(id: StringName, tag: String) -> bool:
+	var objectives: Array = QuestManager.definition(id).objectives
+	for i in objectives.size():
+		if objectives[i].target == tag:
+			return QuestManager.is_met(id, i)
+	return false
+
+
+func _refresh_spots() -> void:
+	var wanted := {}
+	for id in QuestManager.ids_in_state(QuestManager.State.ACTIVE):
+		var objectives: Array = QuestManager.definition(id).get("objectives", [])
+		for i in objectives.size():
+			var goal: Dictionary = objectives[i]
+			if not goal.type in ["find", "pick"] or QuestManager.is_met(id, i) or (goal.get("night", false) and not _dark):
+				continue
+			var at: Array = goal.get("places", [[goal.get("x"), goal.get("y")]])
+			for n in at.size():
+				var key := "%s/%d/%d" % [id, i, n]
+				if not _picked.has(key):
+					wanted[key] = [goal, Vector2(at[n][0], at[n][1])]
+	for key: String in _spots.keys():
+		if not wanted.has(key):
+			_spots[key].queue_free()
+			_spots.erase(key)
+	for key: String in wanted:
+		if not _spots.has(key):
+			var spot := QuestSpot.new()
+			spot.goal = wanted[key][0]
+			spot.position = wanted[key][1]
+			spot.taken = func() -> void: _picked[key] = true
+			world.entities.add_child(spot)
+			_spots[key] = spot
+
+
+## Where the open goals of the quests on screen are, for the maps.
+func places() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for id in QuestManager.tracked():
+		if QuestManager.is_ready(id):
+			continue
+		var def := QuestManager.definition(id)
+		var objectives: Array = def.get("objectives", [])
+		for i in objectives.size():
+			if QuestManager.is_met(id, i):
+				continue
+			var goal: Dictionary = objectives[i]
+			match goal.type:
+				"find":
+					out.append(Vector2(goal.x, goal.y))
+				"pick":
+					for key: String in _spots:
+						if _spots[key].goal == goal:
+							out.append(_spots[key].position)
+				"visit":
+					for a: Dictionary in world.map.areas:
+						if a.name == goal.target:
+							out.append(_rect(a.rect).get_center())
+				"kill":
+					for s: Dictionary in def.get("spawns", []):
+						if s.tag == goal.target:
+							out.append(_rect(s.rect).get_center())
+	return out
+
+
+func _offers() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for id in QuestManager.upcoming():
+		if QuestManager.is_available(id):
+			out.append(id)
+	return out
+
+
+## Someone in the village has something new to ask.
+func _tell() -> void:
+	var now := _offers()
+	var said: Array[String] = []
+	for id in now:
+		var who: String = GameData.npc(QuestManager.definition(id).giver).get("name", "")
+		if not id in _open and not who in said:
+			said.append(who)
+			world.hud.toast("%s has a new quest for you." % who, Palette.GOLD)
+	_open = now
+
+
+static func _rect(r: Array) -> Rect2:
+	return Rect2(r[0], r[1], r[2], r[3])
+
+
+## A place to search: a gold mark floats over it until E is pressed there.
+## Or a flower to pick, which shines in the dark.
+class QuestSpot:
+	extends Node2D
+
+	var goal := {}
+	var taken := Callable()
+	var _mark: Sprite2D
+	var _high := -30.0
+
+	func _ready() -> void:
+		add_to_group("interactable")
+		_mark = Sprite2D.new()
+		_mark.texture = Art.codex("markers/quest_available.png")
+		_mark.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_mark.scale = Vector2.ONE * 16.0 / _mark.texture.get_height()
+		if goal.type == "pick":
+			_high = -20.0
+			_mark.scale *= 0.6
+			var flower := Sprite2D.new()
+			flower.texture = load("res://assets/environments/greenfield/props/herb.png")
+			flower.offset.y = -flower.texture.get_height() / 2.0 + 8.0
+			flower.modulate = Color(1.1, 1.35, 2.4)
+			Hd.fit(flower)
+			add_child(flower)
+			var light := Sprite2D.new()  # a soft shine, drawn over the dark
+			light.texture = GradientTexture2D.new()
+			light.texture.gradient = Gradient.new()
+			light.texture.gradient.set_color(0, Color(0.5, 0.7, 1.0, 0.75))
+			light.texture.gradient.set_color(1, Color(0.3, 0.5, 1.0, 0.0))
+			light.texture.fill = GradientTexture2D.FILL_RADIAL
+			light.texture.fill_from = Vector2(0.5, 0.5)
+			light.texture.fill_to = Vector2(1.0, 0.5)
+			light.texture.width = 64
+			light.texture.height = 64
+			light.position.y = -6.0
+			light.material = CanvasItemMaterial.new()
+			light.material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+			add_child(light)
+		_mark.z_index = 30
+		add_child(_mark)
+
+	func _process(_delta: float) -> void:
+		_mark.position.y = _high + sin(Time.get_ticks_msec() / 320.0) * 2.0
+
+	func interact_position() -> Vector2:
+		return global_position
+
+	func interact_prompt() -> String:
+		return "Pick" if goal.type == "pick" else "Search"
+
+	func can_interact() -> bool:
+		return true
+
+	func interact(w: Node) -> void:
+		taken.call()
+		if goal.type == "pick":
+			AudioManager.play_sfx(&"gather", 0.1)
+			w.hud.toast("+1 %s" % str(goal.target).capitalize())
+		else:
+			w.hud.open_find(goal)
+		QuestManager.record(goal.type, goal.target)

@@ -40,6 +40,10 @@ var player: Player
 var hud: GameHud
 var camera: Camera2D
 var collectors: TaxParty
+var quests: QuestWorld
+var gates: VillageGates  # the doors in the wall, shut at night
+var village := Rect2()  # inside the wall
+var _gatehouses: Array[Sprite2D] = []
 const SOLID_SQUARE := 192.0
 const AWAKE := 700.0  # creatures farther from the hero than this stand still
 var _solids: Dictionary = {}  # Vector3i(square x, square y, layer) -> StaticBody2D
@@ -81,6 +85,9 @@ func _ready() -> void:
 	map = GameData.world_map()
 	size = Vector2(map.size[0], map.size[1])
 	_safe = Rect2(map.safe_zone[0], map.safe_zone[1], map.safe_zone[2], map.safe_zone[3])
+	var sides: Array = map.gates.side
+	var fronts: Array = map.gates.front
+	village = Rect2(sides[0][0], fronts[0][1], sides[1][0] - sides[0][0], fronts[1][1] - fronts[0][1])
 	_build_ground()
 	entities = Node2D.new()
 	entities.name = "Entities"
@@ -93,6 +100,10 @@ func _ready() -> void:
 	_build_collision()
 	_build_props()
 	_build_interiors()
+	gates = VillageGates.new()
+	gates.name = "Gates"
+	gates.world = self
+	add_child(gates)
 	Ambience.build(self)
 	_build_people()
 	_build_enemies()
@@ -104,6 +115,11 @@ func _ready() -> void:
 	hud = GameHud.new()
 	hud.world = self
 	add_child(hud)
+	gates.build(self, _gatehouses)
+	quests = QuestWorld.new()
+	quests.name = "Quests"
+	quests.world = self
+	add_child(quests)
 	AudioManager.play_theme()
 	TimeManager.period_changed.connect(_on_period)
 	_light_up()
@@ -123,7 +139,7 @@ func _intro_pages() -> Array:
 	var key := func(action: StringName) -> String: return InputManager.binding_label(action)
 	return [
 		{"title": "Dawn over Ashbrook", "text": "Smoke curls from the chimney of the small cottage your family calls home."},
-		{"title": "A Humble Beginning", "text": "Your family has little: a vegetable patch, a few coins and each other.\nYou have a %s's training, and the will to change that." % cls.to_lower()},
+		{"title": "A Humble Beginning", "text": "Your family has little: a vegetable patch, a few coins and each other.\nYour mother never speaks of the years before Ashbrook.\nYou have a %s's training, and the will to change that." % cls.to_lower()},
 		{"title": "The First Steps", "text": "Your mother is waiting by the door. The village hunter, the farmer and the elder may have work for you too.\nLook for the gold marks over their heads."},
 		{"title": "How to Play", "keys": [
 			[[key.call(&"move_up"), key.call(&"move_left"), key.call(&"move_down"), key.call(&"move_right")], "Move"],
@@ -349,10 +365,7 @@ func _build_props() -> void:
 		entities.add_child(s)
 		if spec.tall:
 			var rect := Rect2(s.position - Vector2(spec.ox, spec.oy), Vector2(spec.w, spec.h))
-			var key := _bucket(s.position)
-			if not _tall.has(key):
-				_tall[key] = []
-			_tall[key].append([s, rect.grow(-4), float(p.y)])
+			cover(s, rect.grow(-4))
 		if name == "lamp":
 			_add_lamp(s.position + Vector2(0, -50))
 		elif name == "campfire" or name == "furnace":
@@ -364,6 +377,7 @@ func _build_props() -> void:
 			for at: Vector2 in FLAMES[name]:
 				_add_lamp(s.position + at, 0.8, 0.9)
 		elif name == "wall_gate":  # a lantern on each side of the way through
+			_gatehouses.append(s)
 			_add_windows(s, name)
 			for side in [-42.0, 42.0]:
 				_add_lamp(s.position + Vector2(side, -52), 0.95, 0.95)
@@ -372,6 +386,14 @@ func _build_props() -> void:
 			entities.add_child(HouseDoor.create(name, Interiors.ROOMS[name].title.to_lower().replace("tansy", "Tansy"), door_at))
 			if p.get("id", "") == "home":
 				home_spot = Vector2(p.x - 2, p.y + 18)
+
+
+## `s` turns see-through while the player is behind it.
+func cover(s: Sprite2D, rect: Rect2) -> void:
+	var key := _bucket(s.position)
+	if not _tall.has(key):
+		_tall[key] = []
+	_tall[key].append([s, rect, s.position.y])
 
 
 func _build_interiors() -> void:
@@ -517,9 +539,12 @@ func _build_enemies() -> void:
 			spawn_enemy(z.enemy, lvl, at, rect)
 
 
-func spawn_enemy(id: String, level: int, at: Vector2, area: Rect2) -> Enemy:
+## `special` dresses it as a stronger one of its kind (see Enemy.dress).
+func spawn_enemy(id: String, level: int, at: Vector2, area: Rect2, special := {}) -> Enemy:
 	var e: Enemy = Boss.new() if GameData.enemy(id).has("pattern") else Enemy.new()
 	e.setup(id, level, at, area)
+	if not special.is_empty():
+		e.dress(special)
 	e.world = self
 	e.killed.connect(on_enemy_killed)
 	entities.add_child(e)
@@ -783,6 +808,8 @@ func on_enemy_killed(e: Enemy) -> void:
 			QuestManager.record("gather", l.item)
 			loot.append(GameData.item_name(l.item))
 	QuestManager.record("kill", e.id)
+	if e.tag != "":
+		QuestManager.record("kill", e.tag)
 	Fx.text(fx_layer, e.global_position + Vector2(0, -40), "+%d EXP" % exp, Color("c5a36a"))
 	Progression.grant_exp(exp)
 	hud.toast("%s defeated  ·  +%d gold%s" % [e.data.name, gold, ("  ·  " + ", ".join(loot)) if not loot.is_empty() else ""])
@@ -802,6 +829,11 @@ func _on_player_died() -> void:
 	player.revive()
 	TimeManager.advance(60)
 	hud.hide_death(lost)
+
+
+## Sitting out the night in front of the gate: the time passes, wounds stay.
+func wait_for_morning() -> void:
+	TimeManager.sleep()
 
 
 func rest() -> void:

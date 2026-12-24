@@ -105,7 +105,30 @@ func load_from_slot(slot: int) -> String:
 	return ""
 
 
+const FAREWELL := """
+(function () {
+	const page = document.createElement('div');
+	page.style.cssText = 'position:fixed;inset:0;z-index:9;background:#0c0b10;color:#e8dfcc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:Georgia,serif;text-align:center;padding:24px';
+	const title = document.createElement('h1');
+	title.textContent = 'The game is closed';
+	title.style.cssText = 'margin:0;font-size:34px;font-weight:normal;color:#d8b36a';
+	const words = document.createElement('p');
+	words.textContent = 'Thank you for playing. You can close this tab now.';
+	words.style.cssText = 'margin:0;font-size:18px';
+	const again = document.createElement('button');
+	again.textContent = 'Play again';
+	again.style.cssText = 'font:18px Georgia,serif;padding:10px 26px;color:#fff3d8;background:#7a4a22;border:2px solid #b98a4e;border-radius:8px;cursor:pointer';
+	again.onclick = function () { window.location.reload(); };
+	page.append(title, words, again);
+	document.body.appendChild(page);
+	window.setTimeout(function () { window.close(); }, 600);
+})();
+"""
+
+
 func quit_game() -> void:
 	AudioManager.stop_music(0.4)
 	await SceneManager.fade_out(0.4)
+	if OS.has_feature("web"):  # a page may not close its own tab: leave a last page behind
+		JavaScriptBridge.eval(FAREWELL, true)
 	get_tree().quit()

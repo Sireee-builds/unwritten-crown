@@ -14,6 +14,7 @@ enum State { NORMAL, DODGE, DASH, DEAD, LEAP }
 
 const BASE_SPEED := 88.0
 const ATTACK_WALK := 0.35  # how much of that is left while swinging
+const CAST_WALK := 0.6  # a mage casts on the move
 const ACCEL := 1100.0
 const FRICTION := 1400.0
 const DODGE_SPEED := 190.0
@@ -243,7 +244,7 @@ func _physics_process(delta: float) -> void:
 	var input := _move_input()
 	match state:
 		State.NORMAL:
-			var target := input * speed() * (ATTACK_WALK if rig.is_attacking() else 1.0)
+			var target := input * speed() * (1.0 if not rig.is_attacking() else CAST_WALK if rig.is_caster() else ATTACK_WALK)
 			var rate := ACCEL if input != Vector2.ZERO else FRICTION
 			velocity = velocity.move_toward(target, rate * delta)
 		State.DODGE:

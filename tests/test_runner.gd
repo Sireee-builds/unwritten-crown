@@ -54,6 +54,8 @@ func _run() -> void:
 	await _test_world_combat()
 	await _test_world_quests()
 	await _test_village_wall()
+	await _test_gates()
+	await _test_story()
 	await _test_day_and_night()
 	await _test_village_life()
 	await _test_houses()
@@ -527,6 +529,19 @@ func _test_teen_mage(p: Player) -> void:
 			check(p.basic_attack(Vector2.DOWN) and p.rig.is_attacking(), "and can cast")
 			p.cooldowns.clear()
 			p.rig._swing = -1.0
+			p.use_test_input = true
+			p.test_input = Vector2.RIGHT
+			await _frames(6)
+			p.basic_attack(Vector2.RIGHT)
+			var first: int = p.rig._legs.frame
+			await _frames(14)
+			check(p.rig._legs.visible and p.rig._legs.frame != first and p.rig._painted.region_enabled, "the legs go on walking under the cast")
+			p.test_input = Vector2.ZERO
+			await _frames(40)
+			check(not p.rig._legs.visible and not p.rig._painted.region_enabled, "and standing still the whole figure is one again")
+			p.use_test_input = false
+			p.cooldowns.clear()
+			p.rig._swing = -1.0
 		ch.level = 4
 		check(not Looks.wear("robe"), "the robe waits for level 5")
 		ch.level = 5
@@ -763,6 +778,225 @@ func _test_village_wall() -> void:
 		if not world.in_safe_zone(e.position):
 			continue
 		check(false, "%s stands inside the walls" % e.id)
+
+
+func _test_gates() -> void:
+	print("The gates at night")
+	var world := get_tree().current_scene
+	var p: Player = world.player
+	var was := p.position
+	var kept := TimeManager.to_dict()
+	var gates: VillageGates = world.gates
+	var turns := [[Vector2(1600, 1480), Vector2.DOWN], [Vector2(1950, 2480), Vector2.UP], [Vector2(1050, 1960), Vector2.RIGHT], [Vector2(2384, 1860), Vector2.LEFT]]
+	check(gates.gates.size() == 4, "there are four gates with doors")
+	p.position = Vector2(1700, 1500)
+	TimeManager.from_dict({"day": 3, "minute": 12 * 60})
+	await _frames(3)
+	check(not gates.any_shut(), "they stand open at noon")
+	TimeManager.from_dict({"day": 3, "minute": 17 * 60 + 30})
+	await _frames(3)
+	check(not gates.any_shut(), "and still at half past five")
+	TimeManager.from_dict({"day": 3, "minute": 19 * 60})
+	await _frames(80)
+	check(gates.gates.all(func(g: Dictionary) -> bool: return g.shut), "in the evening all four are shut")
+	for t: Array in turns:
+		p.position = t[0]
+		await _frames(2)
+		for i in 60:
+			p.velocity = t[1] * 150.0
+			p.move_and_slide()
+			await get_tree().physics_frame
+		check(not world.village.has_point(p.position + Vector2(0, -6)), "nobody walks in at %s" % t[0])
+		p.position = t[0] + t[1] * 34.0
+		p.aim = t[1]
+		SkillMoves.use(p, "blink")
+		check(not world.village.has_point(p.position + Vector2(0, -6)), "nor blinks through the doors")
+	p.position = Vector2(1600, 1506)
+	await _frames(3)
+	check(world.current_interactable is VillageGates.GateSpot, "E works at the shut gate")
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e.position.distance_to(p.position) < 300.0:
+			e.position.y -= 400.0
+	world.current_interactable.interact(world)
+	check(world.hud._dialogue.visible, "the watch answers")
+	world.hud.close_dialogue()
+	for n in get_tree().get_nodes_in_group("npcs"):
+		check(not n.on_the_wrong_side(), "%s is on their own side of the wall" % n.npc_id)
+	world.wait_for_morning()
+	await _frames(80)
+	check(TimeManager.minute_of_day in range(360, 364) and not gates.any_shut(), "in the morning they open")
+	# someone in the doorway keeps it open
+	p.position = Vector2(1600, 1524)
+	TimeManager.from_dict({"day": 4, "minute": 19 * 60})
+	await _frames(5)
+	check(not gates.gates[0].shut and gates.gates[1].shut, "a door never shuts on the hero")
+	p.position = Vector2(1600, 1600)
+	await _frames(5)
+	check(gates.gates[0].shut, "but right behind them")
+	TimeManager.from_dict(kept)
+	p.position = was
+	p.velocity = Vector2.ZERO
+	await _frames(80)
+	check(not gates.any_shut(), "and by day all is open again")
+
+
+## The quests from level 1 to 30: they can all be reached, done and handed in.
+func _test_story() -> void:
+	print("The quests of Ashbrook")
+	var world := get_tree().current_scene
+	var p: Player = world.player
+	var was := p.position
+	var kept := {"quests": QuestManager.to_dict(), "time": TimeManager.to_dict(), "hero": GameManager.character.duplicate(true), "bag": InventoryManager.to_dict()}
+	var beast: Variant = EventManager.get_flag(&"boss_beast_defeated")
+	var lord: Variant = EventManager.get_flag(&"boss_goblin_lord_defeated")
+	var ch := GameManager.character
+	p.position = Vector2(1702, 2060)
+	QuestManager.reset()
+	TimeManager.from_dict({"day": 3, "minute": 10 * 60})
+	var all := GameData.quests()
+	var givers := {}
+	for n: String in GameData.npcs():
+		for q: String in GameData.npc(n).get("quests", []):
+			givers[q] = n
+	var soon := all.keys().filter(func(q: String) -> bool: return all[q].get("soon", false))
+	check(all.size() - soon.size() >= 35 and soon.size() == 9, "%d quests to play and %d for the kingdom" % [all.size() - soon.size(), soon.size()])
+	for q: String in all:
+		var def: Dictionary = all[q]
+		if def.get("soon", false):
+			ch.level = 50
+			check(not QuestManager.is_available(StringName(q)) and "Valedorn" in QuestManager.missing(StringName(q)), "%s waits for the kingdom" % def.name)
+			continue
+		if givers.get(q, "") != def.giver:
+			check(false, "%s is offered by %s" % [q, def.giver])
+		var tags: Array = def.get("spawns", []).map(func(x: Dictionary) -> String: return x.tag)
+		for o: Dictionary in def.objectives:
+			var fine := false
+			match o.type:
+				"kill":
+					fine = tags.has(o.target) or not GameData.enemy(o.target).is_empty() or o.target == "tax_collectors"
+				"gather":
+					fine = not GameData.item(o.target).is_empty()
+				"talk":
+					fine = not GameData.npc(o.target).is_empty() and not o.text.is_empty()
+				"visit":
+					fine = world.map.areas.any(func(x: Dictionary) -> bool: return x.name == o.target)
+				"find", "pick":
+					fine = true
+					for at: Array in o.get("places", [[o.get("x"), o.get("y")]]):
+						var free := false
+						for turn in 16:
+							free = free or world.is_walkable(Vector2(at[0], at[1]) + Vector2.from_angle(turn * PI / 8.0) * 24.0)
+						fine = fine and free
+			if not fine:
+				check(false, "%s: the goal %s can be met" % [q, o.label])
+		for x: Dictionary in def.get("spawns", []):
+			var free := 0
+			for i in 20:
+				free += int(world.is_walkable(world.random_point_in(Rect2(x.rect[0], x.rect[1], x.rect[2], x.rect[3]))))
+			if free < 20:
+				check(false, "%s has room for its %s" % [q, x.name])
+	# play them through in the order they open
+	ch.level = 1
+	var done := 0
+	var highest := 0
+	while true:
+		var offers: Array = QuestManager.upcoming().filter(func(q: StringName) -> bool: return QuestManager.is_available(q))
+		if offers.is_empty():
+			if int(ch.level) >= 30:
+				break
+			ch.level += 1
+			continue
+		var q: StringName = offers[0]
+		var def := QuestManager.definition(q)
+		QuestManager.start(q)
+		for o: Dictionary in def.objectives:
+			QuestManager.record(o.type, o.target, int(o.count))
+		if not QuestManager.is_ready(q):
+			check(false, "%s can be finished" % def.name)
+			break
+		var level := int(ch.level)
+		if QuestManager.turn_in(q).is_empty():
+			check(false, "%s can be handed in" % def.name)
+			break
+		ch.level = level  # the levels come from this test alone
+		ch.exp = 0
+		highest = maxi(highest, int(def.level))
+		done += 1
+	check(done == all.size() - soon.size() and highest == 30, "all of them can be played in turn, up to level %d (%d done)" % [highest, done])
+	await _frames(2)
+	# one at a time in the world
+	QuestManager.reset()
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e.tag != "":
+			e.queue_free()
+	ch.level = 12
+	QuestManager.start(&"q018_teeth_in_the_dark")
+	await _frames(2)
+	var tagged := func(tag: String) -> Array: return get_tree().get_nodes_in_group("enemies").filter(func(e: Node) -> bool: return e.tag == tag and e.is_alive())
+	check(tagged.call("dire_wolf").size() == 6 and tagged.call("old_greyfang").size() == 1, "a quest brings its own creatures")
+	var old: Enemy = tagged.call("old_greyfang")[0]
+	check(old.data.name == "Old Greyfang" and old.max_hp > 900 and GameData.enemy("forest_wolf").name == "Forest Wolf", "a named one is tougher, the ordinary ones stay as they were")
+	old.take_hit(99999, false, old.position)
+	await _frames(2)
+	check(QuestManager.is_met(&"q018_teeth_in_the_dark", 1) and not QuestManager.is_met(&"q018_teeth_in_the_dark", 0), "beating it counts for the quest")
+	check(not world.quests.places().is_empty(), "the maps show where to go")
+	# after dark
+	QuestManager.start(&"n03_the_howling_hour")
+	QuestManager.start(&"n02_moonpetals")
+	var flowers := func() -> Array: return get_tree().get_nodes_in_group("interactable").filter(func(n: Node) -> bool: return n is QuestWorld.QuestSpot and n.goal.type == "pick" and not n.is_queued_for_deletion())
+	await _frames(2)
+	check(tagged.call("night_wolf").is_empty() and flowers.call().is_empty(), "by day there are no night wolves and no moonpetals")
+	TimeManager.from_dict({"day": 3, "minute": 19 * 60})
+	await _frames(3)
+	check(tagged.call("night_wolf").size() == 6 and flowers.call().size() == 7, "after dark there are")
+	flowers.call()[0].interact(world)
+	await _frames(2)
+	check(QuestManager.progress(&"n02_moonpetals")[0] == 1 and flowers.call().size() == 6, "a picked flower is gone")
+	TimeManager.sleep()
+	await _frames(3)
+	check(TimeManager.minute_of_day in range(360, 364) and tagged.call("night_wolf").is_empty() and flowers.call().is_empty(), "sleeping brings the morning, and the night's creatures leave")
+	# talking and searching
+	QuestManager.start(&"q019_questions_at_the_door")
+	var tansy: Npc = get_tree().get_nodes_in_group("npcs").filter(func(n: Node) -> bool: return n.npc_id == "shopkeeper")[0]
+	check(tansy.marker() == "?", "someone with something to tell has a mark")
+	world.hud.open_npc(tansy)
+	check(QuestManager.is_met(&"q019_questions_at_the_door", 0) and world.hud._dialogue.visible, "talking counts")
+	world.hud.close_dialogue()
+	QuestManager.start(&"q013_the_missing_cart")
+	await _frames(2)
+	var spots := get_tree().get_nodes_in_group("interactable").filter(func(n: Node) -> bool: return n is QuestWorld.QuestSpot and n.goal.target == "missing_cart")
+	check(spots.size() == 1, "a place to search is marked")
+	spots[0].interact(world)
+	check(QuestManager.is_met(&"q013_the_missing_cart", 0) and world.hud._dialogue.visible, "searching it tells and counts")
+	world.hud.close_dialogue()
+	# the elder with a finished and an unfinished quest: the finished one first
+	QuestManager._states[&"q004_eyes_on_the_forest"] = QuestManager.State.INACTIVE
+	QuestManager.start(&"q004_eyes_on_the_forest")
+	QuestManager.start(&"q015_the_nameless_grave")
+	for o: Dictionary in QuestManager.definition(&"q015_the_nameless_grave").objectives:
+		QuestManager.record(o.type, o.target, int(o.count))
+	var elder: Npc = get_tree().get_nodes_in_group("npcs").filter(func(n: Node) -> bool: return n.npc_id == "elder")[0]
+	world.hud.open_npc(elder)
+	world.hud._turn_in(&"q015_the_nameless_grave", elder)
+	check(QuestManager.state(&"q015_the_nameless_grave") == QuestManager.State.COMPLETED, "one quest under way does not block another")
+	world.hud.close_dialogue()
+	for t in [0, 1, 2]:
+		world.hud._journal.tab = t
+		world.hud._journal._rebuild()
+	check(world.hud._journal._in_tab(1).size() > 9, "the quest window lists what is to come")
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e.tag != "":
+			e.queue_free()
+	GameManager.character = kept.hero
+	QuestManager.from_dict(kept.quests)
+	TimeManager.from_dict(kept.time)
+	InventoryManager.from_dict(kept.bag)
+	EventManager.set_flag(&"boss_beast_defeated", beast)
+	EventManager.set_flag(&"boss_goblin_lord_defeated", lord)
+	world.quests._refresh_spots()
+	world.hud._refresh_tracker()
+	p.position = was
+	await _frames(80)
 
 
 func _test_day_and_night() -> void:

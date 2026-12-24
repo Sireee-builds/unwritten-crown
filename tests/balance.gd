@@ -6,7 +6,7 @@ extends Node
 func _ready() -> void:
 	var table := GameData.enemy_table()
 	for cls in ["warrior", "archer", "mage", "assassin", "paladin"]:
-		for level in [1, 5, 10]:
+		for level in ([1, 5, 10, 15, 20, 25, 30] if cls == "mage" else [1, 5, 10]):
 			GameManager.reset_state()
 			GameManager.character = CharacterFactory.create("B", GameData.default_appearance(), cls, ["greedy", "charismatic"])
 			while int(GameManager.character.level) < level:

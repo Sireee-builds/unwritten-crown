@@ -729,6 +729,19 @@ def wall_wards():
     return [[gx - 24, y - 16, 48, 14] for gx, y in GATES] + [[x - 10, road - GAP_UP - 10, 20, GAP_UP + GAP_DOWN + 10] for x, road in GAPS]
 
 
+def clear_ways_in(items):
+    """Nothing grows where the gates close, or where their doors stand open."""
+    def there(it):
+        solid = it["s"].startswith(TREES_IN_WAY) and not it["s"].startswith("wall")
+        side = any(abs(it["x"] - x) < 118 and road - GAP_UP - 14 < it["y"] < road + GAP_DOWN + 14 for x, road in GAPS)
+        front = any(abs(it["x"] - gx) < 40 and abs(it["y"] - y) < 60 for gx, y in GATES)
+        return solid and (side or front)
+    gone = [it for it in items if there(it)]
+    print("cleared from the gateways:", [(it["s"], it["x"], it["y"]) for it in gone])
+    items[:] = [it for it in items if not there(it)]
+
+
+TREES_IN_WAY = ("oak", "pine", "birch", "autumn", "dead_tree", "willow", "great_oak", "tree", "bush", "rock", "boulder", "stump", "log")
 BUILDING_NAMES = ("cottage", "lodge", "hall", "house_tile", "house_stone", "farmhouse", "shop", "forge")
 WILD_HOUSES = ("camp_hut_a", "camp_hut_b", "camp_great_hut", "windmill", "fishing_hut", "ruin_tower", "cliff_rock")
 WILD_TREES = ("autumn_oak", "dead_tree", "great_oak", "willow")
@@ -1127,6 +1140,7 @@ def main():
                          "tall": name.startswith(TALL)}
     items, gather = place_world(props, types)
     foliage(items, props)
+    clear_ways_in(items)
     decals = dress_ground(ground, types, items, props)
     full = save_ground(ground)
     for it in items:
@@ -1152,6 +1166,7 @@ def main():
                         for e, (x0, y0, x1, y1), c, lv in ENEMY_ZONES],
         "areas": [{"name": n, "rect": [x0 * P, y0 * P, (x1 - x0) * P, (y1 - y0) * P]} for n, (x0, y0, x1, y1) in AREAS],
         "walls": wall_solids() + camp_solids() + arch_legs(items), "wards": wall_wards(),
+        "gates": {"front": [list(g) for g in GATES], "side": [[x, road - GAP_UP, road + GAP_DOWN] for x, road in GAPS]},
         "safe_zone": [33 * P, 45 * P, 73 * P, 32.5 * P],
     }
     path = os.path.join(ROOT, "data", "maps", "greenfield.json")

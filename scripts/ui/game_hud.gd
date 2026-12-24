@@ -379,6 +379,9 @@ func _draw_minimap(c: Control) -> void:
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if e.is_alive() and e.position.distance_to(p) < 700:
 			_dot(c, "enemy", to_screen.call(e.position), 8.0)
+	for at in world.quests.places():
+		var on_map: Vector2 = to_screen.call(at)
+		_dot(c, "goal", on_map.clamp(Vector2(9, 9), c.size - Vector2(9, 9)), 15.0)
 	for who in people:
 		match who[0]:
 			"!":
@@ -851,8 +854,16 @@ func open_npc(npc: Npc) -> void:
 	# Quest text has no recordings yet, so a spoken everyday line comes first.
 	var lines: Array = npc.def.get("lines", ["..."])
 	var n := randi() % lines.size()
-	for q in npc.quests():
-		var id := StringName(q)
+	var asked := QuestManager.wanted("talk", npc.npc_id)
+	if not asked.is_empty():  # somebody sent the hero to hear this
+		_show_dialogue(npc.display_name(), title, asked.text, [["Thank you", close_dialogue]], portrait)
+		QuestManager.record("talk", npc.npc_id)
+		return
+	# what is done comes before what is new, and that before what is under way
+	var order := npc.quests().map(func(q: String) -> StringName: return StringName(q))
+	var rank := func(q: StringName) -> int: return 0 if QuestManager.is_ready(q) else 1 if QuestManager.is_available(q) else 2
+	order.sort_custom(func(a: StringName, b: StringName) -> bool: return [rank.call(a), String(a)] < [rank.call(b), String(b)])
+	for id: StringName in order:
 		var def := QuestManager.definition(id)
 		if QuestManager.is_ready(id):
 			_show_dialogue(npc.display_name(), title, def.get("complete", ["Thank you."]),
@@ -869,6 +880,12 @@ func open_npc(npc: Npc) -> void:
 			return
 	_show_dialogue(npc.display_name(), title, [lines[n]], _service(npc) + [["Farewell", close_dialogue]], portrait)
 	AudioManager.play_npc_line(npc.npc_id, n)
+
+
+## What a searched place tells.
+func open_find(goal: Dictionary) -> void:
+	_show_dialogue(str(goal.title), "", goal.text, [["Continue", close_dialogue]])
+	AudioManager.play_sfx(&"pickup")
 
 
 ## The king's collectors want their due. `answer` is told whether it was paid.
@@ -943,9 +960,22 @@ func _turn_in(id: StringName, npc: Npc) -> void:
 	_refresh_tracker()
 
 
+## At a shut gate. `may_wait` offers to sit there until it opens.
+func open_gate(words: String, may_wait: bool) -> void:
+	_show_dialogue("The Gate Watch", "", [words],
+		[["Wait until morning", _wait_at_gate], ["Not now", close_dialogue]] if may_wait else [["Farewell", close_dialogue]])
+
+
+func _wait_at_gate() -> void:
+	close_dialogue()
+	await SceneManager.fade_out(0.4)
+	world.wait_for_morning()
+	await SceneManager.fade_in(0.6)
+
+
 func open_rest() -> void:
-	_show_dialogue("Home", "", ["The cottage is warm and smells of bread. Rest until morning? You will wake fully healed."],
-		[["Rest", _rest], ["Not now", close_dialogue]])
+	_show_dialogue("Your bed", "", ["The cottage is warm and smells of bread. Sleep until morning? You will wake fully healed."],
+		[["Sleep", _rest], ["Not now", close_dialogue]])
 
 
 func _rest() -> void:
@@ -953,7 +983,7 @@ func _rest() -> void:
 	await SceneManager.fade_out(0.4)
 	world.rest()
 	await SceneManager.fade_in(0.6)
-	toast("You wake at dawn, rested. Day %d." % TimeManager.day, Palette.GOLD)
+	toast("You wake at dawn, rested. The village gates are open. Day %d." % TimeManager.day, Palette.GOLD)
 
 
 # --- quests and map -------------------------------------------------------------
@@ -1054,7 +1084,7 @@ func _show_menu_page(status := "") -> void:
 	head.add_child(UIBuild.close_button(toggle_menu))
 	_menu_box.add_child(head)
 	var first: Button = null
-	for entry in [["Resume", toggle_menu], ["Save Game", _show_save_page], ["Settings", _show_settings_page], ["Main Menu", _to_main_menu], ["Quit Game", GameManager.quit_game]]:
+	for entry in [["Resume", toggle_menu], ["Save Game", _show_save_page], ["Settings", _show_settings_page], ["Main Menu", _to_main_menu], ["Exit Game", GameManager.quit_game]]:
 		var b := UIBuild.button(entry[0], 210, first == null)
 		b.custom_minimum_size.y = 42
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

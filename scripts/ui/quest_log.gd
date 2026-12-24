@@ -1,12 +1,13 @@
 class_name QuestLog
 extends CenterContainer
-## The quest window (J): active and finished quests on the left, the chosen
-## one's story, objectives and rewards on the right.
+## The quest window (J): active, coming and finished quests on the left, the
+## chosen one's story, objectives and rewards on the right.
 
 signal closed
 signal changed
 
-const TABS := ["Active", "Completed"]
+const GAINS := {"hp": "HP", "mp": "MP"}
+const TABS := ["Active", "Upcoming", "Completed"]
 
 var tab := 0
 var selected: StringName = &""
@@ -16,7 +17,7 @@ var _box: VBoxContainer
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(920, 580)
+	panel.custom_minimum_size = Vector2(980, 580)
 	UIBuild.window_frame(panel, 26.0)
 	add_child(panel)
 	_box = VBoxContainer.new()
@@ -32,7 +33,16 @@ func open() -> void:
 
 
 func _ids() -> Array[StringName]:
-	return QuestManager.ids_in_state(QuestManager.State.ACTIVE if tab == 0 else QuestManager.State.COMPLETED)
+	return _in_tab(tab)
+
+
+func _in_tab(which: int) -> Array[StringName]:
+	match which:
+		0:
+			return QuestManager.ids_in_state(QuestManager.State.ACTIVE)
+		1:
+			return QuestManager.upcoming()
+	return QuestManager.ids_in_state(QuestManager.State.COMPLETED)
 
 
 func _rebuild() -> void:
@@ -42,10 +52,10 @@ func _rebuild() -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 10)
 	var title := UIBuild.label("Quests", &"HeadingLabel")
-	title.custom_minimum_size.x = 250
+	title.custom_minimum_size.x = 150
 	head.add_child(title)
 	for i in TABS.size():
-		var count := QuestManager.ids_in_state(QuestManager.State.ACTIVE if i == 0 else QuestManager.State.COMPLETED).size()
+		var count := _in_tab(i).size()
 		var b := UIBuild.button("%s  (%d)" % [TABS[i], count], 170)
 		UIBuild.style_tab(b, i == tab)
 		AudioManager.wire_button(b)
@@ -70,7 +80,7 @@ func _rebuild() -> void:
 	_box.add_child(row)
 
 	var list_scroll := ScrollContainer.new()
-	list_scroll.custom_minimum_size = Vector2(290, 440)
+	list_scroll.custom_minimum_size = Vector2(350, 440)
 	list_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	row.add_child(list_scroll)
 	var list := VBoxContainer.new()
@@ -81,12 +91,17 @@ func _rebuild() -> void:
 	for id in ids:
 		var def := QuestManager.definition(id)
 		var mark := "?  " if QuestManager.is_ready(id) else ""
-		var b := UIBuild.button(mark + str(def.get("name", id)), 280)
+		if tab == 1:
+			mark = "!  " if QuestManager.is_available(id) else "Lv %d  " % QuestManager.level_of(id)
+		var b := UIBuild.button(mark + str(def.get("name", id)), 335)
+		b.add_theme_font_size_override("font_size", 15)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.clip_text = true
 		b.toggle_mode = true
 		b.button_pressed = id == selected
-		if QuestManager.is_ready(id):
+		if tab == 1 and not QuestManager.is_available(id):
+			b.add_theme_color_override("font_color", Palette.MUTED_TEXT)
+		if QuestManager.is_ready(id) or (tab == 1 and QuestManager.is_available(id)):
 			b.add_theme_color_override("font_color", Palette.GOLD)
 		AudioManager.wire_button(b)
 		b.pressed.connect(func() -> void:
@@ -106,7 +121,7 @@ func _rebuild() -> void:
 	detail.add_theme_constant_override("separation", 8)
 	detail_scroll.add_child(detail)
 	if selected == &"":
-		var none := "No quests under way. Look for a gold ! over someone's head." if tab == 0 else "No quests finished yet."
+		var none := "No quests under way. Look for a gold ! over someone's head." if tab == 0 else "Nothing new for now." if tab == 1 else "No quests finished yet."
 		detail.add_child(UIBuild.label(none, &"MutedLabel", true))
 	else:
 		_detail(detail, selected)
@@ -119,8 +134,12 @@ func _detail(box: VBoxContainer, id: StringName) -> void:
 	var giver: String = GameData.npc(def.get("giver", "")).get("name", "")
 	var done := QuestManager.state(id) == QuestManager.State.COMPLETED
 	box.add_child(UIBuild.label(str(def.get("name", id)), &"HeadingLabel", true))
-	box.add_child(UIBuild.label("%s quest  ·  from %s" % [def.get("category", ""), giver], &"MutedLabel"))
+	var from: String = def.get("from", giver)
+	box.add_child(UIBuild.label("%s quest  ·  level %d  ·  from %s" % [def.get("category", ""), QuestManager.level_of(id), from], &"MutedLabel"))
 	box.add_child(UIBuild.label(str(def.get("summary", "")), &"", true))
+	if def.get("soon", false):
+		box.add_child(UIBuild.label(QuestManager.missing(id), &"GoldLabel", true))
+		return
 	box.add_child(UIBuild.label("Objectives", &"GoldLabel"))
 	var counts := QuestManager.progress(id)
 	var objs: Array = def.get("objectives", [])
@@ -166,6 +185,15 @@ func _detail(box: VBoxContainer, id: StringName) -> void:
 		var n := int(r.items[item_id])
 		rewards.add_child(UIBuild.label(name + (" x%d" % n if n > 1 else ""), &"MutedLabel"))
 	box.add_child(rewards)
+	var gains: Array[String] = []
+	for key: String in r.get("attributes", {}):
+		gains.append("+%d %s" % [int(r.attributes[key]), GAINS.get(key, key.capitalize())])
+	if not gains.is_empty():
+		box.add_child(UIBuild.label("For good: " + ", ".join(gains), &"MutedLabel", true))
+	if QuestManager.state(id) == QuestManager.State.INACTIVE:
+		var need := QuestManager.missing(id)
+		box.add_child(UIBuild.label(need if need != "" else "Speak with %s to take it on." % giver, &"GoldLabel", true))
+		return
 	if done:
 		box.add_child(UIBuild.label("Completed.", &"GoldLabel"))
 		return

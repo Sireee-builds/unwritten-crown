@@ -150,7 +150,7 @@ static func _named_button(t: Theme, kind: Array) -> void:
 		t.set_color("font_outline_color", kind[0], Color(0, 0, 0, 0.7))
 		t.set_constant("outline_size", kind[0], 4)
 	var lit: Color = kind[1].lightened(0.25) if kind[0] == "PrimaryButton" else gold
-	t.set_stylebox("normal", kind[0], PlateBox.create(kind[4], ButtonBox.create(kind[1], kind[2], kind[3])))
+	t.set_stylebox("normal", kind[0], PlateBox.create(kind[4], ButtonBox.create(kind[1], kind[2], kind[3]), kind[5] if kind.size() > 5 else Color.WHITE))
 	t.set_stylebox("disabled", kind[0], PlateBox.create(kind[4],
 		ButtonBox.create(Color(0.25, 0.25, 0.27), Color(0.06, 0.06, 0.075), Color(0.13, 0.13, 0.15)), Color(0.42, 0.42, 0.45)))
 	for state in ["pressed", "hover_pressed"]:
@@ -163,16 +163,17 @@ static func _named_button(t: Theme, kind: Array) -> void:
 static var _oak: Theme
 
 
-## The same controls in oak and iron, for the
-## menus: set as the `theme` of a window, it changes everything inside it.
+## The same controls in plain light wood, for the pause menu and the settings:
+## no iron, a thin frame. Set as the `theme` of a window, it changes everything
+## inside it.
 static func oak() -> Theme:
 	if _oak != null:
 		return _oak
 	var t := Theme.new()
 	var iron := Color(0.44, 0.45, 0.48)
 	var board := Color(0.17, 0.115, 0.08)
-	_named_button(t, ["PrimaryButton", Color(0.80, 0.62, 0.32), board.lightened(0.06), iron, "oak"])
-	_named_button(t, ["SecondaryButton", iron, board, iron.lightened(0.2), "iron"])
+	_named_button(t, ["PrimaryButton", Color(0.80, 0.62, 0.32), board.lightened(0.06), iron, "plank"])
+	_named_button(t, ["SecondaryButton", iron, board, iron.lightened(0.2), "plank", Color(0.74, 0.72, 0.71)])
 	_named_button(t, ["SlotButton", iron, board, iron, "slot"])
 	for kind in ["PrimaryButton", "SecondaryButton", "SlotButton"]:
 		t.set_color("font_outline_color", kind, Color(0.05, 0.03, 0.02, 0.92))
@@ -180,9 +181,9 @@ static func oak() -> Theme:
 	t.set_color("font_color", "PrimaryButton", Color(1.0, 0.87, 0.6))
 	for state in ["font_focus_color", "font_hover_color"]:
 		t.set_color(state, "PrimaryButton", Color(1.0, 0.94, 0.76))
-	# the tabs are the same plates: bright oak for the open one
+	# the tabs are the same planks: the bright one is open
 	var none := StyleBoxEmpty.new()
-	for tab in [["tab_selected", "oak", Color.WHITE, 0.0], ["tab_unselected", "iron", Color(0.8, 0.8, 0.8), 0.0], ["tab_hovered", "iron", Color(1.2, 1.17, 1.1), 0.9]]:
+	for tab in [["tab_selected", "plank", Color.WHITE, 0.0], ["tab_unselected", "plank", Color(0.58, 0.56, 0.56), 0.0], ["tab_hovered", "plank", Color(0.85, 0.83, 0.8), 0.0]]:
 		var plate := PlateBox.create(tab[1], ButtonBox.create(iron, board, iron), tab[2], tab[3])
 		plate.gap = 5.0
 		plate.content_margin_left += 9
@@ -197,7 +198,7 @@ static func oak() -> Theme:
 	t.set_color("font_unselected_color", "TabContainer", Palette.BONE.darkened(0.12))
 	t.set_color("font_outline_color", "TabContainer", Color(0.05, 0.03, 0.02, 0.92))
 	t.set_constant("outline_size", "TabContainer", 7)
-	t.set_stylebox("panel", "PanelContainer", TalkFrame.create(50, 44, 50, 42))
+	t.set_stylebox("panel", "PanelContainer", TalkFrame.talk(34.0, 28.0))
 	_oak = t
 	return t
 

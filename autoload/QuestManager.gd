@@ -23,14 +23,57 @@ func definition(quest_id: StringName) -> Dictionary:
 	return GameData.quest(String(quest_id))
 
 
-## Inactive and every prerequisite quest completed.
+## Inactive, every prerequisite quest completed and the hero grown enough.
 func is_available(quest_id: StringName) -> bool:
-	if state(quest_id) != State.INACTIVE or definition(quest_id).is_empty():
-		return false
-	for req in definition(quest_id).get("requires", []):
+	return state(quest_id) == State.INACTIVE and not definition(quest_id).is_empty() and missing(quest_id) == ""
+
+
+## The level a quest asks for.
+func level_of(quest_id: StringName) -> int:
+	return int(definition(quest_id).get("level", 1))
+
+
+## What still keeps a quest from being offered, or "" when nothing does.
+func missing(quest_id: StringName) -> String:
+	var def := definition(quest_id)
+	if def.get("soon", false):
+		return "This story opens with the Kingdom of Valedorn, the next great map."
+	for req in def.get("requires", []):
 		if state(StringName(req)) != State.COMPLETED:
-			return false
-	return true
+			return "Finish \"%s\" first." % definition(StringName(req)).get("name", req)
+	if int(GameManager.character.get("level", 1)) < level_of(quest_id):
+		return "Reach level %d first." % level_of(quest_id)
+	return ""
+
+
+## Every quest not taken up yet, the ones for the lowest level first.
+func upcoming() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for id in GameData.quests():
+		if state(StringName(id)) == State.INACTIVE:
+			out.append(StringName(id))
+	out.sort_custom(func(a: StringName, b: StringName) -> bool:
+		var first := is_available(a)
+		return first if first != is_available(b) else [level_of(a), String(a)] < [level_of(b), String(b)])
+	return out
+
+
+## An objective of an active quest still open for this target ({} for none):
+## the "talk" of someone, the "find" of a place.
+func wanted(kind: String, target: String) -> Dictionary:
+	for id in ids_in_state(State.ACTIVE):
+		var objectives: Array = definition(id).get("objectives", [])
+		for i in objectives.size():
+			if objectives[i].type == kind and objectives[i].target == target and not is_met(id, i):
+				return objectives[i]
+	return {}
+
+
+func is_met(quest_id: StringName, objective: int) -> bool:
+	if state(quest_id) == State.COMPLETED:
+		return true
+	var counts := progress(quest_id)
+	return objective < counts.size() and counts[objective] >= int(definition(quest_id).objectives[objective].count)
 
 
 func start(quest_id: StringName) -> bool:
@@ -44,7 +87,8 @@ func start(quest_id: StringName) -> bool:
 	_progress[quest_id] = counts
 	# a regional boss slain before the quest was given still counts
 	for i in objectives.size():
-		if objectives[i].type == "kill" and objectives[i].target == "ancient_beast" and EventManager.get_flag(&"boss_beast_defeated"):
+		var flag: String = GameData.enemy(objectives[i].target).get("flag", "") if objectives[i].type == "kill" else ""
+		if flag != "" and EventManager.get_flag(StringName(flag)):
 			counts[i] = int(objectives[i].count)
 	# as do materials already carried
 	for i in objectives.size():
@@ -74,7 +118,8 @@ func fail(quest_id: StringName) -> bool:
 
 
 ## Counts an event toward every active quest that wants it.
-## kind is "gather", "kill" or "visit"; target an item, enemy or area id.
+## kind is "gather", "kill", "visit", "talk", "find" or "pick"; target an item, enemy,
+## area, villager or hidden place.
 func record(kind: String, target: String, amount := 1) -> void:
 	for id in _states:
 		if _states[id] != State.ACTIVE:

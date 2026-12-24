@@ -187,6 +187,21 @@ def chest():
     return delayed(creak, 0.0, 1.1) + chime * 0.5
 
 
+def gate():
+    """Heavy hinges, then the leaves meet and the bar drops."""
+    sec = 1.6
+    t = t_of(sec)
+    groan = sum(sweep(f, f * 0.72, sec) / (i + 1) for i, f in enumerate((92, 151, 233)))
+    creak = groan * (0.55 + 0.45 * np.sign(np.sin(2 * np.pi * np.cumsum(17 + 9 * np.sin(2 * np.pi * 1.3 * t)) / SR)))
+    out = lowpass(creak, 0.22) * np.clip(t / 0.15, 0, 1) * np.clip((1.05 - t) / 0.25, 0, 1) * 0.35
+    out += lowpass(noise(sec), 0.12) * np.clip((1.05 - t) / 0.3, 0, 1) * 0.12
+    for at, f, power in ((1.05, 95, 1.0), (1.3, 130, 0.6)):
+        i = int(SR * at)
+        tail = t[:len(t) - i]
+        out[i:] += power * (np.sin(2 * np.pi * f * np.exp(-tail * 6) * tail) * np.exp(-tail * 14) + lowpass(noise(sec), 0.3)[:len(tail)] * np.exp(-tail * 45) * 0.7)
+    return out
+
+
 def mine():
     t = t_of(0.3)
     return metal(740, 0.3, 24) * 0.7 + lowpass(noise(0.3), 0.35) * np.exp(-t * 25) + sweep(150, 60, 0.3) * np.exp(-t * 18) * 0.6
@@ -231,6 +246,7 @@ SOUNDS = {
     "fire": (fire, 0.6), "ice": (ice, 0.5), "heal": (heal, 0.55), "dodge": (dodge, 0.45), "pickup": (pickup, 0.5),
     "gather": (gather, 0.5), "quest_accept": (quest_accept, 0.6), "quest_complete": (quest_complete, 0.7),
     "level_up": (level_up, 0.7), "footstep": (footstep, 0.25),
+    "gate": (gate, 0.6),
 }
 
 

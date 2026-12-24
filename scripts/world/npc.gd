@@ -85,6 +85,8 @@ func _ready() -> void:
 			position = _way_in()[-1]
 			_path.clear()
 		TimeManager.period_changed.connect(_on_period)
+		if world.gates != null:
+			world.gates.last_call.connect(_on_last_call)
 
 
 func _label(text: String, size: int, color: Color, y: float) -> Label:
@@ -122,6 +124,8 @@ func quests() -> Array:
 
 ## "!" / "?" / "..." / "" for the head marker and the minimap.
 func marker() -> String:
+	if not QuestManager.wanted("talk", npc_id).is_empty():
+		return "?"
 	for q in quests():
 		if QuestManager.is_ready(StringName(q)):
 			return "?"
@@ -210,6 +214,33 @@ func _on_period(period: TimeManager.Period) -> void:
 		_wait = minf(_wait, _rng.randf_range(1.0, 12.0))
 
 
+## The gates close soon: back to the side of the wall they live on.
+func _on_last_call() -> void:
+	if on_the_wrong_side() or (not _path.is_empty() and _goal[0] is not String and world.gates.parts(door, Vector2(_goal[0], _goal[1]))) \
+			or (_goal[0] is String and _goal[0] == "buy" and world.gates.parts(door, _keeper().door)):
+		_head_for(["home"])
+
+
+func on_the_wrong_side() -> bool:
+	return def.has("house") and world.gates.parts(door, map_position())
+
+
+## At home at once, without the walk.
+func be_home() -> void:
+	_part()
+	_leaving = false
+	_goal = ["home"]
+	_go_in()
+	position = _way_in()[-1]
+	_path.clear()
+
+
+func _can_reach(stop: Array) -> bool:
+	if stop == ["home"] or world.gates == null:
+		return true
+	return not world.gates.parts(door, _keeper_of(stop[1]).door if stop[0] is String else Vector2(stop[0], stop[1]))
+
+
 ## Picks the next stop of the round: not this one, and not where someone else is.
 func _next() -> void:
 	if TimeManager.period() == TimeManager.Period.NIGHT:
@@ -222,7 +253,7 @@ func _next() -> void:
 		return
 	if room == "" and _rng.randf() < 0.45 and _visit_someone():
 		return
-	var stops: Array = def.day.filter(func(s: Array) -> bool: return s != _goal and not _taken(s))
+	var stops: Array = def.day.filter(func(s: Array) -> bool: return s != _goal and not _taken(s) and _can_reach(s))
 	if stops.is_empty():
 		_wait = 5.0
 		return
@@ -316,8 +347,12 @@ static func _said() -> Dictionary:
 
 ## Who runs the shop or forge they are going to.
 func _keeper() -> Npc:
+	return _keeper_of(_goal[1])
+
+
+func _keeper_of(service: String) -> Npc:
 	for n in get_tree().get_nodes_in_group("npcs"):
-		if n.def.get("service", "") == _goal[1]:
+		if n.def.get("service", "") == service:
 			return n
 	return null
 
@@ -333,7 +368,8 @@ func _customer() -> Npc:
 func _visit_someone() -> bool:
 	var near: Array = get_tree().get_nodes_in_group("npcs").filter(func(n: Npc) -> bool:
 		return n != self and n.room == "" and n._with == null and n._path.is_empty() and n._goal.size() > 2 \
-			and n._customer() == null and n.position.distance_to(position) < 420.0)
+			and n._customer() == null and n.position.distance_to(position) < 420.0 \
+			and (world.gates == null or not world.gates.parts(door, n.position)))
 	if near.is_empty():
 		return false
 	var friend: Npc = near[_rng.randi() % near.size()]
