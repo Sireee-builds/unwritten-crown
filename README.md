@@ -74,6 +74,18 @@ To get a newer phase later, run `git pull` in the project folder.
 - **Music:** two background tunes. Pick **Theme 1** or **Theme 2** in Settings → Audio, or in the pause menu (Esc).
 - **Voices:** the villagers speak their everyday lines. Your character shouts when attacking and calls out skills. Masculine characters have one voice, others another. Settings has a voice volume, screen shake, impact pause and **Reduce motion blur** (the view stays locked on your hero, nothing shakes, the title picture stands still).
 
+## Play it in the browser
+
+**https://unwrittencrown.vercel.app** (computer or phone, landscape)
+
+To put a new version there:
+
+```bash
+godot --headless --export-release Web build/web/index.html
+python3 tools/pack_vercel.py build/web build/vercel
+python3 tools/deploy_vercel.py build/vercel unwrittencrown
+```
+
 ## Controls
 
 All controls can be remapped in Settings → Controls.
