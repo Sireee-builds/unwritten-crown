@@ -64,7 +64,7 @@ LANDS = [
       ("The Forgotten King", 50, 50, "boss", "Royal execution, shockwave, calls shadows, King's Judgment, three stages")]),
 ]
 
-# What Codex paints: file, in-game size (it paints four times that), short name, what it draws. "*" = in the first samples.
+# What Codex paints: file, in-game size (it paints four times that), short name, what it draws. "*" = already painted.
 CODEX = [
     ("RF", "Royal Fields", "props", [
         ("stone_bridge*", (256, 104), "Stone bridge", "a wide old stone bridge crossing a river from left to right, seen like `bridge.png` in the props folder: flat paved walkway, low walls on both sides, moss. No water"),
@@ -220,6 +220,14 @@ FX = ["Arrow in flight", "Thrown knife", "Thrown rock", "Troll ground quake", "O
       "Falling meteor, enemy", "Demon portal opening", "Execution axe wave", "Purple shockwave", "Shadow rising", "King's Judgment light"]
 UI = ["Kingdom map picture", "Land crest: Royal Fields", "Land crest: Ironridge", "Land crest: Shadowfen", "Land crest: Ashenfall", "Land crest: Crownlands", "Valedorn city crest", "Boss health bar frame", "Poison mark", "Curse mark", "Burning mark",
       "Reputation badges (5 ranks)", "Guild rank badges (4 ranks)", "Loading picture: the city", "Ending picture: wear the crown", "Ending picture: share the crown", "Ending picture: break the crown"]
+# These move in the game, so PixelLab draws them; their numbers on Codex's list stay empty.
+MOVING = [("demon_portal", "Demon portal", "the red fire turns inside the ring. Codex's picture is the first frame"),
+          ("fire_cauldron", "Fire cauldron", "a horned black rock bowl with chains, for Ashenfall; the red fire burns. After `docs/samples/kingdom_fire_cauldron.png`"),
+          ("brazier", "Brazier", "an iron fire bowl; the flames burn. Coloured green, red or purple by the game"),
+          ("fountain", "Fountain", "the market's fountain; the water runs and splashes"),
+          ("royal_banner", "Royal banner on a pole", "dark red with the gold tree; waves in the wind"),
+          ("bandit_banner", "Bandits' banner", "torn black cloth with two daggers; waves in the wind"),
+          ("orc_banner", "Orc war banner", "torn dark red cloth with a tusked skull; waves in the wind")]
 SPARE = 1.25  # room for pictures that have to be drawn again
 
 
@@ -244,12 +252,17 @@ def strength(kind, a, b):
     return span(hp), span(hit)
 
 
+def still(things):
+    """(place in the list, thing) for what Codex paints, without what moves."""
+    return [(i, t) for i, t in enumerate(things) if t[0].rstrip("*") not in {m[0] for m in MOVING}]
+
+
 def art_list():
-    painted = sum(len(g[3]) for g in CODEX)
+    painted = sum(len(still(g[3])) for g in CODEX)
     beasts = [m for l in LANDS for m in l[6]]
     elites, bosses = (sum(m[3] == k for m in beasts) for k in ("elite", "boss"))
     mobs = sum(KIND[m[3]][2] for m in beasts)
-    rest = [("People who walk and talk", len(PEOPLE), 17 * len(PEOPLE)), ("Attack effects", len(FX), 2 * len(FX)), ("Item pictures", len(LOOT), len(LOOT)),
+    rest = [("People who walk and talk", len(PEOPLE), 17 * len(PEOPLE)), ("Props that move", len(MOVING), 4 * len(MOVING)), ("Attack effects", len(FX), 2 * len(FX)), ("Item pictures", len(LOOT), len(LOOT)),
             ("Menus, map and story pictures", len(UI), 2 * len(UI)), ("Things to gather", len(GATHER), round(1.5 * len(GATHER)))]
     lab = len(beasts) + sum(r[1] for r in rest)
     credits = mobs + sum(r[2] for r in rest)
@@ -260,8 +273,9 @@ def art_list():
     groups = [("Props for the five lands", ("RF", "IR", "SF", "AF", "FC")), ("Pathways and grounds, for the city and the lands", ("GR",)), ("City buildings", ("CB",)), ("Street props", ("CS",)), ("Treasure chests: six kinds, each closed and open", ("CH",)),
               ("Rooms you can enter", ("RM",)), ("Furniture", ("FU",)), ("Portraits, with the Goblin Lord and the Tax Collector", ("PO",))]
     for name, codes in groups:
-        o.append("| Codex | %s | %d |" % (name, sum(len(g[3]) for g in CODEX if g[0] in codes)))
-    o.append("| **Codex** | **All together** | **%d** |" % painted)
+        o.append("| Codex | %s | %d |" % (name, sum(len(still(g[3])) for g in CODEX if g[0] in codes)))
+    done = sum(t[0].endswith("*") for g in CODEX for _, t in still(g[3]))
+    o.append("| **Codex** | **All together: %d painted, %d to go** | **%d** |" % (done, painted - done, painted))
     o.append("| PixelLab | Monsters, with %d mini-bosses and %d bosses | %d |" % (elites, bosses, len(beasts)))
     o += ["| PixelLab | %s | %d |" % r[:2] for r in rest] + ["| **PixelLab** | **All together** | **%d** |" % lab, ""]
     o += ["## PixelLab credits", "", "### All monsters and bosses", "", "| Land | Normal monsters | Mini-boss | Boss | Credits |", "|---|---|---|---|---|"]
@@ -288,11 +302,14 @@ def art_list():
         for i, (n, a, b, kind, does) in enumerate(foes):
             hp, hit = strength(kind, a, b)
             o.append("| %s-M%d | %s | %s | %s | %s | %s | %s |" % (code, i + 1, "**%s**" % n if kind in ("elite", "boss") else n, a if a == b else "%d–%d" % (a, b), SAY[kind], hp, hit, does))
-    o += ["", "## Painted by Codex: %d" % painted, "", "What each picture shows and its size is in `docs/CODEX_ASSETS_PROMPT_6.md`."]
+    o += ["", "## Painted by Codex: %d" % painted, "", "What each picture shows and its size is in `docs/CODEX_ASSETS_PROMPT_6.md`. ✓ = painted and approved; they are on the branch `codex-assets-batch6`. A number that is missing moves in the game, so PixelLab makes it."]
     for code, name, _, things in CODEX:
-        o += ["", "### %s: %d" % (name if code not in ("RF", "IR", "SF", "AF", "FC") else "Props for " + name, len(things)), "", "| No. | What |", "|---|---|"]
-        o += ["| %s-%02d | %s |" % (code, i + 1, t[2]) for i, t in enumerate(things)]
+        o += ["", "### %s: %d" % (name if code not in ("RF", "IR", "SF", "AF", "FC") else "Props for " + name, len(still(things))), "", "| No. | What |", "|---|---|"]
+        o += ["| %s-%02d | %s%s |" % (code, i + 1, t[2], " ✓" if t[0].endswith("*") else "") for i, t in still(things)]
     o += ["", "## Made with PixelLab, besides the monsters"]
+    o += ["", "### Props that move: %d" % len(MOVING), "", "| No. | What | How it moves |", "|---|---|---|"]
+    o += ["| MV-%02d | %s | %s |" % (i + 1, m[1], m[2]) for i, m in enumerate(MOVING)]
+    o += ["", "The game moves these by itself, for no credits: the lava, the watermill's wheel, the forge's fire and smoke, and everything that glows (crystals, rune circle, thrones, windows)."]
     for code, name, things in (("PE", "People who walk and talk", PEOPLE), ("FX", "Attack effects of monsters and bosses", FX), ("GA", "Things to gather", GATHER), ("LO", "Item pictures", LOOT), ("UI", "Menus, map and story pictures", UI)):
         o += ["", "### %s: %d" % (name, len(things)), "", "| No. | What |", "|---|---|"]
         o += ["| %s-%02d | %s |" % (code, i + 1, t) for i, t in enumerate(things)]
@@ -308,21 +325,27 @@ def art_list():
 
 
 def codex_prompt():
-    painted = sum(len(g[3]) for g in CODEX)
-    first = [t[0][:-1] for g in CODEX for t in g[3] if t[0].endswith("*")]
+    painted = sum(len(still(g[3])) for g in CODEX)
+    done = [(g[2], t[0][:-1]) for g in CODEX for _, t in still(g[3]) if t[0].endswith("*")]
+    todo = painted - len(done)
     o = ["# Codex art request 6: the Kingdom of Valedorn", "",
-         "You are painting art for **The Unwritten Crown**, a 2D dark fantasy action RPG made in Godot. The next map is a kingdom: a royal city with five lands around it. This file lists **%d images**: only what the game does not have yet. No monsters, no walking people, no attack effects, no item pictures and no menus: those are made elsewhere." % painted, "",
-         "## Two steps", "",
-         "**Step 1: %d samples, marked ★ below.** Paint only these, make the preview sheet, and **stop**. The owner approves the look first." % len(first), "",
-         "**Step 2: the other %d.** Start only when the owner says \"go on with step 2\". Work through the sections in order and make a preview sheet after each one." % (painted - len(first)), "",
+         "You are painting art for **The Unwritten Crown**, a 2D dark fantasy action RPG made in Godot. The next map is a kingdom: a royal city with five lands around it. Your samples are **approved**. This file lists the **%d images still to paint**. No monsters, no walking people, no attack effects, no item pictures, no menus and nothing that moves (portal, fires, fountain, flags): those are made elsewhere." % todo, "",
+         "## What to do", "",
+         "1. Paint all %d images below, one section after the other, in the same style as your approved samples." % todo,
+         "2. After each section, make its preview sheet and push (rule 11). Do not wait for an answer: go on with the next section until everything is done.",
+         "3. If a file from the list is already in `codex_assets/batch6/`, keep it and go on with the next one.", "",
+         "**Already painted and approved, do not paint again:** " + ", ".join("`%s/%s.png`" % d for d in done) + ".", "",
+         "**Also keep `props/demon_portal.png` as it is.** It will be animated elsewhere. If you still have the picture of the **fire cauldron** (a round bowl of black rock with horns, chains and red fire), save it as `props/fire_cauldron.png` with a transparent background. Do not paint a new one.", "",
          "## Rules (read first)", "",
-         "1. Run `git pull` on `main` first, then work on a branch called `codex-assets-batch6` (make it from `main`; if it is already there, continue on it). Save everything under `codex_assets/batch6/`.",
+         "1. Work on the branch you already have, `codex-assets-batch6`, and first bring the newest `main` into it: `git fetch origin`, `git switch codex-assets-batch6`, `git merge origin/main`. Save everything under `codex_assets/batch6/`.",
          "2. **Do not change anything outside `codex_assets/batch6/`.** No game code, no existing images.",
          "3. Use exactly the folder and file names below, all lowercase PNG.",
          "4. **Match what is already in the game.** Before painting, open these and work as the same painter:",
          "   - buildings and nature: `assets/environments/greenfield/props/` (above all `cottage.png`, `windmill.png`, `hall.png`, `great_oak.png`, `ruin_tower.png`, `cliff_rock.png`)",
          "   - the city's stone: `hero_source/kingdom_walls/p_gate.png`, `p_tower.png` and `p_wallall.png` (grey stone, dark red banners with a gold tree). These walls are finished: do not paint them again",
          "   - rooms: `assets/codex/interiors/`; furniture: `assets/codex/furniture/`; ground: `assets/codex/ground/`; portraits: `assets/codex/portraits/`",
+         "   - your approved samples in `codex_assets/batch6/`: this is the look for everything that is left",
+         "   - **every building needs its own shape.** `watermill.png` and `robe_maker.png` have the same roof, front gable and left chimney as `cottage.png`. For the buildings that are left, change the outline, the roof, the chimney and where the door is, so that a street does not look like one house in many colours",
          "   - when a line says \"not a copy of\", open that picture for its quality and scale, and design something clearly different: players know the old one from the village",
          "   - where it all goes: `docs/samples/kingdom_big_layout.png` (layout only, put together from old art)",
          "5. **Style:** detailed, grounded medieval dark fantasy pixel art. Hard pixel edges, clean dark outline, no blur, no soft glow around the object. Light comes from the upper left.",
@@ -330,22 +353,23 @@ def codex_prompt():
          "7. **Size:** paint props and furniture at **4 times** the in-game size listed, keeping the exact width-to-height ratio. For scale: the hero is about 48 pixels tall in the game and `cottage.png` is 136×132.",
          "8. **Props and furniture:** transparent background, one object per image, nothing cut off at the edges, the object standing on the bottom edge. No ground, no grass patch and no shadow under it: the game adds those.",
          "9. **No words, letters, watermark, frame or border** on any image. A shop shows what it sells by a carved picture on its sign.",
-         "10. **Preview:** `codex_assets/batch6/preview_<section>.png` (for step 1: `preview_step1.png`), a sheet of the new images next to `cottage.png` and `windmill.png` at the same scale. Report any file you could not make.",
-         "11. **Put it on GitHub when a step is finished:** commit only `codex_assets/batch6/` and push the branch `codex-assets-batch6` to `origin`. Commit with the owner's GitHub account, **Sireee-builds**, with no other author and no \"Co-authored-by\" line. Do not push to `main`, do not merge and do not open a pull request. Then tell the owner that it is pushed."]
+         "10. **Preview:** `codex_assets/batch6/preview_<section>.png`, for example `preview_ironridge.png`: a sheet of the new images next to `cottage.png` and `windmill.png` at the same scale. Report any file you could not make.",
+         "11. **Put it on GitHub after every section:** commit only `codex_assets/batch6/` and push the branch `codex-assets-batch6` to `origin`. Commit the same way as your samples (the owner's GitHub account, **Sireee-builds**), with no other author and no \"Co-authored-by\" line. Do not push to `main`, do not merge into `main` and do not open a pull request. When all sections are pushed, tell the owner."]
     notes = {"ground": "Final size 1024×1024 (not times 4). Seen from straight above, **seamless on all four sides**, evenly lit, no large single object that would repeat visibly.",
              "interiors": "Final size 1792×1152 (not times 4). **Exactly the same layout as `assets/codex/interiors/room_hall.png`**: same wall height, same outer wall, same gap for the door in the middle of the bottom edge. Empty rooms: no furniture and no people, except what is part of the wall. The game adds the rest.",
              "portraits": "Final size 1024×1024 (not times 4). Head and shoulders, the face large and in the middle with all headgear inside the picture, a dark, quiet background, like the portraits already in the game."}
-    for n, (code, name, folder, things) in enumerate(CODEX):
-        o += ["", "## %d. %s: `batch6/%s/`" % (n + 1, name, folder), ""]
+    n = 0
+    for code, name, folder, things in CODEX:
+        left = [(i, t) for i, t in still(things) if not t[0].endswith("*")]
+        n += 1
+        o += ["", "## %d. %s, %d images: `batch6/%s/`" % (n, name, len(left), folder), ""]
         if folder in notes:
             o += [notes[folder], "", "| No. | File | Draws |", "|---|---|---|"]
         else:
             o += ["| No. | File | In-game size | Draws |", "|---|---|---|---|"]
-        for i, (f, size, _, draws) in enumerate(things):
-            star = " ★" if f.endswith("*") else ""
-            cells = ["%s-%02d%s" % (code, i + 1, star), "`%s.png`" % f.rstrip("*")] + (["%d×%d" % size] if size else []) + [draws]
-            o.append("| " + " | ".join(cells) + " |")
-    print("prompt: %d images, %d samples: %s" % (painted, len(first), ", ".join(first)))
+        for i, (f, size, _, draws) in left:
+            o.append("| " + " | ".join(["%s-%02d" % (code, i + 1), "`%s.png`" % f] + (["%d×%d" % size] if size else []) + [draws]) + " |")
+    print("prompt: %d to paint, %d painted" % (todo, len(done)))
     return o
 
 
