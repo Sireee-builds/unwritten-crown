@@ -37,7 +37,7 @@ About ten times the size of Greenfield: the city alone is as big as Greenfield, 
 
 ### Lands and monsters
 
-Every land has five places, five kinds of monsters, a mini-boss and a boss. The full list, with each monster's level, health and strength and every prop to be drawn, is in `docs/KINGDOM_ART_LIST.md` (written by `tools/kingdom_list.py`).
+Every land has five places, five kinds of monsters, a mini-boss and a boss; the last land has only its boss, the Forgotten King. The full list, with each monster's level, health and strength and every prop to be drawn, is in `docs/KINGDOM_ART_LIST.md` (written by `tools/kingdom_list.py`).
 
 | Land | Level | Looks like | Boss |
 |---|---|---|---|
@@ -81,19 +81,19 @@ Nine main quests are already listed in the game under Quests, Upcoming, and open
 
 ## Building it, step by step
 
-Each step ends with a version you can play and check. Codex paints everything that stands still, and PixelLab draws what moves. The credit numbers are rough guesses for PixelLab, added up from the art list. You get an exact number, and samples, before each step.
+Each step ends with a version you can play and check. Codex paints the 95 props, grounds, buildings, rooms, furniture and portraits that are missing (`docs/CODEX_ASSETS_PROMPT_6.md`); much of Greenfield's art is used again. PixelLab makes the monsters, people, attack effects, item pictures, menus and things to gather. The credit numbers are rough guesses for PixelLab, added up from the art list. You get an exact number, and samples, before each step.
 
 | Step | What you get | Credits, roughly |
 |---|---|---|
 | 1. Samples | Twelve paintings by Codex (`docs/CODEX_ASSETS_PROMPT_6.md`), then one monster per land | 10 |
-| 2. Royal Fields | The first big land, seven monsters, its boss, quests from 30 | 95 |
-| 3. The city, outside | Streets, castle front, market, houses, people walking about | 135 |
-| 4. Inside | Castle rooms, shops, guild, tavern, cells, the king and the shopkeepers | 205 |
-| 5. Ironridge | One land, seven monsters, its boss | 95 |
-| 6. Shadowfen and the escape | One land, seven monsters, its boss, the truth | 95 |
-| 7. Ashenfall | One land, seven monsters, its boss | 95 |
-| 8. The Forgotten Crownlands and the ending | One land, seven monsters, the last boss, the three endings | 95 |
-| **All together** | | **about 820** |
+| 2. Royal Fields | The first big land, seven monsters with its boss, quests from 30 | 110 |
+| 3. The city, outside | Streets, castle front, market, houses, people walking about | 35 |
+| 4. Inside | Castle rooms, shops, guild, tavern, cells, the king and the shopkeepers | 170 |
+| 5. Ironridge | One land, seven monsters with its boss | 110 |
+| 6. Shadowfen and the escape | One land, seven monsters with its boss, the truth | 110 |
+| 7. Ashenfall | One land, seven monsters with its boss | 110 |
+| 8. The Forgotten Crownlands and the ending | One land, six monsters with the last boss, the three endings | 95 |
+| **All together** | | **about 750, at most 940** |
 
 ## To decide before step 1
 
