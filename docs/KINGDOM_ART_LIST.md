@@ -346,13 +346,15 @@ What each picture shows and its size is in `docs/CODEX_ASSETS_PROMPT_6.md`. ✓ 
 
 | No. | What | How it moves |
 |---|---|---|
-| MV-01 | Demon portal | the red fire turns inside the ring. Codex's picture is the first frame |
-| MV-02 | Fire cauldron | a horned black rock bowl with chains, for Ashenfall; the red fire burns. After `docs/samples/kingdom_fire_cauldron.png` |
+| MV-01 | Demon portal | the red fire turns inside the ring. **Drawn** ✓ |
+| MV-02 | Fire cauldron | a horned black rock bowl with chains, for Ashenfall; the red fire burns. **Drawn** ✓ |
 | MV-03 | Brazier | an iron fire bowl; the flames burn. Coloured green, red or purple by the game |
 | MV-04 | Fountain | the market's fountain; the water runs and splashes |
 | MV-05 | Royal banner on a pole | dark red with the gold tree; waves in the wind |
 | MV-06 | Bandits' banner | torn black cloth with two daggers; waves in the wind |
 | MV-07 | Orc war banner | torn dark red cloth with a tusked skull; waves in the wind |
+
+The two that are drawn cost 13 credits, tries included; their frames are in `hero_source/kingdom_moving/`.
 
 The game moves these by itself, for no credits: the lava, the watermill's wheel, the forge's fire and smoke, and everything that glows (crystals, rune circle, thrones, windows).
 
