@@ -1,17 +1,18 @@
 class_name Boss
 extends Enemy
-## The Ancient Forest Beast (GDD section 10). Four attacks, each announced:
-##   slam       a wide blow around itself
-##   charge     a straight rush along the red line
-##   shockwave  a roar whose ring rolls outward: roll through it or outrun it
-##   summon     a howl that calls two wolves
+## The bosses: the Ancient Forest Beast (GDD section 10) and the Goblin Lord.
+## `pattern`, `minion`, `blows` and `flag` in enemies.json tell them apart. The
+## body announces each attack:
+##   slam       a heavy blow straight down, or a wide swing
+##   charge     it opens its jaws and rushes straight ahead
+##   shockwave  a roar that rolls outward as dust: roll through it or outrun it
+##   summon     a howl that calls two helpers
 ## Below half health it is enraged: quicker warnings and shorter rests.
 ## Leaving the den, or falling, makes it recover fully.
 
 const FLAG := &"boss_beast_defeated"
 const WAVE_REACH := 190.0
 const WAVE_SPEED := 230.0
-const PATTERN := ["slam", "charge", "shockwave", "slam", "summon", "charge"]
 
 var enraged := false
 var move := ""
@@ -20,7 +21,7 @@ var engaged := false
 var _next := 0
 var _wave := -1.0
 var _wave_hit := false
-var _wave_ring: Line2D
+var _dust := 0.0  # how far out the roar last threw up dust
 var _minions: Array = []
 
 
@@ -33,12 +34,6 @@ func _ready() -> void:
 	_bar_fill = ColorRect.new()
 	add_child(_bar)
 	_bar.add_child(_bar_fill)
-	_wave_ring = Line2D.new()
-	_wave_ring.width = 7.0
-	_wave_ring.default_color = Color(0.75, 0.95, 0.7, 0.8)
-	_wave_ring.closed = true
-	_wave_ring.visible = false
-	add_child(_wave_ring)
 
 
 func _physics_process(delta: float) -> void:
@@ -77,9 +72,7 @@ func _physics_process(delta: float) -> void:
 				start_move(_choose(dist), to_player)
 		State.WINDUP:
 			velocity = Vector2.ZERO
-			_telegraph_move(_state_time / windup_time())
 			if _state_time >= windup_time():
-				_telegraph.color.a = 0.0
 				_set_state(State.ATTACK)
 				_release()
 		State.ATTACK:
@@ -109,7 +102,7 @@ func _physics_process(delta: float) -> void:
 	elif state == State.WINDUP and absf(_attack_dir.x) > 0.05:
 		_facing = signf(_attack_dir.x)
 	_animate()
-	if state != State.WINDUP and _flash <= 0.0:
+	if _flash <= 0.0:
 		_sprite.modulate = Color(1.15, 0.82, 0.8) if enraged else Color.WHITE
 
 
@@ -117,34 +110,47 @@ func windup_time() -> float:
 	return float(data.windup) * (0.7 if enraged else 1.0) * (1.3 if move == "summon" else 1.0)
 
 
-## Sheet: idle 0-4, walk 5-12, roar 13-20, claw swipe 21-28 (tools/gen_boss.py).
+func _strikes() -> Array:
+	return data.blows[_clip]
+
+
 func _animate() -> void:
-	var f := 0
 	var roaring := move == "shockwave" or move == "summon"
+	var share := _strikes()
 	match state:
-		State.WINDUP:  # opens its jaws, or draws back a paw
+		State.WINDUP:
 			var t := clampf(_state_time / windup_time(), 0.0, 0.999)
-			f = 13 + int(t * 4) if roaring else 21 + int(t * 3)
+			if roaring:
+				_show("roar", int(t * 2))
+			elif move == "charge":
+				_show("charge", int(t * 3))
+			else:
+				_show(_clip, int(t * share[0]))
 		State.ATTACK:
 			if roaring:
-				f = 17 + int(_state_time / 0.12) % 4
+				_show("roar", 2 + int(_state_time / 0.11) % 4)
 			elif move == "charge":
-				f = 5 + int(_state_time / 0.06) % 8
+				_show("charge", 2 + int(_state_time / 0.065) % 6)
 			else:
-				f = 24 + mini(4, int(_state_time / 0.06))
-		State.IDLE, State.RECOVER:
-			f = int(_t / 0.22) % 5
+				_show(_clip, share[0] + mini(share[1] - 1, int(_state_time / 0.1)))
+		State.RECOVER:
+			if roaring and _state_time < 0.24:
+				_show("roar", 6 + int(_state_time / 0.12))
+			elif not roaring and move != "charge" and _state_time < (8 - share[0] - share[1]) * 0.14:
+				_show(_clip, share[0] + share[1] + int(_state_time / 0.14))
+			else:
+				_show("idle", int(_t / 0.17) % 8)
+		State.IDLE, State.PATROL:
+			_show("idle", int(_t / 0.17) % 8)
 		_:
-			f = 5 + int(_t / 0.11) % 8
-	_sprite.frame = f
+			_show("move", int(_t / 0.12) % 8)
 	_sprite.flip_h = _facing < 0
-	if state != State.WINDUP:
-		_sprite.modulate = Color(3, 3, 3) if _flash > 0.0 else (Color(0.7, 0.85, 1.0) if _slow > 0.0 else Color.WHITE)
+	_colour()
 
 
 ## The next attack in the pattern; far away it prefers to close the gap.
 func _choose(dist: float) -> String:
-	var pick: String = PATTERN[_next % PATTERN.size()]
+	var pick: String = data.pattern[_next % data.pattern.size()]
 	_next += 1
 	if pick == "slam" and dist > 110.0:
 		pick = "charge"
@@ -156,28 +162,10 @@ func _choose(dist: float) -> String:
 func start_move(which: String, to_player: Vector2) -> void:
 	move = which
 	_attack_dir = to_player.normalized() if to_player != Vector2.ZERO else Vector2.RIGHT
+	_clip = data.blows.keys()[1 if which == "slam" and _next % 2 == 0 else 0]
 	_set_state(State.WINDUP)
 	if which == "shockwave" or which == "summon":
 		cry("call")
-
-
-func _telegraph_move(t: float) -> void:
-	var pulse := 0.2 + 0.2 * sin(t * 22.0)
-	var color := Color(0.85, 0.2, 0.15)
-	match move:
-		"slam":
-			_telegraph.polygon = _ellipse(radius + 62.0)
-		"charge":
-			var n := _attack_dir.orthogonal() * 24.0
-			_telegraph.polygon = PackedVector2Array([n, _attack_dir * 250.0 + n, _attack_dir * 250.0 - n, -n])
-		"shockwave":
-			color = Color(0.55, 0.85, 0.5)
-			_telegraph.polygon = _ellipse(radius + 10.0 + 30.0 * t)
-		"summon":
-			color = Color(0.5, 0.4, 0.8)
-			_telegraph.polygon = _ellipse(radius + 24.0)
-	_telegraph.color = Color(color, 0.2 + pulse * t)
-	_sprite.modulate = Color(1.0, 0.75, 0.75)
 
 
 func _release() -> void:
@@ -188,6 +176,7 @@ func _release() -> void:
 			AudioManager.play_sfx(&"charge")
 		"shockwave":
 			_wave = radius
+			_dust = radius
 			_wave_hit = false
 			AudioManager.play_sfx(&"shockwave")
 			if world != null:
@@ -203,9 +192,9 @@ func summon() -> void:
 		var at: Vector2 = global_position + Vector2(side * 70, 30)
 		if not world.is_walkable(at):
 			at = global_position
-		var wolf: Enemy = world.spawn_enemy("forest_wolf", 4, at, Rect2(at - Vector2(60, 60), Vector2(120, 120)))
-		wolf.respawns = false
-		_minions.append(wolf)
+		var ally: Enemy = world.spawn_enemy(data.minion, 4, at, Rect2(at - Vector2(60, 60), Vector2(120, 120)))
+		ally.respawns = false
+		_minions.append(ally)
 
 
 func _living_minions() -> int:
@@ -217,9 +206,10 @@ func _tick_wave(delta: float) -> void:
 	if _wave < 0.0:
 		return
 	_wave += WAVE_SPEED * delta
-	_wave_ring.points = _ellipse(_wave)
-	_wave_ring.visible = true
-	_wave_ring.default_color.a = clampf(1.2 - _wave / WAVE_REACH, 0.0, 0.85)
+	if _wave - _dust > 34.0 and world != null:  # the ground jumps where the roar passes
+		_dust = _wave
+		for i in 12:
+			Fx.anim(world.fx_layer, "puff", global_position + Vector2.from_angle(TAU * i / 12.0 + _wave) * Vector2(_wave, _wave * 0.7), 0, 1.0)
 	var p := player()
 	if p != null and p.is_alive() and not _wave_hit:
 		var off: Vector2 = p.global_position - global_position
@@ -229,7 +219,6 @@ func _tick_wave(delta: float) -> void:
 			p.take_damage(attack, global_position)  # a roll's invulnerability avoids it
 	if _wave >= WAVE_REACH:
 		_wave = -1.0
-		_wave_ring.visible = false
 
 
 func _rest() -> void:
@@ -243,8 +232,6 @@ func reset_fight() -> void:
 	enraged = false
 	_next = 0
 	_wave = -1.0
-	_wave_ring.visible = false
-	_telegraph.color.a = 0.0
 	hp = max_hp
 	_burn_ticks = 0
 	for m in _minions:
@@ -268,20 +255,17 @@ func take_hit(amount: int, crit: bool, from_pos: Vector2, _knockback := 0.0, _st
 		state = State.CHASE if kept in [State.IDLE, State.PATROL, State.RETURN] else kept
 		_state_time = time
 		_hit_this_attack = hit
-		if state == State.WINDUP:
-			_telegraph.color.a = 0.25
 		if not enraged and hp <= max_hp / 2:
 			enraged = true
 			cry("call", 0.92)
 			if world != null:
-				world.hud.toast("The beast is enraged!", Palette.EMBER.lightened(0.3))
+				world.hud.toast("The %s is enraged!" % data.title, Palette.EMBER.lightened(0.3))
 
 
 func _die() -> void:
 	engaged = false
 	_wave = -1.0
-	_wave_ring.visible = false
-	EventManager.set_flag(FLAG)
+	EventManager.set_flag(StringName(data.flag))
 	cry("call", 0.8)
 	for m in _minions:
 		if is_instance_valid(m) and m.is_alive():

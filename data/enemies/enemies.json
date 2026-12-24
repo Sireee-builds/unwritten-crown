@@ -9,12 +9,11 @@
    "name": "Green Slime",
    "sheet": "res://assets/enemies/green_slime.png",
    "frame": [
-    40,
-    32
+    196,
+    110
    ],
-   "frames": 21,
    "behaviour": "hop",
-   "hp": 32,
+   "hp": 92,
    "attack": 8,
    "defense": 1,
    "speed": 25,
@@ -37,19 +36,27 @@
     }
    ],
    "voice": "slime",
-   "voice_pitch": 1.0
+   "voice_pitch": 1.0,
+   "foot": 103,
+   "scale": 0.55,
+   "tall": 33,
+   "clips": {
+    "idle": 0,
+    "move": 1,
+    "attack": 2,
+    "death": 3
+   }
   },
   {
    "id": "wild_boar",
    "name": "Wild Boar",
    "sheet": "res://assets/enemies/wild_boar.png",
    "frame": [
-    54,
-    40
+    152,
+    114
    ],
-   "frames": 21,
    "behaviour": "charge",
-   "hp": 58,
+   "hp": 130,
    "attack": 13,
    "defense": 3,
    "speed": 30,
@@ -72,19 +79,28 @@
     }
    ],
    "voice": "wolf",
-   "voice_pitch": 0.72
+   "voice_pitch": 0.72,
+   "foot": 109,
+   "scale": 0.5,
+   "tall": 43,
+   "clips": {
+    "idle": 0,
+    "move": 1,
+    "charge": 2,
+    "attack": 3,
+    "death": 4
+   }
   },
   {
    "id": "forest_wolf",
    "name": "Forest Wolf",
    "sheet": "res://assets/enemies/forest_wolf.png",
    "frame": [
-    64,
-    45
+    174,
+    110
    ],
-   "frames": 21,
    "behaviour": "lunge",
-   "hp": 70,
+   "hp": 150,
    "attack": 15,
    "defense": 4,
    "speed": 39,
@@ -107,19 +123,27 @@
     }
    ],
    "voice": "wolf",
-   "voice_pitch": 1.0
+   "voice_pitch": 1.0,
+   "foot": 106,
+   "scale": 0.5,
+   "tall": 45,
+   "clips": {
+    "idle": 0,
+    "move": 1,
+    "attack": 2,
+    "death": 3
+   }
   },
   {
    "id": "goblin_scout",
    "name": "Goblin Scout",
    "sheet": "res://assets/enemies/goblin_scout.png",
    "frame": [
-    48,
-    43
+    158,
+    124
    ],
-   "frames": 21,
    "behaviour": "sling",
-   "hp": 46,
+   "hp": 112,
    "attack": 11,
    "defense": 2,
    "speed": 36,
@@ -146,19 +170,27 @@
     }
    ],
    "voice": "goblin",
-   "voice_pitch": 1.12
+   "voice_pitch": 1.12,
+   "foot": 118,
+   "scale": 0.5,
+   "tall": 44,
+   "clips": {
+    "idle": 0,
+    "move": 1,
+    "attack": 2,
+    "death": 3
+   }
   },
   {
    "id": "goblin_warrior",
    "name": "Goblin Warrior",
    "sheet": "res://assets/enemies/goblin_warrior.png",
    "frame": [
-    48,
-    48
+    168,
+    166
    ],
-   "frames": 21,
    "behaviour": "slash",
-   "hp": 80,
+   "hp": 175,
    "attack": 16,
    "defense": 6,
    "speed": 33,
@@ -189,19 +221,27 @@
     }
    ],
    "voice": "goblin",
-   "voice_pitch": 0.92
+   "voice_pitch": 0.92,
+   "foot": 159,
+   "scale": 0.43,
+   "tall": 49,
+   "clips": {
+    "idle": 0,
+    "move": 1,
+    "attack": 2,
+    "death": 3
+   }
   },
   {
    "id": "forest_guardian",
    "name": "Forest Guardian",
    "sheet": "res://assets/enemies/forest_guardian.png",
    "frame": [
-    64,
-    67
+    232,
+    221
    ],
-   "frames": 21,
    "behaviour": "slam",
-   "hp": 150,
+   "hp": 300,
    "attack": 20,
    "defense": 9,
    "speed": 21,
@@ -228,19 +268,28 @@
     }
    ],
    "voice": "beast",
-   "voice_pitch": 0.74
+   "voice_pitch": 0.74,
+   "foot": 216,
+   "scale": 0.52,
+   "tall": 86,
+   "clips": {
+    "idle": 0,
+    "move": 1,
+    "attack": 2,
+    "sweep": 3,
+    "death": 4
+   }
   },
   {
    "id": "ancient_beast",
    "name": "Ancient Forest Beast",
    "sheet": "res://assets/bosses/ancient_beast.png",
    "frame": [
-    126,
-    106
+    248,
+    220
    ],
-   "frames": 29,
    "behaviour": "boss",
-   "hp": 420,
+   "hp": 700,
    "attack": 20,
    "defense": 6,
    "speed": 30,
@@ -271,7 +320,123 @@
     }
    ],
    "voice": "beast",
-   "voice_pitch": 1.0
+   "voice_pitch": 1.0,
+   "foot": 216,
+   "scale": 0.62,
+   "tall": 107,
+   "clips": {
+    "idle": 0,
+    "move": 1,
+    "charge": 2,
+    "attack": 3,
+    "swipe": 4,
+    "roar": 5,
+    "death": 6
+   },
+   "flag": "boss_beast_defeated",
+   "pattern": [
+    "slam",
+    "charge",
+    "shockwave",
+    "slam",
+    "summon",
+    "charge"
+   ],
+   "minion": "forest_wolf",
+   "blows": {
+    "attack": [
+     6,
+     1
+    ],
+    "swipe": [
+     4,
+     2
+    ]
+   },
+   "title": "Ancient Forest Beast",
+   "fallen": [
+    "The Ancient Forest Beast is slain",
+    "You take its fang, the Guardian Armour and its amber ring. Press I."
+   ],
+   "portrait": "ancient_forest_beast"
+  },
+  {
+   "id": "goblin_lord",
+   "name": "Goblin Lord",
+   "sheet": "res://assets/bosses/goblin_lord.png",
+   "frame": [
+    258,
+    246
+   ],
+   "behaviour": "boss",
+   "hp": 620,
+   "attack": 19,
+   "defense": 6,
+   "speed": 28,
+   "chase_speed": 56,
+   "detect": 165,
+   "leash": 300,
+   "attack_range": 80,
+   "windup": 0.75,
+   "cooldown": 1.3,
+   "radius": 24,
+   "exp": 300,
+   "gold": [
+    90,
+    130
+   ],
+   "loot": [
+    {
+     "item": "goblin_coin",
+     "chance": 1
+    },
+    {
+     "item": "iron_scrap",
+     "chance": 1
+    },
+    {
+     "item": "iron_helm",
+     "chance": 0.6
+    }
+   ],
+   "voice": "goblin",
+   "voice_pitch": 0.62,
+   "foot": 240,
+   "scale": 0.62,
+   "tall": 99,
+   "clips": {
+    "idle": 0,
+    "move": 1,
+    "attack": 2,
+    "sweep": 3,
+    "roar": 4,
+    "death": 5
+   },
+   "flag": "boss_goblin_lord_defeated",
+   "pattern": [
+    "slam",
+    "shockwave",
+    "slam",
+    "summon",
+    "slam"
+   ],
+   "minion": "goblin_scout",
+   "blows": {
+    "attack": [
+     5,
+     2
+    ],
+    "sweep": [
+     5,
+     2
+    ]
+   },
+   "title": "Goblin Lord",
+   "fallen": [
+    "The Goblin Lord has fallen",
+    "The camp is broken. Its goblins have no master now."
+   ],
+   "portrait": "goblin_lord"
   }
  ]
 }

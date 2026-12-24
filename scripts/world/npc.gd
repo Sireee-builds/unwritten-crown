@@ -445,7 +445,12 @@ func _receive(item: String) -> void:
 
 
 func _build_bubble() -> void:
-	_bubble = PanelContainer.new()
+	_bubble = make_bubble()
+	add_child(_bubble)
+
+
+static func make_bubble() -> PanelContainer:
+	var bubble := PanelContainer.new()
 	var box := StyleBoxFlat.new()
 	box.bg_color = Color(0.93, 0.88, 0.77, 0.97)
 	box.border_color = Color(0.24, 0.17, 0.11)
@@ -455,20 +460,20 @@ func _build_bubble() -> void:
 	box.content_margin_right = 12
 	box.content_margin_top = 6
 	box.content_margin_bottom = 7
-	_bubble.add_theme_stylebox_override("panel", box)
-	_bubble.scale = Vector2(0.5, 0.5)
-	_bubble.z_index = 40
-	_bubble.visible = false
-	_bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bubble.add_theme_stylebox_override("panel", box)
+	bubble.scale = Vector2(0.5, 0.5)
+	bubble.z_index = 40
+	bubble.visible = false
+	bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var l := Label.new()
 	l.add_theme_font_size_override("font_size", 15)
 	l.add_theme_color_override("font_color", Color(0.16, 0.11, 0.08))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_bubble.add_child(l)
+	bubble.add_child(l)
 	var tail := Polygon2D.new()
 	tail.color = box.border_color
-	_bubble.add_child(tail)
-	_bubble.resized.connect(func() -> void:
-		var at := Vector2(_bubble.size.x / 2.0, _bubble.size.y - 1.0)
+	bubble.add_child(tail)
+	bubble.resized.connect(func() -> void:
+		var at := Vector2(bubble.size.x / 2.0, bubble.size.y - 1.0)
 		tail.polygon = PackedVector2Array([at + Vector2(-7, 0), at + Vector2(7, 0), at + Vector2(0, 8)]))
-	add_child(_bubble)
+	return bubble

@@ -30,6 +30,8 @@ def main():
     # the ground is seen up close all the time: keep every pixel of it
     lossless = glob.glob(os.path.join(ROOT, "assets/environments/greenfield/tex", "*.png.import"))
     lossless += glob.glob(os.path.join(ROOT, "assets/hero/portrait_*", "*.png.import"))
+    for folder in ("enemies", "bosses", "soldiers"):
+        lossless += glob.glob(os.path.join(ROOT, "assets", folder, "*.png.import"))
     for path in lossless:
         text = open(path).read()
         new = re.sub(r"compress/mode=\d", "compress/mode=0", text)

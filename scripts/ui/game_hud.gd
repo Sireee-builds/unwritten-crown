@@ -42,9 +42,11 @@ var _character: CharacterPanel
 var _bag: BagWindow
 var _boss_box: VBoxContainer
 var _boss_bar: ProgressBar
+var _boss_name: Label
+var _boss_face: TextureRect
 var _shop: ShopWindow
 var _level_hint: Label
-var _slots: Array = []  # [icon, shade, ability index or -1/-2/-3]
+var _slots: Array = []  # [icon, shade, ability index or -1/-2/-3, panel]
 var _prompt: PanelContainer
 var _settings_open := false  # the pause menu is showing the settings
 var _clock_icon: TextureRect
@@ -574,7 +576,7 @@ func _add_slot(bar: HBoxContainer, tex: Texture2D, key: String, index: int) -> C
 	shade.color = Color(0.02, 0.02, 0.03, 0.72)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stack.add_child(shade)
-	_slots.append([icon, shade, index])
+	_slots.append([icon, shade, index, panel])
 	return panel
 
 
@@ -613,11 +615,10 @@ func _refresh_skillbar() -> void:
 				usable = n > 0
 			_:
 				var a := p.ability(index)
-				_show_skill(s[0], str(a.get("id", "")), index)
+				s[3].visible = not a.is_empty()  # a key joins the bar with its skill
 				if a.is_empty():
-					s[0].modulate = Color(0.35, 0.35, 0.4)
-					s[1].size = Vector2.ZERO
 					continue
+				_show_skill(s[0], str(a.id))
 				left = p.cooldown_left(a.id)
 				total = Progression.ability_cooldown(a)
 				usable = p.mp() >= p.cost_of(a)
@@ -628,15 +629,12 @@ func _refresh_skillbar() -> void:
 		s[0].modulate = Color.WHITE if usable else Color(0.45, 0.45, 0.6)
 
 
-## Gives a slot the picture of the skill in it. The empty fifth slot shows the
-## ultimate that will fill it.
-func _show_skill(icon: TextureRect, id: String, index: int) -> void:
-	if id == "" and index == Player.ULTIMATE:
-		id = str(Progression.ultimate().get("id", ""))
+## Gives a slot the picture of the skill in it.
+func _show_skill(icon: TextureRect, id: String) -> void:
 	if icon.get_meta("skill", "-") == id:
 		return
 	icon.set_meta("skill", id)
-	icon.texture = Art.skill_icon(id) if id != "" else null
+	icon.texture = Art.skill_icon(id)
 	if icon.texture != null:
 		icon.texture_filter = Art.filter_for(icon.texture)
 
@@ -871,6 +869,22 @@ func open_npc(npc: Npc) -> void:
 			return
 	_show_dialogue(npc.display_name(), title, [lines[n]], _service(npc) + [["Farewell", close_dialogue]], portrait)
 	AudioManager.play_npc_line(npc.npc_id, n)
+
+
+## The king's collectors want their due. `answer` is told whether it was paid.
+func open_tax(captain: String, due: int, answer: Callable) -> void:
+	var have := InventoryManager.gold
+	var reply := func(paid: bool) -> void:
+		close_dialogue()
+		answer.call(paid)
+	var buttons := []
+	if have >= due:
+		buttons.append(["Pay %d gold" % due, reply.bind(true)])
+	buttons.append(["Refuse and fight", reply.bind(false)])
+	var ask := "%d gold for the crown. Pay it, or my men will take it out of your hide." % due
+	if have < due:
+		ask = "%d gold for the crown. You carry only %d? Then you will pay with your blood." % [due, have]
+	_show_dialogue(captain, "Collector of the Crown", ["Halt! Every soul in Ashbrook owes the king his tax.", ask], buttons, {"id": "tax_captain", "appearance": {}})
 
 
 ## The "trade" button of a shopkeeper or smith.
@@ -1158,7 +1172,8 @@ func _build_boss_bar() -> void:
 	_boss_box.offset_top = 18
 	_boss_box.visible = false
 	_boss_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var name := _outlined("Ancient Forest Beast", Palette.GOLD)
+	_boss_name = _outlined("", Palette.GOLD)
+	var name := _boss_name
 	name.add_theme_font_size_override("font_size", 18)
 	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_boss_box.add_child(name)
@@ -1173,7 +1188,7 @@ func _build_boss_bar() -> void:
 	var painted := Art.codex("portraits/ancient_forest_beast.png")
 	if painted != null:
 		var face := TextureRect.new()
-		face.texture = painted
+		_boss_face = face
 		face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		face.position = Vector2(-96, -14)
@@ -1188,9 +1203,15 @@ func _build_boss_bar() -> void:
 
 
 func _refresh_boss() -> void:
-	var boss: Node = get_tree().get_first_node_in_group("boss")
-	_boss_box.visible = boss != null and boss.engaged and boss.is_alive()
+	var boss: Boss = null
+	for b: Boss in get_tree().get_nodes_in_group("boss"):
+		if b.engaged and b.is_alive():
+			boss = b
+	_boss_box.visible = boss != null
 	if _boss_box.visible:
+		_boss_name.text = boss.data.title
+		if _boss_face != null:
+			_boss_face.texture = Art.codex("portraits/%s.png" % boss.data.portrait)
 		_boss_bar.max_value = boss.max_hp
 		_boss_bar.value = boss.hp
 
