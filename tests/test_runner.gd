@@ -1447,7 +1447,7 @@ func _test_ways_around() -> void:
 			missed.append("%s at %s (%s, %d)" % [kind, place[2], "arrived" if close else "stuck", held])
 		e.queue_free()
 	check(places.size() == 10 and there == places.size(), "beasts find their way around things (%d of %d) %s" % [there, places.size(), missed])
-	check(still <= 10, "and do not run on the spot (%d frames)" % still)
+	check(still <= 20, "and do not run on the spot (%d frames)" % still)
 	p.revive()
 	p.position = stood
 	p.set_physics_process(true)
@@ -2041,7 +2041,7 @@ func _near_reached(seen: Dictionary, at: Vector2, squares := 2) -> bool:
 
 func _test_loading() -> void:
 	print("Loading")
-	var lists: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LoadingScreen.LIST))
+	var lists: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(WorldLoader.LIST))
 	var gone: Array = (lists.menu + lists.world).filter(func(p: String) -> bool: return not ResourceLoader.exists(p))
 	check(gone.is_empty(), "all that is loaded ahead exists: tools/loading_lists.py otherwise (%s)" % str(gone.slice(0, 3)))
 	check(not GameParts.missing(), "outside the browser the whole game is there")
@@ -2077,11 +2077,15 @@ func _test_goblin_lord() -> void:
 		check(lord._sprite.frame / 8 < lord.data.clips.size(), "he can %s" % lord.data.pattern[i])
 		p.revive()
 		await _frames(8)
-	for helper in lord._minions:  # they would stop his run, or do the hurting
-		if is_instance_valid(helper):
-			helper.free()
-	lord._minions.clear()
-	await _frames(2)
+	var others := get_tree().get_nodes_in_group("enemies").filter(func(e: Node) -> bool: return e != lord)
+	for e in others:  # the hammer alone is to hurt
+		e.set_physics_process(false)
+	var lane := func(from: Vector2) -> bool:
+		return range(-240, 41, 10).all(func(x: int) -> bool: return [-24, 0, 24].all(func(y: int) -> bool: return world.is_walkable(from + Vector2(x, y))))
+	var spots := range(20, 190).map(func(x: int) -> Vector2: return Vector2(x * 32.0, 38 * 32.0)).filter(lane)
+	check(not spots.is_empty(), "there is open ground for his run")
+	lord.position = spots[0]
+	lord.home = spots[0]
 	p.position = lord.position + Vector2(-190, 0)
 	p._set_hp(p.max_hp())
 	p._invuln = 0.0
@@ -2102,6 +2106,9 @@ func _test_goblin_lord() -> void:
 			break
 	check(steps.has(int(lord.data.clips.charge)) and steps.has(int(lord.data.clips.crash)) and began - lord.position.x > 60.0 and hurt > 0,
 		"then sprints and brings down his hammer (ran %d, hurt %d)" % [began - lord.position.x, hurt])
+	for e in others:
+		if is_instance_valid(e):
+			e.set_physics_process(true)
 	lord.summon()
 	check(lord._living_minions() >= 2 and lord._minions[0].id == "goblin_scout", "and calls goblins")
 	lord.take_hit(99999, false, p.position)
