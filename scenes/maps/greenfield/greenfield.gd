@@ -36,6 +36,7 @@ var size := Vector2.ZERO
 var player: Player
 var hud: GameHud
 var camera: Camera2D
+var collectors: TaxParty
 const SOLID_SQUARE := 192.0
 const AWAKE := 700.0  # creatures farther from the hero than this stand still
 var _solids: Dictionary = {}  # Vector3i(square x, square y, layer) -> StaticBody2D
@@ -93,6 +94,9 @@ func _ready() -> void:
 	_build_people()
 	_build_enemies()
 	_build_player()
+	collectors = TaxParty.new()
+	collectors.world = self
+	add_child(collectors)
 	_build_atmosphere()
 	hud = GameHud.new()
 	hud.world = self
@@ -492,8 +496,9 @@ func _build_people() -> void:
 
 func _build_enemies() -> void:
 	for z in map.enemy_zones:
-		if z.enemy == "ancient_beast":
-			if not EventManager.get_flag(Boss.FLAG):
+		var flag: String = GameData.enemy(z.enemy).get("flag", "")
+		if flag != "":  # a boss: one, in the middle, until it falls
+			if not EventManager.get_flag(StringName(flag)):
 				var centre := Rect2(z.rect[0], z.rect[1], z.rect[2], z.rect[3]).get_center()
 				spawn_enemy(z.enemy, int(z.level[0]), centre, Rect2(z.rect[0], z.rect[1], z.rect[2], z.rect[3]))
 			continue
@@ -507,7 +512,7 @@ func _build_enemies() -> void:
 
 
 func spawn_enemy(id: String, level: int, at: Vector2, area: Rect2) -> Enemy:
-	var e: Enemy = Boss.new() if id == "ancient_beast" else Enemy.new()
+	var e: Enemy = Boss.new() if GameData.enemy(id).has("pattern") else Enemy.new()
 	e.setup(id, level, at, area)
 	e.world = self
 	e.killed.connect(on_enemy_killed)
@@ -759,6 +764,8 @@ func _exit_tree() -> void:
 
 # --- events --------------------------------------------------------------------
 func on_enemy_killed(e: Enemy) -> void:
+	if not e.by_player:
+		return
 	var table := GameData.enemy_table()
 	var exp := int(round(float(e.data.exp) * (1.0 + float(table.exp_per_level) * (e.level - 1))))
 	var gold := Progression.gold_with_bonus(_rng.randi_range(int(e.data.gold[0]), int(e.data.gold[1])))
@@ -775,7 +782,7 @@ func on_enemy_killed(e: Enemy) -> void:
 	hud.toast("%s defeated  ·  +%d gold%s" % [e.data.name, gold, ("  ·  " + ", ".join(loot)) if not loot.is_empty() else ""])
 	if e is Boss:
 		AudioManager.play_sfx(&"quest_complete")
-		hud.show_area("The Ancient Forest Beast is slain", "You take its fang, the Guardian Armour and its amber ring. Press I.")
+		hud.show_area(e.data.fallen[0], e.data.fallen[1])
 
 
 func _on_player_died() -> void:

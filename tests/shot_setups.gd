@@ -1068,3 +1068,66 @@ func before_world_teenbar() -> void:
 
 func world_teenbar(scene: Node) -> void:
 	_go(scene, Vector2(1700, 1900))
+
+
+## The tax collectors in the square.
+func before_world_tax() -> void:
+	_teen()
+
+
+func world_tax(scene: Node) -> void:
+	_go(scene, Vector2(1740, 1900))
+	_line_up(scene)
+	for s in scene.collectors.men:
+		s.face(Vector2(-1, 0.6))
+
+
+func _line_up(scene: Node) -> void:
+	var c: TaxParty = scene.collectors
+	c.arrive()
+	c.settled = true
+	c.step = TaxParty.Step.COLLECTING
+	c._wait = 99.0
+	c.set_physics_process(false)
+	c.men[0].position = Vector2(1850, 1860)
+	c.men[1].position = Vector2(1800, 1885)
+	c.men[2].position = Vector2(1895, 1885)
+
+
+func before_world_taxask() -> void:
+	_teen()
+	InventoryManager.gold = 60
+
+
+func world_taxask(scene: Node) -> void:
+	world_tax(scene)
+	scene.hud.open_tax("Tax Collector", TaxParty.due(), func(_paid: bool) -> void: pass)
+	scene.hud._next_page()
+
+
+func before_world_taxfight() -> void:
+	_teen()
+
+
+func world_taxfight(scene: Node) -> void:
+	world_tax(scene)
+	scene.collectors.answer(false)
+
+
+## The goblins' camp with their lord.
+func before_world_lord() -> void:
+	_teen()
+
+
+func world_lord(scene: Node) -> void:
+	_go(scene, Vector2(4260, 960))
+	scene.player.set_process(false)
+	scene.spawn_enemy("goblin_lord", 8, Vector2(4350, 960), Rect2(4300, 900, 100, 100))
+
+
+func before_world_wild() -> void:
+	_teen()
+
+
+func world_wild(scene: Node) -> void:
+	_go(scene, Vector2(1500, 1240))

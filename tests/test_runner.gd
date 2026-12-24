@@ -23,6 +23,19 @@ func _ready() -> void:
 
 
 func _run() -> void:
+	TaxParty.enabled = false  # they come when their own test calls them
+	if "--new" in OS.get_cmdline_user_args():  # only the newest checks, to run them quickly
+		GameManager.reset_state()
+		GameManager.character = CharacterFactory.create("Test", GameData.hero_look("boy"), "mage", ["agile", "brave"])
+		CharacterFactory.grant_starting_kit()
+		EventManager.set_flag(&"prologue_intro_seen")
+		await SceneManager.change_scene(SceneManager.WORLD, 0.01)
+		await _frames(3)
+		await _test_goblin_lord()
+		await _test_tax_collectors()
+		print("%d passed, %d failed" % [_passed, _failed.size()])
+		get_tree().quit()
+		return
 	_test_autoloads()
 	_test_input_map()
 	_test_time()
@@ -49,6 +62,8 @@ func _run() -> void:
 	_test_voices()
 	_test_gear_and_shops()
 	await _test_greenfield()
+	await _test_goblin_lord()
+	await _test_tax_collectors()
 	await _test_begin_and_continue()
 	_clean()
 	print("\n%d passed, %d failed" % [_passed, _failed.size()])
@@ -512,6 +527,17 @@ func _test_teen_mage(p: Player) -> void:
 		var burst := p._fx_parent().get_children().any(func(n: Node) -> bool: return n is Sprite2D and n.texture != null and n.texture.resource_path.contains("light_hit"))
 		check(burst or not fly.call("light_ball").is_empty(), "and throws it")
 		await _frames(74)
+	# a young mage needs about three balls of light for the weakest creature
+	ch.level = 1
+	p.cooldowns.clear()
+	var blows: Array[int] = []
+	for i in 8:
+		foe.hp = 99999
+		blows.append(p.deal(foe, float(Player.BASIC.mage.power)))
+	blows.sort()
+	var slime_hp: int = GameData.enemy("green_slime").hp
+	check(slime_hp > blows[4] * 2, "a slime takes three balls of light at level 1 (%d each, %d HP)" % [blows[4], slime_hp])
+	ch.level = before.level
 	foe.hp = 99999
 	for spell: Array in [["firebolt", "throw", "mage_firebolt"], ["ice_shard", "raise", ""], ["mana_shield", "channel", ""]]:
 		p.cooldowns.clear()
@@ -1226,6 +1252,139 @@ func _test_greenfield() -> void:
 	check(QuestManager.is_ready(&"q008_the_ancient_beast"), "a beast slain early still counts for the elder")
 	QuestManager.from_dict(quests)
 	p.position = world.home_spot
+
+
+func _test_goblin_lord() -> void:
+	print("Goblin Lord")
+	var world := get_tree().current_scene
+	var p: Player = world.player
+	var at := Vector2(135, 30) * 32.0
+	var lord: Boss = world.spawn_enemy("goblin_lord", 8, at, Rect2(at - Vector2(60, 60), Vector2(120, 120)))
+	p.revive()
+	p.position = at + Vector2(-80, 0)
+	await _frames(5)
+	check(lord.engaged and world.hud._boss_box.visible and world.hud._boss_name.text == "Goblin Lord", "the Goblin Lord fights as a boss")
+	for i in 5:
+		lord.start_move(lord.data.pattern[i], Vector2.LEFT)
+		lord._animate()
+		check(lord._sprite.frame / 8 < lord.data.clips.size(), "he can %s" % lord.data.pattern[i])
+		p.revive()
+		await _frames(8)
+	lord.summon()
+	check(lord._living_minions() >= 2 and lord._minions[0].id == "goblin_scout", "and calls goblins")
+	lord.take_hit(99999, false, p.position)
+	await _frames(3)
+	check(EventManager.get_flag(&"boss_goblin_lord_defeated") and lord._sprite.frame / 8 == int(lord.data.clips.death), "he falls for good")
+	EventManager.set_flag(&"boss_goblin_lord_defeated", false)
+	p.revive()
+	p.position = world.home_spot
+
+
+func _test_tax_collectors() -> void:
+	print("Tax collectors")
+	var world := get_tree().current_scene
+	var p: Player = world.player
+	var party: TaxParty = world.collectors
+	var town: Rect2 = world._safe
+	party.set_physics_process(false)  # stepped by hand, faster than life
+	var walk := func(until: Callable, most: int) -> int:
+		var worst := 0
+		for i in most:
+			party._physics_process(0.05)
+			for s in party.men:
+				if is_instance_valid(s) and town.has_point(s.position) and not world.is_walkable(s.position):
+					worst += 1
+			if until.call():
+				break
+		return worst
+	p.position = town.position + Vector2(-600, 900)
+	var foes := get_tree().get_nodes_in_group("enemies")
+	party.arrive()
+	check(party.men.size() == 3 and party.men[0].id == "kingdom_rider", "a rider and two guards come down the north road")
+	check(party.men.all(func(s: Soldier) -> bool: return not s.is_in_group("enemies") and s.collision_layer == 0), "and nobody can strike them by accident")
+	# a slime in their way
+	var slime := _nearest_enemy(world, "green_slime")
+	var was := slime.position
+	slime.position = party.men[0].position + Vector2(30, 10)
+	var exp_before := int(GameManager.character.exp)
+	for i in 260:
+		await get_tree().physics_frame
+		slime.position = party.men[0].position + Vector2(30, 10)
+		if not slime.is_alive():
+			break
+	check(not slime.is_alive() and int(GameManager.character.exp) == exp_before, "they cut down a beast in their way, and the player earns nothing for it")
+	slime.home = was
+	for s in party.men:
+		s.set_physics_process(false)
+		s.foe = null
+	var stuck: int = walk.call(func() -> bool: return party.step == TaxParty.Step.COLLECTING, 1600)
+	check(party.step == TaxParty.Step.COLLECTING and party.men[0].position.distance_to(TaxParty.HALL) < 40.0, "they reach the elder's hall")
+	check(stuck < 25, "without walking through houses (%d)" % stuck)
+	walk.call(func() -> bool: return party.step == TaxParty.Step.LEAVING, 800)
+	check(party.step == TaxParty.Step.LEAVING, "take the village's tax, and leave")
+	# they meet the player: pay
+	InventoryManager.gold = 500
+	p.position = party.men[0].position + Vector2(60, 0)
+	party._physics_process(0.02)
+	check(world.hud.is_modal(), "meeting them in the village, they want gold")
+	world.hud.close_dialogue()
+	await _frames(20)
+	party._physics_process(1.3)
+	check(world.hud.is_modal(), "closing the question is no answer: they ask again")
+	world.hud.close_dialogue()
+	party.answer(true)
+	check(InventoryManager.gold == 500 - TaxParty.due() and party.step == TaxParty.Step.LEAVING, "paying sends them on their way")
+	party._physics_process(0.02)
+	check(not world.hud.is_modal(), "and they ask only once")
+	walk.call(func() -> bool: return party.step == TaxParty.Step.AWAY, 1900)
+	check(party.step == TaxParty.Step.AWAY and party.men.is_empty(), "then the road is empty again")
+	# refuse, and fight all three
+	party.arrive()
+	for i in 3:
+		party.men[i].position = Vector2(1720 + i * 40, 1880)
+	p.position = Vector2(1760, 1960)
+	party._physics_process(0.02)
+	world.hud.close_dialogue()
+	party.answer(false)
+	check(party.men.all(func(s: Soldier) -> bool: return s.angry and s.is_in_group("enemies")), "refusing means fighting all three")
+	var hurt := false
+	for i in 240:
+		p._invuln = 0.0
+		var hp := p.hp()
+		await get_tree().physics_frame
+		p.position = Vector2(1760, 1960)
+		hurt = hurt or p.hp() < hp
+		if hurt:
+			break
+		if p.hp() < 5:
+			p.revive()
+	check(hurt, "and they strike inside the village")
+	p.revive()
+	var gold := InventoryManager.gold
+	for s: Soldier in party.men.duplicate():
+		s.take_hit(99999, false, p.position)
+	await _frames(2)
+	party._physics_process(0.02)
+	check(InventoryManager.gold > gold and party.step == TaxParty.Step.AWAY and EventManager.get_flag(&"beat_tax_collectors"), "beating them brings their gold")
+	# losing: they go
+	party.arrive()
+	for i in 3:
+		party.men[i].position = Vector2(1720 + i * 40, 1880)
+	party.answer(false)
+	GameManager.character.hp = 0
+	p.state = Player.State.DEAD
+	party._physics_process(0.02)
+	check(party.step == TaxParty.Step.LEAVING and party.men.all(func(s: Soldier) -> bool: return not s.angry), "if the player falls they leave")
+	p.revive()
+	party._go()
+	party.set_physics_process(true)
+	p.position = world.home_spot
+	# the skill bar shows only what has been learned
+	var hud: GameHud = world.hud
+	hud._refresh_skillbar()
+	for s: Array in hud._slots:
+		if s[2] >= 0:
+			check(s[3].visible == not p.ability(s[2]).is_empty(), "key %d of the skill bar shows only a learned skill" % (s[2] + 1))
 
 
 func _test_begin_and_continue() -> void:

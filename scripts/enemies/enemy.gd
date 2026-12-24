@@ -1,8 +1,8 @@
 class_name Enemy
 extends CharacterBody2D
 ## A Greenfield enemy driven by a reusable state machine (GDD section 19):
-## idle, patrol, chase, wind-up (a visible warning), attack, recover,
-## return home, dead. Behaviour comes from data/enemies/enemies.json:
+## idle, patrol, chase, wind-up (it draws back: the only warning), attack,
+## recover, return home, dead. Behaviour comes from data/enemies/enemies.json:
 ##   hop     slimes bounce at you
 ##   charge  boars lower their heads, then run in a straight line
 ##   lunge   wolves crouch, then leap
@@ -16,6 +16,13 @@ signal killed(enemy: Enemy)
 enum State { IDLE, PATROL, CHASE, WINDUP, ATTACK, RECOVER, RETURN, DEAD }
 
 const RESPAWN_TIME := 40.0
+const BODY_TIME := 2.2  # how long the fallen lie there before they fade
+## How each attack's eight drawings are shared out: how many of them draw back
+## and how many strike. The rest bring the creature back to its feet.
+const STRIKES := {
+	"hop": [4, 3], "charge": [6, 0], "lunge": [2, 3], "sling": [4, 2], "slash": [3, 3],
+	"slam": [6, 1], "sweep": [4, 2],
+}
 
 var data: Dictionary = {}
 var id := ""
@@ -50,9 +57,11 @@ var _sprite: Sprite2D
 var _squash_tween: Tween
 var _bar: Node2D
 var _bar_fill: ColorRect
-var _telegraph: Polygon2D
 var _shadow: Sprite2D
 var _rng := RandomNumberGenerator.new()
+var by_player := true  # who struck last: the player earns nothing from others' kills
+var _clip := "attack"  # the drawings of the attack it is making
+var _size := 0.5  # how large the sheet is drawn
 
 
 static func create(enemy_id: String, lvl: int, at: Vector2, area: Rect2) -> Enemy:
@@ -90,18 +99,16 @@ func _ready() -> void:
 	add_child(shape)
 	_shadow = Fx.shadow(radius / 11.0)
 	add_child(_shadow)
-	_telegraph = Polygon2D.new()
-	_telegraph.color = Color(0.8, 0.2, 0.15, 0.0)
-	_telegraph.show_behind_parent = true
-	add_child(_telegraph)
 	_sprite = Sprite2D.new()
 	_sprite.texture = load(data.sheet)
-	_sprite.hframes = int(data.frames)
+	_sprite.hframes = 8
+	_sprite.vframes = data.clips.size()
 	_sprite.centered = false
-	var fs: Array = data.frame
-	_sprite.offset = Vector2(-fs[0] / 2.0, -fs[1] + 3)
+	_sprite.offset = Vector2(-float(data.frame[0]) / 2.0, -float(data.foot))
+	_size = float(data.scale)
+	Hd.fit(_sprite, 1.0 / _size)
 	add_child(_sprite)
-	_build_bar(fs[1])
+	_build_bar(tall())
 	_wait = _rng.randf_range(0.2, 2.0)
 
 
@@ -128,6 +135,11 @@ func _build_bar(h: float) -> void:
 	lv.position = Vector2(25, -5)
 	_bar.add_child(lv)
 	add_child(_bar)
+
+
+## How high it stands above the ground.
+func tall() -> float:
+	return float(data.tall)
 
 
 func is_alive() -> bool:
@@ -197,23 +209,22 @@ func _physics_process(delta: float) -> void:
 			elif dist < float(data.attack_range) and _cooldown <= 0.0:
 				_attack_dir = to_player.normalized()
 				velocity = Vector2.ZERO
+				_clip = "sweep" if data.clips.has("sweep") and _rng.randf() < 0.5 else "attack"
 				_set_state(State.WINDUP)
 				cry("call")
 			else:
 				var keep := 0.0 if dist > float(data.attack_range) * 0.6 else 1.0
-				velocity = to_player.normalized() * float(data.chase_speed) * speed_mult * (1.0 - keep * 0.8)
+				velocity = _way_to(p.global_position) * float(data.chase_speed) * speed_mult * (1.0 - keep * 0.8)
 		State.WINDUP:
 			velocity = Vector2.ZERO
 			if data.behaviour != "charge" and p != null:
 				_attack_dir = to_player.normalized()  # slimes and wolves keep tracking until they commit
-			_show_telegraph(_state_time / float(data.windup))
 			if _state_time >= float(data.windup):
-				_telegraph.color.a = 0.0
 				_set_state(State.ATTACK)
 				AudioManager.play_sfx(&"swing" if data.behaviour != "charge" else &"dodge", 0.2)
 		State.ATTACK:
 			var spd: float = {"hop": 190.0, "charge": 300.0, "lunge": 330.0, "sling": 0.0, "slash": 200.0, "slam": 0.0}[data.behaviour]
-			var dur: float = {"hop": 0.32, "charge": 0.6, "lunge": 0.24, "sling": 0.25, "slash": 0.18, "slam": 0.3}[data.behaviour]
+			var dur := _attack_time()
 			velocity = _attack_dir * spd
 			if data.behaviour == "sling":
 				if not _hit_this_attack and p != null:
@@ -268,6 +279,11 @@ func _impact(at: Vector2, reach: float) -> void:
 			Fx.anim(world.fx_layer, "puff", at + Vector2.from_angle(TAU * i / 8) * Vector2(reach, reach * 0.6), 0, 1.2)
 
 
+## Which way to run to get to `at`.
+func _way_to(at: Vector2) -> Vector2:
+	return (at - global_position).normalized()
+
+
 func _sees(dist: float) -> bool:
 	return dist < float(data.detect) and not _player_hidden() and home.distance_to(global_position) < float(data.leash) and not _player_safe()
 
@@ -301,71 +317,50 @@ func _separation() -> Vector2:
 	return push
 
 
-func _show_telegraph(t: float) -> void:
-	var pulse := 0.25 + 0.25 * sin(t * 20.0)
-	match data.behaviour:
-		"sling":
-			var aim_n := _attack_dir.orthogonal() * 2.0
-			_telegraph.polygon = PackedVector2Array([aim_n, _attack_dir * 150.0 + aim_n, _attack_dir * 150.0 - aim_n, -aim_n])
-		"slam":
-			_telegraph.polygon = _ellipse(radius + 34.0)
-		"charge":
-			var length := 170.0
-			var n := _attack_dir.orthogonal() * 9.0
-			_telegraph.polygon = PackedVector2Array([n, _attack_dir * length + n, _attack_dir * length - n, -n])
-		_:
-			var pts := PackedVector2Array()
-			var r := radius + 14.0
-			for i in 16:
-				var a := TAU * i / 16
-				pts.append(Vector2(cos(a) * r, sin(a) * r * 0.5) + _attack_dir * 10.0)
-			_telegraph.polygon = pts
-	_telegraph.color = Color(0.85, 0.2, 0.15, 0.18 + pulse * t)
-	_sprite.modulate = Color(1.0, 0.7 + 0.3 * (1.0 - t), 0.7 + 0.3 * (1.0 - t))
+## Shows drawing `at` (0-7) of a clip.
+func _show(clip: String, at: int) -> void:
+	_sprite.frame = int(data.clips.get(clip, 0)) * 8 + clampi(at, 0, 7)
 
 
-func _ellipse(r: float, offset := Vector2.ZERO) -> PackedVector2Array:
-	var pts := PackedVector2Array()
-	for i in 28:
-		var a := TAU * i / 28
-		pts.append(Vector2(cos(a) * r, sin(a) * r * 0.7) + offset)
-	return pts
+func _strikes() -> Array:
+	return STRIKES["sweep" if _clip == "sweep" else data.behaviour]
+
+
+func _attack_time() -> float:
+	return {"hop": 0.32, "charge": 0.6, "lunge": 0.24, "sling": 0.25, "slash": 0.18, "slam": 0.3}[data.behaviour]
 
 
 func _animate() -> void:
-	var f := 0
-	if int(data.frames) == 21:  # PixelLab sheet: idle 0-4, move 5-12, attack 13-20
-		match state:
-			State.WINDUP:  # some clips spend longer drawing back before they strike
-				var raise := 5 if data.behaviour in ["slam", "slash", "sling"] else 4
-				f = 13 + int(clampf(_state_time / float(data.windup), 0.0, 0.999) * raise)
-			State.ATTACK:
-				if data.behaviour == "charge":
-					f = 5 + int(_state_time / 0.05) % 8
-				elif data.behaviour in ["slam", "slash", "sling"]:
-					f = 18 + mini(2, int(_state_time / 0.07))
-				else:
-					f = 17 + mini(3, int(_state_time / 0.07))
-			State.IDLE, State.RECOVER:
-				f = int(_t / 0.22) % 5
-			_:
-				f = 5 + int(_t / 0.09) % 8
-	else:
-		match state:
-			State.WINDUP:
-				f = 6
-			State.ATTACK:
-				f = 7
-			State.IDLE, State.RECOVER:
-				f = int(_t / 0.5) % 2
-			_:
-				f = 2 + int(_t / 0.12) % 4
-	if _stun > 0.0:
-		f = 0
-	_sprite.frame = f
+	var share := _strikes()
+	match state:
+		State.WINDUP:
+			_show(_clip, int(clampf(_state_time / float(data.windup), 0.0, 0.999) * share[0]))
+		State.ATTACK:
+			if data.behaviour == "charge":
+				_show("charge", int(_state_time / 0.055) % 8)
+			else:
+				_show(_clip, share[0] + int(clampf(_state_time / _attack_time(), 0.0, 0.999) * share[1]))
+		State.RECOVER:
+			var rest: int = 8 - share[0] - share[1]
+			if _state_time < rest * 0.12:
+				_show(_clip, share[0] + share[1] + int(_state_time / 0.12))
+			else:
+				_show("idle", int(_t / 0.16) % 8)
+		State.IDLE:
+			_show("idle", int(_t / 0.16) % 8)
+		_:
+			_show("move", int(_t / _pace()) % 8)
 	_sprite.flip_h = _facing < 0
-	if state != State.WINDUP:
-		_sprite.modulate = Color(3, 3, 3) if _flash > 0.0 else (Color(0.7, 0.85, 1.0) if _slow > 0.0 else Color.WHITE)
+	_colour()
+
+
+## Seconds for each drawing of its walk: quicker when it runs.
+func _pace() -> float:
+	return clampf(4.6 / maxf(20.0, velocity.length()), 0.07, 0.16)
+
+
+func _colour() -> void:
+	_sprite.modulate = Color(3, 3, 3) if _flash > 0.0 else (Color(0.7, 0.85, 1.0) if _slow > 0.0 else Color.WHITE)
 
 
 ## A player's hit lands. Knockback pushes away from `from_pos`.
@@ -373,6 +368,7 @@ func take_hit(amount: int, crit: bool, from_pos: Vector2, knockback := 40.0, stu
 	if state == State.DEAD:
 		return
 	hp -= amount
+	by_player = not opts.has("ally")
 	_flash = 0.1
 	_update_bar()
 	_squash()
@@ -381,7 +377,7 @@ func take_hit(amount: int, crit: bool, from_pos: Vector2, knockback := 40.0, stu
 		if crit or stun > 0.0 or hp <= 0:
 			world.hit_stop(0.07 if crit else 0.045)
 	var fxp: Node = world.fx_layer if world != null else get_parent()
-	Fx.text(fxp, global_position + Vector2(0, -float(data.frame[1]) - 2), str(amount) + ("!" if crit else ""),
+	Fx.text(fxp, global_position + Vector2(0, -tall() - 2), str(amount) + ("!" if crit else ""),
 		Color("f2d58a") if crit else Palette.BONE, crit)
 	Fx.anim(fxp, "spark", global_position + Vector2(0, -10), randf() * TAU, 0.8)
 	if hp > 0:
@@ -399,9 +395,8 @@ func take_hit(amount: int, crit: bool, from_pos: Vector2, knockback := 40.0, stu
 		_poisoned = opts.has("poison")
 		_burn_damage = maxi(1, int(amount * 0.15))
 		_burn_timer = 1.0
-	if state in [State.IDLE, State.PATROL, State.RETURN]:
+	if by_player and state in [State.IDLE, State.PATROL, State.RETURN]:
 		_set_state(State.CHASE)
-	_telegraph.color.a = 0.0
 	if state == State.WINDUP and stun > 0.0:
 		_set_state(State.RECOVER)  # a heavy hit interrupts the wind-up
 	if hp <= 0:
@@ -412,9 +407,9 @@ func take_hit(amount: int, crit: bool, from_pos: Vector2, knockback := 40.0, stu
 func _squash() -> void:
 	if _squash_tween != null and _squash_tween.is_valid():
 		_squash_tween.kill()
-	_sprite.scale = Vector2(1.25, 0.8)
+	_sprite.scale = Vector2(1.12, 0.9) * _size
 	_squash_tween = create_tween()
-	_squash_tween.tween_property(_sprite, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_squash_tween.tween_property(_sprite, "scale", Vector2.ONE * _size, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _tick_burn(delta: float) -> void:
@@ -427,7 +422,7 @@ func _tick_burn(delta: float) -> void:
 		hp -= _burn_damage
 		_update_bar()
 		var fxp: Node = world.fx_layer if world != null else get_parent()
-		Fx.text(fxp, global_position + Vector2(0, -float(data.frame[1])), str(_burn_damage), Color("8fd07a") if _poisoned else Color("e8904a"))
+		Fx.text(fxp, global_position + Vector2(0, -tall()), str(_burn_damage), Color("8fd07a") if _poisoned else Color("e8904a"))
 		if hp <= 0:
 			_die()
 
@@ -441,22 +436,24 @@ func _die() -> void:
 	hp = 0
 	_set_state(State.DEAD)
 	_bar.visible = false
-	_telegraph.color.a = 0.0
 	collision_layer = 0
 	cry("hurt", 0.78)  # lower and longer than a hurt cry
 	AudioManager.play_sfx(&"enemy_die", 0.1)
+	_sprite.modulate = Color.WHITE
+	_sprite.z_index = -1  # the living walk over it
 	var tw := create_tween()
-	tw.tween_property(_sprite, "modulate", Color(1, 1, 1, 0), 0.5)
-	tw.parallel().tween_property(_shadow, "modulate:a", 0.0, 0.5)
-	var fxp: Node = world.fx_layer if world != null else get_parent()
-	Fx.anim(fxp, "puff", global_position + Vector2(0, -4), 0, 1.8)
+	tw.tween_interval(BODY_TIME)
+	tw.tween_property(_sprite, "modulate:a", 0.0, 0.6)
+	tw.parallel().tween_property(_shadow, "modulate:a", 0.0, 0.6)
 	killed.emit(self)
 
 
 func _dead(_delta: float) -> void:
 	velocity = Vector2.ZERO
+	if _state_time < BODY_TIME + 0.7:
+		_show("death", int(_state_time / 0.1))
 	if not respawns:
-		if _state_time > 1.0:
+		if _state_time > BODY_TIME + 0.7:
 			queue_free()
 		return
 	if _state_time < RESPAWN_TIME:
@@ -475,6 +472,7 @@ func _dead(_delta: float) -> void:
 	_slow = 0.0
 	collision_layer = Combat.LAYER_ENEMY
 	_sprite.modulate = Color(1, 1, 1, 0)
+	_sprite.z_index = 0
 	_shadow.modulate.a = 1.0
 	create_tween().tween_property(_sprite, "modulate:a", 1.0, 0.6)
 	_set_state(State.IDLE)

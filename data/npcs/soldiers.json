@@ -1,0 +1,149 @@
+{
+ "sword": {
+  "sheet": "res://assets/soldiers/sword.png",
+  "frame": [
+   108,
+   110
+  ],
+  "foot": 104,
+  "scale": 0.5,
+  "tall": 44,
+  "name": "Royal Swordsman",
+  "hp": 170,
+  "attack": 13,
+  "defense": 6,
+  "exp": 60,
+  "gold": [
+   14,
+   24
+  ],
+  "attack_range": 36,
+  "windup": 0.5,
+  "cooldown": 1.1,
+  "chase_speed": 62,
+  "speed": 44,
+  "radius": 10,
+  "behaviour": "slash",
+  "share": [
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    3,
+    2
+   ]
+  ],
+  "id": "kingdom_sword",
+  "detect": 0,
+  "leash": 99999,
+  "loot": [],
+  "voice": "human",
+  "voice_pitch": 1.0,
+  "clips": {
+   "idle": 0
+  }
+ },
+ "guard": {
+  "sheet": "res://assets/soldiers/guard.png",
+  "frame": [
+   122,
+   116
+  ],
+  "foot": 103,
+  "scale": 0.5,
+  "tall": 44,
+  "name": "Royal Guard",
+  "hp": 170,
+  "attack": 13,
+  "defense": 6,
+  "exp": 60,
+  "gold": [
+   14,
+   24
+  ],
+  "attack_range": 36,
+  "windup": 0.55,
+  "cooldown": 1.2,
+  "chase_speed": 62,
+  "speed": 44,
+  "radius": 10,
+  "behaviour": "slash",
+  "share": [
+   [
+    4,
+    2
+   ],
+   [
+    3,
+    2
+   ],
+   [
+    6,
+    1
+   ]
+  ],
+  "id": "kingdom_guard",
+  "detect": 0,
+  "leash": 99999,
+  "loot": [],
+  "voice": "human",
+  "voice_pitch": 1.0,
+  "clips": {
+   "idle": 0
+  }
+ },
+ "rider": {
+  "sheet": "res://assets/soldiers/rider.png",
+  "frame": [
+   208,
+   195
+  ],
+  "foot": 187,
+  "scale": 0.5,
+  "tall": 81,
+  "name": "Tax Collector",
+  "hp": 280,
+  "attack": 16,
+  "defense": 8,
+  "exp": 140,
+  "gold": [
+   40,
+   60
+  ],
+  "attack_range": 48,
+  "windup": 0.8,
+  "cooldown": 1.7,
+  "chase_speed": 74,
+  "speed": 44,
+  "radius": 16,
+  "behaviour": "slam",
+  "share": [
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    2
+   ],
+   [
+    5,
+    2
+   ]
+  ],
+  "id": "kingdom_rider",
+  "detect": 0,
+  "leash": 99999,
+  "loot": [],
+  "voice": "human",
+  "voice_pitch": 1.0,
+  "clips": {
+   "idle": 0
+  }
+ }
+}
