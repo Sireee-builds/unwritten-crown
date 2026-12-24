@@ -6,7 +6,6 @@ extends CenterContainer
 signal closed
 signal changed
 
-const GAINS := {"hp": "HP", "mp": "MP"}
 const TABS := ["Active", "Upcoming", "Completed"]
 
 var tab := 0
@@ -17,7 +16,7 @@ var _box: VBoxContainer
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(980, 580)
+	panel.custom_minimum_size = Vector2(960, 580)
 	UIBuild.window_frame(panel, 26.0)
 	add_child(panel)
 	_box = VBoxContainer.new()
@@ -80,30 +79,24 @@ func _rebuild() -> void:
 	_box.add_child(row)
 
 	var list_scroll := ScrollContainer.new()
-	list_scroll.custom_minimum_size = Vector2(350, 440)
+	list_scroll.custom_minimum_size = Vector2(296, 440)
 	list_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	row.add_child(list_scroll)
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 6)
+	list.add_theme_constant_override("separation", 3)
 	list_scroll.add_child(list)
 	var focus: Button = null
+	var group := ""
 	for id in ids:
-		var def := QuestManager.definition(id)
-		var mark := "?  " if QuestManager.is_ready(id) else ""
 		if tab == 1:
-			mark = "!  " if QuestManager.is_available(id) else "Lv %d  " % QuestManager.level_of(id)
-		var b := UIBuild.button(mark + str(def.get("name", id)), 335)
-		b.add_theme_font_size_override("font_size", 15)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.clip_text = true
-		b.toggle_mode = true
-		b.button_pressed = id == selected
-		if tab == 1 and not QuestManager.is_available(id):
-			b.add_theme_color_override("font_color", Palette.MUTED_TEXT)
-		if QuestManager.is_ready(id) or (tab == 1 and QuestManager.is_available(id)):
-			b.add_theme_color_override("font_color", Palette.GOLD)
-		AudioManager.wire_button(b)
+			var part := "Ready to start" if QuestManager.is_available(id) else "The Kingdom of Valedorn" if QuestManager.definition(id).get("soon", false) else "Later"
+			if part != group:
+				group = part
+				var heading := UIBuild.label(part, &"GoldLabel")
+				heading.add_theme_font_size_override("font_size", 14)
+				list.add_child(heading)
+		var b := _row(id)
 		b.pressed.connect(func() -> void:
 			selected = id
 			_rebuild())
@@ -129,6 +122,73 @@ func _rebuild() -> void:
 		focus.grab_focus()
 
 
+## The giver's own words, and where to go once the quest has begun.
+func _words(box: VBoxContainer, id: StringName, giver: String) -> void:
+	var def := QuestManager.definition(id)
+	var said: Array = def.get("complete" if QuestManager.state(id) == QuestManager.State.COMPLETED else "offer", [])
+	if QuestManager.state(id) == QuestManager.State.ACTIVE and not QuestManager.is_ready(id):
+		box.add_child(UIBuild.label("Where to go", &"GoldLabel"))
+		said = [def.get("progress", "")]
+	elif not said.is_empty():
+		box.add_child(UIBuild.label("What %s said" % giver if QuestManager.state(id) != QuestManager.State.INACTIVE else "Word from %s" % giver, &"GoldLabel"))
+		said = said.slice(0, 1)
+	for line: String in said:
+		var l := UIBuild.label(line, &"MutedLabel", true)
+		l.add_theme_font_size_override("font_size", 15)
+		box.add_child(l)
+
+
+## One quest in the list: its level in a small box, then its name.
+func _row(id: StringName) -> Button:
+	var open := tab != 1 or QuestManager.is_available(id)
+	var ready := QuestManager.is_ready(id)
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(0, 32)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.toggle_mode = true
+	b.button_pressed = id == selected
+	for state in ["normal", "hover", "focus", "pressed", "hover_pressed"]:
+		var chosen: bool = "pressed" in state or (state == "focus" and id == selected)
+		var back := StyleBoxFlat.new()
+		back.bg_color = Color(Palette.GOLD, 0.16) if chosen else Color(Palette.BONE, 0.07 if state == "hover" else 0.025)
+		back.border_color = Palette.GOLD
+		back.border_width_left = 3 if chosen else 0
+		back.set_corner_radius_all(3)
+		b.add_theme_stylebox_override(state, back)
+	AudioManager.wire_button(b)
+	var line := HBoxContainer.new()
+	line.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	line.offset_left = 9
+	line.offset_right = -6
+	line.add_theme_constant_override("separation", 9)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(line)
+	var chip := PanelContainer.new()
+	chip.custom_minimum_size = Vector2(28, 20)
+	chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var edge := StyleBoxFlat.new()
+	edge.bg_color = Color(Palette.OBSIDIAN_DEEP, 0.9)
+	edge.border_color = Color(Palette.GOLD if open else Palette.ASHEN, 0.7)
+	edge.set_border_width_all(1)
+	edge.set_corner_radius_all(3)
+	chip.add_theme_stylebox_override("panel", edge)
+	var level := UIBuild.label("?" if ready else str(QuestManager.level_of(id)))
+	level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	level.add_theme_font_size_override("font_size", 13)
+	level.add_theme_color_override("font_color", Palette.GOLD if open else Palette.MUTED_TEXT)
+	chip.add_child(level)
+	line.add_child(chip)
+	var title := UIBuild.label(str(QuestManager.definition(id).get("name", id)))
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	title.add_theme_font_size_override("font_size", 15)
+	title.add_theme_color_override("font_color", Palette.GOLD.lightened(0.2) if id == selected or ready else Palette.BONE if open else Palette.MUTED_TEXT)
+	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.add_child(title)
+	return b
+
+
 func _detail(box: VBoxContainer, id: StringName) -> void:
 	var def := QuestManager.definition(id)
 	var giver: String = GameData.npc(def.get("giver", "")).get("name", "")
@@ -138,6 +198,8 @@ func _detail(box: VBoxContainer, id: StringName) -> void:
 	box.add_child(UIBuild.label("%s quest  ·  level %d  ·  from %s" % [def.get("category", ""), QuestManager.level_of(id), from], &"MutedLabel"))
 	box.add_child(UIBuild.label(str(def.get("summary", "")), &"", true))
 	if def.get("soon", false):
+		box.add_child(UIBuild.label("What waits there", &"GoldLabel"))
+		box.add_child(UIBuild.label(str(def.get("more", "")), &"MutedLabel", true))
 		box.add_child(UIBuild.label(QuestManager.missing(id), &"GoldLabel", true))
 		return
 	box.add_child(UIBuild.label("Objectives", &"GoldLabel"))
@@ -164,32 +226,11 @@ func _detail(box: VBoxContainer, id: StringName) -> void:
 		line.add_child(num)
 		box.add_child(line)
 	box.add_child(UIBuild.label("Rewards", &"GoldLabel"))
-	var r: Dictionary = def.get("rewards", {})
-	var rewards := HBoxContainer.new()
-	rewards.add_theme_constant_override("separation", 14)
-	for pay in [["exp", "%d EXP"], ["gold", "%d gold"]]:
-		var amount := HBoxContainer.new()
-		amount.add_theme_constant_override("separation", 5)
-		amount.add_child(UIBuild.icon("icons/" + pay[0], 22))
-		amount.add_child(UIBuild.label(pay[1] % int(r.get(pay[0], 0))))
-		rewards.add_child(amount)
-	for item_id in r.get("items", {}):
-		var icon := TextureRect.new()
-		icon.texture = Art.item_icon(item_id)
-		icon.texture_filter = Art.filter_for(icon.texture)
-		icon.custom_minimum_size = Vector2(36, 36)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		rewards.add_child(icon)
-		var name := GameData.item_name(item_id)
-		var n := int(r.items[item_id])
-		rewards.add_child(UIBuild.label(name + (" x%d" % n if n > 1 else ""), &"MutedLabel"))
-	box.add_child(rewards)
-	var gains: Array[String] = []
-	for key: String in r.get("attributes", {}):
-		gains.append("+%d %s" % [int(r.attributes[key]), GAINS.get(key, key.capitalize())])
-	if not gains.is_empty():
-		box.add_child(UIBuild.label("For good: " + ", ".join(gains), &"MutedLabel", true))
+	box.add_child(QuestCard.rewards(id))
+	var gains := QuestCard.gains(id)
+	if gains != "":
+		box.add_child(UIBuild.label("For good: " + gains, &"MutedLabel", true))
+	_words(box, id, giver)
 	if QuestManager.state(id) == QuestManager.State.INACTIVE:
 		var need := QuestManager.missing(id)
 		box.add_child(UIBuild.label(need if need != "" else "Speak with %s to take it on." % giver, &"GoldLabel", true))

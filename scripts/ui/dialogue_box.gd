@@ -25,6 +25,7 @@ var _figure: CharacterView
 var _name: Label
 var _trade: Label
 var _words: Label
+var _card: MarginContainer  # the goals and rewards of a quest, under the words
 var _choices: HBoxContainer
 var _dots: Dots
 var _story: PanelContainer
@@ -140,6 +141,9 @@ func _build_talk() -> void:
 	_words = _text(19)
 	_words.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(_words)
+	_card = MarginContainer.new()
+	_card.add_theme_constant_override("margin_bottom", 6)
+	box.add_child(_card)
 	var foot := HBoxContainer.new()
 	box.add_child(foot)
 	_dots = Dots.new()
@@ -235,9 +239,9 @@ func _choice_row() -> HBoxContainer:
 
 
 ## One page of someone speaking. `choices` holds [label, callable] pairs, or
-## nothing when there is another page. `portrait` is {} , or what CharacterView
+## nothing when there is another page. `card` goes under the words. `portrait` is {} , or what CharacterView
 ## and the painted portraits need.
-func show_talk(who: String, trade: String, words: String, page: int, pages: int, choices: Array, portrait: Dictionary) -> void:
+func show_talk(who: String, trade: String, words: String, page: int, pages: int, choices: Array, portrait: Dictionary, card: Control = null) -> void:
 	var fresh := not visible or not _talk.visible
 	if _turning != null:
 		_turning.kill()
@@ -257,7 +261,13 @@ func show_talk(who: String, trade: String, words: String, page: int, pages: int,
 	var kings: bool = portrait.get("royal", false)
 	_talk.theme = null if kings else UITheme.talk()
 	_talk.add_theme_stylebox_override("panel", TalkFrame.create(48, 40, 52, 40, true) if kings else TalkFrame.talk())
-	_talk.offset_top = -256.0 if kings else -234.0
+	for c in _card.get_children():
+		_card.remove_child(c)
+		c.queue_free()
+	_card.visible = card != null
+	if card != null:
+		_card.add_child(card)
+	_talk.offset_top = -256.0 if kings else -246.0
 	_dots.set_pages(pages, page)
 	_fill_choices(_choices, choices)
 	_begin(_words, words)
