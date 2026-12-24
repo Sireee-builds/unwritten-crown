@@ -6,6 +6,8 @@ docs/CODEX_ASSETS_PROMPT_6.md (what Codex paints). Nothing of it is in the game.
 """
 import os
 
+from kingdom_reuse import numbered
+
 DOCS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs")
 
 # The hero at each level in gear of about that level (measured in the game): health, magic, defence.
@@ -183,18 +185,6 @@ CODEX = [
     ]),
 ]
 
-REUSED = [
-    ("Royal Fields", "windmill, farmhouse, cottage, haystack, scarecrow, wheat, sunflowers, beehives, loaded cart, fences, oaks. Burnt farm: the two ruined houses. Bandits' hold: Ashbrook's wooden wall, gate and tower, tents, loot, campfire"),
-    ("Ironridge", "cliff rocks, boulders, three pines, caves, broken wagon, crates. Orc camp: the whole goblin camp (great hut, huts, black walls, gate, watchtower, cage, drum, totem, throne)"),
-    ("Shadowfen", "willows, dead trees, reeds, lily pads, giant mushrooms, graves, fishing hut on stilts, wooden walkway, altar, ruined arch"),
-    ("Ashenfall", "dead trees, boulders, caves, bones and the ruined tower, walls and arch, darkened by the game"),
-    ("Forgotten Crownlands", "pillars, standing stones, ruined arch, walls and tower, altar, dead trees and bones, made pale by the game"),
-    ("Pathways and grounds", "cobbles, dirt road, wheat field, farm soil, three grasses, ruin floor (temple and dungeon), camp dirt, sand, deep and shallow water (coloured green for the swamp)"),
-    ("City", "**walls, gate and towers already drawn**, houses with red and straw roofs, the forge, the hall as the church, market stalls, street lamps, well, benches, flower boxes, notice board, signpost, barrels, crates"),
-    ("Rooms", "the forge as the great forge; the shop for the robe maker, the jeweller and the potion seller, with different furniture; the four house rooms for homes and the tavern's bedroom"),
-    ("Furniture", "beds, chairs, tables, bookshelves, shop counter and shelf, cupboards, hearth, armour stand, weapon rack, candles, rugs, map table, antlers and 10 more"),
-    ("People", "the soldiers and riders as royal guards, and Ashbrook's villagers' bodies for people in the street"),
-]
 PEOPLE = ["The King", "Royal Advisor", "Captain of the Guard", "Guild Master", "Robe maker", "Jeweller", "Potion seller", "Spellbook keeper", "Master smith", "Tavern keeper", "Noble man", "Noble woman"]
 GATHER = ["Swamp flower", "Ash root", "Mythril ore", "Crystal to mine (dark, flame)", "Ancient relic pile"]
 LOOT = ["Hound fang", "Bandit's coin purse", "Stolen royal seal", "Cursed straw", "Beetle shell", "Thick pelt", "Orc tooth", "Troll hide", "Captain's emblem", "Leech extract", "Dark feather", "Bone fragment", "Rusted armour piece", "Shadow essence",
@@ -238,7 +228,7 @@ def art_list():
     lab = len(beasts) + sum(r[1] for r in rest)
     credits = mobs + sum(r[2] for r in rest)
     o = ["# The Kingdom of Valedorn: what still has to be made", "",
-         "Only what is really missing; everything we can use again is listed at the end. Nothing here is drawn or in the game yet, and no credits are spent. Every line has a number, so you can answer like this: \"remove RF-05, change IR-M2 to a bear\".", "",
+         "Only what is really missing; everything we can use again is listed at the end. Nothing here is drawn or in the game yet, and no credits are spent. Every line has a number, so you can answer like this: \"remove RF-05, change IR-M2 to a bear, draw 14 new\".", "",
          "Written by `tools/kingdom_list.py`. The story and the quests are in `docs/KINGDOM_PLAN.md`; a picture of the layout is `docs/samples/kingdom_big_layout.png`.", "",
          "## How much", "", "| Drawn by | What | How many |", "|---|---|---|"]
     groups = [("Props for the five lands", ("RF", "IR", "SF", "AF", "FC")), ("Pathways and grounds, for the city and the lands", ("GR",)), ("City buildings", ("CB",)), ("Street props", ("CS",)),
@@ -280,7 +270,12 @@ def art_list():
     for code, name, things in (("PE", "People who walk and talk", PEOPLE), ("FX", "Attack effects of monsters and bosses", FX), ("GA", "Things to gather", GATHER), ("LO", "Item pictures", LOOT), ("UI", "Menus, map and story pictures", UI)):
         o += ["", "### %s: %d" % (name, len(things)), "", "| No. | What |", "|---|---|"]
         o += ["| %s-%02d | %s |" % (code, i + 1, t) for i, t in enumerate(things)]
-    o += ["", "## Used again, so not drawn", "", "| For | What we already have |", "|---|---|"] + ["| %s | %s |" % r for r in REUSED]
+    again = numbered()
+    o += ["", "## Used again, so not drawn: %d" % sum(len(t) for _, t in again), "",
+          "The same picture can serve in more than one land; then it is counted in each. Pictures of all of it, in the colours it gets there: `docs/samples/kingdom_reuse_lands_1.png`, `_lands_2.png`, `_city.png` and `_furniture.png` (drawn by `tools/kingdom_reuse.py`)."]
+    for name, things in again:
+        o += ["", "### %s: %d" % (name, len(things)), "", "| No. | Used as | Picture we have |", "|---|---|---|"]
+        o += ["| %d | %s | `%s` |" % (n, what, f) for n, f, what, _, _ in things]
     o += ["", "All 96 pieces of gear up to level 50, all skills and all outfits are done as well."]
     print("Codex %d, PixelLab %d; monsters %d for %d credits, all %d" % (painted, lab, len(beasts), mobs, credits))
     return o
