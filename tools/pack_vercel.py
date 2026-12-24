@@ -4,11 +4,12 @@
     python3 tools/pack_vercel.py build/web build/vercel
 
 The plain export is over 100 MB, all of which a phone would have to fetch before
-it sees anything. Here everything travels compressed and in three lots:
+it sees anything. Here everything travels compressed and in four lots:
   1. the engine and what the title and the making of a hero need (the "menu" list
      in data/loading.json, see loading_lists.py): the page waits only for this;
   2. the world, fetched while the player is busy there (scripts/ui/game_parts.gd);
-  3. the music, which the browser itself unpacks and plays.
+  3. the clothes of grown heroes (level 20 and on), fetched during the game;
+  4. the music, which the browser itself unpacks and plays.
 File names carry a fingerprint of what is inside, so a browser keeps them for good
 and only fetches again what has changed. Needs ffmpeg for the music.
 """
@@ -22,6 +23,7 @@ ABOUT = ("A 2D dark fantasy action RPG in your browser, on a computer or a phone
          "Rise from a poor villager of Ashbrook to a mage of Greenfield.")
 
 SHIM = open(os.path.join(HERE, "web", "parts.js")).read()
+GROWN = re.compile(r"assets/hero/(archmage20|necromancer20|sage|sovereign|sage50|sovereign50)_(boy|girl)/")
 WORLD_PART = 8 * 1024 * 1024  # each is unpacked by itself, so a lost one is cheap to fetch again
 
 
@@ -66,23 +68,25 @@ def write_pck(files, head):
 
 
 def split(data):
-    """Two packs: all that is small or needed before the world, and the rest."""
+    """Three packs: all that is small or needed before the world, the clothes of grown heroes, and the rest."""
     menu = set(json.load(open(os.path.join(HERE, "data", "loading.json")))["menu"])
     files, head = read_pck(data)
-    first = set()
+    first, grown = set(), set()
     for path, body, _ in files:
         if path.endswith(".import") and path[:-7].replace("res://", "") in {m[6:] for m in menu}:
             first |= set(re.findall(r"res://(\.godot/imported/[^\"\]]+)", body.decode()))
-    one, two = [], []
+        elif path.endswith(".import") and GROWN.match(path.replace("res://", "")):
+            grown |= set(re.findall(r"res://(\.godot/imported/[^\"\]]+)", body.decode()))
+    one, two, three = [], [], []
     for f in files:
         name = f[0].replace("res://", "")
         if name.endswith(".oggvorbisstr") and "theme_" in name:
             continue  # the page plays these
         assert not name.startswith("build/"), name
         late = name.endswith(".dat") or (name.startswith(".godot/imported/") and name not in first)
-        (two if late else one).append(f)
-    assert len(first) > 80 and len(two) > 300, (len(first), len(two))
-    return write_pck(one, head), write_pck(two, head)
+        (three if name in grown else two if late else one).append(f)
+    assert len(first) > 80 and len(two) > 300 and len(three) >= 12, (len(first), len(two), len(three))
+    return write_pck(one, head), write_pck(two, head), write_pck(three, head)
 
 
 def song(path):
@@ -104,16 +108,16 @@ def main(src, out):
         to = "data/%s.%s" % (hashlib.sha256(data).hexdigest()[:20], kind)
         open(os.path.join(out, to), "wb").write(data)
         return to
-    first, world = split(open(os.path.join(src, "index.pck"), "rb").read())
-    for name, data in (("first.pck", first), ("world.pck", world)):  # to try them out: see tests/menu_tour.gd
+    first, world, grown = split(open(os.path.join(src, "index.pck"), "rb").read())
+    for name, data in (("first.pck", first), ("world.pck", world), ("grown.pck", grown)):  # to try them out: see tests/menu_tour.gd
         open(os.path.join(os.path.dirname(out.rstrip("/")), name), "wb").write(data)
-    plan = {"first": {}, "world": {"size": len(world), "parts": []}, "music": {}}
+    plan = {"first": {}, "world": {"size": len(world), "parts": []}, "grown": {"size": len(grown), "parts": []}, "music": {}}
     for name, data in (("index.wasm", open(os.path.join(src, "index.wasm"), "rb").read()), ("index.pck", first)):
         tight = gzip.compress(data, 9, mtime=0)
         plan["first"][name] = {"file": put(tight, "bin"), "size": len(tight)}
-    for at in range(0, len(world), WORLD_PART):
-        tight = gzip.compress(world[at:at + WORLD_PART], 9, mtime=0)
-        plan["world"]["parts"].append({"file": put(tight, "bin"), "size": len(tight), "at": at})
+    for lot, data, at in [(lot, data, at) for lot, data in (("world", world), ("grown", grown)) for at in range(0, len(data), WORLD_PART)]:
+        tight = gzip.compress(data[at:at + WORLD_PART], 9, mtime=0)
+        plan[lot]["parts"].append({"file": put(tight, "bin"), "size": len(tight), "at": at})
     for n in ("theme_1", "theme_2"):
         mp3, length = song(os.path.join(HERE, "assets/audio/music", n + ".ogg"))
         plan["music"][n] = {"file": put(mp3, "mp3"), "length": length}
@@ -141,8 +145,8 @@ def main(src, out):
                    {"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]}]},
               open(os.path.join(out, "vercel.json"), "w"), indent=2)
     total = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(out) for f in fs)
-    print("%.1f MB in %s: %.1f to the title, then %.1f for the world" % (total / 1e6, out,
-          sum(f["size"] for f in plan["first"].values()) / 1e6, sum(p["size"] for p in plan["world"]["parts"]) / 1e6))
+    print("%.1f MB in %s: %.1f to the title, then %.1f for the world, %.1f for grown heroes" % (total / 1e6, out,
+          sum(f["size"] for f in plan["first"].values()) / 1e6, *(sum(p["size"] for p in plan[lot]["parts"]) / 1e6 for lot in ("world", "grown"))))
 
 
 main(*sys.argv[1:3])

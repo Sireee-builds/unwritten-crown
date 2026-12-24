@@ -7,6 +7,7 @@ extends RefCounted
 
 ## The young mages: assets/hero/<art>_boy and <art>_girl, painted whole. "girl" is
 ## the name a girl has in those clothes, where it is another one.
+const GROWN_FROM := 20  # the level of the first clothes in the last download (tools/pack_vercel.py)
 const MAGE := [
 	{"id": "village", "name": "Worn clothes", "level": 1, "art": "village"},
 	{"id": "robe", "name": "Blue robe", "level": 5, "art": "teen"},
@@ -49,9 +50,10 @@ static func wardrobe() -> Array:
 	return out
 
 
-## Clothes are hidden until their pictures are in the game.
+## Clothes are hidden until their pictures are in the game: on the web those of
+## grown heroes come last.
 static func is_drawn(look: Dictionary) -> bool:
-	return ResourceLoader.exists("res://assets/hero/%s_%s/base.png" % [look.art, MAGES[GameManager.character.appearance.presentation]])
+	return (int(look.level) < GROWN_FROM or GameParts.grown_there()) and ResourceLoader.exists("res://assets/hero/%s_%s/base.png" % [look.art, MAGES[GameManager.character.appearance.presentation]])
 
 
 ## The last look this hero has opened.

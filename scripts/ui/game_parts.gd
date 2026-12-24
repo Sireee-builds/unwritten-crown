@@ -1,39 +1,61 @@
 class_name GameParts
 extends Object
-## On the web the game comes in two downloads: the title and the making of a hero
-## first, then the world, while the player is busy with those (tools/pack_vercel.py,
-## the page's restOfGame). Everywhere else the whole game is there from the start.
+## On the web the game comes in three downloads: the title and the making of a hero
+## first; then the world, while the player is busy with those; and last, during the
+## game, the clothes of grown heroes, which only heroes near level 20 wait for
+## (tools/pack_vercel.py, web/parts.js). Everywhere else all is there from the start.
 
-const FILE := "/world.pck"
+const WORLD := ["restOfGame", "/world.pck"]
+const GROWN := ["grownLooks", "/grown.pck"]
+const NEARLY_GROWN := 18  # from this level on nobody enters the world without them
 
-static var _whole := false
-
-
-static func _page() -> JavaScriptObject:
-	return JavaScriptBridge.get_interface("restOfGame") if OS.has_feature("web") else null
+static var _there := {}
 
 
-## True until the world is there and opened.
-static func missing() -> bool:
-	if _whole:
-		return false
-	var page := _page()
-	if page != null and not (page.ready and ProjectSettings.load_resource_pack(FILE, false)):
+static func _page(lot: Array) -> JavaScriptObject:
+	return JavaScriptBridge.get_interface(lot[0]) if OS.has_feature("web") else null
+
+
+## Whether this lot has come, and opens it the first time.
+static func _has(lot: Array) -> bool:
+	if not _there.get(lot[0], false):
+		var page := _page(lot)
+		_there[lot[0]] = page == null or (page.ready and ProjectSettings.load_resource_pack(lot[1], false))
+	return _there[lot[0]]
+
+
+static func grown_there() -> bool:
+	if _has(GROWN):
 		return true
-	_whole = true
+	if _page(GROWN).failed:
+		_page(GROWN).start()
 	return false
+
+
+## What has to be there before the world opens for this hero.
+static func _wanted() -> Array:
+	return [WORLD, GROWN] if int(GameManager.character.get("level", 1)) >= NEARLY_GROWN else [WORLD]
+
+
+## True until all that is wanted is there and opened.
+static func missing() -> bool:
+	return not _wanted().all(_has)
 
 
 ## Bytes that have come in, and all there are.
 static func progress() -> Vector2:
-	var page := _page()
-	return Vector2(page.got, page.total) if page != null else Vector2.ONE
+	var sum := Vector2.ZERO
+	for lot in _wanted():
+		var page := _page(lot)
+		sum += Vector2(page.got, page.total) if page != null else Vector2.ONE
+	return sum
 
 
 static func failed() -> bool:
-	var page := _page()
-	return page != null and page.failed
+	return _wanted().any(func(lot: Array) -> bool: return _page(lot) != null and _page(lot).failed)
 
 
 static func try_again() -> void:
-	_page().start()
+	for lot in _wanted():
+		if _page(lot).failed:
+			_page(lot).start()
