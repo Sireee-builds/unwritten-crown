@@ -17,6 +17,7 @@ run/main_scene="res://scenes/main_menu/main_menu.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 boot_splash/bg_color=Color(0.0902, 0.098, 0.1176, 1)
 boot_splash/show_image=false
+boot_splash/image="res://assets/codex/logo/loading.png"
 config/icon="res://icon.png"
 
 [autoload]

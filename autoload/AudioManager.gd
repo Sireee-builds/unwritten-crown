@@ -68,11 +68,14 @@ var _others: AudioStreamPlayer  # soldiers and bosses: the hero's shouts do not 
 var _voice_cache: Dictionary = {}
 var _last_variant: Dictionary = {}
 var _duck := 0.0
+var _page: JavaScriptObject
+var _page_volume := -1.0
 var _creature_quiet: Dictionary = {}  # when each creature sound may play again
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_page = _page_music()
 	# The channels come from default_bus_layout.tres. Adding them from code makes
 	# the browser build wire them in a circle, and nothing is ever heard.
 	_voice = AudioStreamPlayer.new()
@@ -128,6 +131,9 @@ func play_music(path: String, fade := 1.5) -> void:
 	_music_path = path
 	if DisplayServer.get_name() == "headless":
 		return  # nobody can hear it, and headless audio never frees playbacks
+	if _page != null:
+		_page.play(path.get_file().get_basename(), fade)
+		return
 	var current := _music_players[_active_music]
 	if current.stream and current.stream.resource_path == path and current.playing:
 		return
@@ -145,6 +151,9 @@ func play_music(path: String, fade := 1.5) -> void:
 
 func stop_music(fade := 1.0) -> void:
 	_music_path = ""
+	if _page != null:
+		_page.stop(fade)
+		return
 	_fade(null, _music_players[_active_music], fade)
 
 
@@ -276,7 +285,25 @@ func _speak(path: String, priority: int) -> bool:
 	return true
 
 
+## On the web the page plays the music (tools/pack_vercel.py): the engine would
+## unpack a whole song before its first note, which holds up a phone for seconds.
+func _page_music() -> JavaScriptObject:
+	return JavaScriptBridge.get_interface("gameMusic") if OS.has_feature("web") else null
+
+
+func _tell_page() -> void:
+	var bus := AudioServer.get_bus_index(BUS_MUSIC)
+	var loud := db_to_linear(AudioServer.get_bus_volume_db(0) + AudioServer.get_bus_volume_db(bus))
+	if AudioServer.is_bus_mute(0) or AudioServer.is_bus_mute(bus):
+		loud = 0.0
+	if not is_equal_approx(loud, _page_volume):
+		_page_volume = loud
+		_page.volume(loud)
+
+
 func _process(delta: float) -> void:
+	if _page != null:
+		_tell_page()
 	# Duck the music under speech (not the player's slider: added on top of it).
 	var speaking := _voice != null and ((_voice.playing and _voice_priority >= 2) or _others.playing)
 	var target := DUCK_DB if speaking else 0.0

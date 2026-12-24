@@ -168,23 +168,11 @@ func _intro_pages() -> Array:
 
 # --- building ------------------------------------------------------------------
 func _build_ground() -> void:
-	var ground := Node2D.new()
+	var ground := Ground.new()
 	ground.name = "Ground"
 	ground.z_index = -10
 	add_child(ground)
-	var chunk := float(map.chunk)
-	var material := ShaderMaterial.new()
-	material.shader = preload("res://scripts/world/ground.gdshader")
-	material.set_shader_parameter("layers", _ground_layers())
-	for c in map.chunks:
-		var s := Sprite2D.new()
-		var kinds: Image = (load(ROOT + "ground_%d_%d.png" % [c[0], c[1]]) as Texture2D).get_image()
-		kinds.convert(Image.FORMAT_LA8)  # imported with twice the channels it has
-		s.texture = ImageTexture.create_from_image(kinds)
-		s.material = material
-		s.centered = false
-		s.position = Vector2(c[0], c[1]) * chunk
-		ground.add_child(s)
+	ground.build(map)
 	for d in map.get("decals", []):  # flat things: bridge, crops, lilies, stones
 		var s := Sprite2D.new()
 		s.texture = load(ROOT + "props/%s.png" % d[0])
@@ -193,26 +181,6 @@ func _build_ground() -> void:
 		Hd.fit(s)
 		s.scale = Vector2(d[3], d[4]) / s.texture.get_size()
 		ground.add_child(s)
-
-
-static var _layers: Texture2DArray
-
-
-## The seamless ground textures, stacked in the order the maps number them.
-func _ground_layers() -> Texture2DArray:
-	if _layers == null:
-		var images: Array[Image] = []
-		for i in 14:
-			var img: Image = (load(ROOT + "tex/%02d.png" % i) as Texture2D).get_image()
-			if img.is_compressed():
-				img.decompress()
-			img.convert(Image.FORMAT_RGB8)
-			if not img.has_mipmaps():
-				img.generate_mipmaps()
-			images.append(img)
-		_layers = Texture2DArray.new()
-		_layers.create_from_images(images)
-	return _layers
 
 
 func _build_collision() -> void:

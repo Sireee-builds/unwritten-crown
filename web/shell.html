@@ -31,15 +31,9 @@ body {
 	outline: none;
 }
 
-#status, #status-splash, #status-progress {
+#status {
 	position: absolute;
-	left: 0;
-	right: 0;
-}
-
-#status, #status-splash {
-	top: 0;
-	bottom: 0;
+	inset: 0;
 }
 
 #status {
@@ -52,33 +46,55 @@ body {
 }
 
 #status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
+	width: min(72vw, 86vh, 34rem);
+	height: auto;
 }
 
-#status-splash.show-image--false {
-	display: none;
-}
-
-#status-splash.fullsize--true {
-	height: 100%;
-	width: 100%;
-	object-fit: contain;
-}
-
-#status-splash.use-filter--false {
-	image-rendering: pixelated;
-}
-
-#status-progress, #status-notice {
+#status-progress, #status-notice, #status-words {
 	display: none;
 }
 
 #status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
+	width: min(60vw, 24rem);
+	height: 0.6rem;
+	margin: 1.4rem 0 0.8rem;
+	appearance: none;
+	-webkit-appearance: none;
+	border: 0;
+	border-radius: 0.3rem;
+	overflow: hidden;
+	background: #24252c;
+}
+
+#status-progress::-webkit-progress-bar {
+	background: #24252c;
+}
+
+#status-progress::-webkit-progress-value {
+	background: #c5a36a;
+	border-radius: 0.3rem;
+}
+
+#status-progress::-moz-progress-bar {
+	background: #c5a36a;
+	border-radius: 0.3rem;
+}
+
+.load-words {
+	color: #a9a498;
+	font: 1rem/1.4 Georgia, 'Times New Roman', serif;
+	font-variant-numeric: tabular-nums;
+	text-align: center;
+}
+
+/* the page itself stands still while the game starts: only this keeps moving */
+.load-words.starting {
+	animation: starting 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes starting {
+	from { opacity: 1; }
+	to { opacity: 0.35; }
 }
 
 #status-notice {
@@ -180,8 +196,9 @@ html, body {
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="$GODOT_SPLASH_CLASSES" src="$GODOT_SPLASH" alt="">
+			<img id="status-splash" src="$GODOT_SPLASH" alt="The Unwritten Crown">
 			<progress id="status-progress"></progress>
+			<div id="status-words" class="load-words"></div>
 			<div id="status-notice"></div>
 		</div>
 
@@ -191,6 +208,7 @@ html, body {
 			<svg width="72" height="120" viewBox="0 0 72 120" fill="none" stroke="#c5a36a" stroke-width="4" aria-hidden="true"><rect x="4" y="4" width="64" height="112" rx="11"/><path d="M29 105h14" stroke-linecap="round"/></svg>
 			<b>Turn your phone sideways</b>
 			<span>The Unwritten Crown is played in landscape. If the picture does not turn, switch off your phone's rotation lock.</span>
+			<div id="turn-words" class="load-words"></div>
 		</div>
 
 		<script>
@@ -282,6 +300,15 @@ const engine = new Engine(GODOT_CONFIG);
 	const statusProgress = document.getElementById('status-progress');
 	const statusNotice = document.getElementById('status-notice');
 
+	const words = [document.getElementById('status-words'), document.getElementById('turn-words')];
+
+	function say(text, starting) {
+		words.forEach(function (w) {
+			w.textContent = text;
+			w.classList.toggle('starting', starting);
+		});
+	}
+
 	let initializing = true;
 	let statusMode = '';
 
@@ -291,11 +318,13 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 		if (mode === 'hidden') {
 			statusOverlay.remove();
+			words[1].remove();
 			initializing = false;
 			return;
 		}
 		statusOverlay.style.visibility = 'visible';
 		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		words[0].style.display = mode === 'progress' ? 'block' : 'none';
 		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
 		statusMode = mode;
 	}
@@ -363,16 +392,27 @@ const engine = new Engine(GODOT_CONFIG);
 		setStatusMode('progress');
 		engine.startGame({
 			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
+				// what is really coming in, when the files travel compressed
+				const real = window.gameLoad || { got: current, total: total };
+				if (!(real.total > 0)) {
+					return;
+				}
+				statusProgress.value = real.got;
+				statusProgress.max = real.total;
+				if (real.got < real.total) {
+					say('Downloading the game  ·  ' + (real.got / 1e6).toFixed(1) + ' of ' + (real.total / 1e6).toFixed(1) + ' MB', false);
 				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
+					say('Starting the game...', true);
 				}
 			},
 		}).then(() => {
 			setStatusMode('hidden');
+			if (window.restOfGame) {
+				window.restOfGame.start();
+			}
+			if (window.gameMusic) {
+				window.gameMusic.load();
+			}
 		}, displayFailureNotice);
 	}
 }());
