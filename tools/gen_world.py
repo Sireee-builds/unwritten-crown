@@ -4,7 +4,7 @@ painted with Codex's textures and sprites.
 Run from the repository root:  python3 tools/gen_world.py
 Requires: Pillow, numpy
 
-The map is 168 x 108 tiles of 32 px (5376 x 3456 px). Every terrain shape is
+The map is 216 x 139 tiles of 32 px (6912 x 4448 px). Every terrain shape is
 an analytic function of the pixel position (river, pond, roads, plaza,
 forest edge, fields), so the ground can be painted per pixel with organic
 edges and the same shapes drive collision and prop placement.
@@ -27,7 +27,7 @@ from PIL import ImageFilter, ImageEnhance, Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "assets", "environments", "greenfield")
 P = 32
-TW, TH = 168, 108
+TW, TH = 216, 139
 W, H = TW * P, TH * P
 CHUNK = 1024
 
@@ -78,21 +78,41 @@ ROADS = [  # (points, half width in tiles)
     ([(66, 80), (56, 86), (44, 90), (36, 92)], 0.7),
     ([(118, 46), (130, 56), (146, 62), (158, 64)], 0.6),
     ([(128, 38), (118, 24), (116, 14)], 0.55),
+    # to the gate of the goblin camp: from the outpost, and from the lake road
+    ([(134, 31), (146, 38), (158, 48), (168, 57.5), (180, 58.5), (189, 56), (189, 46)], 0.75),
+    ([(158, 64), (164, 61.5), (168, 57.5)], 0.6),
+    ([(146, 38), (156, 29), (166, 20), (176, 13), (185, 11.5)], 0.5),                  # the hunter's track
+    ([(180, 58.5), (189, 66), (198, 73), (200.4, 81), (198.6, 91), (195, 101), (195.6, 112)], 0.6),     # the stones and the old watch
+    ([(195.6, 112), (186, 117), (172, 121), (160, 122), (150, 122), (138, 118), (126, 109), (114, 98), (104, 92)], 0.55),
+    ([(86, 93), (88, 103), (87, 112), (85.5, 119.6)], 0.65),                           # the mill
+    ([(85.5, 119.6), (72, 121), (60, 119), (51, 117)], 0.55),
+    ([(36, 92), (38, 103), (43, 112), (51, 117), (51, 123)], 0.6),                     # the graveyard
+    ([(43, 112), (36, 118), (30, 121.4)], 0.55),                                       # the fishers' hut
 ]
 PLAZA = (56, 58, 5.3)
 FIELDS = [  # (x0, y0, x1, y1, kind)
     (74, 60.5, 82, 70, FARM_T),
     (83, 60.5, 90, 70, WHEAT_T),
     (36.6, 66.4, 39.8, 69.6, FARM_T),  # the family's vegetable patch
+    (91, 112, 100, 119, WHEAT_T),      # the mill's own wheat
 ]
 POND = (98.5, 51.5, 4.2, 2.8)
 CLEARINGS = [(30, 12, 6.5), (88, 13, 8.5), (58, 9, 4.5), (116, 13, 8.0), (135, 30, 11.0), (151, 12, 11.5),
-             (104, 91, 6.0), (159, 64, 5.5)]
+             (104, 91, 6.0), (159, 64, 5.5),
+             (189, 38, 23.0), (186, 11, 6.5), (190, 81, 9.5), (196, 112, 11.0), (150, 122, 10.0), (88, 117, 14.0),
+             (51, 122, 11.0), (30, 120, 7.0)]
 GROVES = [(30, 100, 9), (48, 104, 8), (20, 86, 7), (122, 96, 12), (142, 86, 10), (160, 96, 11), (143, 49, 7),
-          (164, 30, 9), (112, 72, 6), (110, 100, 8)]
+          (164, 30, 7), (112, 72, 6), (110, 100, 8),
+          (150, 122, 21), (176, 98, 9), (208, 92, 9), (207, 66, 7), (172, 76, 6), (118, 128, 9), (68, 129, 8), (70, 110, 6),
+          (24, 108, 7), (181, 131, 9), (208, 126, 8), (104, 128, 6)]
 LAKE = (128, 70, 7.0, 4.6)
-ROCKY = [(82, 95, 16.0), (102, 91, 11.0)]   # bare stony ground of the copper hills
-CAMPS = [(135, 30, 7.5), (151, 12, 8.0)]    # trampled earth: goblin camp and the beast's arena
+ROCKY = [(82, 95, 16.0), (102, 91, 11.0), (196, 112, 9.0)]   # the copper hills and the old watch
+CAMPS = [(135, 30, 6.5), (151, 12, 8.0), (189, 38, 15.0), (189, 47, 6.0)]    # trampled earth: outpost, beast, goblin camp
+# the goblins' stockade and its gate, in pixels
+CAMP_X, CAMP_Y, CAMP_GATE = (5504, 6592), (832, 1632), 6048
+STONES = (190, 81, 6.0)   # the ring of standing stones
+HOLLOW = (150, 122, 9.0)  # where the great mushrooms grow
+GRAVES = (51, 122, 8.0)
 VILLAGE = (57, 61, 15.0)  # few trees inside this circle
 
 
@@ -208,6 +228,8 @@ def terrain(X, Y):
         T[(np.hypot(X / P - cx, (Y / P - cy) * 1.4) - r + wob * 2.5 < 0) & (fa <= 0)] = ROCKY_T
     for cx, cy, r in CAMPS:
         T[np.hypot(X / P - cx, (Y / P - cy) * 1.2) - r + wob * 1.6 < 0] = CAMP_T
+    off = np.maximum(np.maximum(CAMP_X[0] - X, X - CAMP_X[1]), np.maximum(CAMP_Y[0] - Y, Y - CAMP_Y[1]))
+    T[off + 6 + wob * 26 < 0] = CAMP_T  # trodden bare right up to the stockade
     for x0, y0, x1, y1, kind in FIELDS:
         m = (X > x0 * P + wob2 * 3) & (X < x1 * P + wob2 * 3) & (Y > y0 * P + wob2 * 3) & (Y < y1 * P + wob2 * 3)
         T[m] = kind
@@ -327,6 +349,12 @@ def paint_block(X, Y):
     # the guardian grove and the old ruins have their own floor
     gx, gy, gr = CLEARINGS[3]
     idx[(np.hypot(Xf + jx - gx * P, (Yf + jy - gy * P) * 1.2) < (gr + 1.5) * P) & green] = L["grass_grove"]
+    for gx, gy, gr in (STONES, HOLLOW):
+        idx[(np.hypot(Xf + jx - gx * P, (Yf + jy - gy * P) * 1.2) < (gr + 1.5) * P) & green] = L["grass_grove"]
+    gx, gy, gr = GRAVES
+    idx[(np.hypot(Xf + jx - gx * P, (Yf + jy - gy * P) * 1.2) < (gr + 1.5) * P) & green] = L["grass_forest"]
+    rx, ry, rr = STONES[0], STONES[1], 4.6
+    idx[(np.hypot(Xf + jx * 3 - rx * P, (Yf + jy * 3 - ry * P) * 1.25) < (rr - 1.6) * P) & green] = L["flagstone_ruin"]
     rx, ry, rr = CLEARINGS[0]
     idx[(np.hypot(Xf + jx * 3 - rx * P, (Yf + jy * 3 - ry * P) * 1.25) < (rr - 1.6) * P) & green] = L["flagstone_ruin"]
     for code, name in ((ROCKY_T, "rocky_ground"), (CAMP_T, "camp_dirt"), (PATH_T, "dirt_road"), (PLAZA_T, "cobble"),
@@ -401,7 +429,7 @@ def bridge_span():
 def shade_walls(g):
     """One even band of shade along the foot of the palisade."""
     dark = np.zeros((H, W), np.float32)
-    for x, y, w, h in wall_solids():
+    for x, y, w, h in wall_solids() + camp_solids():
         x0, y0, x1, y1 = int(x - 24), int(y - 20), int(x + w + 30), int(y + h + 26)
         Y, X = np.mgrid[y0:y1, x0:x1].astype(np.float32)
         out = np.hypot(np.maximum(np.maximum(x - X, X - (x + w + 4)), 0), np.maximum(np.maximum(y - Y, Y - (y + h + 3)), 0))
@@ -421,6 +449,8 @@ def dress_ground(g, types, items, props):
             apron(g, x + DOOR_X.get(n, 0), y + 9, 17, 17)
         elif n.startswith("tent"):
             apron(g, x, y - 3, 48, 17, "camp_dirt")
+        elif n.startswith(("camp_hut", "camp_great")) or n in ("windmill", "fishing_hut", "ruin_tower"):
+            apron(g, x, y - 3, props[n].w * 0.5, 18, "camp_dirt" if n.startswith("camp") else "dirt_road")
         elif n in ("well", "stall_red", "stall_slate", "furnace", "anvil"):
             apron(g, x, y - 3, props[n].w * 0.55, 13)
     for it in items:
@@ -429,14 +459,20 @@ def dress_ground(g, types, items, props):
         if n in BUILDING_NAMES:
             soft_ellipse(g, x + 5, y - 5, w * 0.62, 18, 0.45)  # the cast shadow
             soft_ellipse(g, x, y, w * 0.56, 7, 0.65)  # and the dark line of contact
-        elif n.startswith(("oak", "pine")):
+        elif n in WILD_HOUSES:
+            soft_ellipse(g, x + 5, y - 5, w * 0.56, 16, 0.45)
+            soft_ellipse(g, x, y, w * 0.46, 7, 0.6)
+        elif n in ("camp_gate", "ruin_arch"):  # two feet, and light between them
+            for side in (-1, 1):
+                soft_ellipse(g, x + side * w * 0.36, y - 2, w * 0.17, 8, 0.55)
+        elif n.startswith(("oak", "pine")) or n in WILD_TREES:
             soft_ellipse(g, x + 4, y - 2, w * 0.40, 13, 0.45)
             soft_ellipse(g, x, y, w * 0.20, 5, 0.55)
         elif n.startswith(("fence", "spikes")):
             soft_ellipse(g, x + 1, y, max(8, w * 0.6), 4, 0.40)
-        elif n.startswith("wall_"):
+        elif n.startswith(("wall_", "camp_wall")):
             continue
-        elif not n.startswith(("tuft", "blooms", "reeds", "bones")):
+        elif not n.startswith(("tuft", "blooms", "reeds", "bones", "foxgloves")):
             soft_ellipse(g, x + 1, y - 1, w * 0.54, max(4, w * 0.14), 0.55)
     shade_walls(g)
     decals.append(bridge_span())
@@ -466,8 +502,9 @@ def dress_ground(g, types, items, props):
             x, y = (cx + math.cos(a) * (rx + 0.1)) * P, (cy + math.sin(a) * (ry + 0.1)) * P
             if types[int(y), int(x)] in (BANK_T, WATER_T):
                 decal(decals, "shore_rocks", x, y + 6)
+    decal(decals, "dock", (float(river_center(121.6 * P)) + float(river_half(121.6 * P))) + 14, 122.6 * P, 96, 72)
     decal(decals, "dock", (LAKE[0] - 1.5) * P, (LAKE[1] + LAKE[3] + 0.6) * P, 96, 72)
-    for _ in range(420):  # stones at the river's edge
+    for _ in range(560):  # stones at the river's edge
         x, y = rng.randrange(8 * P, 26 * P), rng.randrange(28 * P, H - 40)
         if types[y, x] == BANK_T and abs(y - BRIDGE_Y) > 60:
             decal(decals, "shore_rocks", x, y + 6, 32, 13)
@@ -583,12 +620,51 @@ STATIC = [  # sprite, base (tiles)
     # the smith's yard and the shop's doorstep
     ("furnace", (70.2, 55.2)), ("anvil", (68.4, 56.3)), ("barrel", (63.3, 55.3)),
     ("crate", (54.0, 68.9)), ("barrel", (49.0, 69.2)), ("lamp", (56.6, 68.4)),
-    # goblin camp
-    ("tent_0", (129.5, 27.0)), ("tent_1", (140.5, 26.5)), ("tent_0", (141.5, 35.0)), ("tent_1", (129.0, 34.5)),
-    ("campfire", (135.0, 30.5)), ("totem", (132.0, 23.5)), ("totem", (138.5, 37.5)),
-    ("spikes", (124.8, 27.0)), ("spikes", (124.8, 28.2)), ("spikes", (124.8, 33.2)), ("spikes", (124.8, 34.4)),
-    ("spikes", (145.8, 27.0)), ("spikes", (145.8, 28.2)), ("spikes", (145.8, 31.6)), ("spikes", (145.8, 32.8)),
-    ("crate", (133.0, 25.4)), ("barrel", (137.6, 25.0)), ("bones", (137.0, 34.4)),
+    # the goblins' outpost, where the eastern roads meet
+    ("tent_0", (130.6, 27.6)), ("tent_1", (128.8, 33.8)), ("campfire", (134.6, 29.0)), ("totem", (131.6, 24.6)),
+    ("camp_watch", (142.6, 27.4)), ("spikes", (126.4, 31.2)), ("spikes", (126.4, 32.4)), ("spikes", (143.2, 29.6)), ("spikes", (143.2, 30.8)),
+    ("crate", (133.0, 26.2)), ("barrel", (137.6, 26.4)), ("bones", (132.4, 34.4)),
+    # the goblin camp, behind its own wall: the lord's hut at the back, his throne before it
+    ("camp_great_hut", (189.0, 31.8)), ("camp_throne", (189.0, 34.9)), ("camp_drum", (186.2, 34.9)), ("camp_drum", (191.8, 34.9)),
+    ("camp_hut_a", (178.6, 31.6)), ("camp_hut_b", (199.4, 31.8)), ("camp_hut_b", (176.8, 38.6)), ("camp_hut_a", (201.4, 38.8)),
+    ("camp_hut_a", (178.4, 45.8)), ("camp_hut_b", (201.4, 45.8)), ("tent_0", (175.6, 34.6)), ("tent_1", (203.2, 34.4)),
+    ("tent_1", (183.4, 29.6)), ("tent_0", (194.8, 29.4)), ("tent_0", (198.8, 42.4)), ("tent_1", (175.4, 42.0)),
+    ("campfire", (183.6, 37.6)), ("campfire", (194.4, 37.6)), ("campfire", (196.4, 46.4)), ("cook_pot", (198.0, 47.6)),
+    ("camp_cage", (182.4, 48.6)), ("camp_cage", (184.4, 48.7)), ("camp_loot", (195.0, 31.9)), ("camp_loot", (181.4, 45.0)),
+    ("goblin_rack", (194.4, 48.4)), ("goblin_rack", (183.2, 32.2)), ("goblin_banner", (185.4, 32.4)), ("goblin_banner", (192.6, 32.4)),
+    ("totem", (182.0, 41.8)), ("totem", (196.0, 41.8)), ("bones", (186.4, 43.6)), ("bones", (192.8, 36.6)), ("bones", (180.6, 35.2)),
+    ("camp_skulls", (185.4, 53.0)), ("camp_skulls", (192.6, 53.0)), ("spikes", (182.4, 53.8)), ("spikes", (195.6, 53.8)),
+    ("spikes", (181.2, 53.8)), ("spikes", (196.8, 53.8)), ("barrel", (203.6, 40.0)), ("crate", (176.2, 47.2)),
+    ("thorns", (169.4, 34.0)), ("thorns", (169.0, 43.6)), ("thorns", (208.8, 37.4)), ("thorns", (209.0, 47.0)),
+    ("dead_tree", (167.4, 39.0)), ("dead_tree", (176.4, 55.2)), ("dead_tree", (202.4, 55.4)), ("dead_tree", (209.6, 31.0)),
+    ("broken_wagon", (172.4, 60.8)), ("milestone", (166.2, 59.6)), ("milestone", (143.8, 38.8)), ("milestone", (119.6, 45.0)),
+    # the hunter's shelter in the autumn wood
+    ("hunter_shelter", (187.0, 9.6)), ("campfire", (184.6, 12.4)), ("fallen_log", (188.4, 13.6)), ("autumn_oak", (181.2, 8.0)),
+    ("autumn_oak", (192.0, 10.6)), ("stump", (182.6, 14.0)),
+    # the standing stones
+    ("altar", (190.0, 80.6)), ("standing_stone", (190.0, 76.0)), ("standing_stone", (195.0, 77.6)), ("standing_stone", (185.0, 77.6)),
+    ("standing_stone", (196.8, 81.6)), ("standing_stone", (183.2, 81.6)), ("standing_stone", (194.8, 85.4)), ("standing_stone", (185.2, 85.4)),
+    # the fallen watch
+    ("ruin_tower", (200.8, 109.0)), ("ruin_arch", (190.6, 114.6)), ("cliff_rock", (206.6, 111.4)), ("boulders", (189.0, 107.4)),
+    ("boulders", (203.0, 117.8)), ("ruin_wall", (202.0, 115.6)), ("ruin_wall", (193.6, 119.4)), ("camp_loot", (192.2, 109.8)), ("campfire", (198.8, 113.6)),
+    ("cliff_rock", (187.4, 121.0)),
+    # the hollow of the great mushrooms
+    ("great_oak", (150.6, 117.4)), ("giant_mushrooms", (145.4, 118.6)), ("giant_mushrooms", (155.8, 119.2)), ("giant_mushrooms", (153.4, 127.2)),
+    ("giant_mushrooms", (143.6, 125.4)), ("giant_log", (148.0, 126.6)), ("giant_log", (157.4, 124.6)), ("foxgloves", (147.2, 119.2)),
+    ("foxgloves", (153.2, 118.4)), ("foxgloves", (145.0, 122.4)), ("foxgloves", (156.6, 121.0)), ("foxgloves", (151.4, 125.8)),
+    # Hale mill
+    ("windmill", (85.0, 118.6)), ("beehives", (79.0, 116.8)), ("beehives", (79.2, 119.2)), ("cart", (89.0, 118.8)), ("haystack", (90.0, 121.4)),
+    ("crate", (82.0, 118.8)), ("barrel", (81.2, 118.6)), ("signpost", (84.4, 104.6)), ("scarecrow", (95.4, 115.4)), ("shrine", (90.6, 104.4)),
+    # the old graveyard
+    ("ruin_arch", (51.0, 116.8)), ("altar", (51.0, 126.4)), ("dead_tree", (43.6, 121.0)), ("dead_tree", (58.6, 124.6)), ("dead_tree", (45.4, 127.6)),
+    ("graves", (46.4, 119.8)), ("graves", (46.0, 122.4)), ("graves", (46.8, 125.0)), ("graves", (55.8, 119.6)), ("graves", (56.2, 122.2)),
+    ("graves", (55.4, 125.2)), ("pillar_short", (48.4, 126.6)), ("pillar", (53.6, 126.6)), ("shrine", (39.8, 104.4)), ("lamp", (49.0, 118.2)),
+    # the fishers' hut on the Wend
+    ("fishing_hut", (31.0, 119.6)), ("willow", (26.4, 114.6)), ("willow", (27.0, 128.4)), ("barrel", (28.2, 120.0)), ("crate", (33.8, 120.0)),
+    ("fallen_log", (33.4, 123.6)),
+    # willows and landmarks about the older land
+    ("willow", (22.8, 45.6)), ("willow", (24.8, 72.0)), ("willow", (93.4, 53.4)), ("willow", (103.6, 53.2)), ("willow", (119.4, 72.2)),
+    ("willow", (136.8, 73.4)), ("boulders", (148.0, 57.0)), ("boulders", (112.0, 62.0)), ("shrine", (110.6, 49.4)), ("cliff_rock", (164.6, 60.4)),
     # the Ancient Beast Den
     ("cave", (151.0, 6.4)), ("totem", (143.6, 9.0)), ("totem", (158.6, 9.0)), ("bones", (146.0, 8.6)),
     ("bones", (156.4, 10.4)), ("bones", (147.6, 16.4)), ("rock", (142.4, 14.6)), ("rock", (160.0, 15.0)),
@@ -600,7 +676,7 @@ STATIC = [  # sprite, base (tiles)
     # village comforts, the farm and the goblins' things
     ("bench", (53.2, 61.9)), ("bench", (58.8, 61.9)), ("notice_board", (52.4, 54.0)),
     ("flower_box", (59.9, 53.5)), ("flower_box", (54.1, 53.5)), ("scarecrow", (77.6, 65.4)),
-    ("goblin_banner", (131.6, 27.6)), ("goblin_banner", (138.8, 33.0)), ("goblin_rack", (141.8, 30.2)), ("cook_pot", (132.6, 31.8)),
+    ("goblin_banner", (133.2, 24.6)), ("goblin_rack", (141.6, 32.0)), ("cook_pot", (132.4, 30.4)),
 ]
 # The palisade round Ashbrook, in pixels. The north and south roads go through
 # gatehouses; the west and east roads pass between two towers.
@@ -630,12 +706,32 @@ def wall_solids():
     return out + [[x - 22, y - 20, 44, 19] for x, y in towers]
 
 
+# The goblins' stockade has one gate, to the south.
+
+def camp_runs():
+    """The straight stretches: (x0, x1, y) across and (x, y0, y1) down."""
+    return ([(CAMP_X[0], CAMP_X[1], CAMP_Y[0]), (CAMP_X[0], CAMP_GATE - 60, CAMP_Y[1]), (CAMP_GATE + 60, CAMP_X[1], CAMP_Y[1])],
+            [(x, CAMP_Y[0], CAMP_Y[1]) for x in CAMP_X])
+
+
+def camp_solids():
+    across, down = camp_runs()
+    out = [[x0, y - 14, x1 - x0, 13] for x0, x1, y in across] + [[x - 11, y0 - 10, 22, y1 - y0 + 10] for x, y0, y1 in down]
+    return out + [[CAMP_GATE + side * 52 - 19, CAMP_Y[1] - 14, 38, 16] for side in (-1, 1)]
+
+
+def by_camp(x, y, room):
+    return CAMP_X[0] - room < x < CAMP_X[1] + room and CAMP_Y[0] - room < y < CAMP_Y[1] + room * 1.7
+
+
 def wall_wards():
     """Across every way in, for monsters only: x, y, w, h."""
     return [[gx - 24, y - 16, 48, 14] for gx, y in GATES] + [[x - 10, road - GAP_UP - 10, 20, GAP_UP + GAP_DOWN + 10] for x, road in GAPS]
 
 
 BUILDING_NAMES = ("cottage", "lodge", "hall", "house_tile", "house_stone", "farmhouse", "shop", "forge")
+WILD_HOUSES = ("camp_hut_a", "camp_hut_b", "camp_great_hut", "windmill", "fishing_hut", "ruin_tower", "cliff_rock")
+WILD_TREES = ("autumn_oak", "dead_tree", "great_oak", "willow")
 # where each door stands, in pixels from the middle of the building
 DOOR_X = {"cottage": 0, "lodge": -2, "hall": 0, "house_tile": 0, "house_stone": -3, "farmhouse": 0, "shop": -2, "forge": -34,
           }
@@ -647,8 +743,9 @@ NPCS = {  # id -> standing spot (tiles)
 PLAYER_START = (42.6, 71.0)
 CHESTS = [  # id, tiles
     ("ruins", 24.8, 9.6), ("den_of_wolves", 93.6, 9.6), ("hamlet", 34.6, 90.6), ("hills_cave", 106.6, 89.6),
-    ("lake_cave", 162.0, 63.0), ("goblin_hoard", 138.6, 28.4), ("pond", 102.6, 48.6), ("hills", 68.0, 101.5),
-    ("grove", 113.0, 9.0),
+    ("lake_cave", 162.0, 63.0), ("goblin_hoard", 197.0, 32.8), ("pond", 102.6, 48.6), ("hills", 68.0, 101.5),
+    ("grove", 113.0, 9.0), ("outpost", 129.6, 30.2), ("hunter", 190.0, 8.4), ("stones", 187.6, 82.4), ("watch", 203.6, 111.6),
+    ("hollow", 148.2, 114.6), ("graveyard", 53.4, 124.6),
 ]
 ENEMY_ZONES = [  # enemy, rect (tiles x0, y0, x1, y1), count, level range
     ("green_slime", (34, 33, 50, 45), 7, (1, 2)),
@@ -660,7 +757,7 @@ ENEMY_ZONES = [  # enemy, rect (tiles x0, y0, x1, y1), count, level range
     ("forest_wolf", (64, 12, 78, 22), 3, (3, 4)),
     ("goblin_scout", (110, 36, 126, 46), 3, (4, 5)),
     ("goblin_scout", (126, 22, 145, 38), 4, (4, 6)),
-    ("goblin_warrior", (128, 24, 143, 37), 4, (6, 8)),
+    ("goblin_warrior", (130, 25, 141, 34), 2, (5, 6)),
     ("forest_guardian", (110, 7, 123, 19), 3, (8, 9)),
     ("ancient_beast", (146, 11, 156, 16), 1, (8, 8)),
     ("green_slime", (56, 80, 72, 92), 4, (2, 3)),
@@ -670,20 +767,49 @@ ENEMY_ZONES = [  # enemy, rect (tiles x0, y0, x1, y1), count, level range
     ("goblin_warrior", (148, 66, 162, 72), 2, (6, 7)),
     ("wild_boar", (72, 90, 90, 100), 3, (3, 4)),
     ("green_slime", (26, 86, 46, 100), 4, (2, 4)),
+    # the goblin camp: guards at the gate, more round the fires, the lord by his throne
+    ("goblin_scout", (178, 53, 200, 60), 3, (5, 7)),
+    ("goblin_warrior", (183, 42, 195, 49), 3, (6, 8)),
+    ("goblin_scout", (175, 36, 185, 48), 3, (6, 8)),
+    ("goblin_scout", (193, 36, 204, 48), 3, (6, 8)),
+    ("goblin_warrior", (176, 33, 202, 41), 4, (7, 8)),
+    ("goblin_lord", (184, 36, 194, 42), 1, (8, 8)),
+    # the wider land
+    ("forest_wolf", (176, 6, 197, 16), 5, (6, 8)),
+    ("forest_wolf", (150, 40, 168, 56), 4, (5, 6)),
+    ("wild_boar", (174, 62, 186, 74), 4, (6, 7)),
+    ("forest_guardian", (184, 74, 197, 88), 3, (9, 10)),
+    ("goblin_warrior", (188, 106, 204, 119), 4, (8, 10)),
+    ("goblin_scout", (188, 106, 204, 119), 3, (8, 9)),
+    ("green_slime", (142, 114, 159, 130), 7, (6, 8)),
+    ("forest_guardian", (143, 116, 158, 128), 1, (9, 9)),
+    ("wild_boar", (88, 104, 106, 126), 4, (4, 6)),
+    ("forest_wolf", (43, 116, 60, 130), 5, (5, 7)),
+    ("green_slime", (26, 104, 42, 130), 5, (3, 5)),
+    ("forest_wolf", (124, 100, 136, 114), 3, (5, 7)),
 ]
 AREAS = [  # name, rect (tiles); first match wins
     ("Ashbrook", (34, 47, 73.2, 76.5)),
     ("Hale Farm", (73.2, 52, 104, 74)),
     ("Ancient Beast Den", (139, 0, 165, 20)),
-    ("Goblin Camp", (122, 20, 148, 42)),
+    ("Goblin Outpost", (122, 20, 148, 42)),
+    ("Goblin Camp", (170, 22, 209, 60)),
+    ("Autumn Wood", (168, 2, 212, 22)),
+    ("Standing Stones", (180, 71, 201, 91)),
+    ("The Fallen Watch", (185, 100, 209, 123)),
+    ("Mushroom Hollow", (138, 110, 163, 134)),
+    ("Hale Mill", (74, 107, 104, 127)),
+    ("Old Graveyard", (41, 114, 62, 131)),
+    ("Fishers' Bank", (18, 110, 40, 131)),
     ("Guardian Grove", (105, 4, 127, 22)),
     ("Copper Hills", (60, 83, 114, 106)),
     ("Broken Hamlet", (22, 80, 52, 104)),
     ("Mirror Lake", (116, 62, 142, 78)),
-    ("Eastern Wilds", (106, 24, 168, 108)),
+    ("Eastern Wilds", (106, 24, TW, 104)),
     ("Old Forest Ruins", (22, 4, 38, 20)),
     ("Wolf Territory", (76, 2, 106, 24)),
     ("The River Wend", (10, 26, 26, 78)),
+    ("Southern Reaches", (0, 104, TW, TH)),
     ("Southern Grasslands", (20, 26, 108, 52)),
     ("Greenfield Forest", (0, 0, TW, TH)),
 ]
@@ -702,13 +828,27 @@ FOOTPRINTS = {
     "hut": ("rect", -48, -40, 96, 36), "fallen_log": ("rect", -30, -12, 60, 10), "mushrooms": None, "blooms": None, "bones": None,
     "bench": ("rect", -26, -14, 52, 12), "notice_board": ("rect", -14, -8, 28, 7), "flower_box": ("rect", -15, -7, 30, 6),
     "scarecrow": ("circle", 5, -3), "goblin": ("rect", -14, -8, 28, 7), "cook": ("circle", 12, -6),
+    "camp_wall_h": None, "camp_wall_h2": None, "camp_wall_v": None, "camp_gate": None,  # see camp_solids()
+    "camp_watch": ("rect", -30, -26, 60, 24), "camp_hut_a": ("rect", -46, -44, 92, 40), "camp_hut_b": ("rect", -48, -42, 96, 38),
+    "camp_great_hut": ("rect", -88, -64, 176, 58), "camp_throne": ("rect", -31, -22, 62, 20), "camp_cage": ("rect", -25, -20, 50, 18),
+    "camp_drum": ("circle", 13, -8), "camp_loot": ("rect", -28, -18, 56, 16), "camp_skulls": ("rect", -18, -12, 36, 10),
+    "altar": ("rect", -41, -20, 82, 18), "autumn_oak": ("circle", 10, -3), "dead_tree": ("circle", 10, -3), "great_oak": ("rect", -34, -26, 68, 24),
+    "willow": ("circle", 11, -5), "beehives": ("rect", -36, -16, 72, 14), "boulders": ("rect", -38, -26, 76, 24),
+    "broken_wagon": ("rect", -44, -24, 88, 21), "cliff_rock": ("rect", -58, -44, 116, 41), "ferns": None, "foxgloves": None, "sunflowers": None,
+    "fishing_hut": ("rect", -58, -48, 116, 44), "giant_log": ("rect", -60, -20, 120, 17), "giant_mushrooms": ("rect", -20, -12, 40, 10),
+    "graves": ("rect", -32, -11, 64, 9), "hunter_shelter": ("rect", -36, -26, 72, 23), "milestone": ("rect", -9, -8, 18, 7),
+    "ruin_tower": ("rect", -70, -52, 140, 49), "shrine": ("rect", -19, -14, 38, 12), "standing_stone": ("rect", -18, -14, 36, 12),
+    "thorns": ("circle", 14, -8), "windmill": ("rect", -52, -44, 104, 41),
     "wall_h": None, "wall_v": None, "wall_gate": None, "wall_tower": None,  # see wall_solids()
     "log_pile": ("rect", -18, -12, 36, 10), "herb": None, "tuft": None, "tuft_b": None, "reeds": None,
 }
-TALL = ("scarecrow", "goblin", "notice", "oak", "pine", "cottage", "lodge", "hall", "house", "farmhouse", "den", "well", "stall", "shop", "forge", "cave", "furnace", "tent", "totem", "wall_h", "wall_v", "wall_tower")
+TALL = ("camp_wall", "camp_watch", "camp_hut", "camp_great", "camp_throne", "camp_cage", "autumn", "dead_tree", "great_oak", "willow", "broken_wagon", "cliff",
+        "fishing", "ruin_", "shrine", "standing", "windmill", "hunter", "boulders", "scarecrow", "goblin", "notice", "oak", "pine", "cottage", "lodge", "hall", "house", "farmhouse", "den", "well", "stall", "shop", "forge", "cave", "furnace", "tent", "totem", "wall_h", "wall_v", "wall_tower")
 
 
 def footprint(name, props):
+    if name == "ruin_arch":  # its two legs, added as walls in main()
+        return None
     key = name.split("_")[0] if name.startswith(("oak", "pine", "tent", "hut", "blooms", "goblin", "cook")) else name
     if key in FOOTPRINTS:
         return FOOTPRINTS[key]
@@ -756,8 +896,29 @@ def place_world(props, types):
         for y in (road - GAP_UP, road + GAP_DOWN):
             add("wall_tower", x, y)
             blocked.append((x, y, 60))
+    # the goblins' stockade: its skulls look outward on every side
+    across, down = camp_runs()
+    for x0, x1, y in across:
+        length, turn = props["camp_wall_h"].w, 0
+        x = x0
+        while x < x1:
+            add("camp_wall_h2" if turn % 2 else "camp_wall_h", min(x, x1 - length) + length / 2, y - 1)
+            x += length
+            turn += 1
+    for x, y0, y1 in down:
+        for y in range(y0 + 17, y1 + 2, 17):
+            add("camp_wall_v", x, y)
+    add("camp_gate", CAMP_GATE, CAMP_Y[1] + 2)
+    for x in CAMP_X:
+        for y in CAMP_Y:
+            add("camp_watch", x, y + 6)
+    # sunflowers in rows beside the mill
+    for row in range(7):
+        for col in range(13):
+            add("sunflowers", (75.0 + col * 0.92 + (row % 2) * 0.4) * P + rng.uniform(-4, 4), (122.6 + row * 0.62) * P + rng.uniform(-3, 3))
+    blocked.extend(((75 + i) * P, (122.6 + j) * P, 40) for i in range(0, 13, 2) for j in range(0, 5, 2))
     # fences around the fields, with a gate where the farm lane enters
-    for x0, y0, x1, y1 in ((73.6, 60.1, 90.4, 70.4), (36.2, 66.0, 40.2, 70.0)):
+    for x0, y0, x1, y1 in ((73.6, 60.1, 90.4, 70.4), (36.2, 66.0, 40.2, 70.0), (90.6, 111.6, 100.4, 119.4)):
         x = x0 * P + 16
         while x < x1 * P - 8:
             gate = abs(x - 82 * P) < 34 and y0 > 60
@@ -786,6 +947,13 @@ def place_world(props, types):
         gather.append(("herb", hx * P, hy * P))
     for ox_, oy_ in ((72, 92), (76, 97), (81, 90), (85, 99), (89, 92), (94, 96), (78, 102), (68, 97), (92, 88), (84, 95)):
         gather.append(("copper", ox_ * P, oy_ * P))
+    for gx, gy in ((172, 24), (178, 17), (62, 124), (110, 118), (134, 128), (166, 112), (180, 96), (40, 126), (206, 86), (76, 108)):
+        gather.append(("wood", gx * P, gy * P))
+    for hx, hy in ((187.0, 78.4), (193.4, 83.6), (146.6, 123.8), (154.6, 122.8), (151.6, 129.0), (48.8, 121.0), (53.4, 121.4), (32.0, 126.0),
+                   (182.8, 11.4), (28.6, 117.6)):
+        gather.append(("herb", hx * P, hy * P))
+    for ox_, oy_ in ((191.6, 105.6), (203.8, 112.6), (199.4, 119.0), (190.0, 118.0), (205.6, 115.0), (171, 62.8)):
+        gather.append(("iron", ox_ * P, oy_ * P))
     for ox_, oy_ in ((99, 86.5), (108.5, 93), (101, 96), (155, 66.5), (164, 67), (127, 41)):
         gather.append(("iron", ox_ * P, oy_ * P))
     for _, x, y in CHESTS:
@@ -825,6 +993,8 @@ def place_world(props, types):
                 continue
             t = at(x, y)
             edge_band = min(x, W - x, y, H - y) < 2.6 * P
+            if by_camp(x, y, 70):
+                continue
             in_village = math.hypot(x / P - vx, y / P - vy) < vr
             if t == FOREST_T:
                 chance = 1.0 if edge_band else 0.62
@@ -842,13 +1012,20 @@ def place_world(props, types):
                 name = "oak_olive" if rng.random() < 0.18 else f"oak_{rng.randrange(3)}"
             if hides_a_door(x, y):
                 continue
+            autumn = x > 164 * P and y < 24 * P
+            if autumn and rng.random() < 0.38 or not autumn and not in_village and t != FOREST_T and rng.random() < 0.07:
+                name = "autumn_oak"
+            elif math.hypot(x / P - GRAVES[0], y / P - GRAVES[1]) < 13 and rng.random() < 0.6:
+                name = "dead_tree"
             add(name, x, y)
             blocked.append((x, y, 14))
     # undergrowth: bushes, rocks, stumps, grass tufts, reeds by the water
-    for _ in range(3000):
+    for _ in range(4950):
         x, y = rng.uniform(64, W - 64), rng.uniform(64, H - 64)
         t = at(x, y)
         r = rng.random()
+        if by_camp(x, y, 26):
+            continue
         if t == BANK_T and r < 0.5:
             if free(x, y, 6):
                 add("reeds", x, y)
@@ -861,7 +1038,9 @@ def place_world(props, types):
                 add(name, x, y)
             continue
         if r > 0.82:
-            small = "mushrooms" if t == FOREST_T else f"blooms_{rng.randrange(4)}"
+            small = rng.choice(["mushrooms", "ferns"]) if t == FOREST_T else f"blooms_{rng.randrange(4)}"
+            if t != FOREST_T and x > 60 * P and rng.random() < 0.12:
+                small = "foxgloves"
             if free(x, y, 8) and clear_of_ground(x, y, 12):
                 add(small, x, y)
             continue
@@ -935,6 +1114,10 @@ def maps(full, index, items, decals, props):
     img.resize((W // 4, H // 4), Image.LANCZOS).save(os.path.join(OUT, "minimap.png"))
 
 
+def arch_legs(items):
+    return [[it["x"] + dx, it["y"] - 14, 34, 12] for it in items if it["s"] == "ruin_arch" for dx in (-58, 24)]
+
+
 def main():
     ground, types = build_ground()
     props = build_props()
@@ -968,7 +1151,7 @@ def main():
         "enemy_zones": [{"enemy": e, "rect": [x0 * P, y0 * P, (x1 - x0) * P, (y1 - y0) * P], "count": c, "level": list(lv)}
                         for e, (x0, y0, x1, y1), c, lv in ENEMY_ZONES],
         "areas": [{"name": n, "rect": [x0 * P, y0 * P, (x1 - x0) * P, (y1 - y0) * P]} for n, (x0, y0, x1, y1) in AREAS],
-        "walls": wall_solids(), "wards": wall_wards(),
+        "walls": wall_solids() + camp_solids() + arch_legs(items), "wards": wall_wards(),
         "safe_zone": [33 * P, 45 * P, 73 * P, 32.5 * P],
     }
     path = os.path.join(ROOT, "data", "maps", "greenfield.json")

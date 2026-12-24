@@ -39,7 +39,7 @@ func _ready() -> void:
 	_play_intro()
 
 
-## The painted plate (320x60, dark centre from y 16 to 48, a crown on top), a small picture
+## The painted plate (268x52, dark centre from y 15 to 41, a crown on top), a small picture
 ## set just inside each end, and the name in the true middle of the plate.
 func _dress_buttons() -> void:
 	var plates := {"normal": "menu_button", "hover": "menu_button_hover", "focus": "menu_button_hover",
@@ -53,9 +53,9 @@ func _dress_buttons() -> void:
 			box.content_margin_top = 4  # the crown sits above the plate
 			b.add_theme_stylebox_override(state, box)
 		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.add_theme_font_size_override("font_size", 17)
-		b.custom_minimum_size = Vector2(320, 60)
-		for x in [46.0, 256.0]:  # one inside each end, so the plate balances
+		b.add_theme_font_size_override("font_size", 15)
+		b.custom_minimum_size = Vector2(268, 52)
+		for x in [38.0, 214.0]:  # one inside each end, so the plate balances
 			_add_picture(b, pair[1], x)
 
 
@@ -66,8 +66,8 @@ func _add_picture(b: Button, icon_name: String, x: float) -> void:
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	picture.position = Vector2(x, 23)
-	picture.size = Vector2(18, 18)
+	picture.position = Vector2(x, 20)
+	picture.size = Vector2(16, 16)
 	picture.modulate = Color(1.0, 1.0, 1.0, 0.45) if b.disabled else Color.WHITE
 	b.add_child(picture)
 

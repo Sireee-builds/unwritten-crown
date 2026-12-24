@@ -884,7 +884,7 @@ func open_tax(captain: String, due: int, answer: Callable) -> void:
 	var ask := "%d gold for the crown. Pay it, or my men will take it out of your hide." % due
 	if have < due:
 		ask = "%d gold for the crown. You carry only %d? Then you will pay with your blood." % [due, have]
-	_show_dialogue(captain, "Collector of the Crown", ["Halt! Every soul in Ashbrook owes the king his tax.", ask], buttons, {"id": "tax_captain", "appearance": {}})
+	_show_dialogue(captain, "Collector of the Crown", ["Halt! Every soul in Ashbrook owes the king his tax.", ask], buttons, {"id": "tax_captain", "appearance": {}, "royal": true})
 
 
 ## The "trade" button of a shopkeeper or smith.
@@ -1020,7 +1020,7 @@ func _build_menu() -> void:
 	_menu.visible = false
 	_root.add_child(_menu)
 	var panel := PanelContainer.new()
-	UIBuild.window_frame(panel, 28.0)
+	panel.theme = UITheme.oak()
 	_menu.add_child(panel)
 	_menu_box = VBoxContainer.new()
 	_menu_box.add_theme_constant_override("separation", 10)
@@ -1067,13 +1067,13 @@ func _show_menu_page(status := "") -> void:
 	music.alignment = BoxContainer.ALIGNMENT_CENTER
 	music.add_theme_constant_override("separation", 12)
 	music.add_child(UIBuild.label("Music", &"MutedLabel"))
-	music.add_child(UIBuild.theme_picker(104, 32))
+	music.add_child(UIBuild.theme_picker(142, 40))
 	_menu_box.add_child(music)
 	if status != "":
 		var news := UIBuild.label(status, &"GoldLabel")
 		news.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_menu_box.add_child(news)
-	var keys := _small("WASD move  ·  Left mouse attack  ·  Q R F V G skills  ·  Space dodge  ·  E interact  ·  1 potion")
+	var keys := _small("WASD move  ·  Left mouse attack  ·  Q R F skills  ·  Space dodge  ·  E interact  ·  1 potion")
 	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_menu_box.add_child(keys)
 	first.grab_focus()

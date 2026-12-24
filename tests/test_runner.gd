@@ -408,7 +408,7 @@ func _test_world_movement() -> void:
 	world.hud.close_dialogue()
 	check(not get_tree().paused, "closing the narration lets the world run")
 	var p: Player = world.player
-	check(world.size == Vector2(5376, 3456), "the map is 168 x 108 tiles")
+	check(world.size == Vector2(6912, 4448), "the map is 216 x 139 tiles")
 	check(world.area_at(p.position) == "Ashbrook", "a new game starts in Ashbrook")
 	var start := p.position
 	Input.action_press("move_right")
@@ -1193,7 +1193,7 @@ func _test_greenfield() -> void:
 		check(found.has(id), "%s roams Greenfield" % id)
 	check(not found.has("stuck"), "no enemy starts inside a wall")
 	var chests := get_tree().get_nodes_in_group("chests")
-	check(chests.size() == 9 and chests.all(func(c): return world.map.sprites.has("chest")), "nine chests are hidden about the map")
+	check(chests.size() == 15 and chests.all(func(c): return world.map.sprites.has("chest") and GameData.load_json(Chest.PATH).chests.has(c.chest_id)), "fifteen chests are hidden about the map")
 	var chest: Chest = chests[0]
 	var gold := InventoryManager.gold
 	check(not chest.interact(world).is_empty() and InventoryManager.gold > gold, "a chest gives its treasure")
@@ -1210,6 +1210,7 @@ func _test_greenfield() -> void:
 			unreachable.append(c.chest_id)
 	check(unreachable.is_empty(), "every chest can be walked up to %s" % [unreachable])
 
+	_check_camp(world)
 	var boss: Boss = get_tree().get_first_node_in_group("boss")
 	check(world.is_walkable(boss.position) and world.area_at(boss.position) == "Ancient Beast Den", "the beast waits in its den")
 	p.position = boss.home + Vector2(-90, 0)
@@ -1252,6 +1253,67 @@ func _test_greenfield() -> void:
 	check(QuestManager.is_ready(&"q008_the_ancient_beast"), "a beast slain early still counts for the elder")
 	QuestManager.from_dict(quests)
 	p.position = world.home_spot
+
+
+## The goblins' stockade: shut all round, open at its gate, its lord at home.
+func _check_camp(world: Node) -> void:
+	check(PlateBox.KINDS.values().all(func(k): return k[1].get_size() == k[0].get_size() + Vector2.ONE * PlateBox.HALO * 2.0), "every button's light has the button's own shape")
+	var d: DialogueBox = world.hud._dialogue
+	d.show_talk("Mira", "Your mother", "Hello.", 0, 1, [], {"id": "mira", "appearance": {}})
+	var village: TalkFrame = d._talk.get_theme_stylebox("panel")
+	d.show_talk("Tax Collector", "", "Pay.", 0, 1, [], {"id": "tax_captain", "appearance": {}, "royal": true})
+	var kings: TalkFrame = d._talk.get_theme_stylebox("panel")
+	check(village.slim and not village.royal and kings.royal and d._talk.is_ancestor_of(d._face), "the village talks in slim oak, the king's man in gold, the face inside the box")
+	world.hud.close_dialogue()
+	var lord: Boss = null
+	for b in get_tree().get_nodes_in_group("boss"):
+		if b.id == "goblin_lord":
+			lord = b
+	check(lord != null and world.is_walkable(lord.position) and world.area_at(lord.position) == "Goblin Camp", "the Goblin Lord waits in his camp")
+	var seen := _reach(world, world.home_spot)
+	var at := Vector2i(lord.position / 16.0)
+	check(seen.has(at), "his camp can be walked to from home")
+	var inside := 0
+	for y in range(840, 1600, 16):
+		for x in [5504, 6592]:
+			inside += int(world.is_walkable(Vector2(x, y)))
+	for x in range(5510, 6590, 16):
+		for y in [820, 1622]:
+			inside += int(world.is_walkable(Vector2(x, y)))
+	check(inside > 0 and inside <= 6, "the only way in is the gate (%d open squares)" % inside)
+	for c in get_tree().get_nodes_in_group("chests"):
+		check(_near_reached(seen, c.position), "the way to the %s chest is open" % c.chest_id)
+	for a in world.map.areas:
+		var r := Rect2(a.rect[0], a.rect[1], a.rect[2], a.rect[3])
+		check(_near_reached(seen, r.get_center(), 14), "%s can be walked to" % a.name)
+	var lost := 0
+	for g in get_tree().get_nodes_in_group("gather"):
+		lost += int(not _near_reached(seen, g.position))
+	check(lost == 0, "everything to gather can be reached (%d cannot)" % lost)
+
+
+## Every 16 px square that can be walked to from `from`.
+func _reach(world: Node, from: Vector2) -> Dictionary:
+	var start := Vector2i(from / 16.0)
+	var seen := {start: true}
+	var next: Array[Vector2i] = [start]
+	while not next.is_empty():
+		var c: Vector2i = next.pop_back()
+		for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var n: Vector2i = c + d
+			if not seen.has(n) and world.is_walkable(Vector2(n) * 16.0 + Vector2(8, 8)):
+				seen[n] = true
+				next.append(n)
+	return seen
+
+
+func _near_reached(seen: Dictionary, at: Vector2, squares := 2) -> bool:
+	var c := Vector2i(at / 16.0)
+	for y in range(-squares, squares + 1):
+		for x in range(-squares, squares + 1):
+			if seen.has(c + Vector2i(x, y)):
+				return true
+	return false
 
 
 func _test_goblin_lord() -> void:
@@ -1411,7 +1473,7 @@ func _test_begin_and_continue() -> void:
 	check(Progression.specialization().get("id", "") == "ranger" and Progression.tree_rank("quick_shot") == 2
 		and Progression.tree_rank("health_1") == 1 and Looks.current().id == "wayfarer", "the path, the tree and the look survive saving")
 	check(Equipment.item_in("helmet") == "iron_helm" and Equipment.upgrade_level("ash_bow") == 1, "worn gear and improvements survive saving")
-	check(EventManager.get_flag(Boss.FLAG) and get_tree().get_first_node_in_group("boss") == null, "the slain beast stays slain")
+	check(EventManager.get_flag(Boss.FLAG) and not get_tree().get_nodes_in_group("boss").any(func(b): return b.id == "ancient_beast"), "the slain beast stays slain")
 	check(QuestManager.state(&"q001_poor_villagers_task") == QuestManager.State.COMPLETED, "finished quests stay finished")
 	SaveManager.write_slot(2, {"summary": {}, "character": {}})
 	check(GameManager.continue_from_slot(2) != "", "a save without a character is refused")

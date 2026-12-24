@@ -1,11 +1,23 @@
 {
+"altar": [
+86,
+56
+],
 "anvil": [
 40,
 34
 ],
+"autumn_oak": [
+100,
+122
+],
 "barrel": [
 22,
 26
+],
+"beehives": [
+76,
+54
 ],
 "bench": [
 58,
@@ -31,9 +43,17 @@
 40,
 22
 ],
+"boulders": [
+86,
+62
+],
 "bridge": [
 176,
 72
+],
+"broken_wagon": [
+98,
+66
 ],
 "bush": [
 40,
@@ -42,6 +62,58 @@
 "bush_berry": [
 40,
 30
+],
+"camp_cage": [
+54,
+70
+],
+"camp_drum": [
+36,
+48
+],
+"camp_gate": [
+178,
+136
+],
+"camp_great_hut": [
+198,
+168
+],
+"camp_hut_a": [
+102,
+96
+],
+"camp_hut_b": [
+106,
+90
+],
+"camp_loot": [
+60,
+40
+],
+"camp_skulls": [
+42,
+48
+],
+"camp_throne": [
+66,
+98
+],
+"camp_wall_h": [
+128,
+72
+],
+"camp_wall_h2": [
+128,
+72
+],
+"camp_wall_v": [
+24,
+84
+],
+"camp_watch": [
+72,
+144
 ],
 "campfire": [
 36,
@@ -63,6 +135,10 @@
 36,
 34
 ],
+"cliff_rock": [
+124,
+118
+],
 "cook_pot": [
 36,
 36
@@ -82,6 +158,10 @@
 "crop_turnip": [
 20,
 18
+],
+"dead_tree": [
+76,
+122
 ],
 "den": [
 128,
@@ -107,6 +187,14 @@
 12,
 40
 ],
+"ferns": [
+40,
+30
+],
+"fishing_hut": [
+134,
+114
+],
 "flower_box": [
 32,
 16
@@ -115,9 +203,21 @@
 140,
 124
 ],
+"foxgloves": [
+20,
+32
+],
 "furnace": [
 64,
 92
+],
+"giant_log": [
+134,
+56
+],
+"giant_mushrooms": [
+58,
+58
 ],
 "goblin_banner": [
 32,
@@ -126,6 +226,14 @@
 "goblin_rack": [
 56,
 44
+],
+"graves": [
+68,
+34
+],
+"great_oak": [
+170,
+204
 ],
 "hall": [
 184,
@@ -150,6 +258,10 @@
 "house_tile": [
 120,
 120
+],
+"hunter_shelter": [
+86,
+74
 ],
 "hut_ruin_0": [
 118,
@@ -181,6 +293,10 @@
 ],
 "log_pile_empty": [
 44,
+28
+],
+"milestone": [
+20,
 28
 ],
 "mushrooms": [
@@ -255,6 +371,14 @@
 24,
 18
 ],
+"ruin_arch": [
+120,
+130
+],
+"ruin_tower": [
+154,
+186
+],
 "ruin_wall": [
 76,
 50
@@ -270,6 +394,10 @@
 "shore_rocks": [
 48,
 20
+],
+"shrine": [
+48,
+66
 ],
 "signpost": [
 32,
@@ -287,9 +415,17 @@
 108,
 96
 ],
+"standing_stone": [
+40,
+80
+],
 "stump": [
 28,
 22
+],
+"sunflowers": [
+34,
+48
 ],
 "tent_0": [
 84,
@@ -298,6 +434,10 @@
 "tent_1": [
 84,
 72
+],
+"thorns": [
+50,
+38
 ],
 "totem": [
 32,
@@ -334,5 +474,13 @@
 "wheat_clump": [
 24,
 30
+],
+"willow": [
+122,
+134
+],
+"windmill": [
+160,
+206
 ]
 }

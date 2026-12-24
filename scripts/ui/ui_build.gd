@@ -20,6 +20,7 @@ static func centered_panel(parent: Control, size: Vector2) -> VBoxContainer:
 	parent.add_child(center)
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = size
+	panel.theme = UITheme.oak()
 	center.add_child(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 14)
@@ -83,14 +84,14 @@ static func icon(path: String, side := 18.0) -> TextureRect:
 
 
 ## The two background tunes to choose from. The gold button is the one playing.
-static func theme_picker(width := 112.0, height := 34.0) -> HBoxContainer:
+static func theme_picker(width := 142.0, height := 40.0) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	var buttons: Array[Button] = []
 	for i in AudioManager.THEMES.size():
 		var b := button("Theme %d" % (i + 1), width)
 		b.custom_minimum_size.y = height
-		b.add_theme_font_size_override("font_size", 14)
+		b.add_theme_font_size_override("font_size", 15)
 		AudioManager.wire_button(b)
 		row.add_child(b)
 		buttons.append(b)

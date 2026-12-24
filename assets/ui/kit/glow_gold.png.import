@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cu52evaonrxr"
-path="res://.godot/imported/face_frame.png-a75ea020aa96894d6e0117d1cc6b135b.ctex"
+uid="uid://cpkk2cfdkt74t"
+path="res://.godot/imported/glow_gold.png-6670e4cae8afa0f0bcfbd92406780358.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/kit/face_frame.png"
-dest_files=["res://.godot/imported/face_frame.png-a75ea020aa96894d6e0117d1cc6b135b.ctex"]
+source_file="res://assets/ui/kit/glow_gold.png"
+dest_files=["res://.godot/imported/glow_gold.png-6670e4cae8afa0f0bcfbd92406780358.ctex"]
 
 [params]
 
