@@ -18,6 +18,7 @@ enum State { IDLE, PATROL, CHASE, WINDUP, ATTACK, RECOVER, RETURN, DEAD }
 const RESPAWN_TIME := 40.0
 const GRUDGE := 6.0  # seconds it stays after whoever hurt it
 const BODY_TIME := 2.2  # how long the fallen lie there before they fade
+const LONG_LIE := 8.0  # and for a Necromancer who can make them burst
 const CLOSE_FIT := 9.0  # broader than this, it keeps farther away from things
 ## How each attack's eight drawings are shared out: how many of them draw back
 ## and how many strike. The rest bring the creature back to its feet.
@@ -52,6 +53,9 @@ var _cooldown := 0.0
 var _hit_this_attack := false
 var _stun := 0.0
 var _slow := 0.0
+var _curse := 0.0  # decaying: it strikes weaker and suffers more
+var _lies := BODY_TIME
+var _tomb_tween: Tween
 var _burn_ticks := 0
 var _burn_timer := 0.0
 var _burn_damage := 0
@@ -215,6 +219,33 @@ func prey() -> Node:
 	return best
 
 
+## What its blows are worth now.
+func might() -> float:
+	return attack * (1.0 - PathMoves.CURSE_WEAK) if _curse > 0.0 else attack
+
+
+func decay(seconds: float) -> void:
+	_curse = maxf(_curse, seconds)
+
+
+func is_decaying() -> bool:
+	return _curse > 0.0
+
+
+## Fallen, and still lying there.
+func is_body() -> bool:
+	return state == State.DEAD and _state_time < _lies and _sprite.visible
+
+
+## Its body is used up by a spell.
+func spend_body() -> void:
+	if _tomb_tween != null:
+		_tomb_tween.kill()
+	_sprite.modulate.a = 0.0
+	_shadow.modulate.a = 0.0
+	_lies = 0.0
+
+
 func _set_state(s: State) -> void:
 	state = s
 	_state_time = 0.0
@@ -227,6 +258,7 @@ func _physics_process(delta: float) -> void:
 	_since_hurt += delta
 	_cooldown = maxf(0.0, _cooldown - delta)
 	_slow = maxf(0.0, _slow - delta)
+	_curse = maxf(0.0, _curse - delta)
 	_flash = maxf(0.0, _flash - delta)
 	_tick_burn(delta)
 	if state == State.DEAD:
@@ -292,14 +324,14 @@ func _physics_process(delta: float) -> void:
 				if not _hit_this_attack and p != null:
 					_hit_this_attack = true
 					var from := global_position + Vector2(0, -20)
-					get_parent().add_child(EnemyShot.create(from, p.global_position + Vector2(0, -16) - from, attack, p))
+					get_parent().add_child(EnemyShot.create(from, p.global_position + Vector2(0, -16) - from, might(), p))
 			elif data.behaviour == "slam":
 				if not _hit_this_attack:
 					_hit_this_attack = true
 					_impact(global_position, radius + 34.0)
 			elif not _hit_this_attack and p != null and p.is_alive() and dist < radius + (18.0 if data.behaviour == "slash" else 10.0):
 				_hit_this_attack = true
-				p.take_damage(attack, global_position)
+				p.take_damage(might(), global_position)
 			if _state_time >= dur or (data.behaviour == "charge" and get_slide_collision_count() > 0 and _state_time > 0.1):
 				_cooldown = float(data.cooldown)
 				_set_state(State.RECOVER)
@@ -334,10 +366,10 @@ func cry(kind: String, pitch := 1.0) -> void:
 func _impact(at: Vector2, reach: float) -> void:
 	var p := player()
 	if p != null and p.is_alive() and p.global_position.distance_to(at) < reach:
-		p.take_damage(attack, at)
+		p.take_damage(might(), at)
 	for s: Node2D in get_tree().get_nodes_in_group("skeletons"):
 		if s.global_position.distance_to(at) < reach:
-			s.take_damage(attack, at)
+			s.take_damage(might(), at)
 	AudioManager.play_sfx(&"slam", 0.1)
 	if world != null:
 		world.shake(0.4)
@@ -495,13 +527,15 @@ func _pace() -> float:
 
 
 func _colour() -> void:
-	_sprite.modulate = Color(3, 3, 3) if _flash > 0.0 else (Color(0.7, 0.85, 1.0) if _slow > 0.0 else tint)
+	_sprite.modulate = Color(3, 3, 3) if _flash > 0.0 else Color(0.85, 1.15, 0.72) if _curse > 0.0 else Color(0.7, 0.85, 1.0) if _slow > 0.0 else tint
 
 
 ## A player's hit lands. Knockback pushes away from `from_pos`.
 func take_hit(amount: int, crit: bool, from_pos: Vector2, knockback := 40.0, stun := 0.0, opts := {}) -> void:
 	if state == State.DEAD:
 		return
+	if _curse > 0.0:
+		amount = int(ceil(amount * (1.0 + PathMoves.CURSE_HURTS)))
 	hp -= amount
 	_since_hurt = 0.0
 	by_player = not opts.has("ally")
@@ -577,8 +611,10 @@ func _die() -> void:
 	AudioManager.play_sfx(&"enemy_die", 0.1)
 	_sprite.modulate = tint
 	_sprite.z_index = -1  # the living walk over it
+	_lies = LONG_LIE if Progression.knows("corpse_explosion") else BODY_TIME
 	var tw := create_tween()
-	tw.tween_interval(BODY_TIME)
+	_tomb_tween = tw
+	tw.tween_interval(_lies)
 	tw.tween_property(_sprite, "modulate:a", 0.0, 0.6)
 	tw.parallel().tween_property(_shadow, "modulate:a", 0.0, 0.6)
 	killed.emit(self)
@@ -590,6 +626,7 @@ func fade() -> void:
 	if state == State.DEAD:
 		return
 	_set_state(State.DEAD)
+	_lies = 0.0
 	_state_time = BODY_TIME  # no fall: it slips away
 	_bar.visible = false
 	collision_layer = 0
@@ -600,10 +637,10 @@ func fade() -> void:
 
 func _dead(_delta: float) -> void:
 	velocity = Vector2.ZERO
-	if _state_time < BODY_TIME + 0.7:
+	if _state_time < maxf(_lies, BODY_TIME) + 0.7:
 		_show("death", int(_state_time / 0.1))
 	if not respawns:
-		if _state_time > BODY_TIME + 0.7:
+		if _state_time > maxf(_lies, BODY_TIME) + 0.7:
 			queue_free()
 		return
 	if _state_time < RESPAWN_TIME:
@@ -620,6 +657,7 @@ func _dead(_delta: float) -> void:
 	hp = max_hp
 	_burn_ticks = 0
 	_slow = 0.0
+	_curse = 0.0
 	collision_layer = Combat.LAYER_ENEMY
 	_sprite.modulate = Color(tint, 0.0)
 	_sprite.z_index = 0

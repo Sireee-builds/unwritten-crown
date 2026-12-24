@@ -89,14 +89,23 @@ Seven lines of five steps, three ranks each, one point a rank. The steps open at
 | 10 | **Path: Archmage or Necromancer** | Archmage: +12% damage. Necromancer: Skills cool down 15% faster. | | | |
 | 10 | **Meteor** (Archmage) | A burning star falls where you aim: 240% damage, and its crater burns for 3 seconds. | 26 | 12 s | Raises both hands |
 | 10 | **Raise Skeleton** (Necromancer) | Two dead knights climb out of the ground, fight at your side for 20 seconds and draw enemies onto themselves. | 28 | 22 s | Raises both hands over the open book |
-| 15 | **Chain Lightning** | Lightning jumps between up to four enemies, 150% damage each. | 34 | 9 s | Thrusts the staff forward |
-| 20 | **Frozen Ring** | Ice bursts all around you: 180% damage and a 2 second freeze. | 55 | 15 s | Slams the staff down |
-| 25 | **Wall of Fire** (Archmage) | A burning wall stands for 5 seconds and hurts all who cross it. | 60 | 16 s | Sweeps the staff sideways |
-| 25 | **Arcane Surge** | For 8 seconds spells cost half and deal 25% more. | 40 | 28 s | Lifts off the ground, staff glowing |
-| 35 | **Mana Well (passive)** | Every enemy you defeat gives back 5% of your MP. | | | |
-| 40 | **Arcane Beam** | A steady beam for 3 seconds: 300% damage in all. | 80 | 16 s | Braces and holds the staff level |
+| 15 | **Chain Lightning** (Archmage) | Lightning holds up to four enemies, then goes off in all of them at once: 150% damage each. | 34 | 9 s | Throws a hand forward |
+| 15 | **Life Drain** (Necromancer) | Draw the life out of an enemy for 2.5 seconds: 200% damage, and 40% of it heals you. A roll breaks it off. | 30 | 11 s | Holds both hands out and pulls |
+| 20 | **Frozen Ring** (Archmage) | Ice bursts all around you: 180% damage and a 2 second freeze. | 55 | 15 s | Gathers, then lets go |
+| 20 | **Bone Spear** (Necromancer) | A spear of bones flies through every enemy in a line: 230% damage. | 40 | 10 s | Throws the spear |
+| 25 | **Arcane Surge** (Archmage) | For 8 seconds spells cost half and deal 25% more. | 40 | 28 s | Gathers light close |
+| 25 | **Curse of Decay** (Necromancer) | Death rises where you aim: 120% damage. For 6 seconds the cursed are slow, strike 30% weaker and suffer 25% more. | 50 | 18 s | Calls over the open book |
+| 30 | **Astral Sage** (Archmage, passive) | Your basic attack becomes a star that bursts. Two different elements in a row: 25% more damage for 6 seconds. |  | | |
+| 30 | **Soul Sovereign** (Necromancer, passive) | Your basic attack becomes a soul that bursts. Each kill heals you by 4% and your dead by 10%. |  | | |
+| 35 | **Wall of Fire** (Archmage) | Two dragons guard a burning wall for 5 seconds. All who touch it burn: 60% damage every half second. | 60 | 16 s | Raises both hands |
+| 35 | **Corpse Explosion** (Necromancer) | Up to five fallen enemies near you burst: 220% damage around each. Those who die of it burst as well. | 55 | 9 s | Raises both hands |
+| 40 | **Arcane Beam** (Archmage) | A steady beam for 3 seconds: 300% damage in all. A roll breaks it off. | 80 | 16 s | Braces and holds the beam |
+| 40 | **Wraith Form** (Necromancer) | For 5 seconds you are a wraith: quicker, and nothing can hurt you. Enemies you pass through take 80% damage. | 75 | 24 s | Folds into smoke |
 | 45 | **Signature** | Pick your favourite skill. | | | |
-| 50 | **Starfall** (ultimate) | Seven burning stars crash down around you: 1,000% damage in all. | 180 | 80 s | Rises, arms wide, then pulls the sky down |
+| 50 | **Starfall** (Archmage, ultimate) | Six crystal stars and one great star fall out of the night sky: 1,000% damage in all. | 180 | 80 s | Gathers, then throws both arms to the sky |
+| 50 | **Army of the Dead** (Necromancer, ultimate) | A crypt opens. Four knights, two liches and a giant of bones fight for you for 20 seconds. | 180 | 90 s | A hand on the ground, then the dead are called up |
+
+From level 10 on, each path of the mage has skills of its own: eight for the Archmage, eight for the Necromancer. The numbers are in `data/progression/skills.json`, the play in `scripts/player/path_moves.gd`, and the pictures come from `tools/level15_50_fx.py`. Heroes made before this keep their points: what a Necromancer had spent on Chain Lightning is now in Life Drain, and so on.
 
 ## Assassin
 

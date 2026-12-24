@@ -20,6 +20,8 @@ var _travelled := 0.0
 var _returning := false
 var _hit: Array = []
 var _sprite: Sprite2D
+var _stride := 14.0   # how far it flies on each drawing
+var _upright := false  # its picture does not turn with the way it flies
 var _end := ["puff", 0.7]  # the effect where it stops, and its size
 
 
@@ -50,13 +52,27 @@ static func create(kind: String, from: Vector2, direction: Vector2) -> Projectil
 			p.speed = 300.0
 			p.radius = 8.0
 			p._end = ["light", 1.0]
+		"star", "skull":  # what the ball of light becomes at level 30
+			p._sprite.texture = load("res://assets/fx/%s.png" % ("star_shot" if kind == "star" else "soul_skull"))
+			p._sprite.hframes = 8 if kind == "star" else 1
+			p.speed = 310.0
+			p.radius = 10.0
+			p._upright = true
+			p._end = []
+		"spear":
+			p._sprite.texture = load("res://assets/fx/bone_spear.png")
+			p._sprite.hframes = 8
+			p._stride = 30.0
+			p.speed = 470.0
+			p.radius = 13.0
+			p._end = []
 		_:
 			p._sprite.texture = load("res://assets/fx/arcane_bolt.png")
 			p._sprite.hframes = 4
 			p.speed = 300.0
 			p.radius = 8.0
 			p._end = ["arcane", 1.0]
-	Hd.fit(p._sprite)
+	Hd.fit(p._sprite, 1.0 / GreatFx.DOT if p._end.is_empty() else Hd.PX)
 	p.add_child(p._sprite)
 	p.z_index = 3
 	return p
@@ -81,7 +97,10 @@ func _physics_process(delta: float) -> void:
 	position += step
 	_travelled += step.length()
 	if _sprite.hframes > 1:
-		_sprite.frame = int(_travelled / 14.0) % _sprite.hframes
+		_sprite.frame = int(_travelled / _stride) % _sprite.hframes
+	if _upright:
+		_sprite.rotation = -rotation
+		_sprite.flip_h = dir.x < 0.0
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if not e.is_alive() or _hit.has(e):
 			continue
@@ -107,6 +126,7 @@ func _blocked() -> bool:
 
 
 func _finish() -> void:
-	Fx.anim(get_parent(), _end[0], global_position, 0, _end[1])
+	if not _end.is_empty():
+		Fx.anim(get_parent(), _end[0], global_position, 0, _end[1])
 	finished.emit(global_position)
 	queue_free()

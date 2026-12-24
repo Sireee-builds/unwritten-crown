@@ -256,19 +256,35 @@ static func choose_specialization(id: String) -> bool:
 	return false
 
 
-## A Necromancer raises skeletons where others learn Meteor: points spent on it
-## before the paths parted move across, and so does its key.
+## Skills that every mage could learn before the two paths had their own.
+## Points spent on them move to what the path has at that place, and so do
+## their keys, their practice and the signature.
+const MOVED := {
+	"archmage": {"mana_well": "astral_sage"},
+	"necromancer": {"meteor": "raise_skeleton", "chain_lightning": "life_drain", "frozen_ring": "bone_spear", "arcane_surge": "curse_of_decay",
+		"mana_well": "soul_sovereign", "wall_of_fire": "corpse_explosion", "arcane_beam": "wraith_form", "starfall": "army_of_the_dead"},
+}
+
+
 static func _change_skills(ch: Dictionary) -> void:
-	var tree: Dictionary = ch.get("tree", {})
-	if ch.get("class", "") != "mage" or ch.get("specialization", "") != "necromancer" or not tree.has("meteor"):
+	if ch.get("class", "") != "mage":
 		return
-	tree["raise_skeleton"] = maxi(int(tree.meteor), int(tree.get("raise_skeleton", 0)))
-	tree.erase("meteor")
+	var tree: Dictionary = ch.get("tree", {})
 	var keys: Array = ch.get("loadout", [])
-	if keys.has("meteor"):
-		keys[keys.find("meteor")] = "raise_skeleton"
-	if ch.get("signature", "") == "meteor":
-		ch.signature = "raise_skeleton"
+	var uses: Dictionary = ch.get("skill_uses", {})
+	var moved: Dictionary = MOVED.get(ch.get("specialization", ""), {})
+	for old: String in moved:
+		var now: String = moved[old]
+		if tree.has(old):
+			tree[now] = maxi(int(tree[old]), int(tree.get(now, 0)))
+			tree.erase(old)
+		if uses.has(old):
+			uses[now] = maxf(float(uses[old]), float(uses.get(now, 0.0)))
+			uses.erase(old)
+		if keys.has(old):
+			keys[keys.find(old)] = now
+		if ch.get("signature", "") == old:
+			ch.signature = now
 
 
 static func signature() -> String:
@@ -288,11 +304,17 @@ static func known_skills() -> Array:
 	return nodes().keys().filter(func(id): return node(id).kind == "skill" and knows(id))
 
 
+## The ultimate of this class, or of the path taken.
 static func ultimate() -> Dictionary:
+	var first := {}
 	for n in nodes().values():
-		if n.kind == "ultimate":
+		if n.kind != "ultimate":
+			continue
+		if not n.has("path") or n.path == str(specialization().get("id", "")):
 			return n
-	return {}
+		if first.is_empty():
+			first = n
+	return first
 
 
 ## The skill on each of the four keys ("" for none).

@@ -48,6 +48,7 @@ func _physics_process(delta: float) -> void:
 	_flash = maxf(0.0, _flash - delta)
 	_quiet = maxf(0.0, _quiet - delta)
 	_slow = maxf(0.0, _slow - delta)
+	_curse = maxf(0.0, _curse - delta)
 	_stun = 0.0
 	_tick_burn(delta)
 	_tick_wave(delta)
@@ -88,7 +89,7 @@ func _physics_process(delta: float) -> void:
 				_rush_marks(delta)
 				if not _hit_this_attack and alive and dist < radius + 14.0:
 					_hit_this_attack = true
-					p.take_damage(attack * 1.25, global_position)
+					p.take_damage(might() * 1.25, global_position)
 				if _state_time > 0.75 or (get_slide_collision_count() > 0 and _state_time > 0.15) or (_crashes() and alive and _state_time > 0.2 and dist < 44.0):
 					if _crashes():
 						move = "crash"
@@ -122,7 +123,7 @@ func _physics_process(delta: float) -> void:
 		_facing = signf(_attack_dir.x)
 	_animate()
 	if _flash <= 0.0:
-		_sprite.modulate = Color(1.15, 0.82, 0.8) * tint if enraged else tint
+		_sprite.modulate = Color(1.15, 0.82, 0.8) * tint if enraged else Color(0.85, 1.15, 0.72) if _curse > 0.0 else tint
 
 
 ## Does its run end in a blow with the hammer?
@@ -302,7 +303,7 @@ func _tick_wave(delta: float) -> void:
 		var d := Vector2(off.x, off.y / 0.7).length()
 		if absf(d - _wave) < 10.0:
 			_wave_hit = true
-			p.take_damage(attack, global_position)  # a roll's invulnerability avoids it
+			p.take_damage(might(), global_position)  # a roll's invulnerability avoids it
 	if _wave >= WAVE_REACH:
 		_wave = -1.0
 

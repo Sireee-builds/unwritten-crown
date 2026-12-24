@@ -38,6 +38,7 @@ var _swing := -1.0  # seconds into an attack or a skill, below zero when doing n
 var _swing_steps := []  # its frames: [frame, seconds]
 var _swing_sheet := "attack"  # or the skill's name
 var _swing_busy := 0.0  # until then nothing else can start
+var _holds := false  # a spell that goes on, and turns with the hero
 var _swing_row := 0
 var _swing_flip := false
 var _roll := -1.0  # seconds into a dodge roll, below zero when not rolling
@@ -65,14 +66,19 @@ const HIT_FRAME := {
 }
 ## The skills with an animation of their own, for each kind of weapon.
 const SKILLS := {"sword": {"heavy_strike": "heavy", "shield_guard": "guard", "combat_rush": "rush"},
-	"magic": {"firebolt": "throw", "chain_lightning": "throw", "arcane_beam": "throw", "ice_shard": "raise", "meteor": "raise", "raise_skeleton": "raise",
-		"wall_of_fire": "raise", "starfall": "raise", "mana_shield": "channel", "arcane_surge": "channel", "frozen_ring": "channel"}}
+	"magic": {"firebolt": "throw", "chain_lightning": "throw", "arcane_beam": "throw", "bone_spear": "throw",
+		"ice_shard": "raise", "meteor": "raise", "raise_skeleton": "raise", "wall_of_fire": "raise", "corpse_explosion": "raise",
+		"mana_shield": "channel", "arcane_surge": "channel", "frozen_ring": "channel", "life_drain": "channel", "curse_of_decay": "channel", "wraith_form": "channel",
+		"starfall": "ultimate", "army_of_the_dead": "ultimate"}}
+## Spells that go on: the movement stays at its height for this long.
+const LASTS := {"arcane_beam": 3.0, "life_drain": 2.5}
 ## Where a caster's hands are while the light gathers: down, up, side (facing right).
 const HANDS := {
 	"attack": [[Vector2(-10, -39)], [Vector2(-11, -36)], [Vector2(-8, -38)]],
 	"throw": [[Vector2(-10, -39)], [Vector2(-11, -36)], [Vector2(-8, -38)]],
 	"raise": [[Vector2(-14, -42), Vector2(14, -42)], [Vector2(-13, -43), Vector2(13, -43)], [Vector2(9, -43), Vector2(14, -42)]],
 	"channel": [[Vector2(0, -30)], [Vector2(0, -32)], [Vector2(6, -31)]],
+	"ultimate": [[Vector2(-2, -24)], [Vector2(0, -24)], [Vector2(8, -22)]],
 }
 ## The texture row that parts a mage's body from the legs (tools/teen_sheet.py): down, up, side.
 const HEM := {"village_boy": [78, 78, 78], "village_girl": [76, 78, 77], "teen_boy": [90, 91, 90], "teen_girl": [88, 89, 88],
@@ -180,6 +186,8 @@ func paint_hero(folder: String, kind: String, weapon: String) -> void:
 		_hero.held_base = load("%s/%s_base.png" % [folder, weapon])
 		_hero.held_attack = load("%s/%s_attack.png" % [folder, weapon])
 	for move: String in SKILLS.get(kind, {}).values():
+		if move == "ultimate" and not ResourceLoader.exists(folder + "/skill_ultimate.png"):
+			continue  # only the clothes of the two paths have it
 		_hero[move] = load("%s/skill_%s.png" % [folder, move])
 		_hero["held_" + move] = load("%s/%s_%s.png" % [folder, weapon, move]) if weapon != "" else null
 	if kind == "magic":
@@ -222,6 +230,8 @@ func has_skill(id: String) -> bool:
 ## Plays a skill's own animation. Returns how long until its blow lands.
 func skill(id: String) -> float:
 	var move: String = SKILLS[_hero.kind][id]
+	if not _hero.has(move):
+		move = "raise"
 	match move:
 		"heavy":  # a slow raise, a hard blow, and a moment low behind the sword
 			var hit: int = HEAVY_HIT[_hero.who][_row()]
@@ -246,14 +256,42 @@ func skill(id: String) -> float:
 			_play(move, [[0, 0.1], [1, 0.13], [2, 0.12], [3, 0.12], [4, 0.12], [5, 0.12], [6, 0.09], [7, 0.08]])
 			_swing_busy = 0.35
 			return 0.23
+		"ultimate":
+			if str(_hero.who).begins_with("necromancer"):  # a hand on the ground, then the dead are called up
+				_play(move, [[0, 0.2], [1, 0.16], [2, 0.16], [3, 0.16], [4, 0.14], [5, 0.14], [6, 0.35], [7, 0.45]])
+			else:  # gathers, then throws both arms up to the sky
+				_play(move, [[0, 0.18], [1, 0.16], [2, 0.2], [3, 0.18], [4, 0.16], [3, 0.18], [2, 0.18], [3, 0.18], [5, 0.12], [6, 0.12], [7, 0.1]])
+			_swing_busy = 1.35
+			return 0.34
 		"rush":  # the charge itself, then a few steps to stop
 			_play(move, [[0, 0.04], [1, 0.07], [2, 0.07], [3, 0.07], [4, 0.09], [5, 0.09], [6, 0.07]])
 	return 0.0
 
 
+## Keeps the movement at its height while a spell goes on.
+func hold(id: String) -> void:
+	var lasts := float(LASTS[id])
+	var steps := [[0, 0.05], [1, 0.08], [2, 0.1]]
+	for i in int(ceil(lasts / 0.32)):
+		steps.append_array([[3, 0.16], [4, 0.16]])
+	_swing_steps = steps + [[5, 0.09], [6, 0.08], [7, 0.07]]
+	_swing_busy = 0.23 + lasts
+	_holds = true
+
+
+## The spell is over, or broken off.
+func let_go() -> void:
+	if _holds and _swing >= 0.0:
+		_holds = false
+		_swing_steps = [[5, 0.09], [6, 0.08], [7, 0.07]]
+		_swing = 0.0
+		_swing_busy = 0.0
+
+
 func _play(sheet: String, steps: Array) -> void:
 	_swing_sheet = sheet
 	_swing_steps = steps
+	_holds = false
 	_swing_busy = 0.0
 	_swing_row = _row()
 	_swing_flip = facing == Facing.LEFT
@@ -347,7 +385,10 @@ func _process(delta: float) -> void:
 	_time += delta * (walk_speed_scale if moving else 1.0)
 	if _swing >= 0.0:
 		_swing += delta
-		if _swing_frame() > 7 or (_swing_sheet == "guard" and moving and not is_busy()):
+		if _holds:
+			_swing_row = _row()
+			_swing_flip = facing == Facing.LEFT
+		if _swing_frame() > 7 or (_swing_sheet in ["guard", "ultimate"] and moving and not is_busy()):
 			_swing = -1.0
 	if _roll >= 0.0:
 		_roll += delta
@@ -411,7 +452,7 @@ func _apply_hero(row: int) -> void:
 		s.frame = _swing_row * 8 + mini(7, _swing_frame()) if swinging else row * 16 + _frame
 		s.flip_h = _swing_flip if swinging else _going.x < 0.0 if row > 2 else facing == Facing.LEFT
 		s.modulate = Color(3, 3, 3) if _flash > 0.0 else Color.WHITE
-	if swinging and moving and is_caster():
+	if swinging and moving and is_caster() and _swing_sheet != "ultimate":
 		_walk_under(mini(7, _swing_frame()))
 
 
