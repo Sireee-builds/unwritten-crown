@@ -17,6 +17,7 @@ const FADE_TIME := 0.35
 
 var _fade: ColorRect
 var _busy := false
+var _quiet_until := 0  # milliseconds; no loading ahead before then
 
 
 func _ready() -> void:
@@ -28,6 +29,25 @@ func _ready() -> void:
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fade.modulate.a = 0.0
 	add_child(_fade)
+
+
+## Before the world, makes it ready a bit at a time: never while the player does
+## something, and with a pause after each bit twice as long as the bit itself.
+func _process(_delta: float) -> void:
+	var now := Time.get_ticks_msec()
+	if _busy or now < _quiet_until or DisplayServer.get_name() == "headless":
+		return
+	var scene := get_tree().current_scene
+	if scene == null or scene.scene_file_path not in [MAIN_MENU, CHARACTER_CREATION, LOAD_GAME, SETTINGS, CREDITS] or GameParts.missing():
+		_quiet_until = now + 250
+		return
+	var all := WorldLoader.step()
+	_quiet_until = Time.get_ticks_msec() + (1000 if all else 2 * (Time.get_ticks_msec() - now))
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch or event is InputEventScreenDrag or event is InputEventMouseButton or event is InputEventKey:
+		_quiet_until = maxi(_quiet_until, Time.get_ticks_msec() + 350)
 
 
 func is_transitioning() -> bool:
@@ -64,6 +84,7 @@ func change_scene(path: String, fade_time := FADE_TIME) -> bool:
 	await get_tree().process_frame
 	if loading != null:
 		loading.queue_free()
+		WorldLoader.let_go()
 	await _tween_fade(0.0, fade_time)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_busy = false

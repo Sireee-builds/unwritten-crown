@@ -1,10 +1,9 @@
 class_name LoadingScreen
 extends Control
 ## Shown on the dark screen before the world: waits for the rest of the download,
-## then loads what the world needs piece by piece, so that the bar moves and the
-## game never seems to hang.
+## then loads what the world still needs (WorldLoader) piece by piece, so that the
+## bar moves and the game never seems to hang.
 
-const LIST := "res://data/loading.json"  # tools/loading_lists.py
 const SLICE := 50  # milliseconds of work before the picture is drawn again
 const TIPS := [
 	"A quest with a gold mark can be taken now. Look for it over someone's head.",
@@ -20,7 +19,6 @@ var _title: Label
 var _words: Label
 var _bar: ProgressBar
 var _again: Button
-var _held := []  # keeps what is loaded until the world has taken it
 
 
 func _ready() -> void:
@@ -87,19 +85,10 @@ func run() -> void:
 		_say(got.x / maxf(got.y, 1.0), "The connection was lost." if lost else "Downloading the world  ·  %.1f of %.1f MB" % [got.x / 1e6, got.y / 1e6])
 		await get_tree().process_frame
 	_again.visible = false
-	var paths: Array = JSON.parse_string(FileAccess.get_file_as_string(LIST)).world
-	var all := float(paths.size() + Ground.LAYERS)
-	var done := 0
 	var since := Time.get_ticks_msec()
-	while done < all:
-		if done < paths.size():
-			if ResourceLoader.exists(paths[done]):
-				_held.append(load(paths[done]))
-		else:
-			Ground.prepare()
-		done += 1
+	while not WorldLoader.step():
 		if Time.get_ticks_msec() - since > SLICE:
-			_say(done / all, "Making the world ready  ·  %d%%" % int(100.0 * done / all))
+			_say(WorldLoader.portion(), "Making the world ready  ·  %d%%" % int(100.0 * WorldLoader.portion()))
 			await get_tree().process_frame
 			since = Time.get_ticks_msec()
 	_say(1.0, "Opening the gates...")
