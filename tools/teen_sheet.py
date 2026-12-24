@@ -126,8 +126,15 @@ FRONT = {
 }
 OPEN_EYES = {"village_boy": 0, "village_girl": 0, "teen_boy": 0, "teen_girl": 3,
              "archmage_boy": 0, "archmage_girl": 0, "necromancer_boy": 0, "necromancer_girl": 0}  # a standing frame that does not blink
-STEP = [2, 1, -1, -3, -5, -8, -5, -1]  # one foot: planted and carried back, then lifted forward
-BOB = [1, 0, -1, 0, 1, 0, -1, 0]
+# One foot over the eight frames: put down in front, carried back under the body,
+# heel up, lifted and swung past. How far down the screen it is, how much of the
+# boot is hidden while the toes point down, and how dark it is behind the other.
+FOOT_Y = [4, 3, 1, -2, -4, -7, -6, 0]
+FOOT_CUT = [0, 0, 0, 0, 2, 4, 2, 0]
+FOOT_X = [2, 2, 1, 1, 1, 2, 3, 3]  # towards the middle: people walk along one line
+FOOT_LIGHT = [1.0, 1.0, 1.0, 0.95, 0.85, 0.76, 0.84, 1.0]
+BOB = [1, 2, 0, -1, 1, 2, 0, -1]
+BOOT = 13  # rows of the boot, which keeps its shape
 
 
 def shade(part, by):
@@ -141,33 +148,88 @@ def lay(under, over):
     under[on] = over[on]
 
 
+def ease(x):
+    x = min(1.0, max(0.0, x))
+    return x * x * (3 - 2 * x)
+
+
+def front_leg(still, side, t, hem, middle, sway, bob):
+    """One leg from the hip down: the hip goes with the body, the foot does not."""
+    leg = np.zeros_like(still)
+    x0, x1 = (0, middle) if side == 0 else (middle, W)
+    leg[hem - 8:, x0:x1] = still[hem - 8:, x0:x1]
+    foot = np.where((leg[..., 3] > 0).any(1))[0][-1] + 1
+    ankle = foot - BOOT
+    inward = 1 if side == 0 else -1
+    out = np.zeros_like(still)
+    hip = hem - 8 + bob
+    down = ankle + FOOT_Y[t]
+    bent = max(0, -FOOT_Y[t]) / 7.0
+    for y in range(hip, down):
+        k = (y - hip) / float(down - hip)
+        src = int(round(hem - 8 + k * (ankle - hem + 8)))
+        knee = -inward * 1.5 * bent * math.sin(k * math.pi)
+        out[y] = np.roll(leg[src], int(round(sway * (1 - k) + inward * FOOT_X[t] * k + knee)), 0)
+    tall = BOOT - FOOT_CUT[t]
+    for y in range(tall):
+        if down + y < H:
+            out[down + y] = np.roll(leg[ankle + int(y * BOOT / float(tall))], inward * FOOT_X[t], 0)
+    return shade(out, FOOT_LIGHT[t])
+
+
+def front_arm(still, side, swing, x0, x1, elbow, end):
+    """A forearm: swung forward it hangs lower and across, swung back it goes up behind."""
+    out = np.zeros_like(still)
+    grow = int(round(3 * swing if swing > 0 else 5 * swing))
+    inward = 1 if side == 0 else -1
+    for y in range(elbow, end + grow):
+        k = (y - elbow) / float(end + grow - elbow)
+        row = still[min(end - 1, elbow + int(k * (end - elbow)))]
+        only = np.zeros_like(row)
+        only[x0:x1] = row[x0:x1]
+        out[y] = np.roll(only, int(round(inward * (3.0 * swing if swing > 0 else 1.5 * -swing) * k)), 0)
+    return shade(out, 1.0 if swing > -0.3 else 0.86)
+
+
 def front_walk(still):
+    """The whole body walks: the weight goes from foot to foot, the hips turn with
+    the legs, and the shoulders and arms turn against them."""
     hem, middle, left, right = FRONT[WHO]
     still = np.array(still)
+    top = np.where((still[..., 3] > 0).any(1))[0][0]
+    neck = top + 23
+    torso = still.copy()
+    torso[hem:] = 0
+    for x0, x1, elbow, end in (left, right):
+        torso[elbow:end, x0:x1] = 0
     frames = []
     for i in range(8):
+        turn = math.cos(i * math.pi / 4)  # 1: the leg on the left is in front
+        sway = -2.0 * math.sin(i * math.pi / 4)  # over the foot that stands
         out = np.zeros_like(still)
-        for side, x0, x1 in ((0, 0, middle), (1, middle, W)):
-            t = (i + 4 * side) % 8
-            leg = np.zeros_like(still)
-            leg[hem - 2:, x0:x1] = still[hem - 2:, x0:x1]
-            dy = STEP[t]
-            moved = np.roll(leg, (dy, (1 if side == 0 else -1) * (1 if t in (4, 5, 6) else 0)), (0, 1))
-            for y in range(max(0, dy)):  # a longer leg: no gap under the hem
-                moved[hem - 2 + y] = leg[hem - 2]
-            lay(out, shade(moved, 0.82 if t in (3, 4, 5) else 1.0))
-        body = still.copy()
-        body[hem:] = 0
+        order = [(0, i), (1, (i + 4) % 8)]
+        order.sort(key=lambda o: FOOT_Y[o[1]])  # the one in front is drawn last
+        for side, t in order:
+            lay(out, front_leg(still, side, t, hem, middle, sway, BOB[i]))
+        body = torso.copy()
         for side, (x0, x1, elbow, end) in enumerate((left, right)):
-            swing = math.cos((i + 4 * (1 - side)) * math.pi / 4)  # against the leg on the same side
-            lift = int(round(3 * swing if swing > 0 else -2 * swing))
-            arm = still[elbow:end, x0:x1].copy()
-            body[elbow:end, x0:x1] = 0
-            arm = shade(arm, 0.88 if swing < -0.5 else 1.0)
-            if lift:
-                arm = np.vstack([arm[lift:], np.zeros_like(arm[:lift])])
-            lay(body[elbow:end, x0:x1], arm)
-        lay(out, np.roll(body, BOB[i], 0))
+            lay(body, front_arm(still, side, -turn if side == 0 else turn, x0, x1, elbow, end))
+        moved = np.zeros_like(still)
+        for y in range(top, min(H, hem + 6)):
+            down = ease((y - neck) / 8.0)  # 0 on the head, 1 from the shoulders on
+            hips = ease((y - neck - 14) / float(hem - neck - 16))  # 0 at the chest, 1 at the hem
+            slide = sway * (0.5 + 0.5 * hips)
+            for x in range(W):
+                off = (x - middle) / 21.0
+                if abs(off) > 1.6:
+                    continue
+                bend = max(0.0, 1.0 - off * off)
+                dx = slide + bend * down * turn * (1.6 * (1 - hips) - 1.6 * hips)
+                dy = turn * max(-1.0, min(1.0, off)) * down * (1.3 * (1 - hips) - 1.0 * hips)
+                sx, sy = int(round(x - dx)), int(round(y - dy))
+                if 0 <= sx < W and 0 <= sy < H:
+                    moved[y, x] = body[sy, sx]
+        lay(out, np.roll(moved, BOB[i], 0))
         frames.append(Image.fromarray(out))
     return frames
 

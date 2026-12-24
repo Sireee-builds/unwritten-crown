@@ -18,6 +18,7 @@ enum State { IDLE, PATROL, CHASE, WINDUP, ATTACK, RECOVER, RETURN, DEAD }
 const RESPAWN_TIME := 40.0
 const GRUDGE := 6.0  # seconds it stays after whoever hurt it
 const BODY_TIME := 2.2  # how long the fallen lie there before they fade
+const CLOSE_FIT := 9.0  # broader than this, it keeps farther away from things
 ## How each attack's eight drawings are shared out: how many of them draw back
 ## and how many strike. The rest bring the creature back to its feet.
 const STRIKES := {
@@ -67,6 +68,13 @@ var _rng := RandomNumberGenerator.new()
 var by_player := true  # who struck last: the player earns nothing from others' kills
 var _clip := "attack"  # the drawings of the attack it is making
 var _size := 0.5  # how large the sheet is drawn
+var _way_around := PackedVector2Array()  # the way around whatever stands between it and where it is going
+var _route_at := 0
+var _plan_in := 0.0  # seconds until it looks for a new way
+var _look_in := 0.0  # seconds until it looks again whether the way is open
+var _is_open := true
+var _held := 0.0  # seconds it has been trying to move without getting anywhere
+var _moved := 0.0  # how fast it really goes
 
 
 static func create(enemy_id: String, lvl: int, at: Vector2, area: Rect2) -> Enemy:
@@ -227,25 +235,25 @@ func _physics_process(delta: float) -> void:
 				_set_state(State.PATROL)
 		State.PATROL:
 			var to := _target - global_position
-			velocity = to.normalized() * float(data.speed) * speed_mult if to.length() > 4 else Vector2.ZERO
+			velocity = _way_to(_target) * float(data.speed) * speed_mult if to.length() > 4 else Vector2.ZERO
 			if _sees(dist):
 				_set_state(State.CHASE)
-			elif to.length() < 6 or _state_time > 5.0:
+			elif to.length() < 6 or _state_time > 6.0 or _held > 0.3:
 				_wait = _rng.randf_range(1.0, 3.0)
 				_set_state(State.IDLE)
 		State.CHASE:
 			if p == null or not p.is_alive() or home.distance_to(global_position) > float(data.leash) or _player_safe() or _player_hidden():
 				_set_state(State.RETURN)
 			elif data.behaviour == "sling" and dist < float(data.attack_range) * 0.45 and _cooldown > 0.0:
-				velocity = -to_player.normalized() * float(data.chase_speed) * speed_mult  # back away
-			elif dist < float(data.attack_range) and _cooldown <= 0.0:
+				velocity = _free_way(-to_player.normalized()) * float(data.chase_speed) * speed_mult  # back away
+			elif dist < float(data.attack_range) and _cooldown <= 0.0 and _can_strike(dist, p.global_position):
 				_attack_dir = to_player.normalized()
 				velocity = Vector2.ZERO
 				_clip = "sweep" if data.clips.has("sweep") and _rng.randf() < 0.5 else "attack"
 				_set_state(State.WINDUP)
 				cry("call")
 			else:
-				var keep := 0.0 if dist > float(data.attack_range) * 0.6 else 1.0
+				var keep := 0.0 if dist > float(data.attack_range) * 0.6 or not _is_open else 1.0
 				velocity = _way_to(p.global_position) * float(data.chase_speed) * speed_mult * (1.0 - keep * 0.8)
 		State.WINDUP:
 			velocity = Vector2.ZERO
@@ -279,7 +287,7 @@ func _physics_process(delta: float) -> void:
 				_set_state(State.CHASE)
 		State.RETURN:
 			var back := home - global_position
-			velocity = back.normalized() * float(data.speed) * 1.6
+			velocity = _way_to(home) * float(data.speed) * 1.6
 			if back.length() < 10.0 or _state_time > 14.0:  # or something is in the way: here will do
 				if _since_hurt > GRUDGE:
 					hp = max_hp
@@ -287,8 +295,8 @@ func _physics_process(delta: float) -> void:
 				_set_state(State.IDLE)
 	if state in [State.IDLE, State.PATROL, State.CHASE, State.RETURN]:
 		velocity += _separation()
-	move_and_slide()
-	if absf(velocity.x) > 5.0 and state != State.ATTACK:
+	_go(delta)
+	if absf(velocity.x) > maxf(5.0, velocity.length() * 0.2) and state != State.ATTACK:
 		_facing = signf(velocity.x)
 	elif state == State.WINDUP or state == State.ATTACK:
 		_facing = signf(_attack_dir.x) if absf(_attack_dir.x) > 0.05 else _facing
@@ -312,9 +320,72 @@ func _impact(at: Vector2, reach: float) -> void:
 			Fx.anim(world.fx_layer, "puff", at + Vector2.from_angle(TAU * i / 8) * Vector2(reach, reach * 0.6), 0, 1.2)
 
 
-## Which way to run to get to `at`.
+## Moves, and notices when something holds it up.
+func _go(delta: float) -> void:
+	var from := global_position
+	var wanted := velocity.length()
+	move_and_slide()
+	_moved = lerpf(_moved, global_position.distance_to(from) / delta, 0.35)
+	_held = _held + delta if wanted > 8.0 and _moved < wanted * 0.3 else 0.0
+
+
+## Which way to run to get to `at`: straight there, or around what is in between.
 func _way_to(at: Vector2) -> Vector2:
-	return (at - global_position).normalized()
+	var straight := (at - global_position).normalized()
+	if world == null or not world.has_method("trail"):
+		return straight
+	var delta := get_physics_process_delta_time()
+	_look_in -= delta
+	_plan_in -= delta
+	if _look_in <= 0.0:
+		_look_in = 0.08
+		_is_open = _open(at)
+	if _is_open and _held < 0.2:
+		_way_around.clear()
+		return straight
+	if (_plan_in <= 0.0 or (_way_around.is_empty() and _held > 0.2)) and world.may_plan():
+		_way_around = world.trail(global_position, at, _breadth() > CLOSE_FIT)
+		_route_at = 1 if _way_around.size() > 1 else 0
+		_plan_in = _rng.randf_range(0.4, 0.6) if not _way_around.is_empty() else 2.0
+	if _way_around.is_empty():
+		return _free_way(straight)
+	while _route_at < _way_around.size() - 1 and (_way_around[_route_at].distance_to(global_position) < 9.0 or (_held < 0.2 and _open(_way_around[_route_at + 1]))):
+		_route_at += 1
+	return (_way_around[_route_at] - global_position).normalized()
+
+
+## How far its body reaches from its middle.
+func _breadth() -> float:
+	return radius * 0.7
+
+
+## Could it run straight to `at` without bumping into anything?
+func _open(at: Vector2) -> bool:
+	var to := at - global_position
+	var side := to.normalized().orthogonal() * (_breadth() + 2.0)
+	var reach := to.limit_length(maxf(1.0, to.length() - 6.0))
+	return _sees_past(reach, side) and _sees_past(reach, -side) and _sees_past(reach, Vector2.ZERO)
+
+
+func _sees_past(reach: Vector2, side: Vector2) -> bool:
+	var from := global_position + Vector2(0, -3) + side
+	var ray := PhysicsRayQueryParameters2D.create(from, from + reach, collision_mask, [get_rid()])
+	return get_world_2d().direct_space_state.intersect_ray(ray).is_empty()
+
+
+## The nearest direction to `dir` with nothing right in front of it.
+func _free_way(dir: Vector2) -> Vector2:
+	for turn in [0.0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8]:
+		if _open(global_position + dir.rotated(turn) * (_breadth() + 24.0)):
+			return dir.rotated(turn)
+	return Vector2.ZERO
+
+
+## Is there nothing between it and the one it wants to hit?
+func _can_strike(dist: float, at: Vector2) -> bool:
+	if dist < radius + 20.0 or _held > 0.6:
+		return true
+	return _open(at) if data.behaviour in ["charge", "lunge"] else _sees_past(at - global_position, Vector2.ZERO)
 
 
 func _sees(dist: float) -> bool:
@@ -337,7 +408,7 @@ func _player_safe() -> bool:
 func _patrol_point() -> Vector2:
 	for i in 8:
 		var p := home + Vector2(_rng.randf_range(-110, 110), _rng.randf_range(-80, 80))
-		if world == null or (zone.grow(48).has_point(p) and world.is_walkable(p) and not world.in_safe_zone(p)):
+		if world == null or (zone.grow(48).has_point(p) and world.is_walkable(p) and not world.in_safe_zone(p) and _open(p)):
 			return p
 	return home
 
@@ -384,6 +455,8 @@ func _animate() -> void:
 			else:
 				_show("idle", int(_t / 0.16) % 8)
 		State.IDLE:
+			_show("idle", int(_t / 0.16) % 8)
+		_ when _held > 0.12:  # nobody runs on the spot
 			_show("idle", int(_t / 0.16) % 8)
 		_:
 			_show("move", int(_t / _pace()) % 8)

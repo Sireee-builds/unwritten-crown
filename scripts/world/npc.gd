@@ -12,6 +12,8 @@ const PACE := 34.0
 const STEP_OUT := Vector2(0, 8)  # from the door to the ground in front of it
 const CHATS := "res://data/npcs/chats.json"
 const HEARD := 170.0  # how close the player must be to read what is said
+const SPACE := 28.0  # the room people leave each other
+const TURNS := [0.0, 0.45, 0.9, 1.35, -0.45, -0.9, -1.35]  # ways past somebody: on the right first
 const PAINTED := "res://assets/villagers/%s.png"
 
 var npc_id := ""
@@ -39,6 +41,13 @@ var _bubble_for := 0.0
 var _wait := 0.0
 var _habit_in := 3.0  # seconds until they do their own little habit
 var _fade: Tween
+var _heading := Vector2.ZERO  # the way they are walking now, zero when they stand
+var _turn := 0.0  # how far they step aside for somebody
+var _turn_for := 0.0
+var _aside := false  # they left their way, and have to find it again
+var _blocked_for := 0.0
+var _replan_in := 0.0
+var _squeeze := 0.0  # seconds they walk on without minding anyone
 var _rng := RandomNumberGenerator.new()
 
 
@@ -179,6 +188,7 @@ func _physics_process(delta: float) -> void:
 		_bubble.position = Vector2(-_bubble.size.x * 0.25, -54.0 - _bubble.size.y * 0.5)
 		_marker.visible = not _bubble.visible
 		_name_label.visible = gap < 90.0 and _with == null and not _bubble.visible
+	_heading = Vector2.ZERO
 	if gap < INTERACT_RANGE:  # stops to talk
 		rig.moving = false
 		rig.face(p.position - position)
@@ -195,16 +205,180 @@ func _physics_process(delta: float) -> void:
 		if _wait <= 0.0 and world != null and def.has("day"):
 			_next()
 		return
+	_walk(delta)
+
+
+## One step along the way, past the others and never through them.
+func _walk(delta: float) -> void:
 	var to := _path[0] - position
 	var step := PACE * delta
-	rig.moving = true
-	rig.face(to)
-	if to.length() > step:
-		position += to.normalized() * step
+	_turn_for -= delta
+	_squeeze -= delta
+	var others := _others_near(SPACE + 34.0) if _squeeze <= 0.0 else []
+	_replan_in -= delta
+	var corner: bool = _aside and _replan_in <= 0.0 and room == "" and world.is_walkable(position) and [4.0, 9.0, 14.0].any(func(far: float) -> bool: return not world.is_walkable(position + to.limit_length(far)))
+	if _aside and (others.is_empty() or corner):
+		_aside = corner and not others.is_empty()
+		_replan_in = 0.06
+		_turn = 0.0
+		if room == "":
+			_path = world.route(position, _path[-1], _standing())
+			to = _path[0] - position
+	var last := _path.size() == 1
+	if _door_is_busy(last, to.length()):
+		rig.moving = false
+		_blocked_for += delta
 		return
-	position = _path.pop_front()
-	if _path.is_empty():
+	if to.length() <= step or (not last and not others.is_empty() and to.length() < 12.0):
+		if last and _leaving and _someone_at(inside + STEP_OUT):  # lets them clear the doorstep first
+			rig.moving = false
+			_wait_blocked(delta)
+			return
+		if last:
+			position = _path[0]
+		elif to.length() > step:
+			_aside = true  # cut the corner: the next stretch may lead through something
+		_path.pop_front()
+		if _path.is_empty():
+			_blocked_for = 0.0
+			_arrive()
+		return
+	_heading = _way_past(to, others)
+	if _heading == Vector2.ZERO:
+		rig.moving = false
+		rig.face(to)
+		_wait_blocked(delta)
+		return
+	_blocked_for = maxf(0.0, _blocked_for - delta * 0.5)
+	rig.moving = true
+	rig.face(_heading)
+	position = _on_free_ground(position + _heading * step, last and to.length() < 24.0)
+
+
+## Where a step really leads: along the edge of a wall, never into it.
+func _on_free_ground(at: Vector2, there: bool) -> Vector2:
+	if room != "" or there or world.is_walkable(at) or not world.is_walkable(position):
+		return at
+	_aside = true  # and looks for the way again
+	for slid in [Vector2(at.x, position.y), Vector2(position.x, at.y)]:
+		if world.is_walkable(slid):
+			return slid
+	return position
+
+
+## Everyone they could bump into where they are now.
+func _others_near(reach: float) -> Array:
+	var found := []
+	for n: Npc in get_tree().get_nodes_in_group("npcs"):
+		if n != self and n.room == room and (room == "" or n.inside == inside) and n.position.distance_to(position) < reach:
+			found.append(n)
+	if room == "":
+		for s: Soldier in get_tree().get_nodes_in_group("soldiers"):
+			if s.is_alive() and s.position.distance_to(position) < reach:
+				found.append(s)
+	return found
+
+
+## Where the others are standing outdoors.
+func _standing() -> Array:
+	return get_tree().get_nodes_in_group("npcs").filter(func(n: Npc) -> bool:
+		return n != self and n != _with and n.room == "" and n._path.is_empty()).map(func(n: Npc) -> Vector2: return n.position)
+
+
+## One at a time through a door: whoever comes out goes first, and nobody turns
+## to leave while somebody is still walking in.
+func _door_is_busy(last: bool, left: float) -> bool:
+	if _blocked_for > 12.0:
+		return false
+	var people := get_tree().get_nodes_in_group("npcs")
+	if room != "":
+		return _leaving and position.distance_to(_path[-1]) > SPACE * 2.0 and people.any(func(n: Npc) -> bool:
+			return n != self and n.room == room and n.inside == inside and not n._leaving and not n._path.is_empty())
+	if not last or not _goal[0] is String or left > SPACE + 8.0:
+		return false
+	var host := self if _goal[0] == "home" else _keeper()
+	var mat: Vector2 = world.rooms.entrance(host.def.house[0])
+	return people.any(func(n: Npc) -> bool:
+		if n == self:
+			return false
+		if n.room != "":
+			return n.inside == host.door and ((n._leaving and left > SPACE - 4.0) or n.position.distance_to(mat) < SPACE)
+		var theirs := n.position.distance_to(_path[-1])  # two at one door: the nearer goes in first
+		return n._path.size() == 1 and n._goal[0] is String and n._path[-1] == _path[-1] and (theirs < left or (theirs == left and n.npc_id < npc_id)))
+
+
+func _someone_at(spot: Vector2) -> bool:
+	return _blocked_for < 5.0 and get_tree().get_nodes_in_group("npcs").any(func(n: Npc) -> bool:
+		return n != self and n.room == "" and n.position.distance_to(spot) < SPACE)
+
+
+## The direction nearest to `to` that leaves the others their room. Zero: wait.
+func _way_past(to: Vector2, others: Array) -> Vector2:
+	var ahead := to.normalized()
+	if others.is_empty():
+		return ahead
+	if _turn_for > 0.0 and _turn != 0.0 and _leads_past(ahead.rotated(_turn), others):
+		return ahead.rotated(_turn)
+	var turns := TURNS.duplicate()
+	if _turn < 0.0:  # stays on the side it chose
+		turns = [0.0, -0.45, -0.9, -1.35, 0.45, 0.9, 1.35]
+	for t: float in turns:
+		if t != 0.0 and _path.size() == 1 and to.length() < SPACE:
+			break  # the place itself is taken: no walking in circles around it
+		if _leads_past(ahead.rotated(t), others):
+			if t != _turn:
+				_turn = t
+				_turn_for = 0.35
+			_aside = _aside or t != 0.0
+			return ahead.rotated(t)
+	return Vector2.ZERO
+
+
+func _leads_past(way: Vector2, others: Array) -> bool:
+	if room == "" and not way.is_equal_approx((_path[0] - position).normalized()):  # not into a wall
+		if not world.is_walkable(position + way * 6.0) or not world.is_walkable(position + way * 13.0):
+			return false
+	return _keeps_room(way, others)
+
+
+func _keeps_room(way: Vector2, others: Array) -> bool:
+	var far := minf(26.0, position.distance_to(_path[0])) if _path.size() == 1 else 26.0  # no farther than they go
+	for o: Node2D in others:
+		var their: Vector2 = o._heading if o is Npc else Vector2.ZERO
+		var apart: Vector2 = o.position - position
+		var gap := apart.length()
+		if way.dot(apart) <= 0.0:
+			continue
+		var closing := way - their
+		var when := clampf(apart.dot(closing) / maxf(0.01, closing.length_squared()), 0.0, far)
+		if (apart - closing * when).length() < minf(SPACE, gap - 0.02):
+			return false
+	return true
+
+
+## Somebody is in the way. After a moment they make do with where they are, or
+## excuse themselves and push past.
+func _wait_blocked(delta: float) -> void:
+	var before := _blocked_for
+	_blocked_for += delta
+	if room == "" and not _path.is_empty():  # looks for another way: first one of them, then the other
+		var first: bool = _others_near(SPACE + 20.0).all(func(o: Node2D) -> bool: return not o is Npc or o._path.is_empty() or npc_id < o.npc_id)
+		var when := 0.7 if first else 2.2
+		if before < when and _blocked_for >= when:
+			_path = world.route(position, _path[-1], _standing() + _others_near(SPACE + 20.0).map(func(o: Node2D) -> Vector2: return o.position))
+			_turn = 0.0
+	if _blocked_for > 1.5 and room == "" and _goal.size() > 2 and _path[-1].distance_to(position) < SPACE * 1.6:
+		_path.clear()
+		_blocked_for = 0.0
 		_arrive()
+	elif _blocked_for > 5.0 and room == "" and _goal.size() > 2 and TimeManager.period() != TimeManager.Period.NIGHT:  # goes somewhere else instead
+		_blocked_for = 0.0
+		_path.clear()
+		_part()
+		_wait = 0.5
+	elif _blocked_for > 7.0:
+		_blocked_for = 0.0
+		_squeeze = 1.2
 
 
 func _on_period(period: TimeManager.Period) -> void:
@@ -260,11 +434,13 @@ func _next() -> void:
 	_head_for(stops[_rng.randi() % stops.size()])
 
 
-func _taken(stop: Array) -> bool:
+func _taken(stop: Array, but: Npc = null) -> bool:
 	if stop[0] is String:
 		return stop[0] == "buy" and get_tree().get_nodes_in_group("npcs").any(func(n: Npc) -> bool: return n._goal == stop)
 	for n in get_tree().get_nodes_in_group("npcs"):
-		if n != self and n._goal.size() > 2 and Vector2(n._goal[0], n._goal[1]).distance_to(Vector2(stop[0], stop[1])) < 26.0:
+		if n != self and n != but and n._goal.size() > 2 and Vector2(n._goal[0], n._goal[1]).distance_to(Vector2(stop[0], stop[1])) < SPACE + 4.0:
+			return true
+		if n != self and n != but and n.room == "" and n._path.is_empty() and n.position.distance_to(Vector2(stop[0], stop[1])) < SPACE + 4.0:
 			return true
 	return false
 
@@ -293,7 +469,7 @@ func _walk_to_goal() -> void:
 		"home": to = door + STEP_OUT
 		"buy": to = _keeper().door + STEP_OUT
 		_: to = Vector2(_goal[0], _goal[1])
-	_path = world.route(position, to)
+	_path = world.route(position, to, _standing())
 
 
 func _arrive() -> void:
@@ -375,8 +551,8 @@ func _visit_someone() -> bool:
 	var friend: Npc = near[_rng.randi() % near.size()]
 	var side := 1.0 if position.x > friend.position.x else -1.0
 	for s in [side, -side]:
-		var spot: Vector2 = friend.position + Vector2(26.0 * s, 0)
-		if world.is_walkable(spot) and world.is_walkable(spot + Vector2(6.0 * s, 0)):
+		var spot: Vector2 = friend.position + Vector2((SPACE + 2.0) * s, 0)
+		if not _taken([spot.x, spot.y, ""], friend) and world.is_walkable(spot) and world.is_walkable(spot + Vector2(6.0 * s, 0)):
 			_goal = [spot.x, spot.y, "left" if s > 0.0 else "right"]
 			_with = friend
 			friend._with = self

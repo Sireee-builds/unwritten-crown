@@ -4,11 +4,11 @@
 
 A 2D dark fantasy action RPG made in **Godot 4** with **GDScript**. You begin as a poor villager of Ashbrook in the kingdom of Valedorn and rise to change its fate.
 
-- You are a young mage, a boy or a girl, with two traits; worn-out clothes at first, a blue robe at level 5, and a class of magic to choose at level 10 (still to come)
-- The open region of Greenfield: village, farm, river, lake, hills, forest, ruins and a goblin camp
+- You are a young mage, a boy or a girl, who casts with bare hands: worn-out clothes at first, a blue robe at level 5, and at level 10 the path of the **Archmage** or the **Necromancer**, each with its own outfit
+- The open region of Greenfield: a walled village whose gates shut at night, a farm, river, lake, hills, forest, ruins and a goblin camp, with villagers who live their own day
 - Houses you can walk into, a shop, a forge, and an inn-like bed at home
-- Real-time combat with four abilities per class, enemies with telegraphed attacks, and the Ancient Forest Beast
-- Quests, gathering, loot, a bag and gear that shows on your character, a world map and a mini map
+- Real-time combat with a big skill tree, beasts that find their way around trees and rocks, and bosses such as the Goblin Lord and the Ancient Forest Beast
+- Quests up to level 30, gathering, crafting, 96 pieces of gear in five tiers, a world map and a mini map
 
 ![Title screen](docs/screenshots/title.png)
 
@@ -18,7 +18,7 @@ A 2D dark fantasy action RPG made in **Godot 4** with **GDScript**. You begin as
 
 The game is built in phases (see [docs/ROADMAP.md](docs/ROADMAP.md)). Everything is on the `main` branch: the game, and in `codex_assets/` the original paintings its art was made from (not part of the build).
 
-**Current: Phase 5, Greenfield complete.** A much larger map with a goblin camp, a guardian grove, hills, a lake and hidden chests; a shop and a forge in Ashbrook; a bag and gear you can see on your character; and the region's boss, the Ancient Forest Beast.
+**Current: Phase 5, Greenfield complete.** A much larger map with a goblin camp, a guardian grove, hills, a lake and hidden chests; a shop and a forge in Ashbrook; gear in five tiers to buy, make and win; two paths of magic; and the region's boss, the Ancient Forest Beast.
 
 Phase 1 (project foundation) and Phase 2 (character creation) are complete.
 
@@ -68,10 +68,9 @@ To get a newer phase later, run `git pull` in the project folder.
 
 ### New in Phase 4
 
-- **Character screen (C):** spend attribute points (3 per level) on Strength, Agility, Intelligence or Vitality.
-- **Skills (K):** one skill point every second level upgrades a skill. Using skills also builds mastery.
-- **Level 5:** a fourth, advanced skill for your class, on **V**.
-- **Level 10:** choose one of two specialisations.
+- **Character screen (C):** your hero, what they wear and what it adds up to.
+- **Skills (K):** one big skill tree. New skills open as you level up.
+- **Level 10:** choose your path, Archmage or Necromancer.
 - **Music:** two background tunes. Pick **Theme 1** or **Theme 2** in Settings → Audio, or in the pause menu (Esc).
 - **Voices:** the villagers speak their everyday lines. Your character shouts when attacking and calls out skills. Masculine characters have one voice, others another. Settings has a voice volume, screen shake, impact pause and **Reduce motion blur** (the view stays locked on your hero, nothing shakes, the title picture stands still).
 

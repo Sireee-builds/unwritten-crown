@@ -72,10 +72,10 @@ func _physics_process(delta: float) -> void:
 				_cooldown = 1.0
 				_set_state(State.CHASE)
 		State.CHASE:
-			velocity = to_player.normalized() * float(data.chase_speed) * (1.25 if enraged else 1.0) * (0.6 if _slow > 0.0 else 1.0)
-			if dist < float(data.attack_range) * 0.7:
+			velocity = (_way_to(p.global_position) if alive else Vector2.ZERO) * float(data.chase_speed) * (1.25 if enraged else 1.0) * (0.6 if _slow > 0.0 else 1.0)
+			if dist < float(data.attack_range) * 0.7 and _is_open:
 				velocity = Vector2.ZERO
-			if _cooldown <= 0.0:
+			if _cooldown <= 0.0 and (_is_open or _held > 0.6):  # not into a rock
 				start_move(_choose(dist), to_player)
 		State.WINDUP:
 			velocity = Vector2.ZERO
@@ -112,10 +112,10 @@ func _physics_process(delta: float) -> void:
 				_set_state(State.CHASE)
 		State.RETURN:
 			var back := home - global_position
-			velocity = back.normalized() * 90.0
+			velocity = _way_to(home) * 90.0
 			if back.length() < 10.0:
 				_set_state(State.IDLE)
-	move_and_slide()
+	_go(delta)
 	if absf(velocity.x) > 5.0 and state != State.ATTACK:
 		_facing = signf(velocity.x)
 	elif state == State.WINDUP and absf(_attack_dir.x) > 0.05:

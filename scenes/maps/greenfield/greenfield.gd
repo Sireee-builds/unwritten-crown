@@ -61,6 +61,8 @@ var _moving := false
 var _blocked := PackedByteArray()
 var _gw := 0
 var _paths: AStarGrid2D  # made when someone first needs a way
+var _trails: Array[AStarGrid2D] = []  # the same for beasts, over the whole map: slim ones, broad ones
+var _trail_frame := -1  # one beast plans its way in a frame, the others wait their turn
 var _gh := 0
 var _tall: Dictionary = {}  # bucket -> Array of [sprite, rect, base_y]
 var _faded: Array = []
@@ -98,6 +100,7 @@ func _ready() -> void:
 	fx_layer.z_index = 10
 	add_child(fx_layer)
 	_build_collision()
+	_build_trails()
 	_build_props()
 	_build_interiors()
 	gates = VillageGates.new()
@@ -293,8 +296,9 @@ func door_of(kind: String, base: Vector2) -> Vector2:
 
 
 ## A way on foot between two spots in the village or on the farm, around houses,
-## fences and the well. Straight where nothing is in between.
-func route(from: Vector2, to: Vector2) -> Array[Vector2]:
+## fences and the well. Straight where nothing is in between. `standing` are the
+## places of people to walk around as well.
+func route(from: Vector2, to: Vector2, standing := []) -> Array[Vector2]:
 	if _paths == null:
 		_paths = AStarGrid2D.new()
 		_paths.region = Rect2i(Vector2i(_safe.position / CELL), Vector2i(_safe.size / CELL))
@@ -307,23 +311,80 @@ func route(from: Vector2, to: Vector2) -> Array[Vector2]:
 				if _blocked[y * _gw + x] != 0:
 					_paths.set_point_solid(Vector2i(x, y))
 	var way: Array[Vector2] = []
-	var points := _paths.get_point_path(_free_cell(from), _free_cell(to))
+	var ends := [_free_cell(_paths, from), _free_cell(_paths, to)]
+	var shut := []  # squares somebody stands on, only for this one walk
+	for who: Vector2 in standing:
+		var c := Vector2i(who / CELL)
+		for y in range(-2, 3):
+			for x in range(-2, 3):
+				var n := c + Vector2i(x, y)
+				if _paths.region.has_point(n) and not n in ends and not _paths.is_point_solid(n) and _paths.get_point_position(n).distance_to(who) < Npc.SPACE + 2.0:
+					_paths.set_point_solid(n)
+					shut.append(n)
+	var points := _paths.get_point_path(ends[0], ends[1])
+	for n: Vector2i in shut:
+		_paths.set_point_solid(n, false)
+	if points.is_empty() and not shut.is_empty():  # they fill the whole way: the usual one, and some patience
+		return route(from, to)
 	var at := from
 	for i in range(1, points.size()):
-		if not _clear_between(at, points[i]):
+		if not _clear_between(at, points[i]) or standing.any(func(who: Vector2) -> bool:
+				return Geometry2D.get_closest_point_to_segment(who, at, points[i]).distance_to(who) < Npc.SPACE):
 			at = points[i - 1]
 			way.append(at)
+	if not points.is_empty() and at != points[-1] and not _clear_between(at, to):
+		way.append(points[-1])
 	way.append(to)
 	return way
 
 
-func _free_cell(p: Vector2) -> Vector2i:
-	var c := Vector2i(p / CELL).clamp(_paths.region.position, _paths.region.end - Vector2i.ONE)
+## Works out where beasts can go: everywhere but through things and the gates.
+func _build_trails() -> void:
+	for broad in 2:
+		var grid := AStarGrid2D.new()
+		grid.region = Rect2i(0, 0, _gw, _gh)
+		grid.cell_size = Vector2(CELL, CELL)
+		grid.offset = Vector2(CELL, CELL) / 2.0
+		grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+		grid.update()
+		var at := _blocked.find(1)
+		while at >= 0:
+			var c := Vector2i(at % _gw, at / _gw)
+			if broad == 0:
+				grid.set_point_solid(c)
+			else:
+				grid.fill_solid_region(Rect2i(c - Vector2i.ONE, Vector2i(3, 3)))
+			at = _blocked.find(1, at + 1)
+		for r in map.wards:
+			var box := Rect2i(int(r[0] / CELL), int(r[1] / CELL), 0, 0).expand(Vector2i(int((r[0] + r[2]) / CELL), int((r[1] + r[3]) / CELL)))
+			box.size += Vector2i.ONE
+			grid.fill_solid_region(box)
+		_trails.append(grid)
+
+
+## Can another beast plan its way in this frame?
+func may_plan() -> bool:
+	return _trail_frame != Engine.get_physics_frames()
+
+
+## The way a beast runs to get to `to`, around whatever is in between.
+## Empty when there is none.
+func trail(from: Vector2, to: Vector2, broad: bool) -> PackedVector2Array:
+	_trail_frame = Engine.get_physics_frames()
+	for grid in [_trails[1], _trails[0]] if broad else [_trails[0]]:
+		var points: PackedVector2Array = grid.get_point_path(_free_cell(grid, from), _free_cell(grid, to))
+		if not points.is_empty():
+			return points
+	return PackedVector2Array()
+
+
+func _free_cell(grid: AStarGrid2D, p: Vector2) -> Vector2i:
+	var c := Vector2i(p / CELL).clamp(grid.region.position, grid.region.end - Vector2i.ONE)
 	for ring in 4:
 		for y in range(-ring, ring + 1):
 			for x in range(-ring, ring + 1):
 				var n := c + Vector2i(x, y)
-				if maxi(absi(x), absi(y)) == ring and _paths.region.has_point(n) and not _paths.is_point_solid(n):
+				if maxi(absi(x), absi(y)) == ring and grid.region.has_point(n) and not grid.is_point_solid(n):
 					return n
 	return c
 
