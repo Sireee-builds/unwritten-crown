@@ -11,17 +11,19 @@ const ROAD := [Vector2(1984, 960), Vector2(1696, 1056), Vector2(1728, 1184), Vec
 const HALL := Vector2(1824, 1790)
 const ELDER_SPOT := [1798, 1760, "down"]
 const MEET := 120.0
+const CALLS := 280.0  # a guard shouts at the hero from this far
 const LAST_CALL := 15 * 60 + 30  # later than this they would find the gates shut on the way back
 const GAP := 40.0  # between one man and the next
 const TALK := [
-	[0, "The crown's tax, Elder. All of it."], [1, "Last month you took half our grain..."],
-	[0, "And this month I take the other half."], [1, "Here. It is everything we have."], [0, "Long live the king."]]
+	["tax_captain", "tax"], ["elder", "grain"], ["tax_captain", "half"], ["elder", "here"], ["tax_captain", "king"]]
 
 static var enabled := true  # off while other things are tested
 
 var world: Node
 var step := Step.AWAY
 var men: Array[Soldier] = []
+var _called := false  # a guard has shouted on this visit
+var _shout := 0.0  # until a guard shouts in the fight
 var settled := false  # the player has paid, or fought, this time
 var _ask_again := 0.0  # walking away from the question is no answer
 var next_visit := 0  # in minutes since the beginning
@@ -81,6 +83,7 @@ func _physics_process(delta: float) -> void:
 ## They come down the road.
 func arrive() -> void:
 	settled = false
+	_called = false
 	var lvl := maxi(1, int(GameManager.character.get("level", 1)))
 	for kind in ["rider", "sword", "guard"]:
 		var s := Soldier.enlist(kind, lvl, ROAD[0] + Vector2(men.size() * 34.0, -men.size() * 10.0), world)
@@ -157,13 +160,14 @@ func _collect(delta: float) -> void:
 	if _wait > 0.0:
 		return
 	if _line < TALK.size():
-		var who: int = TALK[_line][0]
-		if who == 0:
-			collector().say(TALK[_line][1])
+		var who: String = TALK[_line][0]
+		var time := 0.0
+		if who != "elder":
+			time = collector().speak(who, TALK[_line][1])
 		elif elder != null and elder.visible and elder.room == "":
-			elder.say(TALK[_line][1], 3.0)
+			time = elder.speak(TALK[_line][1])
 		_line += 1
-		_wait = 3.4
+		_wait = maxf(3.4, time + 0.7)
 		return
 	_leave()
 
@@ -196,6 +200,9 @@ func turn_in() -> void:
 
 func _look_for_player() -> void:
 	var p: Player = world.player
+	if not _called and step == Step.COMING and not settled and p != null and world.indoors == "" and world.in_safe_zone(p.position) and p.position.distance_to(men[2].position) < CALLS and p.position.distance_to(collector().position) > MEET + 30.0:
+		_called = true
+		men[2].speak("guard", "taxes")
 	if settled or _ask_again > 0.0 or p == null or not p.is_alive() or world.indoors != "" or world.hud.is_modal():
 		return
 	var lead := collector()
@@ -213,17 +220,24 @@ func answer(paid: bool) -> void:
 	if paid:
 		InventoryManager.spend_gold(due())
 		AudioManager.play_sfx(&"coin")
-		collector().say("The king thanks you.")
+		collector().speak("tax_captain", "thanks", true)
 		world.hud.toast("You paid the crown %d gold." % due())
 		return
 	step = Step.FIGHTING
-	collector().say("Take them!", 2.0)
+	_shout = collector().speak("tax_captain", "refuse", true) + 1.0
 	for s in men:
 		s.turn_on_player()
 
 
 func _fight() -> void:
 	var standing := men.filter(func(s: Variant) -> bool: return is_instance_valid(s) and s.is_alive())
+	if _shout > 0.0:
+		_shout -= get_process_delta_time()
+		if _shout <= 0.0:
+			for s: Soldier in standing:
+				if s.id != "kingdom_rider":
+					s.speak("guard", "fight")
+					break
 	if standing.is_empty():
 		men.clear()
 		step = Step.AWAY

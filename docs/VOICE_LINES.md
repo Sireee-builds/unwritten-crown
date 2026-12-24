@@ -1,4 +1,4 @@
-# New voice lines, waiting for approval
+# New voice lines (recorded, 755 credits)
 
 Price: 5 VARCO credits for every 50 letters, rounded up.
 
@@ -17,17 +17,13 @@ Voice: Frank, firm and cold.
 | leaving the hall | Long live the king. |
 | when he is beaten | It is true, then. It is you. |
 
-## The king's guards: 6 lines, 30 credits
-Voice: Mark and David, three lines each.
+## The king's guards: 2 lines, 10 credits
+Voice: Mark and David, one line each.
 
 | When | Line |
 |---|---|
-| walking through the village | Where are your taxes? |
-| walking through the village | Hide your gold, and we will find it. |
+| walking into the village | Where are your taxes? |
 | starting to fight | Nobody cheats the king! |
-| in the fight | Stand still, peasant! |
-| in the fight | You will hang for this! |
-| when one falls | Fall back! Fall back! |
 
 ## The Goblin Lord: 7 lines, 35 credits
 Voice: Victor, rough, made much deeper in the game.
@@ -67,7 +63,7 @@ Voice: Paul, clear and calm.
 | in the morning | The gates are open. Good morning! |
 | when you knock at night | Nobody opens after dark. Not even for you. |
 
-**Together: 29 lines, 160 credits.**
+**Together: 25 lines, 140 credits.**
 ## The villagers' new talk: 36 lines, 615 credits
 
 Already written in the game as text. Each villager keeps the voice they have now.
@@ -131,6 +127,6 @@ Already written in the game as text. Each villager keeps the voice they have now
 **Brannoc**
 
 - (from level 1) Steel remembers everything that you do to it. Hit it in anger, and it will crack in anger, a year later, when you need it most. So I only work when I am in a good mood. It is why I am slow.
-- (from level 1) Pell talks from sunrise to sunset. The bellows are quieter. The forge would be very quiet without all that. Do not tell anyone I said so.
+- (from level 1) Pell talks from sunrise to sunset. Some days I count the words. The forge would be very quiet without all that. Do not tell anyone I said so.
 - (from level 8) I have seen what you bring home from the forest, and I have seen what you wear when you go in. We should talk about that. Bring gold, and bring ore.
 - (from level 17) I was a master in the royal armoury, once. I made a mark for them, to stamp on every blade. I left when they stopped telling me who the blades were for.

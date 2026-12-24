@@ -23,6 +23,8 @@ var _wave := -1.0
 var _wave_hit := false
 var _dust := 0.0  # how far out the roar last threw up dust
 var _minions: Array = []
+var _opened := false  # the first threat of this fight has been said
+var _quiet := 0.0
 
 
 func _ready() -> void:
@@ -41,6 +43,7 @@ func _physics_process(delta: float) -> void:
 	_state_time += delta
 	_cooldown = maxf(0.0, _cooldown - delta)
 	_flash = maxf(0.0, _flash - delta)
+	_quiet = maxf(0.0, _quiet - delta)
 	_slow = maxf(0.0, _slow - delta)
 	_stun = 0.0
 	_tick_burn(delta)
@@ -61,7 +64,8 @@ func _physics_process(delta: float) -> void:
 			velocity = velocity.move_toward(Vector2.ZERO, 400 * delta)
 			if alive and dist < float(data.detect):
 				engaged = true
-				cry("call", 0.92)
+				if not speak("sight", true):
+					cry("call", 0.92)
 				_cooldown = 1.0
 				_set_state(State.CHASE)
 		State.CHASE:
@@ -164,8 +168,29 @@ func start_move(which: String, to_player: Vector2) -> void:
 	_attack_dir = to_player.normalized() if to_player != Vector2.ZERO else Vector2.RIGHT
 	_clip = data.blows.keys()[1 if which == "slam" and _next % 2 == 0 else 0]
 	_set_state(State.WINDUP)
+	if which == "summon" and speak("summon", true):
+		return
 	if which == "shockwave" or which == "summon":
 		cry("call")
+	elif not _opened and AudioManager.is_quiet():
+		_opened = speak("start")
+	elif which == "slam" and _quiet <= 0.0 and randf() < 0.5:
+		speak("slam")
+
+
+## Those who can talk say it aloud (spoken.json). False when there is no such line.
+func speak(line: String, now := false) -> bool:
+	var who := tag if GameData.spoken(tag, "sight") != "" else id
+	var words := GameData.spoken(who, line)
+	if words == "":
+		return false
+	var p := player()
+	var time := AudioManager.say_aloud(who + "_" + line, p.global_position.distance_to(global_position) if p != null else INF, now, 700.0)
+	if time <= 0.0:
+		return false
+	world.hud.caption(words, time + 0.6)
+	_quiet = time + 9.0
+	return true
 
 
 func _release() -> void:
@@ -228,6 +253,9 @@ func _rest() -> void:
 
 ## Back to the den at full strength.
 func reset_fight() -> void:
+	_opened = false
+	if player() != null and not player().is_alive():
+		speak("win", true)
 	engaged = false
 	enraged = false
 	_next = 0
@@ -245,6 +273,8 @@ func reset_fight() -> void:
 func take_hit(amount: int, crit: bool, from_pos: Vector2, _knockback := 0.0, _stun_time := 0.0, opts := {}) -> void:
 	if state == State.DEAD:
 		return
+	if not engaged:
+		speak("sight", true)
 	engaged = true
 	var kept := state
 	var time := _state_time
@@ -257,7 +287,8 @@ func take_hit(amount: int, crit: bool, from_pos: Vector2, _knockback := 0.0, _st
 		_hit_this_attack = hit
 		if not enraged and hp <= max_hp / 2:
 			enraged = true
-			cry("call", 0.92)
+			if not speak("rage", true):
+				cry("call", 0.92)
 			if world != null:
 				world.hud.toast("The %s is enraged!" % data.title, Palette.EMBER.lightened(0.3))
 
@@ -267,7 +298,8 @@ func _die() -> void:
 	_wave = -1.0
 	if data.flag != "":
 		EventManager.set_flag(StringName(data.flag))
-	cry("call", 0.8)
+	if not speak("fall", true):
+		cry("call", 0.8)
 	for m in _minions:
 		if is_instance_valid(m) and m.is_alive():
 			m.queue_free()

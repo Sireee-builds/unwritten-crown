@@ -458,6 +458,13 @@ func _part() -> void:
 		friend._wait = _rng.randf_range(4.0, 10.0)
 
 
+## Says a line of spoken.json aloud. Returns how long it takes.
+func speak(line: String) -> float:
+	var time := AudioManager.say_aloud(npc_id + "_" + line, world.player.global_position.distance_to(global_position) if world.indoors == "" else INF)
+	say(GameData.spoken(npc_id, line), maxf(3.0, time + 0.4))
+	return time
+
+
 func say(line: String, seconds: float) -> void:
 	(_bubble.get_child(0) as Label).text = line
 	_bubble.size = Vector2.ZERO

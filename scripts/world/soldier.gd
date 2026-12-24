@@ -15,6 +15,7 @@ var walking := false
 var _look := Vector2.DOWN
 var _bubble: PanelContainer
 var _bubble_for := 0.0
+var _last_words := false
 var _swing := -1.0  # seconds into a blow at a beast, -1 when there is none
 var _route: Array[Vector2] = []
 var _route_age := 9.0
@@ -43,6 +44,14 @@ func _ready() -> void:
 	add_child(_bubble)
 
 
+## Says a line of spoken.json aloud. Returns how long it takes.
+func speak(who: String, line: String, now := false) -> float:
+	var p: Player = world.player
+	var time := AudioManager.say_aloud(who + "_" + line, p.global_position.distance_to(global_position) if p != null and world.indoors == "" else INF, now)
+	say(GameData.spoken(who, line), maxf(3.0, time + 0.4))
+	return time
+
+
 func say(line: String, seconds := 3.0) -> void:
 	(_bubble.get_child(0) as Label).text = line
 	_bubble.size = Vector2.ZERO
@@ -58,6 +67,14 @@ func turn_on_player() -> void:
 	collision_mask = Combat.LAYER_WORLD | Combat.LAYER_WATER
 	_cooldown = _rng.randf_range(0.3, 1.0)
 	_set_state(State.CHASE)
+
+
+func _die() -> void:
+	super._die()
+	_bubble_for = 0.0
+	if id == "kingdom_rider":
+		_last_words = true
+		speak("tax_captain", "fall", true)
 
 
 func stand_down() -> void:
@@ -97,7 +114,7 @@ func _way_to(at: Vector2) -> Vector2:
 
 func _physics_process(delta: float) -> void:
 	_bubble_for -= delta
-	_bubble.visible = _bubble_for > 0.0 and state != State.DEAD
+	_bubble.visible = _bubble_for > 0.0 and (state != State.DEAD or _last_words)
 	if _bubble.visible:
 		_bubble.position = Vector2(-_bubble.size.x * 0.25, -tall() - 6.0 - _bubble.size.y * 0.5)
 	if angry or state == State.DEAD:
