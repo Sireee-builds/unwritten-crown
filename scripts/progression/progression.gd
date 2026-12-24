@@ -251,8 +251,24 @@ static func choose_specialization(id: String) -> bool:
 	for s in specialization_choices():
 		if s.id == id:
 			GameManager.character.specialization = id
+			_change_skills(GameManager.character)
 			return true
 	return false
+
+
+## A Necromancer raises skeletons where others learn Meteor: points spent on it
+## before the paths parted move across, and so does its key.
+static func _change_skills(ch: Dictionary) -> void:
+	var tree: Dictionary = ch.get("tree", {})
+	if ch.get("class", "") != "mage" or ch.get("specialization", "") != "necromancer" or not tree.has("meteor"):
+		return
+	tree["raise_skeleton"] = maxi(int(tree.meteor), int(tree.get("raise_skeleton", 0)))
+	tree.erase("meteor")
+	var keys: Array = ch.get("loadout", [])
+	if keys.has("meteor"):
+		keys[keys.find("meteor")] = "raise_skeleton"
+	if ch.get("signature", "") == "meteor":
+		ch.signature = "raise_skeleton"
 
 
 static func signature() -> String:
@@ -351,6 +367,8 @@ static func ability_cooldown(ability: Dictionary) -> float:
 ## spent are taken back out, so all of them can be spent again in the tree.
 static func migrate(ch: Dictionary) -> void:
 	ch.merge({"specialization": {"pyromancer": "archmage", "arcanist": "necromancer"}.get(ch.get("specialization", ""), ch.get("specialization", ""))}, true)
+	if ch.has("tree"):
+		_change_skills(ch)
 	if ch.is_empty() or ch.has("tree"):
 		return
 	var tree := {}

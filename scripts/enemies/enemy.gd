@@ -75,6 +75,8 @@ var _look_in := 0.0  # seconds until it looks again whether the way is open
 var _is_open := true
 var _held := 0.0  # seconds it has been trying to move without getting anywhere
 var _moved := 0.0  # how fast it really goes
+var _rival: Node2D
+var _rival_until := 0.0
 
 
 static func create(enemy_id: String, lvl: int, at: Vector2, area: Rect2) -> Enemy:
@@ -193,6 +195,26 @@ func player() -> Node:
 	return world.player if world != null else null
 
 
+## A raised skeleton struck it: for a while it wants nothing but that skeleton.
+func provoke(by: Node2D) -> void:
+	_rival = by
+	_rival_until = _t + 3.0
+
+
+## Whom it is after: the player, or a raised skeleton that struck it or stands much closer.
+func prey() -> Node:
+	if _t < _rival_until and is_instance_valid(_rival) and _rival.fights():
+		return _rival
+	var best := player()
+	var least: float = best.global_position.distance_to(global_position) * 0.75 if best != null and best.is_alive() else INF
+	for s: Node2D in get_tree().get_nodes_in_group("skeletons"):
+		var far := s.global_position.distance_to(global_position)
+		if far < least and s.fights():
+			least = far
+			best = s
+	return best
+
+
 func _set_state(s: State) -> void:
 	state = s
 	_state_time = 0.0
@@ -212,7 +234,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if state in [State.IDLE, State.PATROL] and world != null and not world.near(global_position):
 		return  # nobody is there to see it
-	var p := player()
+	var p := prey()
 	var to_player := Vector2.ZERO
 	var dist := INF
 	if p != null and p.is_alive():
@@ -313,6 +335,9 @@ func _impact(at: Vector2, reach: float) -> void:
 	var p := player()
 	if p != null and p.is_alive() and p.global_position.distance_to(at) < reach:
 		p.take_damage(attack, at)
+	for s: Node2D in get_tree().get_nodes_in_group("skeletons"):
+		if s.global_position.distance_to(at) < reach:
+			s.take_damage(attack, at)
 	AudioManager.play_sfx(&"slam", 0.1)
 	if world != null:
 		world.shake(0.4)
@@ -483,7 +508,7 @@ func take_hit(amount: int, crit: bool, from_pos: Vector2, knockback := 40.0, stu
 	_flash = 0.1
 	_update_bar()
 	_squash()
-	if world != null:
+	if world != null and not opts.has("minion"):
 		world.shake(0.35 if crit else 0.15)
 		if crit or stun > 0.0 or hp <= 0:
 			world.hit_stop(0.07 if crit else 0.045)

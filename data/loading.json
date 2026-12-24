@@ -163,6 +163,7 @@
 "res://scripts/world/interiors.gd",
 "res://scripts/progression/progression.gd",
 "res://scripts/character/character_rig.gd",
+"res://scripts/player/spellbook.gd",
 "res://scripts/combat/projectile.gd",
 "res://scripts/world/chest.gd",
 "res://scripts/combat/skill_fx.gd",
@@ -184,6 +185,8 @@
 "res://scripts/ui/skill_tree.gd",
 "res://scripts/ui/bag_window.gd",
 "res://scripts/ui/character_panel.gd",
+"res://scripts/combat/great_fx.gd",
+"res://scripts/player/skeleton.gd",
 "res://scripts/player/skill_moves.gd",
 "res://scripts/player/player.gd",
 "res://scripts/world/soldier.gd",
@@ -428,6 +431,7 @@
 "res://assets/codex/kit/markers/enemy.png",
 "res://assets/codex/markers/quest_available.png",
 "res://assets/codex/kit/markers/villager.png",
-"res://assets/codex/kit/markers/player_arrow.png"
+"res://assets/codex/kit/markers/player_arrow.png",
+"res://assets/fx/spellbook.png"
 ]
 }

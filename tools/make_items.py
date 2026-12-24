@@ -54,7 +54,7 @@ def gear(id, name, slot, level, rarity, source, description, art, trait="", mods
     if boss:
         extra["boss"] = boss
     if later:
-        extra["later"] = True  # the trait waits for the Necromancer's own skills
+        extra["later"] = True  # the trait waits for a skill still to come
     if source == "craft" and rarity != "common":
         extra["recipe"] = recipe(slot, level, rarity, price)
     add(id, name, "gear", price, description, art, **extra)
@@ -204,7 +204,7 @@ for row in (
     ("the_unwritten_crown", "The Unwritten Crown", "hood", 50, L, "It was never given to a name. Only to a deed.", "a legendary radiant golden crown with blank smooth plates, white glowing gems and a feather quill ornament", "+12% to all damage. +10% critical chance", {"damage_bonus": 0.12, "crit_bonus": 0.1}),
 ):
     id, name, slot, level, rarity, text, art, trait, mods = row[:9]
-    later = bool(mods) and any(k.startswith(("summon", "raise", "drain")) for k in mods)
+    later = bool(mods) and any(k.startswith("drain") for k in mods)
     gear(id, name, slot, level, rarity, "craft", text, art, trait, mods, row[9] if len(row) > 9 else None, row[10] if len(row) > 10 else None, later=later)
 
 # --- one piece each, from one named creature --------------------------------------------
@@ -238,7 +238,7 @@ for title, source in (("Sold by Brannoc", "smith"), ("Found, or crafted by Brann
     out += ["## " + title, "", "| Level | Tier | Kind | Name | Strength | Trait |", "|---|---|---|---|---|---|"]
     for i in sorted((i for i in items.values() if i.get("source") == source), key=lambda i: i["level"]):
         who = " (%s)" % i["path"].capitalize() if "path" in i else " (%s)" % i["boss"] if "boss" in i else ""
-        out.append("| %d | %s | %s | %s%s | %s | %s%s |" % (i["level"], i["rarity"].capitalize(), SLOTS[i["slot"]], i["name"], who, numbers(i), i.get("trait", "–"), " *(waits for the Necromancer's skills)*" if i.get("later") else ""))
+        out.append("| %d | %s | %s | %s%s | %s | %s%s |" % (i["level"], i["rarity"].capitalize(), SLOTS[i["slot"]], i["name"], who, numbers(i), i.get("trait", "–"), " *(waits for that skill)*" if i.get("later") else ""))
     out.append("")
 out += ["## Other items", "", "| Name | Kind | From level | Price |", "|---|---|---|---|"] + ["| %s | %s | %d | %d |" % (i["name"], i["type"], i.get("level", 1), i["price"]) for i in items.values() if i["type"] != "gear"] + [""]
 with open(os.path.join(ROOT, "docs", "ITEMS.md"), "w") as f:

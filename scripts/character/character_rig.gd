@@ -65,7 +65,7 @@ const HIT_FRAME := {
 }
 ## The skills with an animation of their own, for each kind of weapon.
 const SKILLS := {"sword": {"heavy_strike": "heavy", "shield_guard": "guard", "combat_rush": "rush"},
-	"magic": {"firebolt": "throw", "chain_lightning": "throw", "arcane_beam": "throw", "ice_shard": "raise", "meteor": "raise",
+	"magic": {"firebolt": "throw", "chain_lightning": "throw", "arcane_beam": "throw", "ice_shard": "raise", "meteor": "raise", "raise_skeleton": "raise",
 		"wall_of_fire": "raise", "starfall": "raise", "mana_shield": "channel", "arcane_surge": "channel", "frozen_ring": "channel"}}
 ## Where a caster's hands are while the light gathers: down, up, side (facing right).
 const HANDS := {

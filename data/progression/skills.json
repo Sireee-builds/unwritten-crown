@@ -160,7 +160,8 @@
   ],
   "mage": [
    { "id": "blink", "name": "Blink", "level": 5, "cost": 22, "cooldown": 8, "description": "Vanish and reappear a short way off, out of danger." },
-   { "id": "meteor", "name": "Meteor", "level": 10, "cost": 22, "cooldown": 12.0, "description": "Call down a burning stone where you aim: 240% damage, then fire." },
+   { "id": "meteor", "name": "Meteor", "level": 10, "cost": 26, "cooldown": 12.0, "description": "A burning star falls where you aim: 240% damage, and its crater burns for 3 seconds.", "path": "archmage" },
+   { "id": "raise_skeleton", "name": "Raise Skeleton", "level": 10, "cost": 28, "cooldown": 22.0, "description": "Two dead knights climb out of the ground, fight at your side for 20 seconds and draw enemies onto themselves.", "path": "necromancer" },
    { "id": "chain_lightning", "name": "Chain Lightning", "level": 15, "cost": 34, "cooldown": 9, "description": "Lightning jumps between up to four enemies, 150% damage each." },
    { "id": "frozen_ring", "name": "Frozen Ring", "level": 20, "cost": 55, "cooldown": 15, "description": "Ice bursts all around you: 180% damage and a 2 second freeze." },
    { "id": "wall_of_fire", "name": "Wall of Fire", "level": 25, "cost": 60, "cooldown": 16, "description": "A burning wall stands for 5 seconds and hurts all who cross it.", "path": "archmage" },

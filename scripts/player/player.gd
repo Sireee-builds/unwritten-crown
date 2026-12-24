@@ -37,7 +37,7 @@ const CHEST := Vector2(0, -18)
 const ULTIMATE := 4
 ## The light in the mage's hands before each spell.
 const CAST_TINT := {
-	"basic": Color(0.7, 0.88, 1.0), "firebolt": Color(1.0, 0.68, 0.3), "meteor": Color(1.0, 0.55, 0.25), "wall_of_fire": Color(1.0, 0.55, 0.25),
+	"basic": Color(0.7, 0.88, 1.0), "firebolt": Color(1.0, 0.68, 0.3), "meteor": Color(1.0, 0.55, 0.25), "raise_skeleton": Color(0.78, 0.45, 1.0), "wall_of_fire": Color(1.0, 0.55, 0.25),
 	"ice_shard": Color(0.65, 0.97, 1.0), "frozen_ring": Color(0.65, 0.97, 1.0), "mana_shield": Color(0.55, 0.75, 1.0), "arcane_surge": Color(0.8, 0.65, 1.0),
 }
 
@@ -73,6 +73,7 @@ var _heal_rate := 0.0
 var _aura: Sprite2D
 var _ward: SkillFx  # the wall of light while Shield Guard holds
 var _bubble: SkillFx  # the clear bubble of Mana Shield
+var _book: SpellBook
 var _rng := RandomNumberGenerator.new()
 ## Damage and healing factor of the ability being used (its rank and mastery).
 var _power := 1.0
@@ -118,11 +119,14 @@ func _ready() -> void:
 	_aura.visible = false
 	_aura.show_behind_parent = true
 	add_child(_aura)
+	_book = SpellBook.new()
+	add_child(_book)
 	add_to_group("player")
 
 
 ## Redraws the character with what they are wearing.
 func refresh_gear() -> void:
+	GreatFx.warm(Equipment.path())
 	Looks.dress(rig, {}, trial_class)
 
 
@@ -503,9 +507,16 @@ func dodge(dir: Vector2) -> bool:
 	return true
 
 
+## The Necromancer reads every spell from the book.
+func _open_book() -> void:
+	if rig.is_caster() and Equipment.path() == "necromancer":
+		_book.open()
+
+
 func basic_attack(dir: Vector2) -> bool:
 	if state != State.NORMAL or cooldown_left("basic") > 0.0 or rig.is_busy():
 		return false
+	_open_book()
 	var spec: Dictionary = BASIC.get(trial_class if trial_class != "" else class_id(), BASIC.warrior)
 	cooldowns["basic"] = float(spec.cooldown) * (1.0 - minf(0.5, Progression.modifier("haste")))
 	_face_attack(dir)
@@ -550,6 +561,7 @@ func use_ability(index: int, dir: Vector2) -> bool:
 		return false
 	if cooldown_left(a.id) > 0.0 or mp() < cost_of(a):
 		return false
+	_open_book()
 	_paid = cost_of(a)
 	_set_mp(mp() - _paid)
 	_casts += 1
@@ -659,15 +671,12 @@ func _unleash(a: Dictionary, wait: float) -> void:
 			AudioManager.play_sfx(&"bow")
 		"meteor":
 			var under := _target_point()
-			_strike_at(under, 72.0, 2.4, {"burn": 3, "knockback": 120.0}, "fire", Color.WHITE, 5)
-			AudioManager.play_sfx(&"fire")
+			GreatFx.meteor(self, under, _power)
 			if Progression.modifier("meteor_twice") > 0.0:
-				var strength := _power
-				SkillMoves.later(self, 0.7, func() -> void:
-					_power = strength
-					_strike_at(under, 72.0, 2.4, {"burn": 3, "knockback": 120.0}, "fire", Color.WHITE, 5)
-					AudioManager.play_sfx(&"fire")
-					_power = 1.0)
+				SkillMoves.later(self, 0.8, GreatFx.meteor.bind(self, under, _power))
+		"raise_skeleton":
+			Skeleton.call_up(self, _power)
+			AudioManager.play_sfx(&"cast")
 		"blade_dance":
 			for i in 3:
 				_around(48.0, 0.7, {}, Color(0.75, 0.7, 1.0))
@@ -970,6 +979,8 @@ func deal(e: Node, mult: float, opts := {}) -> int:
 		heal(r.amount * Progression.modifier("lifesteal"))
 	if not e.is_alive() and Progression.modifier("kill_heal") > 0.0:
 		heal(max_hp() * Progression.modifier("kill_heal"))
+	if not e.is_alive() and not opts.has("basic") and randf() < Progression.modifier("raise_on_kill") and Skeleton.all(self).size() < Skeleton.most():
+		Skeleton.raise(self, e.global_position, 1.0)
 	if mark.get("enemy") == e:
 		mark.damage += r.amount
 	if buffs.has("shadow_double") and not opts.get("echo", false):
