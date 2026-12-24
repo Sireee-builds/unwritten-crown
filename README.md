@@ -4,7 +4,7 @@
 
 A 2D dark fantasy action RPG made in **Godot 4** with **GDScript**. You begin as a poor villager of Ashbrook in the kingdom of Valedorn and rise to change its fate.
 
-- Five classes: Warrior, Archer, Mage, Assassin and Paladin, with traits and your own appearance
+- You are a young mage, a boy or a girl, with two traits; worn-out clothes at first, a blue robe at level 5, and a class of magic to choose at level 10 (still to come)
 - The open region of Greenfield: village, farm, river, lake, hills, forest, ruins and a goblin camp
 - Houses you can walk into, a shop, a forge, and an inn-like bed at home
 - Real-time combat with four abilities per class, enemies with telegraphed attacks, and the Ancient Forest Beast
@@ -56,7 +56,7 @@ To get a newer phase later, run `git pull` in the project folder.
   - **Hale, the farmer** (east, at the farm): drive off 4 wild boars.
   - **Elder Osric** (north of the square, after your mother's quest): scout the Old Forest Ruins and Wolf Territory.
   - Press **J** for the quest window (active and completed quests, objectives, rewards, and which ones show on screen). The tracker under the minimap counts progress as you go.
-- **Fight.** Aim with the mouse and **left click** to attack: warriors, paladins and assassins swing in an arc, archers shoot arrows, mages fire arcane bolts. **Q, R and F** are your three class abilities (they cost MP and have cooldowns shown on the skill bar). **Space** dodges, with a moment of invulnerability. **1** drinks a potion (or eats bread).
+- **Fight.** Aim with the mouse and **left click** to throw a ball of light with your bare hands. **Q, R and F** are your three first spells (they cost MP and have cooldowns shown on the skill bar). **Space** dodges, with a moment of invulnerability. **1** drinks a potion (or eats bread).
 - **Read the enemies.** Each beast flashes red and shows a warning shape before it strikes: slimes hop at you, boars lower their heads and charge in a straight line (step aside), and wolves crouch, then lunge. They chase you but give up if you run far enough or reach the village. Slimes live in the grasslands, boars in the east fields, wolves in the northern forest. Enemies come back a while after you defeat them.
 - **Gather** at the glowing log piles and herb patches (E). Each gather spends ten minutes of game time; the spot grows back later.
 - **Level up** with EXP from kills and quests: your HP and MP refill and your stats rise.

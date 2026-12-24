@@ -68,7 +68,7 @@ func _rebuild() -> void:
 	columns.add_child(right)
 	_detail_host = right
 	if selected == "":
-		_details("Pick something", "Gear you wear shows on your character. I or Esc to close.", Palette.MUTED_TEXT)
+		_details("Pick something", "%s I or Esc to close." % ("Gear makes you stronger. Your clothes change as you grow." if Looks.is_mage() else "Gear you wear shows on your character."), Palette.MUTED_TEXT)
 	elif selected_slot != "":
 		var can := selected_slot != "weapon"
 		_details(Equipment.item_name(selected), "%s\n%s" % [GameData.item(selected).description, stat_text(Equipment.stats_of(selected))],

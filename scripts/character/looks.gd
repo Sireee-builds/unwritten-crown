@@ -1,9 +1,16 @@
 class_name Looks
 extends RefCounted
-## The hero's clothes. A new look opens every ten levels and can be changed at
-## any time on the Character screen (GameManager.character.look). The first one
-## shows whatever armour is worn. Until the final art is drawn, the looks use
-## the outfits and armour the game already has.
+## The hero's clothes, changed on the Character screen (GameManager.character.look).
+## A mage starts in worn-out clothes and gets a robe at level 5; the clothes of
+## the Archmage and the Necromancer are for level 10. The older classes have a
+## look every ten levels, made of the outfits and armour the game already has.
+
+## The young mages: assets/hero/<art>_boy and <art>_girl, painted whole.
+const MAGE := [
+	{"id": "village", "name": "Worn clothes", "level": 1, "art": "village"},
+	{"id": "robe", "name": "Blue robe", "level": 5, "art": "teen"},
+]
+const MAGES := {"masculine": "boy", "feminine": "girl"}
 
 const ALL := [
 	{"id": "gear", "name": "Worn gear", "level": 1},
@@ -15,16 +22,28 @@ const ALL := [
 ]
 
 
+static func is_mage() -> bool:
+	var ch := GameManager.character
+	return str(ch.get("class", "")) == "mage" and MAGES.has(str(ch.get("appearance", {}).get("presentation", "")))
+
+
+## Every look this hero has or can get.
+static func wardrobe() -> Array:
+	return MAGE if is_mage() else ALL
+
+
+## The look by that name; else the first, or a mage's best so far.
 static func find(id: String) -> Dictionary:
-	for l in ALL:
+	var all := wardrobe()
+	for l in all:
 		if l.id == id:
 			return l
-	return ALL[0]
+	return all.filter(unlocked).back() if is_mage() else all[0]
 
 
 static func current() -> Dictionary:
 	var l := find(str(GameManager.character.get("look", "gear")))
-	return l if unlocked(l) else ALL[0]
+	return l if unlocked(l) else wardrobe()[0]
 
 
 static func unlocked(look: Dictionary) -> bool:
@@ -40,7 +59,7 @@ static func wear(id: String) -> bool:
 
 ## The look that opens at exactly this level, or {}.
 static func opened_at(level: int) -> Dictionary:
-	for l in ALL:
+	for l in wardrobe():
 		if int(l.level) == level and level > 1:
 			return l
 	return {}
@@ -51,8 +70,6 @@ static func opened_at(level: int) -> Dictionary:
 const BOY := "res://assets/hero/boy_1"
 const GIRL := "res://assets/hero/girl_1"
 const PAINTED := {"masculine": BOY, "feminine": GIRL}
-## The new mages, who cast with bare hands. The girl is still to be painted.
-const MAGES := {"masculine": "res://assets/hero/teen_boy"}
 const WEAPONS := {"warrior": ["sword", "iron_sword"], "archer": ["bow", "ash_bow"], "mage": ["staff", "oak_staff"],
 	"assassin": ["daggers", "iron_daggers"], "paladin": ["mace", "iron_mace"]}
 
@@ -63,15 +80,14 @@ static func dress(rig: CharacterRig, look := {}, trial := "") -> void:
 	var ch := GameManager.character
 	var wearing := look if not look.is_empty() else current()
 	var app: Dictionary = ch.get("appearance", GameData.default_appearance()).duplicate()
+	if trial == "" and wearing.has("art"):  # a mage, who casts with bare hands
+		rig.paint_hero("res://assets/hero/%s_%s" % [wearing.art, MAGES[app.presentation]], "magic", "")
+		return
 	app.outfit = wearing.get("outfit", app.get("outfit", ""))
 	var worn := Equipment.looks()
 	var painted: String = PAINTED.get(str(app.get("presentation", "")), "")
 	if wearing.id == "gear" and painted != "":
 		var cls := trial if trial != "" else str(ch.get("class", "warrior"))
-		var mage: String = MAGES.get(str(app.get("presentation", "")), "")
-		if trial == "" and cls == "mage" and mage != "":
-			rig.paint_hero(mage, "magic", "")
-			return
 		var weapon: Array = WEAPONS.get(cls, WEAPONS.warrior)
 		var own := str(Equipment.worn().get("weapon", ""))
 		var shown: String = weapon[1] if trial != "" or not ResourceLoader.exists("%s/%s_base.png" % [painted, own]) else own

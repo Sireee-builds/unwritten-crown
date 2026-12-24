@@ -239,7 +239,7 @@ func _test_game_data() -> void:
 	print("Game data")
 	check(Array(GameData.class_ids()) == ["warrior", "archer", "mage", "assassin", "paladin"], "the five classes, in order")
 	var fields := ["name", "role", "description", "characteristics", "difficulty", "tags", "attributes", "growth",
-		"move_speed", "strengths", "weaknesses", "starting_weapon", "abilities", "playstyle"]
+		"move_speed", "strengths", "weaknesses", "abilities", "playstyle"]
 	for c in GameData.classes():
 		var missing := fields.filter(func(f): return not c.has(f))
 		check(missing.is_empty(), "%s has every card field %s" % [c.id, "" if missing.is_empty() else str(missing)])
@@ -247,8 +247,8 @@ func _test_game_data() -> void:
 		check(attrs_ok and c.attributes.size() == 12, "%s has all 12 attributes" % c.id)
 		check(c.abilities.size() == 3, "%s starts with three abilities" % c.id)
 		check(int(c.difficulty) >= 1 and int(c.difficulty) <= 5, "%s difficulty is 1 to 5" % c.id)
-	var weapons := GameData.classes().map(func(c): return c.starting_weapon.name)
-	check(weapons == ["Iron Sword", "Wooden Bow", "Apprentice Staff", "Rusted Daggers", "Training Mace"], "starting weapons match the design document")
+	var weapons := GameData.classes().filter(func(c): return c.id != "mage").map(func(c): return c.starting_weapon.name)
+	check(weapons == ["Iron Sword", "Wooden Bow", "Rusted Daggers", "Training Mace"], "starting weapons match the design document")
 	check(GameData.traits().size() == 8 and GameData.trait_pick_count() == 2, "eight traits, pick two")
 	for t in GameData.traits():
 		var total := 0.0
@@ -269,8 +269,9 @@ func _test_classes() -> void:
 	for who in GameData.HEROES:
 		check(CharacterFactory.validate("Elara", GameData.hero_look(who), "warrior", ["agile", "brave"]) == "", "the %s is a valid hero" % who)
 	for c in GameData.classes():
-		var weapon: Dictionary = GameData.item(c.starting_weapon.id)
-		check(Equipment.STARTING_WEAPONS[c.id] == c.starting_weapon.id and weapon.name == c.starting_weapon.name and weapon["class"] == c.id,
+		check(c.has("starting_weapon") == (c.id != "mage"), "only the mage starts with bare hands")
+		var weapon: Dictionary = GameData.item(c.get("starting_weapon", {}).get("id", ""))
+		check(c.id == "mage" or Equipment.STARTING_WEAPONS[c.id] == c.starting_weapon.id and weapon.name == c.starting_weapon.name and weapon["class"] == c.id,
 			"the %s card shows the weapon they really carry" % c.id)
 		check(c.abilities.all(func(a): return Art.skill_icon(a.id) != null), "every %s skill has a picture" % c.id)
 	var before := GameManager.character
@@ -305,8 +306,8 @@ func _test_character_factory() -> void:
 	check(CharacterFactory.validate("Elara", bad, "archer", ["agile", "brave"]) != "", "an unknown hairstyle is refused")
 	var ch := CharacterFactory.create(" Elara ", ELARA, "mage", ["intelligent", "disciplined"])
 	check(ch.name == "Elara" and ch.class == "mage" and ch.level == 1 and ch.exp == 0, "a level 1 mage named Elara")
-	check(ch.hp == 80 and ch.mp == 120 and ch.attributes.magic_attack == 16, "mage starting attributes")
-	check(ch.weapon == "oak_staff" and ch.abilities == ["firebolt", "ice_shard", "mana_shield"], "mage weapon and abilities")
+	check(ch.hp == 80 and ch.mp == 120 and ch.attributes.magic_attack == 18, "mage starting attributes")
+	check(ch.weapon == "" and ch.equipment.is_empty() and ch.abilities == ["firebolt", "ice_shard", "mana_shield"], "a mage has bare hands and three spells")
 	check(is_equal_approx(ch.modifiers.quest_exp, 0.15) and is_equal_approx(ch.modifiers.cooldown_reduction, 0.08), "trait modifiers are applied")
 	check(ch.appearance == ELARA, "appearance is stored")
 	ch.attributes.hp = 1
@@ -350,29 +351,27 @@ func _test_character_creation() -> void:
 	print("Character creation")
 	await SceneManager.change_scene(SceneManager.CHARACTER_CREATION, 0.05)
 	var cc := get_tree().current_scene
-	check(cc.step == 0 and cc._name_edit.has_focus() and cc.class_id == "warrior", "creation opens on Class with the name focused")
+	check(cc.step == 0 and cc._name_edit.has_focus() and cc.class_id == "mage", "creation opens on the hero, a mage, with the name focused")
 	cc._on_next()
 	check(cc.step == 0 and cc._status.text != "", "Next is refused without a name")
 	cc._name_edit.text = "Elara"
 	cc._on_name_changed("Elara")
-	cc._hero_buttons.girl.pressed.emit()
-	cc._class_buttons.archer.pressed.emit()
 	for who: String in ["girl", "boy"]:
-		cc._choose_hero(who)
-		for id: String in Looks.WEAPONS:
-			cc._select_class(id)
-			var art: Texture2D = cc._figure._sprite.texture
-			check(art != null and art.resource_path.contains(who) and art.get_size() == Vector2(2560, 1024), "the large %s holds the %s's weapon" % [who, id])
-			cc._figure._process(0.3)
-			check(cc._figure.is_attacking() and cc._figure._sprite.frame > 0, "and shows the %s's attack" % id)
+		cc._hero_buttons[who].pressed.emit()
+		var art: Texture2D = cc._figure._sprite.texture
+		check(art != null and art.resource_path.contains("portrait_village/" + who) and art.get_size() == Vector2(2560, 1024), "the large %s wears worn-out clothes" % who)
+		cc._figure._process(0.3)
+		check(cc._figure.is_attacking() and cc._figure._sprite.frame > 0, "and throws a ball of light")
+	var shown: Array = cc._card.find_children("*", "Label", true, false).map(func(l): return l.text)
+	check(["Firebolt", "Ice Shard", "Mana Shield"].all(func(n): return n in shown), "the page shows the three first spells")
+	check(not shown.any(func(t): return "Staff" in t or "Difficulty" in t or "Attributes" in t), "and no weapon, class or numbers")
 	for width: float in [1280.0, 1635.0, 1000.0]:
 		cc.size = Vector2(width, 720)
 		cc._place_stage()
-		check(absf(cc._stage.position.x - (cc.LIST_RIGHT + width - cc.PANEL_WIDTH) / 2.0) <= 1.0, "the hero stands midway between the classes and the panel at %d" % width)
+		check(absf(cc._stage.position.x - (width - cc.PANEL_WIDTH) / 2.0) <= 1.0, "the hero stands in the middle of the free space at %d" % width)
 	cc.size = Vector2(1280, 720)
 	cc._choose_hero("girl")
-	cc._select_class("archer")
-	check(cc.class_id == "archer" and cc._figure.class_id == "archer" and cc._figure.hero == "girl" and cc.appearance == GameData.hero_look("girl"), "the girl takes up the bow")
+	check(cc._figure.hero == "girl" and cc.appearance == GameData.hero_look("girl"), "the girl is chosen")
 	cc._on_next()
 	check(cc.step == 1, "moves on to Traits")
 	for t in ["brave", "greedy", "agile"]:
@@ -391,10 +390,13 @@ func _test_character_creation() -> void:
 	var world := get_tree().current_scene
 	check(world.scene_file_path == SceneManager.WORLD, "Begin enters the world")
 	var ch := GameManager.character
-	check(ch.name == "Elara" and ch.class == "archer" and ch.traits == ["greedy", "agile"], "the created character is the one chosen")
+	check(ch.name == "Elara" and ch.class == "mage" and ch.traits == ["greedy", "agile"], "the created character is the one chosen")
 	check(InventoryManager.gold == CharacterFactory.STARTING_GOLD and InventoryManager.count(&"bread") == 3, "the starting kit is handed out")
 	check(EventManager.get_flag(&"prologue_started") == true, "the prologue has begun")
 	check(world.hud._dialogue.visible and get_tree().paused, "the opening narration plays and holds the world still")
+	# heroes from older saves keep their class: the tests from here on play an archer
+	GameManager.character = CharacterFactory.create("Elara", GameData.hero_look("girl"), "archer", ["greedy", "agile"])
+	world.player.refresh_gear()
 
 
 func _frames(n: int) -> void:
@@ -513,11 +515,27 @@ func _test_teen_mage(p: Player) -> void:
 	var home := p.position
 	ch["class"] = "mage"
 	ch.appearance = ch.appearance.duplicate()
-	ch.appearance.presentation = "masculine"
+	var look = ch.get("look")
+	ch.erase("look")
+	p.cooldowns.clear()
+	for who: Array in [["feminine", "girl"], ["masculine", "boy"]]:
+		ch.appearance.presentation = who[0]
+		for step: Array in [[1, "village"], [4, "village"], [5, "teen"], [50, "teen"]]:
+			ch.level = step[0]
+			p.refresh_gear()
+			check(p.rig.is_caster() and p.rig._hero.who == "%s_%s" % [step[1], who[1]] and p.rig._held.texture == null, "the %s at level %d: %s, bare hands" % [who[1], step[0], step[1]])
+			check(p.basic_attack(Vector2.DOWN) and p.rig.is_attacking(), "and can cast")
+			p.cooldowns.clear()
+			p.rig._swing = -1.0
+		ch.level = 4
+		check(not Looks.wear("robe"), "the robe waits for level 5")
+		ch.level = 5
+		check(Looks.opened_at(5).id == "robe" and Looks.wear("village") and Looks.current().id == "village", "and the old clothes can still be worn")
+		ch.erase("look")
+	await _frames(30)
 	p.refresh_gear()
 	p.cooldowns.clear()
 	p.buffs.clear()
-	check(p.rig.is_caster() and p.rig._hero.who == "teen_boy" and p.rig._held.texture == null, "the boy mage is the teen, with nothing in his hands")
 	check(p.try_next_weapon() == "" and p.rig.is_caster(), "and has no weapons to try")
 	var fly := func(kind: String) -> Array: return p._fx_parent().get_children().filter(func(n: Node) -> bool: return n is Projectile and n._sprite.texture.resource_path.contains(kind))
 	for dir: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT]:
@@ -557,7 +575,10 @@ func _test_teen_mage(p: Player) -> void:
 			var hp := p.hp()
 			var mp := p.mp()
 			p._invuln = 0.0
+			var evasion: float = ch.modifiers.get("evasion", 0.0)
+			ch.modifiers.evasion = 0.0  # no Agile evasion roll for this check
 			p.take_damage(12.0, p.position + Vector2(20, 0))
+			ch.modifiers.evasion = evasion
 			check(p.mp() < mp and p.hp() >= hp - 1, "and MP takes the blow")
 		await _frames(60)
 	p.buffs.clear()
@@ -580,6 +601,8 @@ func _test_teen_mage(p: Player) -> void:
 	foe.hp = foe_hp
 	ch["class"] = before["class"]
 	ch.appearance = before.appearance
+	if look != null:
+		ch.look = look
 	p.cooldowns.clear()
 	p.refresh_gear()
 

@@ -56,7 +56,7 @@ static func create(name: String, appearance: Dictionary, class_id: String, trait
 	var app := {}
 	for field in GameData.APPEARANCE_KEYS:
 		app[field] = str(appearance[field])
-	return {
+	var out := {
 		"name": clean_name(name),
 		"appearance": app,
 		"class": class_id,
@@ -69,10 +69,13 @@ static func create(name: String, appearance: Dictionary, class_id: String, trait
 		"mp": attributes.mp,
 		"move_speed": cls.move_speed,
 		"modifiers": trait_modifiers(trait_ids),
-		"weapon": cls.starting_weapon.id,
+		"weapon": cls.get("starting_weapon", {}).get("id", ""),
 		"abilities": cls.abilities.map(func(a): return a.id),
 		"location": "hometown",
 	}
+	if out.weapon == "":  # bare hands
+		out.equipment = {}
+	return out
 
 
 ## All traits' modifiers summed by name.

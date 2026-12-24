@@ -48,12 +48,14 @@ const WINDUP := 0.8  # the wind-up is a little faster than the follow-through
 ## lands the blow or lets the arrow go: down, up, side.
 const FIRST_FRAME := {
 	"boy_1": {"sword": [1, 1, 1], "bow": [1, 1, 1], "staff": [0, 0, 0], "daggers": [1, 0, 1], "mace": [1, 2, 2]},
-	"teen_boy": {"magic": [1, 1, 1]},
+	"teen_boy": {"magic": [1, 1, 1]}, "village_boy": {"magic": [1, 1, 1]},
+	"teen_girl": {"magic": [1, 1, 1]}, "village_girl": {"magic": [0, 1, 0]},
 	"girl_1": {"sword": [2, 0, 2], "bow": [1, 1, 1], "staff": [0, 0, 0], "daggers": [0, 1, 0], "mace": [0, 1, 1]},
 }
 const HIT_FRAME := {
 	"boy_1": {"sword": [3, 3, 3], "bow": [6, 6, 5], "staff": [2, 2, 2], "daggers": [2, 1, 2], "mace": [3, 4, 5]},
-	"teen_boy": {"magic": [3, 3, 3]},
+	"teen_boy": {"magic": [3, 3, 3]}, "village_boy": {"magic": [3, 3, 3]},
+	"teen_girl": {"magic": [3, 3, 3]}, "village_girl": {"magic": [2, 3, 2]},
 	"girl_1": {"sword": [4, 3, 4], "bow": [6, 5, 5], "staff": [2, 2, 2], "daggers": [1, 2, 1], "mace": [2, 3, 4]},
 }
 ## The skills with an animation of their own, for each kind of weapon.
