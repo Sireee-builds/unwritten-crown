@@ -1,12 +1,12 @@
 # Codex art request 6: the Kingdom of Valedorn
 
-You are painting art for **The Unwritten Crown**, a 2D dark fantasy action RPG made in Godot. The next map is a kingdom: a royal city with five lands around it. This file lists **95 images**: only what the game does not have yet. No monsters, no walking people, no attack effects, no item pictures and no menus: those are made elsewhere.
+You are painting art for **The Unwritten Crown**, a 2D dark fantasy action RPG made in Godot. The next map is a kingdom: a royal city with five lands around it. This file lists **118 images**: only what the game does not have yet. No monsters, no walking people, no attack effects, no item pictures and no menus: those are made elsewhere.
 
 ## Two steps
 
-**Step 1: 12 samples, marked ★ below.** Paint only these, make the preview sheet, and **stop**. The owner approves the look first.
+**Step 1: 15 samples, marked ★ below.** Paint only these, make the preview sheet, and **stop**. The owner approves the look first.
 
-**Step 2: the other 83.** Start only when the owner says "go on with step 2". Work through the sections in order and make a preview sheet after each one.
+**Step 2: the other 103.** Start only when the owner says "go on with step 2". Work through the sections in order and make a preview sheet after each one.
 
 ## Rules (read first)
 
@@ -17,6 +17,7 @@ You are painting art for **The Unwritten Crown**, a 2D dark fantasy action RPG m
    - buildings and nature: `assets/environments/greenfield/props/` (above all `cottage.png`, `windmill.png`, `hall.png`, `great_oak.png`, `ruin_tower.png`, `cliff_rock.png`)
    - the city's stone: `hero_source/kingdom_walls/p_gate.png`, `p_tower.png` and `p_wallall.png` (grey stone, dark red banners with a gold tree). These walls are finished: do not paint them again
    - rooms: `assets/codex/interiors/`; furniture: `assets/codex/furniture/`; ground: `assets/codex/ground/`; portraits: `assets/codex/portraits/`
+   - when a line says "not a copy of", open that picture for its quality and scale, and design something clearly different: players know the old one from the village
    - where it all goes: `docs/samples/kingdom_big_layout.png` (layout only, put together from old art)
 5. **Style:** detailed, grounded medieval dark fantasy pixel art. Hard pixel edges, clean dark outline, no blur, no soft glow around the object. Light comes from the upper left.
 6. **View:** the same as `cottage.png`: seen from the front and slightly above, standing upright, front side facing the viewer. Not isometric, not turned to the side.
@@ -50,6 +51,8 @@ You are painting art for **The Unwritten Crown**, a 2D dark fantasy action RPG m
 | IR-09 | `mine_cart.png` | 56×48 | a small iron-bound wooden cart full of grey ore, seen from the side |
 | IR-10 | `crystals.png` | 72×80 | a cluster of tall sharp crystals growing out of rock, **plain light grey-white**: the game colours them blue, red or purple |
 | IR-11 | `stalagmites.png` | 88×80 | a group of dark grey pointed cave rocks, wet and shiny |
+| IR-12 | `orc_totem.png` | 48×116 | a tall carved war totem: a broad orc face with heavy jaw and big lower tusks, a ram skull with horns on top, iron bands, dark red war paint. Not a goblin: no long ears, no green cloth |
+| IR-13 | `orc_banner.png` | 56×112 | a torn dark red war banner on a rough spear, painted in black with an orc's tusked skull above two crossed axes, iron chains at the ends of the crossbar |
 
 ## 3. Shadowfen: `batch6/props/`
 
@@ -62,6 +65,7 @@ You are painting art for **The Unwritten Crown**, a 2D dark fantasy action RPG m
 | SF-05 | `temple_front.png` | 232×196 | the front of a half-sunken ancient temple: cracked dark green stone, four columns, a dark doorway with steps, carvings of snakes, hanging roots |
 | SF-06 | `hooded_statue.png` | 56×112 | a tall weathered statue of a hooded figure holding a bowl in both hands, moss on the shoulders |
 | SF-07 | `brazier.png` | 40×64 | a black iron fire bowl on three legs with **pale white-grey flames**: the game colours them green, red or purple |
+| SF-08 | `witch_hut.png` | 152×156 | a crooked old hut on stilts of twisted roots, mossy sagging roof, one round window with a sickly green light, dried herbs, bone charms and small bottles hanging from the eaves, a black pot by the door |
 
 ## 4. Ashenfall: `batch6/props/`
 
@@ -118,6 +122,10 @@ Final size 1024×1024 (not times 4). Seen from straight above, **seamless on all
 | CB-09 | `spellbook_shop.png` | 144×156 | the spellbook shop: old dark stone with a round corner tower and star-shaped window, midnight blue roof, a hanging sign with a carved open book |
 | CB-10 | `guild_hall.png` | 208×172 | a strong hall of stone and heavy timber, crossed sword and staff above a wide double door, shields on the wall, two torches |
 | CB-11 | `tavern.png` | 176×156 | a big friendly inn: two timber floors, warm lit windows, beer barrels beside the door, a hanging sign with a carved mug |
+| CB-12 ★ | `city_forge.png` | 184×152 | the royal city's great forge, much bigger and richer than `forge.png`: thick grey stone walls, slate-blue roof, two tall chimneys, an open front with a roaring furnace, a huge iron hammer and anvil inside, racks of finished swords, a hanging sign with a carved hammer and anvil |
+| CB-13 | `town_house_red.png` | 124×140 | a neat city home with a new design, not a copy of `house_tile.png`: grey stone ground floor, white plaster and dark timber above, red tiled roof with one small roof window, blue shutters, an iron lantern by the door |
+| CB-14 | `town_house_straw.png` | 128×136 | a well-kept older city home with a new design, not a copy of `house_stone.png`: round stone corner, thick trimmed straw roof with a patterned ridge, a green round-topped door, ivy on one side |
+| CB-15 | `town_house_small.png` | 104×120 | a small, narrow craftsman's home with a new design, not a copy of `cottage.png`: brick and timber, steep brown shingle roof, one chimney, a wooden bench under the window, a washing line hook on the wall |
 
 ## 8. Street props: `batch6/props/`
 
@@ -128,8 +136,27 @@ Final size 1024×1024 (not times 4). Seen from straight above, **seamless on all
 | CS-03 | `royal_banner.png` | 40×104 | a long dark red banner with the gold tree of `p_gate.png` on an iron pole |
 | CS-04 | `hedge.png` | 80×40 | a neat square-cut green hedge for the castle garden. Its left and right ends fit together |
 | CS-05 | `stone_steps.png` | 144×64 | broad pale stone steps leading up to the castle door, a low wall on each side |
+| CS-06 | `market_stall_1.png` | 120×100 | a rich city market stall with a new design, not a copy of `stall_red.png`: carved dark wood posts, a dark red and gold cloth roof with a scalloped edge, neat trays of fruit, bread and cheese, a brass scale |
+| CS-07 | `market_stall_2.png` | 120×100 | a foreign trader's stall with a new design, not a copy of `stall_slate.png`: a deep blue and silver cloth roof, folded silks, spice bowls, small carpets, hanging brass lamps |
 
-## 9. Rooms you can enter: `batch6/interiors/`
+## 9. Treasure chests, one kind for each region: `batch6/props/`
+
+| No. | File | In-game size | Draws |
+|---|---|---|---|
+| CH-01 | `chest_fields.png` | 36×34 | a sturdy farm chest of honey-coloured oak with iron bands, a carved wheat sheaf on the lock plate, a bit of straw caught in the hinges. Closed |
+| CH-02 | `chest_fields_open.png` | 36×34 | **the same chest with its lid open**, dark and empty inside, exactly the same size and place in the picture as the closed one, like `chest.png` and `chest_open.png` |
+| CH-03 | `chest_mountain.png` | 36×34 | a heavy miner's chest of dark steel plates and thick rivets, frost on the edges, blue-white crystals set in the corners. Closed |
+| CH-04 | `chest_mountain_open.png` | 36×34 | **the same chest with its lid open**, dark and empty inside, exactly the same size and place in the picture as the closed one, like `chest.png` and `chest_open.png` |
+| CH-05 | `chest_swamp.png` | 36×34 | an old chest of black-green swollen wood with moss and small mushrooms, tarnished bronze bands shaped like snakes, a snake-head lock. Closed |
+| CH-06 | `chest_swamp_open.png` | 36×34 | **the same chest with its lid open**, dark and empty inside, exactly the same size and place in the picture as the closed one, like `chest.png` and `chest_open.png` |
+| CH-07 | `chest_ash.png` | 36×34 | a chest of black volcanic rock and scorched iron, short horns on the corners, thin glowing orange cracks, a demon-face lock. Closed |
+| CH-08 | `chest_ash_open.png` | 36×34 | **the same chest with its lid open**, dark and empty inside, exactly the same size and place in the picture as the closed one, like `chest.png` and `chest_open.png` |
+| CH-09 | `chest_crown.png` | 36×34 | a chest of cracked white marble and dull gold, a broken crown on the lock, small purple crystals growing from one corner. Closed |
+| CH-10 | `chest_crown_open.png` | 36×34 | **the same chest with its lid open**, dark and empty inside, exactly the same size and place in the picture as the closed one, like `chest.png` and `chest_open.png` |
+| CH-11 ★ | `chest_city.png` | 36×34 | a royal chest of polished dark red wood and bright gold, the gold tree of `p_gate.png` on the front, a crown-shaped lock. Closed |
+| CH-12 ★ | `chest_city_open.png` | 36×34 | **the same chest with its lid open**, dark and empty inside, exactly the same size and place in the picture as the closed one, like `chest.png` and `chest_open.png` |
+
+## 10. Rooms you can enter: `batch6/interiors/`
 
 Final size 1792×1152 (not times 4). **Exactly the same layout as `assets/codex/interiors/room_hall.png`**: same wall height, same outer wall, same gap for the door in the middle of the bottom edge. Empty rooms: no furniture and no people, except what is part of the wall. The game adds the rest.
 
@@ -144,7 +171,7 @@ Final size 1792×1152 (not times 4). **Exactly the same layout as `assets/codex/
 | RM-07 | `room_guild.png` | stone floor, weapons and hunting trophies on the back wall, a large faded map, shields, two torches |
 | RM-08 | `room_books.png` | dark blue-green floor tiles with a star pattern, the back wall full of old books up to the ceiling, blue candles. Also used as the castle library |
 
-## 10. Furniture: `batch6/furniture/`
+## 11. Furniture: `batch6/furniture/`
 
 | No. | File | In-game size | Draws |
 |---|---|---|---|
@@ -161,8 +188,10 @@ Final size 1792×1152 (not times 4). **Exactly the same layout as `assets/codex/
 | FU-11 | `alchemy_table.png` | 88×68 | a table with glass flasks, coloured liquids, a small burner, herbs and a mortar |
 | FU-12 | `book_stand.png` | 40×60 | a carved stand with a large open spellbook, faint blue signs on the pages. No readable letters |
 | FU-13 | `tavern_bar.png` | 152×72 | a long wooden bar with mugs, a beer tap and small barrels behind it |
+| FU-14 | `royal_bed.png` | 96×116 | a grand four-poster bed: carved dark wood and gold, tied-back dark red velvet curtains, white fur blanket, the gold tree on the headboard |
+| FU-15 | `royal_wall_banner.png` | 40×80 | a dark red wall banner with gold fringe and the gold tree of `p_gate.png`, on a gold-tipped rod. No pole below it |
 
-## 11. Portraits: `batch6/portraits/`
+## 12. Portraits: `batch6/portraits/`
 
 Final size 1024×1024 (not times 4). Head and shoulders, the face large and in the middle with all headgear inside the picture, a dark, quiet background, like the portraits already in the game.
 

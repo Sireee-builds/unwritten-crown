@@ -81,19 +81,19 @@ Nine main quests are already listed in the game under Quests, Upcoming, and open
 
 ## Building it, step by step
 
-Each step ends with a version you can play and check. Codex paints the 95 props, grounds, buildings, rooms, furniture and portraits that are missing (`docs/CODEX_ASSETS_PROMPT_6.md`); much of Greenfield's art is used again. PixelLab makes the monsters, people, attack effects, item pictures, menus and things to gather. The credit numbers are rough guesses for PixelLab, added up from the art list. You get an exact number, and samples, before each step.
+Each step ends with a version you can play and check. Codex paints the 118 props, chests, grounds, buildings, rooms, furniture and portraits that are missing (`docs/CODEX_ASSETS_PROMPT_6.md`); much of Greenfield's art is used again. PixelLab makes the monsters, people, attack effects, item pictures, menus and things to gather. The credit numbers are rough guesses for PixelLab, added up from the art list. You get an exact number, and samples, before each step.
 
 | Step | What you get | Credits, roughly |
 |---|---|---|
-| 1. Samples | Twelve paintings by Codex (`docs/CODEX_ASSETS_PROMPT_6.md`), then one monster per land | 10 |
+| 1. Samples | Fifteen paintings by Codex (`docs/CODEX_ASSETS_PROMPT_6.md`), then one monster per land | 10 |
 | 2. Royal Fields | The first big land, seven monsters with its boss, quests from 30 | 110 |
-| 3. The city, outside | Streets, castle front, market, houses, people walking about | 35 |
+| 3. The city, outside | Streets, castle front, market, houses, new people walking about | 105 |
 | 4. Inside | Castle rooms, shops, guild, tavern, cells, the king and the shopkeepers | 170 |
 | 5. Ironridge | One land, seven monsters with its boss | 110 |
 | 6. Shadowfen and the escape | One land, seven monsters with its boss, the truth | 110 |
 | 7. Ashenfall | One land, seven monsters with its boss | 110 |
 | 8. The Forgotten Crownlands and the ending | One land, six monsters with the last boss, the three endings | 95 |
-| **All together** | | **about 750, at most 940** |
+| **All together** | | **about 820, at most 1020** |
 
 ## To decide before step 1
 

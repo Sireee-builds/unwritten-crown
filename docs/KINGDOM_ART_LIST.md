@@ -8,21 +8,22 @@ Written by `tools/kingdom_list.py`. The story and the quests are in `docs/KINGDO
 
 | Drawn by | What | How many |
 |---|---|---|
-| Codex | Props for the five lands | 37 |
+| Codex | Props for the five lands | 40 |
 | Codex | Pathways and grounds, for the city and the lands | 9 |
-| Codex | City buildings | 11 |
-| Codex | Street props | 5 |
+| Codex | City buildings | 15 |
+| Codex | Street props | 7 |
+| Codex | Treasure chests: six kinds, each closed and open | 12 |
 | Codex | Rooms you can enter | 8 |
-| Codex | Furniture | 13 |
+| Codex | Furniture | 15 |
 | Codex | Portraits, with the Goblin Lord and the Tax Collector | 12 |
-| **Codex** | **All together** | **95** |
+| **Codex** | **All together** | **118** |
 | PixelLab | Monsters, with 4 mini-bosses and 5 bosses | 34 |
-| PixelLab | People who walk and talk | 12 |
+| PixelLab | People who walk and talk | 16 |
 | PixelLab | Attack effects | 20 |
 | PixelLab | Item pictures | 39 |
 | PixelLab | Menus, map and story pictures | 17 |
 | PixelLab | Things to gather | 5 |
-| **PixelLab** | **All together** | **127** |
+| **PixelLab** | **All together** | **131** |
 
 ## PixelLab credits
 
@@ -44,12 +45,12 @@ Greenfield's monsters cost 4 to 7 credits each. These are counted at 9 because t
 | What | Credits |
 |---|---|
 | Monsters and bosses | 425 |
-| People who walk and talk | 204 |
+| People who walk and talk | 272 |
 | Attack effects | 40 |
 | Item pictures | 39 |
 | Menus, map and story pictures | 34 |
 | Things to gather | 8 |
-| **All together** | **about 750, at most 940** |
+| **All together** | **about 820, at most 1020** |
 
 You get samples and an exact number before each part. Sound is separate (VARCO credits): about 500 for monster voices and about 600 for six pieces of music.
 
@@ -161,7 +162,7 @@ White ruins, broken statues and purple light. Lies south-east, opened by the sto
 | FC-M5 | Royal Executioner | 49–50 | Slow, strong | 2,540–2,590 | 105–107 | Huge axe |
 | FC-M6 | **The Forgotten King** | 50 | BOSS | 31,830 | 178 | Royal execution, shockwave, calls shadows, King's Judgment, three stages |
 
-## Painted by Codex: 95
+## Painted by Codex: 118
 
 What each picture shows and its size is in `docs/CODEX_ASSETS_PROMPT_6.md`.
 
@@ -175,7 +176,7 @@ What each picture shows and its size is in `docs/CODEX_ASSETS_PROMPT_6.md`.
 | RF-04 | Toll gate |
 | RF-05 | Bandits' banner |
 
-### Props for Ironridge: 11
+### Props for Ironridge: 13
 
 | No. | What |
 |---|---|
@@ -190,8 +191,10 @@ What each picture shows and its size is in `docs/CODEX_ASSETS_PROMPT_6.md`.
 | IR-09 | Mine cart |
 | IR-10 | Crystals |
 | IR-11 | Stalagmites |
+| IR-12 | Orc totem |
+| IR-13 | Orc war banner |
 
-### Props for Shadowfen: 7
+### Props for Shadowfen: 8
 
 | No. | What |
 |---|---|
@@ -202,6 +205,7 @@ What each picture shows and its size is in `docs/CODEX_ASSETS_PROMPT_6.md`.
 | SF-05 | Sunken temple |
 | SF-06 | Hooded statue |
 | SF-07 | Brazier |
+| SF-08 | Witch's hut |
 
 ### Props for Ashenfall: 6
 
@@ -241,7 +245,7 @@ What each picture shows and its size is in `docs/CODEX_ASSETS_PROMPT_6.md`.
 | GR-08 | Lava |
 | GR-09 | White marble floor |
 
-### City buildings: 11
+### City buildings: 15
 
 | No. | What |
 |---|---|
@@ -256,8 +260,12 @@ What each picture shows and its size is in `docs/CODEX_ASSETS_PROMPT_6.md`.
 | CB-09 | Spellbook shop |
 | CB-10 | Adventurers Guild |
 | CB-11 | Tavern |
+| CB-12 | The Great Forge |
+| CB-13 | House, red roof |
+| CB-14 | House, straw roof |
+| CB-15 | Small house |
 
-### Street props: 5
+### Street props: 7
 
 | No. | What |
 |---|---|
@@ -266,6 +274,25 @@ What each picture shows and its size is in `docs/CODEX_ASSETS_PROMPT_6.md`.
 | CS-03 | Royal banner on a pole |
 | CS-04 | Trimmed hedge |
 | CS-05 | Castle steps |
+| CS-06 | Market stall 1 |
+| CS-07 | Market stall 2 |
+
+### Treasure chests, one kind for each region: 12
+
+| No. | What |
+|---|---|
+| CH-01 | Royal Fields: chest, closed |
+| CH-02 | Royal Fields: chest, open |
+| CH-03 | Ironridge: chest, closed |
+| CH-04 | Ironridge: chest, open |
+| CH-05 | Shadowfen: chest, closed |
+| CH-06 | Shadowfen: chest, open |
+| CH-07 | Ashenfall: chest, closed |
+| CH-08 | Ashenfall: chest, open |
+| CH-09 | Forgotten Crownlands: chest, closed |
+| CH-10 | Forgotten Crownlands: chest, open |
+| CH-11 | Valedorn, the city: chest, closed |
+| CH-12 | Valedorn, the city: chest, open |
 
 ### Rooms you can enter: 8
 
@@ -280,7 +307,7 @@ What each picture shows and its size is in `docs/CODEX_ASSETS_PROMPT_6.md`.
 | RM-07 | Guild hall, inside |
 | RM-08 | Spellbook shop, inside |
 
-### Furniture: 13
+### Furniture: 15
 
 | No. | What |
 |---|---|
@@ -297,6 +324,8 @@ What each picture shows and its size is in `docs/CODEX_ASSETS_PROMPT_6.md`.
 | FU-11 | Potion maker's table |
 | FU-12 | Spellbook on a stand |
 | FU-13 | Tavern bar |
+| FU-14 | Royal bed |
+| FU-15 | Royal wall banner |
 
 ### Portraits: 12
 
@@ -317,7 +346,7 @@ What each picture shows and its size is in `docs/CODEX_ASSETS_PROMPT_6.md`.
 
 ## Made with PixelLab, besides the monsters
 
-### People who walk and talk: 12
+### People who walk and talk: 16
 
 | No. | What |
 |---|---|
@@ -333,6 +362,10 @@ What each picture shows and its size is in `docs/CODEX_ASSETS_PROMPT_6.md`.
 | PE-10 | Tavern keeper |
 | PE-11 | Noble man |
 | PE-12 | Noble woman |
+| PE-13 | City man |
+| PE-14 | City woman |
+| PE-15 | Old city man |
+| PE-16 | Market woman |
 
 ### Attack effects of monsters and bosses: 20
 
@@ -435,9 +468,9 @@ What each picture shows and its size is in `docs/CODEX_ASSETS_PROMPT_6.md`.
 | UI-16 | Ending picture: share the crown |
 | UI-17 | Ending picture: break the crown |
 
-## Used again, so not drawn: 186
+## Used again, so not drawn: 172
 
-The same picture can serve in more than one land; then it is counted in each. Pictures of all of it, in the colours it gets there: `docs/samples/kingdom_reuse_lands_1.png`, `_lands_2.png`, `_city.png` and `_furniture.png` (drawn by `tools/kingdom_reuse.py`).
+The same picture can serve in more than one land; then it is counted in each. A number that is missing gets a new design instead. Pictures of all of it, in the colours it gets there: `docs/samples/kingdom_reuse_lands_1.png`, `_lands_2.png`, `_city.png` and `_furniture.png` (drawn by `tools/kingdom_reuse.py`).
 
 ### Royal Fields: 37
 
@@ -481,7 +514,7 @@ The same picture can serve in more than one land; then it is counted in each. Pi
 | 36 | Cooking pot | `cook_pot` |
 | 37 | Stolen goods | `camp_loot` |
 
-### Ironridge: 29
+### Ironridge: 27
 
 | No. | Used as | Picture we have |
 |---|---|---|
@@ -509,13 +542,11 @@ The same picture can serve in more than one land; then it is counted in each. Pi
 | 59 | Orc camp: cage | `camp_cage` |
 | 60 | Orc camp: war drum | `camp_drum` |
 | 61 | Orc camp: skulls | `camp_skulls` |
-| 62 | Orc camp: totem | `totem` |
 | 63 | Orc camp: spikes | `spikes` |
 | 64 | Orc camp: weapons | `goblin_rack` |
-| 65 | Orc camp: banner | `goblin_banner` |
 | 66 | Troll Chief's throne | `camp_throne` |
 
-### Shadowfen: 17
+### Shadowfen: 16
 
 | No. | Used as | Picture we have |
 |---|---|---|
@@ -530,7 +561,6 @@ The same picture can serve in more than one land; then it is counted in each. Pi
 | 75 | Thorns | `thorns` |
 | 76 | Rotten log | `giant_log` |
 | 77 | Graves | `graves` |
-| 78 | Witch's hut | `fishing_hut` |
 | 79 | Wooden walkway | `dock` |
 | 80 | Wraith's altar | `altar` |
 | 81 | Temple arch | `ruin_arch` |
@@ -567,7 +597,7 @@ The same picture can serve in more than one land; then it is counted in each. Pi
 | 102 | Soldiers' graves | `graves` |
 | 103 | Battlefield wagon | `broken_wagon` |
 
-### The city: 27
+### The city: 20
 
 | No. | Used as | Picture we have |
 |---|---|---|
@@ -575,13 +605,7 @@ The same picture can serve in more than one land; then it is counted in each. Pi
 | 105 | City wall | `p_wallall` |
 | 106 | City wall, side | `p_side` |
 | 107 | City tower | `p_tower` |
-| 108 | House, red roof | `house_tile` |
-| 109 | House, straw roof | `house_stone` |
-| 110 | Small house | `cottage` |
-| 111 | The great forge | `forge` |
 | 112 | The church | `hall` |
-| 113 | Market stall 1 | `stall_red` |
-| 114 | Market stall 2 | `stall_slate` |
 | 115 | Street lamp | `lamp` |
 | 116 | Well | `well` |
 | 117 | Bench | `bench` |
@@ -597,18 +621,14 @@ The same picture can serve in more than one land; then it is counted in each. Pi
 | 127 | Flowers 3 | `blooms_2` |
 | 128 | Flowers 4 | `blooms_3` |
 | 129 | Foxgloves | `foxgloves` |
-| 130 | Treasure chest | `chest` |
 
-### People in the city: 6
+### People in the city: 3
 
 | No. | Used as | Picture we have |
 |---|---|---|
 | 131 | Royal swordsman | `sword` |
 | 132 | Royal guard | `guard` |
 | 133 | Royal rider | `rider` |
-| 134 | Townswoman 1 | `villager_1` |
-| 135 | Townsman | `villager_2` |
-| 136 | Townswoman 2 | `villager_3` |
 
 ### Rooms: 8
 
@@ -623,12 +643,12 @@ The same picture can serve in more than one land; then it is counted in each. Pi
 | 143 | Church | `room_hall` |
 | 144 | Hunter's house | `room_lodge` |
 
-### Furniture: 29
+### Furniture: 28
 
 | No. | Used as | Picture we have |
 |---|---|---|
 | 145 | Bed | `bed` |
-| 146 | Royal bed | `bed_double` |
+| 146 | Double bed | `bed_double` |
 | 147 | Royal chair | `elder_chair` |
 | 148 | Chair | `chair` |
 | 149 | Stool | `stool` |
@@ -655,7 +675,6 @@ The same picture can serve in more than one land; then it is counted in each. Pi
 | 170 | Green rug | `rug_green` |
 | 171 | Bear rug | `pelt_rug` |
 | 172 | Antlers | `trophy_antlers` |
-| 173 | Wall banner | `wall_banner` |
 
 ### Grounds: 13
 
