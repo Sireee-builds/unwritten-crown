@@ -17,7 +17,7 @@ import gzip, hashlib, json, os, re, shutil, struct, subprocess, sys
 from PIL import Image
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE = "https://unwrittencrown.vercel.app/"
+SITE = "https://unwrittencrown.sirebuilds.com/"
 TITLE = "The Unwritten Crown"
 ABOUT = ("A 2D dark fantasy action RPG in your browser, on a computer or a phone. "
          "Rise from a poor villager of Ashbrook to a mage of Greenfield.")

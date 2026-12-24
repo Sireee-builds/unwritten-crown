@@ -135,7 +135,10 @@ func _ready() -> void:
 	_update_area(true)
 	if not EventManager.get_flag(&"prologue_intro_seen"):
 		EventManager.set_flag(&"prologue_intro_seen")
-		hud.narrate("Prologue", _intro_pages(), [["Teach me", hud.start_tutorial], ["I know how to play", hud.close_dialogue]])
+		if TestHero.on():
+			hud.ask_test_path()
+		else:
+			hud.narrate("Prologue", _intro_pages(), [["Teach me", hud.start_tutorial], ["I know how to play", hud.close_dialogue]])
 	else:
 		hud.toast("Welcome back, %s." % GameManager.character.get("name", "traveller"))
 	if player.rig.is_hero() and not player.rig.is_caster() and not InputManager.touch:

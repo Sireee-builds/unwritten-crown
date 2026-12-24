@@ -38,6 +38,8 @@ func begin_story(new_character: Dictionary) -> void:
 	reset_state()
 	character = new_character
 	CharacterFactory.grant_starting_kit()
+	if TestHero.on():
+		TestHero.grow()
 	EventManager.set_flag(&"prologue_started")
 	story_started.emit()
 	SceneManager.change_scene(SceneManager.WORLD)
