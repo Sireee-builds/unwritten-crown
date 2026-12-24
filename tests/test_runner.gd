@@ -2503,7 +2503,7 @@ func _test_test_hero() -> void:
 		var here: Array = Progression.nodes().values().filter(func(n: Dictionary) -> bool: return n.kind != "stat" and n.get("path", path) == path)
 		var unknown := here.filter(func(n: Dictionary) -> bool: return Progression.tree_rank(n.id) == 0 and not Progression.knows(n.id)).map(func(n: Dictionary) -> String: return n.id)
 		check(Progression.level() == 50 and unknown.is_empty() and Progression.points() >= 0, "%s: level 50 with every skill %s, %d points over" % [path, str(unknown), Progression.points()])
-		check(not "" in Progression.loadout(), "its strongest skills on the keys %s" % str(Progression.loadout()))
+		check(not "" in Progression.loadout() and not Progression.waiting(), "nothing left to choose, its strongest skills on the keys %s" % str(Progression.loadout()))
 		check(Looks.current().level == 50 and Equipment.worn().size() == 8 and Equipment.worn().values().all(func(id: String) -> bool: return int(GameData.item(id).level) >= 22), "in the last look and the best gear %s" % str(Equipment.worn()))
 	var missing := []
 	for id: String in GameData.item_ids():

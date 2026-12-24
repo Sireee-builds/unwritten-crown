@@ -16,7 +16,8 @@ static func on() -> bool:
 		_asked = true
 		_on = "--test-hero" in OS.get_cmdline_user_args()
 		if OS.has_feature("web"):
-			_on = JavaScriptBridge.get_interface("testHero") != null
+			var page: Variant = JavaScriptBridge.get_interface("testHero")
+			_on = page != null and int(page.level) > 0
 	return _on
 
 
@@ -52,6 +53,7 @@ static func take_path(path: String) -> void:
 				Progression.learn(n.id)
 	var own := order.filter(func(n: Dictionary) -> bool: return n.kind == "skill" and n.get("path", "") == path and Progression.knows(n.id))
 	ch.loadout = own.slice(-Progression.SLOTS).map(func(n: Dictionary) -> String: return n.id)  # the strongest on the keys
+	Progression.choose_signature(ch.loadout[-1])
 	var best := {}
 	for id: String in GameData.item_ids():
 		if Equipment.refusal(id) == "" and InventoryManager.count(StringName(id)) + int(Equipment.item_in(GameData.item(id).slot) == id) > 0:
