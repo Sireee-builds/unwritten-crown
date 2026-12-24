@@ -21,31 +21,33 @@ Clues already in the game: the red cloth in the cart, the nameless grave, the ca
 
 ## The map
 
-About twice the size of Greenfield. Its west edge joins the east edge of Greenfield: the king's road runs from Ashbrook's east gate to the border, and the tax collectors walk it. A sample of the layout: `docs/samples/kingdom_layout.png` (drawn by `tools/kingdom_sample.py`; not in the game).
+About ten times the size of Greenfield: the city alone is as big as Greenfield, and each of the five lands is about twice as big. Its west edge joins the east edge of Greenfield: the king's road runs from Ashbrook's east gate to the border, and the tax collectors walk it. Each land is its own download, fetched when the hero first walks there. A sample of the layout: `docs/samples/kingdom_big_layout.png` (drawn by `tools/kingdom_sample.py`; not in the game).
 
 ```
-                 ASHENFALL (43-47)
+                 ASHENFALL (42-46)
               volcanoes, ash, lava rivers
                          |
- ROYAL FIELDS (30-33) --- VALEDORN --- IRONRIDGE (33-37)
+ ROYAL FIELDS (30-34) --- VALEDORN --- IRONRIDGE (34-38)
  farms, mills, the        the city     mountains, mines
  road from Ashbrook      |                    .
                          |                    .
-                 SHADOWFEN (37-41)     THE FORGOTTEN CROWNLANDS (47-50)
+                 SHADOWFEN (38-42)     THE FORGOTTEN CROWNLANDS (46-50)
                  swamp, dead trees     ruins, opened late by a story quest
 ```
 
 ### Lands and monsters
 
-| Land | Level | Looks like | Monsters | Boss |
-|---|---|---|---|---|
-| Royal Fields | 30–33 | Gold wheat, stone bridges, windmills | Bandit, Bandit Archer, Field Hound | Bandit Captain |
-| Ironridge | 33–37 | Grey cliffs, snow on top, mine rails | Rock Beetle, Mountain Wolf, Orc Fighter, Mountain Troll | Ironhide Troll Chief |
-| Shadowfen | 37–41 | Green fog, black water, sunken temples | Swamp Leech, Skeleton Warrior, Undead Knight, Shadow Assassin | The Swamp Wraith |
-| Ashenfall | 43–47 | Black rock, lava, burnt fortresses | Ember Slime, Fire Wolf, Lava Golem, Infernal Knight | The Flame Tyrant |
-| Forgotten Crownlands | 47–50 | White ruins, broken statues, purple light | Ancient Guardian, Corrupted Knight, Fallen Champion | The Forgotten King |
+Every land has five places, five kinds of monsters, a mini-boss and a boss. The full list, with each monster's level, health and strength and every prop to be drawn, is in `docs/KINGDOM_ART_LIST.md` (written by `tools/kingdom_list.py`).
 
-Levels 41 to 43 are played in the city and at home, after the truth comes out.
+| Land | Level | Looks like | Boss |
+|---|---|---|---|
+| Royal Fields | 30–34 | Gold wheat, stone bridges, windmills | Bandit Captain (34) |
+| Ironridge | 34–38 | Grey cliffs, snow on top, mine rails | Ironhide Troll Chief (38) |
+| Shadowfen | 38–42 | Green fog, black water, sunken temples | The Swamp Wraith (42) |
+| Ashenfall | 42–46 | Black rock, lava, burnt fortresses | The Flame Tyrant (46) |
+| Forgotten Crownlands | 46–50 | White ruins, broken statues, purple light | The Forgotten King (50) |
+
+There are monsters for every level from 30 to 50. A land keeps its level; it does not grow with the hero.
 
 ## The city
 
@@ -79,20 +81,19 @@ Nine main quests are already listed in the game under Quests, Upcoming, and open
 
 ## Building it, step by step
 
-Each step ends with a version you can play and check. The credit numbers are rough guesses for PixelLab. You get an exact number, and samples, before each step.
+Each step ends with a version you can play and check. The credit numbers are rough guesses for PixelLab, added up from the art list. You get an exact number, and samples, before each step.
 
 | Step | What you get | Credits, roughly |
 |---|---|---|
-| 1. Samples | One picture each of the city wall, the castle, a shop and one monster per land | 15 |
-| 2. The city, outside | Walls, gates, streets, castle front, market, houses, people walking about | 150 |
-| 3. Inside | Castle rooms, shops, guild, tavern, cells, the king and the shopkeepers | 200 |
-| 4. Royal Fields and Ironridge | Two lands, seven monsters, two bosses, quests 30–37 | 250 |
-| 5. Shadowfen and the escape | One land, four monsters, one boss, quests 37–41, the truth | 160 |
-| 6. Ashenfall | One land, four monsters, one boss, quests 43–47 | 160 |
-| 7. The Forgotten Crownlands and the ending | One land, three monsters, the last boss, the three endings | 170 |
-| **All together** | | **about 1,100** |
-
-The level 10 outfits and the later spells of the Archmage and the Necromancer are separate, and are better done before step 4, because the monsters there expect them.
+| 1. Samples | One picture each of the castle, a city shop and one monster per land | 15 |
+| 2. Royal Fields | The first big land, seven monsters, its boss, quests from 30 | 150 |
+| 3. The city, outside | Streets, castle front, market, houses, people walking about | 200 |
+| 4. Inside | Castle rooms, shops, guild, tavern, cells, the king and the shopkeepers | 310 |
+| 5. Ironridge | One land, seven monsters, its boss | 160 |
+| 6. Shadowfen and the escape | One land, seven monsters, its boss, the truth | 155 |
+| 7. Ashenfall | One land, seven monsters, its boss | 155 |
+| 8. The Forgotten Crownlands and the ending | One land, seven monsters, the last boss, the three endings | 160 |
+| **All together** | | **about 1,300** |
 
 ## To decide before step 1
 

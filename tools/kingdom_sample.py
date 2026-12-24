@@ -4,39 +4,50 @@ it shows the layout, not the finished look.
 
     python3 tools/kingdom_sample.py
 
-Writes docs/samples/kingdom_plain.png. It is only a picture: nothing of it is in the
-game. docs/samples/kingdom_layout.png is the same with the names on it.
+Writes docs/samples/kingdom_big_layout.png. It is only a picture: nothing of it is in
+the game. One pixel of the drawing is about 5.7 of the game's, so the city is as big
+as Greenfield and each land about twice that.
 """
 import math
 import os
 import random
 
 import numpy as np
-from PIL import Image, ImageEnhance, ImageFilter
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 import gen_world as g
 
-W, H = 2592, 1665
+W, H = 3840, 2600
 WALLS = os.path.join(g.ROOT, "hero_source", "kingdom_walls")
 OUT = os.path.join(g.ROOT, "docs", "samples")
-CITY = (760, 440, 1840, 1300)  # inside its walls
+DX, DY = 560, 430  # where the city was drawn, and how far it moved for the bigger lands
+CITY = (760 + DX, 440 + DY, 1840 + DX, 1300 + DY)  # inside its walls
 MID = ((CITY[0] + CITY[2]) // 2, (CITY[1] + CITY[3]) // 2)
 FIELDS, ASH, RIDGE, FEN, CROWN = range(5)
-SITES = [(330, 800, FIELDS), (420, 300, FIELDS), (380, 1330, FIELDS), (1240, 60, ASH), (760, 60, ASH), (1750, 90, ASH), (2350, 420, RIDGE), (2360, 850, RIDGE),
-         (1150, 1600, FEN), (800, 1580, FEN), (1560, 1590, FEN), (2200, 1450, CROWN), (2450, 1560, CROWN)]
+SITES = [(300, 700, FIELDS), (300, 1300, FIELDS), (320, 1950, FIELDS), (800, 1300, FIELDS), (380, 200, FIELDS), (380, 2450, FIELDS), (1000, 1700, FIELDS),
+         (1200, 250, ASH), (1800, 250, ASH), (2350, 250, ASH), (1300, 640, ASH), (1900, 640, ASH), (2300, 600, ASH),
+         (3350, 300, RIDGE), (3400, 800, RIDGE), (2950, 700, RIDGE), (3500, 1250, RIDGE), (2900, 1250, RIDGE),
+         (1100, 2300, FEN), (1600, 2300, FEN), (2050, 2300, FEN), (1500, 2000, FEN), (2050, 2000, FEN),
+         (2950, 2050, CROWN), (3500, 2000, CROWN), (2850, 2420, CROWN), (3500, 2420, CROWN)]
+WEST, MIDX, EASTX, GATEY = CITY[0], 1300 + DX, CITY[2], 870 + DY
 ROADS = [  # the king's road comes in from the west, from Ashbrook
-    [(-20, 870), (180, 850), (420, 880), (600, 868), (760, 870)],
-    [(1300, 440), (1290, 330), (1220, 240), (1260, 120), (1330, 40)],
-    [(1840, 870), (1960, 860), (2100, 800), (2240, 830), (2400, 760), (2480, 640)],
-    [(1300, 1300), (1310, 1400), (1220, 1470), (1240, 1580)],
-    [(2100, 800), (2080, 960), (2150, 1120), (2130, 1260), (2220, 1400)],
-    [(420, 880), (400, 700), (430, 520), (400, 330)], [(420, 880), (380, 1060), (420, 1240), (380, 1400)],
+    [(-20, 1330), (260, 1300), (560, 1330), (900, 1290), (WEST, GATEY)],
+    [(560, 1330), (520, 1000), (600, 700), (500, 420), (560, 240)], [(560, 1330), (480, 1650), (560, 1950), (440, 2300)],
+    [(MIDX, CITY[1]), (1850, 700), (1700, 520), (1900, 330), (1800, 150)], [(1700, 520), (1400, 480), (1240, 300)], [(1900, 330), (2200, 380), (2380, 260)],
+    [(EASTX, GATEY), (2600, 1290), (2850, 1180), (3150, 1220), (3480, 1120)], [(2850, 1180), (2900, 850), (3150, 640), (3350, 420), (3560, 260)], [(3150, 640), (3500, 760)],
+    [(MIDX, CITY[3]), (1880, 1900), (1700, 2050), (1720, 2280), (1500, 2440)], [(1700, 2050), (1400, 2080), (1180, 2260)], [(1720, 2280), (2050, 2300)],
+    [(3150, 1220), (3180, 1500), (3080, 1750), (3150, 2000), (3350, 2150), (3560, 2320)], [(3150, 2000), (2850, 2100), (2760, 2350)],
 ]
-STREETS = [[(760, 870), (1840, 870)], [(1300, 760), (1300, 1300)], [(960, 700), (960, 1220)], [(1650, 700), (1650, 1220)],
-           [(960, 1100), (1650, 1100)], [(960, 700), (1650, 700)]]
-WHEAT = [(120, 960, 330, 1100), (90, 620, 330, 770), (130, 380, 320, 500), (140, 1300, 320, 1440)]
-SOIL = [(120, 1150, 300, 1240)]
-POOLS = [(980, 1500, 120, 46), (1440, 1480, 130, 50), (760, 1560, 110, 44), (1660, 1590, 120, 40), (1130, 1620, 90, 34)]
+STREETS = [[(x + DX, y + DY) for x, y in line] for line in ([(760, 870), (1840, 870)], [(1300, 760), (1300, 1300)], [(960, 700), (960, 1220)], [(1650, 700), (1650, 1220)],
+           [(960, 1100), (1650, 1100)], [(960, 700), (1650, 700)])]
+WHEAT = [(90, 480, 420, 640), (650, 880, 930, 1060), (110, 1000, 420, 1180), (130, 1440, 390, 1620), (650, 1500, 900, 1680), (120, 1840, 400, 1990), (640, 380, 860, 520), (140, 2200, 340, 2340)]
+SOIL = [(660, 1760, 860, 1850), (120, 700, 340, 790)]
+POOLS = [(1300, 2380, 170, 66), (1950, 2150, 150, 58), (1560, 2190, 110, 44), (2180, 2420, 150, 56), (1020, 2130, 130, 50), (1850, 2450, 130, 46), (1330, 1990, 110, 40), (2150, 1960, 110, 40)]
+RIVER = 1080
+PLACES = {"RF": [(1064, 1215), (260, 900), (560, 210), (280, 1740), (420, 2360)], "IR": [(2860, 1130), (3510, 740), (3540, 1080), (3180, 330), (3600, 250)],
+          "SF": [(1980, 1890), (1120, 2220), (1720, 2230), (2110, 2310), (1450, 2460)], "AF": [(1850, 720), (1230, 250), (2400, 230), (1960, 420), (1780, 130)],
+          "FC": [(3080, 1690), (2790, 2130), (3410, 2060), (2740, 2400), (3600, 2350)]}
+FONTS = ("Cinzel-Bold.woff2", "Inter-SemiBold.woff2")
 SCALE = 0.62  # of a prop's size in the game
 
 
@@ -80,14 +91,14 @@ def ground():
             lay((X > x0 + fine * 5) & (X < x1 + fine * 5) & (Y > y0 + fine * 5) & (Y < y1 + fine * 5), name, (1.15, 1.1, 1.0))
     # rivers of fire, and black water
     fire = np.abs(g.fbm2(X, Y, 170, 31, 2) - 0.5) * 2
-    hot = (land == ASH) & (fire < 0.045 * np.clip((CITY[1] - 120 - Y) / 170, 0, 1)) & (near(X, Y, ROADS) > 34) & (X > 700)
+    hot = (land == ASH) & (fire < 0.045 * np.clip((CITY[1] - 90 - Y) / 170, 0, 1)) & (near(X, Y, ROADS) > 34) & (X > 700)
     warm = np.asarray(Image.fromarray((hot * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(16)), np.float32) / 255
     for cx, cy, rx, ry in POOLS:
         e = np.hypot((X - cx) / rx, (Y - cy) / ry) + fine * 0.12
         lay(e < 1.12, "sand_shore", (0.6, 0.7, 0.55))
         lay(e < 1.0, "water_deep", (0.62, 0.95, 0.8))
-    bank = np.abs(X - (560 + 60 * np.sin(Y / 210) + 24 * np.sin(Y / 77)))  # the River Wend's sister
-    west = X < 740
+    bank = np.abs(X - (RIVER + 60 * np.sin(Y / 210) + 24 * np.sin(Y / 77)))  # the River Wend's sister
+    west = X < 1290
     lay((bank < 30) & west, "sand_shore")
     lay((bank < 22) & west, "water_deep")
     lay((bank < 12) & west, "water_shallow")
@@ -99,8 +110,8 @@ def ground():
     lay(inside, "grass_meadow", (1.05, 1.08, 1.0))
     street = near(X, Y, STREETS) + fine * 2
     lay(inside & (street < 21), "cobble", (1.08, 1.05, 1.02))
-    lay(inside & (np.hypot((X - 1300), (Y - 930) * 1.25) + fine * 3 < 128), "cobble", (1.2, 1.16, 1.1))
-    lay(inside & (np.abs(X - 1300) < 250) & (Y < 712), "flagstone_ruin", (1.35, 1.32, 1.28))
+    lay(inside & (np.hypot((X - MIDX), (Y - 930 - DY) * 1.25) + fine * 3 < 128), "cobble", (1.2, 1.16, 1.1))
+    lay(inside & (np.abs(X - MIDX) < 250) & (Y < 712 + DY), "flagstone_ruin", (1.35, 1.32, 1.28))
     light = 1.0 + (g.fbm2(X, Y, 300, 21) - 0.5) * 0.3
     out *= light[..., None]
     out[hot] = np.array([255, 150, 48], np.float32) * (0.75 + 0.5 * g.vnoise(X, Y, 6, 33)[hot])[:, None]
@@ -128,11 +139,13 @@ class Scene:
             self.cache[key] = im
         return self.cache[key]
 
+    dx = dy = 0
+
     def put(self, name, x, y, k=1.0, tint=(1, 1, 1), folder=g.PROPS_DIR, crop=None, layer=0):
         im = self.art(name, k * (SCALE / 4 if folder == g.PROPS_DIR else 1.0), tint, folder)
         if crop:
             im = im.crop(crop)
-        self.things.append((layer, y, x, im))
+        self.things.append((layer, y + self.dy, x + self.dx, im))
 
     def paint(self):
         shade = Image.new("L", self.img.size, 0)
@@ -148,7 +161,7 @@ class Scene:
 
 
 def walls(s):
-    x0, y0, x1, y1 = CITY
+    x0, y0, x1, y1 = 760, 440, 1840, 1300
     k = 0.46
     part = s.art("p_wallall", k, (1, 1, 1), WALLS)
     side = s.art("p_side", 0.42, (1, 1, 1), WALLS)
@@ -198,7 +211,7 @@ def city(s, rng):
 
 def lands(s, land, road, rng):
     x0, y0, x1, y1 = CITY
-    taken = [(548, 880, 110), (700, 880, 50)]
+    taken = [(1050, 1290, 130)] + [(x, y, 62) for spots in PLACES.values() for x, y in spots]
 
     def free(x, y, r):
         if not (10 < x < W - 10 and 30 < y < H - 4) or (x0 - 60 < x < x1 + 60 and y0 - 80 < y < y1 + 90):
@@ -209,7 +222,7 @@ def lands(s, land, road, rng):
             return False
         if any(math.hypot((x - cx) / (rx + 12), (y - cy) / (ry + 10)) < 1 for cx, cy, rx, ry in POOLS):
             return False
-        if abs(x - (560 + 60 * math.sin(y / 210) + 24 * math.sin(y / 77))) < 34 + r * 0.4 and x < 740:
+        if abs(x - (RIVER + 60 * math.sin(y / 210) + 24 * math.sin(y / 77))) < 34 + r * 0.4 and x < 1290:
             return False
         return all((x - a) ** 2 + (y - b) ** 2 > (r + c) ** 2 for a, b, c in taken)
 
@@ -218,27 +231,32 @@ def lands(s, land, road, rng):
         taken.append((x, y, r))
 
     ash, snow, fen, pale = (0.5, 0.44, 0.46), (1.18, 1.22, 1.3), (0.62, 0.8, 0.62), (1.18, 1.12, 1.3)
-    # landmarks
-    for name, x, y, k in (("farmhouse", 245, 590, 1.5), ("windmill", 380, 350 - 60, 1.7), ("farmhouse", 180, 930, 1.3), ("windmill", 80, 340, 1.5), ("farmhouse", 660, 1240, 1.2),
-                          ("cottage", 260, 1280, 1.2), ("windmill", 470, 1560, 1.6), ("haystack", 350, 1120, 1.3), ("haystack", 90, 800, 1.3), ("scarecrow", 400, 1020, 1.2),
-                          ("cart", 230, 830, 1.1), ("signpost", 80, 835, 1.4)):
-        set_at(name, x, y, k, 46)
-    for name, x, y, k in (("ruin_tower", 1080, 250, 1.6), ("ruin_tower", 1530, 215, 1.5), ("cave", 1360, 200, 1.4), ("ruin_wall", 960, 330, 1.3), ("ruin_arch", 880, 190, 1.3), ("cave", 1840, 210, 1.3)):
-        set_at(name, x, y, k, 56, ash)
-    for name, x, y, k in (("cave", 2480, 600, 1.8), ("cave", 2230, 620, 1.5), ("cart", 2420, 800, 1.2), ("camp_hut_a", 2330, 960, 1.3), ("camp_hut_b", 2480, 1010, 1.3), ("campfire", 2400, 1010, 1.2)):
-        set_at(name, x, y, k, 60)
-    for name, x, y, k in (("ruin_arch", 1040, 1440, 1.4), ("hut_ruin_0", 1360, 1610, 1.4), ("hut_ruin_1", 900, 1640, 1.3), ("altar", 1240, 1640 - 20, 1.3), ("giant_mushrooms", 1580, 1500, 1.4),
-                          ("giant_mushrooms", 830, 1480, 1.3), ("fishing_hut", 1540, 1640, 1.2)):
-        set_at(name, x, y, k, 50, fen)
-    for name, x, y, k in (("ruin_arch", 2220, 1390, 2.0), ("ruin_tower", 2430, 1440, 1.7), ("altar", 2330, 1560, 1.8), ("standing_stone", 2250, 1520, 1.6), ("standing_stone", 2410, 1530, 1.6),
-                          ("standing_stone", 2270, 1620, 1.6), ("standing_stone", 2400, 1625, 1.6), ("pillar", 2130, 1330, 1.7), ("pillar", 2310, 1340, 1.7), ("pillar_short", 2080, 1450, 1.7),
-                          ("ruin_wall", 2520, 1590, 1.6), ("pillar", 2120, 1550, 1.7), ("ruin_wall", 2060, 1610, 1.5)):
-        set_at(name, x, y, k, 42, pale)
+    # landmarks, at the five places of every land
+    near_by = {
+        "RF": [None, ("farmhouse", 1.6), ("windmill", 1.9), ("hut_ruin_0", 1.6), ("camp_gate", 1.5)], "IR": [("signpost", 1.6), ("cave", 1.9), ("camp_great_hut", 1.4), ("cliff_rock", 3.0), ("cave", 2.4)],
+        "SF": [("fishing_hut", 1.4), ("graves", 2.2), ("ruin_arch", 1.6), ("tent_1", 1.6), ("altar", 2.0)], "AF": [("ruin_wall", 1.8), ("cave", 2.0), ("ruin_tower", 1.9), ("bones", 2.4), ("ruin_arch", 2.0)],
+        "FC": [("standing_stone", 1.9), ("broken_wagon", 1.7), ("ruin_tower", 2.2), ("cave", 1.8), ("ruin_arch", 2.3)]}
+    tints = {"RF": (1, 1, 1), "IR": (1.1, 1.12, 1.2), "SF": fen, "AF": ash, "FC": pale}
+    for code, spots in PLACES.items():
+        for (x, y), thing in zip(spots, near_by[code]):
+            if thing is None:  # the bridge is there already
+                continue
+            name, k = thing
+            s.put(name, x, y - 34, k, tints[code])
+    more = {FIELDS: ("farmhouse", "windmill", "haystack", "cottage", "haystack", "scarecrow", "cart"), ASH: ("ruin_wall", "ruin_tower", "bones", "boulders", "cave"),
+            RIDGE: ("cart", "camp_hut_a", "tent_0", "campfire", "boulders"), FEN: ("graves", "giant_mushrooms", "hut_ruin_1", "giant_mushrooms", "ruin_wall", "standing_stone"),
+            CROWN: ("pillar", "ruin_arch", "standing_stone", "ruin_wall", "pillar_short", "altar", "ruin_tower")}
+    by_land = {FIELDS: (1, 1, 1), ASH: ash, RIDGE: (1.1, 1.12, 1.2), FEN: fen, CROWN: pale}
+    for _ in range(900):
+        x, y = rng.uniform(60, W - 60), rng.uniform(80, H - 30)
+        kind = int(land[int(y), int(x)])
+        if rng.random() < (0.55 if kind == CROWN else 0.22) and free(x, y, 46):
+            set_at(rng.choice(more[kind]), x, y, rng.uniform(1.25, 1.6), 46, by_land[kind])
     # Ironridge: rows of crags, white on top
-    for _ in range(240):
-        x, y = rng.uniform(1900, W), rng.uniform(150, 1200)
+    for _ in range(700):
+        x, y = rng.uniform(2450, W), rng.uniform(100, 1650)
         if land[int(y), int(x)] == RIDGE and free(x, y, 40):
-            set_at("cliff_rock", x, y, rng.uniform(1.3, 2.5), 40, snow if y < 760 else (1.05, 1.06, 1.1))
+            set_at("cliff_rock", x, y, rng.uniform(1.3, 2.5), 40, snow if y < 620 else (1.05, 1.06, 1.1))
     grown = {FIELDS: (("oak_0", "oak_1", "oak_2", "autumn_oak"), 0.95, (1.1, 1.08, 0.95), 0.10), ASH: (("dead_tree", "dead_tree", "boulders", "rock"), 1.0, ash, 0.30),
              RIDGE: (("pine_0", "pine_1", "pine_2", "boulders"), 1.0, (1.05, 1.1, 1.15), 0.62), FEN: (("dead_tree", "willow", "pine_1", "willow", "mushrooms"), 1.05, fen, 0.62),
              CROWN: (("dead_tree", "pillar_short", "autumn_oak"), 1.0, pale, 0.14)}
@@ -250,7 +268,7 @@ def lands(s, land, road, rng):
             names, k, tint, chance = grown[int(land[int(py), int(px)])]
             if rng.random() < chance and free(px, py, 15):
                 set_at(rng.choice(names), px, py, k * rng.uniform(0.85, 1.15), 13, tint)
-    s.put("bridge", 548, 902, 1.35, layer=-1)
+    s.put("bridge", 1050, 1318, 1.5, layer=-1)
 
 
 def mist(img, land):
@@ -267,17 +285,45 @@ def mist(img, land):
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGB")
 
 
+def names(img):
+    """The names of the lands, their five places and where the boss waits."""
+    d = ImageDraw.Draw(img)
+    here = os.path.join(g.ROOT, "assets", "fonts")
+    big, mid, small = (ImageFont.truetype(os.path.join(here, f), n) for f, n in ((TITLE, 92), (TITLE, 48), (PLAIN, 34)))
+
+    def text(x, y, words, font, colour):
+        d.text((x, y), words, font=font, fill=colour, anchor="mm", stroke_width=7, stroke_fill=(16, 14, 18))
+
+    for name, level, x, y in (("Royal Fields", "Level 30 - 34", 420, 1130), ("Ironridge", "Level 34 - 38", 3230, 900), ("Shadowfen", "Level 38 - 42", 1580, 2040), ("Ashenfall", "Level 42 - 46", 1700, 290),
+                              ("Forgotten Crownlands", "Level 46 - 50", 3190, 2240), ("Valedorn", "The city", MIDX, 1240)):
+        text(x, y, name, big, (240, 212, 150))
+        text(x, y + 72, level, mid, (238, 234, 224))
+    text(210, 1390, "From Ashbrook", mid, (238, 234, 224))
+    for spots in PLACES.values():
+        for i, (x, y) in enumerate(spots):
+            boss = i == 4
+            r = 40 if boss else 30
+            d.ellipse((x - r, y - r, x + r, y + r), fill=(120, 20, 24) if boss else (20, 18, 24), outline=(236, 196, 120), width=6)
+            text(x, y - 1, str(i + 1), mid if boss else small, (255, 244, 222))
+    return img
+
+
+TITLE, PLAIN = FONTS
+
+
 def main():
     rng = random.Random(30)
     base, land, road = ground()
     s = Scene(base)
     lands(s, land, road, rng)
+    s.dx, s.dy = DX, DY
     walls(s)
     city(s, rng)
+    s.dx = s.dy = 0
     s.paint()
-    img = ImageEnhance.Brightness(mist(s.img, land)).enhance(1.22)
+    img = names(ImageEnhance.Brightness(mist(s.img, land)).enhance(1.22))
     os.makedirs(OUT, exist_ok=True)
-    img.resize((W * 2 // 3, H * 2 // 3), Image.LANCZOS).save(os.path.join(OUT, "kingdom_plain.png"))
+    img.resize((W * 2 // 3, H * 2 // 3), Image.LANCZOS).save(os.path.join(OUT, "kingdom_big_layout.png"))
     print("wrote", img.size)
 
 
