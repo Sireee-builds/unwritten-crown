@@ -1740,3 +1740,37 @@ func world_pathtree(scene: Node) -> void:
 	GameManager.character.level = 12
 	scene.hud.toggle_character(1)
 	scene.hud._character.tree._press("path:necromancer")
+
+
+func before_world_firstwalk() -> void:
+	before_world_village()
+	GameManager.character = CharacterFactory.create("Rowan", GameData.hero_look("boy"), "mage", ["intelligent", "brave"])
+	TimeManager.minute_of_day = 11 * 60
+
+
+## The level 1 hero walks towards us, for a film (--write-movie).
+func world_firstwalk(scene: Node) -> void:
+	_go(scene, Vector2(1500, 2600))
+	scene.hud.visible = false
+	scene.player.use_test_input = true
+	scene.player.test_input = Vector2.DOWN
+
+
+func before_world_wolfaround() -> void:
+	before_world_firstwalk()
+
+
+## A wolf on the far side of a rock comes for the hero, for a film.
+func world_wolfaround(scene: Node) -> void:
+	for e in scene.get_tree().get_nodes_in_group("enemies"):
+		e.position += Vector2(0, 9000)
+	var at := Vector2.ZERO
+	for prop in scene.map.props:
+		if prop.s in ["boulders", "giant_log", "fallen_log", "ruin_wall"] and prop.has("c") and scene.is_walkable(Vector2(prop.x, prop.y + 60)) and scene.is_walkable(Vector2(prop.x, prop.y - 100)):
+			at = Vector2(prop.x, prop.y)
+			break
+	_go(scene, at + Vector2(0, 62))
+	scene.hud.visible = false
+	scene.player.use_test_input = true
+	var wolf: Enemy = scene.spawn_enemy("forest_wolf", 3, at + Vector2(0, -110), Rect2(at - Vector2(400, 400), Vector2(800, 800)))
+	wolf._set_state(Enemy.State.CHASE)

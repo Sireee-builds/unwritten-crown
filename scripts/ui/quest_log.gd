@@ -11,6 +11,8 @@ const TABS := ["Active", "Upcoming", "Completed"]
 var tab := 0
 var selected: StringName = &""
 var _box: VBoxContainer
+var _list: VBoxContainer
+var _page: VBoxContainer
 
 
 func _ready() -> void:
@@ -86,6 +88,7 @@ func _rebuild() -> void:
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 3)
 	list_scroll.add_child(list)
+	_list = list
 	var focus: Button = null
 	var group := ""
 	for id in ids:
@@ -97,9 +100,6 @@ func _rebuild() -> void:
 				heading.add_theme_font_size_override("font_size", 14)
 				list.add_child(heading)
 		var b := _row(id)
-		b.pressed.connect(func() -> void:
-			selected = id
-			_rebuild())
 		list.add_child(b)
 		if id == selected:
 			focus = b
@@ -113,13 +113,42 @@ func _rebuild() -> void:
 	detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	detail.add_theme_constant_override("separation", 8)
 	detail_scroll.add_child(detail)
+	_page = detail
+	_fill_page()
+	if focus != null:
+		focus.grab_focus()
+
+
+## Another quest is chosen. Only its row, the last one's and the page are drawn
+## anew, so the list stays where it was scrolled to.
+func _choose(id: StringName) -> void:
+	var last := selected
+	selected = id
+	for b in _list.get_children():
+		if b.has_meta("quest") and (b.get_meta("quest") == last or b.get_meta("quest") == id):
+			var fresh := _row(b.get_meta("quest"))
+			var at := b.get_index()
+			_list.remove_child(b)
+			b.queue_free()
+			_list.add_child(fresh)
+			_list.move_child(fresh, at)
+			if fresh.get_meta("quest") == id:
+				fresh.grab_focus()
+	_fill_page()
+
+
+## The page on the right, from its top.
+func _fill_page() -> void:
+	for c in _page.get_children():
+		_page.remove_child(c)
+		c.queue_free()
+	(_page.get_parent() as ScrollContainer).scroll_vertical = 0
+	var detail := _page
 	if selected == &"":
 		var none := "No quests under way. Look for a gold ! over someone's head." if tab == 0 else "Nothing new for now." if tab == 1 else "No quests finished yet."
 		detail.add_child(UIBuild.label(none, &"MutedLabel", true))
 	else:
 		_detail(detail, selected)
-	if focus != null:
-		focus.grab_focus()
 
 
 ## The giver's own words, and where to go once the quest has begun.
@@ -143,6 +172,8 @@ func _row(id: StringName) -> Button:
 	var open := tab != 1 or QuestManager.is_available(id)
 	var ready := QuestManager.is_ready(id)
 	var b := Button.new()
+	b.set_meta("quest", id)
+	b.pressed.connect(_choose.bind(id))
 	b.custom_minimum_size = Vector2(0, 32)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.toggle_mode = true
@@ -247,5 +278,5 @@ func _detail(box: VBoxContainer, id: StringName) -> void:
 	track.pressed.connect(func() -> void:
 		QuestManager.set_tracked(id, not tracked)
 		changed.emit()
-		_rebuild())
+		_fill_page())
 	box.add_child(track)

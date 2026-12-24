@@ -31,6 +31,10 @@ func _run() -> void:
 		EventManager.set_flag(&"prologue_intro_seen")
 		await SceneManager.change_scene(SceneManager.WORLD, 0.01)
 		await _frames(3)
+		await _test_quest_list()
+		await _test_village_life()
+		await _test_room_for_all()
+		await _test_ways_around()
 		await _test_goblin_lord()
 		await _test_tax_collectors()
 		print("%d passed, %d failed" % [_passed, _failed.size()])
@@ -58,6 +62,9 @@ func _run() -> void:
 	await _test_story()
 	await _test_day_and_night()
 	await _test_village_life()
+	await _test_quest_list()
+	await _test_room_for_all()
+	await _test_ways_around()
 	await _test_houses()
 	_test_progression()
 	_test_phase_four()
@@ -1182,6 +1189,152 @@ func _test_village_life() -> void:
 		n._goal = [n.home.x, n.home.y, "down"]
 		n._wait = 1000.0
 		n.set_physics_process(true)
+
+
+## Choosing a quest far down the list leaves the list where it is.
+func _test_quest_list() -> void:
+	print("Quest list")
+	var log := QuestLog.new()
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	layer.add_child(log)
+	log.open()
+	log.tab = 1
+	log._rebuild()
+	await _frames(3)
+	var scroll: ScrollContainer = log._list.get_parent()
+	var rows := log._list.get_children().filter(func(b: Node) -> bool: return b.has_meta("quest"))
+	scroll.scroll_vertical = 100000
+	await _frames(2)
+	var low := scroll.scroll_vertical
+	var pick: StringName = rows[-2].get_meta("quest")
+	rows[-2].pressed.emit()
+	await _frames(3)
+	check(low > 100 and is_instance_valid(scroll) and scroll.scroll_vertical == low, "the list stays where it was (%d, then %d)" % [low, scroll.scroll_vertical])
+	var now := log._list.get_children().filter(func(b: Node) -> bool: return b.has_meta("quest"))
+	check(log.selected == pick and now.size() == rows.size() and now[-2].get_meta("quest") == pick and now.filter(func(b: Button) -> bool: return b.button_pressed).size() == 1,
+		"only the chosen quest is marked, in its own place")
+	check(log._page.get_child(0).text == str(QuestManager.definition(pick).name), "and its page is shown")
+	layer.queue_free()
+
+
+## Nobody in the village stands in, or walks through, somebody else.
+func _test_room_for_all() -> void:
+	print("Room for everyone")
+	var world := get_tree().current_scene
+	var people := get_tree().get_nodes_in_group("npcs")
+	var minute := TimeManager.minute_of_day
+	var stood: Vector2 = world.player.position
+	TimeManager.minute_of_day = 10 * 60
+	world.player.position = Vector2(4000, 3200)
+	for n in people:
+		n.set_physics_process(false)
+	for n in people:
+		n.room = ""
+		n._leaving = false
+		n._path.clear()
+		n._part()
+		n._goal = [n.home.x, n.home.y, "down"]
+		n._wait = 2.0
+		n.position = n.home
+	for step in 600:  # first they all leave the places the tests put them in
+		for n in people:
+			n._physics_process(0.05)
+	var close := 0
+	var least := INF
+	var stops := {}
+	var worst := ""
+	var walls := 0
+	for step in 16000:
+		for n in people:
+			n._physics_process(0.05)
+			walls += int(n.room == "" and n.rig.moving and not world.is_walkable(n.position) and people.all(func(o: Npc) -> bool: return n.position.distance_to(o.door) > 24.0))
+			if not n.rig.moving:
+				stops[n.npc_id + str(n._goal)] = true
+		for i in people.size():
+			for j in i:
+				var a: Npc = people[i]
+				var b: Npc = people[j]
+				if a.room != b.room or (a.room != "" and a.inside != b.inside):
+					continue
+				var gap := a.position.distance_to(b.position)
+				if gap < least:
+					least = gap
+					worst = "%s and %s %s at %s" % [a.npc_id, b.npc_id, "in a " + a.room if a.room != "" else "outside", a.position]
+				close += int(gap < 19.0)
+	check(close == 0, "villagers keep a little room between them (%d steps too close, nearest %.0f: %s)" % [close, least, worst])
+	check(walls == 0, "nobody is pushed into a wall by that (%d steps)" % walls)
+	check(stops.size() >= 27, "and still get where they are going (%d stops)" % stops.size())
+	TimeManager.minute_of_day = minute
+	world.player.position = stood
+	for n in people:
+		n.room = ""
+		n.visible = true
+		n.modulate.a = 1.0
+		n.position = n.home
+		n._path.clear()
+		n._leaving = false
+		n._part()
+		n._goal = [n.home.x, n.home.y, "down"]
+		n._wait = 20.0
+		n.set_physics_process(true)
+
+
+## Beasts run around trees and rocks, and never run on the spot.
+func _test_ways_around() -> void:
+	print("Ways around")
+	var world := get_tree().current_scene
+	var p: Player = world.player
+	var stood: Vector2 = p.position
+	for e in get_tree().get_nodes_in_group("enemies"):
+		e.set_physics_process(false)
+	p.set_physics_process(false)
+	var places := []
+	for prop in world.map.props:
+		if not prop.has("c") or places.size() >= 10:
+			continue
+		var at := Vector2(prop.x, prop.y)
+		var wide: float = float(prop.c[3]) if prop.c[0] == "rect" else float(prop.c[1]) * 2.0
+		var from := at + Vector2(0, -90)
+		var to := at + Vector2(2, 80)
+		if wide >= 24.0 and world.is_walkable(from) and world.is_walkable(to) and not world._safe.grow(500).has_point(at) \
+				and places.all(func(o: Array) -> bool: return o[0].distance_to(from) > 300.0):
+			places.append([from, to, prop.get("s", prop.get("t", "?"))])
+	var there := 0
+	var still := 0
+	var missed := []
+	for i in places.size():
+		var place: Array = places[i]
+		var kind: String = ["forest_wolf", "wild_boar", "goblin_warrior", "green_slime", "forest_guardian"][i % 5]
+		p.position = place[1]
+		p.revive()
+		var e: Enemy = world.spawn_enemy(kind, 5, place[0], Rect2(place[0] - Vector2(300, 300), Vector2(600, 600)))
+		e.respawns = false
+		e._set_state(Enemy.State.CHASE)
+		var close := false
+		var held := 0
+		for f in 400:
+			var was: Vector2 = e.position
+			await get_tree().physics_frame
+			await get_tree().process_frame
+			close = close or e.position.distance_to(p.position) < e.radius + 26.0 or e.state == Enemy.State.WINDUP
+			if e.state == Enemy.State.CHASE and e._sprite.frame / 8 == int(e.data.clips.move) and e.position.distance_to(was) < 0.12:
+				held += 1
+			if close:
+				break
+		there += int(close)
+		still += held
+		if not close or held > 12:
+			missed.append("%s at %s (%s, %d)" % [kind, place[2], "arrived" if close else "stuck", held])
+		e.queue_free()
+	check(places.size() == 10 and there == places.size(), "beasts find their way around things (%d of %d) %s" % [there, places.size(), missed])
+	check(still <= 10, "and do not run on the spot (%d frames)" % still)
+	p.revive()
+	p.position = stood
+	p.set_physics_process(true)
+	for e in get_tree().get_nodes_in_group("enemies"):
+		e.set_physics_process(true)
+	await _frames(3)
 
 
 func _test_world_quests() -> void:

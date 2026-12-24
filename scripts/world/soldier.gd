@@ -230,9 +230,10 @@ func _animate() -> void:
 		State.IDLE:
 			_draw_at(int(_t / 0.17) % 8)
 		_:
-			if velocity.length() > 8.0:
+			var goes := velocity.length() > 8.0 and _held < 0.12
+			if goes:
 				_look = velocity
-			_draw_at((8 + int(_t / 0.1) % 8) if velocity.length() > 8.0 else int(_t / 0.17) % 8)
+			_draw_at((8 + int(_t / 0.1) % 8) if goes else int(_t / 0.17) % 8)
 
 
 func cry(_kind: String, _pitch := 1.0) -> void:

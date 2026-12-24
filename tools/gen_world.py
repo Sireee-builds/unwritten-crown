@@ -749,7 +749,7 @@ WILD_TREES = ("autumn_oak", "dead_tree", "great_oak", "willow")
 DOOR_X = {"cottage": 0, "lodge": -2, "hall": 0, "house_tile": 0, "house_stone": -3, "farmhouse": 0, "shop": -2, "forge": -34,
           }
 NPCS = {  # id -> standing spot (tiles)
-    "mother": (45.6, 70.9), "hunter": (42.4, 58.0), "elder": (56.2, 54.6), "farmer": (80.6, 59.6),
+    "mother": (45.6, 70.9), "hunter": (42.4, 58.0), "elder": (56.2, 54.6), "farmer": (80.5, 59.375),
     "villager_1": (60.2, 63.8), "villager_2": (55.2, 64.4), "villager_3": (67.8, 58.3),
     "shopkeeper": (51.6, 70.3), "blacksmith": (65.9, 56.4),
 }
