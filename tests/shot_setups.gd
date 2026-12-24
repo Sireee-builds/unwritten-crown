@@ -1478,3 +1478,62 @@ func before_world_palebeast() -> void:
 
 func world_palebeast(scene: Node) -> void:
 	_go(scene, Vector2(4830, 520))
+
+
+func before_world_qoffer() -> void:
+	_story(5, [])
+	QuestManager._states[&"n02_moonpetals"] = QuestManager.State.INACTIVE
+
+
+func world_qoffer(scene: Node) -> void:
+	_talk_to(scene, "villager_1", 2)
+
+
+func before_world_qcard() -> void:
+	before_world_qoffer()
+
+
+func world_qcard(scene: Node) -> void:
+	_talk_to(scene, "villager_1", 4)
+
+
+func before_world_handin() -> void:
+	_story(12, ["q019_questions_at_the_door"])
+	for who in ["shopkeeper", "farmer", "mother"]:
+		QuestManager.record("talk", who)
+
+
+func world_handin(scene: Node) -> void:
+	_talk_to(scene, "villager_2", 0)
+	for n in scene.get_tree().get_nodes_in_group("npcs"):
+		if n.npc_id == "villager_2":
+			scene.hud._turn_in(&"q019_questions_at_the_door", n)
+
+
+func _talk_to(scene: Node, who: String, page: int) -> void:
+	for n in scene.get_tree().get_nodes_in_group("npcs"):
+		if n.npc_id == who:
+			scene.hud.open_npc(n)
+	for i in page:
+		scene.hud._next_page()
+	scene.hud._dialogue.finish_words()
+
+
+func before_world_activelog() -> void:
+	_story(17, ["q023_the_fallen_watch"])
+
+
+func world_activelog(scene: Node) -> void:
+	scene.hud.toggle_journal()
+
+
+func world_longtext(scene: Node) -> void:
+	scene.hud.open_find({"title": "The Captain's Log", "text": GameData.quests()["q023_the_fallen_watch"].objectives[1].text})
+	scene.hud._dialogue.finish_words()
+
+
+func world_longtalk(scene: Node) -> void:
+	for n in scene.get_tree().get_nodes_in_group("npcs"):
+		if n.npc_id == "elder":
+			scene.hud._show_dialogue("Osric", "Village elder", [GameData.quests()["q028_the_pale_beast"].complete[1]], [["Hand in quest", scene.hud.close_dialogue], ["Farewell", scene.hud.close_dialogue]], {"id": "elder", "appearance": n.rig_appearance(), "class": ""})
+	scene.hud._dialogue.finish_words()

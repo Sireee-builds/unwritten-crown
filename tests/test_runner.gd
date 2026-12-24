@@ -860,6 +860,16 @@ func _test_story() -> void:
 			givers[q] = n
 	var soon := all.keys().filter(func(q: String) -> bool: return all[q].get("soon", false))
 	check(all.size() - soon.size() >= 35 and soon.size() == 9, "%d quests to play and %d for the kingdom" % [all.size() - soon.size(), soon.size()])
+	var short := all.keys().filter(func(q: String) -> bool:
+		var d: Dictionary = all[q]
+		return str(d.get("more", "")) == "" if d.get("soon", false) else d.offer.size() < 3 or d.complete.size() < 2 or str(d.progress) == "")
+	check(short.is_empty(), "every quest is told in full %s" % [short])
+	var card := QuestCard.card(&"q018_teeth_in_the_dark")
+	check(card.get_child_count() == 2, "an offer shows the goals and the reward")
+	card.free()
+	world.hud.open_npc(get_tree().get_nodes_in_group("npcs").filter(func(n: Npc) -> bool: return n.npc_id == "mother")[0])
+	check(world.hud._dlg_all == 5, "a new quest is a greeting, three pages of story and a card")
+	world.hud.close_dialogue()
 	for q: String in all:
 		var def: Dictionary = all[q]
 		if def.get("soon", false):

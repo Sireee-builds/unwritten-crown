@@ -796,9 +796,12 @@ func _build_dialogue() -> void:
 
 
 ## Shows pages of text; the last page gets `buttons` ([label, callable] pairs).
+## Each page is what is said, or {"words", "quest"} with the goals and rewards of
+## that quest under it.
 func _show_dialogue(speaker: String, title: String, pages: Array, buttons: Array, portrait := {}) -> void:
-	_start_pages(pages, buttons, func(words: String, n: int, choices: Array) -> void:
-		_dialogue.show_talk(speaker, title, words, n, _dlg_all, choices, portrait))
+	_start_pages(pages, buttons, func(page: Variant, n: int, choices: Array) -> void:
+		var card: Control = QuestCard.card(page.quest, page.get("pay", {})) if page is Dictionary else null
+		_dialogue.show_talk(speaker, title, page.words if card != null else page, n, _dlg_all, choices, portrait, card))
 	_put_away([_skillbar, _toasts, _prompt])
 
 
@@ -866,20 +869,32 @@ func open_npc(npc: Npc) -> void:
 	for id: StringName in order:
 		var def := QuestManager.definition(id)
 		if QuestManager.is_ready(id):
-			_show_dialogue(npc.display_name(), title, def.get("complete", ["Thank you."]),
+			_show_dialogue(npc.display_name(), title, def.get("complete", ["Thank you."]) + [_quest_page("Quest finished", id)],
 				[["Hand in quest", _turn_in.bind(id, npc)]] + _service(npc), portrait)
 			return
 		if QuestManager.is_available(id):
-			_show_dialogue(npc.display_name(), title, [lines[n]] + def.get("offer", []),
+			_show_dialogue(npc.display_name(), title, [lines[n]] + def.get("offer", []) + [_quest_page("New quest", id)],
 				[["Accept", _accept.bind(id)]] + _service(npc) + [["Not now", close_dialogue]], portrait)
 			AudioManager.play_npc_line(npc.npc_id, n)
 			return
 		if QuestManager.state(id) == QuestManager.State.ACTIVE:
-			_show_dialogue(npc.display_name(), title, [lines[n], str(def.get("progress", ""))], _service(npc) + [["Farewell", close_dialogue]], portrait)
+			_show_dialogue(npc.display_name(), title, [lines[n], str(def.get("progress", "")), _quest_page("Under way", id)], _service(npc) + [["Farewell", close_dialogue]], portrait)
 			AudioManager.play_npc_line(npc.npc_id, n)
 			return
-	_show_dialogue(npc.display_name(), title, [lines[n]], _service(npc) + [["Farewell", close_dialogue]], portrait)
+	_show_dialogue(npc.display_name(), title, [lines[n]] + _tale(npc), _service(npc) + [["Farewell", close_dialogue]], portrait)
 	AudioManager.play_npc_line(npc.npc_id, n)
+
+
+func _quest_page(kicker: String, id: StringName) -> Dictionary:
+	var def := QuestManager.definition(id)
+	return {"words": "%s: %s  (level %d)" % [kicker, def.name, QuestManager.level_of(id)], "quest": id}
+
+
+## Something longer a villager has on their mind, newer things as the story goes on.
+func _tale(npc: Npc) -> Array:
+	var level := Progression.level()
+	var known: Array = npc.def.get("tales", []).filter(func(t: Array) -> bool: return int(t[0]) <= level)
+	return [] if known.is_empty() else [known[randi_range(maxi(0, known.size() - 3), known.size() - 1)][1]]
 
 
 ## What a searched place tells.
@@ -901,7 +916,7 @@ func open_tax(captain: String, due: int, answer: Callable) -> void:
 	var ask := "%d gold for the crown. Pay it, or my men will take it out of your hide." % due
 	if have < due:
 		ask = "%d gold for the crown. You carry only %d? Then you will pay with your blood." % [due, have]
-	_show_dialogue(captain, "Collector of the Crown", ["Halt! Every soul in Ashbrook owes the king his tax.", ask], buttons, {"id": "tax_captain", "appearance": {}, "royal": true})
+	_show_dialogue(captain, "Collector of the Crown", ["Halt! In the name of the king. Every soul in Ashbrook owes the crown its tax, and I have the book here to prove it. Your name is new in it. How old are you, by the way?", ask], buttons, {"id": "tax_captain", "appearance": {}, "royal": true})
 
 
 ## The "trade" button of a shopkeeper or smith.
@@ -949,12 +964,9 @@ func _turn_in(id: StringName, npc: Npc) -> void:
 		return
 	AudioManager.play_sfx(&"quest_complete")
 	show_area("Quest complete", str(QuestManager.definition(id).name), "quest_done_banner")
-	var parts := ["+%d EXP" % r.exp, "+%d gold" % r.gold]
-	for item_id in r.get("items", {}):
-		parts.append("%s x%d" % [GameData.item_name(item_id), int(r.items[item_id])])
 	var def := QuestManager.definition(id)
 	_show_dialogue(npc.display_name(), str(npc.def.get("title", "")),
-		["Quest complete: %s\n%s" % [def.name, "   ".join(parts)]], [["Farewell", close_dialogue]],
+		[{"words": "Quest complete: %s" % def.name, "quest": id, "pay": {"exp": r.exp, "gold": r.gold}}], [["Farewell", close_dialogue]],
 		{"id": npc.npc_id, "appearance": npc.rig_appearance(), "class": str(npc.def.get("class", ""))})
 	_refresh_status()
 	_refresh_tracker()
@@ -974,7 +986,7 @@ func _wait_at_gate() -> void:
 
 
 func open_rest() -> void:
-	_show_dialogue("Your bed", "", ["The cottage is warm and smells of bread. Sleep until morning? You will wake fully healed."],
+	_show_dialogue("Your bed", "", ["The cottage is warm and smells of bread. The covers are turned back, and somebody has put a hot stone under them for your feet. Sleep until morning? You will wake at six, fully healed, when the village gates open."],
 		[["Sleep", _rest], ["Not now", close_dialogue]])
 
 

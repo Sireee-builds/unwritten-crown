@@ -28,12 +28,14 @@
     "items": {}
    },
    "offer": [
-    "There you are. The woodpile is nearly gone, and the medicine jar is empty again.",
-    "Could you bring me five bundles of wood from the edge of the forest, and three medicinal herbs? They grow by the river and in the old ruins."
+    "There you are. I was about to call for you. The woodpile is nearly gone, and the medicine jar has been empty since your cough last month.",
+    "Could you bring me five bundles of wood and three medicinal herbs? The wood lies in fallen piles along the edge of the forest, so you will not need an axe.",
+    "The herbs are the small plants with pale tips. They like wet ground by the river, and the shade of the old ruins. Keep to the paths, love, and be home before the gates close."
    ],
-   "progress": "Wood lies in fallen piles along the forest's edge, north of the grasslands. Herbs grow by the river.",
+   "progress": "Wood lies in fallen piles along the forest's edge, north of the grasslands. The herbs grow by the river in the west, and a few of them in the old ruins. Take your time, I am not going anywhere.",
    "complete": [
-    "Oh, that is a weight off. Here, take this. No arguing, I saved it for you."
+    "Oh, that is a weight off my mind. We will be warm all week, and there is enough here for the jar and a pot of tea besides.",
+    "Here, take this. No arguing, I saved it for you. Your father always said that good work should be paid, even at home. Perhaps most of all at home."
    ],
    "level": 1
   },
@@ -69,12 +71,14 @@
     }
    },
    "offer": [
-    "You've got the look of someone who wants to leave this village. Fine. Show me you can survive outside it.",
-    "Five slimes from the grasslands. Then three wolves from the woods to the north-east. Come back in one piece."
+    "You've got the look of someone who wants to leave this village. I had it too, at your age. Fine. But show me first that you can survive outside it.",
+    "Start with five slimes from the grasslands. They are slow, and they always squash down before they jump. If one catches you, you were not looking.",
+    "Then three wolves from the woods to the north-east. They are not slow. When a wolf crouches, move, because the next thing it does is leap. Come back in one piece."
    ],
-   "progress": "Slimes in the grasslands north of the village. Wolves past the forest road, north-east. Dodge with Space when they crouch.",
+   "progress": "The slimes are in the grasslands north of the village. The wolves are past the forest road, to the north-east. Fight one at a time, and roll with Space when they crouch. There is no shame in running.",
    "complete": [
-    "Ha. Not bad at all. Here, I reworked the grip on your weapon. It'll bite deeper now."
+    "Ha. Not bad at all. You have a scratch or two, but so did I, and I had a longer reach.",
+    "Here, a grip of ash wood. I made it for myself and never used it. Hold it when you cast and your hands will be steadier. You'll hit harder, whatever you throw."
    ],
    "level": 1
   },
@@ -100,12 +104,14 @@
     }
    },
    "offer": [
-    "You there! The boars have been at my turnips every night this week.",
-    "They come down from the grass to the north-east. Four of them gone and the rest will think twice. Watch out, they charge in a straight line."
+    "You there! You've got two good legs and a stick or something, haven't you? The boars have been at my turnips every night this week.",
+    "They come down from the grass to the north-east. I put up a fence, and they walked through it. I put up a scarecrow, and they ate its hat.",
+    "Four of them gone and the rest will think twice. Watch out when one lowers its head. It charges in a straight line and it does not know how to turn."
    ],
-   "progress": "Boars roam the grasslands north-east of the farm. When one lowers its head, get out of its line.",
+   "progress": "The boars roam the grasslands north-east of my farm. When one lowers its head, step to the side and let it run past. Then it has its back to you, and that is your moment.",
    "complete": [
-    "The fields are quiet for the first time in weeks. Take this, and some bread for the road."
+    "The fields are quiet for the first time in weeks. I slept until sunrise! Do you know when I last did that? Neither do I.",
+    "Take this, and some bread for the road. The turnips are not much to look at this year, but they are still there, and that is thanks to you."
    ],
    "level": 1
   },
@@ -139,12 +145,14 @@
     }
    },
    "offer": [
-    "Your mother tells me you've been to the forest's edge. Good. I need eyes further in.",
-    "Go to the old ruins north-west, then look over the wolves' ground north-east. Tell me what you see."
+    "Your mother tells me that you have been to the forest's edge and back. Good. My eyes are not what they were, and I need a pair of younger ones further in.",
+    "There are two places I worry about. The old ruins in the north-west, where nobody should be, and the wolves' ground in the north-east, where too many of them have gathered.",
+    "You do not have to fight. Only go there, look around, and tell me what you see. The people of this village sleep better when somebody has looked."
    ],
-   "progress": "The ruins lie at the end of the north-west forest road; the wolf territory at the end of the north-east one.",
+   "progress": "The ruins lie at the end of the north-west forest road. The wolf territory is at the end of the north-east one. Look at both, then come back and tell me about them.",
    "complete": [
-    "Wolves at their den and ruins undisturbed. Better than I feared. Thank you."
+    "The ruins undisturbed, and the wolves still at their den. That is better than I feared. I had begun to think that something had driven them out.",
+    "The people who built those walls are gone from every book in the capital. I find that strange. One does not forget a whole people by accident. Well. Here, for your trouble."
    ],
    "level": 1
   },
@@ -178,12 +186,14 @@
     }
    },
    "offer": [
-    "Goblin sign again, and closer. Follow the road east, past the boars.",
-    "Find their camp and deal with the scouts. They throw stones: keep moving."
+    "Goblin tracks again, and closer to us than last time. I had hoped they would pass by. They have stopped passing by.",
+    "Follow the road east, beyond the boars, until you find their camp. I need to know how large it is, and whether they mean to stay.",
+    "And deal with their scouts while you are there. They throw stones from far away and run when you come close, so keep moving. A scout who does not come home cannot say where we live."
    ],
-   "progress": "The camp lies north-east, at the end of the eastern road.",
+   "progress": "The camp lies in the north-east, at the end of the eastern road. The scouts walk around it. They throw stones, so do not stand still while you cast.",
    "complete": [
-    "A camp that size does not feed itself. Something is pushing them out of the deep forest."
+    "Tents, fires and a totem. So they have come to stay. A camp of that size does not feed itself, and winter is long.",
+    "What troubles me more is why. Goblins do not leave the deep forest because they want to. Something is pushing them out, and I should like to know what it is."
    ],
    "level": 3
   },
@@ -212,12 +222,14 @@
     }
    },
    "offer": [
-    "Scouts are one thing. It's the ones with iron that burn farms.",
-    "Four of their warriors. Watch for the raised blade, then roll."
+    "You found their camp, and Osric is pleased. I'm not. Scouts are one thing. It's the ones with iron on them that burn farms.",
+    "There are fighters in that camp now. I watched them from the ridge. They carry shields, and one of them has a farmer's coat on.",
+    "Bring down four of their warriors. They raise the blade high before they cut, so watch the arm, not the eyes. When it goes up, roll."
    ],
-   "progress": "Goblin warriors hold the camp itself, north-east.",
+   "progress": "The warriors hold the camp itself, in the north-east. Draw them out one at a time. If three come at once, run, drink something and go back.",
    "complete": [
-    "That'll do it. Here, my old mail shirt. It never fit me right anyway."
+    "That'll do it. The rest will argue for a month about who is in charge now, and goblins argue with knives.",
+    "Here, my old mail shirt. It never fit me right anyway. It has a hole under the arm where a wolf got me, so do not let anything get you there."
    ],
    "level": 4
   },
@@ -252,12 +264,14 @@
     }
    },
    "offer": [
-    "The goblins fled something. In the grove north of their camp the trees walk.",
-    "The guardians slept for centuries. Fell two, and bring me a shard."
+    "I know now what the goblins were fleeing. In the grove north of their camp, the trees are walking.",
+    "They are guardians, older than Ashbrook. Someone made them and set them to sleep, and they slept for centuries. Now they strike at everything that moves.",
+    "Fell two of them, and bring me a shard of one. There are signs carved inside, and I can still read a little of the old writing. They are slow, but when they lift both arms, be somewhere else."
    ],
-   "progress": "The Guardian Grove lies north of the goblin camp.",
+   "progress": "The Guardian Grove lies north of the goblin camp. The guardians lift both arms before they strike the ground around them. Step back, wait for the blow, then answer it.",
    "complete": [
-    "This rune... the guardians were set to watch a beast. If they are mad, it is awake."
+    "Give me the shard. Yes. Yes, I know this rune. I have seen it once before, in a book that I was told to burn.",
+    "It means \"to watch over\". The guardians were set around a beast, to keep it asleep. If they have gone mad, then what they were watching is awake. I will need you again, and soon."
    ],
    "level": 6
   },
@@ -283,12 +297,14 @@
     "items": {}
    },
    "offer": [
-    "The den is at the far north-east. Go prepared: potions, your best steel, a clear head.",
-    "It strikes the ground, it roars, it charges, and it calls the wolves. Watch before you swing."
+    "So it has come to this. The beast that the guardians watched is awake in its den, beyond the goblin camp. The wolves already hunt for it.",
+    "I will not order you to go. Nobody in Ashbrook has the right to ask it. But if it comes down to the village, there is no wall here that would stop it.",
+    "Go prepared. Take potions, spend what you have learned, and sleep first. It strikes the ground, it roars, it charges, and it calls the wolves to help. Watch before you cast."
    ],
-   "progress": "The Ancient Beast Den is at the far north-east of Greenfield.",
+   "progress": "The Ancient Beast Den is at the far north-east of Greenfield. When it roars, a ring of dust rolls outward: roll through it. When it opens its jaws wide, get out of its way.",
    "complete": [
-    "It is done. Ashbrook will hear of this, and so, I fear, will the capital. The crown notices people who do what its knights could not."
+    "It is done? It is truly done? Let me sit down. My grandmother told me about that beast, and hers told her.",
+    "Ashbrook will hear of this tonight, and so, I fear, will the capital. The crown takes notice of people who do what its knights could not. Be careful who you tell your name to."
    ],
    "level": 8
   },
@@ -314,12 +330,14 @@
     }
    },
    "offer": [
-    "New face. Good arms? The forge wants copper and my back says no.",
-    "Five pieces, from the hills down the southern road."
+    "New face at my forge. Good arms? No? Never mind, a pick is mostly patience. The forge wants copper, and my back says no.",
+    "Bring me five pieces of copper ore. The hills down the southern road are full of it, and it shines orange where the rock has split.",
+    "There are goblins about, down there, so keep your ears open. You cannot hear much while you are swinging a pick. That is how I got this scar."
    ],
-   "progress": "The Copper Hills are far to the south, past the broken hamlet road.",
+   "progress": "The Copper Hills are far to the south, along the road past the broken hamlet. Look for rock with orange veins in it, and press E to mine.",
    "complete": [
-    "That's good rock. Here's some iron for your trouble. Bring it back when you want that gear improved."
+    "That's good rock. Heavy, and hardly any dirt in it. You would be surprised how many people bring me dirt.",
+    "Here is some iron for your trouble. Bring it back to me when you want that gear of yours improved. I will do the first strike for free, and charge you for the other forty."
    ],
    "consume": true,
    "level": 1
@@ -347,12 +365,14 @@
     }
    },
    "offer": [
-    "Do you want to help me prove something? Slime gel cools steel better than water. I know it does.",
-    "Six lumps of it. Master Brannoc will have to let me hold the hammer after that."
+    "Psst. Do you want to help me prove something? Slime gel cools hot steel better than water does. I know it. I tried it once, with a spoon.",
+    "Master Brannoc says that it is disgusting and that I should go back to the bellows. But he never said it was wrong. He only said it was disgusting.",
+    "Six lumps of gel, that is all I need. If it works, he will have to let me hold the hammer. If it does not work, we never spoke."
    ],
-   "progress": "Slimes leave gel behind. The grasslands north of the village are full of them.",
+   "progress": "The slimes in the grasslands leave gel behind when they burst. Six lumps, please. You might want to carry it in something that is not your pocket.",
    "complete": [
-    "Look at that edge! He is going to be so angry that I was right. Take this, it is all I have saved."
+    "Look at that edge! Look at it! He is going to be so angry that I was right. He might even smile, and nobody has seen that since spring.",
+    "Take this, it is all I have saved. When I am a master smith, I will make you something for free. Something without slime in it."
    ],
    "consume": true
   },
@@ -379,13 +399,14 @@
     }
    },
    "offer": [
-    "There is not enough wool this year, and there are nine children in Ashbrook who will feel the frost.",
-    "Three wolf pelts would line every cloak. I would ask Bram, but his knees are older than he says."
+    "Winter is coming, and the wool is short this year. The sheep went when the road closed. There are nine children in Ashbrook who will feel the frost.",
+    "Three wolf pelts would line every cloak. I would ask Bram, but his knees are older than he says, and he would go anyway, and then I would have to sew him up too.",
+    "The wolves hunt in the woods to the north-east. Take care of your hands out there. One can mend almost anything, but not hands."
    ],
-   "progress": "Wolves hunt in the woods to the north-east.",
+   "progress": "I need three pelts. The wolves are in the woods to the north-east, and not every one of them leaves a pelt worth keeping, so you may have to hunt a few more.",
    "complete": [
-    "Thick and warm. You were wrapped in a cloak finer than any of mine when Mira first carried you in, did you know?",
-    "Oh, never mind me. An old weaver remembers cloth, not manners. Here, wear these in good health."
+    "Thick, and warm, and hardly a hole in them. You were wrapped in cloth finer than any of mine when Mira first carried you in through that gate, did you know? Blue, with a gold thread.",
+    "Oh. Never mind me. An old weaver remembers cloth, not manners. Here, wear these boots in good health, and do not tell your mother that I talk too much."
    ],
    "consume": true
   },
@@ -413,12 +434,14 @@
     }
    },
    "offer": [
-    "No carts, no potions. No potions, and you will all come crying to me. So I brew them myself now.",
-    "Six herbs, fresh ones. They like the river and the old ruins."
+    "No carts, no potions. No potions, and you will all come crying to me with your scraped knees. So I brew them myself now, in the soup pot.",
+    "I need six medicinal herbs, and fresh ones. The dried sort tastes of hay, and it cures nothing but hunger.",
+    "They like wet ground, by the river in the west and in the old ruins. Pick them low, near the root. And do not eat them on the way. People always do, and they always regret it."
    ],
-   "progress": "Herbs grow by the river in the west and in the old ruins.",
+   "progress": "Herbs grow along the river in the west, and in the old ruins in the north-west. Six of them, picked low. The pot is already warm.",
    "complete": [
-    "These will do. Bitter as my grandmother. Here, the first of the batch is yours."
+    "These will do nicely. Smell that? Bitter as my grandmother, and just as good for you.",
+    "Here, the first of the batch is yours. Drink the red one when you bleed and the blue one when your head feels empty. Not the other way round. You would not like it."
    ],
    "consume": true
   },
@@ -439,8 +462,9 @@
      "y": 2712,
      "title": "The Broken Cart",
      "text": [
-      "The axle is cut through, not broken. The flour is gone, but the driver's purse is still here, full.",
-      "Under the seat lies a strip of red cloth with a gold thread in it. Goblins do not sew."
+      "The cart lies on its side in the grass. The axle is not broken, it is cut through, cleanly, with one blow of a good blade.",
+      "The flour is gone, but the driver's purse still hangs under the bench, and it is full. Whoever stopped this cart did not want money.",
+      "A strip of red cloth is caught in the wheel. There is a gold thread sewn into the hem. Goblins do not sew."
      ]
     },
     {
@@ -458,13 +482,14 @@
     }
    },
    "offer": [
-    "My second cart went south three weeks ago and did not come back. The driver walked home. He will not talk about it.",
-    "Look for it in the Broken Hamlet. And if there are goblins about, let them know I am cross."
+    "I had two carts, before the rockfall. The second one went south three weeks ago with flour in it, and it did not come back. The driver did. He walked home, sat down, and will not talk about it.",
+    "Look for it in the Broken Hamlet, on the southern road. Nobody lives there any more. If the wheels are good, I want them. If the flour is good, I will be amazed.",
+    "And if there are goblins about, let them know that I am cross. I do not get cross often. I would like someone to benefit from it."
    ],
-   "progress": "The Broken Hamlet lies south-west, down the southern road. Goblin scouts roam the hills and the east.",
+   "progress": "The Broken Hamlet lies south-west, down the southern road. Look for my cart among the ruined houses. The goblin scouts roam the hills and the east.",
    "complete": [
-    "Red cloth with gold thread? That is the king's livery. Why would the king's men stop a flour cart?",
-    "They were looking for something, then. Or someone. Keep this between us."
+    "Red cloth with a gold thread? Let me see. That is the king's livery. My cousin wore it, before he ran away. Why would the king's men stop a flour cart?",
+    "They left the purse, and they cut the axle. So they were not robbing anyone. They were looking for something under that flour, or for someone. Keep this between us. I mean it."
    ]
   },
   "q014_lights_at_the_mill": {
@@ -499,12 +524,14 @@
     }
    },
    "offer": [
-    "My mill has stood empty since the wheel cracked. But there are lights in it now. I saw them from the hill.",
-    "It is a long way south. Whoever it is, they are eating my grain."
+    "You did well with those boars, so I will tell you something that I have not told the others. There are lights in my old mill at night. I saw them from the hill.",
+    "It has stood empty since the wheel cracked. There is still grain in the loft, and I was going to sell it when the road opens. It is all we have for the winter.",
+    "It is a long way south, past the hills. See who has moved in, and move them out again. If they are only hungry people, be kind. If they are not people, do not be."
    ],
-   "progress": "Hale Mill stands far to the south, past the Copper Hills.",
+   "progress": "Hale Mill stands far to the south, past the Copper Hills. You can see its sails from a long way off. Something is moving about inside the fence there, even by day.",
    "complete": [
-    "Goblins, in my mill! Well, now it is only mice again. I thank you, and so do the mice."
+    "Goblins, in my mill! Eating my grain with their boots on, I suppose. Do they wear boots? No, do not tell me.",
+    "Well, now it is only mice again, and I know where I stand with mice. I thank you, and so do they. Here is a little of what you saved."
    ],
    "spawns": [
     {
@@ -558,8 +585,9 @@
      "y": 4072,
      "title": "A Stone Without a Name",
      "text": [
-      "No name, no year. Somebody has cut a crown into the stone, and somebody else has scratched it out again.",
-      "Fresh flowers lie in front of it. They are the kind that grows behind your mother's house."
+      "The last stone in the row has no name on it and no year. It is small, the size they make for a child.",
+      "Somebody has cut a crown into it. Somebody else has scratched the crown out again, so hard that the stone has split.",
+      "Fresh flowers lie in front of it. They are the kind that grows behind your mother's house, and nowhere else."
      ]
     }
    ],
@@ -572,13 +600,14 @@
     }
    },
    "offer": [
-    "Wolves are digging in the old graveyard, far to the south. That will not do. The dead have earned their quiet.",
-    "And while you are there: one stone has no name on it. Tell me if it still stands."
+    "Wolves are digging in the old graveyard, far to the south. That will not do. The dead have earned their quiet, and some of them I knew.",
+    "Drive the wolves off, if you would. And while you are there, do an old man a favour. One of the stones has no name on it. Tell me whether it still stands.",
+    "Do not ask me whose it is. I could tell you, but then you would know, and you are too young to have to keep a thing like that."
    ],
-   "progress": "The Old Graveyard lies far to the south, west of Hale Mill.",
+   "progress": "The Old Graveyard lies far to the south, west of Hale Mill. The nameless stone stands at the back, beside the old altar. Mind the wolves, they are hungry this year.",
    "complete": [
-    "Flowers, you say. So she still walks all that way.",
-    "Who? Did I say she? I am an old man. Take your reward."
+    "Flowers, you say? Fresh ones? So she still walks all that way, with her bad knee, and tells everyone that she went to pick mushrooms.",
+    "Who? Did I say \"she\"? I am an old man, and I talk to myself. Here is your reward. And thank you, for looking, and for not asking twice."
    ]
   },
   "q016_lord_of_the_camp": {
@@ -616,13 +645,14 @@
     }
    },
    "offer": [
-    "We cut the grass and left the root. There is a bigger camp, further east, with a wall around it. And a lord.",
-    "Do not run in at the front. Thin them out, then take him."
+    "We cut the grass and left the root. The camp you cleared was only an outpost. There is a bigger one, further east, with a wall around it, and a lord inside.",
+    "I crawled up to that wall on my belly, two nights ago. He is as tall as a door. The others bring him food, and they do not look at him when they do.",
+    "While he stands, they will always come back. Do not run in at the front. Thin them out around the edge, rest, and only then go for him. He slams the ground, and he calls for help."
    ],
-   "progress": "The great Goblin Camp is in the far east, past the outpost.",
+   "progress": "The great Goblin Camp is in the far east, past the outpost. The lord sits in the middle of it, between the totems. Clear the ones around him first, or you will fight them all at once.",
    "complete": [
-    "The lord himself. I have hunted here for thirty years and I would not have tried it.",
-    "He wore a king's coin on his neck, you say? Goblins do not get those by trading."
+    "The lord himself. I have hunted in this forest for thirty years, and I would not have tried it. Don't tell the others I said so.",
+    "He wore a gold coin on his neck, you say? With the king's head on it, and quite new? Goblins do not get those by trading. Somebody gave it to him. I want to think about that."
    ]
   },
   "q017_what_the_stones_say": {
@@ -644,8 +674,9 @@
      "y": 552,
      "title": "The Old Wall",
      "text": [
-      "The letters are worn, but the pictures are not. A crowd stands in a ring, and in the middle someone kneels.",
-      "The crowd is putting a crown on the one who kneels. Nobody in the picture sits on a throne."
+      "The letters on the wall are worn away, but the pictures are not. A great crowd stands in a ring, farmers and smiths and women with children on their hips.",
+      "In the middle someone is kneeling, with dirty hands and bare feet. The crowd is putting a crown on that head.",
+      "You look for the throne. There is none in the picture. There is only the ring of people, and the one who kneels."
      ]
     },
     {
@@ -657,8 +688,9 @@
      "y": 2604,
      "title": "The Altar Stone",
      "text": [
-      "\"Whoever would wear it must first carry the water, the wood and the wounded.\"",
-      "Below it is an empty hollow, round, as wide as a head. Something was taken from here long ago."
+      "The writing on the altar is deep, and somebody has kept it clean of moss. \"Whoever would wear it must first carry the water, the wood and the wounded.\"",
+      "Below the words is a hollow, round, and about as wide as a head. Something rested here for a very long time.",
+      "It is empty now. The edge is broken on one side, as if someone had taken the thing in a hurry."
      ]
     }
    ],
@@ -674,13 +706,14 @@
     }
    },
    "offer": [
-    "You killed what they could only chain. Now I would like to know who they were.",
-    "There is writing in the ruins to the north-west, and on the altar of the Standing Stones in the east. My legs will not take me. Yours will."
+    "You killed what they could only chain. Now I would like to know who they were, the people who raised those stones. The court says that they were savages. Savages do not write.",
+    "There is a wall with pictures on it in the ruins to the north-west, and an altar at the Standing Stones in the far east. Read them both for me. Look closely, and remember every word.",
+    "I would go myself, but my legs will not take me past the well any more. Yours will take you anywhere. I am a little jealous of that."
    ],
-   "progress": "The ruins are in the north-west of the forest. The Standing Stones are in the far east, south of the goblin camp.",
+   "progress": "The old wall is in the forest ruins, in the north-west. The altar is at the Standing Stones, in the far east, south of the goblin camp. Read both, and come back before you forget them.",
    "complete": [
-    "So the crown was once given, and not inherited. No wonder nobody at court talks about it.",
-    "I will write this down and hide it well. You should forget that you read it, until you need it."
+    "So the crown was once given, and not inherited. The people chose who should wear it, and they could take it back again. No wonder that nobody at court talks about it.",
+    "I will write this down tonight, and hide it well. You should forget that you ever read it, until the day comes when you need it. I have a feeling that it will."
    ]
   },
   "q018_teeth_in_the_dark": {
@@ -718,13 +751,14 @@
     }
    },
    "offer": [
-    "You killed the biggest thing in the forest, and now everything else wants its place.",
-    "Dire wolves. They came down from the mountains. The old one with the grey muzzle leads them. Go by day."
+    "You killed the biggest thing in the forest, and now everything else wants its place. I should have thought of that. I didn't.",
+    "Dire wolves. They came down from the mountains in the north. I found tracks as wide as my hand, and I have large hands. They have taken the old wolf ground.",
+    "The one with the grey muzzle leads them. Old Greyfang. He is older than you are, and he has never lost. Kill six of his pack, then him. And go by day, when you can see them coming."
    ],
-   "progress": "The dire wolves hold the Wolf Territory, north-east of the village.",
+   "progress": "The dire wolves hold the Wolf Territory, north-east of the village. Greyfang keeps to the den at the back. He leaps further than the others do, so give yourself room.",
    "complete": [
-    "Greyfang. My father had a scar from that one. He would have bought you a drink.",
-    "Wear his strength well."
+    "Greyfang. My father had a scar from that one, all the way down his arm. He used to show it to me when I would not go to bed. He would have bought you a drink.",
+    "They say that a hunter takes something from every beast that nearly wins. I don't know if it's true. But you stand differently than you did last week."
    ],
    "spawns": [
     {
@@ -791,8 +825,9 @@
      "count": 1,
      "label": "Ask Tansy",
      "text": [
-      "The collectors? They paid for bread, for once. Then they asked how many people your age live in Ashbrook.",
-      "I said I sell bread, not names. They did not like that."
+      "The collectors? Oh yes, they were in here. They paid for their bread, for once, so I knew at once that something was wrong.",
+      "The tall one leaned on my counter, all smiles, and asked how many people of your age live in Ashbrook. Just like that, between the bread and the butter.",
+      "I said that I sell bread, not names. He did not like it. He wrote something down, and I do not think it was about the bread."
      ]
     },
     {
@@ -801,8 +836,9 @@
      "count": 1,
      "label": "Ask Hale",
      "text": [
-      "They wanted to know who came here in the winter of the long snow. That was the winter you were a baby.",
-      "I told them nobody comes to Ashbrook. Which is nearly true."
+      "They came out to the farm, too. They did not look at the fields at all. Strange, for people who tax fields.",
+      "They wanted to know who came to Ashbrook in the winter of the long snow. That was the year when the river froze, and you were only a baby.",
+      "I told them that nobody comes to Ashbrook, in snow or out of it. That is nearly true. I remembered the rest later, and I kept it to myself."
      ]
     },
     {
@@ -811,8 +847,9 @@
      "count": 1,
      "label": "Ask your mother",
      "text": [
-      "They asked that? In those words?",
-      "Listen to me, love. If a man in red ever asks your age, you do not know it. Promise me."
+      "They asked that? In those words? The winter of the long snow?",
+      "Sit down with me a moment. No, it is nothing. I am only tired. My hands always shake when it gets cold.",
+      "Listen to me, love. If a man in red ever asks how old you are, you do not know. You were never told. Promise me that, and do not ask me why. Not yet."
      ]
     }
    ],
@@ -825,13 +862,14 @@
     }
    },
    "offer": [
-    "You remember the red cloth in my cart. I kept my ears open since then. The collectors are not only counting coins.",
-    "Ask Tansy. Ask Hale. And ask your mother, she went quite white when I told her."
+    "You remember the red cloth in my cart. I have kept my ears open since then. The king's collectors are not only counting coins when they come here. They ask questions.",
+    "Small ones, friendly ones, while the others look at the tax book. How old is that one? Who came here when? They never ask the same person twice.",
+    "I want to know what they asked. Speak with Tansy, and with Hale. And with your mother. She went quite white when I told her about the cloth, and she would not say why."
    ],
-   "progress": "Talk to Tansy, Hale and your mother. They have a gold mark while they have something to tell you.",
+   "progress": "Talk to Tansy at her shop, to Hale on his farm, and to your mother. They have a gold mark over their heads while they have something to tell you.",
    "complete": [
-    "A person of your age, who came in the winter of the long snow. That is what they want.",
-    "I do not know who that is. And if I did, I would not say it out loud."
+    "Let me put it together. A person of your age, who came to Ashbrook in the winter of the long snow, as a baby. That is who they are looking for.",
+    "I do not know who that is. I do not want to know. And if I did know, I would not say it out loud, not even here, not even to you. Do you understand me? Good."
    ]
   },
   "q020_the_ploughbreaker": {
@@ -869,12 +907,14 @@
     }
    },
    "offer": [
-    "It ate my plough. Not broke it. Ate it. I am still not over it.",
-    "They are in the wild land east of my fields. The big one has a tusk like a scythe."
+    "It ate my plough. I want you to hear that properly. It did not break it. It ate it. The iron part as well. I am still not over it.",
+    "A whole herd of them came over the hills. They have hides like old armour, and stones bounce off them. I know, because I threw some.",
+    "They are in the wild land east of my fields, by the lake. The big one has a tusk like a scythe. If you see it lower its head, do not be brave. Be somewhere else."
    ],
-   "progress": "The ironhide boars are in the Eastern Wilds, by the lake, east of Hale Farm.",
+   "progress": "The ironhide boars are in the Eastern Wilds, near Mirror Lake, east of my farm. The Ploughbreaker keeps a little to the south of the others. Let it charge past you, then hit it from behind.",
    "complete": [
-    "Gone? All of them? Then I will buy a new plough and name it after you."
+    "Gone? All of them? And the big one too? Then I will buy a new plough, and I will name it after you. It is the highest honour that I have got.",
+    "Take this charm. It is made from a tusk, not from that one, from a smaller one that I had some trouble with in my youth. It has always brought me luck, apart from the plough."
    ],
    "spawns": [
     {
@@ -963,13 +1003,14 @@
     }
    },
    "offer": [
-    "Those gates will stop a wolf. They will not stop what I hear is coming. I want iron on them, thick as my thumb.",
-    "Eight pieces of ore. There are raiders in the hills now, so bring your fire as well as your pick."
+    "Walk with me to the gate. Look at those hinges. They will stop a wolf. They will not stop what I hear is coming, and I hear a lot, because people talk while they wait for their horseshoes.",
+    "I want iron on those doors, as thick as my thumb. I need eight pieces of iron ore for that. It lies in the Copper Hills, the dark stone with the red dust on it.",
+    "There are raiders in the hills now, goblins with proper armour. So bring your fire as well as your pick. Six of them fewer, and my gate will have less to do."
    ],
-   "progress": "Iron lies in the Copper Hills, south of the village.",
+   "progress": "Iron lies in the Copper Hills, south of the village. It is darker than the copper. The hill raiders walk between the rocks, so look around you before you start to mine.",
    "complete": [
-    "Good ore. Heavy. The next one who kicks our gate will limp home.",
-    "Here, I had a little silver left over. It will hold a charm."
+    "Good ore. Heavy, and red all the way through. Pell and I will have it on the gate by the end of the week. The next one who kicks it will limp home.",
+    "I had a little silver left over from better days. I have worked it into your things while we talked. Do not thank me. Just be on the right side of the gate at six."
    ],
    "spawns": [
     {
@@ -1040,12 +1081,14 @@
     }
    },
    "offer": [
-    "Three people with stomach pains this week, and none of them ate my pies. It is the water.",
-    "It comes from Mushroom Hollow. Burn out whatever lives there, and bring me herbs for the sick."
+    "Three people with stomach pains this week, and none of them ate my pies. I checked. So it is the water, and that is worse than pies.",
+    "I followed the stream as far as I dared. It runs purple where it comes out of Mushroom Hollow. There are slimes there as big as sheep, and something behind them that is much bigger.",
+    "Burn out whatever lives in there. And bring me six herbs, for the sick ones. I will put the big pot on. Wenna's youngest cannot keep down so much as an egg."
    ],
-   "progress": "Mushroom Hollow is far to the south-east.",
+   "progress": "Mushroom Hollow is far to the south-east. The blight slimes are purple, and slower than they look. The Mushroom Mother sits in the middle of them. And do not forget the herbs.",
    "complete": [
-    "The water is clear again. I will never look at a mushroom the same way."
+    "The water is clear again. I drank a whole cup in front of everyone, to show them. I was terrified. Do not tell them that.",
+    "Wenna's youngest had two eggs this morning, and asked for a third. That is your doing. I will never look at a mushroom the same way again, but it was worth it."
    ],
    "spawns": [
     {
@@ -1126,8 +1169,9 @@
      "y": 3512,
      "title": "The Captain's Log",
      "text": [
-      "\"Winter of the long snow, ninth night. By order of the palace the watch leaves its post. We are to look for a woman and a newborn child.\"",
-      "\"I have sent the men the wrong way. May the king forgive me. May the child live.\""
+      "The book is wrapped in oilcloth, and the last page is still easy to read. \"Winter of the long snow, ninth night. By order of the palace, the watch leaves its post. We are to look for a woman and a newborn child.\"",
+      "\"There were tracks in the snow, small ones, going west. I stood on them until they were gone, and I sent the men north.\"",
+      "\"If this is found, then let it be known that nobody else was to blame. May the king forgive me. May the child live.\""
      ]
     }
    ],
@@ -1143,13 +1187,14 @@
     }
    },
    "offer": [
-    "I served at the Fallen Watch, before I was a hunter. Forty men. One night in the long snow we got an order and marched away.",
-    "I was never told what we were looking for. The captain kept a log. Go and read it for me."
+    "There is something that I never told you. I was a soldier before I was a hunter. I served at the Fallen Watch, in the south-east. Forty men. It was not fallen then.",
+    "One night, in the winter of the long snow, we got an order from the palace, and we marched away and left the gate standing open. I was never told what we were looking for. I was told not to ask.",
+    "Goblins hold the tower now. Clear them out. The captain kept a log, and he was an honest man. It must still be there, at the foot of the tower. Go and read it for me. I should have done it years ago."
    ],
-   "progress": "The Fallen Watch is in the far south-east corner of the forest.",
+   "progress": "The Fallen Watch is in the far south-east corner of the forest. The captain's log should be at the foot of the round tower. The goblins there wear pieces of our old armour. I would rather not see it.",
    "complete": [
-    "A woman and a child. So that is why he sent us north, when all the tracks went west. To Ashbrook.",
-    "I will tell you something. I do not want to know more. And you should talk to your mother."
+    "A woman and a newborn child. So that is why he sent us north, when all of the tracks went west. West, to Ashbrook. He knew. He let forty men think that he was a fool.",
+    "I came to live here the year after. I thought it was chance. Listen, I do not want to know any more than this. But you should talk to your mother. And be gentle with her."
    ],
    "spawns": [
     {
@@ -1196,8 +1241,9 @@
      "y": 3366,
      "title": "A Small Iron Box",
      "text": [
-      "It is no bigger than a loaf of bread, and it is locked. Something soft shifts inside when you lift it.",
-      "On the lid is a crown with no jewels in it. Someone tried to file it off, and stopped."
+      "The earth in front of the shrine is soft from the river. A hand's breadth down, your fingers touch iron.",
+      "The box is no bigger than a loaf of bread, and it is locked and sealed with wax. Something soft shifts inside when you lift it.",
+      "There is a crown on the lid, without any jewels in it. Somebody tried to file it off once, and stopped halfway, as if they could not do it."
      ]
     },
     {
@@ -1219,13 +1265,14 @@
     }
    },
    "offer": [
-    "Bram has been talking to you. I can see it in how you stand.",
-    "There is a box, by the little shrine near the Fishers' Bank. I put it there the winter I came here. Bring it home, love. And do not open it."
+    "Bram has been talking to you. I can see it in the way you stand. You always stood like that when you had broken something.",
+    "There is a box. I buried it by the little shrine near the Fishers' Bank, the winter that I came here. I had you on one arm, and I dug with the other one. The ground was like iron.",
+    "Bring it home, love. The river has been high, and I am afraid for it. And do not open it. I am not asking you to stop wondering. I am only asking you to wait."
    ],
-   "progress": "The shrine stands near the Fishers' Bank, far down the river in the south-west.",
+   "progress": "The shrine stands near the Fishers' Bank, far down the river in the south-west. Dig in front of it. And bring me four herbs on the way, for the tea. I think that we will both need some.",
    "complete": [
-    "You did not open it. Thank you.",
-    "It is a blanket. Only a blanket. One day I will tell you whose it was. Not today. Today you are mine."
+    "You did not open it. I can tell, the wax is still whole. Thank you. I do not think that I could have waited, if I were you.",
+    "It is a blanket. Only a blanket, blue, with a gold thread. One day I will tell you who wrapped you in it. It was not me. Oh, love, come here. Not today. Today you are mine."
    ],
    "consume": true
   },
@@ -1271,13 +1318,14 @@
     }
    },
    "offer": [
-    "The grove is awake again, and it is not the beast this time. They are walking in rings, as if they looked for someone.",
-    "Fell them, and bring me three shards. I want to see what is written inside."
+    "The grove is awake again, and it is not the beast this time. The beast is dead. These are older, and they do not attack at random. They walk in rings, as if they were looking for someone.",
+    "One of them carries a light in its chest. I saw it from the hill at dusk, going round and round, like somebody with a lantern who has lost a child in the woods.",
+    "Fell six of them, and the one with the light, and bring me three shards. I want to see what is written in there. I hope that I am wrong about what it says."
    ],
-   "progress": "The Guardian Grove lies in the north, between the wolves and the beast's den.",
+   "progress": "The Guardian Grove lies in the north, between the wolves and the beast's den. The Heartwood Warden walks in the middle of the others. It is slow, but do not stand close when it lifts its arms.",
    "complete": [
-    "The same word in every shard. \"Return.\" They were not guarding against something. They were waiting for it.",
-    "They woke when you came of age. I am sure that means nothing."
+    "Here is the first shard, and the second. And the third. The same word in every one. It says \"return\". They were not guarding against something. They were waiting for it.",
+    "They began to wake in the spring that you came of age. Every one of them is walking, and every one of them turns its head towards Ashbrook. I am sure that it means nothing. Quite sure."
    ],
    "spawns": [
     {
@@ -1369,13 +1417,14 @@
     }
    },
    "offer": [
-    "New goblins in the old camp. Red paint, drilled like soldiers. And their steel is better than ours.",
-    "Someone arms them. Take their warlord down, and look at what he carries."
+    "There are new goblins in the old camp. Red paint, all of them, and they march in rows. Goblins do not march in rows. Somebody has taught them.",
+    "And their steel is better than ours. I found a broken blade on the road, and I took it to Brannoc. He looked at it for a long time, and then he closed the door before he spoke.",
+    "Go to the great camp and break them. Their warlord is the one that gives the orders. Look at what he carries when he falls, and tell me whose mark is on it."
    ],
-   "progress": "The Red Warband holds the great Goblin Camp in the far east.",
+   "progress": "The Red Warband holds the great Goblin Camp in the far east. They fight side by side, so pull them apart before you strike. The warlord stands where the old lord stood.",
    "complete": [
-    "The mark of the royal armoury. So the crown pays goblins to burn its own villages.",
-    "They cannot find who they look for. So they want everyone here to run, and see who does."
+    "The mark of the royal armoury. Brannoc said so, and I did not want to believe him. So the crown gives steel to goblins, and the goblins burn the crown's own villages.",
+    "I know that kind of hunting. When you cannot find a deer in the thicket, you set fire to the thicket, and you wait to see what runs out. Do not run, do you hear me? Whatever happens, do not run."
    ],
    "spawns": [
     {
@@ -1456,13 +1505,14 @@
     }
    },
    "offer": [
-    "Everyone met in the hall last night. All of us. We will not pay the next tax. Not one coin.",
-    "They will come down the north road, by day. When they ask you, refuse. We stand behind you. Quite far behind you."
+    "Everyone met in the hall last night, all of us, even Hale, who fell asleep only once. We talked until the candles were gone. We will not pay the next tax. Not one coin.",
+    "The collectors are on their way. They will come down the north road by day, the rider and two guards. When they see you, they will ask you too. Refuse them.",
+    "There will be a fight, and I will not pretend otherwise. We stand behind you, the whole village does. Quite far behind you. But we will cheer very loudly."
    ],
-   "progress": "The collectors come by the north road during the day. When they ask for the tax, refuse and fight.",
+   "progress": "The collectors come down the north road during the day, and go to the hall. When they ask you for the tax, choose to refuse and fight. Beat all three of them, or they will be back tomorrow with the same book.",
    "complete": [
-    "I saw a king's guard run. I will tell that to my grandchildren.",
-    "One of them looked at you very strangely before he fell. As if he knew your face."
+    "I saw a king's guard run. I saw it with my own eyes! I will tell that to my grandchildren, and in my story I will be standing much closer.",
+    "One thing I did not like. The rider looked at your face before he fell, and he said something. I think it was \"it is true\". Then he stopped fighting. As if he had already found what he came for."
    ]
   },
   "q028_the_pale_beast": {
@@ -1496,13 +1546,14 @@
     }
    },
    "offer": [
-    "Bram found tracks at the den. The same feet, but larger. I should have known. Such things do not live alone.",
-    "You are stronger than you were. So is this one."
+    "Bram found tracks at the den. The same feet as before, only larger. I should have known it. Creatures like that do not live alone. It had a mate, and she has come home.",
+    "She is as white as bone, he says, and she does not hunt. She sits in the den, and she waits. I think that she is waiting for whoever killed the other one.",
+    "I am sorry for her, a little. But she will not wait for ever, and when she grows tired of it, she will follow your scent down to our gate. You are stronger than you were. So is she."
    ],
-   "progress": "The Ancient Beast Den is at the far north-east, past the grove.",
+   "progress": "The Ancient Beast Den is at the far north-east, past the grove. She fights as he did, but harder, and white wolves come when she calls. Take every potion you can carry, and sleep first.",
    "complete": [
-    "Twice now. In the old days they would have made a song of it, and then a ring around you, and a crown.",
-    "Forgive me. I read too many old stones."
+    "Twice now. In the old days they would have made a song out of it. And then the people would have stood in a ring around you, and somebody would have fetched a crown.",
+    "Forgive me. I read too many old stones. But I will tell you this. I have been elder here for thirty years, and today, when you came in through the gate, they all stood up. I do not think that they noticed."
    ],
    "spawns": [
     {
@@ -1587,13 +1638,14 @@
     }
    },
    "offer": [
-    "Half a mountain fell on my road. I have looked at it for a year. Now I think it was pushed.",
-    "Bring me wood and iron, and clear out the reavers in the wilds. They sell every cart they hear of. Then we dig."
+    "Half a mountain fell on my road. I have looked at it every day for a year. I know every stone in it by now, and I have started to think that it was pushed.",
+    "We are going to clear it. All of us, with picks and carts and Hale's new plough. I need twelve bundles of wood to hold up the rock, and eight pieces of iron for the tools.",
+    "And we need quiet while we work. There are reavers in the wilds, south of the lake, who sell every cart that they hear of. Ten of them fewer, and we can dig in peace."
    ],
-   "progress": "Wood lies at the forest's edge, iron in the Copper Hills. The reavers camp in the Eastern Wilds, south of the lake.",
+   "progress": "Wood lies at the edge of the forest, and iron in the Copper Hills. The road reavers camp in the Eastern Wilds, south of Mirror Lake. We have already started on the small stones.",
    "complete": [
-    "There were drill holes in the rock. The crown closed this road itself, the week the search ended.",
-    "Well. It is open now. Nearly. One more week, and you can walk to Valedorn."
+    "We found drill holes in the rock, a whole row of them, neat as buttons. The crown closed this road itself. It was in the same week that they stopped looking for the child.",
+    "They could not find who they wanted, so they shut the door and waited. Well, it is open again. Nearly. A few more days, and you can walk to Valedorn, and ask them why."
    ],
    "spawns": [
     {
@@ -1640,8 +1692,9 @@
      "count": 1,
      "label": "Say goodbye to Bram",
      "text": [
-      "So you are going. Good. A bow that is never drawn goes slack.",
-      "If they ask who taught you to watch before you strike, tell them. I would like them to worry."
+      "So you are going. Good. A bow that is never drawn goes slack, and you were never meant to stay on the shelf.",
+      "At court they smile before they strike. It is still a warning, you only have to learn to see it. You learned it with wolves, and you can learn it with lords.",
+      "If they ask who taught you to watch first, then tell them my name. I would like them to worry about it."
      ]
     },
     {
@@ -1650,8 +1703,9 @@
      "count": 1,
      "label": "Visit Wenna",
      "text": [
-      "I made you a travelling cloak. The thread in the hem is gold. I found it on a blanket, once, and I kept the end.",
-      "Show it to nobody until you know who is looking."
+      "Stand still, let me look at your shoulders. Yes. I made you a travelling cloak. It is wool on the outside, and wolf on the inside. You brought me the wolf yourself, remember?",
+      "The thread in the hem is gold. I found it on a blanket once, a long time ago, and I kept the loose end. I am a weaver. I could not help it.",
+      "Show it to nobody, until you know who is looking. And when you do know, then turn the hem up, and let them see it."
      ]
     },
     {
@@ -1660,8 +1714,9 @@
      "count": 1,
      "label": "Talk to your mother",
      "text": [
-      "I always knew that road would open one day.",
-      "Everything I told you about your father is true, except his name. When you stand in the castle, look at the paintings. Then come home and ask me again."
+      "I always knew that the road would open one day. I used to lie awake and listen for the carts. I hoped that you would be old by then, and fat, and not at all interested.",
+      "Everything that I told you about your father is true. He was kind, and he laughed too loudly, and he would have been proud of you. I only changed his name.",
+      "When you stand in the castle, look at the paintings, all of them, even the ones that are turned to the wall. Then come home and ask me again. I will tell you everything. I promise."
      ]
     }
    ],
@@ -1679,13 +1734,15 @@
     }
    },
    "offer": [
-    "A rider came at dawn, with a letter. For you, by name. The king wishes to meet the hero of Ashbrook.",
-    "An invitation from the crown is not a question. But say your farewells first. And listen well to what they tell you."
+    "A rider came at dawn, alone, and on a white horse. He asked for you by name, and he bowed when he gave me this. A king's rider, and he bowed, to my old slippers.",
+    "It is a letter. The king wishes to meet the hero of Ashbrook. The words are very kind. I have read them four times, and I have not found the reason for them yet.",
+    "An invitation from the crown is not a question, so you will go. But say your farewells first. Speak with Bram, with Wenna and with your mother. And listen well to what they tell you."
    ],
-   "progress": "Talk to Bram, Wenna and your mother.",
+   "progress": "Talk to Bram, to Wenna and to your mother before you go. They have a gold mark over their heads. Nobody will hurry you, and the rider can wait.",
    "complete": [
-    "Then you are ready. The west road leads to Valedorn, and to every answer we could not give you.",
-    "Whatever they call you there, remember who carried the water here. Go well, child of Ashbrook."
+    "So. You have your cloak, and your good advice, and your letter. Then you are ready, and I have run out of reasons to keep you here.",
+    "The west road leads to Valedorn, and to every answer that we could not give you. Some of them will hurt. Come home when they do.",
+    "And whatever they call you there, remember who carried the water here, and the wood, and the wounded. Go well, child of Ashbrook."
    ]
   },
   "k01_the_gates_of_valedorn": {
@@ -1698,7 +1755,8 @@
    "requires": [],
    "summary": "The road is open. Walk to the capital, show the letter at the gate, and see a real city for the first time.",
    "objectives": [],
-   "rewards": {}
+   "rewards": {},
+   "more": "Valedorn has four gates and white towers, and more people in one street than in all of Ashbrook. Not all of them are glad to see you. Find the inn, find the guild, and find out who else knows your name."
   },
   "k02_a_name_in_the_guild_book": {
    "name": "A Name in the Guild Book",
@@ -1710,7 +1768,8 @@
    "requires": [],
    "summary": "The Adventurers Guild takes anyone who can prove themselves. Take your first contract in the lands around the city.",
    "objectives": [],
-   "rewards": {}
+   "rewards": {},
+   "more": "The lands around the city are full of things that nobody in Ashbrook has ever seen, and the guild pays for every one of them. The guild master writes your name into the book, and frowns at it, and writes it again."
   },
   "k03_the_kings_table": {
    "name": "The King's Table",
@@ -1722,7 +1781,8 @@
    "requires": [],
    "summary": "Dine in the castle. The king thanks you for Ashbrook, and looks at you a moment too long.",
    "objectives": [],
-   "rewards": {}
+   "rewards": {},
+   "more": "Silver plates, forty candles, and nobody says what they mean. The king asks about your mother, about your age, and about the winter of the long snow. He asks it all with a smile."
   },
   "k04_the_long_gallery": {
    "name": "The Long Gallery",
@@ -1734,7 +1794,8 @@
    "requires": [],
    "summary": "Your mother told you to look at the paintings. One of them has been turned to the wall.",
    "objectives": [],
-   "rewards": {}
+   "rewards": {},
+   "more": "The gallery is as long as a street, and every king and queen of Valedorn hangs there. The maid has the key for one hour, after dark, while the guards change. She says that you have somebody's eyes."
   },
   "k05_the_cell_below": {
    "name": "The Cell Below",
@@ -1746,7 +1807,8 @@
    "requires": [],
    "summary": "Someone at court wants you gone. Wake in a cell, find your things, and be out before sunrise.",
    "objectives": [],
-   "rewards": {}
+   "rewards": {},
+   "more": "The wine tasted wrong, and then there was only darkness. Under the castle there are more prisoners than anyone admits to, and some of them have been waiting for you for a very long time."
   },
   "k06_the_unwritten_name": {
    "name": "The Unwritten Name",
@@ -1758,7 +1820,8 @@
    "requires": [],
    "summary": "Go home and ask again. It is time to learn who you really are.",
    "objectives": [],
-   "rewards": {}
+   "rewards": {},
+   "more": "Bring her the box, and what you saw in the castle. She promised to tell you everything on the day that you came back and asked, and she has never broken a promise to you. Not one that she made out loud."
   },
   "k07_five_banners": {
    "name": "Five Banners",
@@ -1770,7 +1833,8 @@
    "requires": [],
    "summary": "A name alone is worth nothing. Win the trust of the people in every land around the kingdom.",
    "objectives": [],
-   "rewards": {}
+   "rewards": {},
+   "more": "Wheat fields, mountain mines, black swamp, burning hills and the ruins behind them: each land has its own people, its own trouble, and its own reason not to trust a crown. Carry their water, their wood and their wounded."
   },
   "k08_the_forgotten_king": {
    "name": "The Forgotten King",
@@ -1782,7 +1846,8 @@
    "requires": [],
    "summary": "The first crown was taken from its altar and hidden with the king who stole it. He is still wearing it.",
    "objectives": [],
-   "rewards": {}
+   "rewards": {},
+   "more": "The old stones say where he lies, deep below the oldest part of the castle, where the walls have no writing on them at all. The guardians will walk beside you as far as the door."
   },
   "k09_the_unwritten_crown": {
    "name": "The Unwritten Crown",
@@ -1794,7 +1859,8 @@
    "requires": [],
    "summary": "The ring is drawn and the crown is in your hands. Wear it, share it, or break it. How the story ends is yours to write.",
    "objectives": [],
-   "rewards": {}
+   "rewards": {},
+   "more": "Everyone whom you ever helped stands in the ring, farmers and smiths and weavers, and your mother among them. No bloodline decides this, and no throne. Only you, and what you have become on the way."
   },
   "n01_the_light_in_the_well": {
    "name": "The Light in the Well",
@@ -1813,8 +1879,9 @@
      "y": 1912,
      "title": "The Light in the Well",
      "text": [
-      "Far below, something small and gold catches the lamplight. You fish it up with the bucket.",
-      "It is a button. A crown is stamped on it, and a bit of red thread still hangs from the back."
+      "The square is quiet. You lean over the edge, and there it is, far below, something small and gold that catches the lamplight.",
+      "It takes three tries with the bucket. Then it lies in your hand, cold and wet, a button from a very fine coat.",
+      "A crown is stamped on it. A bit of red thread still hangs from the back. It was not lost. Somebody tore it off."
      ],
      "night": true
     }
@@ -1827,13 +1894,14 @@
     }
    },
    "offer": [
-    "Do not laugh. There is a light in the well. Every night. I told Master Brannoc and he sent me to bed.",
-    "It is gone by day. Would you look, after dark? The well is inside the gates, so it is safe. Probably."
+    "Do not laugh. Promise me first. There is a light in the well. Every night. I see it from my window. I told Master Brannoc, and he sent me to bed.",
+    "It is gone by day. I have looked, and there is only water, and my own face, and it looked worried. So it has to be after dark.",
+    "Would you go and look? The well is on the square, inside the gates, so it is quite safe. Probably. I would come with you, but I have to be in bed."
    ],
-   "progress": "The well stands on the village square. The light shows only after dark, from 6 PM.",
+   "progress": "The well stands on the village square. The light shows only after dark, from 6 PM until 6 in the morning. If something looks back at you, come and tell me. Or better, do not tell me.",
    "complete": [
-    "A button! Only a button. It must have caught the light of the lamps.",
-    "A crown on it, though. Who in Ashbrook would own a button like that?"
+    "A button! It was only a button, and it caught the light of the street lamps. I was afraid of a button. Please do not tell Master Brannoc.",
+    "There is a crown on it, though, and it is real gold. Who in Ashbrook would own a button like that? And who would throw it down a well?"
    ]
   },
   "n02_moonpetals": {
@@ -1892,13 +1960,14 @@
     }
    },
    "offer": [
-    "There is a flower that opens only at night. Moonpetal. It makes a blue that lasts longer than the cloth.",
-    "They grow in the grass north of the village. But the gates shut at six, so be outside before then, and take care until morning."
+    "There is a flower that opens only at night. We call it moonpetal. It makes a blue that lasts longer than the cloth does, and I have not had any for years.",
+    "Five of them would be enough. They grow in the grass north of the village, and they shine a little, so you cannot miss them. By day they look like nothing at all.",
+    "But the gates shut at six, and nobody will open them for you, not even for a flower. So be outside before then, take some bread with you, and keep away from the trees until morning."
    ],
-   "progress": "Moonpetals glow in the grasslands north of the village, from 6 PM to 6 AM. Leave before the gates close.",
+   "progress": "Moonpetals shine in the grasslands north of the village, from 6 PM to 6 AM. Leave before the gates close. You can wait at the gate until morning when you are done.",
    "complete": [
-    "Oh, look at that colour. I have seen it only once before, on a blanket.",
-    "Here, and stay in your bed tonight."
+    "Oh, look at that colour. Look how deep it is. I have seen that blue only once before in my life, on a blanket, in the snow.",
+    "It was a long time ago. Here, take this, and sleep in your own bed tonight. You smell of wet grass, and your mother will blame me for it."
    ]
   },
   "n03_the_howling_hour": {
@@ -1930,13 +1999,14 @@
     }
    },
    "offer": [
-    "You hear them, don't you? Every night, all the way round the wall. By day there is not one track.",
-    "Be outside when the gates shut. They will find you. That is the easy part."
+    "You hear them, don't you? Every night, all the way round the wall and back again. And by day there is not one track that I can follow. They only run after dark.",
+    "The gates keep them out, but gates have to open some time. One evening somebody will forget the hour, and I will have to go and knock on a door with bad news.",
+    "Be outside when the gates shut. You will not have to look for them, they will find you. That is the easy part. Keep the wall at your back, so that they can come from only one side."
    ],
-   "progress": "Night Wolves run in the grasslands north of the village, only from 6 PM to 6 AM.",
+   "progress": "The night wolves run in the grasslands north of the village, only from 6 PM to 6 AM. Keep the wall at your back. And remember that nobody can let you in before morning.",
    "complete": [
-    "It was quiet last night. I could not sleep, it was so quiet.",
-    "You spent a night outside the wall and came back. Not many can say that."
+    "It was quiet last night. I lay there and waited for the howling, and it did not come. I could not sleep at all, it was so quiet.",
+    "You spent a whole night outside the wall, and you came back in with the sunrise behind you. There are not many who can say that. I can. And now you."
    ],
    "spawns": [
     {
@@ -1991,8 +2061,9 @@
      "y": 3850,
      "title": "A Folded Order",
      "text": [
-      "\"Forty gold for whatever lies under the stone with the crown. Bring it by night and show it to no one.\"",
-      "There is no name under it. Only a red wax seal, broken in half."
+      "A lantern still burns on the ground, beside a heap of fresh earth. Under it lies a letter, folded very small.",
+      "\"Forty gold for whatever lies under the stone with the crown. If it is bones, bring them. If there are no bones, come back faster.\"",
+      "There is no name at the bottom. There is only half of a red wax seal, and the half that is left shows the point of a crown."
      ],
      "night": true
     }
@@ -2009,13 +2080,14 @@
     }
    },
    "offer": [
-    "Fresh earth in the graveyard, three mornings in a row. Always beside the same stone.",
-    "Goblins do not care for the dead. Somebody pays them. Go after dark, when they work."
+    "There has been fresh earth in the graveyard three mornings in a row. Always in the same corner, and always beside the stone that has no name.",
+    "Goblins do not care about the dead. There is nothing in a grave that they can eat, and they are afraid of the bells. So somebody pays them to dig, and pays them well.",
+    "They work after dark, by lantern light. Go there at night and stop them. And if they carry a letter, or an order, or anything with writing on it, then bring it to me and to nobody else."
    ],
-   "progress": "The Old Graveyard is far to the south. The robbers come only after dark, from 6 PM to 6 AM.",
+   "progress": "The Old Graveyard is far to the south, west of Hale Mill. The robbers come only after dark, from 6 PM to 6 AM. Look for their lantern when you have dealt with them.",
    "complete": [
-    "A seal from the palace. And they found nothing, because nothing is buried there. That grave has always been empty.",
-    "It was made so that someone would believe a child had died. Now you know more than is good for you."
+    "The seal of the palace, broken in half. And they found nothing, of course. Nothing is buried there. That grave has been empty since the day we dug it.",
+    "We made it in the winter of the long snow, the captain of the watch, and Mira, and I. So that someone far away would believe that a child had died. Now you know more than is good for you."
    ],
    "spawns": [
     {
@@ -2084,13 +2156,14 @@
     }
    },
    "offer": [
-    "I found your boot prints by the autumn trees. There were other prints on top of them. It has been walking behind you.",
-    "It never shows itself by day. So go at night, and let it think it is the hunter."
+    "I found your boot prints up by the autumn trees. There were other prints on top of them. Large ones. It has been walking behind you for days, and you never turned round.",
+    "Greyfang had a brother, black as a chimney. My grandfather called him the Howler, and I thought that he had made him up, to keep us children out of the woods. He had not.",
+    "It never shows itself by day. So go there at night, and let it think that it is still the hunter. It has a pack with it. Deal with them first, and never, ever stand still."
    ],
-   "progress": "The Black Howler hunts in the Autumn Wood in the far north-east, only from 6 PM to 6 AM.",
+   "progress": "The Black Howler hunts in the Autumn Wood, in the far north-east, only from 6 PM to 6 AM. You will hear it before you see it. The shadow wolves come first.",
    "complete": [
-    "Then the forest is yours after dark. Nobody has been able to say that since my grandfather.",
-    "Sleep. That is not advice, that is an order."
+    "Then the forest is yours after dark. Nobody has been able to say that since my grandfather, and I am no longer sure that he was telling the truth.",
+    "Go home and sleep. That is not advice, that is an order from an old soldier. You have earned one night without ears."
    ],
    "spawns": [
     {

@@ -17,6 +17,12 @@
     "hair_color"
    ],
    "class": "",
+   "tales": [
+    [1, "I was at the well this morning, and everybody asked after you. You were always the one who carried the buckets for the old ones, even when you were small. People remember that."],
+    [1, "When you were little, you were afraid of the dark, and I used to sing to you until the candle went out. You would not remember the song. It is just as well, it was a sad one."],
+    [8, "They talk about you in the village now. I am proud, of course I am. I only wish that you were known for something quieter. Baking, for example."],
+    [17, "You have your father's way of looking at things, as if they owed you an answer. I used to love that about him. It got him into terrible trouble."]
+   ],
    "quests": [
     "q001_poor_villagers_task",
     "q024_the_box_by_the_river"
@@ -48,6 +54,12 @@
     "outfit": "traveler"
    },
    "class": "archer",
+   "tales": [
+    [1, "Every beast has one habit that will get it killed. A boar cannot turn. A slime cannot hurry. Find the habit, and you hardly have to fight at all."],
+    [1, "I don't go far any more. My knees tell me about the weather, and they are usually right. But I still walk around the wall once every evening, before they shut the gates."],
+    [8, "I was wrong about you, I'll admit it. I thought you would be back after the first wolf, crying for bread. You were back after the third, asking for more."],
+    [17, "I sleep badly since you read me that log. Forty men, and not one of us asked why. You should always ask why. It's the only thing that I am sure of now."]
+   ],
    "quests": [
     "n03_the_howling_hour",
     "n05_the_black_howler",
@@ -85,6 +97,12 @@
     "outfit": "traveler"
    },
    "class": "mage",
+   "tales": [
+    [1, "The hall was built by the first families, from one single oak. If you put your ear to the wall on a windy night, you can hear it creak. I like to think that it is telling stories."],
+    [1, "The king's tax was one sack in ten when I was young. Now it is five. I write it all down in my book. Somebody may want to read it one day."],
+    [8, "There is a word in the old writing that means both \"ruler\" and \"servant\". I always thought that it was a mistake. I am no longer so sure of that."],
+    [17, "I have known your mother since the night she came here. I have never met a braver woman. She will tell you why herself, when she can bear to."]
+   ],
    "quests": [
     "n04_the_grave_robbers",
     "q004_eyes_on_the_forest",
@@ -124,6 +142,12 @@
     "outfit": "laborer"
    },
    "class": "",
+   "tales": [
+    [1, "A good field is like an old dog. You feed it, you leave it alone in the winter, and it will not bite you. My field has never bitten me. The boars, on the other hand..."],
+    [1, "I walk home before the gates close, every single day. I was late once. I spent the night in a haystack, and I have never been so well acquainted with an owl."],
+    [8, "My cabbages are bigger this year, now that nothing eats them. I put the best one aside for you. It is by the door. You will need both of your arms."],
+    [17, "I do not know what the king's men want. But I know what they get from me. Turnips. Only turnips, and never the good ones."]
+   ],
    "quests": [
     "q003_tusks_in_the_turnips",
     "q014_lights_at_the_mill",
@@ -156,6 +180,12 @@
     "outfit": "traveler"
    },
    "class": "",
+   "tales": [
+    [1, "Every cloth has a front and a back, and the back tells you how it was made. It is the same with people. I have seen the back of nearly everybody in Ashbrook."],
+    [1, "The square is lovely in the evening, when the lamps are lit and the gates are shut. That is when I do my best work. Nobody comes to buy anything."],
+    [8, "That robe of yours is good work, but the hem is coming loose. Bring it to me, before you catch your foot in it in front of something with teeth."],
+    [17, "Gold thread does not fade, did you know? A hundred years in the ground, and it is as bright as on the first day. It is very hard to hide a thing like that."]
+   ],
    "quests": [
     "n02_moonpetals",
     "q011_wool_and_wolves"
@@ -186,6 +216,12 @@
     "outfit": "patched_tunic"
    },
    "class": "",
+   "tales": [
+    [1, "Two days to the capital, if the road were open. You could see the towers from the last hill, all white. I used to stop the cart there, just to look. The horse liked it as well."],
+    [1, "I have oiled the wheels of a cart that has nowhere to go. My wife says that I am a hopeful man. She does not always say it as a compliment."],
+    [8, "If you ever need somebody to carry a dead beast home, I have got a cart and a lot of time. I would do it for the story alone."],
+    [17, "There used to be letters, too, once a week. Then they stopped, all at once, long before the rockfall. I never thought about it until now."]
+   ],
    "quests": [
     "q013_the_missing_cart",
     "q019_questions_at_the_door",
@@ -219,6 +255,12 @@
     "outfit": "laborer"
    },
    "class": "",
+   "tales": [
+    [1, "I made a nail yesterday. All by myself. It is a little bent, and Master Brannoc says it looks like a worm, but it is mine. Do you want to see it? I have it right here."],
+    [1, "I asked Master Brannoc how long it takes to become a smith. He said, \"Less time, if you talk less.\" I think that he likes me."],
+    [8, "Is it true that you throw fire with your bare hands? Could you light the forge? It takes me an hour every morning, and I always burn my eyebrows."],
+    [17, "I want to put a crown on the gate, made of iron, for decoration. The elder went quite pale when I told him. Did I say something wrong?"]
+   ],
    "quests": [
     "n01_the_light_in_the_well",
     "q010_slime_for_the_quench"
@@ -241,6 +283,12 @@
    "name": "Tansy",
    "title": "Shopkeeper",
    "service": "shop",
+   "tales": [
+    [1, "Everything on that shelf was carried here on somebody's back, since the road closed. So if the bread seems dear to you, then think of the back."],
+    [1, "If you go out in the evening, take a potion with you. Take two. The gates will not open for you before morning, and neither will I."],
+    [8, "I have started to sell more bandages than bread, ever since you made hunting look easy. Three lads came in with bites this week. I sent the bill to Bram."],
+    [17, "A man came by with fine gloves and asked for \"news\". I sold him an onion, and told him that it was very fresh. I do not think he knew what I meant."]
+   ],
    "quests": [
     "q012_bitter_medicine",
     "q022_the_mushroom_mother"
@@ -271,6 +319,12 @@
    "name": "Brannoc",
    "title": "Blacksmith",
    "service": "smith",
+   "tales": [
+    [1, "Steel remembers everything that you do to it. Hit it in anger, and it will crack in anger, a year later, when you need it most. So I only work when I am in a good mood. It is why I am slow."],
+    [1, "Pell talks from sunrise to sunset. The bellows are quieter. The forge would be very quiet without all that. Do not tell anyone I said so."],
+    [8, "I have seen what you bring home from the forest, and I have seen what you wear when you go in. We should talk about that. Bring gold, and bring ore."],
+    [17, "I was a master in the royal armoury, once. I made a mark for them, to stamp on every blade. I left when they stopped telling me who the blades were for."]
+   ],
    "quests": [
     "q009_ore_for_the_forge",
     "q021_iron_for_the_gate"

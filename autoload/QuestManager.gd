@@ -53,8 +53,8 @@ func upcoming() -> Array[StringName]:
 		if state(StringName(id)) == State.INACTIVE:
 			out.append(StringName(id))
 	out.sort_custom(func(a: StringName, b: StringName) -> bool:
-		var first := is_available(a)
-		return first if first != is_available(b) else [level_of(a), String(a)] < [level_of(b), String(b)])
+		var rank := func(id: StringName) -> int: return 0 if is_available(id) else 2 if definition(id).get("soon", false) else 1
+		return [rank.call(a), level_of(a), String(a)] < [rank.call(b), level_of(b), String(b)])
 	return out
 
 
