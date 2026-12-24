@@ -43,6 +43,11 @@ func _run() -> void:
 			print("%d passed, %d failed" % [_passed, _failed.size()])
 			get_tree().quit()
 			return
+		if "--hero" in OS.get_cmdline_user_args():
+			_test_test_hero()
+			print("%d passed, %d failed" % [_passed, _failed.size()])
+			get_tree().quit()
+			return
 		if "--guide" in OS.get_cmdline_user_args():
 			await _test_visits()
 			print("%d passed, %d failed" % [_passed, _failed.size()])
@@ -58,6 +63,7 @@ func _run() -> void:
 		await _test_tax_collectors()
 		await _test_east_road()
 		await _test_auto_quest()
+		_test_test_hero()
 		print("%d passed, %d failed" % [_passed, _failed.size()])
 		get_tree().quit()
 		return
@@ -98,6 +104,7 @@ func _run() -> void:
 	await _test_tax_collectors()
 	await _test_east_road()
 	await _test_auto_quest()
+	_test_test_hero()
 	await _test_level_ten()
 	await _test_path_skills()
 	await _test_grown_looks()
@@ -2481,6 +2488,30 @@ func _test_auto_quest() -> void:
 	for e in far:
 		if is_instance_valid(e):
 			e.set_physics_process(true)
+
+
+## The hero of the test link; the game itself never makes one.
+func _test_test_hero() -> void:
+	print("Test hero")
+	check(not TestHero.on(), "off in the game itself")
+	var kept := [GameManager.character, InventoryManager.to_dict()]
+	GameManager.character = CharacterFactory.create("Test", GameData.hero_look("girl"), "mage", ["agile", "brave"])
+	InventoryManager.reset()
+	TestHero.grow()
+	for path in ["archmage", "necromancer", "archmage"]:
+		TestHero.take_path(path)
+		var here: Array = Progression.nodes().values().filter(func(n: Dictionary) -> bool: return n.kind != "stat" and n.get("path", path) == path)
+		var unknown := here.filter(func(n: Dictionary) -> bool: return Progression.tree_rank(n.id) == 0 and not Progression.knows(n.id)).map(func(n: Dictionary) -> String: return n.id)
+		check(Progression.level() == 50 and unknown.is_empty() and Progression.points() >= 0, "%s: level 50 with every skill %s, %d points over" % [path, str(unknown), Progression.points()])
+		check(not "" in Progression.loadout(), "its strongest skills on the keys %s" % str(Progression.loadout()))
+		check(Looks.current().level == 50 and Equipment.worn().size() == 8 and Equipment.worn().values().all(func(id: String) -> bool: return int(GameData.item(id).level) >= 22), "in the last look and the best gear %s" % str(Equipment.worn()))
+	var missing := []
+	for id: String in GameData.item_ids():
+		if GameData.item(id).type != "key" and InventoryManager.count(StringName(id)) == 0 and not id in Equipment.worn().values():
+			missing.append(id)
+	check(missing.is_empty(), "and has every item %s" % str(missing))
+	GameManager.character = kept[0]
+	InventoryManager.from_dict(kept[1])
 
 
 ## Everybody in the village can be walked to, at any hour, wherever they are.

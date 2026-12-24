@@ -1390,7 +1390,7 @@ func _show_menu_page(status := "") -> void:
 	head.add_child(UIBuild.close_button(toggle_menu))
 	_menu_box.add_child(head)
 	var first: Button = null
-	for entry in [["Resume", toggle_menu], ["Save Game", _show_save_page], ["Settings", _show_settings_page], ["Tutorial", _again], ["Main Menu", _show_leave_page.bind(_to_main_menu)], ["Exit Game", _show_leave_page.bind(GameManager.quit_game)]]:
+	for entry in [["Resume", toggle_menu], ["Save Game", _show_save_page], ["Settings", _show_settings_page], ["Change Path", _other_path] if TestHero.on() else ["Tutorial", _again], ["Main Menu", _show_leave_page.bind(_to_main_menu)], ["Exit Game", _show_leave_page.bind(GameManager.quit_game)]]:
 		var b := UIBuild.button(entry[0], 210, first == null)
 		b.custom_minimum_size.y = 42
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -1422,6 +1422,24 @@ func _show_menu_page(status := "") -> void:
 func _again() -> void:
 	toggle_menu()
 	start_tutorial()
+
+
+func _other_path() -> void:
+	toggle_menu()
+	ask_test_path()
+
+
+## Only on the test link: which level 50 mage to be. See test_hero.gd.
+func ask_test_path() -> void:
+	var take := func(path: String) -> void:
+		TestHero.take_path(path)
+		world.player.refresh_gear()
+		_refresh_skillbar()
+		close_dialogue()
+		_news.clear()
+		toast("Level 50 %s. The bag holds every item." % Progression.specialization().name, Palette.GOLD)
+	narrate("Test Hero", [{"title": "Which Mage Will You Be?", "text": "Level 50, with every skill of the path, every item and plenty of gold.\nYou can change it at any time: pause menu, Change Path."}],
+			[["Archmage", take.bind("archmage")], ["Necromancer", take.bind("necromancer")]])
 
 
 func _show_settings_page() -> void:

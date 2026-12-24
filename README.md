@@ -79,7 +79,7 @@ To get a newer phase later, run `git pull` in the project folder.
 
 ## Play it in the browser
 
-**https://unwrittencrown.vercel.app** (computer or phone, landscape)
+**https://unwrittencrown.sirebuilds.com** (computer or phone, landscape)
 
 To put a new version there:
 
@@ -88,6 +88,14 @@ python3 tools/loading_lists.py godot   # after adding art or scripts, before the
 godot --headless --export-release Web build/web/index.html
 python3 tools/pack_vercel.py build/web build/vercel
 python3 tools/deploy_vercel.py build/vercel unwrittencrown
+```
+
+The test link, where every new hero starts at level 50 with every item, is the same
+game with one switch in the page (its saves are its own):
+
+```bash
+python3 tools/test_link.py build/vercel build/vercel_test
+python3 tools/deploy_vercel.py build/vercel_test unwrittencrown-test
 ```
 
 ## Controls
