@@ -42,7 +42,7 @@ REUSE = [
     ("Rooms", PLAIN, R, [
         ("room_forge", "The great forge"), ("room_shop", "Robe maker, jeweller, potions"), ("room_home", "House 1"), ("room_farmhouse", "House 2"), ("room_house_stone", "House 3"), ("room_house_tile", "Tavern bedroom"), ("room_hall", "Church"), ("room_lodge", "Hunter's house")]),
     ("Furniture", PLAIN, F, [
-        ("bed", "Bed"), ("bed_double", "Royal bed"), ("elder_chair", "Royal chair"), ("chair", "Chair"), ("stool", "Stool"), ("table", "Table"), ("long_table", "Long table"), ("map_table", "Map table"), ("bookshelf", "Bookshelf"), ("shop_shelf", "Shop shelf"),
+        ("bed", "Bed"), ("bed_double", "Double bed"), ("elder_chair", "Royal chair"), ("chair", "Chair"), ("stool", "Stool"), ("table", "Table"), ("long_table", "Long table"), ("map_table", "Map table"), ("bookshelf", "Bookshelf"), ("shop_shelf", "Shop shelf"),
         ("shop_counter", "Shop counter"), ("cupboard", "Cupboard"), ("wardrobe", "Wardrobe"), ("hearth", "Fireplace"), ("cooking_pot", "Big pot"), ("bucket", "Bucket"), ("quench_tub", "Water tub"), ("sacks", "Sacks"), ("workbench", "Workbench"),
         ("weapon_rack", "Weapon rack"), ("armor_stand", "Suit of armour"), ("loom", "Loom"), ("candle_stand", "Candle"), ("plant_pot", "Plant"), ("rug_red", "Red rug"), ("rug_green", "Green rug"), ("pelt_rug", "Bear rug"), ("trophy_antlers", "Antlers"),
         ("wall_banner", "Wall banner")]),
@@ -50,6 +50,10 @@ REUSE = [
         ("cobble", "Old streets"), ("dirt_road", "Country roads"), ("wheat_field", "Wheat fields"), ("farm_soil", "Ploughed fields"), ("grass_meadow", "Fields' grass"), ("grass_forest", "Mountain forest floor"), ("grass_grove", "Swamp grass"),
         ("flagstone_ruin", "Temple and dungeon floor"), ("camp_dirt", "Orc camp"), ("rocky_ground", "Mountain paths"), ("sand_shore", "River bank"), ("water_deep", "Deep water"), ("water_shallow", "Shallow water")]),
 ]
+
+
+# Numbers that get a new design instead; the others keep theirs.
+GONE = {62, 65, 78, 108, 109, 110, 111, 113, 114, 130, 134, 135, 136, 173}
 
 
 def numbered():
@@ -60,6 +64,8 @@ def numbered():
             out.append((title, []))
         for name, what in things:
             n += 1
+            if n in GONE:
+                continue
             out[-1][1].append((n, name, what, folder, colour))
     return out
 

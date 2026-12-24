@@ -85,6 +85,8 @@ CODEX = [
         ("mine_cart", (56, 48), "Mine cart", "a small iron-bound wooden cart full of grey ore, seen from the side"),
         ("crystals", (72, 80), "Crystals", "a cluster of tall sharp crystals growing out of rock, **plain light grey-white**: the game colours them blue, red or purple"),
         ("stalagmites", (88, 80), "Stalagmites", "a group of dark grey pointed cave rocks, wet and shiny"),
+        ("orc_totem", (48, 116), "Orc totem", "a tall carved war totem: a broad orc face with heavy jaw and big lower tusks, a ram skull with horns on top, iron bands, dark red war paint. Not a goblin: no long ears, no green cloth"),
+        ("orc_banner", (56, 112), "Orc war banner", "a torn dark red war banner on a rough spear, painted in black with an orc's tusked skull above two crossed axes, iron chains at the ends of the crossbar"),
     ]),
     ("SF", "Shadowfen", "props", [
         ("swamp_tree*", (160, 196), "Giant swamp tree", "a giant dead swamp tree with thick arched roots, hanging moss and a hollow in the trunk, dark green and grey"),
@@ -94,6 +96,7 @@ CODEX = [
         ("temple_front", (232, 196), "Sunken temple", "the front of a half-sunken ancient temple: cracked dark green stone, four columns, a dark doorway with steps, carvings of snakes, hanging roots"),
         ("hooded_statue", (56, 112), "Hooded statue", "a tall weathered statue of a hooded figure holding a bowl in both hands, moss on the shoulders"),
         ("brazier", (40, 64), "Brazier", "a black iron fire bowl on three legs with **pale white-grey flames**: the game colours them green, red or purple"),
+        ("witch_hut", (152, 156), "Witch's hut", "a crooked old hut on stilts of twisted roots, mossy sagging roof, one round window with a sickly green light, dried herbs, bone charms and small bottles hanging from the eaves, a black pot by the door"),
     ]),
     ("AF", "Ashenfall", "props", [
         ("rock_spire", (96, 176), "Black rock spire", "a tall sharp spire of black volcanic rock with thin glowing orange cracks near its foot"),
@@ -136,6 +139,10 @@ CODEX = [
         ("spellbook_shop", (144, 156), "Spellbook shop", "the spellbook shop: old dark stone with a round corner tower and star-shaped window, midnight blue roof, a hanging sign with a carved open book"),
         ("guild_hall", (208, 172), "Adventurers Guild", "a strong hall of stone and heavy timber, crossed sword and staff above a wide double door, shields on the wall, two torches"),
         ("tavern", (176, 156), "Tavern", "a big friendly inn: two timber floors, warm lit windows, beer barrels beside the door, a hanging sign with a carved mug"),
+        ("city_forge*", (184, 152), "The Great Forge", "the royal city's great forge, much bigger and richer than `forge.png`: thick grey stone walls, slate-blue roof, two tall chimneys, an open front with a roaring furnace, a huge iron hammer and anvil inside, racks of finished swords, a hanging sign with a carved hammer and anvil"),
+        ("town_house_red", (124, 140), "House, red roof", "a neat city home with a new design, not a copy of `house_tile.png`: grey stone ground floor, white plaster and dark timber above, red tiled roof with one small roof window, blue shutters, an iron lantern by the door"),
+        ("town_house_straw", (128, 136), "House, straw roof", "a well-kept older city home with a new design, not a copy of `house_stone.png`: round stone corner, thick trimmed straw roof with a patterned ridge, a green round-topped door, ivy on one side"),
+        ("town_house_small", (104, 120), "Small house", "a small, narrow craftsman's home with a new design, not a copy of `cottage.png`: brick and timber, steep brown shingle roof, one chimney, a wooden bench under the window, a washing line hook on the wall"),
     ]),
     ("CS", "Street props", "props", [
         ("fountain", (112, 104), "Fountain", "a round stone fountain for the market square, two bowls, a carved tree on top, clear water"),
@@ -143,6 +150,22 @@ CODEX = [
         ("royal_banner", (40, 104), "Royal banner on a pole", "a long dark red banner with the gold tree of `p_gate.png` on an iron pole"),
         ("hedge", (80, 40), "Trimmed hedge", "a neat square-cut green hedge for the castle garden. Its left and right ends fit together"),
         ("stone_steps", (144, 64), "Castle steps", "broad pale stone steps leading up to the castle door, a low wall on each side"),
+        ("market_stall_1", (120, 100), "Market stall 1", "a rich city market stall with a new design, not a copy of `stall_red.png`: carved dark wood posts, a dark red and gold cloth roof with a scalloped edge, neat trays of fruit, bread and cheese, a brass scale"),
+        ("market_stall_2", (120, 100), "Market stall 2", "a foreign trader's stall with a new design, not a copy of `stall_slate.png`: a deep blue and silver cloth roof, folded silks, spice bowls, small carpets, hanging brass lamps"),
+    ]),
+    ("CH", "Treasure chests, one kind for each region", "props", [
+        ("chest_fields", (36, 34), "Royal Fields: chest, closed", "a sturdy farm chest of honey-coloured oak with iron bands, a carved wheat sheaf on the lock plate, a bit of straw caught in the hinges. Closed"),
+        ("chest_fields_open", (36, 34), "Royal Fields: chest, open", "**the same chest with its lid open**, dark and empty inside, exactly the same size and place in the picture as the closed one, like `chest.png` and `chest_open.png`"),
+        ("chest_mountain", (36, 34), "Ironridge: chest, closed", "a heavy miner's chest of dark steel plates and thick rivets, frost on the edges, blue-white crystals set in the corners. Closed"),
+        ("chest_mountain_open", (36, 34), "Ironridge: chest, open", "**the same chest with its lid open**, dark and empty inside, exactly the same size and place in the picture as the closed one, like `chest.png` and `chest_open.png`"),
+        ("chest_swamp", (36, 34), "Shadowfen: chest, closed", "an old chest of black-green swollen wood with moss and small mushrooms, tarnished bronze bands shaped like snakes, a snake-head lock. Closed"),
+        ("chest_swamp_open", (36, 34), "Shadowfen: chest, open", "**the same chest with its lid open**, dark and empty inside, exactly the same size and place in the picture as the closed one, like `chest.png` and `chest_open.png`"),
+        ("chest_ash", (36, 34), "Ashenfall: chest, closed", "a chest of black volcanic rock and scorched iron, short horns on the corners, thin glowing orange cracks, a demon-face lock. Closed"),
+        ("chest_ash_open", (36, 34), "Ashenfall: chest, open", "**the same chest with its lid open**, dark and empty inside, exactly the same size and place in the picture as the closed one, like `chest.png` and `chest_open.png`"),
+        ("chest_crown", (36, 34), "Forgotten Crownlands: chest, closed", "a chest of cracked white marble and dull gold, a broken crown on the lock, small purple crystals growing from one corner. Closed"),
+        ("chest_crown_open", (36, 34), "Forgotten Crownlands: chest, open", "**the same chest with its lid open**, dark and empty inside, exactly the same size and place in the picture as the closed one, like `chest.png` and `chest_open.png`"),
+        ("chest_city*", (36, 34), "Valedorn, the city: chest, closed", "a royal chest of polished dark red wood and bright gold, the gold tree of `p_gate.png` on the front, a crown-shaped lock. Closed"),
+        ("chest_city_open*", (36, 34), "Valedorn, the city: chest, open", "**the same chest with its lid open**, dark and empty inside, exactly the same size and place in the picture as the closed one, like `chest.png` and `chest_open.png`"),
     ]),
     ("RM", "Rooms you can enter", "interiors", [
         ("room_throne*", None, "Throne room", "marble floor, gold-edged dark red carpet from the door to a raised platform at the back wall, marble pillars, tall stained glass windows, dark red banners with the gold tree"),
@@ -168,6 +191,8 @@ CODEX = [
         ("alchemy_table", (88, 68), "Potion maker's table", "a table with glass flasks, coloured liquids, a small burner, herbs and a mortar"),
         ("book_stand", (40, 60), "Spellbook on a stand", "a carved stand with a large open spellbook, faint blue signs on the pages. No readable letters"),
         ("tavern_bar", (152, 72), "Tavern bar", "a long wooden bar with mugs, a beer tap and small barrels behind it"),
+        ("royal_bed", (96, 116), "Royal bed", "a grand four-poster bed: carved dark wood and gold, tied-back dark red velvet curtains, white fur blanket, the gold tree on the headboard"),
+        ("royal_wall_banner", (40, 80), "Royal wall banner", "a dark red wall banner with gold fringe and the gold tree of `p_gate.png`, on a gold-tipped rod. No pole below it"),
     ]),
     ("PO", "Portraits", "portraits", [
         ("goblin_lord", None, "Goblin Lord (Greenfield)", "boss of the goblin camp: heavy green face, tusks, small angry orange eyes, long ears with a gold ring, spiked iron crown, grey-white fur collar, large animal skull on his shoulder, crossed leather straps with a gold buckle. Brutal and proud, not funny. **Look at `docs/samples/codex5/goblin_lord_game_art.png`**: same clothes, colours and face"),
@@ -185,7 +210,8 @@ CODEX = [
     ]),
 ]
 
-PEOPLE = ["The King", "Royal Advisor", "Captain of the Guard", "Guild Master", "Robe maker", "Jeweller", "Potion seller", "Spellbook keeper", "Master smith", "Tavern keeper", "Noble man", "Noble woman"]
+PEOPLE = ["The King", "Royal Advisor", "Captain of the Guard", "Guild Master", "Robe maker", "Jeweller", "Potion seller", "Spellbook keeper", "Master smith", "Tavern keeper", "Noble man", "Noble woman",
+          "City man", "City woman", "Old city man", "Market woman"]
 GATHER = ["Swamp flower", "Ash root", "Mythril ore", "Crystal to mine (dark, flame)", "Ancient relic pile"]
 LOOT = ["Hound fang", "Bandit's coin purse", "Stolen royal seal", "Cursed straw", "Beetle shell", "Thick pelt", "Orc tooth", "Troll hide", "Captain's emblem", "Leech extract", "Dark feather", "Bone fragment", "Rusted armour piece", "Shadow essence",
         "Ancient seal", "Wraith essence", "Ember core", "Flame pelt", "Lava stone", "Infernal plate", "Demon core", "Flame Tyrant's core", "Ancient shard", "Corrupted steel", "Abyssal hide", "Champion's relic", "Executioner's seal",
@@ -231,7 +257,7 @@ def art_list():
          "Only what is really missing; everything we can use again is listed at the end. Nothing here is drawn or in the game yet, and no credits are spent. Every line has a number, so you can answer like this: \"remove RF-05, change IR-M2 to a bear, draw 14 new\".", "",
          "Written by `tools/kingdom_list.py`. The story and the quests are in `docs/KINGDOM_PLAN.md`; a picture of the layout is `docs/samples/kingdom_big_layout.png`.", "",
          "## How much", "", "| Drawn by | What | How many |", "|---|---|---|"]
-    groups = [("Props for the five lands", ("RF", "IR", "SF", "AF", "FC")), ("Pathways and grounds, for the city and the lands", ("GR",)), ("City buildings", ("CB",)), ("Street props", ("CS",)),
+    groups = [("Props for the five lands", ("RF", "IR", "SF", "AF", "FC")), ("Pathways and grounds, for the city and the lands", ("GR",)), ("City buildings", ("CB",)), ("Street props", ("CS",)), ("Treasure chests: six kinds, each closed and open", ("CH",)),
               ("Rooms you can enter", ("RM",)), ("Furniture", ("FU",)), ("Portraits, with the Goblin Lord and the Tax Collector", ("PO",))]
     for name, codes in groups:
         o.append("| Codex | %s | %d |" % (name, sum(len(g[3]) for g in CODEX if g[0] in codes)))
@@ -272,7 +298,7 @@ def art_list():
         o += ["| %s-%02d | %s |" % (code, i + 1, t) for i, t in enumerate(things)]
     again = numbered()
     o += ["", "## Used again, so not drawn: %d" % sum(len(t) for _, t in again), "",
-          "The same picture can serve in more than one land; then it is counted in each. Pictures of all of it, in the colours it gets there: `docs/samples/kingdom_reuse_lands_1.png`, `_lands_2.png`, `_city.png` and `_furniture.png` (drawn by `tools/kingdom_reuse.py`)."]
+          "The same picture can serve in more than one land; then it is counted in each. A number that is missing gets a new design instead. Pictures of all of it, in the colours it gets there: `docs/samples/kingdom_reuse_lands_1.png`, `_lands_2.png`, `_city.png` and `_furniture.png` (drawn by `tools/kingdom_reuse.py`)."]
     for name, things in again:
         o += ["", "### %s: %d" % (name, len(things)), "", "| No. | Used as | Picture we have |", "|---|---|---|"]
         o += ["| %d | %s | `%s` |" % (n, what, f) for n, f, what, _, _ in things]
@@ -297,6 +323,7 @@ def codex_prompt():
          "   - buildings and nature: `assets/environments/greenfield/props/` (above all `cottage.png`, `windmill.png`, `hall.png`, `great_oak.png`, `ruin_tower.png`, `cliff_rock.png`)",
          "   - the city's stone: `hero_source/kingdom_walls/p_gate.png`, `p_tower.png` and `p_wallall.png` (grey stone, dark red banners with a gold tree). These walls are finished: do not paint them again",
          "   - rooms: `assets/codex/interiors/`; furniture: `assets/codex/furniture/`; ground: `assets/codex/ground/`; portraits: `assets/codex/portraits/`",
+         "   - when a line says \"not a copy of\", open that picture for its quality and scale, and design something clearly different: players know the old one from the village",
          "   - where it all goes: `docs/samples/kingdom_big_layout.png` (layout only, put together from old art)",
          "5. **Style:** detailed, grounded medieval dark fantasy pixel art. Hard pixel edges, clean dark outline, no blur, no soft glow around the object. Light comes from the upper left.",
          "6. **View:** the same as `cottage.png`: seen from the front and slightly above, standing upright, front side facing the viewer. Not isometric, not turned to the side.",
