@@ -1,21 +1,20 @@
-# Codex art request 8: everything still to paint, 60 pictures
+# Codex art request 8: everything still to paint, 57 pictures
 
 **Status: waiting.** Nothing below is painted yet, and this is the whole list. All pictures of requests 1 to 7 are finished and in the game. The sections stand in the order in which the game needs them, so if there is only room for a few pictures, start at the top.
 
 | Section | Pictures | What it is for |
 |---|---|---|
-| 1. The portals | 3 | fast travel between the parts of the world, for gold |
-| 2. The hero's own house | 20 | a house in the city to buy and improve twice |
-| 3. The four festivals | 12 | decorations for spring, summer, autumn and winter |
-| 4. Medals, seasons and the collection book | 13 | the achievements tab, the festivals, the book |
-| 5. The loading picture | 1 | now the game shows the picture from the character creator |
-| 6. The three endings | 3 | now the game shows the ending as text on a dark page |
-| 7. The eight adventurers | 8 | portraits for the Adventurers Guild (`GUILD_PLAN.md`); the walking people are drawn from them later |
-| **All together** | **60** | |
+| 1. The hero's own house | 20 | a house in the city to buy and improve twice |
+| 2. The four festivals | 12 | decorations for spring, summer, autumn and winter |
+| 3. Medals, seasons and the collection book | 13 | the achievements tab, the festivals, the book |
+| 4. The loading picture | 1 | now the game shows the picture from the character creator |
+| 5. The three endings | 3 | now the game shows the ending as text on a dark page |
+| 6. The eight adventurers | 8 | portraits for the Adventurers Guild (`GUILD_PLAN.md`); the walking people are drawn from them later |
+| **All together** | **57** | |
 
 ---
 
-You are painting art for **The Unwritten Crown**, a 2D dark fantasy action RPG made in Godot. Your pictures from the earlier requests are finished: thank you, do not paint or change them again. This file lists **60 new images**.
+You are painting art for **The Unwritten Crown**, a 2D dark fantasy action RPG made in Godot. Your pictures from the earlier requests are finished: thank you, do not paint or change them again. This file lists **57 new images**. The portals for fast travel are **not** yours: PixelLab makes them, because they move.
 
 ## Rules (read first)
 
@@ -35,17 +34,7 @@ You are painting art for **The Unwritten Crown**, a 2D dark fantasy action RPG m
 9. **Preview:** after each section make one sheet with all its new images, `codex_assets/batch8/preview_8_<section>.png`, **and show it to the owner in the chat**. Then go on with the next section without waiting. If the owner asks for a change, paint only that picture again under the same name.
 10. **After the owner's yes:** commit only `codex_assets/batch8/` and push the branch `codex-assets-batch8` to `origin`, with the owner's GitHub account (**Sireee-builds**), no other author and no "Co-authored-by" line. Do not push to `main`, do not merge into `main` and do not open a pull request.
 
-## 1. The portals, 3 images: `batch8/portal/`
-
-Seven of these stand in the world: in the village, in the city and one in each of the five lands. It is one drawing for all; the game puts the light into the ring, gives it the colour of the place and turns it.
-
-| No. | File | Size | Draws |
-|---|---|---|---|
-| FT-01 | `portal.png` | **448x480** | an ancient upright **ring of weathered pale grey stone** on a low round step, with worn carved signs (no letters), a crack or two and a little moss, two short broken pillars at its sides. It must fit a village, a city, snow, a swamp and burnt land, so no colours of its own. The opening is a **perfect circle, 256 pixels across, its centre 224 from the left and 200 from the top, and it is empty: transparent** |
-| FT-02 | `portal_light.png` | **256x256** | the light for the opening: a **round** whirl of magic seen straight from the front, three or four curved arms around a bright centre, filling the circle to its edge, transparent outside it. **Only white and light grey**: the game colours it and turns it around its middle, so it must look right from every side |
-| FT-03 | `portal_marker.png` | **256x256** | a sign for the map: the stone ring with a simple white whirl inside, large and clear, because it is shown very small. Like `assets/codex/markers/chest.png` |
-
-## 2. The hero's own house in Valedorn, 20 images: `batch8/house/`
+## 1. The hero's own house in Valedorn, 20 images: `batch8/house/`
 
 The hero can buy a run-down house in the city and improve it twice. It is the same house each time: the same size, the same shape and the door in the same place, so that the game can change one picture for the next.
 
@@ -89,7 +78,7 @@ The hero can buy a run-down house in the city and improve it twice. It is the sa
 | HO-19 | `trophy_forgotten_king.png` | 24x28 | a piece of an old golden crown with a violet stone |
 | HO-20 | `house_for_sale.png` | 32x40 | a wooden board on a post with a carved **picture** of a house and a key, no words. It stands in front of the house until it is bought |
 
-## 3. The four festivals, 12 images: `batch8/festival/`
+## 2. The four festivals, 12 images: `batch8/festival/`
 
 They stand in the village square and on the city market for one day. The game makes the fire, the glow of the lanterns, falling petals, leaves and snow.
 
@@ -108,7 +97,7 @@ They stand in the village square and on the city market for one day. The game ma
 | FE-11 | `snowman.png` | 36x48 | winter: a snowman with a dented knight's helmet, coal eyes and a stick for a sword |
 | FE-12 | `gift_stall.png` | 96x88 | for all four: a market stall with a striped cream and dark green roof, full of small wrapped gifts, toys, sweets and candles. Its shape like `market_stall_1.png`, nobody in it |
 
-## 4. Medals, seasons and the collection book, 13 images: `batch8/medals/`
+## 3. Medals, seasons and the collection book, 13 images: `batch8/medals/`
 
 Final size **256x256** each (not times 4), transparent, the object in the middle and filling about 90%. They are shown small, so one clear shape each.
 
@@ -140,7 +129,7 @@ Final size **256x256** each (not times 4), transparent, the object in the middle
 |---|---|---|
 | AC-13 | `collection_book.png` | a thick old book of dark green leather, closed, seen a little from the side, with brass corners, a claw and a coin set into the cover |
 
-## 5. The loading picture, 1 image: `batch8/story/`
+## 4. The loading picture, 1 image: `batch8/story/`
 
 Final size **1920x1080**. Keep the lower quarter quiet and dark: the loading bar stands there. On a phone the left and right edges are cut off a little, so nothing important goes there.
 
@@ -148,7 +137,7 @@ Final size **1920x1080**. Keep the lower quarter quiet and dark: the loading bar
 |---|---|---|
 | UI-P-03 | `loading_valedorn.png` | the city of Valedorn seen from the king's road in the early morning: golden wheat on both sides, the long white-grey city wall with its towers and the great west gate, red and gold banners with the golden tree, behind it the roofs and the castle, a snowy mountain far on the right, a dark red glow of fire far on the left |
 
-## 6. The three endings, 3 images: `batch8/story/`
+## 5. The three endings, 3 images: `batch8/story/`
 
 Final size **1920x1080**, the lower third quiet and dark: the text of the ending stands there. All three show the same throne room as `assets/codex/interiors/room_throne.png`, seen from the door.
 
@@ -158,7 +147,7 @@ Final size **1920x1080**, the lower third quiet and dark: the text of the ending
 | UI-P-05 | `ending_share.png` | **Share the crown.** The throne is empty and the crown lies on a round table in the middle of the hall. Around it stand people of all kinds as equals: a farmer, a smith, a guild fighter, a guard, a noble, the king, and the hero from behind. Bright, simple daylight |
 | UI-P-06 | `ending_break.png` | **Break the crown.** The crown lies in two pieces on the steps of the empty throne, a last thread of violet light leaves it and fades. The hero walks away toward the open door, from behind, into the morning. Dust in the light, no other people |
 
-## 7. The eight adventurers, 8 images: `batch8/portraits/`
+## 6. The eight adventurers, 8 images: `batch8/portraits/`
 
 The walking people are drawn from these portraits later. Final size **1024x1024**. Head and shoulders, the face large and in the middle with all headgear and hair inside the picture, a dark, quiet background, like your other portraits. Eight clearly different faces, ages and colours: one must tell them apart at a small size.
 
@@ -175,4 +164,4 @@ The walking people are drawn from these portraits later. Final size **1024x1024*
 
 ## The prompt to give Codex
 
-> Read `docs/CODEX_ASSETS_PROMPT_8.md` on the newest `main` of this repository and paint all 60 images it lists, in the order it gives, following its rules exactly. Save them under `codex_assets/batch8/`. **Do not commit and do not push anything: I will check the pictures first.** After each section make its preview sheet, show it to me here, and go on with the next section without waiting. When you are done, tell me which files you could not make. Commit and push only after I write that the pictures are approved.
+> Read `docs/CODEX_ASSETS_PROMPT_8.md` on the newest `main` of this repository and paint all 57 images it lists, in the order it gives, following its rules exactly. Save them under `codex_assets/batch8/`. **Do not commit and do not push anything: I will check the pictures first.** After each section make its preview sheet, show it to me here, and go on with the next section without waiting. When you are done, tell me which files you could not make. Commit and push only after I write that the pictures are approved.

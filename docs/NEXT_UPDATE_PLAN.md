@@ -5,13 +5,13 @@ Asked for by the owner. **Nothing here is built or paid for yet**: the credits w
 | What | PixelLab | VARCO Sound | Codex |
 |---|---|---|---|
 | Autosave | 0 | 0 | |
-| Fast travel: the portals | 0 | 0 | 3 pictures |
+| Fast travel: the portals | about 12, at most 18 | 0 | |
 | Your guild rank | 0 | 0 | |
 | Achievements | 0 | 0 | 8 medals |
 | Collection book | 0 | 0 | 1 picture |
 | Festivals and seasonal events | about 16, at most 22 | 100 | 16 pictures |
 | Your own house | 0 | 0 | 20 pictures |
-| **All together** | **about 16, at most 22** | **100** | **48 pictures** (`CODEX_ASSETS_PROMPT_8.md`, sections 1 to 4) |
+| **All together** | **about 28, at most 40** | **100** | **45 pictures** (`CODEX_ASSETS_PROMPT_8.md`, sections 1 to 3) |
 
 ## 1. Autosave
 
@@ -33,7 +33,7 @@ An old stone portal stands in each part of the world, seven in all. It sleeps un
 
 For comparison: the first quest of the kingdom pays 1,200 gold.
 
-All seven are one drawing by Codex, and the game colours the light and turns it. The flash and the sound are made in code.
+All seven are one drawing by PixelLab, and the game colours the light, so it is paid only once: 3 designs of the stone portal to choose from (6 credits), the light turning inside it (4) and the flash when somebody steps through (2). The sound is made in code.
 
 ## 3. Your guild rank
 
