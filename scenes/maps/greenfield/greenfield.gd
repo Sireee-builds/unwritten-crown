@@ -437,7 +437,10 @@ func cover(s: Sprite2D, rect: Rect2) -> void:
 func uncover(part: Rect2) -> void:
 	for y in range(int(part.position.y / 256.0), int(ceil(part.end.y / 256.0))):
 		for x in range(int(part.position.x / 256.0), int(ceil(part.end.x / 256.0))):
+			var kept: Array = _tall.get(Vector2i(x, y), []).filter(func(entry: Array) -> bool: return is_instance_valid(entry[0]) and entry[0].has_meta("stays"))
 			_tall.erase(Vector2i(x, y))
+			if not kept.is_empty():  # the doors of the city gates
+				_tall[Vector2i(x, y)] = kept
 	_faded = _faded.filter(func(s: Variant) -> bool: return is_instance_valid(s) and not s.is_queued_for_deletion())
 
 

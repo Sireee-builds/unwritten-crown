@@ -41,7 +41,7 @@ func _ready() -> void:
 	things.name = "Things"
 	things.build(self)
 	add_child(things)
-	gates = VillageGates.new()  # the city's own doors are not drawn yet: its gates stand open
+	gates = VillageGates.new()
 	gates.name = "Gates"
 	gates.world = self
 	add_child(gates)
@@ -58,6 +58,7 @@ func _ready() -> void:
 	hud = GameHud.new()
 	hud.world = self
 	add_child(hud)
+	gates.build(self, [])
 	add_child(quests)
 	AudioManager.play_theme()
 	TimeManager.period_changed.connect(_on_period)

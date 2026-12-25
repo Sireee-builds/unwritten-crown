@@ -75,9 +75,9 @@ SOLID = {
     "stone_hand": [("rect", -46, -30, 92, 26)], "dungeon_door": [("rect", -36, -26, 72, 22)], "sarcophagus": [("rect", -42, -26, 84, 22)],
     "forgotten_throne": [("rect", -48, -38, 96, 34)], "demon_portal": [("rect", -52, -30, 104, 26)], "fire_cauldron": [("rect", -44, -34, 88, 30)],
     "fountain": [("rect", -50, -46, 100, 42)], "brazier": [("circle", 9, -6)], "royal_banner": [("circle", 5, -3)], "orc_banner": [("circle", 5, -3)],
-    "bandit_banner": [("circle", 5, -3)], "city_tower": [("rect", -28, -24, 56, 23)], "watermill": [("rect", -66, -64, 120, 58)],
+    "bandit_banner": [("circle", 5, -3)], "city_tower": [("rect", -37, -26, 74, 25)], "city_tower_low": [("rect", -36, -26, 72, 25)], "watermill": [("rect", -66, -64, 120, 58)],
     "cliff_wall": [("rect", -96, -158, 192, 154)], "cliff_corner": [("rect", -52, -150, 90, 146)],
-    "city_wall_h": [], "city_wall_v": [], "city_gate": [("rect", -108, -20, 75, 19), ("rect", 33, -20, 75, 19)],
+    "city_wall_h": [], "city_wall_h2": [], "city_wall_v": [], "city_gate": [("rect", -122, -26, 89, 25), ("rect", 33, -26, 89, 25)],
     "camp_wall_h": [("rect", -62, -14, 124, 13)], "camp_wall_h2": [("rect", -62, -14, 124, 13)], "camp_wall_v": [("rect", -11, -18, 22, 18)],
     "camp_gate": [("rect", -71, -14, 38, 16), ("rect", 33, -14, 38, 16)], "wall_h": [("rect", -85, -14, 170, 13)], "wall_v": [("rect", -11, -18, 22, 18)],
     "wall_gate": [("rect", -80, -18, 58, 17), ("rect", 22, -18, 58, 17)], "wall_tower": [("rect", -22, -20, 44, 19)],
@@ -179,8 +179,8 @@ class Land:
             if own and "strip" in NEW[name]:
                 s["strip"] = NEW[name]["strip"]
             if own and name.startswith("city_"):
-                if name in ("city_gate", "city_tower", "city_wall_h", "city_wall_v"):
-                    s["px"] = 1.6
+                if name in ("city_gate", "city_tower", "city_tower_low", "city_wall_h", "city_wall_h2", "city_wall_v"):
+                    s["px"] = 1.5
             self.sprites[key] = s
         return key
 

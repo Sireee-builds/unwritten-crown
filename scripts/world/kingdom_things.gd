@@ -9,7 +9,7 @@ const GREEN := "res://assets/environments/greenfield/props/"
 const FLOW := "res://assets/environments/kingdom/flow/"
 ## What gives light after dark: how far above its foot, how far it reaches, how bright.
 const LIGHTS := {"lamp": [50, 1.0, 1.0], "campfire": [12, 1.15, 0.85], "brazier": [40, 1.0, 0.95], "city_forge": [40, 1.2, 0.8], "fire_cauldron": [70, 1.2, 0.95],
-	"demon_portal": [70, 1.4, 1.0], "shrine": [26, 0.8, 0.9], "altar": [32, 0.8, 0.9], "crystals": [30, 0.8, 0.6], "castle_front": [90, 2.0, 0.6], "camp_great_hut": [78, 1.2, 0.9]}
+	"demon_portal": [70, 1.4, 1.0], "shrine": [26, 0.8, 0.9], "altar": [32, 0.8, 0.9], "crystals": [30, 0.8, 0.6], "castle_front": [90, 2.0, 0.6], "city_tower": [77, 1.0, 0.7], "city_tower_low": [92, 1.2, 0.9], "city_gate": [80, 1.8, 0.8], "camp_great_hut": [78, 1.2, 0.9]}
 const LIT_HOUSES := ["house", "mansion", "guild_hall", "jeweller", "potion_shop", "robe_maker", "spellbook_shop", "tavern", "watermill", "cottage", "hall"]
 
 var world: Node2D

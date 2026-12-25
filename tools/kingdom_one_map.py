@@ -654,28 +654,38 @@ def person(t, who, x, y, row=0, flip=False):
 
 
 def city(t, rng):
-    def wall(a, b, y):
-        n = max(1, math.ceil((b - a) / 236))
-        for i in range(n):
-            t.put("city_wall_h", a + 118 + (b - a - 236) * (i / (n - 1) if n > 1 else 0.5), y, keep=False)
+    WIDE, TALL = gk.size_of("city_wall_h")[0], gk.size_of("city_wall_v")[1]
+
+    def wall(gate, end, y):
+        """From a gate to the end: each piece goes on where the last one stops, a tower hides where that does not come out."""
+        s, i = 1 if end > gate else -1, 0
+        x = gate + s * (90 + WIDE / 2)
+        while (end - x) * s > WIDE / 2:
+            t.put("city_wall_h2" if i % 3 == 1 else "city_wall_h", x, y, keep=False)
+            x, i = x + s * WIDE, i + 1
+        t.put("city_wall_h", end - s * WIDE / 2, y, keep=False)
+        return end - s * WIDE
 
     def side(x, a, b):
-        y = a + 69
-        while y < b + 40:
+        y = a + TALL
+        while y < b + TALL * 0.6:
             t.put("city_wall_v", x, min(y, b), keep=False)
-            y += 69
+            y += TALL
     for y, gate in ((CY0, NORTH), (CY1, SOUTH)):
-        wall(CX0, gate - 100, y), wall(gate + 100, CX1, y)
         t.put("city_gate", gate, y + 1, keep=False)
-        for x in range(CX0 + 480, CX1 - 200, 480):
-            if abs(x - gate) > 220:
-                t.put("city_tower", x, y + 3, keep=False)
+        for end in (CX0, CX1):
+            seam = wall(gate, end, y)
+            t.put("city_tower", seam, y + 3, keep=False)
+            n = round(abs(seam - gate) / 460)
+            for i in range(1, n):
+                t.put("city_tower", gate + (seam - gate) * i / n, y + 3, keep=False)
     for x in (CX0, CX1):
         side(x, CY0, AVE - 70), side(x, AVE + 190, CY1)
         for y in (CY0 + 6, 2120, AVE - 70, AVE + 190, 3080, CY1 + 6):
-            t.put("city_tower", x, y, keep=False)
+            t.put("city_tower_low" if y in (AVE - 70, AVE + 190) else "city_tower", x, y, keep=False)
     # the castle in its own walls
-    wall(KX0, SOUTH - 100, KY), wall(SOUTH + 100, KX1, KY)
+    for end in (KX0, KX1):
+        t.put("city_tower", wall(SOUTH, end, KY), KY + 3, keep=False)
     t.put("city_gate", SOUTH, KY + 1, keep=False)
     for x in (KX0, KX1):
         side(x, CY0, KY)

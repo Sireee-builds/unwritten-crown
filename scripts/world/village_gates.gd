@@ -1,6 +1,6 @@
 class_name VillageGates
 extends Node
-## The doors in Ashbrook's wall. They stand open by day and are shut in the
+## The doors in Ashbrook's wall, and in Valedorn's. They stand open by day and are shut in the
 ## evening, at 6 PM, until 6 in the morning: whoever is still outside has to
 ## wait there. The north and south gatehouses have two leaves each, seen from
 ## the front; the west and east roads pass between towers with
@@ -18,11 +18,21 @@ const AJAR := 0.3  # how wide an open leaf looks from the front
 const STEP := 17.0  # one piece of the shut side gates
 const RAISED := 58.0  # the shut leaves are this high, so they are drawn that much up the screen
 const THICK := 32.0
+## What differs in Valedorn, whose gates are of stone (tools/kingdom_walls.py): the
+## place of the doors in the drawing of the gatehouse, and what the watch says.
+const CITY := {"root": "res://assets/environments/kingdom/props/", "leaf": Vector2(134, 233), "wide": 104.0, "px": 1.5, "half": 33.0,
+	"soon": "The gates of Valedorn close in an hour, at 6 PM.",
+	"shut": "Evening. The gates of Valedorn are shut until six in the morning.",
+	"open": "Morning. The gates of Valedorn are open.",
+	"inside": "The gates stay shut from six in the evening until six in the morning. King's order, and a good one. If you have no bed in the city, sit down by our brazier. Nobody will trouble you here, and we will wake you when we open.",
+	"danger": "Something is moving close by, we can hear it from up here. This is no place to sit down. Deal with it, or lead it away, and then come back to us.",
+	"outside": "The captain counts the keys, so do not ask twice. But it looks quiet, and the stones are still warm from the day. Sit there with your back to the wall, and we will keep an eye on you until the gates open, at six in the morning."}
 
 var world: Node2D
 var doorstops: Array = []  # where the open doors stand
 var gates: Array[Dictionary] = []  # {area, front, shut, body, open_body, leaves, pieces, spot}
 var _minute := -1
+var _city := false
 
 
 static func night(minute: int) -> bool:
@@ -36,8 +46,12 @@ static func closing(minute: int) -> bool:
 
 func build(w: Node2D, gatehouses: Array[Sprite2D]) -> void:
 	world = w
+	_city = world.map_id() == "kingdom"
 	for i in world.map.gates.front.size():
 		var g: Array = world.map.gates.front[i]
+		if _city:
+			_add_city_front(Vector2(g[0], g[1]))
+			continue
 		var house: Sprite2D = gatehouses.filter(func(s: Sprite2D) -> bool: return s.position == Vector2(g[0], g[1]))[0]
 		_add_front(Vector2(g[0], g[1]), house)
 	for g: Array in world.map.gates.side:
@@ -66,18 +80,41 @@ func _add_front(at: Vector2, house: Sprite2D) -> void:
 	_add(Rect2(at.x - 24, at.y - 16, 48, 14), true, leaves, [], [])
 
 
+## The gatehouses of the city come and go with the squares around the hero, so
+## their doors stand by themselves, just in front of them.
+func _add_city_front(at: Vector2) -> void:
+	var size: Dictionary = world.map.sprites.city_gate
+	var corner := at + Vector2(-size.w / 2.0, 2.0 - size.h)
+	var leaves := []
+	for side in [0, 1]:
+		var leaf := Sprite2D.new()
+		leaf.texture = load(CITY.root + ("city_leaf_l.png" if side == 0 else "city_leaf_r.png"))
+		leaf.centered = false
+		leaf.position = Vector2(corner.x + (CITY.leaf.x + CITY.wide * side) / CITY.px, at.y + 0.2)
+		var top: float = corner.y + CITY.leaf.y / CITY.px
+		leaf.offset = Vector2(-float(leaf.texture.get_width()) * side, (top - leaf.position.y) * CITY.px)
+		Hd.fit(leaf, CITY.px)
+		leaf.set_meta("wide", leaf.scale.x)
+		leaf.set_meta("stays", true)
+		world.entities.add_child(leaf)
+		world.cover(leaf, Rect2(corner + Vector2(4, 4), Vector2(size.w - 8, size.h - 8)))
+		leaves.append(leaf)
+	_add(Rect2(at.x - CITY.half, at.y - 18, CITY.half * 2.0, 16), true, leaves, [], [])
+
+
 func _add_side(x: float, y0: float, y1: float) -> void:
 	var inward := 1.0 if x < world.village.get_center().x else -1.0
 	var leaves := []
 	var stops := []
 	for y: float in [y0 + 2.0, y1 - 1.0]:  # standing open against each tower
 		var leaf := Sprite2D.new()
-		leaf.texture = load(ROOT + "wall_leaf_open.png")
+		leaf.texture = load(CITY.root + "city_leaf_open.png" if _city else ROOT + "wall_leaf_open.png")
 		leaf.centered = false
 		leaf.offset = Vector2(0, -leaf.texture.get_height())
 		leaf.position = Vector2(x + inward * 16.0, y)
 		Hd.fit(leaf)
 		leaf.set_meta("wide", leaf.scale.x * inward)
+		leaf.set_meta("stays", true)
 		leaf.scale.x *= inward
 		world.entities.add_child(leaf)
 		leaves.append(leaf)
@@ -89,7 +126,7 @@ func _add_side(x: float, y0: float, y1: float) -> void:
 	var count := int((y1 - y0) / STEP)
 	for i in count:
 		var piece := Sprite2D.new()
-		piece.texture = load(ROOT + "wall_leaf_shut.png")
+		piece.texture = load(CITY.root + "city_leaf_shut.png" if _city else ROOT + "wall_leaf_shut.png")
 		piece.region_enabled = true
 		piece.region_rect = Rect2(0, i * STEP * Hd.PX, piece.texture.get_width(), STEP * Hd.PX)
 		piece.centered = false
@@ -157,11 +194,11 @@ func _process(_delta: float) -> void:
 			if not night(now):
 				_call("closing")
 			if not night(now):
-				world.hud.toast("The village gates close in an hour, at 6 PM.", Palette.GOLD)
+				world.hud.toast(CITY.soon if _city else "The village gates close in an hour, at 6 PM.", Palette.GOLD)
 		if not night(was) and night(now):
-			world.hud.toast("Evening. The village gates are shut. Sleep in your bed at home until morning.", Palette.GOLD)
+			world.hud.toast(CITY.shut if _city else "Evening. The village gates are shut. Sleep in your bed at home until morning.", Palette.GOLD)
 		elif night(was) and not night(now):
-			world.hud.toast("Morning. The village gates are open.", Palette.GOLD)
+			world.hud.toast(CITY.open if _city else "Morning. The village gates are open.", Palette.GOLD)
 			_call("open")
 		if night(now) and world.collectors != null:
 			world.collectors.turn_in()
@@ -193,6 +230,16 @@ func _set_shut(g: Dictionary, shut: bool, seen: bool) -> void:
 	var t: Tween = create_tween().set_parallel()
 	t.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	g.move = t
+	if g.front and _city:
+		for leaf: Sprite2D in g.leaves:
+			var wide: float = leaf.get_meta("wide")
+			leaf.visible = true
+			t.tween_property(leaf, "scale:x", wide if shut else wide * AJAR, time)
+		if not shut:  # the drawing has them standing open
+			t.chain().tween_callback(func() -> void:
+				for leaf: Sprite2D in g.leaves:
+					leaf.visible = false)
+		return
 	if g.front:
 		for leaf: Sprite2D in g.leaves:
 			t.tween_property(leaf, "scale:x", 1.0 if shut else AJAR, time)
@@ -214,9 +261,13 @@ func _set_shut(g: Dictionary, shut: bool, seen: bool) -> void:
 
 ## The hero has come to a shut gate.
 func knock() -> void:
-	if world.village.has_point(world.player.position):
+	var inside: bool = world.village.has_point(world.player.position)
+	var danger := get_tree().get_nodes_in_group("enemies").any(func(e: Node2D) -> bool: return e.is_alive() and e.position.distance_to(world.player.position) < 230.0)
+	if _city:
+		world.hud.open_gate(CITY.inside if inside else CITY.danger if danger else CITY.outside, inside or not danger)
+	elif inside:
 		world.hud.open_gate("The gates stay shut from six in the evening until six in the morning. It is for your own good. There are things out there that only come after dark, and they know the way to our door. Go home and sleep in your bed. It will be morning before you know it.", false)
-	elif get_tree().get_nodes_in_group("enemies").any(func(e: Node2D) -> bool: return e.is_alive() and e.position.distance_to(world.player.position) < 230.0):
+	elif danger:
 		world.hud.open_gate("Something is moving close by, we can hear it from up here. This is no place to sit down. Deal with it, or lead it away, and then come back to us.", false)
 	else:
 		world.hud.open_gate("We gave the elder our word on it. But it looks quiet, and there is a dry spot under the lantern. Sit there with your back to the wall, and we will keep an eye on you until the gates open, at six in the morning.", true)

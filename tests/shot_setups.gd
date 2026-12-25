@@ -2348,3 +2348,57 @@ func before_world_k_fall2() -> void:
 func world_k_fall2(scene: Node) -> void:
 	_kingdom(scene, Vector2(11640, 2820))
 	scene.hud.visible = false
+
+
+func before_world_k_g1() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 720
+
+
+func world_k_g1(scene: Node) -> void:
+	_kingdom(scene, Vector2(6480, 3700))
+
+
+func before_world_k_g2() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 1200
+
+
+func world_k_g2(scene: Node) -> void:
+	_kingdom(scene, Vector2(6480, 3700))
+
+
+func before_world_k_g3() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 720
+
+
+func world_k_g3(scene: Node) -> void:
+	_kingdom(scene, Vector2(5600, 5640))
+
+
+func before_world_k_g4() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 1200
+
+
+func world_k_g4(scene: Node) -> void:
+	_kingdom(scene, Vector2(4290, 4800))
+
+
+func before_world_k_g5() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 1330
+
+
+func world_k_g5(scene: Node) -> void:
+	_kingdom(scene, Vector2(4470, 4830))
+
+
+func before_world_k_g6() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 720
+
+
+func world_k_g6(scene: Node) -> void:
+	_kingdom(scene, Vector2(4470, 4830))

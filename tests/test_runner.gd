@@ -2434,9 +2434,7 @@ func _test_kingdom() -> void:
 	await _frames(90)
 	p.use_test_input = false
 	check(low < 4770.0 and p.position.y > 4695.0, "and does not fall into the water (%d to %d)" % [int(p.position.y), int(low)])
-	world.wait_for_morning()
-	await _frames(20)
-	check(world.gates.gates.is_empty(), "a night in the city goes by")
+	await _test_city_gates(world)
 	world.save_to(1)
 	check(GameManager.character.map == "kingdom" and SceneManager.world_path() == SceneManager.MAPS.kingdom, "a saved hero wakes up in the kingdom")
 	world.hud.toggle_map()
@@ -2462,6 +2460,36 @@ func _test_kingdom() -> void:
 	check(world.map_id() == "greenfield" and world.area_at(world.player.position) == "The King's Border", "and comes out at the border of Greenfield")
 	check(not world.hud.is_modal(), "without being asked again at once")
 	world.player.position = world.home_spot
+
+
+## The four gates of Valedorn: open by day, shut from six to six.
+func _test_city_gates(world: Node) -> void:
+	var p: Player = world.player
+	var gates: VillageGates = world.gates
+	check(gates.gates.size() == 4 and not gates.any_shut(), "the city has four gates, and they stand open at noon")
+	var ways := [[Vector2(6480, 3770), Vector2.DOWN], [Vector2(5600, 5600), Vector2.UP], [Vector2(4320, 4800), Vector2.RIGHT], [Vector2(6880, 4800), Vector2.LEFT]]
+	for shut: bool in [false, true]:
+		TimeManager.minute_of_day = (19 if shut else 12) * 60
+		world._place_player(Vector2(5600, 5000))
+		await _frames(80)
+		check(gates.gates.all(func(g: Dictionary) -> bool: return g.shut == shut), "all four are %s" % ("shut in the evening" if shut else "open"))
+		for w: Array in ways:
+			world._place_player(w[0])
+			p.use_test_input = true
+			p.test_input = w[1]
+			await _frames(70)
+			p.use_test_input = false
+			check(world.village.has_point(p.position + Vector2(0, -6)) != shut, "one %s in at %s" % ["cannot walk" if shut else "walks", w[0]])
+	world._place_player(Vector2(5600, 5558))
+	await _frames(6)
+	check(world.current_interactable is VillageGates.GateSpot, "E works at the shut gate")
+	world.current_interactable.interact(world)
+	check(world.hud._dialogue.visible, "the watch answers")
+	world.hud.close_dialogue()
+	world.wait_for_morning()
+	await _frames(80)
+	check(TimeManager.minute_of_day in range(360, 366) and not gates.any_shut(), "and in the morning they open")
+	TimeManager.minute_of_day = 10 * 60
 
 
 func _new_map(old: int) -> void:
