@@ -97,7 +97,7 @@ func _worn_column() -> Control:
 	view.add_child(floor_rect)
 	var rig := CharacterRig.new()
 	var c := GameManager.character
-	Looks.dress(rig, {}, "", true)
+	Looks.dress(rig, {}, true)
 	rig.position = Vector2(63, 205)
 	rig.scale = Vector2(3, 3)
 	rig.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -125,7 +125,7 @@ func _stats_card() -> Control:
 	grid.add_theme_constant_override("h_separation", 7)
 	grid.add_theme_constant_override("v_separation", 2)
 	card.add_child(grid)
-	var power := ["Magic", "magic_attack", "magic"] if world.player.class_id() == "mage" else ["Attack", "attack", "attack"]
+	var power := ["Magic", "magic_attack", "magic"]
 	var stats := [["HP", "hp", "hp"], ["Defence", "defense", "defence"], ["MP", "mp", "mp"], ["Ward", "magic_defense", "defence"], power]
 	for i in stats.size():
 		grid.add_child(UIBuild.icon("icons/" + stats[i][2], 17))

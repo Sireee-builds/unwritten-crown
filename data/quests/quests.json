@@ -44,7 +44,7 @@
    "giver": "hunter",
    "category": "Village",
    "requires": [],
-   "summary": "Bram wants proof you can handle yourself: thin the slimes in the grasslands and the wolves in the north-east woods.",
+   "summary": "Bram wants proof you can handle yourself: thin the slimes in the grasslands and two young wolves in the woods to the north.",
    "objectives": [
     {
      "type": "kill",
@@ -55,7 +55,7 @@
     {
      "type": "kill",
      "target": "forest_wolf",
-     "count": 3,
+     "count": 2,
      "label": "Defeat Forest Wolves"
     }
    ],
@@ -73,9 +73,9 @@
    "offer": [
     "You've got the look of someone who wants to leave this village. I had it too, at your age. Fine. But show me first that you can survive outside it.",
     "Start with five slimes from the grasslands. They are slow, and they always squash down before they jump. If one catches you, you were not looking.",
-    "Then three wolves from the woods to the north-east. They are not slow. When a wolf crouches, move, because the next thing it does is leap. Come back in one piece."
+    "Then two wolves. The young ones hunt in the woods straight north, and they are the ones to begin with. They are not slow. When a wolf crouches, move, because the next thing it does is leap. Come back in one piece."
    ],
-   "progress": "The slimes are in the grasslands north of the village. The wolves are past the forest road, to the north-east. Fight one at a time, and roll with Space when they crouch. There is no shame in running.",
+   "progress": "The slimes are in the grasslands north of the village. The young wolves are in the woods straight north; leave the grown ones further east alone for now. Fight one at a time, and roll with Space when they crouch. There is no shame in running.",
    "complete": [
     "Ha. Not bad at all. You have a scratch or two, but so did I, and I had a longer reach.",
     "Here, a grip of ash wood. I made it for myself and never used it. Hold it when you cast and your hands will be steadier. You'll hit harder, whatever you throw."

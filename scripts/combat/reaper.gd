@@ -36,7 +36,7 @@ static func call_up(p: Player, at: Vector2, power: float) -> void:
 	circle.scale *= 1.5 * r._wide
 	GreatFx.dim(p, Color(0.02, 0.0, 0.04, 0.3), 0.4, 1.2, 0.8)
 	GreatFx.glow(p.world, at, Color(0.5, 1.0, 0.5), 2.0, 0.8, 0.8, 2.5)
-	AudioManager.play_take("ghost_whisper", 0.85, &"cast")
+	AudioManager.play_take("curse_growl", 1.0, &"cast")
 
 
 func _ready() -> void:

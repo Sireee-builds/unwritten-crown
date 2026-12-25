@@ -24,7 +24,7 @@ SKILLS_1 = [("Lightning crack", "Chain Lightning"), ("Ice forming and breaking",
             ("Humming beam", "Arcane Beam"), ("Draining life", "Life Drain"), ("Bones cracking", "Bone Spear, Corpse Explosion, the bone giant"), ("Ghostly whisper", "Wraith Form, Curse of Decay, Soul Sovereign, the liches")]
 # Left out to stay below MOST, and what is heard in their place.
 WITHOUT = [("Cries of pain of men, orcs, trolls, the undead and demons", "other versions of the same voice, pitched higher or cut short"), ("Roars of the Troll Chief and the Flame Tyrant", "the troll and demon voices, slower and deeper"),
-           ("A second layer for seven skills", "their first sound alone, or the sound they have now")]
+           ("A second layer for seven skills", "made later for 350 credits, and in the game: Starfall, Frozen Ring, Wall of Fire, Arcane Surge, Curse of Decay, Corpse Explosion, Army of the Dead")]
 MOST = 1600
 VOICES = [
     ("King Edric", "Henry, firm and calm", ["Stand easy. I am only out for a walk.", "So. You are the one Ashbrook sent me.", "A crown is heavy. Nobody tells you how it hums at night.", "Good day to you. How is the family?",

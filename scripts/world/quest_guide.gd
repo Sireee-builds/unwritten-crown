@@ -28,6 +28,7 @@ var _still := 0.0
 var _plan_in := 0.0
 var _hp := 0
 var _pause := 0.0
+var _let_by: Array = []  # people the hero squeezes past
 var _tries := 0
 var _best := INF  # the closest to the goal so far
 var _solid: PackedByteArray  # the world's, and the open doors of the gates
@@ -80,6 +81,8 @@ func _forget_way() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if not _let_by.is_empty():
+		_close_up()
 	if quest == &"":
 		if _carried != &"" and not world._moving and not SceneManager.is_dark() and not world.hud.is_modal() and world.player.controls_enabled:
 			var on := _carried
@@ -130,6 +133,8 @@ func _outdoors(p: Player, delta: float) -> void:
 	if _way.size() == 1 and p.position.distance_to(_way[0]) < 5.0:
 		if _goal.act == "look" or (_goal.act in ["talk", "take"] and p.position.distance_to(to) < world.INTERACT_RANGE):
 			_arrive()
+		elif _squeeze_past(p):  # shut in by people
+			_way.clear()
 		else:
 			stop()  # as near as there is a way
 		return
@@ -173,9 +178,32 @@ func _step_to(p: Player, at: Vector2, delta: float, slide := false) -> void:
 	if _still > 0.35 and slide:  # past a table: sideways for a moment
 		dir = dir.rotated(PI / 2.6 * (1.0 if int(_still / 0.8) % 2 == 0 else -1.0))
 	if _still > (STUCK * 2.5 if slide else STUCK):
+		if _squeeze_past(p):
+			_still = 0.0
+			_way.clear()
+			return
 		stop("The way is blocked here.")
 		return
 	p.auto_way = dir
+
+
+## Hemmed in by people who stand about: they let the hero through.
+func _squeeze_past(p: Player) -> bool:
+	var before := _let_by.size()
+	for n: Npc in get_tree().get_nodes_in_group("npcs"):
+		if n.visible and not n in _let_by and n.position.distance_to(p.position) < 40.0:
+			p.add_collision_exception_with(n)
+			_let_by.append(n)
+	return _let_by.size() > before
+
+
+## Whoever let the hero by stands firm again, once there is room between them.
+func _close_up() -> void:
+	for n: Variant in _let_by.duplicate():
+		if not is_instance_valid(n) or n.position.distance_to(world.player.position) > 44.0:
+			_let_by.erase(n)
+			if is_instance_valid(n):
+				world.player.remove_collision_exception_with(n)
 
 
 func _arrive() -> void:
@@ -313,7 +341,7 @@ func way(from: Vector2, to: Vector2, people := false) -> Array[Vector2]:
 	var shut: Array[Vector2i] = []  # squares somebody stands on, only for this one walk
 	if people:
 		for n: Npc in get_tree().get_nodes_in_group("npcs"):
-			if n.room == "" and n != _goal.get("npc") and n.position.distance_to(from) < 500.0:
+			if n.room == "" and n != _goal.get("npc") and not n in _let_by and n.position.distance_to(from) < 500.0:
 				about.append(n.position)
 				var c := Vector2i(n.position / world.CELL)
 				for y in range(-1, 2):

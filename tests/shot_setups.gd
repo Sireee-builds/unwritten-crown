@@ -79,27 +79,6 @@ func world_combat(scene: Node) -> void:
 	await scene.get_tree().create_timer(0.05).timeout
 
 
-func before_world_melee() -> void:
-	before_world_village()
-	GameManager.character = CharacterFactory.create("Elara", {"presentation": "feminine", "hairstyle": "long",
-		"hair_color": "auburn", "skin_tone": "fair", "face": "gentle", "outfit": "traveler"}, "warrior", ["brave", "determined"])
-
-
-## A warrior's heavy strike against slimes.
-func world_melee(scene: Node) -> void:
-	var p: Player = scene.player
-	var slime: Enemy = null
-	for e in scene.get_tree().get_nodes_in_group("enemies"):
-		if e.id == "green_slime":
-			slime = e
-			break
-	p.position = slime.position + Vector2(-26, 4)
-	scene.camera.reset_smoothing()
-	await scene.get_tree().create_timer(0.3).timeout
-	p.use_ability(0, (slime.position - p.position).normalized())
-	await scene.get_tree().create_timer(0.07).timeout
-
-
 func before_world_dialogue() -> void:
 	before_world_village()
 
@@ -128,7 +107,7 @@ func before_world_skills() -> void:
 
 
 func world_skills(scene: Node) -> void:
-	for id in ["arrow_rain", "quick_shot", "attack_1", "attack_1", "attack_1", "attack_2", "haste_1", "speed_1", "health_1", "health_1"]:
+	for id in ["meteor", "chain_lightning", "attack_1", "attack_1", "attack_1", "attack_2", "haste_1", "speed_1", "health_1", "health_1"]:
 		Progression.learn(id)
 	scene.hud.toggle_character(1)
 
@@ -146,7 +125,7 @@ func world_tree(scene: Node) -> void:
 
 
 func _finish_tree() -> void:
-	Progression.choose_specialization("sharpshooter")
+	Progression.choose_specialization("archmage")
 	for n in Progression.nodes().values():
 		if n.kind != "stat":
 			Progression.learn(n.id)
@@ -154,7 +133,7 @@ func _finish_tree() -> void:
 		for line in ["attack", "critical", "haste", "health", "speed"]:
 			for i in 3:
 				Progression.learn("%s_%d" % [line, step])
-	Progression.choose_signature("heartseeker")
+	Progression.choose_signature("meteor")
 
 
 func before_world_looks() -> void:
@@ -163,7 +142,7 @@ func before_world_looks() -> void:
 
 func world_looks(scene: Node) -> void:
 	_finish_tree()
-	Looks.wear("ironbound")
+	Looks.wear("archmage")
 	scene.player.refresh_gear()
 	scene.hud.toggle_character()
 
@@ -503,8 +482,8 @@ func world_keys(scene: Node) -> void:
 
 
 # --- skills in action ------------------------------------------------------------
-func _cast(scene: Node, cls: String, id: String, path := 0) -> void:
-	GameManager.character = CharacterFactory.create("Elara", GameData.hero_look("girl"), cls, ["agile", "brave"])
+func _cast(scene: Node, id: String, path := 0) -> void:
+	GameManager.character = CharacterFactory.create("Elara", GameData.hero_look("girl"), "mage", ["agile", "brave"])
 	while Progression.level() < 50:
 		Progression.grant_exp(Progression.exp_to_next(Progression.level()))
 	scene.hud._news.clear()
@@ -527,20 +506,12 @@ func _cast(scene: Node, cls: String, id: String, path := 0) -> void:
 		p.use_ability(0, Vector2.RIGHT)
 
 
-func before_world_storm() -> void:
-	before_world_village()
-
-
-func world_storm(scene: Node) -> void:
-	_cast(scene, "archer", "storm_of_arrows")
-
-
 func before_world_beam() -> void:
 	before_world_village()
 
 
 func world_beam(scene: Node) -> void:
-	_cast(scene, "mage", "arcane_beam")
+	_cast(scene, "arcane_beam")
 
 
 func before_world_firewall() -> void:
@@ -548,7 +519,7 @@ func before_world_firewall() -> void:
 
 
 func world_firewall(scene: Node) -> void:
-	_cast(scene, "mage", "wall_of_fire")
+	_cast(scene, "wall_of_fire")
 
 
 func before_world_starfall() -> void:
@@ -556,23 +527,7 @@ func before_world_starfall() -> void:
 
 
 func world_starfall(scene: Node) -> void:
-	_cast(scene, "mage", "starfall")
-
-
-func before_world_dome() -> void:
-	before_world_village()
-
-
-func world_dome(scene: Node) -> void:
-	_cast(scene, "paladin", "sanctuary")
-
-
-func before_world_cuts() -> void:
-	before_world_village()
-
-
-func world_cuts(scene: Node) -> void:
-	_cast(scene, "assassin", "thousand_cuts")
+	_cast(scene, "starfall")
 
 
 func before_world_mira() -> void:
@@ -640,203 +595,6 @@ func world_buying(scene: Node) -> void:
 	who.hunter._path = who.hunter._path.slice(-1)
 	scene.enter("shop", who.shopkeeper.door, false)
 	scene.player.position += Vector2(70, -30)
-
-
-func before_world_boy() -> void:
-	before_world_village()
-	GameManager.character.appearance.presentation = "masculine"
-
-
-## The painted boy with all five weapons: standing, and in mid-attack.
-func world_boy(scene: Node, who := Looks.BOY) -> void:
-	_go(scene, Vector2(1820, 1960))
-	scene.player.rig.visible = false
-	var i := 0
-	for cls: String in Looks.WEAPONS:
-		for row in 3:
-			var rig := CharacterRig.new()
-			rig.paint_hero(who, Looks.WEAPONS[cls][0], Looks.WEAPONS[cls][1])
-			rig.position = scene.player.position + Vector2(-190 + i * 95, -70 + row * 72)
-			rig.z_index = 50
-			scene.add_child(rig)
-			rig.face([Vector2.DOWN, Vector2.DOWN, Vector2.RIGHT][row])
-			if row > 0:
-				rig.attack(0.5)
-				rig._swing = 0.0
-				while rig._swing_frame() < rig.HIT_FRAME[rig._hero.who][rig._hero.kind][rig._swing_row]:
-					rig._swing += 0.01
-				rig._apply()
-				rig.set_process(false)
-		i += 1
-
-
-func before_world_boybag() -> void:
-	before_world_boy()
-
-
-func world_boybag(scene: Node) -> void:
-	world_bag(scene)
-
-
-func before_world_boychar() -> void:
-	before_world_boy()
-
-
-func world_boychar(scene: Node) -> void:
-	world_character(scene)
-
-
-## The painted boy attacking again and again, as in play.
-func _keep_attacking(scene: Node, presses: int, dir: Vector2) -> void:
-	_go(scene, Vector2(1820, 2010))
-	for i in presses:
-		scene.player.try_next_weapon()
-	scene.get_tree().physics_frame.connect(func() -> void: scene.player.basic_attack(dir))
-
-
-func before_world_boyarcher() -> void:
-	before_world_boy()
-
-
-func world_boyarcher(scene: Node) -> void:
-	_keep_attacking(scene, 0, Vector2.RIGHT)
-
-
-func before_world_boymage() -> void:
-	before_world_boy()
-
-
-func world_boymage(scene: Node) -> void:
-	_keep_attacking(scene, 1, Vector2.RIGHT)
-
-
-func before_world_boywarrior() -> void:
-	before_world_boy()
-
-
-func world_boywarrior(scene: Node) -> void:
-	_keep_attacking(scene, 4, Vector2.DOWN)
-
-
-func before_world_boyroll() -> void:
-	before_world_boy()
-
-
-## The roll, side by side: each direction at four moments, with the walk speed's real distances.
-func world_boyroll(scene: Node) -> void:
-	_go(scene, Vector2(1820, 1960))
-	scene.player.rig.visible = false
-	for row in 3:
-		for i in 4:
-			var rig := CharacterRig.new()
-			rig.paint_hero(Looks.BOY, "sword", "iron_sword")
-			rig.position = scene.player.position + Vector2(-150 + i * 80, -80 + row * 72)
-			rig.z_index = 50
-			scene.add_child(rig)
-			rig.face([Vector2.DOWN, Vector2.UP, Vector2.RIGHT][row])
-			rig.dodge(0.46)
-			rig._roll = 0.06 + i * 0.12
-			rig._apply()
-			rig.set_process(false)
-
-
-func before_world_boybow() -> void:
-	before_world_boy()
-
-
-## The archer walking in all eight directions, standing, and drawing the bow.
-func world_boybow(scene: Node) -> void:
-	_go(scene, Vector2(1820, 1960))
-	scene.player.rig.visible = false
-	for i in 10:
-		var rig := CharacterRig.new()
-		rig.paint_hero(Looks.BOY, "bow", "ash_bow")
-		rig.position = scene.player.position + Vector2(-190 + (i % 5) * 95, -50 + (i / 5) * 90)
-		rig.z_index = 50
-		scene.add_child(rig)
-		rig.face(Vector2.DOWN if i > 7 else Vector2.RIGHT.rotated(i * PI / 4.0))
-		rig.moving = i < 8
-		rig._process(0.095 * (i % 4) + 0.01)
-		if i == 9:
-			rig.attack(0.86)
-			rig._swing = 0.35
-			rig._apply()
-		rig.set_process(false)
-
-
-func before_world_girl() -> void:
-	before_world_village()
-
-
-func world_girl(scene: Node) -> void:
-	world_boy(scene, Looks.GIRL)
-
-
-## The Warrior's skills, boy and girl, at three moments each, facing down and right.
-func world_warskills(scene: Node) -> void:
-	_go(scene, Vector2(1820, 1960))
-	scene.player.rig.visible = false
-	var col := 0
-	for id: String in ["heavy_strike", "shield_guard", "combat_rush"]:
-		for moment: float in {"heavy_strike": [0.2, 0.36], "shield_guard": [0.02, 0.6], "combat_rush": [0.12, 0.2]}[id]:
-			for row in 4:
-				var rig := CharacterRig.new()
-				rig.paint_hero([Looks.BOY, Looks.GIRL][row / 2], "sword", "iron_sword")
-				rig.position = scene.player.position + Vector2(-215 + col * 86, -90 + row * 66)
-				rig.z_index = 50
-				scene.add_child(rig)
-				rig.face([Vector2.DOWN, Vector2.RIGHT][row % 2])
-				rig.skill(id)
-				rig._swing = moment
-				rig._apply()
-				rig.set_process(false)
-			col += 1
-
-
-func before_world_girlmage() -> void:
-	before_world_village()
-	GameManager.character["class"] = "mage"
-
-
-func world_girlmage(scene: Node) -> void:
-	_keep_attacking(scene, 0, Vector2.RIGHT)
-
-
-## The Warrior's skills with their light and dust, each at its best moment.
-func world_skillfx(scene: Node) -> void:
-	_go(scene, Vector2(1820, 1960))
-	scene.player.visible = false
-	var tree := scene.get_tree()
-	var steps := [["heavy_strike", 0.22], ["heavy_strike", 0.4], ["heavy_strike", 0.55], ["shield_guard", 0.5], ["combat_rush", 0.12], ["combat_rush", 0.2]]
-	for row in 4:
-		for col in steps.size():
-			_show_skill(scene, steps[col][0], [Vector2.DOWN, Vector2.RIGHT, Vector2.UP, Vector2(-0.8, 0.6)][row], row % 2,
-				scene.player.position + Vector2(-230 + col * 88, -105 + row * 72), 1.0 - float(steps[col][1]))
-	await tree.create_timer(1.02).timeout
-	tree.paused = true
-
-
-func _show_skill(scene: Node, id: String, dir: Vector2, who: int, at: Vector2, wait: float) -> void:
-	var spot := Node2D.new()
-	spot.position = at
-	scene.player.get_parent().add_child(spot)
-	var rig := CharacterRig.new()
-	rig.paint_hero([Looks.GIRL, Looks.BOY][who], "sword", "iron_sword")
-	spot.add_child(rig)
-	rig.face(dir)
-	await scene.get_tree().create_timer(wait).timeout
-	rig.skill(id)
-	match id:
-		"heavy_strike":
-			SkillFx.charge(spot, rig.raised_sword())
-			await scene.get_tree().create_timer(0.34).timeout
-			SkillFx.quake(spot, spot.position + dir * Vector2(28, 20))
-		"shield_guard":
-			SkillFx.ward(spot, dir, 3.0)
-		"combat_rush":
-			SkillFx.rush(spot, rig, dir, 0.32)
-			spot.position -= dir * 40.0
-			spot.create_tween().tween_property(spot, "position", spot.position + dir * 80.0, 0.3)
 
 
 func before_world_intro4() -> void:
@@ -3024,3 +2782,50 @@ func before_world_k_hall5() -> void:
 func world_k_hall5(scene: Node) -> void:
 	await _in_the_city(scene, "upstairs", Vector2(5592, 4224))
 	scene._place_player(scene.rooms.room("upstairs").position + Vector2(160, 150))
+
+
+# --- every skill of level 80, on the buttons and in the tree ------------------------
+func _all_skills(path: String) -> void:
+	_teen()
+	GameManager.character.level = 80
+	TestHero.take_path(path)
+
+
+func before_world_full() -> void:
+	_all_skills("archmage")
+
+
+func world_full(scene: Node) -> void:
+	_go(scene, Vector2(1560, 1800))
+	for npc in scene.get_tree().get_nodes_in_group("npcs"):
+		if str(npc.get("npc_id")) == "elder" or npc == scene.get_tree().get_nodes_in_group("npcs")[0]:
+			_go(scene, npc.position + Vector2(18, 10))
+
+
+func before_world_full2() -> void:
+	_all_skills("necromancer")
+	GameManager.character.skill_set = 1
+
+
+func world_full2(scene: Node) -> void:
+	_go(scene, Vector2(1700, 1900))
+	scene.player.cooldowns["dodge"] = 0.3
+	scene.player._set_mp(20)
+
+
+func before_world_place() -> void:
+	_all_skills("archmage")
+
+
+func world_place(scene: Node) -> void:
+	scene.hud.toggle_character(1)
+	scene.hud._character.tree._pick("wall_of_fire")
+
+
+func before_world_sign() -> void:
+	_all_skills("necromancer")
+
+
+func world_sign(scene: Node) -> void:
+	scene.hud.toggle_character(1)
+	scene.hud._character.tree._pick("signature")

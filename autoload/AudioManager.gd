@@ -60,7 +60,8 @@ const FOE_SOUNDS := {"men_call": 6, "men_hurt": 4, "orc_call": 4, "orc_hurt": 3,
 	"undead_call": 5, "undead_hurt": 3, "demon_call": 4, "demon_hurt": 3, "spirit_call": 4, "spirit_hurt": 3,
 	"crow_call": 4, "crow_hurt": 3, "crawler_call": 4, "crawler_hurt": 3, "stone_call": 4, "stone_hurt": 3,
 	"banshee_roar": 3, "king_roar": 3, "fire_breath": 4, "stone_slam": 3, "acid_spit": 3, "heavy_axe": 4, "dark_spell": 4, "lava_blast": 4}
-const SKILL_SOUNDS := {"lightning": 3, "ice_shatter": 4, "crystal": 4, "star_blast": 3, "beam": 2, "soul_drain": 3, "bone_snap": 5, "ghost_whisper": 3}
+const SKILL_SOUNDS := {"lightning": 3, "ice_shatter": 4, "crystal": 4, "star_blast": 3, "beam": 2, "soul_drain": 3, "bone_snap": 5, "ghost_whisper": 3,
+	"star_fall": 4, "frost_ring": 3, "dragon_wall": 3, "power_up": 3, "curse_growl": 3, "soul_burst": 4, "gate_rise": 3}
 ## These go on for a while: one at a time.
 const LONG_BREATHS := ["ghost_whisper", "banshee_roar", "king_roar"]
 ## The background tunes the player picks from in the settings.

@@ -275,8 +275,7 @@ func _build_status() -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 10)
 	var icon := TextureRect.new()
-	var emblem := Art.codex("emblems/%s.png" % ch.get("class", "warrior"))
-	icon.texture = emblem if emblem != null else load("res://assets/ui/icons/class/%s.png" % ch.get("class", "warrior"))
+	icon.texture = Art.codex("emblems/mage.png")
 	icon.texture_filter = Art.filter_for(icon.texture)
 	icon.custom_minimum_size = Vector2(36, 36)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -715,12 +714,10 @@ func _build_skillbar() -> void:
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(bar)
 	_skillbar = bar
-	var p: Player = world.player
-	var cls := p.class_id()
-	var strike := Art.codex("skills/light_ball.png" if p.rig.is_caster() else "hud/attack_%s.png" % cls)
-	_add_slot(bar, strike if strike != null else load("res://assets/ui/icons/class/%s.png" % cls), &"attack", -1)
+	_add_slot(bar, Art.codex("skills/light_ball.png"), &"attack", -1)
 	for i in 5:
 		_add_slot(bar, null, StringName("skill_%d" % (i + 1)), i)
+	_add_slot(bar, TouchControls.TURN, &"skill_set", -4)
 	var roll := Art.codex("hud/dodge.png")
 	_add_slot(bar, roll if roll != null else Art.trait_icon("agile"), &"dodge", -2)
 	var flask := Art.codex("hud/potion.png")
@@ -776,12 +773,14 @@ func _refresh_skillbar() -> void:
 		match index:
 			-1:
 				left = p.cooldown_left("basic")
-				total = float(Player.BASIC.get(p.class_id(), Player.BASIC.warrior).cooldown)
+				total = float(Player.BASIC.cooldown)
 			-2:
 				left = p.cooldown_left("dodge")
 				total = Player.DODGE_COOLDOWN
 			-3:
 				usable = _has_drink()
+			-4:
+				s[3].visible = Progression.sets_in_use().size() > 1
 			_:
 				var a := p.ability(index)
 				s[3].visible = not a.is_empty()  # a key joins the bar with its skill
@@ -1352,7 +1351,7 @@ func slot_state(on: String) -> Dictionary:
 			return {"usable": true, "left": clampf(p.cooldown_left("dodge") / Player.DODGE_COOLDOWN, 0.0, 1.0)}
 		"potion":
 			return {"usable": _has_drink(), "left": 0.0}
-		"use":
+		"use", "turn":
 			return {"usable": true, "left": 0.0}
 	var a := p.ability(int(on.trim_prefix("skill_")))
 	return {"usable": p.mp() >= p.cost_of(a), "left": clampf(p.cooldown_left(a.id) / maxf(0.01, Progression.ability_cooldown(a)), 0.0, 1.0)}

@@ -10,29 +10,20 @@ signal mp_changed(mp: int, max_mp: int)
 signal died
 signal ability_used(index: int)
 
-enum State { NORMAL, DODGE, DASH, DEAD, LEAP }
+enum State { NORMAL, DODGE, DEAD }
 
 const TOUCH_REACH := 220.0  # how far aimed skills and the finger controls look
 const MOVES := ["blink"]  # skills that carry the hero
 const ROOTED := ["ultimate"]  # movements that keep the hero where they stand
 const BASE_SPEED := 88.0
-const ATTACK_WALK := 0.35  # how much of that is left while swinging
 const CAST_WALK := 0.6  # a mage casts on the move
 const ACCEL := 1100.0
 const FRICTION := 1400.0
 const DODGE_SPEED := 190.0
 const DODGE_TIME := 0.46
 const DODGE_COOLDOWN := 1.0
-const DASH_SPEED := 297.0
-const DASH_TIME := 0.32
 const HURT_INVULN := 0.45
-const BASIC := {
-	"warrior": {"kind": "melee", "radius": 40.0, "arc": 130.0, "cooldown": 0.8, "power": 1.67},
-	"paladin": {"kind": "melee", "radius": 40.0, "arc": 120.0, "cooldown": 0.9, "power": 1.73},
-	"assassin": {"kind": "melee", "radius": 33.0, "arc": 110.0, "cooldown": 0.6, "power": 2.00},
-	"archer": {"kind": "arrow", "cooldown": 0.9, "power": 1.80},
-	"mage": {"kind": "bolt", "cooldown": 0.9, "power": 1.61},
-}
+const BASIC := {"cooldown": 0.9, "power": 1.61}  # the ball of light
 ## Body height: attacks and projectiles start at the chest, not the feet.
 const CHEST := Vector2(0, -18)
 const ULTIMATE := 4
@@ -66,18 +57,8 @@ var _invuln := 0.0
 var _since_hurt := 99.0
 var _regen_acc := 0.0
 var _step_time := 0.0
-var _guaranteed_crit := 0.0
 var element := ""  # of the last spell, for the Astral Sage
-var mark := {}  # Death Mark: {enemy, damage, left}
-var _still := 0.0  # seconds spent standing still
-var _leap := {}  # {from, to, time, height, then}
-var _double: CharacterRig
-var _dash_hit: Array = []
-var _dash_mult := 0.0
-var _heal_left := 0.0
-var _heal_rate := 0.0
 var _aura: Sprite2D
-var _ward: SkillFx  # the wall of light while Shield Guard holds
 var _bubble: SkillFx  # the clear bubble of Mana Shield
 var _book: SpellBook
 var _look_auras: Array[LookAura] = []
@@ -85,10 +66,6 @@ var _rng := RandomNumberGenerator.new()
 ## Damage and healing factor of the ability being used (its rank and mastery).
 var _power := 1.0
 var _shake_owner: Node
-## A sample to try on the painted hero: another class's weapon and basic attack
-## (key T). It is not saved.
-var trial_class := ""
-var _trail_drawn := false  # the painted attack has its own slash trail
 
 const POTIONS := ["minor_health_potion", "health_potion", "greater_health_potion", "supreme_health_potion"]
 const FIRE_SKILLS := ["firebolt", "meteor", "wall_of_fire", "starfall"]
@@ -134,23 +111,11 @@ func _ready() -> void:
 ## Redraws the character with what they are wearing.
 func refresh_gear() -> void:
 	GreatFx.warm()
-	Looks.dress(rig, {}, trial_class)
+	Looks.dress(rig)
 	if _look_auras.is_empty():
 		_look_auras = LookAura.surround(self)
 	for a in _look_auras:
 		a.wear(str(Looks.current().id))
-
-
-## Puts the next class's weapon in the painted hero's hand.
-func try_next_weapon() -> String:
-	if not rig.is_hero() or rig.is_caster() or state != State.NORMAL:
-		return ""
-	var all := Looks.WEAPONS.keys()
-	var next: String = all[(all.find(trial_class if trial_class != "" else class_id()) + 1) % all.size()]
-	trial_class = "" if next == class_id() else next
-	cooldowns.erase("basic")
-	refresh_gear()
-	return next
 
 
 # --- stats -------------------------------------------------------------------
@@ -163,7 +128,7 @@ func attrs() -> Dictionary:
 
 
 func class_id() -> String:
-	return str(ch().get("class", "warrior"))
+	return str(ch().get("class", "mage"))
 
 
 func hp() -> int:
@@ -211,13 +176,20 @@ func _shout() -> void:
 			cooldowns["_shout"] = 1.4
 
 
-## The skill on Q, R, F and V (0-3) or the ultimate (4). Empty if there is none.
+## The skill now on Q, R, F and V (0-3) or the ultimate (4). Empty if there is none.
 func ability(index: int) -> Dictionary:
 	if index == ULTIMATE:
 		var u := Progression.ultimate()
 		return u if Progression.knows(str(u.get("id", ""))) else {}
-	var slots := Progression.loadout()
-	return Progression.node(slots[index]) if index >= 0 and index < slots.size() else {}
+	if index < 0 or index >= Progression.SLOTS:
+		return {}
+	return Progression.node(Progression.loadout()[Progression.skill_set() * Progression.SLOTS + index])
+
+
+## The keys change to the next set of skills.
+func turn_skills() -> void:
+	if Progression.turn_skills():
+		AudioManager.play_sfx(&"ui_confirm")
 
 
 ## MP a skill costs right now.
@@ -238,30 +210,7 @@ func _might(id: String) -> float:
 
 
 func heal(amount: float) -> void:
-	_set_hp(hp() + int(round(amount * _healing())))
-
-
-## Lasting Faith makes every kind of healing better.
-func _healing() -> float:
-	return 1.25 if Progression.knows("lasting_faith") else 1.0
-
-
-## Jumps (or slides, with no height) to a spot, then does something.
-func leap(to: Vector2, seconds: float, height: float, then := Callable()) -> void:
-	_leap = {"from": global_position, "to": to, "time": seconds, "height": height, "then": then}
-	state = State.LEAP
-	_state_time = 0.0
-
-
-## Shadow Double: a dark twin at the hero's shoulder.
-func show_double() -> void:
-	if _double != null:
-		return
-	_double = CharacterRig.new()
-	Looks.dress(_double)
-	_double.modulate = Color(0.35, 0.25, 0.6, 0.7)
-	_double.show_behind_parent = true
-	add_child(_double)
+	_set_hp(hp() + int(round(amount)))
 
 
 func cooldown_left(key: String) -> float:
@@ -289,7 +238,7 @@ func _physics_process(delta: float) -> void:
 		State.NORMAL:
 			if rig.skill_shown() in ROOTED and rig.is_busy():
 				input = Vector2.ZERO
-			var target := input * speed() * (1.0 if not rig.is_attacking() else CAST_WALK if rig.is_caster() else ATTACK_WALK)
+			var target := input * speed() * (1.0 if not rig.is_attacking() else CAST_WALK)
 			var rate := ACCEL if input != Vector2.ZERO else FRICTION
 			velocity = velocity.move_toward(target, rate * delta)
 		State.DODGE:
@@ -297,27 +246,10 @@ func _physics_process(delta: float) -> void:
 			if _state_time >= DODGE_TIME:
 				state = State.NORMAL
 				velocity = _dodge_dir * speed()
-		State.DASH:
-			velocity = _dodge_dir * DASH_SPEED
-			_dash_strike()
-			if _state_time >= DASH_TIME:
-				state = State.NORMAL
-				velocity = _dodge_dir * speed() * 0.5
-		State.LEAP:
-			velocity = Vector2.ZERO
-			var t := clampf(_state_time / float(_leap.time), 0.0, 1.0)
-			global_position = _leap.from.lerp(_leap.to, t)
-			rig.position.y = -sin(t * PI) * float(_leap.height)
-			if t >= 1.0:
-				rig.position.y = 0.0
-				state = State.NORMAL
-				if _leap.then.is_valid():
-					_leap.then.call()
 	move_and_slide()
 	var moving := velocity.length() > 12.0
 	if moving:
 		_heading = velocity.normalized()
-	_still = 0.0 if moving else _still + delta
 	rig.moving = moving
 	rig.walk_speed_scale = clampf(velocity.length() / BASE_SPEED, 0.6, 2.0)
 	if moving and _since_attack() > 0.25:
@@ -353,42 +285,26 @@ func _tick(delta: float) -> void:
 	_state_time += delta
 	_invuln = maxf(0.0, _invuln - delta)
 	_since_hurt += delta
-	_guaranteed_crit = maxf(0.0, _guaranteed_crit - delta)
 	for k in cooldowns.keys():
 		cooldowns[k] = maxf(0.0, cooldowns[k] - delta)
 	for k in buffs.keys():
 		buffs[k] -= delta
 		if buffs[k] <= 0.0:
 			buffs.erase(k)
-	_tick_mark(delta)
-	if _double != null:
-		if buffs.has("shadow_double"):
-			_double.moving = rig.moving
-			_double.face(aim)
-			_double.position = Vector2(-aim.x * 14.0 - 6.0, -aim.y * 8.0 - 2.0)
-		else:
-			_double.queue_free()
-			_double = null
-	if _ward != null and is_instance_valid(_ward):
-		if not buffs.has("shield_guard") or state == State.DEAD:
-			_ward.finish()
-		elif velocity.length() > 12.0 and _since_attack() > 0.25:
-			aim = velocity.normalized()  # the guard goes ahead of them
-		_ward.turn(aim)
 	if _bubble != null and is_instance_valid(_bubble) and (not (buffs.has("mana_shield") or buffs.has("dawn")) or state == State.DEAD):
 		_bubble.finish()
-	_aura.visible = buffs.keys().any(func(b: String) -> bool: return not b in ["hidden", "vanished", "mana_shield", "dawn", "arcane_surge", "wraith_form"])
-	if buffs.has("elements") or buffs.has("shadow_double"):
+	_aura.visible = buffs.keys().any(func(b: String) -> bool: return not b in ["mana_shield", "dawn", "arcane_surge", "wraith_form"])
+	if buffs.has("elements"):
 		_aura.texture = load("res://assets/fx/ring_arcane.png")
 	elif not buffs.is_empty():
 		_aura.texture = load("res://assets/fx/ring_gold.png")
-	rig.modulate.a = 0.0 if buffs.has("vanished") or buffs.has("wraith_form") else 0.35 if buffs.has("hidden") else 0.55 if (state == State.DODGE and not rig.is_rolling()) or (_invuln > 0.0 and int(_invuln * 20) % 2 == 0) else 1.0
+	rig.modulate.a = 0.0 if buffs.has("wraith_form") else 0.55 if (state == State.DODGE and not rig.is_rolling()) or (_invuln > 0.0 and int(_invuln * 20) % 2 == 0) else 1.0
 	if state == State.DEAD:
 		return
 	_regen_acc += delta
 	if _regen_acc >= 1.0:
 		_regen_acc -= 1.0
-		var mp_regen := 3 if class_id() == "mage" else 2
+		var mp_regen := 3
 		if mp() < max_mp():
 			_mp_part += mp_regen * (1.0 + Progression.modifier("mana_regen"))
 			_set_mp(mp() + int(_mp_part))
@@ -402,11 +318,6 @@ func _tick(delta: float) -> void:
 				_hp_part = fmod(_hp_part, 1.0)
 		_tick_meal()
 	_tick_brews(delta)
-	if _heal_left > 0.0:
-		var amount := _heal_rate * _healing() * delta
-		_heal_left -= delta
-		ch().hp = minf(float(max_hp()), float(ch().hp) + amount)
-		hp_changed.emit(hp(), max_hp())
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -414,11 +325,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if InputManager.touch and event is InputEventMouse:
 		return  # a finger on the ground is no click: the buttons do it all
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_T:
-		var trying := try_next_weapon()
-		if trying != "" and world != null and world.get("hud") != null:
-			world.hud.toast("Trying the %s's weapon" % str(GameData.get_class_data(trying).get("name", trying)))
-	elif event.is_action_pressed("attack"):
+	if event.is_action_pressed("attack"):
 		basic_attack(_mouse_aim())
 	elif event.is_action_pressed("dodge"):
 		dodge(_move_input() if _move_input() != Vector2.ZERO else aim)
@@ -432,6 +339,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		use_ability(3, _mouse_aim())
 	elif event.is_action_pressed("skill_5"):
 		use_ability(ULTIMATE, _mouse_aim())
+	elif event.is_action_pressed("skill_set"):
+		turn_skills()
 	elif event.is_action_pressed("quick_heal"):
 		drink_potion()
 
@@ -536,45 +445,35 @@ func basic_attack(dir: Vector2) -> bool:
 	if state != State.NORMAL or cooldown_left("basic") > 0.0 or rig.is_busy():
 		return false
 	_open_book()
-	var spec: Dictionary = BASIC.get(trial_class if trial_class != "" else class_id(), BASIC.warrior)
-	cooldowns["basic"] = float(spec.cooldown) * (1.0 - minf(0.5, Progression.modifier("haste")))
+	cooldowns["basic"] = float(BASIC.cooldown) * (1.0 - minf(0.5, Progression.modifier("haste")))
 	_face_attack(dir)
 	_shout()
 	var wait := rig.attack(float(cooldowns.basic) * 0.95)
 	if rig.is_caster():
 		SkillFx.casting(self, rig, _light())
 	if wait > 0.0:
-		get_tree().create_timer(wait, false).timeout.connect(_strike.bind(spec))
+		get_tree().create_timer(wait, false).timeout.connect(_strike)
 	else:
-		_strike(spec)
+		_strike()
 	return true
 
 
-## The moment a basic attack lands, or leaves the bow or staff.
-func _strike(spec: Dictionary) -> void:
+## The ball of light leaves the hand.
+func _strike() -> void:
 	if not is_inside_tree() or state == State.DEAD:
 		return
 	if rig.is_hero() and not rig.is_attacking():
 		return  # a dodge broke off the attack
-	_trail_drawn = rig.is_hero()
-	match spec.kind:
-		"melee":
-			melee(spec.radius, spec.arc, spec.power)
-		"arrow":
-			shoot("arrow", aim, spec.power)
-			AudioManager.play_sfx(&"bow", 0.1)
-		"bolt":
-			_strikes += 1
-			var every := int(Progression.modifier("triple_bolt"))
-			for turn in ([-0.2, 0.0, 0.2] if every > 0 and _strikes % every == 0 else [0.0]):
-				var kind := PathMoves.ball(rig.is_caster())
-				var ball := shoot(kind, aim.rotated(turn), spec.power, {"basic": true})
-				if kind in ["star", "skull"]:
-					PathMoves.bursts(self, ball, kind)
-				elif Equipment.path() == "necromancer":
-					ball._sprite.modulate = _light()
-			AudioManager.play_sfx(&"cast", 0.1)
-	_trail_drawn = false
+	_strikes += 1
+	var every := int(Progression.modifier("triple_bolt"))
+	for turn in ([-0.2, 0.0, 0.2] if every > 0 and _strikes % every == 0 else [0.0]):
+		var kind := PathMoves.ball(rig.is_caster())
+		var ball := shoot(kind, aim.rotated(turn), BASIC.power, {"basic": true})
+		if kind in ["star", "skull"]:
+			PathMoves.bursts(self, ball, kind)
+		elif Equipment.path() == "necromancer":
+			ball._sprite.modulate = _light()
+	AudioManager.play_sfx(&"cast", 0.1)
 
 
 ## Uses the skill on Q/R/F/V (index 0-3) or the ultimate (4). Returns false if on cooldown or short of MP.
@@ -639,32 +538,6 @@ func _unleash(a: Dictionary, wait: float) -> void:
 	if Progression.is_awake(a.id):
 		SkillFx.awakened(self, CAST_TINT.get(a.id, CAST_TINT.basic))
 	match String(a.id):
-		"heavy_strike":
-			if wait > 0.0:
-				SkillFx.charge(self, rig.raised_sword())
-			SkillMoves.later(self, wait, _heavy_blow.bind(_power))
-		"shield_guard":
-			_buff("shield_guard", 3.0)
-			if _ward != null and is_instance_valid(_ward):
-				_ward.queue_free()
-			_ward = SkillFx.ward(self, aim, 3.0)
-		"combat_rush":
-			_dash(aim, 1.2)
-			SkillFx.rush(self, rig, aim, DASH_TIME)
-		"quick_shot":
-			shoot("arrow", aim, 0.8)
-			get_tree().create_timer(0.12).timeout.connect(_second_arrow)
-			AudioManager.play_sfx(&"bow")
-		"piercing_arrow":
-			var p := shoot("arrow", aim, 1.5)
-			p.pierce = true
-			p.speed = 560.0
-			p.max_range = 460.0
-			AudioManager.play_sfx(&"bow")
-		"evasive_step":
-			roll(-aim)
-			_guaranteed_crit = 2.0
-			AudioManager.play_sfx(&"dodge")
 		"firebolt":
 			var f := shoot("fire", aim, 1.6, {"burn": 3})
 			f.radius = 9.0
@@ -678,30 +551,6 @@ func _unleash(a: Dictionary, wait: float) -> void:
 			if _bubble != null and is_instance_valid(_bubble):
 				_bubble.queue_free()
 			_bubble = SkillFx.bubble(self, holds)
-		"shadow_strike":
-			_shadow_strike()
-		"quickstep":
-			var d := _move_input()
-			roll(d if d != Vector2.ZERO else aim)
-			_invuln = DODGE_TIME + 0.1
-			AudioManager.play_sfx(&"dodge")
-			_fx("puff", global_position, 0, 1.2)
-		"backstab":
-			melee(34.0, 90.0, 1.25, {"backstab": true}, 0.9)
-		"holy_strike":
-			melee(48.0, 140.0, 1.4, {"knockback": 60.0, "holy": true}, 1.2, Color(1.0, 0.85, 0.5))
-		"minor_heal":
-			_heal_left = 3.0
-			_heal_rate = max_hp() * 0.25 * _power / 3.0
-			Fx.ring(_fx_parent(), global_position, true, 2.0, 0.6)
-			AudioManager.play_sfx(&"heal")
-		"divine_guard":
-			_buff("divine_guard", 6.0)
-		"whirlwind":
-			_around(58.0, 1.6, {"knockback": 150.0, "stun": 0.5}, Color.WHITE)
-		"arrow_rain":
-			_strike_at(_target_point(), 70.0, 1.4, {"stun": 0.6}, "spark", Color(0.95, 0.9, 0.75), 6)
-			AudioManager.play_sfx(&"bow")
 		"meteor":
 			var under := _target_point()
 			GreatFx.meteor(self, under, _power)
@@ -710,31 +559,8 @@ func _unleash(a: Dictionary, wait: float) -> void:
 		"raise_skeleton":
 			Skeleton.call_up(self, _power)
 			AudioManager.play_sfx(&"cast")
-		"blade_dance":
-			for i in 3:
-				_around(48.0, 0.7, {}, Color(0.75, 0.7, 1.0))
-		"consecration":
-			_around(70.0, 1.3, {"knockback": 80.0}, Color(1.0, 0.85, 0.5))
-			Fx.ring(_fx_parent(), global_position, true, 3.0, 0.8)
-			heal(max_hp() * 0.1 * _power)
 		_:
 			SkillMoves.use(self, a.id)
-
-
-func _second_arrow() -> void:
-	if is_alive():
-		shoot("arrow", aim, 0.8)
-
-
-## Strikes every enemy around the player.
-func _around(radius: float, mult: float, opts: Dictionary, tint: Color) -> void:
-	for e in get_tree().get_nodes_in_group("enemies"):
-		if e.is_alive() and e.global_position.distance_to(global_position) < radius + e.radius:
-			deal(e, mult * _power, opts)
-	for i in 4:
-		var angle := TAU * i / 4.0
-		_fx("slash", global_position + Vector2(0, -12) + Vector2.from_angle(angle) * 8.0, angle, radius / 46.0, tint)
-	AudioManager.play_swing()
 
 
 ## Where an aimed area ability lands.
@@ -742,17 +568,6 @@ func _target_point() -> Vector2:
 	if use_test_input:
 		return global_position + aim * 90.0
 	return global_position + (_pointer() - global_position).limit_length(TOUCH_REACH)
-
-
-func _strike_at(target: Vector2, radius: float, mult: float, opts: Dictionary, fx: String, tint: Color, bursts: int) -> void:
-	for e in get_tree().get_nodes_in_group("enemies"):
-		if e.is_alive() and e.global_position.distance_to(target) < radius + e.radius:
-			deal(e, mult * _power, opts)
-	for i in bursts:
-		var at := target + Vector2.from_angle(TAU * i / bursts) * radius * 0.6 * float(i % 2 + 1) / 2.0
-		_fx(fx, at + Vector2(0, -10), 0.0, 1.4, tint)
-	if world != null:
-		world.shake(0.45)
 
 
 ## The smallest carried potion that heals enough, else the strongest; bread if
@@ -791,7 +606,7 @@ func use_item(item_id: String) -> bool:
 		return false
 	if heals > 0:
 		heal(heals)
-		Fx.text(_fx_parent(), global_position + Vector2(0, -44), "+%d" % int(round(heals * _healing())), Color("8fd07a"))
+		Fx.text(_fx_parent(), global_position + Vector2(0, -44), "+%d" % int(round(heals)), Color("8fd07a"))
 	if restore > 0:
 		_set_mp(mp() + restore)
 		Fx.text(_fx_parent(), global_position + Vector2(0, -44), "+%d MP" % restore, Color("8fb4e0"))
@@ -816,7 +631,7 @@ func _tick_meal() -> void:
 		return
 	_meal.left -= 1
 	if _meal.hp > 0.0:
-		_set_hp(hp() + int(round(_meal.hp * _healing())))
+		_set_hp(hp() + int(round(_meal.hp)))
 	if _meal.mp > 0.0:
 		_set_mp(mp() + int(round(_meal.mp)))
 	if _meal.left <= 0:
@@ -855,45 +670,16 @@ func _leave_fire() -> void:
 		_fx("fire", a.global_position, 0, 1.4))
 
 
-## Heavy Strike as it lands, unless a dodge broke it off.
-func _heavy_blow(power: float) -> void:
-	var painted := rig.has_skill("heavy_strike")
-	if painted and rig.skill_shown() != "heavy":
-		return
-	_power = power
-	_trail_drawn = painted
-	melee(54.0, 150.0, 1.8, {"knockback": 120.0, "stun": 0.8}, 1.35)
-	_trail_drawn = false
-	_power = 1.0
-	SkillFx.quake(self, global_position + aim * Vector2(28, 20))
-	SkillMoves.shake(self, 0.55)
-
-
 func _buff(name: String, seconds: float) -> void:
 	buffs[name] = seconds
 	Fx.ring(_fx_parent(), global_position, name != "mana_shield", 1.6, 0.4)
-	AudioManager.play_sfx(&"heal" if name == "divine_guard" else &"cast")
+	AudioManager.play_sfx(&"cast")
 
 
 # --- attacks -------------------------------------------------------------------
-func melee(radius: float, arc: float, mult: float, opts := {}, fx_scale := 1.0, tint := Color.WHITE) -> int:
-	var origin := global_position + Vector2(0, -10)
-	var hits := 0
-	for e in get_tree().get_nodes_in_group("enemies"):
-		if e.is_alive() and Combat.in_arc(origin, aim, e.global_position + Vector2(0, -6), radius + e.radius, arc):
-			deal(e, mult * _power, opts)
-			hits += 1
-	if not _trail_drawn:
-		_fx("slash", global_position + Vector2(0, -12) + aim * 4.0, aim.angle(), fx_scale * radius / 42.0, tint)
-	AudioManager.play_swing()
-	return hits
-
-
 func shoot(kind: String, dir: Vector2, mult: float, opts := {}) -> Projectile:
 	var p := Projectile.create(kind, global_position + CHEST + dir * 8.0, dir)
 	p.data = {"mult": mult * _power, "opts": opts}
-	if buffs.has("hawk_eye"):
-		p.max_range *= 1.4
 	p.hit_enemy.connect(func(e: Node, proj: Projectile) -> void:
 		if not proj.data.has("silent"):
 			deal(e, proj.data.mult, proj.data.opts))
@@ -909,28 +695,6 @@ func palm() -> Vector2:
 	return global_position + (rig.casting_point() if rig.is_caster() else CHEST + aim * 9.0)
 
 
-func _dash(dir: Vector2, mult: float) -> void:
-	_dodge_dir = dir
-	state = State.DASH
-	_state_time = 0.0
-	_dash_hit.clear()
-	_dash_mult = mult * _power
-	AudioManager.play_sfx(&"dodge")
-	_fx("puff", global_position, 0, 1.2)
-
-
-func _dash_strike() -> void:
-	for e in get_tree().get_nodes_in_group("enemies"):
-		if e.is_alive() and not _dash_hit.has(e) and global_position.distance_to(e.global_position) < 16.0 + e.radius:
-			_dash_hit.append(e)
-			deal(e, _dash_mult, {"knockback": 150.0, "stun": 0.4})
-			SkillFx.crash(_fx_parent(), (global_position + e.global_position) / 2.0 + Vector2(0, -14))
-			SkillMoves.shake(self, 0.45)
-			state = State.NORMAL
-			velocity = Vector2.ZERO
-			return
-
-
 func _ice_burst() -> void:
 	var target := global_position + aim * 90.0
 	if world != null and use_test_input == false:
@@ -944,64 +708,21 @@ func _ice_burst() -> void:
 	AudioManager.play_sfx(&"ice")
 
 
-func _shadow_strike() -> void:
-	var best: Node = null
-	var best_d := 180.0
-	for e in get_tree().get_nodes_in_group("enemies"):
-		var d: float = e.global_position.distance_to(global_position)
-		if e.is_alive() and d < best_d:
-			best = e
-			best_d = d
-	_fx("puff", global_position, 0, 1.3, Color(0.6, 0.55, 0.8))
-	AudioManager.play_sfx(&"dodge")
-	if best == null:
-		return
-	var side: Vector2 = -best.facing_vector() * (best.radius + 12.0)
-	global_position = best.global_position + side
-	_face_attack(best.global_position - global_position)
-	deal(best, 1.7 * _power, {})
-	_fx("slash", global_position + Vector2(0, -12), aim.angle(), 0.9, Color(0.75, 0.7, 1.0))
-	_fx("puff", global_position, 0, 1.3, Color(0.6, 0.55, 0.8))
-
-
 ## Rolls and applies damage to an enemy with this character's stats and traits.
 func deal(e: Node, mult: float, opts := {}) -> int:
 	var a := attrs()
-	var magic := class_id() == "mage"
-	var atk := Equipment.stat("magic_attack") + Equipment.stat("intelligence") * 0.5 if magic \
-		else Equipment.stat("attack") + Equipment.stat("strength") * 0.5
+	var atk := Equipment.stat("magic_attack") + Equipment.stat("intelligence") * 0.5
 	var crit_rate := float(a.get("crit_rate", 0.05))
-	if opts.get("backstab", false) and e.facing_vector().dot((e.global_position - global_position).normalized()) > 0.2:
-		mult = 2.5
-		crit_rate *= 2.0
-	if opts.get("holy", false) and "undead" in e.data.get("tags", []):
-		mult *= 3.0
-	if opts.get("execute", false) and e.hp < e.max_hp * 0.35:
-		mult *= 2.0
-	if buffs.has("war_cry") or buffs.has("arcane_surge"):
+	if buffs.has("arcane_surge"):
 		mult *= 1.25
 	if buffs.has("elements"):
 		mult *= 1.0 + PathMoves.MIX_BONUS
-	if _still >= 1.0 and Progression.knows("steady_hands"):
-		mult *= 1.15
-	if e.hp >= e.max_hp and Progression.knows("first_blood"):
-		mult *= 1.3
-	if buffs.has("hawk_eye"):
-		crit_rate += 0.3
-	if buffs.has("poisoned_blades") and not opts.has("burn"):
-		opts = opts.duplicate()
-		opts.burn = 4
-		opts.poison = true
 	if opts.has("slow") and Progression.modifier("slow_bonus") > 0.0:
 		opts = opts.duplicate()
 		opts.slow += Progression.modifier("slow_bonus")
 	if opts.has("burn") and Progression.modifier("burn_bonus") > 0.0:
 		opts = opts.duplicate()
 		opts.burn += int(Progression.modifier("burn_bonus"))
-	buffs.erase("hidden")
-	if _guaranteed_crit > 0.0:
-		crit_rate = 1.0
-		_guaranteed_crit = 0.0
 	if int(e.level) > int(ch().get("level", 1)):
 		mult *= 1.0 + Progression.modifier("damage_vs_stronger")
 	if hp() < max_hp() * 0.3:
@@ -1022,32 +743,9 @@ func deal(e: Node, mult: float, opts := {}) -> int:
 		heal(max_hp() * Progression.modifier("kill_heal"))
 	if not e.is_alive() and not opts.has("basic") and randf() < Progression.modifier("raise_on_kill") and Skeleton.knights(self).size() < Skeleton.most():
 		Skeleton.raise(self, e.global_position, 1.0)
-	if mark.get("enemy") == e:
-		mark.damage += r.amount
-	if buffs.has("shadow_double") and not opts.get("echo", false):
-		SkillMoves.later(self, 0.15, func() -> void:
-			if is_instance_valid(e) and e.is_alive():
-				_fx("slash", e.global_position + Vector2(0, -10), aim.angle() + 0.6, 0.6, SkillMoves.SHADE)
-				deal(e, mult * 0.4, {"echo": true, "knockback": 10.0}))
 	if not e.is_alive():
 		PathMoves.reap(self, e.global_position)
 	return r.amount
-
-
-## Death Mark goes off: part of the damage dealt meanwhile lands again.
-func _tick_mark(delta: float) -> void:
-	if mark.is_empty():
-		return
-	mark.left -= delta
-	var e: Variant = mark.enemy
-	if not is_instance_valid(e) or not e.is_alive():
-		mark = {}
-	elif mark.left <= 0.0:
-		var again := int(mark.damage * 0.4)
-		mark = {}
-		if again > 0:
-			e.take_hit(again, true, global_position, 0.0)
-			_fx("spark", e.global_position + Vector2(0, -10), 0, 2.4, SkillMoves.SHADE)
 
 
 # --- taking damage ----------------------------------------------------------
@@ -1056,23 +754,12 @@ func _tick_mark(delta: float) -> void:
 func take_damage(attack: float, from_pos: Vector2, spell := false) -> int:
 	if state == State.DEAD or is_invulnerable():
 		return 0
-	for dome in get_tree().get_nodes_in_group("sanctuary"):
-		if dome.covers(global_position):
-			return 0
 	if _rng.randf() < Progression.modifier("evasion"):
 		Fx.text(_fx_parent(), global_position + Vector2(0, -44), "Evaded", Palette.SILVER)
 		_invuln = 0.2
 		return 0
 	var r := Combat.roll(attack, 1.0, Equipment.stat("defense") * 0.75 + (Equipment.stat("magic_defense") * 0.5 if spell else 0.0), 0.0, 1.5, _rng)
 	var amount: int = r.amount
-	if buffs.has("shield_guard") and aim.dot((from_pos - global_position).normalized()) > 0.0:
-		amount = int(ceil(amount * 0.4))
-		if _ward != null and is_instance_valid(_ward):
-			_ward.struck(from_pos - global_position)
-	if buffs.has("divine_guard"):
-		amount = int(ceil(amount * 0.7))
-	if buffs.has("iron_will"):
-		amount = int(ceil(amount * 0.6))
 	if buffs.has("mana_shield") and mp() > 0:
 		var worth := 1.0 + Progression.modifier("shield_bonus")  # damage taken by each MP
 		var absorbed := mini(int(mp() * worth), amount)
@@ -1100,22 +787,12 @@ func take_damage(attack: float, from_pos: Vector2, spell := false) -> int:
 			buffs.erase("dawn")
 	_invuln = HURT_INVULN
 	_since_hurt = 0.0
-	if not buffs.has("iron_will"):
-		velocity = (global_position - from_pos).normalized() * 150.0
+	velocity = (global_position - from_pos).normalized() * 150.0
 	rig.flash()
 	AudioManager.play_sfx(&"player_hurt", 0.08)
 	if world != null:
 		world.shake(0.4)
 	Fx.text(_fx_parent(), global_position + Vector2(0, -44), str(amount), Color("e06a5a"))
-	if buffs.has("retribution"):
-		var foe := SkillMoves.nearest(self, from_pos, 40.0)
-		if foe != null:
-			foe.take_hit(maxi(1, amount / 2), false, global_position)
-	if amount >= hp() and Progression.knows("unbroken") and cooldown_left("unbroken") <= 0.0:
-		cooldowns["unbroken"] = 180.0
-		amount = hp() - 1
-		_invuln = 1.5
-		Fx.text(_fx_parent(), global_position + Vector2(0, -56), "Unbroken", Palette.GOLD, true)
 	if amount >= hp() and Progression.modifier("cheat_death") > 0.0 and cooldown_left("cheat_death") <= 0.0:
 		cooldowns["cheat_death"] = 180.0
 		amount = 0
@@ -1157,8 +834,6 @@ func revive() -> void:
 	_set_mp(max_mp())
 	_invuln = 1.5
 	buffs.clear()
-	mark = {}
-	rig.position.y = 0.0
 
 
 func _fx_parent() -> Node:

@@ -850,8 +850,8 @@ ENEMY_ZONES = [  # enemy, rect (tiles x0, y0, x1, y1), count, level range
     ("green_slime", (24, 20, 34, 27), 3, (2, 3)),
     ("wild_boar", (76, 36, 100, 47), 5, (2, 4)),
     ("wild_boar", (100, 44, 106, 58), 2, (3, 4)),
-    ("forest_wolf", (80, 6, 98, 21), 5, (3, 5)),
-    ("forest_wolf", (64, 12, 78, 22), 3, (3, 4)),
+    ("forest_wolf", (80, 6, 98, 21), 5, (3, 4)),
+    ("forest_wolf", (64, 12, 78, 22), 3, (1, 2)),  # young ones, for First Blood
     ("goblin_scout", (110, 36, 126, 46), 3, (4, 5)),
     ("goblin_scout", (126, 22, 145, 38), 4, (4, 6)),
     ("goblin_warrior", (130, 25, 141, 34), 2, (5, 6)),
@@ -915,7 +915,7 @@ AREAS = [  # name, rect (tiles); first match wins
 # collision footprints relative to each prop's base: ("rect", x, y, w, h) or ("circle", r, dy)
 FOOTPRINTS = {
     "oak": ("circle", 9, -3), "pine": ("circle", 7, -3), "bush": ("circle", 10, -6), "bush_berry": ("circle", 10, -6),
-    "rock": ("rect", -18, -14, 36, 13), "rock_small": ("circle", 8, -5), "stump": ("circle", 9, -5),
+    "rock": ("rect", -18, -14, 36, 13), "rock_small": ("circle", 8, -5),  # no "stump": they are stepped over
     "fence_h": ("rect", -16, -8, 32, 7), "fence_v": ("rect", -4, -34, 8, 34),
     "well": ("circle", 21, -8), "stall_red": ("rect", -49, -30, 98, 28), "stall_slate": ("rect", -49, -30, 98, 28),
     "signpost": ("circle", 4, -2), "lamp": ("circle", 4, -2), "barrel": ("circle", 8, -4), "crate": ("rect", -10, -16, 20, 15),

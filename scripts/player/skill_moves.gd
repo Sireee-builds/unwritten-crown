@@ -1,13 +1,11 @@
 class_name SkillMoves
 extends RefCounted
-## The skills learned in the tree from level 15 on, and the ultimates. Those of
-## the Archmage and the Necromancer are in path_moves.gd.
+## Blink, and what the spells have in common. The spells of the Archmage and
+## the Necromancer are in path_moves.gd.
 ## Names and numbers shown to the player are in data/progression/skills.json;
 ## keep the two in step. `pw` is the skill's strength from its rank.
 
 const GOLD := Color(1.0, 0.85, 0.5)
-const SHADE := Color(0.65, 0.55, 0.95)
-const POISON := Color(0.55, 0.85, 0.4)
 
 
 ## Returns false for a skill it does not know.
@@ -15,109 +13,6 @@ static func use(p: Player, id: String) -> bool:
 	var pw := p._power
 	var at := p.global_position
 	match id:
-		# --- warrior
-		"ground_slam":
-			AudioManager.play_sfx(&"slam")
-			var hit := []
-			var dir := p.aim
-			for i in 5:
-				later(p, 0.06 * i, func() -> void:
-					var spot := at + dir * (24.0 + 26.0 * i)
-					for e in around(p, spot, 24.0):
-						if not hit.has(e):
-							hit.append(e)
-							p.deal(e, 1.7 * pw, {"stun": 1.0})
-					p._fx("puff", spot, 0, 2.2, Color(0.8, 0.7, 0.55)))
-			shake(p, 0.5)
-		"war_cry":
-			p._buff("war_cry", 8.0)
-			for e in around(p, at, 180.0):
-				if not e is Boss:
-					e._set_state(Enemy.State.CHASE)
-		"iron_will":
-			p._buff("iron_will", 6.0)
-		"executioner":
-			p.melee(58.0, 200.0, 2.2, {"execute": true, "knockback": 120.0}, 1.4, Color(1, 0.7, 0.6))
-		"leaping_cleave":
-			p.leap(reachable(p, p._target_point(), 160.0), 0.32, 34.0, func() -> void:
-				hit_around(p, p.global_position, 58.0, 2.6 * pw, {"knockback": 140.0, "stun": 0.4})
-				p._fx("slash", p.global_position + Vector2(0, -8), p.aim.angle(), 1.7)
-				burst(p, p.global_position, 40.0, "puff", 6)
-				AudioManager.play_sfx(&"slam")
-				shake(p, 0.6))
-		"sword_wave":
-			var w := p.shoot("wave", p.aim, 2.3)
-			w.pierce = true
-			w.radius = 20.0
-			w.speed = 340.0
-			w.max_range = 300.0
-			AudioManager.play_swing()
-		"kingbreaker":
-			p._invuln = maxf(p._invuln, 1.0)
-			for blow in [[0.0, 2.5], [0.32, 2.5], [0.75, 4.0]]:
-				var last: bool = blow[0] > 0.5
-				later(p, blow[0], func() -> void:
-					p._power = pw
-					p.melee(96.0, 200.0, blow[1], {"knockback": 160.0, "stun": 1.5 if last else 0.3}, 1.3, GOLD if last else Color.WHITE)
-					p._power = 1.0
-					if last:
-						for i in 5:
-							p._fx("puff", p.global_position + p.aim * (24.0 + 22.0 * i), 0, 3.0, Color(0.9, 0.75, 0.5))
-						AudioManager.play_sfx(&"slam")
-					shake(p, 0.9 if last else 0.4))
-		# --- archer
-		"fan_shot":
-			for i in 5:
-				p.shoot("arrow", p.aim.rotated((i - 2) * 0.15), 0.9)
-			AudioManager.play_sfx(&"bow")
-		"snare_trap":
-			var trap := area(p, reachable(p, at + p.aim * 26.0, 26.0), 18.0, 20.0, 0.1, Color(0.75, 0.6, 0.4), func(a: SkillArea) -> void:
-				var caught := a.enemies()
-				if not caught.is_empty():
-					p.deal(caught[0], 1.2 * pw, {"stun": 2.5, "knockback": 0.0})
-					AudioManager.play_sfx(&"slam")
-					p._fx("spark", a.global_position, 0, 2.0)
-					a.queue_free())
-			trap.solid = 0.35
-			AudioManager.play_sfx(&"dodge")
-		"hawk_eye":
-			p._buff("hawk_eye", 8.0)
-		"tumbling_shot":
-			var way := p._move_input()
-			p.roll(way if way != Vector2.ZERO else -p.aim)
-			AudioManager.play_sfx(&"dodge")
-			var dir := p.aim
-			for i in 3:
-				later(p, 0.05 + 0.1 * i, func() -> void:
-					p.shoot("arrow", dir, 0.9 * pw)
-					AudioManager.play_sfx(&"bow"))
-		"bursting_arrow":
-			var b := p.shoot("arrow", p.aim, 0.0)
-			b.data.silent = true
-			b._sprite.modulate = Color(1.6, 0.9, 0.5)
-			b._sprite.scale *= 1.5
-			b.finished.connect(func(spot: Vector2) -> void:
-				hit_around(p, spot, 60.0, 2.4 * pw, {"knockback": 120.0, "burn": 2})
-				burst(p, spot, 34.0, "fire", 7)
-				AudioManager.play_sfx(&"fire")
-				shake(p, 0.5))
-			AudioManager.play_sfx(&"bow")
-		"heartseeker":
-			var h := p.shoot("arrow", p.aim, 3.2)
-			h.seek = nearest(p, p._target_point(), 260.0)
-			h._sprite.modulate = Color(1.7, 0.7, 0.7)
-			h.max_range = 620.0
-			h.speed = 330.0
-			AudioManager.play_sfx(&"bow")
-		"storm_of_arrows":
-			var over := p._target_point()
-			area(p, over, 100.0, 4.0, 0.4, Color(0.95, 0.88, 0.65), func(a: SkillArea) -> void:
-				for e in a.enemies():
-					p.deal(e, 0.9 * pw, {"knockback": 10.0, "slow": 1.0})
-				for i in 9:
-					fall(p, a.global_position + scatter(95.0), Color(0.95, 0.9, 0.75))
-				AudioManager.play_sfx(&"bow", 0.2))
-		# --- mage
 		"blink":
 			SkillFx.flash(p._fx_parent(), at)
 			var far := 210.0 if Progression.is_awake("blink") else 140.0
@@ -125,103 +20,6 @@ static func use(p: Player, id: String) -> bool:
 			p._invuln = maxf(p._invuln, 0.35)
 			SkillFx.flash(p._fx_parent(), p.global_position)
 			AudioManager.play_sfx(&"cast")
-		# --- assassin
-		"throwing_knives":
-			for i in 3:
-				var k := p.shoot("arrow", p.aim.rotated((i - 1) * 0.16), 0.8)
-				k._sprite.scale *= Vector2(0.65, 1.2)
-				k._sprite.modulate = Color(1.2, 1.2, 1.35)
-				k.speed = 520.0
-				k.max_range = 230.0
-			AudioManager.play_swing()
-		"smoke_bomb":
-			p.buffs["hidden"] = 3.0
-			p._guaranteed_crit = 3.0
-			burst(p, at, 26.0, "puff", 10, 2.6, Color(0.55, 0.55, 0.6))
-			for e in around(p, at, 400.0):
-				if not e is Boss:
-					e._set_state(Enemy.State.RETURN)
-			AudioManager.play_sfx(&"dodge")
-		"death_mark":
-			var marked := nearest(p, p._target_point(), 220.0)
-			if marked != null:
-				p.mark = {"enemy": marked, "damage": 0.0, "left": 4.0}
-				Fx.ring(p._fx_parent(), marked.global_position, false, 1.6, 0.6)
-			AudioManager.play_sfx(&"cast")
-		"phantom_rush":
-			var end := reachable(p, at + p.aim * 170.0, 170.0)
-			for e in p.get_tree().get_nodes_in_group("enemies"):
-				if e.is_alive() and Geometry2D.get_closest_point_to_segment(e.global_position, at, end).distance_to(e.global_position) < 24.0 + e.radius:
-					p.deal(e, 2.0 * pw, {})
-			p._invuln = maxf(p._invuln, 0.35)
-			for i in 5:
-				p._fx("slash", at.lerp(end, i / 4.0) + Vector2(0, -12), p.aim.angle(), 0.8, SHADE)
-			p.leap(end, 0.14, 0.0)
-			AudioManager.play_swing()
-		"poisoned_blades":
-			p._buff("poisoned_blades", 8.0)
-		"shadow_double":
-			p._buff("shadow_double", 6.0)
-			p.show_double()
-		"thousand_cuts":
-			p._invuln = 1.5
-			p.buffs["vanished"] = 1.25
-			for i in 10:
-				later(p, 0.12 * i, func() -> void:
-					hit_around(p, p.global_position, 130.0, 0.95 * pw, {"knockback": 0.0, "stun": 0.25})
-					for j in 4:
-						p._fx("slash", p.global_position + scatter(80.0), randf() * TAU, 0.8, SHADE)
-					AudioManager.play_swing())
-		# --- paladin
-		"hammer_of_light":
-			var m := p.shoot("hammer", p.aim, 1.5, {"holy": true})
-			m.pierce = true
-			m.radius = 12.0
-			m.speed = 330.0
-			m.max_range = 190.0
-			m.home = p
-			AudioManager.play_swing()
-		"judgement":
-			var spot := p._target_point()
-			hit_around(p, spot, 60.0, 1.9 * pw, {"stun": 1.0, "holy": true})
-			pillar(p, spot, 34.0)
-			shake(p, 0.4)
-			AudioManager.play_sfx(&"cast")
-		"renewal":
-			p.heal(p.max_hp() * 0.4 * pw)
-			Fx.ring(p._fx_parent(), at, true, 2.4, 0.7)
-			AudioManager.play_sfx(&"heal")
-		"retribution":
-			p._buff("retribution", 6.0)
-		"blessed_charge":
-			var stop := reachable(p, at + p.aim * 150.0, 150.0)
-			for e in p.get_tree().get_nodes_in_group("enemies"):
-				if e.is_alive() and Geometry2D.get_closest_point_to_segment(e.global_position, at, stop).distance_to(e.global_position) < 28.0 + e.radius:
-					p.deal(e, 2.2 * pw, {"knockback": 200.0, "stun": 0.4, "holy": true})
-			p._invuln = maxf(p._invuln, 0.3)
-			for i in 4:
-				Fx.ring(p._fx_parent(), at.lerp(stop, i / 3.0), true, 1.4, 0.45)
-			p.leap(stop, 0.24, 0.0)
-			AudioManager.play_sfx(&"dodge")
-		"sanctuary":
-			var dome := area(p, at, 70.0, 5.0, 0.05, GOLD, func(a: SkillArea) -> void:
-				for e in a.enemies():
-					if not e is Boss:
-						e.velocity = (e.global_position - a.global_position).normalized() * 260.0
-						e._stun = maxf(e._stun, 0.1))
-			dome.add_to_group("sanctuary")
-			Fx.ring(p._fx_parent(), at, true, 3.0, 0.7)
-			AudioManager.play_sfx(&"heal")
-		"verdict_of_dawn":
-			p._invuln = maxf(p._invuln, 1.0)
-			pillar(p, at, 70.0, 0.9)
-			later(p, 0.35, func() -> void:
-				hit_around(p, p.global_position, 140.0, 8.0 * pw, {"stun": 1.5, "knockback": 140.0, "holy": true})
-				p.heal(p.max_hp() * 0.3)
-				for i in 3:
-					Fx.ring(p._fx_parent(), p.global_position, true, 3.0 + i * 1.6, 0.6 + i * 0.15)
-				AudioManager.play_sfx(&"slam")
-				shake(p, 1.0))
 		_:
 			return PathMoves.use(p, id)
 	return true

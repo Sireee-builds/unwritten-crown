@@ -143,8 +143,6 @@ func _ready() -> void:
 			hud.narrate("Prologue", _intro_pages(), [["Teach me", hud.start_tutorial], ["I know how to play", hud.close_dialogue]])
 	else:
 		hud.toast("Welcome back, %s." % GameManager.character.get("name", "traveller"))
-	if player.rig.is_hero() and not player.rig.is_caster() and not InputManager.touch:
-		hud.toast("Press T to try other weapons.")
 
 
 func map_id() -> String:

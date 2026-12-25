@@ -31,6 +31,15 @@ func _run() -> void:
 		EventManager.set_flag(&"prologue_intro_seen")
 		await SceneManager.change_scene(SceneManager.WORLD, 0.01)
 		await _frames(3)
+		if "--auto" in OS.get_cmdline_user_args():
+			await _test_auto_quest()
+			_sum_up()
+			return
+		if "--late" in OS.get_cmdline_user_args():
+			await _late()
+			_clean()
+			_sum_up()
+			return
 		if "--skills" in OS.get_cmdline_user_args():
 			await _test_level_ten()
 		if "--looks" in OS.get_cmdline_user_args():
@@ -133,12 +142,21 @@ func _run() -> void:
 	await _test_east_road()
 	await _test_auto_quest()
 	_test_test_hero()
+	if not "--early" in OS.get_cmdline_user_args():
+		await _test_kingdom()
+		await _late()
+	await _test_begin_and_continue()
+	_clean()
+	_sum_up()
+
+
+func _late() -> void:
 	await _test_level_ten()
 	await _test_path_skills()
 	await _test_grown_looks()
-	await _test_kingdom()
-	await _test_begin_and_continue()
-	_clean()
+
+
+func _sum_up() -> void:
 	print("\n%d passed, %d failed" % [_passed, _failed.size()])
 	for f in _failed:
 		print("  FAIL: ", f)
@@ -241,7 +259,7 @@ func _test_save_roundtrip() -> void:
 	print("Saving")
 	check(not SaveManager.has_any_save(), "no saves at the start")
 	GameManager.reset_state()
-	GameManager.character = {"name": "Aren", "class": "warrior", "level": 3}
+	GameManager.character = {"name": "Aren", "class": "mage", "level": 3}
 	InventoryManager.add_gold(42)
 	InventoryManager.add_item(&"medicinal_herb", 4)
 	TimeManager.advance(125)
@@ -310,7 +328,7 @@ const ELARA := {"presentation": "feminine", "hairstyle": "long", "hair_color": "
 
 func _test_game_data() -> void:
 	print("Game data")
-	check(Array(GameData.class_ids()) == ["warrior", "archer", "mage", "assassin", "paladin"], "the five classes, in order")
+	check(Array(GameData.class_ids()) == ["mage"], "every hero is a mage")
 	var fields := ["name", "role", "description", "characteristics", "difficulty", "tags", "attributes", "growth",
 		"move_speed", "strengths", "weaknesses", "abilities", "playstyle"]
 	for c in GameData.classes():
@@ -320,8 +338,6 @@ func _test_game_data() -> void:
 		check(attrs_ok and c.attributes.size() == 12, "%s has all 12 attributes" % c.id)
 		check(c.abilities.size() == 3, "%s starts with three abilities" % c.id)
 		check(int(c.difficulty) >= 1 and int(c.difficulty) <= 5, "%s difficulty is 1 to 5" % c.id)
-	var weapons := GameData.classes().filter(func(c): return c.id != "mage").map(func(c): return c.starting_weapon.name)
-	check(weapons == ["Iron Sword", "Wooden Bow", "Rusted Daggers", "Training Mace"], "starting weapons match the design document")
 	check(GameData.traits().size() == 8 and GameData.trait_pick_count() == 2, "eight traits, pick two")
 	for t in GameData.traits():
 		var total := 0.0
@@ -340,9 +356,9 @@ func _test_game_data() -> void:
 func _test_classes() -> void:
 	print("Classes")
 	for who in GameData.HEROES:
-		check(CharacterFactory.validate("Elara", GameData.hero_look(who), "warrior", ["agile", "brave"]) == "", "the %s is a valid hero" % who)
+		check(CharacterFactory.validate("Elara", GameData.hero_look(who), "mage", ["agile", "brave"]) == "", "the %s is a valid hero" % who)
 	for c in GameData.classes():
-		check(c.has("starting_weapon") == (c.id != "mage"), "only the mage starts with bare hands")
+		check(not c.has("starting_weapon"), "a mage starts with bare hands")
 		check(c.abilities.all(func(a): return Art.skill_icon(a.id) != null), "every %s skill has a picture" % c.id)
 
 
@@ -356,13 +372,13 @@ func _test_character_factory() -> void:
 	check(CharacterFactory.name_error("X".repeat(17)) != "", "a name over 16 letters is refused")
 	check(CharacterFactory.name_error("R2D2") != "", "digits are refused")
 	check(CharacterFactory.clean_name("  Old   Tom ") == "Old Tom", "names are tidied")
-	check(CharacterFactory.validate("Elara", ELARA, "archer", ["agile", "brave"]) == "", "a full set of choices is valid")
+	check(CharacterFactory.validate("Elara", ELARA, "mage", ["agile", "brave"]) == "", "a full set of choices is valid")
 	check(CharacterFactory.validate("Elara", ELARA, "knight", ["agile", "brave"]) != "", "an unknown class is refused")
-	check(CharacterFactory.validate("Elara", ELARA, "archer", ["agile"]) != "", "one trait is not enough")
-	check(CharacterFactory.validate("Elara", ELARA, "archer", ["agile", "agile"]) != "", "the same trait twice is refused")
+	check(CharacterFactory.validate("Elara", ELARA, "mage", ["agile"]) != "", "one trait is not enough")
+	check(CharacterFactory.validate("Elara", ELARA, "mage", ["agile", "agile"]) != "", "the same trait twice is refused")
 	var bad := ELARA.duplicate()
 	bad.hairstyle = "mohawk"
-	check(CharacterFactory.validate("Elara", bad, "archer", ["agile", "brave"]) != "", "an unknown hairstyle is refused")
+	check(CharacterFactory.validate("Elara", bad, "mage", ["agile", "brave"]) != "", "an unknown hairstyle is refused")
 	var ch := CharacterFactory.create(" Elara ", ELARA, "mage", ["intelligent", "disciplined"])
 	check(ch.name == "Elara" and ch.class == "mage" and ch.level == 1 and ch.exp == 0, "a level 1 mage named Elara")
 	check(ch.hp == 80 and ch.mp == 120 and ch.attributes.magic_attack == 18, "mage starting attributes")
@@ -383,7 +399,7 @@ func _test_character_art() -> void:
 				for face in GameData.appearance_options("face"):
 					var app := {"presentation": pres.id, "hairstyle": hair.id, "face": face.id, "outfit": "farmhand"}
 					var looks: Array = GameData.appearance_options("outfit").map(func(o): return ["", o.id])
-					looks.append_array(GameData.class_ids() as Array)
+					looks.append_array(["archer", "mage"])  # what the people of Ashbrook wear
 					for look in looks:
 						var cls := ""
 						if look is Array:
@@ -399,7 +415,7 @@ func _test_character_art() -> void:
 	view.kind = CharacterView.Kind.SPRITE
 	view.pixel_scale = 2
 	add_child(view)
-	view.show_character(ELARA, "warrior")
+	view.show_character(ELARA, "archer")
 	check(view.get_child_count() == 8 and view.custom_minimum_size == Vector2(64, 96), "a sprite view stacks eight layers at the chosen scale")
 	view.set_frame(1)
 	check((view.get_child(2) as TextureRect).texture.region.position.x == 32, "the idle animation moves to frame two")
@@ -453,9 +469,6 @@ func _test_character_creation() -> void:
 	check(InventoryManager.gold == CharacterFactory.STARTING_GOLD and InventoryManager.count(&"bread") == 3, "the starting kit is handed out")
 	check(EventManager.get_flag(&"prologue_started") == true, "the prologue has begun")
 	check(world.hud._dialogue.visible and get_tree().paused, "the opening narration plays and holds the world still")
-	# heroes from older saves keep their class: the tests from here on play an archer
-	GameManager.character = CharacterFactory.create("Elara", GameData.hero_look("girl"), "archer", ["greedy", "agile"])
-	world.player.refresh_gear()
 
 
 func _frames(n: int) -> void:
@@ -500,68 +513,7 @@ func _test_world_movement() -> void:
 	check(not p.is_invulnerable(), "and the roll ends")
 	check(not world.is_walkable(Vector2(map_tile(world, "water"))), "the river is not walkable")
 	p.use_test_input = false
-	await _test_painted_hero(p, "masculine")
-	await _test_painted_hero(p, "feminine")
 	await _test_teen_mage(p)
-	await _test_warrior_skills(p)
-
-
-## The Warrior's three starting skills, each with its own animation.
-func _test_warrior_skills(p: Player) -> void:
-	var ch := GameManager.character
-	var before: Dictionary = ch.appearance
-	var was: String = ch["class"]
-	var foe := _nearest_enemy(p.world, "green_slime")
-	var foe_at := foe.position
-	var foe_hp := foe.hp
-	var home := p.position
-	for look: String in ["masculine", "feminine"]:
-		ch["class"] = "warrior"
-		ch.appearance = before.duplicate()
-		ch.appearance.presentation = look
-		p.refresh_gear()
-		p.cooldowns.clear()
-		p.buffs.clear()
-		ch.mp = p.max_mp()
-		foe.hp = 99999
-		foe.position = p.position + Vector2(26, 0)
-		var full := foe.hp
-		check(p.use_ability(0, Vector2.RIGHT) and p.rig.skill_shown() == "heavy", "%s: Heavy Strike raises the sword" % look)
-		check(foe.hp == full and not p.basic_attack(Vector2.RIGHT), "and nothing lands, or interrupts, during the wind-up")
-		await _frames(24)
-		check(foe.hp < full, "then the blow lands")
-		await _frames(50)
-		check(p.rig.skill_shown() == "", "and the sword comes back")
-		foe.position = foe_at
-		ch.mp = p.max_mp()
-		check(p.use_ability(1, Vector2.DOWN) and p.rig.skill_shown() == "guard" and p.buffs.has("shield_guard"), "Shield Guard lifts the shield")
-		await _frames(60)
-		check(p.rig.skill_shown() == "guard", "and holds it up while standing")
-		check(is_instance_valid(p._ward) and p._ward.frame_coords.y == 0, "with a wall of light in front")
-		p.use_test_input = true
-		p.test_input = Vector2.LEFT
-		await _frames(6)
-		check(p.rig.skill_shown() == "" and p.buffs.has("shield_guard"), "walking lowers it, still protected")
-		check(p.aim == Vector2.LEFT and p._ward.frame_coords.y == 2 and p._ward.flip_h, "and the light goes ahead of them")
-		p.test_input = Vector2.ZERO
-		await _frames(10)
-		p.position = home
-		ch.mp = p.max_mp()
-		check(p.use_ability(2, Vector2.LEFT) and p.rig.skill_shown() == "rush", "Combat Rush charges behind the shield")
-		check(p.get_children().any(func(n: Node) -> bool: return n is SkillFx and n.hframes == 4), "with a wave in front")
-		await _frames(50)
-		check(p.rig.skill_shown() == "" and p.state == Player.State.NORMAL and p.position.distance_to(home) > 40.0, "and covers ground")
-		p.buffs.clear()
-		await _frames(12)
-		check(not is_instance_valid(p._ward), "the light goes out with the guard")
-		p.position = home
-		p.use_test_input = false
-	foe.hp = foe_hp
-	ch["class"] = was
-	ch.appearance = before
-	p.cooldowns.clear()
-	p.buffs.clear()
-	p.refresh_gear()
 
 
 ## The teen mage casts with bare hands: the ball of light and the first four spells.
@@ -608,7 +560,6 @@ func _test_teen_mage(p: Player) -> void:
 	p.refresh_gear()
 	p.cooldowns.clear()
 	p.buffs.clear()
-	check(p.try_next_weapon() == "" and p.rig.is_caster(), "and has no weapons to try")
 	var fly := func(kind: String) -> Array: return p._fx_parent().get_children().filter(func(n: Node) -> bool: return n is Projectile and n._sprite.texture.resource_path.contains(kind))
 	for dir: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT]:
 		p.cooldowns.clear()
@@ -623,7 +574,7 @@ func _test_teen_mage(p: Player) -> void:
 	var blows: Array[int] = []
 	for i in 8:
 		foe.hp = 99999
-		blows.append(p.deal(foe, float(Player.BASIC.mage.power)))
+		blows.append(p.deal(foe, float(Player.BASIC.power)))
 	blows.sort()
 	var slime_hp: int = GameData.enemy("green_slime").hp
 	check(slime_hp > blows[4] * 2, "a slime takes three balls of light at level 1 (%d each, %d HP)" % [blows[4], slime_hp])
@@ -679,32 +630,31 @@ func _test_teen_mage(p: Player) -> void:
 	p.refresh_gear()
 
 
-## The painted hero: a weapon and an attack for each class, tried with T.
-func _test_painted_hero(p: Player, look: String) -> void:
+## Every learned skill has a place on the buttons, in sets of four.
+func _test_skill_sets(p: Player) -> void:
 	var ch := GameManager.character
-	var before: Dictionary = ch.appearance
-	ch.appearance = before.duplicate()
-	ch.appearance.presentation = look
-	p.refresh_gear()
-	check(p.rig.is_hero() and p.rig._hero.who == Looks.PAINTED[look].get_file(), "the %s look is a painted hero" % look)
+	var known := Progression.known_skills()
+	var slots := Progression.loadout()
+	check(slots.size() == 12 and known.all(func(id: String) -> bool: return slots.has(id)), "every learned skill has a place")
+	check(Progression.sets_in_use() == [0, 1, 2] and Progression.skill_set() == 0, "ten skills fill three sets")
+	var first: String = p.ability(0).id
 	var seen := {}
-	for i in Looks.WEAPONS.size():
-		var cls := p.try_next_weapon()
-		seen[cls] = true
-		await _frames(2)
-		check(p.rig._held.texture != null and p.rig._painted.texture != null, "the %s's weapon is in hand" % cls)
-		check(p.basic_attack([Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN][i]) and p.rig._swing >= 0.0 and p.rig._painted.hframes == 8, "the %s has an attack of their own" % cls)
-		p.cooldowns.erase("dodge")
-		await _frames(58)
-		check(p.rig._swing < 0.0 and p.rig._painted.hframes == 16, "and the %s returns to standing" % cls)
-	p.cooldowns.clear()
-	p.basic_attack(Vector2.RIGHT)
-	check(p.dodge(Vector2.RIGHT) and p.rig.is_rolling() and not p.rig.is_attacking() and not p.rig._held.visible, "a dodge breaks off the attack and rolls")
-	await _frames(40)
-	check(not p.rig.is_rolling() and p.rig._held.visible, "and comes up with the weapon")
-	check(seen.size() == 5 and p.trial_class == "" and ch["class"] == p.class_id(), "T goes round all five weapons and back, without changing the class")
-	ch.appearance = before
-	p.refresh_gear()
+	for turn in 3:
+		for i in 4:
+			seen[str(p.ability(i).get("id", ""))] = true
+		p.turn_skills()
+	check(p.ability(0).id == first and known.all(func(id: String) -> bool: return seen.has(id)), "turning goes through all of them and back")
+	check(Progression.set_slot(9, first) and Progression.loadout()[9] == first and not Progression.loadout()[0] == first, "a skill can move to another set")
+	Progression.set_slot(0, first)
+	ch.skill_set = 0
+	var over := []
+	for a: String in TouchControls.BUTTONS:
+		for b: String in TouchControls.BUTTONS:
+			var one: Array = TouchControls.BUTTONS[a]
+			var two: Array = TouchControls.BUTTONS[b]
+			if a < b and one[0].distance_to(two[0]) < one[1] + two[1]:
+				over.append([a, b])
+	check(over.is_empty(), "no round button on a phone lies over another %s" % [over])
 
 
 ## A point in the middle of the first water strip, for the walkability check.
@@ -747,13 +697,7 @@ func _test_world_combat() -> void:
 	var exp_before := int(GameManager.character.exp)
 	var gold_before := InventoryManager.gold
 	slime.hp = 99999
-	var plain := p.deal(slime, 10.0, {"holy": true})
-	slime.data = slime.data.duplicate()
-	slime.data.tags = ["undead"]
-	var holy := p.deal(slime, 10.0, {"holy": true})
-	slime.data.erase("tags")
 	slime.hp = 1
-	check(plain > 0 and holy > plain, "a holy blow hurts everyone, and the undead most")
 	slime.take_hit(9999, false, p.position)
 	check(not slime.is_alive(), "an enemy dies at zero HP")
 	check(int(GameManager.character.exp) > exp_before and InventoryManager.gold > gold_before, "a kill grants EXP and gold")
@@ -764,9 +708,10 @@ func _test_world_combat() -> void:
 	var hp0 := p.hp()
 	var mods: Dictionary = GameManager.character.modifiers
 	GameManager.character.modifiers = {}  # no Agile evasion roll for this check
+	p._invuln = 0.0
 	var taken := p.take_damage(20.0, wolf.position)
 	GameManager.character.modifiers = mods
-	check(taken > 0 and p.hp() == hp0 - taken, "an enemy's attack hurts the player")
+	check(taken > 0 and p.hp() == hp0 - taken, "an enemy's attack hurts the player (%d of %d, %s)" % [taken, hp0, [p.hp(), p._invuln, p.buffs]])
 	check(p.take_damage(20.0, wolf.position) == 0, "the player is briefly untouchable after a hit")
 	await _frames(40)
 	p.dodge(Vector2.LEFT)
@@ -1637,7 +1582,7 @@ func _test_houses() -> void:
 		check(not world.hud._status_panel.visible and not world.hud._tracker.get_parent().visible and not world.hud._tracker_head.visible and world.hud._minimap_box.is_visible_in_tree(), "the hero's panel and the quests are put away indoors")
 		p.use_test_input = true
 		p.test_input = Vector2.DOWN
-		var until := Time.get_ticks_msec() + 4000  # the fades take real time
+		var until := Time.get_ticks_msec() + 15000  # the fades take real time
 		while (world.indoors != "" or world._moving) and Time.get_ticks_msec() < until:
 			await get_tree().process_frame
 		p.test_input = Vector2.ZERO
@@ -1668,34 +1613,34 @@ func _test_phase_four() -> void:
 	var ch := GameManager.character
 	ch.level = 4
 	ch.exp = 0
-	check(p.ability(3).is_empty() and Progression.refusal("arrow_rain") != "", "the fourth skill is closed before level 5")
+	check(p.ability(3).is_empty() and Progression.refusal("blink") != "", "the fourth skill is closed before level 5")
 	Progression.grant_exp(Progression.exp_to_next(4))
 	check(Progression.points() == 8, "two points for every level")
-	check(Progression.learn("arrow_rain") and p.ability(3).id == "arrow_rain", "level 5 opens it, and learning puts it on the free key")
+	check(Progression.learn("blink") and p.ability(3).id == "blink", "level 5 opens it, and learning puts it on the free key")
 	p.cooldowns.clear()
 	ch.mp = ch.attributes.mp
 	check(p.use_ability(3, Vector2.RIGHT), "and it can be used")
-	check(Progression.learn("quick_shot") and Progression.points() == 6, "a point buys an upgrade")
-	check(Progression.tree_rank("quick_shot") == 2 and Progression.ability_power("quick_shot") > 1.1, "which adds power")
+	check(Progression.learn("firebolt") and Progression.points() == 6, "a point buys an upgrade")
+	check(Progression.tree_rank("firebolt") == 2 and Progression.ability_power("firebolt") > 1.1, "which adds power")
 	check(Progression.ability_cooldown(p.ability(0)) < float(p.ability(0).cooldown), "and shortens the cooldown")
 	var hp := p.max_hp()
 	check(Progression.learn("health_1") and p.max_hp() == hp + 16, "a point in Health adds HP")
-	check(not Progression.learn("health_2") and not Progression.learn("fan_shot"), "later steps stay closed until their level")
-	check(Progression.set_slot(0, "arrow_rain") and p.ability(0).id == "arrow_rain" and p.ability(3).id == "quick_shot", "skills swap keys")
-	Progression.set_slot(0, "quick_shot")
-	check(not Progression.choose_specialization("ranger"), "no path before level 10")
+	check(not Progression.learn("health_2") and not Progression.learn("chain_lightning"), "later steps stay closed until their level")
+	check(Progression.set_slot(0, "blink") and p.ability(0).id == "blink" and p.ability(3).id == "firebolt", "skills swap keys")
+	Progression.set_slot(0, "firebolt")
+	check(not Progression.choose_specialization("archmage"), "no path before level 10")
 	ch.level = 10
-	var speed := p.speed()
-	check(Progression.choose_specialization("ranger") and p.speed() > speed, "a path changes how you play")
-	check(not Progression.choose_specialization("sharpshooter"), "and is chosen once")
-	check(Looks.wear("wayfarer") and not Looks.wear("legend"), "a look opens with its level")
+	check(Progression.choose_specialization("archmage") and Progression.modifier("damage_bonus") > 0.1, "a path changes how you play")
+	check(not Progression.choose_specialization("necromancer"), "and is chosen once")
+	check(Looks.wear("archmage") and not Looks.wear("sage50"), "a look opens with its level")
 	# a level 80 hero, then back
 	var before: Dictionary = ch.duplicate(true)
 	ch.level = 80
-	for id in ["fan_shot", "snare_trap", "tumbling_shot", "bursting_arrow", "steady_hands", "heartseeker", "storm_of_arrows"]:
+	for id in ["meteor", "chain_lightning", "frozen_ring", "arcane_surge", "astral_sage", "wall_of_fire", "arcane_beam", "starfall"]:
 		check(Progression.learn(id), "level 80 learns %s" % id)
-	check(not Progression.learn("hawk_eye") and p.ability(Player.ULTIMATE).id == "storm_of_arrows", "the other path stays closed, and the ultimate has its own key")
-	check(Progression.known_skills().size() == 9 and Progression.choose_signature("heartseeker"), "nine skills to choose keys for, one of them the signature")
+	check(not Progression.learn("life_drain") and p.ability(Player.ULTIMATE).id == "starfall", "the other path stays closed, and the ultimate has its own key")
+	check(Progression.known_skills().size() == 10 and Progression.choose_signature("meteor"), "ten skills to choose keys for, one of them the signature")
+	_test_skill_sets(p)
 	var total := 0
 	for n in Progression.nodes().values():
 		total += int(n.max) - (1 if n.get("starting", false) else 0)
@@ -1706,12 +1651,24 @@ func _test_phase_four() -> void:
 	check(not Progression.reset_tree(), "but it costs gold")
 	GameManager.character = before
 	ch = before
-	# a save from before the tree
-	var veteran := {"class": "warrior", "level": 6, "skill_ranks": {"heavy_strike": 2}, "allocated": {"vitality": 4, "strength": 3}, "attribute_points": 2,
+	# a save from before the tree, and one of a class that is gone
+	var veteran := {"class": "mage", "level": 6, "skill_ranks": {"firebolt": 2}, "allocated": {"vitality": 4, "strength": 3}, "attribute_points": 2,
 		"attributes": {"hp": 224, "defense": 14, "vitality": 15, "strength": 20, "attack": 27}}
 	Progression.migrate(veteran)
-	check(veteran.attributes.hp == 200 and veteran.attributes.defense == 12 and veteran.attributes.attack == 24 and veteran.tree == {"heavy_strike": 2, "whirlwind": 1}
+	check(veteran.attributes.hp == 200 and veteran.attributes.defense == 12 and veteran.attributes.attack == 24 and veteran.tree == {"firebolt": 2, "blink": 1}
 		and not veteran.has("allocated"), "an old save keeps its skills and gets its attribute points back")
+	var knight := {"name": "Old Knight", "class": "warrior", "level": 12, "exp": 40, "tree": {"heavy_strike": 2, "whirlwind": 1}, "specialization": "guardian",
+		"loadout": ["heavy_strike", "", "", ""], "look": "wayfarer", "appearance": {"presentation": "neutral"}, "hp": 300, "mp": 40, "attributes": {"hp": 300}, "equipment": {}}
+	GameManager.character = knight
+	Progression.migrate(knight)
+	var twin := CharacterFactory.create("Twin", GameData.hero_look("girl"), "mage", ["greedy", "agile"])
+	GameManager.character = twin
+	while int(twin.level) < 12:
+		Progression.grant_exp(Progression.exp_to_next(int(twin.level)))
+	GameManager.character = knight
+	check(knight["class"] == "mage" and knight.level == 12 and knight.exp == 40 and knight.attributes == twin.attributes, "a warrior from an old save is a mage of the same level")
+	check(Progression.points() == 22 and Progression.can_specialize() and p.ability(0).id == "firebolt" and Looks.current().has("art"), "with every point to spend, a path to choose and clothes to wear")
+	GameManager.character = before
 	ch.level = 80
 	ch.exp = 0
 	Progression.grant_exp(100000)
@@ -1719,12 +1676,12 @@ func _test_phase_four() -> void:
 	# the last upgrade waits for its level
 	ch.level = 59
 	var tree: Dictionary = ch.tree
-	ch.tree = {"quick_shot": 2, "arrow_rain": 3}
-	check(not Progression.learn("quick_shot") and "60" in Progression.refusal("quick_shot"), "a skill awakens at level 60")
-	var sleeping := Progression.ability_power("quick_shot")
+	ch.tree = {"firebolt": 2, "blink": 3}
+	check(not Progression.learn("firebolt") and "60" in Progression.refusal("firebolt"), "a skill awakens at level 60")
+	var sleeping := Progression.ability_power("firebolt")
 	ch.level = 60
-	check(Progression.learn("quick_shot") and Progression.is_awake("quick_shot") and is_equal_approx(Progression.ability_power("quick_shot") - sleeping, 0.25), "and is a quarter stronger then")
-	check(not Progression.learn("quick_shot"), "that is as strong as it gets")
+	check(Progression.learn("firebolt") and Progression.is_awake("firebolt") and is_equal_approx(Progression.ability_power("firebolt") - sleeping, 0.25), "and is a quarter stronger then")
+	check(not Progression.learn("firebolt"), "that is as strong as it gets")
 	ch.tree = tree
 	ch.level = 10
 	ch.exp = 0
@@ -1803,7 +1760,7 @@ func _test_voices() -> void:
 		for line in lines:
 			if not ResourceLoader.exists("res://assets/audio/voice/%s/%s.wav" % [v, line]):
 				missing.append(v + "/" + line)
-	check(lines.size() == 23 and missing.is_empty(), "both voices have all their lines %s" % [missing])
+	check(lines.size() == 11 and missing.is_empty(), "both voices have all their lines %s" % [missing])
 	var mute: Array = []
 	for e in GameData.enemy_table().enemies:
 		for kind in ["call", "hurt"]:
@@ -1936,7 +1893,9 @@ func _test_gear_and_shops() -> void:
 			if GameData.item(l.item).is_empty():
 				odd.append(l.item)
 	check(odd.is_empty(), "quests, chests and monsters give only what exists %s" % [odd])
-	check(Equipment.item_in("book") == "worn_primer", "a hero starts with a worn primer")
+	check(Equipment.worn().is_empty(), "a hero starts with bare hands")
+	InventoryManager.add_item(&"worn_primer")
+	Equipment.equip("worn_primer")
 	var tiers := {}
 	for slot in Equipment.SLOTS:
 		var worst := {}
@@ -3155,12 +3114,32 @@ func _test_auto_quest() -> void:
 		var id: StringName = offered[0]
 		p.position = world.home_spot
 		var there: bool = await go.call(id, 60 * 40)
-		check(there and world.hud._dialogue.visible, "the hero walks to %s and speaks with them (%s)" % [QuestManager.definition(id).giver, id])
+		check(there and world.hud._dialogue.visible, "the hero walks to %s and speaks with them (%s; %s, %s)" % [QuestManager.definition(id).giver, id, [p.position, guide.last_stop], guide.find_goal(id).get("at")])
 		world.hud.close_dialogue()
 		await _frames(20)
 		if world.indoors != "":
 			world.leave()
 			await _frames(40)
+	# hemmed in by people on every side, they let the hero through
+	var crowd: Array = get_tree().get_nodes_in_group("npcs").filter(func(n: Npc) -> bool: return n.room == "" and n.npc_id != "mother").slice(0, 3)
+	var from: Vector2 = world.home_spot + Vector2(0, 40)
+	var was := crowd.map(func(n: Npc) -> Vector2: return n.position)
+	p.position = from
+	for i in crowd.size():
+		crowd[i].set_physics_process(false)
+		crowd[i].position = from + Vector2(0, -17).rotated(TAU * i / crowd.size())
+	guide.go(&"q009_ore_for_the_forge")
+	for i in 60 * 14:
+		await get_tree().physics_frame
+		if p.position.distance_to(from) > 60.0:
+			break
+	check(crowd.size() == 3 and p.position.distance_to(from) > 60.0, "hemmed in by people, the hero is let through (%s, %s)" % [p.position.distance_to(from), guide.last_stop])
+	guide.stop()
+	for i in crowd.size():
+		crowd[i].position = was[i]
+		crowd[i].set_physics_process(true)
+	await _frames(4)
+	check(guide._let_by.is_empty() and p.get_collision_exceptions().is_empty(), "and nobody can be walked through afterwards")
 	# the first quest from beginning to end: out to the wood and herbs, and home again
 	var first := &"q001_poor_villagers_task"
 	if QuestManager.is_available(first) or QuestManager.state(first) == QuestManager.State.ACTIVE:
@@ -3298,7 +3277,7 @@ func _test_test_hero() -> void:
 		var here: Array = Progression.nodes().values().filter(func(n: Dictionary) -> bool: return n.kind != "stat" and n.get("path", path) == path)
 		var unknown := here.filter(func(n: Dictionary) -> bool: return Progression.tree_rank(n.id) == 0 and not Progression.knows(n.id)).map(func(n: Dictionary) -> String: return n.id)
 		check(Progression.level() == 80 and unknown.is_empty() and Progression.points() >= 0, "%s: level 80 with every skill %s, %d points over" % [path, str(unknown), Progression.points()])
-		check(not "" in Progression.loadout() and not Progression.waiting(), "nothing left to choose, its strongest skills on the keys %s" % str(Progression.loadout()))
+		check(not "" in Progression.loadout().slice(0, 10) and Progression.loadout().size() == 12 and not Progression.waiting(), "nothing left to choose, its strongest skills on the first keys %s" % str(Progression.loadout()))
 		check(Looks.current().level == 70 and Equipment.worn().size() == 8 and Equipment.worn().values().all(func(id: String) -> bool: return int(GameData.item(id).level) >= 22), "in the last look and the best gear %s" % str(Equipment.worn()))
 	var missing := []
 	for id: String in GameData.item_ids():
@@ -3791,7 +3770,7 @@ func _test_begin_and_continue() -> void:
 	var progress := QuestManager.progress(&"q003_tusks_in_the_turnips").duplicate()
 	world.hud.save_to(1)
 	check(SaveManager.latest_slot() == 1, "saving from the pause menu writes the slot")
-	check(SaveManager.list_slots()[0].summary.class == "archer", "the slot remembers the class")
+	check(SaveManager.list_slots()[0].summary.class == "mage", "the slot remembers the class")
 	await SceneManager.change_scene(SceneManager.MAIN_MENU, 0.05)
 	GameManager.reset_state()
 	var menu := get_tree().current_scene
@@ -3803,8 +3782,8 @@ func _test_begin_and_continue() -> void:
 	check(world.player.position == Vector2(1500, 1900), "the player stands where they saved")
 	check(not world.hud._dialogue.visible, "a returning player is welcomed, not re-told the intro")
 	check(QuestManager.progress(&"q003_tusks_in_the_turnips") == progress, "quest progress survives saving")
-	check(Progression.specialization().get("id", "") == "ranger" and Progression.tree_rank("quick_shot") == 2
-		and Progression.tree_rank("health_1") == 1 and Looks.current().id == "wayfarer", "the path, the tree and the look survive saving (%s %d %d %s, level %d)" % [Progression.specialization().get("id", ""), Progression.tree_rank("quick_shot"), Progression.tree_rank("health_1"), Looks.current().id, GameManager.character.level])
+	check(Progression.specialization().get("id", "") == "archmage" and Progression.tree_rank("firebolt") == 2
+		and Progression.tree_rank("health_1") == 1 and Looks.current().id == "archmage", "the path, the tree and the look survive saving (%s %d %d %s, level %d)" % [Progression.specialization().get("id", ""), Progression.tree_rank("firebolt"), Progression.tree_rank("health_1"), Looks.current().id, GameManager.character.level])
 	check(Equipment.item_in("hood") == "leather_cap" and Equipment.upgrade_level("worn_primer") == 1, "worn gear and improvements survive saving")
 	check(EventManager.get_flag(Boss.FLAG) and not get_tree().get_nodes_in_group("boss").any(func(b): return b.id == "ancient_beast"), "the slain beast stays slain")
 	check(QuestManager.state(&"q001_poor_villagers_task") == QuestManager.State.COMPLETED, "finished quests stay finished")

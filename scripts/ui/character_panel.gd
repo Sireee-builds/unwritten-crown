@@ -102,7 +102,7 @@ func _build_character() -> void:
 	var spec := Progression.specialization()
 	var who := HBoxContainer.new()
 	who.add_theme_constant_override("separation", 14)
-	who.add_child(_art(Art.codex("emblems/%s.png" % ch.get("class", "warrior")), 52))
+	who.add_child(_art(Art.codex("emblems/mage.png"), 52))
 	var names := VBoxContainer.new()
 	names.add_theme_constant_override("separation", -2)
 	names.add_child(UIBuild.label(str(ch.get("name", "")), &"HeadingLabel"))
@@ -167,7 +167,7 @@ func _look_tile(look: Dictionary) -> Button:
 			changed.emit()
 		_rebuild())
 	var rig := CharacterRig.new()
-	Looks.dress(rig, look, "", true)
+	Looks.dress(rig, look, true)
 	tile.resized.connect(func() -> void: rig.position = Vector2(tile.size.x / 2.0, 104))
 	rig.scale = Vector2.ONE * (1.8 if rig.is_grown() else 2.0)
 	rig.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

@@ -110,7 +110,7 @@ func _send(to: Vector2, big: bool) -> void:
 	star.seconds = BIG_FALLS if big else FALLS
 	get_parent().add_child(star)
 	_sparks.spray(star.from, 26 if big else 12, 70.0, LIGHTS, 0.5)
-	AudioManager.play_sfx(&"dodge", 0.2)
+	AudioManager.play_take("star_fall", 0.85 if big else 1.0, &"dodge")
 
 
 func _draw() -> void:

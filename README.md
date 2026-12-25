@@ -52,11 +52,11 @@ To get a newer phase later, run `git pull` in the project folder.
 - **Find the areas:** Ashbrook (the village and its square), Hale Farm to the east, the River Wend, the Southern Grasslands, Greenfield Forest, the Old Forest Ruins and Wolf Territory. A banner names each place as you enter it, and the minimap in the corner shows people (gold ones have work for you) and beasts (red).
 - **Take quests.** Villagers with a gold **!** have a quest; **?** means you can hand one in. Walk up and press **E**.
   - **Mira, your mother** (by the cottage): gather 5 wood and 3 medicinal herbs.
-  - **Bram, the village hunter** (west of the square): defeat 5 green slimes and 3 forest wolves.
+  - **Bram, the village hunter** (west of the square): defeat 5 green slimes and 2 young forest wolves.
   - **Hale, the farmer** (east, at the farm): drive off 4 wild boars.
   - **Elder Osric** (north of the square, after your mother's quest): scout the Old Forest Ruins and Wolf Territory.
   - Press **J** for the quest window (active and completed quests, objectives, rewards, and which ones show on screen). The tracker under the minimap counts progress as you go.
-- **Fight.** Aim with the mouse and **left click** to throw a ball of light with your bare hands. **Q, R and F** are your three first spells (they cost MP and have cooldowns shown on the skill bar). **Space** dodges, with a moment of invulnerability. **1** drinks a potion (or eats bread).
+- **Fight.** Aim with the mouse and **left click** to throw a ball of light with your bare hands. **Q, R and F** are your three first spells (they cost MP and have cooldowns shown on the skill bar). Once you know more skills than fit, they go into two more sets: **Tab**, or the round arrow on a phone, turns to the next one. **Space** dodges, with a moment of invulnerability. **1** drinks a potion (or eats bread).
 - **Read the enemies.** Each beast flashes red and shows a warning shape before it strikes: slimes hop at you, boars lower their heads and charge in a straight line (step aside), and wolves crouch, then lunge. They chase you but give up if you run far enough or reach the village. Slimes live in the grasslands, boars in the east fields, wolves in the northern forest. Enemies come back a while after you defeat them.
 - **Gather** at the glowing log piles and herb patches (E). Each gather spends ten minutes of game time; the spot grows back later.
 - **Level up** with EXP from kills and quests: your HP and MP refill and your stats rise.

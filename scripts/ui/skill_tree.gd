@@ -21,7 +21,8 @@ const AWAKE := Color(0.62, 0.9, 1.0)  # the last upgrade of a skill
 
 var picked := ""
 var _map: Control
-var _side: VBoxContainer
+var _side: VBoxContainer  # the explanation, which can be drawn up and down
+var _foot: VBoxContainer  # the buttons under it, always in sight
 var _at := {}       # node id -> centre
 var _buttons := {}  # node id -> Button
 var _sure := false  # the reset button has been pressed once
@@ -39,9 +40,21 @@ func _ready() -> void:
 	if style != null:
 		frame.add_theme_stylebox_override("panel", style)
 	add_child(frame)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 8)
+	frame.add_child(column)
+	var list := ScrollContainer.new()
+	list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	list.custom_minimum_size.x = 240
+	column.add_child(list)
 	_side = VBoxContainer.new()
+	_side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_side.add_theme_constant_override("separation", 8)
-	frame.add_child(_side)
+	list.add_child(_side)
+	_foot = VBoxContainer.new()
+	_foot.add_theme_constant_override("separation", 6)
+	column.add_child(_foot)
 	_place()
 	refresh()
 
@@ -155,6 +168,9 @@ func refresh() -> void:
 		var color: Color = {"known": Palette.GOLD, "open": Palette.BONE, "closed": Palette.DISABLED_TEXT}[state]
 		for c in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
 			b.add_theme_color_override(c, color)
+		if id.begins_with("path:"):  # no wider than its column
+			b.size = Vector2(PATH_WIDE, 28)
+			b.position = _at[id] - b.size / 2.0
 		for child in b.get_children():
 			if child is TextureRect:
 				child.modulate = {"known": Color.WHITE, "open": Color(0.8, 0.8, 0.85), "closed": Color(0.32, 0.32, 0.38)}[state]
@@ -231,6 +247,8 @@ func _pick(id: String) -> void:
 ## A click on a node buys it when that is possible.
 func _press(id: String) -> void:
 	_pick(id)
+	if InputManager.touch:
+		return  # a finger only looks: points are spent with the button on the right
 	if not id.begins_with("path:") and id != "signature" and Progression.refusal(id) == "":
 		_buy()
 
@@ -245,8 +263,8 @@ func _buy() -> void:
 
 # --- the explanation on the right ---------------------------------------------------
 func _explain() -> void:
-	for c in _side.get_children():
-		_side.remove_child(c)
+	for c in _side.get_children() + _foot.get_children():
+		c.get_parent().remove_child(c)
 		c.queue_free()
 	var points := Progression.points()
 	var purse := UIBuild.label("%d point%s to spend" % [points, "" if points == 1 else "s"], &"GoldLabel" if points > 0 else &"MutedLabel")
@@ -258,9 +276,6 @@ func _explain() -> void:
 		_explain_signature()
 	else:
 		_explain_node(Progression.node(picked))
-	var gap := Control.new()
-	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_side.add_child(gap)
 	var again := _action("Press again to confirm" if _sure else "Start over  ·  %d gold" % Progression.reset_cost(), false, func() -> void:
 		if not _sure:
 			_sure = true
@@ -300,6 +315,8 @@ func _explain_node(n: Dictionary) -> void:
 		var kind: String = {"skill": "Skill", "passive": "Always on", "ultimate": "Ultimate"}[n.kind]
 		_title(n.name, "%s  ·  level %d" % [kind, int(n.level)])
 		_text(n.description)
+		if n.kind == "skill" and have > 0:
+			_show_places(n.id)
 		if n.kind != "passive":
 			_text("%d MP  ·  ready again after %.1f s" % [int(n.cost), Progression.ability_cooldown(n)], Palette.DISABLED_TEXT.lightened(0.25))
 			_text("Each upgrade: 15% stronger, ready 5% sooner.", Palette.DISABLED_TEXT.lightened(0.25))
@@ -311,24 +328,55 @@ func _explain_node(n: Dictionary) -> void:
 		_action("Learn  ·  1 point" if have == 0 else "Awaken  ·  1 point" if n.kind != "stat" and have > Progression.MAX_RANK else "Upgrade  ·  1 point", true, _buy)
 	else:
 		_text(why, Palette.EMBER.lightened(0.4) if have < int(n.max) else Palette.DISABLED_TEXT.lightened(0.25))
-	if n.kind == "skill" and have > 0:
-		_text("Put it on a key:")
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 6)
-		_side.add_child(row)
-		var slots := Progression.loadout()
-		for i in KEYS.size():
-			var b := UIBuild.button(InputManager.binding_label(KEYS[i]), 50, slots[i] == n.id)
-			b.custom_minimum_size.y = 38
-			b.tooltip_text = "Now: %s" % (Progression.node(slots[i]).name if slots[i] != "" else "empty")
-			b.pressed.connect(func() -> void:
-				if Progression.set_slot(i, n.id):
-					AudioManager.play_sfx(&"ui_confirm")
-					changed.emit()
-				refresh())
-			row.add_child(b)
-	elif n.kind == "ultimate":
-		_text("Sits on its own key: %s" % InputManager.binding_label(&"skill_5"))
+	if n.kind == "ultimate":
+		_text("It has its own button." if InputManager.touch else "Sits on its own key: %s" % InputManager.binding_label(&"skill_5"))
+
+
+## Every place a skill can have, with the skill that is there now. A press puts
+## the picked one there; the two change places.
+func _show_places(id: String) -> void:
+	_text("Tap where it should go:" if InputManager.touch else "Put it on a key (%s turns to the next row):" % InputManager.binding_label(&"skill_set"))
+	var grid := GridContainer.new()
+	grid.columns = Progression.SLOTS
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	_side.add_child(grid)
+	if not InputManager.touch:
+		for key: StringName in KEYS:
+			var l := _small(InputManager.binding_label(key), Palette.DISABLED_TEXT.lightened(0.25), 12)
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			grid.add_child(l)
+	var slots := Progression.loadout()
+	for i in slots.size():
+		var b := _picture_button(slots[i], slots[i] == id, 50.0)
+		b.tooltip_text = Progression.node(slots[i]).name if slots[i] != "" else "Empty"
+		b.pressed.connect(func() -> void:
+			if Progression.set_slot(i, id):
+				AudioManager.play_sfx(&"ui_confirm")
+				changed.emit()
+			refresh())
+		grid.add_child(b)
+
+
+## A square button with a skill's picture ("" for an empty one).
+func _picture_button(id: String, mine: bool, side: float) -> Button:
+	var b := Button.new()
+	if id != "":
+		b.icon = Art.skill_icon(id)
+	b.expand_icon = true
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	b.custom_minimum_size = Vector2(side, side)
+	for s in ["normal", "hover", "pressed", "focus"]:
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color(0.10, 0.11, 0.14)
+		box.draw_center = s != "focus"
+		box.border_color = Palette.GOLD if mine or s != "normal" else Palette.ASHEN
+		box.set_border_width_all(2 if mine else 1)
+		box.set_corner_radius_all(5)
+		box.set_content_margin_all(4)
+		b.add_theme_stylebox_override(s, box)
+	return b
 
 
 func _gives(n: Dictionary, ranks: int) -> String:
@@ -359,8 +407,7 @@ func _explain_path(id: String) -> void:
 		elif Progression.can_specialize():
 			_action("Take this path", true, func() -> void:
 				if Progression.choose_specialization(id):
-					if Looks.is_mage():
-						Looks.wear(Looks.best().id)  # the path has its own clothes
+					Looks.wear(Looks.best().id)  # the path has its own clothes
 					AudioManager.play_sfx(&"level_up")
 					changed.emit()
 				refresh())
@@ -375,22 +422,12 @@ func _explain_signature() -> void:
 		_text("Opens at level %d." % int(Progression.skills().signature_level), Palette.EMBER.lightened(0.4))
 		return
 	var grid := GridContainer.new()
-	grid.columns = 5
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
 	_side.add_child(grid)
 	for id in Progression.known_skills():
-		var b := Button.new()
-		b.icon = Art.skill_icon(id)
-		b.expand_icon = true
-		b.custom_minimum_size = Vector2(42, 42)
-		for s in ["normal", "hover", "pressed", "focus"]:
-			var box := StyleBoxFlat.new()
-			box.bg_color = Color(0.10, 0.11, 0.14)
-			box.draw_center = s != "focus"
-			box.border_color = Palette.GOLD if id == Progression.signature() or s != "normal" else Palette.ASHEN
-			box.set_border_width_all(2 if id == Progression.signature() else 1)
-			box.set_corner_radius_all(5)
-			box.set_content_margin_all(4)
-			b.add_theme_stylebox_override(s, box)
+		var b := _picture_button(id, id == Progression.signature(), 50.0)
 		b.tooltip_text = Progression.node(id).name
 		b.pressed.connect(func() -> void:
 			Progression.choose_signature(id)
@@ -407,13 +444,13 @@ func _action(text: String, main: bool, what: Callable) -> Button:
 	b.custom_minimum_size.y = 38
 	AudioManager.wire_button(b)
 	b.pressed.connect(what)
-	_side.add_child(b)
+	_foot.add_child(b)
 	return b
 
 
 func _small(text: String, color: Color, size := 13) -> Label:
 	var l := UIBuild.label(text)
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", size + (2 if InputManager.touch else 0))
 	l.add_theme_color_override("font_color", color)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l

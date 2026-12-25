@@ -8,15 +8,7 @@ New ones are made with VARCO Sound at **50 credits each** (up to 5 versions to p
 
 The first set of 8 (lightning, ice, crystal, star blast, beam, life drain, bones, whisper) is made: see `SOUND_PLAN.md`.
 
-**Second set: 7 more sounds, 350 credits**
-
-- [ ] A star rushing down: Starfall
-- [ ] Ice shattering on its own: Frozen Ring
-- [ ] Dragon-fire roar: Wall of Fire
-- [ ] Power-up: Arcane Surge
-- [ ] Deep growl: Curse of Decay
-- [ ] Soul explosion: Corpse Explosion
-- [ ] Stone gate rising: Army of the Dead
+The second set of 7 (a star rushing down, ice shattering, a dragon's roar, power-up, deep growl, soul explosion, a stone gate rising) is made too and in the game. All 15 are done.
 
 ## Voices for the main quests
 

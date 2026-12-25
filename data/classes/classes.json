@@ -1,55 +1,34 @@
 {
  "_comment": "The five starting classes (GDD Part III). Attributes are level-1 values; growth is gained per level. move_speed and the rates are multipliers or fractions.",
- "attribute_order": ["hp", "mp", "attack", "defense", "magic_attack", "magic_defense", "strength", "agility", "intelligence", "vitality", "crit_rate", "crit_damage"],
+ "attribute_order": [
+  "hp",
+  "mp",
+  "attack",
+  "defense",
+  "magic_attack",
+  "magic_defense",
+  "strength",
+  "agility",
+  "intelligence",
+  "vitality",
+  "crit_rate",
+  "crit_damage"
+ ],
  "attribute_names": {
-  "hp": "HP", "mp": "MP", "attack": "Attack", "defense": "Defense",
-  "magic_attack": "Magic Attack", "magic_defense": "Magic Defense",
-  "strength": "Strength", "agility": "Agility", "intelligence": "Intelligence", "vitality": "Vitality",
-  "crit_rate": "Critical Rate", "crit_damage": "Critical Damage"
+  "hp": "HP",
+  "mp": "MP",
+  "attack": "Attack",
+  "defense": "Defense",
+  "magic_attack": "Magic Attack",
+  "magic_defense": "Magic Defense",
+  "strength": "Strength",
+  "agility": "Agility",
+  "intelligence": "Intelligence",
+  "vitality": "Vitality",
+  "crit_rate": "Critical Rate",
+  "crit_damage": "Critical Damage"
  },
  "classes": [
-  {
-   "id": "warrior",
-   "name": "Warrior",
-   "role": "Melee damage and physical defense",
-   "description": "A front-line fighter who wins by standing firm. Warriors carry the heaviest armour, take the hardest blows and answer them with crushing strikes.",
-   "characteristics": "Close range. Slow, heavy swings that hit hard. Blocks with a shield and charges into the enemy line.",
-   "difficulty": 1,
-   "tags": ["melee", "tank", "sword", "shield", "heavy armor", "strength", "beginner"],
-   "attributes": {"hp": 140, "mp": 30, "attack": 14, "defense": 12, "magic_attack": 4, "magic_defense": 6, "strength": 12, "agility": 6, "intelligence": 3, "vitality": 11, "crit_rate": 0.05, "crit_damage": 1.5},
-   "growth": {"hp": 14, "mp": 2, "strength": 2, "agility": 1, "intelligence": 0, "vitality": 2},
-   "move_speed": 0.92,
-   "strengths": ["High HP", "High physical defense", "Strong melee attacks", "Heavy armor compatibility", "Strong single-target combat"],
-   "weaknesses": ["Lower movement speed", "Limited ranged attacks", "Very little MP for skills"],
-   "starting_weapon": {"id": "iron_sword", "name": "Iron Sword", "description": "A plain, well-balanced blade. Heavy, honest and hard to break."},
-   "abilities": [
-    {"id": "heavy_strike", "name": "Heavy Strike", "description": "A slow overhead blow that deals 180% damage and staggers the target.", "cost": 10, "cooldown": 6.0},
-    {"id": "shield_guard", "name": "Shield Guard", "description": "Raise your shield to block 60% of incoming damage from the front for 3 seconds.", "cost": 8, "cooldown": 10.0},
-    {"id": "combat_rush", "name": "Combat Rush", "description": "Charge a short distance, knocking back the first enemy in your path.", "cost": 12, "cooldown": 12.0}
-   ],
-   "playstyle": "Stay close, absorb the attack, then punish. Forgiving for new players: mistakes cost health, not your life."
-  },
-  {
-   "id": "archer",
-   "name": "Archer",
-   "role": "Ranged damage and precision",
-   "description": "A hunter who decides the fight before the enemy arrives. Archers keep their distance and pick off the most dangerous foes first.",
-   "characteristics": "Long range. Aimed shots with high critical chance. Light on armour, quick on their feet.",
-   "difficulty": 3,
-   "tags": ["ranged", "bow", "precision", "critical", "agility", "hunter"],
-   "attributes": {"hp": 95, "mp": 45, "attack": 12, "defense": 6, "magic_attack": 5, "magic_defense": 6, "strength": 7, "agility": 13, "intelligence": 5, "vitality": 7, "crit_rate": 0.12, "crit_damage": 1.6},
-   "growth": {"hp": 9, "mp": 3, "strength": 1, "agility": 2, "intelligence": 1, "vitality": 1},
-   "move_speed": 1.05,
-   "strengths": ["Long attack range", "High agility", "High critical-hit potential", "Excellent positioning", "Effective against dangerous ranged enemies"],
-   "weaknesses": ["Low physical defense", "Lower HP", "Vulnerable when surrounded", "Requires accurate aiming"],
-   "starting_weapon": {"id": "ash_bow", "name": "Wooden Bow", "description": "A hunting bow of seasoned ash. Light to draw, true over a fair distance."},
-   "abilities": [
-    {"id": "quick_shot", "name": "Quick Shot", "description": "Loose two arrows in rapid succession, each dealing 80% damage.", "cost": 6, "cooldown": 4.0},
-    {"id": "piercing_arrow", "name": "Piercing Arrow", "description": "A charged shot that passes through every enemy in a line for 150% damage.", "cost": 12, "cooldown": 9.0},
-    {"id": "evasive_step", "name": "Evasive Step", "description": "Leap backwards out of danger; your next shot within 2 seconds is a guaranteed critical.", "cost": 8, "cooldown": 8.0}
-   ],
-   "playstyle": "Keep moving, keep your distance and aim carefully. Rewarding if you can control space; punishing if enemies reach you."
-  },
   {
    "id": "mage",
    "name": "Mage",
@@ -57,60 +36,73 @@
    "description": "A scholar of the old arts who bends fire and frost to their will. Mages strike whole groups at once, but every spell has its price in mana.",
    "characteristics": "Medium to long range. Elemental spells and area damage. Fragile up close and reliant on MP.",
    "difficulty": 3,
-   "tags": ["magic", "ranged", "fire", "ice", "elemental", "area",  "intelligence"],
-   "attributes": {"hp": 80, "mp": 120, "attack": 4, "defense": 4, "magic_attack": 18, "magic_defense": 11, "strength": 3, "agility": 7, "intelligence": 14, "vitality": 6, "crit_rate": 0.06, "crit_damage": 1.5},
-   "growth": {"hp": 7, "mp": 10, "strength": 0, "agility": 1, "intelligence": 3, "vitality": 1},
+   "tags": [
+    "magic",
+    "ranged",
+    "fire",
+    "ice",
+    "elemental",
+    "area",
+    "intelligence"
+   ],
+   "attributes": {
+    "hp": 80,
+    "mp": 120,
+    "attack": 4,
+    "defense": 4,
+    "magic_attack": 18,
+    "magic_defense": 11,
+    "strength": 3,
+    "agility": 7,
+    "intelligence": 14,
+    "vitality": 6,
+    "crit_rate": 0.06,
+    "crit_damage": 1.5
+   },
+   "growth": {
+    "hp": 7,
+    "mp": 10,
+    "strength": 0,
+    "agility": 1,
+    "intelligence": 3,
+    "vitality": 1
+   },
    "move_speed": 1.0,
-   "strengths": ["Powerful magical attacks", "Elemental abilities", "Area damage", "Strong against groups of enemies"],
-   "weaknesses": ["Low physical defense", "Depends on MP", "Vulnerable to enemies that reach close range"],
+   "strengths": [
+    "Powerful magical attacks",
+    "Elemental abilities",
+    "Area damage",
+    "Strong against groups of enemies"
+   ],
+   "weaknesses": [
+    "Low physical defense",
+    "Depends on MP",
+    "Vulnerable to enemies that reach close range"
+   ],
    "abilities": [
-    {"id": "firebolt", "name": "Firebolt", "description": "Hurl a bolt of fire for 160% magic damage that sets the target burning.", "cost": 12, "cooldown": 3.0},
-    {"id": "ice_shard", "name": "Ice Shard", "description": "A burst of ice shards strikes every enemy in a small area and slows them.", "cost": 18, "cooldown": 8.0},
-    {"id": "mana_shield", "name": "Mana Shield", "description": "For 5 seconds, damage you take drains MP instead of HP.", "cost": 15, "cooldown": 15.0}
+    {
+     "id": "firebolt",
+     "name": "Firebolt",
+     "description": "Hurl a bolt of fire for 160% magic damage that sets the target burning.",
+     "cost": 12,
+     "cooldown": 3.0
+    },
+    {
+     "id": "ice_shard",
+     "name": "Ice Shard",
+     "description": "A burst of ice shards strikes every enemy in a small area and slows them.",
+     "cost": 18,
+     "cooldown": 8.0
+    },
+    {
+     "id": "mana_shield",
+     "name": "Mana Shield",
+     "description": "For 5 seconds, damage you take drains MP instead of HP.",
+     "cost": 15,
+     "cooldown": 15.0
+    }
    ],
    "playstyle": "Control the battlefield from afar and manage your mana. Devastating against groups, but you must never let enemies close in."
-  },
-  {
-   "id": "assassin",
-   "name": "Assassin",
-   "role": "High-speed combat and critical damage",
-   "description": "A blade in the dark. Assassins strike faster than the eye can follow and are gone before the enemy can answer.",
-   "characteristics": "Close range. Very fast attacks, high evasion and huge critical hits. Little room for error.",
-   "difficulty": 4,
-   "tags": ["melee", "stealth", "daggers", "critical", "speed", "burst", "evasion", "agility"],
-   "attributes": {"hp": 85, "mp": 50, "attack": 13, "defense": 5, "magic_attack": 4, "magic_defense": 5, "strength": 8, "agility": 15, "intelligence": 4, "vitality": 6, "crit_rate": 0.18, "crit_damage": 1.75},
-   "growth": {"hp": 8, "mp": 3, "strength": 1, "agility": 3, "intelligence": 0, "vitality": 1},
-   "move_speed": 1.12,
-   "strengths": ["Fast attacks", "High evasion", "Powerful critical strikes", "Excellent burst damage"],
-   "weaknesses": ["Low HP", "Low defensive capabilities", "Requires timing and positioning"],
-   "starting_weapon": {"id": "iron_daggers", "name": "Rusted Daggers", "description": "A matched pair of old daggers. Rust-pitted, but still wickedly sharp."},
-   "abilities": [
-    {"id": "shadow_strike", "name": "Shadow Strike", "description": "Vanish and reappear beside a target within range, striking for 170% damage.", "cost": 12, "cooldown": 8.0},
-    {"id": "quickstep", "name": "Quickstep", "description": "A lightning-fast dash that makes you untouchable for an instant.", "cost": 6, "cooldown": 5.0},
-    {"id": "backstab", "name": "Backstab", "description": "Strike from behind for 250% damage with doubled critical chance.", "cost": 10, "cooldown": 7.0}
-   ],
-   "playstyle": "Dart in, strike from behind, dart out. The highest damage of any class, for players who master timing and positioning."
-  },
-  {
-   "id": "paladin",
-   "name": "Paladin",
-   "role": "Defensive combat, healing and holy attacks",
-   "description": "A warrior of faith who shields others and mends wounds. Paladins outlast their foes and are the bane of the restless dead.",
-   "characteristics": "Close range. Balanced defences, healing and protective blessings. Steady rather than explosive.",
-   "difficulty": 2,
-   "tags": ["melee", "holy", "healing", "support", "mace", "defense", "undead", "magic"],
-   "attributes": {"hp": 120, "mp": 70, "attack": 10, "defense": 11, "magic_attack": 9, "magic_defense": 11, "strength": 9, "agility": 5, "intelligence": 8, "vitality": 10, "crit_rate": 0.04, "crit_damage": 1.5},
-   "growth": {"hp": 12, "mp": 6, "strength": 1, "agility": 1, "intelligence": 2, "vitality": 2},
-   "move_speed": 0.95,
-   "strengths": ["Balanced physical and magical defense", "Healing", "Defensive buffs", "Strong against undead enemies"],
-   "weaknesses": ["Lower burst damage", "Some abilities have longer cooldowns", "Requires mana management"],
-   "starting_weapon": {"id": "iron_mace", "name": "Training Mace", "description": "A flanged practice mace from a temple yard. Blunt, sturdy, blessed once long ago."},
-   "abilities": [
-    {"id": "holy_strike", "name": "Holy Strike", "description": "A radiant blow for 140% damage; triple damage against undead.", "cost": 10, "cooldown": 6.0},
-    {"id": "minor_heal", "name": "Minor Heal", "description": "Restore 25% of your maximum HP over 3 seconds.", "cost": 20, "cooldown": 14.0},
-    {"id": "divine_guard", "name": "Divine Guard", "description": "A blessing that reduces all damage you take by 30% for 6 seconds.", "cost": 16, "cooldown": 20.0}
-   ],
-   "playstyle": "Outlast the enemy: guard, heal and strike back steadily. Hard to kill, and a good choice if you want time to think."
   }
  ]
 }

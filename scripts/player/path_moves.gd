@@ -194,13 +194,14 @@ static func _freeze(p: Player, pw: float) -> void:
 	GreatFx.flash(p, Color(0.88, 0.96, 1.0), 0.32, 0.22)
 	GreatFx.glow(p.world, at, Color(0.5, 0.78, 1.0), 2.8, 0.9, 0.05, FROZEN)
 	SkillMoves.shake(p, 0.6)
-	AudioManager.play_take("ice_shatter", 1.15, &"ice")
+	AudioManager.play_take("frost_ring", 1.0, &"ice")
 	SkillMoves.later(p, FROZEN + 0.1, func() -> void:
 		SkillMoves.shake(p, 0.45)
 		AudioManager.play_take("ice_shatter", 0.95, &"ice"))
 
 
 static func _surge(p: Player) -> void:
+	AudioManager.play_take("power_up")
 	p._buff("arcane_surge", 12.0 if Progression.is_awake("arcane_surge") else 8.0)
 	SurgeAura.wear(p)
 	GreatFx.put(p.get_parent(), "star_circle", p.global_position, 1.3).z_index = GreatFx.UNDER
@@ -228,7 +229,7 @@ static func _wall(p: Player, pw: float) -> void:
 	GreatFx.glow(p.world, at, Color(1.0, 0.55, 0.22), 2.4, 1.0, 0.3, 5.0 + more)
 	Sparks.on(p._fx_parent()).spray(at, 60, 150.0, [GOLD, EMBER, EARTH], 0.9, 110.0, 260.0, 1.0, 0.2)
 	SkillMoves.shake(p, 0.5)
-	AudioManager.play_sfx(&"fire")
+	AudioManager.play_take("dragon_wall", 1.0, &"fire")
 
 
 # --- the Necromancer -----------------------------------------------------------------
@@ -310,7 +311,7 @@ static func _explode(p: Player, at: Vector2, pw: float, again: int) -> void:
 		.spray(at + Vector2(0, -10), 70, 165.0, [BONE, VIOLET, SOUL, Color(0.47, 0.06, 0.09)], 1.2, 85.0, 260.0, 1.3)
 	GreatFx.glow(p.world, at, Color(0.74, 0.47, 1.0), 2.0, 1.2, 0.03, 0.7)
 	SkillMoves.shake(p, 0.7)
-	AudioManager.play_sfx(&"slam", 0.1)
+	AudioManager.play_take("soul_burst", 1.0, &"slam")
 	AudioManager.play_take("bone_snap", 0.85)
 	for e: Enemy in SkillMoves.around(p, at, 66.0):
 		p.deal(e, 2.2 * pw, {"knockback": 130.0, "stun": 0.4})

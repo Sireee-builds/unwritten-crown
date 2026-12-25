@@ -11,14 +11,14 @@ func _ready() -> void:
 		get_tree().quit()
 		return
 	var table := GameData.enemy_table()
-	for cls in ["warrior", "archer", "mage", "assassin", "paladin"]:
-		for level in ([1, 5, 10, 15, 20, 25, 30] if cls == "mage" else [1, 5, 10]):
+	for cls in ["mage"]:
+		for level in [1, 5, 10, 15, 20, 25, 30]:
 			GameManager.reset_state()
 			GameManager.character = CharacterFactory.create("B", GameData.default_appearance(), cls, ["greedy", "charismatic"])
 			while int(GameManager.character.level) < level:
 				Progression.grant_exp(Progression.exp_to_next(int(GameManager.character.level)))
 			var a: Dictionary = GameManager.character.attributes
-			var atk: float = a.magic_attack + a.intelligence * 0.5 if cls == "mage" else a.attack + a.strength * 0.5
+			var atk: float = a.magic_attack + a.intelligence * 0.5
 			var line := "%-8s L%-2d" % [cls, level]
 			for id in ["green_slime", "wild_boar", "forest_wolf", "goblin_scout", "goblin_warrior", "forest_guardian", "ancient_beast"]:
 				var d := GameData.enemy(id)

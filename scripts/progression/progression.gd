@@ -14,6 +14,7 @@ const MASTERY_POWER := 0.03
 const SIGNATURE_POWER := 0.3
 const SIGNATURE_COOLDOWN := 0.2
 const SLOTS := 4               # Q, R, F, V; the ultimate has a fifth of its own
+const SETS := 3                # the four keys hold this many sets of skills, one at a time
 const RESET_GOLD := 20         # a level, to start the tree over
 
 static var _nodes_of := ""     # the class _nodes was built for
@@ -119,7 +120,7 @@ static func nodes() -> Dictionary:
 			n.max = int(skills().stat_ranks)
 			n.gives = line.ranks[i]
 			n.needs = ["%s_%d" % [line.id, i]] if i > 0 else []
-			if line.id == "attack" and _class() == "mage":
+			if line.id == "attack":
 				n.merge({"name": "Magic", "icon": "kit/icons/magic.png", "stat": "magic_attack", "text": "+%d magic attack"}, true)
 			_nodes[n.id] = n
 	return _nodes
@@ -206,11 +207,7 @@ static func learn(id: String) -> bool:
 	tree[id] = int(tree.get(id, 0)) + 1
 	GameManager.character.tree = tree
 	if node(id).kind == "skill" and tree_rank(id) == 1:
-		var slots := loadout()
-		var free := slots.find("")
-		if free >= 0:
-			slots[free] = id
-			GameManager.character.loadout = slots
+		_place_skills()
 	return true
 
 
@@ -239,6 +236,7 @@ static func reset_tree() -> bool:
 	ch.erase("specialization")
 	ch.erase("signature")
 	ch.erase("loadout")
+	ch.erase("skill_set")
 	Equipment.shed()
 	Equipment.clamp_vitals()
 	return true
@@ -285,8 +283,6 @@ const MOVED := {
 
 
 static func _change_skills(ch: Dictionary) -> void:
-	if ch.get("class", "") != "mage":
-		return
 	var tree: Dictionary = ch.get("tree", {})
 	var keys: Array = ch.get("loadout", [])
 	var uses: Dictionary = ch.get("skill_uses", {})
@@ -335,23 +331,53 @@ static func ultimate() -> Dictionary:
 	return first
 
 
-## The skill on each of the four keys ("" for none).
+## The skill in every place: four keys, SETS times ("" for none). A learned skill
+## that has no place yet takes the first free one, so none is ever out of reach.
 static func loadout() -> Array:
 	var saved: Array = GameManager.character.get("loadout", [])
+	return _places(saved) if saved.size() == SLOTS * SETS else _place_skills()
+
+
+static func _places(saved: Array) -> Array:
 	var out := []
-	for i in SLOTS:
+	for i in SLOTS * SETS:
 		var id := str(saved[i]) if i < saved.size() else ""
 		out.append(id if id != "" and knows(id) and not out.has(id) else "")
-	if saved.is_empty():
-		var known := known_skills()
-		for i in mini(SLOTS, known.size()):
-			out[i] = known[i]
 	return out
+
+
+static func _place_skills() -> Array:
+	var out := _places(GameManager.character.get("loadout", []))
+	for id: String in known_skills():
+		if not out.has(id) and out.has(""):
+			out[out.find("")] = id
+	GameManager.character.loadout = out
+	return out
+
+
+## Which set the keys hold now.
+static func skill_set() -> int:
+	var at := int(GameManager.character.get("skill_set", 0))
+	return at if at in sets_in_use() else 0
+
+
+static func sets_in_use() -> Array:
+	var slots := loadout()
+	return range(SETS).filter(func(s: int) -> bool: return s == 0 or slots.slice(s * SLOTS, (s + 1) * SLOTS).any(func(id: String) -> bool: return id != ""))
+
+
+## The next set that has a skill in it. False if there is only one.
+static func turn_skills() -> bool:
+	var used := sets_in_use()
+	if used.size() < 2:
+		return false
+	GameManager.character.skill_set = used[(used.find(skill_set()) + 1) % used.size()]
+	return true
 
 
 ## Puts a skill on a key. If it had another key, the two swap.
 static func set_slot(slot: int, id: String) -> bool:
-	if slot < 0 or slot >= SLOTS or not known_skills().has(id):
+	if slot < 0 or slot >= SLOTS * SETS or not known_skills().has(id):
 		return false
 	var slots := loadout()
 	var had := slots.find(id)
@@ -408,6 +434,7 @@ static func ability_cooldown(ability: Dictionary) -> float:
 ## Brings a character saved before the tree up to date: attribute points already
 ## spent are taken back out, so all of them can be spent again in the tree.
 static func migrate(ch: Dictionary) -> void:
+	_to_mage(ch)
 	ch.merge({"specialization": {"pyromancer": "archmage", "arcanist": "necromancer"}.get(ch.get("specialization", ""), ch.get("specialization", ""))}, true)
 	if ch.has("tree"):
 		_change_skills(ch)
@@ -441,3 +468,23 @@ static func migrate(ch: Dictionary) -> void:
 				take.call("defense", n / 2)
 	for old in ["allocated", "attribute_points", "skill_ranks"]:
 		ch.erase(old)
+
+
+## Every hero is a mage now. Those of the older classes keep their level, bag and
+## quests, get a mage's body for that level, and have all their points to spend.
+static func _to_mage(ch: Dictionary) -> void:
+	if ch.is_empty() or ch.get("class", "") == "mage":
+		return
+	var mage := GameData.get_class_data("mage")
+	var at := int(ch.get("level", 1))
+	ch["class"] = "mage"
+	ch.attributes = mage.attributes.duplicate()
+	ch.move_speed = mage.move_speed
+	ch.abilities = mage.abilities.map(func(a: Dictionary) -> String: return a.id)
+	ch.tree = {}
+	for old in ["specialization", "signature", "loadout", "skill_set", "skill_uses", "skill_ranks", "allocated", "attribute_points", "look"]:
+		ch.erase(old)
+	if not Looks.MAGES.has(str(ch.get("appearance", {}).get("presentation", ""))):
+		ch.appearance = GameData.hero_look("girl")
+	for i in at - 1:
+		_apply_growth(ch)

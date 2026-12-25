@@ -75,8 +75,6 @@ static func modifier(key: String) -> float:
 
 static func stat(name: String) -> float:
 	var total := float(GameManager.character.get("attributes", {}).get(name, 0)) + bonus(name) + Progression.tree_bonus("stat", name)
-	if name == "attack" and str(GameManager.character.get("class", "")) != "mage":
-		total += bonus("magic_attack")  # the older classes strike with what a mage would cast
 	if name == "hp":
 		total += bonus("vitality") * HP_OF_VITALITY
 	return total

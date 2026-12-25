@@ -327,7 +327,7 @@ func _physics_process(delta: float) -> void:
 				_wait = _rng.randf_range(1.0, 3.0)
 				_set_state(State.IDLE)
 		State.CHASE:
-			if p == null or not p.is_alive() or home.distance_to(global_position) > float(data.leash) or _player_safe() or _player_hidden():
+			if p == null or not p.is_alive() or home.distance_to(global_position) > float(data.leash) or _player_safe():
 				_set_state(State.RETURN)
 			elif _backs_off(dist):
 				velocity = _free_way(-to_player.normalized()) * float(data.chase_speed) * speed_mult  # back away
@@ -513,11 +513,7 @@ func _can_strike(dist: float, at: Vector2) -> bool:
 
 
 func _sees(dist: float) -> bool:
-	return dist < float(data.detect) and not _player_hidden() and home.distance_to(global_position) < float(data.leash) and not _player_safe()
-
-
-func _player_hidden() -> bool:
-	return world != null and world.player != null and world.player.buffs.has("hidden")
+	return dist < float(data.detect) and home.distance_to(global_position) < float(data.leash) and not _player_safe()
 
 
 ## Beasts leave people alone in the village and on the farm. But nobody can stand

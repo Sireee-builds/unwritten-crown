@@ -52,24 +52,19 @@ const WINDUP := 0.8  # the wind-up is a little faster than the follow-through
 ## For each hero and weapon, the frame an attack starts on and the one that
 ## lands the blow or lets the arrow go: down, up, side.
 const FIRST_FRAME := {
-	"boy_1": {"sword": [1, 1, 1], "bow": [1, 1, 1], "staff": [0, 0, 0], "daggers": [1, 0, 1], "mace": [1, 2, 2]},
 	"teen_boy": {"magic": [1, 1, 1]}, "village_boy": {"magic": [1, 1, 1]},
 	"teen_girl": {"magic": [1, 1, 1]}, "village_girl": {"magic": [0, 1, 0]},
 	"archmage_boy": {"magic": [1, 1, 1]}, "archmage_girl": {"magic": [1, 1, 1]},
 	"necromancer_boy": {"magic": [1, 1, 1]}, "necromancer_girl": {"magic": [1, 1, 1]},
-	"girl_1": {"sword": [2, 0, 2], "bow": [1, 1, 1], "staff": [0, 0, 0], "daggers": [0, 1, 0], "mace": [0, 1, 1]},
 }
 const HIT_FRAME := {
-	"boy_1": {"sword": [3, 3, 3], "bow": [6, 6, 5], "staff": [2, 2, 2], "daggers": [2, 1, 2], "mace": [3, 4, 5]},
 	"teen_boy": {"magic": [3, 3, 3]}, "village_boy": {"magic": [3, 3, 3]},
 	"teen_girl": {"magic": [3, 3, 3]}, "village_girl": {"magic": [2, 3, 2]},
 	"archmage_boy": {"magic": [3, 3, 3]}, "archmage_girl": {"magic": [3, 3, 3]},
 	"necromancer_boy": {"magic": [3, 3, 3]}, "necromancer_girl": {"magic": [3, 3, 3]},
-	"girl_1": {"sword": [4, 3, 4], "bow": [6, 5, 5], "staff": [2, 2, 2], "daggers": [1, 2, 1], "mace": [2, 3, 4]},
 }
-## The skills with an animation of their own, for each kind of weapon.
-const SKILLS := {"sword": {"heavy_strike": "heavy", "shield_guard": "guard", "combat_rush": "rush"},
-	"magic": {"firebolt": "throw", "chain_lightning": "throw", "arcane_beam": "throw", "bone_spear": "throw",
+## The skills with an animation of their own.
+const SKILLS := {"magic": {"firebolt": "throw", "chain_lightning": "throw", "arcane_beam": "throw", "bone_spear": "throw",
 		"ice_shard": "raise", "meteor": "raise", "raise_skeleton": "raise", "wall_of_fire": "raise", "corpse_explosion": "raise",
 		"mana_shield": "channel", "arcane_surge": "channel", "frozen_ring": "channel", "life_drain": "channel", "curse_of_decay": "channel", "wraith_form": "channel",
 		"starfall": "ultimate", "army_of_the_dead": "ultimate"}}
@@ -94,7 +89,6 @@ const GROWN_DOTS := 4.16  # their texture pixels for every game pixel
 ## Where a mage's hands are in every frame of a casting movement, and the frame
 ## in which the spell leaves them: {who: {move: {"go": [row], "hands": [row][frame]}}}.
 static var _places := {}
-const HEAVY_HIT := {"boy_1": [2, 3, 3], "girl_1": [2, 2, 3]}  # the frame that lands Heavy Strike
 
 
 func _init() -> void:
@@ -232,7 +226,7 @@ func paint_hero(folder: String, kind: String, weapon: String, still := false) ->
 		s.queue_free()
 	_sprites.clear()
 	_kinds.clear()
-	_hero = {"who": folder.get_file(), "kind": kind, "base": load(folder + ("/base_sword.png" if kind == "sword" else "/base.png")), "attack": null if still else load(_attack_sheet(folder, kind)),
+	_hero = {"who": folder.get_file(), "kind": kind, "base": load(folder + "/base.png"), "attack": null if still else load(_attack_sheet(folder, kind)),
 		"dodge": null if still else load(folder + "/dodge.png"), "held_base": null, "held_attack": null}
 	if weapon != "":
 		_hero.held_base = load("%s/%s_base.png" % [folder, weapon])
@@ -295,17 +289,6 @@ func skill(id: String) -> float:
 	if not _hero.has(move):
 		move = "raise"
 	match move:
-		"heavy":  # a slow raise, a hard blow, and a moment low behind the sword
-			var hit: int = HEAVY_HIT[_hero.who][_row()]
-			var steps := []
-			for i in 8:
-				steps.append([i, 0.34 / hit if i < hit else 0.12 if i == hit else 0.36 / (7 - hit)])
-			_play(move, steps)
-			_swing_busy = 0.34 + 0.2
-			return 0.34
-		"guard":  # the shield comes up, and stays up until they move
-			_play(move, [[0, 0.05], [1, 0.07], [2, 0.3], [3, 0.3], [4, 0.3], [5, 0.3], [6, 0.3], [5, 0.3], [4, 0.3], [3, 0.3], [2, 0.3], [7, 0.12]])
-			_swing_busy = 0.2
 		"throw":  # back beside the shoulder, then the open palm forward
 			_play(move, _timed(move, 0.23, OPEN_PALM.get(id, 0.13)))
 			_swing_busy = 0.36
@@ -325,8 +308,6 @@ func skill(id: String) -> float:
 				_play(move, [[0, 0.18], [1, 0.16], [2, 0.2], [3, 0.18], [4, 0.16], [3, 0.18], [2, 0.18], [3, 0.18], [5, 0.12], [6, 0.12], [7, 0.1]])
 			_swing_busy = 1.35
 			return 0.34
-		"rush":  # the charge itself, then a few steps to stop
-			_play(move, [[0, 0.04], [1, 0.07], [2, 0.07], [3, 0.07], [4, 0.09], [5, 0.09], [6, 0.07]])
 	return 0.0
 
 
@@ -360,11 +341,6 @@ func _play(sheet: String, steps: Array) -> void:
 	_swing_flip = facing == Facing.LEFT
 	_swing = 0.0
 	_apply()
-
-
-## Where the sword is held high in Heavy Strike.
-func raised_sword() -> Vector2:
-	return [Vector2(-12, -52), Vector2(12, -52), Vector2(-14 if facing == Facing.RIGHT else 14, -48)][_row()]
 
 
 ## A mage who casts with bare hands.
@@ -418,7 +394,7 @@ func is_busy() -> bool:
 	return _swing >= 0.0 and _swing < _swing_busy
 
 
-## The skill being shown: heavy, guard or rush, or nothing.
+## The movement of the skill being shown, or nothing.
 func skill_shown() -> String:
 	return _swing_sheet if _swing >= 0.0 and _swing_sheet != "attack" else ""
 
@@ -487,7 +463,7 @@ func _process(delta: float) -> void:
 		if _holds:
 			_swing_row = _row()
 			_swing_flip = facing == Facing.LEFT
-		if _swing_frame() > 7 or (_swing_sheet in ["guard", "ultimate"] and moving and not is_busy()):
+		if _swing_frame() > 7 or (_swing_sheet == "ultimate" and moving and not is_busy()):
 			_swing = -1.0
 	if _roll >= 0.0:
 		_roll += delta

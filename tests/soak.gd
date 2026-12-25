@@ -1,7 +1,6 @@
 extends Node
-## Each class fights live enemies for a while, using every move, to catch
+## A hero with every skill fights live enemies for a while, using every move, to catch
 ## runtime errors. Run: godot --headless --path . res://tests/soak.tscn
-## Add `-- --class=mage` for one class, so the five can run side by side.
 
 
 func _ready() -> void:
@@ -9,10 +8,7 @@ func _ready() -> void:
 	get_tree().root.add_child.call_deferred(stand_in)
 	await get_tree().process_frame
 	get_tree().current_scene = stand_in
-	var classes := ["warrior", "archer", "mage", "assassin", "paladin"]
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--class="):
-			classes = [arg.trim_prefix("--class=")]
+	var classes := ["mage"]
 	for cls in classes:
 		GameManager.reset_state()
 		GameManager.character = CharacterFactory.create("Soak", _look(), cls, ["brave", "determined"])

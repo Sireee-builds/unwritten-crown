@@ -15,21 +15,26 @@ const PULL_FROM := 20.0   # less is a tap
 const SLACK := 7.0        # how far beside a button still counts
 const BASE := preload("res://assets/ui/touch/stick_base.png")      # its disc is 228 of 256 wide
 const DOME := preload("res://assets/ui/touch/stick_knob.png")
-const RING := preload("res://assets/ui/touch/button.png")          # its disc is 98 of 128 wide
-const INSIDE := 0.7       # how much of a button lies within its ring
+const RIM := preload("res://assets/ui/touch/rim.png")               # lies on top of the picture (tools/make_touch_rim.py)
+const TURN := preload("res://assets/ui/touch/turn.png")
+const INSIDE := 0.86      # the hole of the rim, and a little that lies under it
+const CLOSE := {"mana_shield": 0.36}  # the part of a square picture that is shown, from its middle
+const CLOSE_UP := 0.44    # the painted border of a square picture stays outside
+const LOOSE := 0.66       # a thing without a background stands free within the button
 const REST := Vector2(132, -118)  # where the joystick waits, from the bottom left
 
 # name: [middle from the bottom right, radius]
 const BUTTONS := {
-	"attack": [Vector2(-92, -90), 56.0],
-	"skill_0": [Vector2(-212, -66), 37.0],
-	"skill_1": [Vector2(-198, -142), 37.0],
-	"skill_2": [Vector2(-141, -196), 37.0],
-	"skill_3": [Vector2(-64, -208), 37.0],
-	"skill_4": [Vector2(-232, -226), 42.0],
-	"dodge": [Vector2(-294, -58), 35.0],
-	"potion": [Vector2(-146, -278), 32.0],
-	"use": [Vector2(-300, -146), 42.0],
+	"attack": [Vector2(-90, -88), 58.0],
+	"skill_0": [Vector2(-227, -70), 37.0],   # the four skills in an arc around the attack
+	"skill_1": [Vector2(-210, -154), 37.0],
+	"skill_2": [Vector2(-152, -211), 37.0],
+	"skill_3": [Vector2(-70, -225), 37.0],
+	"dodge": [Vector2(-312, -58), 36.0],     # and the rest in a wider one
+	"skill_4": [Vector2(-299, -148), 42.0],
+	"turn": [Vector2(-262, -217), 25.0],
+	"potion": [Vector2(-216, -268), 30.0],
+	"use": [Vector2(-396, -116), 40.0],
 }
 
 var hud: GameHud
@@ -96,6 +101,8 @@ func _down(finger: int, at: Vector2) -> void:
 				world.player.drink_potion()
 			"use":
 				world.use_nearest()
+			"turn":
+				world.player.turn_skills()
 	elif _stick_finger == -1 and at.x < size.x * STICK_SIDE and not hud.has_button_at(at):
 		_stick_finger = finger
 		_stick_at = at
@@ -151,6 +158,8 @@ func button_at(at: Vector2) -> String:
 func _shown(on: String) -> bool:
 	if on == "use":
 		return world.current_interactable != null
+	if on == "turn":
+		return Progression.sets_in_use().size() > 1
 	return not on.begins_with("skill_") or not world.player.ability(int(on.trim_prefix("skill_"))).is_empty()
 
 
@@ -175,34 +184,54 @@ func _draw_button(on: String) -> void:
 	var r: float = BUTTONS[on][1]
 	var down := _held.values().any(func(h: Array) -> bool: return h[0] == on)
 	var state := hud.slot_state(on)
-	_disc(RING, at, r * 128.0 / 98.0, Color(1.35, 1.25, 1.05) if down else Color(1, 1, 1, 0.94))
+	draw_circle(at, r * INSIDE, Color(0.07, 0.06, 0.09, 0.96), true, -1.0, true)
 	if on == "use":
-		var font := UITheme.FONT_HEADING
-		var word: String = world.current_interactable.interact_prompt()
-		var wide := font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
-		draw_string(font, at + Vector2(-wide / 2.0, 6), word, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Palette.GOLD)
+		_draw_word(world.current_interactable.interact_prompt(), at, r)
+	elif on == "turn":
+		_disc(TURN, at + Vector2(0, -r * 0.1), r * 0.78, Color.WHITE)
+		var used := Progression.sets_in_use()
+		for i in used.size():  # which set the buttons show
+			var dot := at + Vector2((i - (used.size() - 1) / 2.0) * r * 0.3, r * 0.6)
+			draw_circle(dot, r * 0.1, Palette.GOLD if used[i] == Progression.skill_set() else Palette.ASHEN, true, -1.0, true)
 	else:
-		var tex: Texture2D = _pictures.get(on)
+		var tint := Color.WHITE if state.usable else Color(0.45, 0.45, 0.6)
 		if on.begins_with("skill_"):
-			tex = Art.skill_icon(str(world.player.ability(int(on.trim_prefix("skill_"))).id))
-		if tex != null:
-			_draw_round(tex, at, r * INSIDE, Color.WHITE if state.usable else Color(0.45, 0.45, 0.6))
-		if state.left > 0.0:  # a dark slice that closes as it comes back
-			var rim := PackedVector2Array([at])
+			var id := str(world.player.ability(int(on.trim_prefix("skill_"))).id)
+			_draw_round(Art.skill_icon(id), at, r * INSIDE, tint, CLOSE.get(id, CLOSE_UP))
+		elif on == "attack":
+			_draw_round(_pictures.attack, at, r * INSIDE, tint, CLOSE_UP)
+		elif _pictures[on] != null:
+			_disc(_pictures[on], at, r * LOOSE, tint)
+		if state.left > 0.02:  # a dark slice that closes as it comes back
+			var slice := PackedVector2Array([at])
 			for i in 33:
-				rim.append(at + Vector2.UP.rotated(-TAU * state.left * i / 32.0) * r * INSIDE)
-			if state.left > 0.02:
-				draw_colored_polygon(rim, Color(0.02, 0.02, 0.03, 0.68))
+				slice.append(at + Vector2.UP.rotated(-TAU * state.left * i / 32.0) * r * INSIDE)
+			draw_colored_polygon(slice, Color(0.02, 0.02, 0.03, 0.68))
+	_disc(RIM, at, r, Color(1.35, 1.25, 1.05) if down else Color.WHITE)
+
+
+## What can be done here, as large as the button allows.
+func _draw_word(word: String, at: Vector2, r: float) -> void:
+	var font := UITheme.FONT_HEADING
+	var size_ := 17
+	var room := r * INSIDE * 2.0 - 8.0
+	while size_ > 10 and font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, size_).x > room:
+		size_ -= 1
+	var wide := font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, size_).x
+	draw_string(font, at + Vector2(-wide / 2.0, size_ * 0.36), word, HORIZONTAL_ALIGNMENT_LEFT, -1, size_, Palette.GOLD)
 
 
 ## A square picture cut to the round hole of a button.
-func _draw_round(tex: Texture2D, at: Vector2, r: float, tint: Color) -> void:
+## `part_shown` is half the side of the part that is seen (0.5 is all of it).
+func _draw_round(tex: Texture2D, at: Vector2, r: float, tint: Color, part_shown: float) -> void:
+	if tex == null:
+		return
 	var rim := PackedVector2Array()
 	var part := PackedVector2Array()
-	for i in 40:
-		var way := Vector2.from_angle(TAU * i / 40.0)
+	for i in 48:
+		var way := Vector2.from_angle(TAU * i / 48.0)
 		rim.append(at + way * r)
-		part.append(Vector2(0.5, 0.5) + way * 0.48)
+		part.append(Vector2(0.5, 0.5) + way * part_shown)
 	draw_colored_polygon(rim, tint, part, tex)
 
 

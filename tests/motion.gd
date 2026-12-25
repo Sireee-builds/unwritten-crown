@@ -9,7 +9,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	get_tree().current_scene = stand_in
 	GameManager.reset_state()
-	GameManager.character = CharacterFactory.create("Walk", GameData.default_appearance(), "warrior", ["brave", "determined"])
+	GameManager.character = CharacterFactory.create("Walk", GameData.hero_look("girl"), "mage", ["brave", "determined"])
 	CharacterFactory.grant_starting_kit()
 	EventManager.set_flag(&"prologue_intro_seen")
 	await SceneManager.change_scene(SceneManager.WORLD, 0.01)

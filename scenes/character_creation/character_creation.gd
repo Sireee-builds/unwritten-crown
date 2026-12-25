@@ -10,6 +10,7 @@ extends Control
 const STEPS := ["Hero", "Traits", "Begin"]
 const PANEL_WIDTH := 708.0  # from the panel's left edge to the screen's right
 const CARD_FONT_SIZE := 15
+const FINGER_FONT := 1.3  # on a phone the letters are this much larger
 
 var step := 0
 var hero := "boy"
@@ -211,7 +212,7 @@ func _place_stage() -> void:
 func _outlined_label(text: String, color: Color, size: int) -> Label:
 	var l := UIBuild.label(text)
 	l.add_theme_color_override("font_color", color)
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", _fs(size))
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	l.add_theme_constant_override("outline_size", 6)
 	return l
@@ -224,8 +225,8 @@ func _build_panel() -> void:
 	panel.anchor_bottom = 1.0
 	panel.offset_left = -PANEL_WIDTH
 	panel.offset_right = -28
-	panel.offset_top = 24
-	panel.offset_bottom = -24
+	panel.offset_top = 8 if InputManager.touch else 24
+	panel.offset_bottom = -8 if InputManager.touch else -24
 	var frame := Art.frame("panel", 24.0, 22.0)
 	if frame != null:
 		panel.add_theme_stylebox_override("panel", frame)
@@ -236,7 +237,7 @@ func _build_panel() -> void:
 		panel.add_theme_stylebox_override("panel", style)
 	add_child(panel)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 12)
+	box.add_theme_constant_override("separation", 6 if InputManager.touch else 12)
 	panel.add_child(box)
 
 	var steps := HBoxContainer.new()
@@ -248,6 +249,7 @@ func _build_panel() -> void:
 		b.focus_mode = Control.FOCUS_NONE
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_override("font", UITheme.FONT_HEADING)
+		b.add_theme_font_size_override("font_size", _fs(16))
 		b.pressed.connect(_on_step_tab.bind(i))
 		steps.add_child(b)
 		_step_buttons.append(b)
@@ -300,13 +302,13 @@ func _show_card() -> void:
 	var c := GameData.get_class_data(class_id)
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 16)
-	head.add_child(_icon(_emblem(class_id), 72))
+	head.add_child(_icon(_emblem(class_id), 60 if InputManager.touch else 72))
 	var titles := VBoxContainer.new()
 	titles.add_theme_constant_override("separation", 2)
 	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	titles.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	titles.add_child(UIBuild.label("Young Mage", &"HeadingLabel"))
-	titles.add_child(_card_label("Magic answers your bare hands. Nobody ever taught you why.", &"MutedLabel", true))
+	titles.add_child(_card_label("Magic answers your bare hands." if InputManager.touch else "Magic answers your bare hands. Nobody ever taught you why.", &"MutedLabel", true))
 	head.add_child(titles)
 	_card.add_child(head)
 	_card.add_child(_card_label("Your first spells", &"GoldLabel"))
@@ -318,7 +320,7 @@ func _show_card() -> void:
 func _spell_row(a: Dictionary) -> Control:
 	var panel := PanelContainer.new()
 	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	panel.add_theme_stylebox_override("panel", _box(Color(0, 0, 0, 0.28), Color(Palette.ASHEN, 0.45), 1, 4, 14.0))
+	panel.add_theme_stylebox_override("panel", _box(Color(0, 0, 0, 0.28), Color(Palette.ASHEN, 0.45), 1, 4, 8.0 if InputManager.touch else 14.0))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 18)
 	panel.add_child(row)
@@ -332,13 +334,18 @@ func _spell_row(a: Dictionary) -> Control:
 	col.add_child(top)
 	var name := _card_label(a.name)
 	name.add_theme_font_override("font", UITheme.FONT_HEADING)
-	name.add_theme_font_size_override("font_size", 20)
+	name.add_theme_font_size_override("font_size", _fs(20))
 	name.add_theme_color_override("font_color", Palette.GOLD.lightened(0.18))
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(name)
 	top.add_child(_card_label("%d MP  ·  every %s s" % [int(a.cost), str(a.cooldown).trim_suffix(".0")], &"MutedLabel"))
 	col.add_child(_card_label(a.description, &"", true))
 	return panel
+
+
+## A size of letters: larger on a phone, where the whole page is 7 cm high.
+static func _fs(size: int) -> int:
+	return roundi(size * FINGER_FONT) if InputManager.touch else size
 
 
 func _clear(box: Container) -> void:
@@ -375,7 +382,7 @@ func _tile(parent: Container, title: String) -> VBoxContainer:
 func _card_label(text: String, variation: StringName = &"", wrap := false, bold := false) -> Label:
 	var l := UIBuild.label(text, variation, wrap)
 	if variation != &"GoldLabel" and variation != &"HeadingLabel":
-		l.add_theme_font_size_override("font_size", CARD_FONT_SIZE)
+		l.add_theme_font_size_override("font_size", _fs(CARD_FONT_SIZE))
 	if bold:
 		l.add_theme_font_override("font", UITheme.FONT_BODY_BOLD)
 	return l
@@ -384,8 +391,8 @@ func _card_label(text: String, variation: StringName = &"", wrap := false, bold 
 # --- step 2: traits ----------------------------------------------------------
 func _build_traits() -> Control:
 	var page := VBoxContainer.new()
-	page.add_theme_constant_override("separation", 10)
-	page.add_child(UIBuild.label("Choose two traits. Each gives a modest advantage in its own situation; none is best for everyone.", &"", true))
+	page.add_theme_constant_override("separation", 6 if InputManager.touch else 10)
+	page.add_child(_card_label("Choose two traits. None is best for everyone.", &"", true))
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 10)
@@ -398,7 +405,7 @@ func _build_traits() -> Control:
 		b.texture_filter = Art.filter_for(b.icon)
 		b.add_theme_constant_override("icon_max_width", 40)
 		b.add_theme_constant_override("h_separation", 12)
-		b.add_theme_font_size_override("font_size", 15)
+		b.add_theme_font_size_override("font_size", _fs(15))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.toggle_mode = true
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -413,7 +420,7 @@ func _build_traits() -> Control:
 		_trait_buttons[t.id] = b
 	_trait_count = UIBuild.label("", &"GoldLabel")
 	page.add_child(_trait_count)
-	_trait_detail = UIBuild.label("", &"MutedLabel", true)
+	_trait_detail = _card_label("", &"MutedLabel", true)
 	page.add_child(_trait_detail)
 	_refresh_traits()
 	return page
@@ -437,6 +444,7 @@ func _fill_summary() -> void:
 	var crest := _icon(_emblem(class_id), 84)
 	crest.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_summary.add_child(crest)
+	crest.visible = not InputManager.touch  # the letters need the room
 	var titles := VBoxContainer.new()
 	titles.add_theme_constant_override("separation", 0)
 	_summary.add_child(titles)
@@ -460,7 +468,7 @@ func _fill_summary() -> void:
 		line.add_theme_constant_override("separation", 10)
 		line.add_child(_icon(Art.trait_icon(id), 40))
 		var detail := _card_label(t.detail, &"", true)
-		detail.add_theme_font_size_override("font_size", 14)
+		detail.add_theme_font_size_override("font_size", _fs(14))
 		detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		detail.custom_minimum_size.y = 40
 		line.add_child(detail)
@@ -492,9 +500,9 @@ func _labelled(tex: Texture2D, text: String) -> Control:
 	pic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	col.add_child(pic)
 	var l := _card_label(text, &"MutedLabel", true)
-	l.add_theme_font_size_override("font_size", 12)
+	l.add_theme_font_size_override("font_size", _fs(12))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.custom_minimum_size = Vector2(62, 34)
+	l.custom_minimum_size = Vector2(_fs(66), 34)
 	col.add_child(l)
 	return col
 
