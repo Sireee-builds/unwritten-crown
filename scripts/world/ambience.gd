@@ -1,10 +1,7 @@
 class_name Ambience
 extends RefCounted
-## Looping life on the map: fires, chimney smoke and glints on the water.
-
-## Chimney tops, measured from the middle of each building's base.
-const CHIMNEYS := {"cottage": Vector2(-46, -128), "lodge": Vector2(-53, -122), "farmhouse": Vector2(-43, -122),
-	"shop": Vector2(-45, -124), "house_stone": Vector2(-38, -117), "house_tile": Vector2(-36, -117)}
+## Looping life on the map: fires and glints on the water. (The smoke of
+## the chimneys: HouseLife.)
 
 static var _cache := {}
 
@@ -42,10 +39,6 @@ static func build(world: Node) -> void:
 		elif p.s == "furnace":
 			var flame := loop(world.entities, "fire_furnace", 4, base + Vector2(0, 1), 9.0, 0.6)
 			flame.offset = Vector2(0, -36) * Hd.PX
-		elif CHIMNEYS.has(p.s):
-			var smoke := loop(world.entities, "smoke", 4, base + Vector2(0, 1), 3.0)
-			smoke.offset = (CHIMNEYS[p.s] + Vector2(2, -23)) * Hd.PX
-			smoke.modulate.a = 0.9
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
 	for r in world.map.water:

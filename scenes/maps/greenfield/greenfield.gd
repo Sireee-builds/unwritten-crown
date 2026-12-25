@@ -406,6 +406,7 @@ func _build_props() -> void:
 		s.position = Vector2(p.x, p.y)
 		Hd.fit(s)
 		entities.add_child(s)
+		HouseLife.bring(s, name, get_child_count() + int(p.x), glow_texture())
 		if spec.tall:
 			var rect := Rect2(s.position - Vector2(spec.ox, spec.oy), Vector2(spec.w, spec.h))
 			cover(s, rect.grow(-4))
@@ -456,8 +457,8 @@ func _build_interiors() -> void:
 	add_child(rooms)
 	rooms.build(self)
 	entities.add_child(RoomSpot.create("rest", rooms.room("cottage").position + Vector2(84, 176)))
-	entities.add_child(RoomSpot.create("shop", rooms.room("shop").position + Vector2(224, 188)))
-	entities.add_child(RoomSpot.create("smith", rooms.room("forge").position + Vector2(340, 168)))
+	entities.add_child(RoomSpot.create("shop", rooms.room("shop").position + Vector2(224, 188), "Tansy"))
+	entities.add_child(RoomSpot.create("smith", rooms.room("forge").position + Vector2(340, 168), "Brannoc"))
 
 
 ## Goes through a front door; `from` is the doorstep to come back out to.
@@ -468,13 +469,37 @@ func enter(key: String, from: Vector2, fade := true) -> void:
 		indoors = key
 		rooms.show_room(key)
 		_door_spot = from
-		_place_player(rooms.entrance(key)))
+		_place_player(rooms.entrance(key))
+		_came_in(key))
+
+
+## From one room of a building to the next.
+func pass_to(key: String, fade := true) -> void:
+	if _moving or indoors == "":
+		return
+	await _step(fade, func() -> void:
+		var from := indoors
+		_went_out()
+		indoors = key
+		rooms.show_room(key)
+		_place_player(rooms.entrance(key, from))
+		_came_in(key))
+
+
+## For whoever is to be there (the kingdom).
+func _came_in(_key: String) -> void:
+	pass
+
+
+func _went_out() -> void:
+	pass
 
 
 func leave(fade := true) -> void:
 	if _moving or indoors == "":
 		return
 	await _step(fade, func() -> void:
+		_went_out()
 		indoors = ""
 		rooms.show_room("")
 		_place_player(_door_spot + Vector2(0, 8)))
@@ -497,7 +522,9 @@ func _place_player(at: Vector2) -> void:
 	var view := Vector2(320, 180)
 	var box := Rect2(Vector2.ZERO, size)
 	if indoors != "":
-		box = Rect2(rooms.room(indoors).get_center() - view, view * 2.0)
+		var r := rooms.room(indoors).grow(20.0)
+		view = view.max(r.size / 2.0) if r.size.y > 360.0 else view
+		box = Rect2(r.get_center() - view, view * 2.0)
 	camera.limit_left = int(box.position.x)
 	camera.limit_top = int(box.position.y)
 	camera.limit_right = int(box.end.x)
@@ -728,8 +755,12 @@ func _process(delta: float) -> void:
 	if player == null:
 		return
 	player.controls_enabled = not hud.is_modal() and not _moving and not SceneManager.is_dark()
-	if indoors != "" and rooms.at_exit(indoors, player.position):
-		leave()
+	if indoors != "" and not _moving:
+		var on := rooms.way_on(indoors, player.position)
+		if on == "out":
+			leave()
+		elif on != "":
+			pass_to(on)
 	_feel(delta)
 	_draw_smoothly()
 	if not _moving:

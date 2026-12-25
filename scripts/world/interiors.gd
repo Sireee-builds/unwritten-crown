@@ -2,7 +2,7 @@ class_name Interiors
 extends Node2D
 ## The inside of Ashbrook's eight kinds of house. The rooms sit far above the
 ## map: walking through a door moves the player there, and stepping into the
-## gap in the bottom wall brings them back out.
+## gap in the bottom wall brings them back out. The rooms of Valedorn: CityRooms.
 
 const ART := "res://assets/codex/"
 const SIZE := Vector2(448, 288)
@@ -14,7 +14,7 @@ const PASSABLE := ["rug_red", "rug_green", "pelt_rug", "trophy_antlers", "wall_b
 
 ## Each room: its title, its hearth light, and furniture as [name, x, base y].
 const ROOMS := {
-	"cottage": {"title": "Your family's home", "art": "home", "hearth": Vector2(228, 92), "items": [
+	"cottage": {"title": "Your family's home", "art": "home", "hearth": Vector2(228, 92), "fire": ["log_fire", 228, 95, 1.25], "items": [
 		["rug_red", 224, 214], ["bed", 46, 184], ["cupboard", 124, 132], ["table", 340, 200], ["stool", 288, 206],
 		["stool", 392, 206], ["cooking_pot", 288, 128], ["bucket", 160, 134], ["sacks", 420, 140], ["plant_pot", 424, 262],
 		["bed_double", 58, 270], ["candle_stand", 196, 128]]},
@@ -31,7 +31,7 @@ const ROOMS := {
 	"shop": {"title": "Tansy's shop", "art": "shop", "hearth": Vector2.ZERO, "items": [
 		["rug_green", 224, 228], ["shop_counter", 224, 178], ["shop_shelf", 48, 148], ["shop_shelf", 400, 148],
 		["sacks", 40, 262], ["sacks", 86, 270], ["plant_pot", 410, 262], ["candle_stand", 128, 130], ["candle_stand", 320, 130]]},
-	"forge": {"title": "The smithy", "art": "forge", "hearth": Vector2(148, 86), "items": [
+	"forge": {"title": "The smithy", "art": "forge", "hearth": Vector2(148, 86), "fire": ["forge_fire", 144, 93, 2.0], "items": [
 		["workbench", 340, 158], ["quench_tub", 214, 146], ["weapon_rack", 410, 236], ["armor_stand", 34, 190],
 		["armor_stand", 34, 250], ["sacks", 408, 274], ["bucket", 90, 134]]},
 	"house_stone": {"title": "A stone cottage", "art": "house_stone", "hearth": Vector2(224, 80), "items": [
@@ -62,17 +62,19 @@ const COUNTERS := {
 }
 
 var world: Node
+var plan := ROOMS
 var _built := {}  # room key -> Rect2
 var _floors := {}  # room key -> the Sprite2D of its painting
 var _lights: Array[PointLight2D] = []
 
 
-func build(w: Node) -> void:
+func build(w: Node, which := ROOMS) -> void:
 	world = w
+	plan = which
 	var index := 0
-	for key in ROOMS:
+	for key in plan:
 		var at := ORIGIN + Vector2(index * SPACING, 0)
-		_build_room(key, Rect2(at, SIZE))
+		_build_room(key, Rect2(at, plan[key].get("size", SIZE)))
 		index += 1
 
 
@@ -81,30 +83,57 @@ func room(key: String) -> Rect2:
 
 
 func title(key: String) -> String:
-	return str(ROOMS[key].title)
+	return str(plan[key].title)
 
 
-## Where the player appears on coming in.
-func entrance(key: String) -> Vector2:
-	return room(key).position + Vector2(SIZE.x / 2.0, SIZE.y - 22.0)
+## Where the player appears on coming in, or on coming back from the room `from`.
+func entrance(key: String, from := "") -> Vector2:
+	var r := room(key)
+	var ways: Array = plan[key].get("ways", [])
+	if ways.has(from):
+		return r.position + CityRooms.HALL_BACK[ways.find(from)]
+	return r.position + Vector2(r.size.x / 2.0, r.size.y - 22.0)
 
 
 ## True once the player has stepped into the doorway.
 func at_exit(key: String, p: Vector2) -> bool:
 	var at := p - room(key).position
-	return at.y > SIZE.y - 9.0 and absf(at.x - SIZE.x / 2.0) < 34.0
+	var size := room(key).size
+	return at.y > size.y - 9.0 and absf(at.x - size.x / 2.0) < 34.0
+
+
+## Where the player is walking to from here: another room, "out", or "" while they stay.
+func way_on(key: String, p: Vector2) -> String:
+	if at_exit(key, p):
+		return plan[key].get("back", "out")
+	var ways: Array = plan[key].get("ways", [])
+	for i in ways.size():
+		if CityRooms.HALL_WAYS[i].has_point(p - room(key).position):
+			return ways[i]
+	return ""
+
+
+## The next room on the way out of the building, "" where the door leads outside.
+func back(key: String) -> String:
+	return plan[key].get("back", "")
+
+
+func picture(key: String) -> String:
+	return plan[key].get("picture", "room_" + plan[key].art)
 
 
 ## Keeps the painting of the room the player is in, and only that one: together
 ## they take more memory than a phone likes to give.
 func show_room(key: String) -> void:
 	for k: String in _floors:
-		_floors[k].texture = load(ART + "interiors/room_%s.png" % ROOMS[k].art) if k == key else null
+		_floors[k].texture = load(ART + "interiors/%s.png" % picture(k)) if k == key else null
 
 
 func _build_room(key: String, rect: Rect2) -> void:
 	_built[key] = rect
-	var def: Dictionary = ROOMS[key]
+	var def: Dictionary = plan[key]
+	var size := rect.size
+	var top := float(def.get("top", FLOOR_TOP))
 	var dark := ColorRect.new()  # hides the grass and sky beyond the walls
 	dark.color = Color(0.035, 0.032, 0.04)
 	dark.position = rect.position - Vector2(360, 260)
@@ -124,9 +153,14 @@ func _build_room(key: String, rect: Rect2) -> void:
 	walls.collision_layer = Combat.LAYER_WORLD
 	add_child(walls)
 	var gap := 30.0
-	for r in [Rect2(0, -32, SIZE.x, FLOOR_TOP + 32), Rect2(-32, 0, 40, SIZE.y), Rect2(SIZE.x - 8, 0, 40, SIZE.y),
-			Rect2(0, SIZE.y - 8, SIZE.x / 2.0 - gap, 40), Rect2(SIZE.x / 2.0 + gap, SIZE.y - 8, SIZE.x / 2.0 - gap, 40),
-			Rect2(SIZE.x / 2.0 - gap, SIZE.y + 6, gap * 2.0, 24)]:
+	var sides := [Rect2(0, -32, size.x, top + 32), Rect2(-32, 0, 40, size.y), Rect2(size.x - 8, 0, 40, size.y)]
+	if def.has("ways"):  # with openings
+		sides = [Rect2(0, -32, 26, top + 32), Rect2(70, -32, 48, top + 32), Rect2(202, -32, 48, top + 32), Rect2(294, -32, 26, top + 32), Rect2(0, -32, size.x, 92)]
+		for x: float in [-32.0, size.x - 13.0]:
+			sides.append_array([Rect2(x, 0, 45, 262), Rect2(x, 293, 45, 170), Rect2(x, 494, 45, size.y - 494)])
+		sides.append_array([Rect2(-40, 240, 24, 280), Rect2(size.x + 16, 240, 24, 280)])
+	for r in sides + [Rect2(0, size.y - 8, size.x / 2.0 - gap, 40), Rect2(size.x / 2.0 + gap, size.y - 8, size.x / 2.0 - gap, 40),
+			Rect2(size.x / 2.0 - gap, size.y + 6, gap * 2.0, 24)]:
 		_solid(walls, Rect2(rect.position + r.position, r.size))
 
 	for item in def["items"]:
@@ -140,7 +174,8 @@ func _build_room(key: String, rect: Rect2) -> void:
 		s.offset = Vector2(-s.texture.get_width() / 2.0, -s.texture.get_height())
 		s.position = base
 		Hd.fit(s)
-		if name in FLAT:
+		var hangs: bool = item.size() > 3  # on the wall
+		if name in FLAT or hangs:
 			s.z_index = -10
 			add_child(s)
 		else:
@@ -149,9 +184,20 @@ func _build_room(key: String, rect: Rect2) -> void:
 			shadow.show_behind_parent = true
 			s.add_child(shadow)
 			world.entities.add_child(s)
-		if not name in PASSABLE:
+		if not name in PASSABLE and not hangs:
 			_solid(walls, Rect2(base + Vector2(-w / 2.0 + 3, -minf(h, 22.0)), Vector2(w - 6, minf(h, 22.0) - 3)))
 
+	if def.has("fire"):  # burns over the painted one
+		var holder := Node2D.new()
+		holder.position = rect.position + Vector2(def.fire[1], def.fire[2])
+		holder.scale = Vector2.ONE * float(def.fire[3]) / Hd.PX
+		holder.z_index = -10
+		add_child(holder)
+		var flame := HouseLife.strip(holder, def.fire[0], 16, Vector2.ZERO, 12.0, int(def.fire[1]))
+		flame.offset = Vector2(0, -flame.sprite_frames.get_frame_texture(&"default", 0).get_height() / 2.0)
+		var lit := CanvasItemMaterial.new()
+		lit.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		flame.material = lit
 	if def.hearth != Vector2.ZERO:
 		var light := PointLight2D.new()
 		light.texture = _glow()

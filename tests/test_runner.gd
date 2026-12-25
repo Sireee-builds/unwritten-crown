@@ -56,6 +56,15 @@ func _run() -> void:
 			print("%d passed, %d failed" % [_passed, _failed.size()])
 			get_tree().quit()
 			return
+		if "--rooms" in OS.get_cmdline_user_args():
+			EventManager.set_flag(&"seen_valedorn")
+			get_tree().current_scene.travel("kingdom")
+			await _new_map(get_tree().current_scene.get_instance_id())
+			await _test_city_rooms(get_tree().current_scene)
+			await _test_house_life(get_tree().current_scene)
+			print("%d passed, %d failed" % [_passed, _failed.size()])
+			get_tree().quit()
+			return
 		if "--kingdom" in OS.get_cmdline_user_args():
 			await _test_kingdom()
 			print("%d passed, %d failed" % [_passed, _failed.size()])
@@ -2465,6 +2474,8 @@ func _test_kingdom() -> void:
 	await _frames(90)
 	p.use_test_input = false
 	check(low < 4770.0 and p.position.y > 4695.0, "and does not fall into the water (%d to %d)" % [int(p.position.y), int(low)])
+	await _test_city_rooms(world)
+	await _test_house_life(world)
 	await _test_city_gates(world)
 	await _test_folk(world)
 	await _test_foes(world)
@@ -2827,6 +2838,125 @@ func _cost_of_folk(world: Node) -> void:
 
 
 ## The four gates of Valedorn: open by day, shut from six to six.
+func _test_city_rooms(world: Node) -> void:
+	print("The shops and the castle of Valedorn")
+	var p: Player = world.player
+	var before := p.position
+	var doors := get_tree().get_nodes_in_group("doors")
+	check(doors.size() == 8, "eight doors open in the city")
+	for door: HouseDoor in doors:
+		var key := door.room
+		check(ResourceLoader.exists("res://assets/codex/interiors/%s.png" % world.rooms.picture(key)), "the %s is painted" % key)
+		p.position = door.position + Vector2(0, 10)
+		check(world.is_walkable(p.position) or world.is_walkable(p.position + Vector2(0, 16)), "one can stand before the door of the %s" % key)
+		await world.enter(key, door.position, false)
+		check(world.indoors == key and world.rooms.room(key).has_point(p.position), "going into the %s" % key)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		if Shop.CITY.has(key):
+			var keeper: Citizen = world.citizen(Shop.CITY[key].keeper)
+			check(keeper.visible and world.rooms.room(key).has_point(keeper.position) and keeper.def.service == key, "%s is behind the counter" % keeper.display_name())
+			world.hud.open_npc(keeper)
+			check(world.hud._service(keeper).size() == 1, "and trades")
+			world.hud.close_dialogue()
+			world.hud.open_shop(key, keeper.display_name())
+			check(world.hud._shop.visible and not Shop.stock(key).is_empty(), "the %s has something to sell" % key)
+			world.hud.close_shop()
+		p.use_test_input = true
+		p.test_input = Vector2.DOWN
+		var until := Time.get_ticks_msec() + 4000
+		while (world.indoors != "" or world._moving) and Time.get_ticks_msec() < until:
+			await get_tree().process_frame
+		p.test_input = Vector2.ZERO
+		check(world.indoors == "" and p.position.distance_to(door.position) < 40.0, "and walking out of the %s again" % key)
+		check(world._hosts.is_empty() and world.folk.all(func(n: Citizen) -> bool: return not n._hosted), "and those inside go about their day")
+	# the castle: up the long hallway, and through every opening
+	var gate: Vector2 = world.door_at("castle")
+	await world.enter("castle", gate, false)
+	check(world.rooms.room("castle").size == Vector2(320, 640), "the hallway is long and narrow")
+	check(world.camera.limit_bottom - world.camera.limit_top > 640, "and the picture follows the hero up it")
+	p.test_input = Vector2.UP
+	var late := Time.get_ticks_msec() + 12000
+	while (world.indoors != "throne" or world._moving) and Time.get_ticks_msec() < late:
+		await get_tree().process_frame
+	p.test_input = Vector2.ZERO
+	check(world.indoors == "throne", "it leads straight to the throne room")
+	var seen := {"castle": true, "throne": true}
+	for hall in ["castle", "upstairs"]:
+		var ways: Array = CityRooms.ROOMS[hall].ways
+		for i in ways.size():
+			world.indoors = hall
+			world.rooms.show_room(hall)
+			p.position = world.rooms.room(hall).position + CityRooms.HALL_BACK[i]
+			var way: Vector2 = [Vector2.UP, Vector2.LEFT, Vector2.RIGHT, Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.UP][i]
+			p.test_input = way
+			var limit := Time.get_ticks_msec() + 4000
+			while (world.indoors == hall or world._moving) and Time.get_ticks_msec() < limit:
+				if world._moving:  # as for a real player, whose keys do nothing while it fades
+					p.test_input = Vector2.ZERO
+				await get_tree().process_frame
+			p.test_input = Vector2.ZERO
+			check(world.indoors == ways[i], "from the %s into the %s" % [hall, ways[i]])
+			seen[world.indoors] = true
+			if world.indoors in ["castle", "upstairs"]:
+				continue
+			p.test_input = Vector2.DOWN
+			var inside: String = world.indoors
+			limit = Time.get_ticks_msec() + 4000
+			while (world.indoors == inside or world._moving) and Time.get_ticks_msec() < limit:
+				if world._moving:  # as for a real player, whose keys do nothing while it fades
+					p.test_input = Vector2.ZERO
+				await get_tree().process_frame
+			p.test_input = Vector2.ZERO
+			check(world.indoors == hall and p.position.distance_to(world.rooms.room(hall).position + CityRooms.HALL_BACK[i]) < 30.0, "and back out of it (in %s at %s)" % [world.indoors, p.position - world.rooms.room(hall).position])
+	check(seen.size() == 13, "all thirteen rooms of the castle can be reached")
+	world.indoors = "castle"
+	await world.leave(false)
+	p.use_test_input = false
+	check(world.indoors == "" and p.position.distance_to(gate) < 40.0, "and out into the yard")
+	# prices and wares
+	var level: int = int(GameManager.character.level)
+	var purse: int = InventoryManager.gold
+	GameManager.character.level = 45
+	for kind: String in Shop.CITY:
+		var slots: Array = Shop.CITY[kind].get("slots", [])
+		if slots.is_empty():
+			continue
+		var wares: Array = Shop.stock(kind)
+		check(wares.size() == slots.size() * 3 and wares.all(func(id: String) -> bool: return GameData.item(id).has("where") and GameData.item(id).slot in slots), "the %s has three sets of its own" % kind)
+		check(int(GameData.item(wares[0]).level) < int(GameData.item(wares[-1]).level), "from plain to fine")
+		check(not Shop.craftable(kind).is_empty() and Shop.craftable(kind).all(func(id: String) -> bool: return GameData.item(id).has("where")), "and makes better ones")
+	check(Shop.craftable().all(func(id: String) -> bool: return not GameData.item(id).has("where")), "Brannoc keeps to his own")
+	check(Shop.buy_price("supreme_health_potion", "potions") == int(round(Shop.buy_price("supreme_health_potion") * 1.5)), "what the village sells too is dearer in the city")
+	InventoryManager.gold = Shop.BED - 1
+	check(not InventoryManager.spend_gold(Shop.BED), "a bed at the Goose costs %d" % Shop.BED)
+	InventoryManager.gold = purse
+	GameManager.character.level = level
+	p.position = before
+
+
+## What moves on the houses.
+func _test_house_life(world: Node) -> void:
+	print("Smoke and fire")
+	var before: Vector2 = world.player.position
+	world._place_player(Vector2(6400, 4990))
+	await get_tree().process_frame
+	var forge: Array = world.entities.get_children().filter(func(n: Node) -> bool: return n is Sprite2D and n.texture != null and n.texture.resource_path.ends_with("great_forge.png"))
+	check(forge.size() == 1, "the great forge stands in the city")
+	if forge.size() == 1:
+		var moving: Array = forge[0].find_children("*", "AnimatedSprite2D", true, false)
+		check(moving.size() == 6 and moving.all(func(s: AnimatedSprite2D) -> bool: return s.is_playing()), "two chimneys smoke and four fires burn on it")
+		var life: ForgeLife = forge[0].find_children("*", "ForgeLife", true, false)[0] if not forge[0].find_children("*", "ForgeLife", true, false).is_empty() else forge[0].get_child(-1)
+		var heights := {}
+		for i in 160:
+			heights[roundi(life._hammer.position.y)] = true
+			await get_tree().process_frame
+		check(heights.size() > 8, "and its hammer rises and falls")
+	for name: String in HouseLife.CHIMNEYS:
+		check(ResourceLoader.exists(KingdomThings.KING + name + ".png") or ResourceLoader.exists(KingdomThings.GREEN + name + ".png"), "there is a house %s for its smoke" % name)
+	world._place_player(before)
+
+
 func _test_city_gates(world: Node) -> void:
 	var p: Player = world.player
 	var gates: VillageGates = world.gates

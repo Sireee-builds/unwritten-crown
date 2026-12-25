@@ -50,6 +50,17 @@ Every land has five places, five kinds of monsters, a mini-boss and a boss; the 
 
 There are monsters for every level from 30 to 80. A land keeps its level; it does not grow with the hero.
 
+
+## Going inside (built)
+
+Eight doors open in the city: the Great Forge, Fenwick's Potions, Duvall's Robes, Bellandi's Jewels, Quill's Spellbooks, the Gilded Goose, the Adventurers Guild and the castle (`scripts/world/city_rooms.gd`; what the shops sell: `Shop.CITY`).
+
+- The keeper is behind the counter whenever the hero comes in, and goes back to their own day afterwards.
+- Plain pieces are bought, better ones are made from what the monsters drop: three sets around the hero's level. The forge has all eight kinds and improves them; robes, jewels and books are also sold by their own shops. What Ashbrook sells too costs half as much again.
+- At the Goose one eats and can sleep for 40 gold.
+- The castle has thirteen rooms: a long hallway leads to the throne room, war room, guards' room, chapel, treasury and cells; the stairs go up to a second hallway with the king's chamber, dining hall, gallery, library and council chamber. The king and his people are inside only while they are not out in the city.
+- Ordinary houses cannot be entered.
+
 ## The city
 
 Stone walls and gates like Ashbrook's, only much larger. They close in the evening and open in the morning, like Ashbrook's.

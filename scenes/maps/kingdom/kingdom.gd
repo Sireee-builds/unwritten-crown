@@ -10,6 +10,7 @@ const ABOUT := Vector2(560, 360)  # people farther away than this only change th
 var things: KingdomThings
 var folk: Array[Citizen] = []  # everyone who lives here
 var awake: Array[Citizen] = []  # those near enough to the hero to be seen or met
+var _hosts: Array[Citizen] = []  # in the room the hero is in
 var _doors := {}  # of the houses one can visit
 var _parts: Array[Rect2] = []  # where people find their way, and the squares of each
 var _grids := {}
@@ -102,7 +103,47 @@ func _build_folk() -> void:
 		folk.append(Citizen.living(id, self))
 	for n in folk:
 		entities.add_child(n)
+	_build_interiors()
 	_see_folk()
+
+
+## The shops, the guild and the castle.
+func _build_interiors() -> void:
+	rooms = Interiors.new()
+	rooms.name = "Interiors"
+	add_child(rooms)
+	rooms.build(self, CityRooms.ROOMS)
+	for key: String in _doors:
+		entities.add_child(HouseDoor.create(key, rooms.title(key), _doors[key]))
+	for key: String in CityRooms.ROOMS:
+		for spot: Array in CityRooms.ROOMS[key].get("spots", []):
+			var whose: String = Shop.CITY[spot[0]].keeper if Shop.CITY.has(spot[0]) else ""
+			entities.add_child(RoomSpot.create(spot[0], rooms.room(key).position + spot[1], citizen(whose).display_name() if whose != "" else ""))
+
+
+func _came_in(key: String) -> void:
+	var def: Dictionary = CityRooms.ROOMS[key]
+	var corner := rooms.room(key).position
+	var folks: Dictionary = def.get("folk", {})
+	for id: String in folks:
+		var n := citizen(id)
+		if n.def.has("service") or key == "guild" or n.is_in(_door_spot):
+			n.be_there(key, corner + folks[id][0], folks[id][1])
+			_hosts.append(n)
+	var places: Array = def.get("guests", [])
+	for n in folk:
+		if _hosts.size() - folks.size() >= places.size():
+			break
+		if n.room == key and n not in _hosts:
+			var at: Array = places[_hosts.size() - folks.size()]
+			n.be_there(key, corner + at[0], at[1])
+			_hosts.append(n)
+
+
+func _went_out() -> void:
+	for n in _hosts:
+		n.be_gone()
+	_hosts.clear()
 
 
 func citizen(id: String) -> Citizen:

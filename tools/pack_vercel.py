@@ -70,17 +70,30 @@ def write_pck(files, head):
     return top + b"\0" * (base - len(top)) + body
 
 
+def rooms(script):
+    """The pictures that the rooms in this script are made of."""
+    text = open(os.path.join(HERE, "scripts", "world", script)).read()
+    text = text[text.index("const ROOMS"):]
+    text = re.sub(r'"fire": \[[^\]]*\]', "", text[:text.index("\n}\n")])
+    return {"assets/codex/furniture/%s.png" % n for n in re.findall(r'\["([a-z_]+)", \d+, \d+', text)} \
+        | {"assets/codex/interiors/room_%s.png" % n for n in re.findall(r'"art": "(\w+)"', text)} \
+        | {"assets/codex/interiors/%s.png" % n for n in re.findall(r'"picture": "(\w+)"', text)}
+
+
 def split(data):
     """Five packs: all that is small or needed before the world, the rest, the clothes of grown heroes, the kingdom, and its monsters."""
     menu = set(json.load(open(os.path.join(HERE, "data", "loading.json")))["menu"])
     files, head = read_pck(data)
+    city, village = rooms("city_rooms.gd"), rooms("interiors.gd")
+    lost = (city | village) - {f[0].replace("res://", "")[:-7] for f in files}
+    assert len(city) > 50 and not lost, "left out by exclude_filter in export_presets.cfg: %s" % sorted(lost)
     first, grown, kingdom, foes = set(), set(), set(), set()
     for path, body, _ in files:
         if path.endswith(".import") and path[:-7].replace("res://", "") in {m[6:] for m in menu}:
             first |= set(re.findall(r"res://(\.godot/imported/[^\"\]]+)", body.decode()))
         elif path.endswith(".import") and GROWN.match(path.replace("res://", "")):
             grown |= set(re.findall(r"res://(\.godot/imported/[^\"\]]+)", body.decode()))
-        elif path.endswith(".import") and KINGDOM.match(path.replace("res://", "")):
+        elif path.endswith(".import") and (KINGDOM.match(path.replace("res://", "")) or path.replace("res://", "")[:-7] in city - village):
             kingdom |= set(re.findall(r"res://(\.godot/imported/[^\"\]]+)", body.decode()))
         elif path.endswith(".import") and FOES.match(path.replace("res://", "")):
             foes |= set(re.findall(r"res://(\.godot/imported/[^\"\]]+)", body.decode()))

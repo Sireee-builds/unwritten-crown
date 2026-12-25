@@ -2,12 +2,14 @@ class_name RoomSpot
 extends Node2D
 ## Something to use indoors: the bed, the shop counter, the smith's bench.
 
-var kind := ""  # "rest", "shop" or "smith"
+var kind := ""  # "rest", "inn", or the shop (Shop)
+var keeper := ""
 
 
-static func create(what: String, at: Vector2) -> RoomSpot:
+static func create(what: String, at: Vector2, whose := "") -> RoomSpot:
 	var s := RoomSpot.new()
 	s.kind = what
+	s.keeper = whose
 	s.position = at
 	return s
 
@@ -21,7 +23,7 @@ func interact_position() -> Vector2:
 
 
 func interact_prompt() -> String:
-	return {"rest": "Sleep", "shop": "Trade", "smith": "Forge"}[kind]
+	return {"rest": "Sleep", "inn": "A bed", "smith": "Forge", "forge": "Forge"}.get(kind, "Trade")
 
 
 func can_interact() -> bool:
@@ -31,5 +33,7 @@ func can_interact() -> bool:
 func interact(w: Node) -> void:
 	if kind == "rest":
 		w.hud.open_rest()
+	elif kind == "inn":
+		w.hud.open_inn()
 	else:
-		w.hud.open_shop(kind, "Tansy" if kind == "shop" else "Brannoc")
+		w.hud.open_shop(kind, keeper)

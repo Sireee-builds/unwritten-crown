@@ -500,7 +500,6 @@ def ground(args):
         for x, a, b, r in ((SOUTH, KY, CY1, 46), (NORTH, CY0 - 40, 3200, 30), (2540, 1960, 3200, 26), (3010, 1960, 3200, 26), (4350, 1960, 3200, 26), (4820, 1960, 3200, 26), (3310, AVE, 3200, 24), (4050, AVE, 3200, 24)):
             st = np.where((Y > a) & (Y < b + 24), np.minimum(st, np.abs(X - x) - r), st)
         lay(inside & (st < fine * 1.5), "paving")
-        light[inside & (st > 0) & (st < 7)] *= 0.72
         plaza = inside & (X > 3330) & (X < 4030) & (Y > 2610) & (Y < 2990)
         lay(plaza, "cobble")
         yard = (X > SOUTH - 330) & (X < SOUTH + 330) & (Y > 2020) & (Y < KY) | (np.abs(X - SOUTH) < 560) & (np.abs(Y - 2090) < 30)
@@ -627,7 +626,7 @@ class Things:
         if keep:
             w = gk.size_of(name)[0]
             self.block(x, y - 8, r if r else w * 0.46)
-        if name in ("lamp", "brazier", "campfire", "fire_cauldron", "demon_portal", "city_forge"):
+        if name in ("lamp", "brazier", "campfire", "fire_cauldron", "demon_portal", "great_forge"):
             self.glow.append((x, y - (46 if name in ("lamp", "brazier") else 20), 90 if name in ("lamp", "brazier") else 150, (255, 160, 70) if name != "demon_portal" else (255, 50, 30)))
         if name in ("crystals",) or name == "corrupted_castle":
             self.glow.append((x, y - 40, 110, (150, 110, 255)))
@@ -715,7 +714,7 @@ def city(t, rng):
     front = AVE - 46
     for n, x in (("guild_hall", 3190), ("potion_shop", 3372), ("robe_maker", 3528), ("jeweller", 3850), ("spellbook_shop", 4000), ("tavern", 4172)):
         t.put(n, x, front)
-    t.put("city_forge", 4450, 2766), t.put("anvil", 4456, 2770, keep=False)
+    t.put("great_forge", 4466, 2766)
     # rows of houses
     town = ["town_house_red", "town_house_straw", "city_house_red", "city_house_blue", "town_house_small", "city_house_red"]
     blocks = []

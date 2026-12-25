@@ -10,6 +10,7 @@ const NEAR := 420.0
 const FAR := 1400.0
 
 static var _layers: Texture2DArray
+static var _fine: Texture2DArray  # what one walks on, at twice the sharpness
 static var _lava: Texture2DArray
 static var _flow: ImageTexture
 static var _pictures: Array[Image] = []
@@ -18,12 +19,13 @@ var _pieces := []  # [sprite, its place on the map, file, rock?]
 
 
 ## Makes one more painting ready. True when all are there.
-static func prepare(count: int) -> bool:
+static func prepare(count: int, fine: int) -> bool:
 	if _layers != null:
 		return true
-	if _pictures.size() < count:
+	if _pictures.size() < count + fine:
+		var next := _pictures.size()
 		var img := Image.new()
-		img.load_webp_from_buffer(FileAccess.get_file_as_bytes(ROOT + "tex/%02d.dat" % _pictures.size()))
+		img.load_webp_from_buffer(FileAccess.get_file_as_bytes(ROOT + ("tex/%02d.dat" % next if next < count else "tex/fine%d.dat" % (next - count))))
 		img.convert(Image.FORMAT_RGB8)
 		img.generate_mipmaps()
 		_pictures.append(img)
@@ -42,7 +44,9 @@ static func prepare(count: int) -> bool:
 	streaks.load_webp_from_buffer(FileAccess.get_file_as_bytes(ROOT + "tex/flow.dat"))
 	_flow = ImageTexture.create_from_image(streaks)
 	_layers = Texture2DArray.new()
-	_layers.create_from_images(_pictures)
+	_layers.create_from_images(_pictures.slice(0, count))
+	_fine = Texture2DArray.new()
+	_fine.create_from_images(_pictures.slice(count))
 	_pictures.clear()
 	return true
 
@@ -55,17 +59,19 @@ static func current() -> Texture2D:
 ## Gives the memory back when the hero leaves the kingdom.
 static func drop() -> void:
 	_layers = null
+	_fine = null
 	_lava = null
 	_flow = null
 
 
 func build(map: Dictionary) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	while not prepare(int(map.sources)):
+	while not prepare(int(map.sources), int(map.fine)):
 		pass
 	var paint := ShaderMaterial.new()
 	paint.shader = preload("res://scripts/world/kingdom_ground.gdshader")
 	paint.set_shader_parameter("layers", _layers)
+	paint.set_shader_parameter("fine", _fine)
 	paint.set_shader_parameter("lava", _lava)
 	paint.set_shader_parameter("current", _flow)
 	paint.set_shader_parameter("bed", int(map.bed))

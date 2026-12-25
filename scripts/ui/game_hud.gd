@@ -1117,13 +1117,13 @@ func _service(npc: Npc) -> Array:
 	var kind := str(npc.def.get("service", ""))
 	if kind == "":
 		return []
-	return [["Trade" if kind == "shop" else "Open the forge", open_shop.bind(kind, npc.display_name())]]
+	return [["Open the forge" if kind in ["smith", "forge"] else "Trade", open_shop.bind(kind, npc.display_name())]]
 
 
 func open_shop(kind: String, keeper: String) -> void:
 	close_dialogue()
 	_shop.open(kind, keeper)
-	AudioManager.play_sfx(&"shop_bell" if kind == "shop" else &"anvil")
+	AudioManager.play_sfx(&"anvil" if kind in ["smith", "forge"] else &"shop_bell")
 	_set_paused()
 
 
@@ -1194,6 +1194,18 @@ func _wait_at_gate() -> void:
 func open_rest() -> void:
 	_show_dialogue("Your bed", "", ["The cottage is warm and smells of bread. The covers are turned back, and somebody has put a hot stone under them for your feet. Sleep until morning? You will wake at six, fully healed, when the village gates open."],
 		[["Sleep", _rest], ["Not now", close_dialogue]])
+
+
+## A room at the Gilded Goose.
+func open_inn() -> void:
+	var can := InventoryManager.gold >= Shop.BED
+	_show_dialogue("A room at the Goose", "", ["There is a room over the kitchen. It smells of soup, and the pillow has only one feather in it, but it is warm. A night costs %d gold. You will wake at six, fully healed." % Shop.BED + ("" if can else "\n\nYou carry only %d." % InventoryManager.gold)],
+		[["Sleep here", _rest_at_inn], ["Not now", close_dialogue]] if can else [["Another time", close_dialogue]])
+
+
+func _rest_at_inn() -> void:
+	if InventoryManager.spend_gold(Shop.BED):
+		_rest()
 
 
 func _rest() -> void:

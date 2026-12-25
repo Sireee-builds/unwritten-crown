@@ -10,6 +10,18 @@ const STOCK := ["bread", "apple", "meat_pie", "hunters_stew", "honey_cake", "min
 	"swift_elixir", "scholars_elixir", "lucky_coin", "scroll_of_return", "phoenix_feather"]
 const TIERS := ["common", "uncommon", "rare", "epic", "legendary"]
 const DUST := {"common": 1, "uncommon": 3, "rare": 6, "epic": 14, "legendary": 30}
+## The shops of Valedorn: whose they are, and what they have. "slots": pieces of gear,
+## plain ones to buy and better ones made to order.
+const CITY := {
+	"forge": {"title": "The Great Forge", "keeper": "master_smith", "slots": ["book", "hood", "robe", "gloves", "boots", "ring", "necklace", "bracelet"], "improves": true},
+	"robes": {"title": "Duvall's Robes", "keeper": "robe_maker", "slots": ["robe", "hood", "gloves", "boots"]},
+	"jewels": {"title": "Bellandi's Jewels", "keeper": "jeweller", "slots": ["ring", "necklace", "bracelet"]},
+	"books": {"title": "Quill's Spellbooks", "keeper": "spellbook_keeper", "slots": ["book"]},
+	"potions": {"title": "Fenwick's Potions", "keeper": "potion_seller", "types": ["potion", "elixir"], "also": ["greater_health_potion", "supreme_health_potion", "greater_mana_potion", "supreme_mana_potion", "scroll_of_return"]},
+	"tavern": {"title": "The Gilded Goose", "keeper": "tavern_keeper", "types": ["food"], "also": ["bread", "meat_pie", "hunters_stew", "honey_cake"]},
+}
+const DEARER := 1.5  # what Ashbrook sells too costs half as much again in the city
+const BED := 40
 ## What the three improvements ask for, by the level of the piece.
 const UPGRADE_COSTS := [
 	[0, [["copper_ore", 3], ["iron_ore", 3], ["iron_scrap", 4]]],
@@ -26,9 +38,15 @@ static func _level() -> int:
 ## What can be bought here. The smith shows his last pieces of each kind and the
 ## next, kind by kind, so that his wares stand in rows of eight.
 static func stock(kind: String) -> Array:
+	if CITY.has(kind):
+		return _city_stock(CITY[kind])
 	if kind != "smith":
 		return STOCK.filter(func(id: String) -> bool: return int(GameData.item(id).get("level", 1)) <= _level())
-	var steps := _steps()
+	return _around(_steps())
+
+
+## The last pieces the hero could wear and the next, of all these rows.
+static func _around(steps: Array) -> Array:
 	var now := 0
 	for i in steps.size():
 		if int(GameData.item(steps[i][0]).level) <= _level():
@@ -39,31 +57,48 @@ static func stock(kind: String) -> Array:
 	return out
 
 
+static func _city_stock(shop: Dictionary) -> Array:
+	if shop.has("slots"):
+		return _around(_steps(shop.slots, true))
+	var out: Array = shop.also.duplicate()
+	for id: String in GameData.item_ids():
+		var item := GameData.item(id)
+		if item.has("where") and item.get("type", "") in shop.types:
+			out.append(id)
+	out = out.filter(func(id: String) -> bool: return int(GameData.item(id).get("level", 1)) <= maxi(_level(), 40))
+	out.sort_custom(func(a: String, b: String) -> bool:
+		var one := [GameData.item(a).type != "potion", int(GameData.item(a).get("level", 1)), a]
+		return one < [GameData.item(b).type != "potion", int(GameData.item(b).get("level", 1)), b])
+	return out
+
+
 ## The smith's own pieces: rows of one of each kind, from weak to strong.
-static func _steps() -> Array:
+static func _steps(slots: Array = Equipment.SLOTS, city := false) -> Array:
 	var rows: Array = []
-	for s in Equipment.SLOTS.size():
-		var i := 0
-		for id in GameData.item_ids():
+	for slot: String in slots:
+		var his: Array = GameData.item_ids().filter(func(id: String) -> bool:
 			var item := GameData.item(id)
-			if item.get("source", "") == "smith" and item.slot == Equipment.SLOTS[s] and not item.has("where"):
-				if rows.size() <= i:
-					rows.append([])
-				rows[i].append(id)
-				i += 1
+			return item.get("source", "") == "smith" and item.slot == slot and item.has("where") == city)
+		his.sort_custom(func(a: String, b: String) -> bool: return int(GameData.item(a).level) < int(GameData.item(b).level))
+		for i in his.size():
+			if rows.size() <= i:
+				rows.append([])
+			rows[i].append(his[i])
 	return rows
 
 
 ## What the smith can make from materials, in rows of eight by tier. Before a
 ## path is chosen the Archmage's pieces stand for both.
-static func craftable() -> Array:
+static func craftable(kind := "smith") -> Array:
+	var city := CITY.has(kind)
+	var slots: Array = CITY[kind].slots if city else Equipment.SLOTS
 	var path := Equipment.path() if Equipment.PATH_NAMES.has(Equipment.path()) else "archmage"
 	var out: Array = []
 	for tier in TIERS:
-		for slot in Equipment.SLOTS:
+		for slot in slots:
 			for id in GameData.item_ids():
 				var item := GameData.item(id)
-				if item.has("recipe") and not item.has("where") and item.rarity == tier and item.slot == slot and item.get("path", path) == path:
+				if item.has("recipe") and item.has("where") == city and item.rarity == tier and item.slot == slot and item.get("path", path) == path:
 					out.append(id)
 	return out
 
@@ -100,8 +135,10 @@ static func take_apart(id: String) -> int:
 	return dust
 
 
-static func buy_price(id: String) -> int:
-	var price := int(GameData.item(id).get("price", 0))
+static func buy_price(id: String, kind := "shop") -> int:
+	var price := float(GameData.item(id).get("price", 0))
+	if CITY.has(kind) and not GameData.item(id).has("where"):
+		price *= DEARER
 	return maxi(1, int(round(price * (1.0 - Progression.modifier("shop_discount")))))
 
 
@@ -114,8 +151,8 @@ static func sell_price(id: String) -> int:
 	return price if item.get("type", "") == "material" else maxi(1, price / 2)
 
 
-static func buy(id: String) -> bool:
-	if locked(id) != "" or not InventoryManager.spend_gold(buy_price(id)):
+static func buy(id: String, kind := "shop") -> bool:
+	if locked(id) != "" or not InventoryManager.spend_gold(buy_price(id, kind)):
 		return false
 	InventoryManager.add_item(StringName(id))
 	return true

@@ -148,14 +148,14 @@ func _outdoors(p: Player, delta: float) -> void:
 func _indoors(p: Player, delta: float) -> void:
 	var room: Rect2 = world.rooms.room(world.indoors)
 	var who: Npc = _goal.get("npc")
-	var at := room.position + Vector2(Interiors.SIZE.x / 2.0, Interiors.SIZE.y + 4.0)
+	var at := room.position + Vector2(room.size.x / 2.0, room.size.y + 4.0)
 	if who != null and room.has_point(who.position):
 		at = who.position
 		if p.position.distance_to(at) < world.INTERACT_RANGE - 4.0:
 			_arrive()
 			return
 	elif absf(p.position.x - at.x) > 14.0:
-		at.y = room.position.y + Interiors.SIZE.y - 24.0  # first level with the doormat
+		at.y = room.position.y + room.size.y - 24.0  # first level with the doormat
 	_step_to(p, at, delta, who != null)
 
 

@@ -2673,3 +2673,291 @@ func before_world_k_l_slimes() -> void:
 
 func world_k_l_slimes(scene: Node) -> void:
 	_lair(scene, "slimes")
+
+
+func before_world_k_forge() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 720
+
+
+func world_k_forge(scene: Node) -> void:
+	_kingdom(scene, Vector2(6400, 4975))
+
+
+func before_world_k_forge_night() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 1330
+
+
+func world_k_forge_night(scene: Node) -> void:
+	_kingdom(scene, Vector2(6400, 4975))
+
+
+func before_world_k_street() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 720
+
+
+func world_k_street(scene: Node) -> void:
+	_kingdom(scene, Vector2(6240, 5180))
+
+
+func before_world_k_r_forge() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 1140
+
+
+func world_k_r_forge(scene: Node) -> void:
+	await _in_the_city(scene, "forge", Vector2(6312, 4928))
+
+
+func before_world_k_r_potions() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 1140
+
+
+func world_k_r_potions(scene: Node) -> void:
+	await _in_the_city(scene, "potions", Vector2(5320, 4704))
+
+
+func before_world_k_r_robes() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 1140
+
+
+func world_k_r_robes(scene: Node) -> void:
+	await _in_the_city(scene, "robes", Vector2(5464, 4704))
+
+
+func before_world_k_r_jewels() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 1140
+
+
+func world_k_r_jewels(scene: Node) -> void:
+	await _in_the_city(scene, "jewels", Vector2(5736, 4704))
+
+
+func before_world_k_r_books() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 1140
+
+
+func world_k_r_books(scene: Node) -> void:
+	await _in_the_city(scene, "books", Vector2(5944, 4704))
+
+
+func before_world_k_r_tavern() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 1140
+
+
+func world_k_r_tavern(scene: Node) -> void:
+	await _in_the_city(scene, "tavern", Vector2(6072, 4704))
+
+
+func before_world_k_r_guild() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 1140
+
+
+func world_k_r_guild(scene: Node) -> void:
+	await _in_the_city(scene, "guild", Vector2(5112, 4704))
+
+
+func before_world_k_r_castle() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 1140
+
+
+func world_k_r_castle(scene: Node) -> void:
+	await _in_the_city(scene, "castle", Vector2(5592, 4224))
+
+
+func before_world_k_r_upstairs() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 1140
+
+
+func world_k_r_upstairs(scene: Node) -> void:
+	await _in_the_city(scene, "upstairs", Vector2(5592, 4224))
+
+
+func before_world_k_r_throne() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 1140
+
+
+func world_k_r_throne(scene: Node) -> void:
+	await _in_the_city(scene, "throne", Vector2(5592, 4224))
+
+
+func before_world_k_r_war() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 1140
+
+
+func world_k_r_war(scene: Node) -> void:
+	await _in_the_city(scene, "war", Vector2(5592, 4224))
+
+
+func before_world_k_r_barracks() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 1140
+
+
+func world_k_r_barracks(scene: Node) -> void:
+	await _in_the_city(scene, "barracks", Vector2(5592, 4224))
+
+
+func before_world_k_r_chapel() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 1140
+
+
+func world_k_r_chapel(scene: Node) -> void:
+	await _in_the_city(scene, "chapel", Vector2(5592, 4224))
+
+
+func before_world_k_r_treasury() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 1140
+
+
+func world_k_r_treasury(scene: Node) -> void:
+	await _in_the_city(scene, "treasury", Vector2(5592, 4224))
+
+
+func before_world_k_r_dining() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 1140
+
+
+func world_k_r_dining(scene: Node) -> void:
+	await _in_the_city(scene, "dining", Vector2(5592, 4224))
+
+
+func before_world_k_r_gallery() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 1140
+
+
+func world_k_r_gallery(scene: Node) -> void:
+	await _in_the_city(scene, "gallery", Vector2(5592, 4224))
+
+
+func before_world_k_r_royal_bed() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 1140
+
+
+func world_k_r_royal_bed(scene: Node) -> void:
+	await _in_the_city(scene, "royal_bed", Vector2(5592, 4224))
+
+
+func before_world_k_r_library() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 1140
+
+
+func world_k_r_library(scene: Node) -> void:
+	await _in_the_city(scene, "library", Vector2(5592, 4224))
+
+
+func before_world_k_r_council() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 1140
+
+
+func world_k_r_council(scene: Node) -> void:
+	await _in_the_city(scene, "council", Vector2(5592, 4224))
+
+
+func before_world_k_r_cells() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 1140
+
+
+func world_k_r_cells(scene: Node) -> void:
+	await _in_the_city(scene, "cells", Vector2(5592, 4224))
+
+
+func _in_the_city(scene: Node, key: String, door: Vector2) -> void:
+	_kingdom(scene, door + Vector2(0, 10))
+	await scene.enter(key, door, false)
+
+
+func before_world_k_s_forge() -> void:
+	before_world_k_west()
+	GameManager.character.level = 45
+	InventoryManager.gold = 9000
+
+
+func world_k_s_forge(scene: Node) -> void:
+	await _in_the_city(scene, "forge", Vector2(6072, 4704))
+	scene.hud.open_shop("forge", scene.citizen(Shop.CITY["forge"].keeper).display_name())
+
+
+func before_world_k_s_potions() -> void:
+	before_world_k_west()
+	GameManager.character.level = 45
+	InventoryManager.gold = 9000
+
+
+func world_k_s_potions(scene: Node) -> void:
+	await _in_the_city(scene, "potions", Vector2(6072, 4704))
+	scene.hud.open_shop("potions", scene.citizen(Shop.CITY["potions"].keeper).display_name())
+
+
+func before_world_k_s_robes() -> void:
+	before_world_k_west()
+	GameManager.character.level = 45
+	InventoryManager.gold = 9000
+
+
+func world_k_s_robes(scene: Node) -> void:
+	await _in_the_city(scene, "robes", Vector2(6072, 4704))
+	scene.hud.open_shop("robes", scene.citizen(Shop.CITY["robes"].keeper).display_name())
+
+
+func before_world_k_s_jewels() -> void:
+	before_world_k_west()
+	GameManager.character.level = 45
+	InventoryManager.gold = 9000
+
+
+func world_k_s_jewels(scene: Node) -> void:
+	await _in_the_city(scene, "jewels", Vector2(6072, 4704))
+	scene.hud.open_shop("jewels", scene.citizen(Shop.CITY["jewels"].keeper).display_name())
+
+
+func before_world_k_s_books() -> void:
+	before_world_k_west()
+	GameManager.character.level = 45
+	InventoryManager.gold = 9000
+
+
+func world_k_s_books(scene: Node) -> void:
+	await _in_the_city(scene, "books", Vector2(6072, 4704))
+	scene.hud.open_shop("books", scene.citizen(Shop.CITY["books"].keeper).display_name())
+
+
+func before_world_k_s_tavern() -> void:
+	before_world_k_west()
+	GameManager.character.level = 45
+	InventoryManager.gold = 9000
+
+
+func world_k_s_tavern(scene: Node) -> void:
+	await _in_the_city(scene, "tavern", Vector2(6072, 4704))
+	scene.hud.open_shop("tavern", scene.citizen(Shop.CITY["tavern"].keeper).display_name())
+
+
+func before_world_k_hall() -> void:
+	before_world_k_r_castle()
+
+
+## The far end of the hallway.
+func world_k_hall(scene: Node) -> void:
+	await _in_the_city(scene, "castle", Vector2(5592, 4224))
+	scene._place_player(scene.rooms.room("castle").position + Vector2(160, 200))

@@ -17,7 +17,7 @@ static func portion() -> float:
 
 
 static func _paintings() -> int:
-	return int(GameData.world_map("kingdom").sources) + 1 if _kingdom else Ground.LAYERS
+	return int(GameData.world_map("kingdom").sources) + int(GameData.world_map("kingdom").fine) + 1 if _kingdom else Ground.LAYERS
 
 
 ## Loads the next thing. True when there is nothing left to load.
@@ -40,7 +40,7 @@ static func step() -> bool:
 			_held.append(load(_paths[_done]))
 	elif _done < _paths.size() + _paintings():
 		if _kingdom:
-			KingdomGround.prepare(_paintings() - 1)
+			KingdomGround.prepare(int(GameData.world_map("kingdom").sources), int(GameData.world_map("kingdom").fine))
 		else:
 			Ground.prepare()
 	else:

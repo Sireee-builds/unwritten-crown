@@ -20,10 +20,11 @@ import zlib
 
 import numpy as np
 from PIL import Image, ImageFilter
-from scipy.ndimage import distance_transform_edt, gaussian_filter, label
+from scipy.ndimage import binary_dilation, distance_transform_edt, gaussian_filter, label
 
 import gen_kingdom as gk
 import kingdom_one_map as km
+import make_paving
 from gen_world import fbm2, vnoise
 from kingdom_one_map import (AVE, CLEAR, CX0, CX1, CY0, CY1, FALLS, FIELDLIST, GATEWAYS, KX0, KX1, KY, LAKES, LAVA, LAVA_LAKES, MESAS, MH, MW, NORTH, OUTSKIRTS,
                              PATHS, RIVER, SOUTH, STREAMS, STREETS_Y, SX, SY, TRODDEN, WAY, WORN, X0, X1, Y0, Y1, heights, land_at, near_lines, outside, road_field)
@@ -144,7 +145,6 @@ def ground(args):
         for x, a, b, r in ((SOUTH, KY, CY1, 46), (NORTH, CY0 - 40, 3200, 30), (2540, 1960, 3200, 26), (3010, 1960, 3200, 26), (4350, 1960, 3200, 26), (4820, 1960, 3200, 26), (3310, AVE, 3200, 24), (4050, AVE, 3200, 24)):
             st = np.where((Y > a) & (Y < b + 24), np.minimum(st, np.abs(X - x) - r), st)
         lay(inside & (st < fine * 1.5), "paving")
-        light[inside & (st > 0) & (st < 7)] *= 0.72
         plaza = inside & (X > 3330) & (X < 4030) & (Y > 2610) & (Y < 2990)
         lay(plaza, "cobble")
         yard = (X > SOUTH - 330) & (X < SOUTH + 330) & (Y > 2020) & (Y < KY) | (np.abs(X - SOUTH) < 560) & (np.abs(Y - 2090) < 30)
@@ -292,6 +292,7 @@ def main():
             rough = pool.map(km.ground, [(4, 4, MW // 8, MH // 8, 0.125, y) for y in range(0, MH // 8, 200)])
             t = everything(np.concatenate([r[2] for r in rough]), np.concatenate([r[3] for r in rough]))
         if "things" in want:
+            whole_stones(index)
             write_things(t, index, light, land, stop)
         if "maps" in want:
             t.all = [q for q in t.all if q[3][0] not in "@%"]
@@ -305,6 +306,32 @@ def main():
             print("maps", flush=True)
 
 
+FINE = ("street_paving", "castle_tiles", "cobble", "dirt_road", "flagstone_ruin")  # what one walks on is as sharp as the houses
+
+
+def whole_stones(index):
+    """A street ends between two stones: a stone lies there whole or not at all."""
+    y0, y1, x0, x1 = (int(q) // STEP for q in (Y0 - 60, Y1 + 60, X0 - 60, X1 + 60))
+    part = index[y0:y1, x0:x1].copy()
+    street = part == NUMBER["paving"]
+    who = make_paving.stones()
+    J, I = np.mgrid[y0:y1, x0:x1]
+    off = who[J % who.shape[0], I % who.shape[1]]
+    there = street[np.clip(J - y0 + off[..., 1], 0, y1 - y0 - 1), np.clip(I - x0 + off[..., 0], 0, x1 - x0 - 1)]
+    # the joints end with the stones: grass comes right up to them
+    joint = who[J % who.shape[0], I % who.shape[1], 2] == 1
+    there &= ~(joint & binary_dilation(~there, iterations=3))
+    free = np.isin(part % 128, [NUMBER[n] for n in ("grass", "mossflags", "earth", "meadow")])
+    _far, (nj, ni) = distance_transform_edt(~free, return_indices=True)
+    index[y0:y1, x0:x1] = np.where(there & (free | street), NUMBER["paving"], np.where(street, part[nj, ni], part))
+
+
+def painting(src):
+    if src == "street_paving":
+        return make_paving.paint()[0]
+    return Image.open(os.path.join(gk.gw.ART, src + ".png")).convert("RGB")
+
+
 def save_textures():
     """Each painted texture once; the colours of every ground made from it go to the shader."""
     sources, looks = [], []
@@ -313,18 +340,25 @@ def save_textures():
             looks.append({"mode": mode, "src": 0, "tint": [round(c / 255, 4) for c in PLAIN[name]], "sat": 1, "mean": [0, 0, 0], "contrast": 1})
             continue
         src, (bright, sat, contrast), tint = gk.TEXTURES[SAME.get(name, name)]
-        if name != "lava" and src not in sources:
+        src = "street_paving" if name == "paving" else src
+        if name != "lava" and src not in sources and src not in FINE:
             sources.append(src)
-        im = Image.open(os.path.join(gk.gw.ART, src + ".png")).convert("RGB")
+        im = painting(src)
         mean = np.asarray(im, np.float32).reshape(-1, 3).mean(0) / 255
-        looks.append({"mode": mode, "src": 0 if name == "lava" else sources.index(src), "tint": [round(bright * c, 4) for c in tint], "sat": sat, "mean": [round(float(c), 4) for c in mean], "contrast": contrast})
-    for i, src in enumerate(sources):
-        im = Image.open(os.path.join(gk.gw.ART, src + ".png")).convert("RGB")
+        looks.append({"mode": mode, "src": 0 if name == "lava" else 100 + FINE.index(src) if src in FINE else sources.index(src), "tint": [round(bright * c, 4) for c in tint], "sat": sat, "mean": [round(float(c), 4) for c in mean], "contrast": contrast})
+    for f in os.listdir(os.path.join(OUT, "tex")):
+        if f[0].isdigit() or f.startswith("fine"):
+            os.remove(os.path.join(OUT, "tex", f))
+    for i, src in enumerate(FINE):
+        im = painting(src)
         if src == "cobble":
             half = im.width // 2
             small = im.resize((half, half), Image.LANCZOS)
             for at in ((0, 0), (half, 0), (0, half), (half, half)):
                 im.paste(small, at)
+        im.filter(ImageFilter.UnsharpMask(radius=1, percent=40, threshold=2)).save(os.path.join(OUT, "tex", "fine%d.dat" % i), "WEBP", quality=90, method=6)
+    for i, src in enumerate(sources):
+        im = painting(src)
         im = im.resize((512, 512), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=1.2, percent=70, threshold=2))
         im.save(os.path.join(OUT, "tex", "%02d.dat" % i), "WEBP", quality=90, method=6)
     # the current: long streaks at two sizes (red, green) and slow swirls (blue), without a seam
@@ -470,7 +504,7 @@ def write_things(t, index, light, land, stop):
         w, h = (900, 520) if name not in ("Bandits' Hold", "Orc Camp") else (1400, 1100)
         areas.append({"name": name, "rect": [round(x - w / 2), round(y + 40), w, h]})
     data = {"_comment": "Written by tools/build_kingdom.py.", "name": "Valedorn", "id": "kingdom", "size": [W, H], "chunk": CHUNK, "square": SQUARE, "cell": CELL, "player_start": [WEST + 40, round(near_road(WEST + 40))],
-            "west": round(near_road(0)), "sources": sources, "looks": looks, "bed": NUMBER["shallow"], "sprites": names, "tints": tints, "glow": glow, "gates": {"front": [[NORTH + SX, Y0 + 1], [SOUTH + SX, Y1 + 1]], "side": [[X0, WAY - 70, WAY + 190], [X1, WAY - 70, WAY + 190]]},
+            "west": round(near_road(0)), "sources": sources, "fine": len(FINE), "looks": looks, "bed": NUMBER["shallow"], "sprites": names, "tints": tints, "glow": glow, "gates": {"front": [[NORTH + SX, Y0 + 1], [SOUTH + SX, Y1 + 1]], "side": [[X0, WAY - 70, WAY + 190], [X1, WAY - 70, WAY + 190]]},
             "city": [X0, Y0, X1 - X0, Y1 - Y0], "lands": ["Royal Fields", "The Scorchlands", "Ironridge", "Shadowfen", "Forgotten Crownlands"], "land": ["".join(str(int(q)) for q in row) for row in lands], "areas": areas,
             "names": [[n, l, round(x), round(y)] for n, l, x, y in km.NAMES], "spots": [[n, round(x), round(y)] for n, x, y in km.SPOTS],
             "cliffs": sorted([int(q) for q in f[:-4].split("_")] for f in os.listdir(os.path.join(OUT, "cliffs"))), "walls": [[round(q) for q in r] for r in walls],

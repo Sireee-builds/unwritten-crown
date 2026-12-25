@@ -87,7 +87,7 @@ FLAT = {"stone_bridge", "bridge_span", "bridge", "rail_straight", "rail_bend", "
         "shore_rocks", "wheat_clump", "crop_cabbage", "crop_turnip"}
 LOW = ("hedge", "bush", "rock", "crate", "barrel", "bench", "flower", "blooms", "tuft", "iron_fence", "log", "stump", "mushrooms", "ferns", "bones", "herb", "fence", "graves", "rail", "reeds", "foxgloves",
        "ash_root", "swamp_flower", "crystal_node", "ore_", "relic", "chest", "mine_cart", "weapon", "sarcophagus", "milestone", "sunflowers", "thorns", "spikes", "haystack", "snow_rocks", "camp_loot", "camp_skulls", "fallen", "cook")
-HOUSES = {"mansion": 0, "guild_hall": 0, "city_forge": -61, "city_house_blue": 0, "city_house_red": 36, "town_house_red": -37, "town_house_small": -31, "town_house_straw": 35, "jeweller": -34,
+HOUSES = {"mansion": 0, "guild_hall": 0, "great_forge": -77, "city_house_blue": 0, "city_house_red": 36, "town_house_red": -37, "town_house_small": -31, "town_house_straw": 35, "jeweller": -34,
           "potion_shop": 31, "robe_maker": 15, "spellbook_shop": 29, "tavern": -18, "watermill": -13, "red_barn": 0, "castle_front": 0, "castle_wing": 0,
           "hall": 0, "cottage": 0, "farmhouse": 0, "house_tile": 0, "house_stone": -3}
 

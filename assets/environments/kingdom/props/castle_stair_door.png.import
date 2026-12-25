@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dqes57qswg5wk"
-path="res://.godot/imported/city_forge.png-31058f0bd2c88fda0160a21cbe06f141.ctex"
+uid="uid://sjju0k5cyl1c"
+path="res://.godot/imported/castle_stair_door.png-d6c344d62a65dfe3d696360f09ceea43.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/environments/kingdom/props/city_forge.png"
-dest_files=["res://.godot/imported/city_forge.png-31058f0bd2c88fda0160a21cbe06f141.ctex"]
+source_file="res://assets/environments/kingdom/props/castle_stair_door.png"
+dest_files=["res://.godot/imported/castle_stair_door.png-d6c344d62a65dfe3d696360f09ceea43.ctex"]
 
 [params]
 

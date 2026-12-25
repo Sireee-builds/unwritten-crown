@@ -125,7 +125,7 @@ func _draw_map() -> void:
 		var at: Vector2 = n.map_position() * k
 		var service := str(n.def.get("service", ""))
 		if service != "":
-			_marker(_view, service, at)
+			_marker(_view, "smith" if service in ["smith", "forge"] else "shop", at)
 		var m: String = n.marker()
 		if m == "!" or m == "?":
 			_marker(_view, "quest" if m == "!" else "turnin", at + Vector2(0, -12 if service != "" else 0))

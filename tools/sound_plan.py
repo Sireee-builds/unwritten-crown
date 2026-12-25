@@ -1,0 +1,77 @@
+"""Writes docs/SOUND_PLAN.md: the sounds and spoken lines still to be made, with their
+price in VARCO credits (a sound 50 with up to 5 versions, speech 5 for every 50 letters).
+
+    python3 tools/sound_plan.py
+"""
+import math
+import os
+
+CALLS = [
+    ("Bandits and fallen knights", "Bandits, archer, captain, toll master, ashen bandit, corrupted knight, champion, executioner", ["rough war shouts of a man", "grunts of pain of a man"]),
+    ("Orcs", "Orc fighter, orc shaman, Ironridge captain", ["deep orc war cries", "orc grunts of pain"]),
+    ("Trolls", "Mountain troll, troll chief, abyssal beast", ["huge troll bellow", "troll groaning in pain"]),
+    ("The undead", "Skeleton warrior, undead knight, infernal knight", ["hollow growl with rattling bones", "bones cracking and falling"]),
+    ("Demons", "Flame demon, Flame Tyrant", ["burning demon snarl", "demon screech of pain"]),
+    ("Spirits", "Swamp wraith, shadow assassin, Forgotten King", ["cold ghostly wail and whisper"]),
+    ("Crow and scarecrow", "Cursed crow, cursed scarecrow", ["harsh crow caws and dry straw rustling"]),
+    ("Crawlers", "Rock beetle, swamp leech", ["clicking beetle and wet slither"]),
+    ("Living stone", "Lava golem, ancient guardian, cursed guardian", ["grinding stone giant waking"]),
+]
+ROARS = [("Troll Chief", "his roar when he charges"), ("Swamp Wraith", "her scream when she rises"), ("Flame Tyrant", "his roar of fire"), ("Forgotten King", "the voice of an old throne room")]
+BLOWS = [("Fire breath", "Fire wolf, demon, Flame Tyrant"), ("Stone slam", "Golem, trolls, guardians"), ("Poison spit", "Leech, wraith, shaman"), ("Heavy axe and iron", "Brute, orcs, executioner"),
+         ("Dark magic", "Shaman, assassin, corrupted knight"), ("Lava bursting from the ground", "Lava golem, Flame Tyrant")]
+SKILLS_1 = [("Lightning crack", "Chain Lightning"), ("Ice forming and breaking", "Frozen Ring"), ("Crystal star hitting the ground", "Starfall, Astral Sage"), ("Huge star blast", "the last star of Starfall"),
+            ("Humming beam", "Arcane Beam"), ("Draining life", "Life Drain"), ("Bones cracking", "Bone Spear, Corpse Explosion, the bone giant"), ("Ghostly whisper", "Wraith Form, Curse of Decay, Soul Sovereign, the liches")]
+SKILLS_2 = [("A star rushing down", "Starfall"), ("Ice shattering", "Frozen Ring"), ("Dragon-fire roar", "Wall of Fire"), ("Power-up", "Arcane Surge"), ("Deep growl", "Curse of Decay"), ("Soul explosion", "Corpse Explosion"),
+            ("Stone gate rising", "Army of the Dead")]
+VOICES = [
+    ("King Edric", "Henry, firm and calm", ["Stand easy. I am only out for a walk.", "So. You are the one Ashbrook sent me.", "A crown is heavy. Nobody tells you how it hums at night.", "Good day to you. How is the family?",
+                                            "Bring me the truth, even if it is ugly.", "Go well, child of Ashbrook. The gates are open to you."]),
+    ("The king's own guards", "Jack, rough; Diana, firm", ["Make way for the king!", "Not a step closer.", "Eyes open. The king is walking.", "You may speak to him. Slowly."]),
+    ("Gate guards", "Frank and Mark; Diana for the women", ["Halt! State your business.", "Move along. Keep the road clear.", "The gates close at six. Do not be late.", "Closing the gates!", "Open the gates!", "Monsters at the gate! To arms!",
+                                                            "Quiet night. I do not trust it.", "Welcome to Valedorn. Behave."]),
+    ("Captain Strand", "Diana, firm and rough", ["You there. You hold that staff like you mean it.", "My guards need rest. You will do.", "Well fought. Do not let it go to your head."]),
+    ("Lord Vane", "Adam, smooth and soft", ["Ah. The village talent. How charming.", "The king is tired. Do be brief."]),
+    ("Halvard, the master smith", "Victor, husky and rough", ["Do not lean on that. Or that. Just do not lean.", "Good steel is honest. People are not.", "Bring me ore and I will bring you a legend."]),
+    ("Isidor, potions", "Paul, clear and calm", ["Do not touch the green one.", "Drink it fast. Do not smell it."]),
+    ("Serafin, robes", "Tom, warm", ["Oh, those sleeves. Come in, quickly.", "Turn around. Yes. It loves you."]),
+    ("Cosima, jewels", "Helen, warm and soft", ["Look closely. It is looking back.", "Every stone has a story. This one lies."]),
+    ("Ottomar, spellbooks", "David, firm and calm", ["Hush. The books are sleeping.", "That one bites. Take the blue one."]),
+    ("The tavern", "Grace, warm", ["Sit down, you look frozen!", "Soup is hot, beds are nearly clean."]),
+    ("Market sellers", "Amy, Leo, Jake and Ruby", ["Fresh bread! Rolls, still warm!", "Fish! Fresh fish! It winked at me!", "Sausages! Finest cuts in the city!", "Flowers! Roses and lilies!", "Dragons, knights and ducks!"]),
+    ("People in the street", "eight different voices", ["Good day to you.", "Hello, hello!", "Good evening.", "Look, that is the one from Ashbrook!", "Did you see the king? He waved at me!", "Careful in the dark.", "Lovely weather. For Valedorn.", "Long live the king!"]),
+]
+SOUND, LETTERS, SPEECH = 50, 50, 5
+
+
+def main():
+    out, parts = [], []
+
+    def section(title, rows, head, cost):
+        parts.append((title, cost))
+        out.append("\n## %s: %d credits\n\n%s\n|%s\n" % (title, cost, head, "---|" * (head.count("|") - 1)))
+        out.extend(rows)
+    n = sum(len(c[2]) for c in CALLS)
+    section("Monster voices", ["| %s | %s | %s | %d |\n" % (a, b, "; ".join(c), len(c) * SOUND) for a, b, c in CALLS], "| Voice | Who | Sounds (up to 5 versions each) | Credits |", n * SOUND)
+    section("Boss roars", ["| %s | %s | %d |\n" % (a, b, SOUND) for a, b in ROARS], "| Boss | Sound | Credits |", len(ROARS) * SOUND)
+    section("Monster attacks", ["| %s | %s | %d |\n" % (a, b, SOUND) for a, b in BLOWS], "| Sound | Used by | Credits |", len(BLOWS) * SOUND)
+    section("Your skills, most needed", ["| %s | %s | %d |\n" % (a, b, SOUND) for a, b in SKILLS_1], "| Sound | Used by | Credits |", len(SKILLS_1) * SOUND)
+    section("Your skills, extra layer", ["| %s | %s | %d |\n" % (a, b, SOUND) for a, b in SKILLS_2], "| Sound | Used by | Credits |", len(SKILLS_2) * SOUND)
+    rows, total, count = [], 0, 0
+    for who, voice, lines in VOICES:
+        for i, line in enumerate(lines):
+            cost = math.ceil(len(line) / LETTERS) * SPEECH
+            total, count = total + cost, count + 1
+            rows.append("| %s | %s | %s | %d |\n" % (who if i == 0 else "", voice if i == 0 else "", line, cost))
+    section("Spoken lines: king, guards, citizens (%d lines)" % count, rows, "| Who | Voice | Line | Credits |", total)
+    whole = sum(c for _t, c in parts)
+    top = ["# Sounds and voices still to be made\n\nWritten by `tools/sound_plan.py`. Nothing here has been made or paid for. VARCO's prices: a sound costs 50 credits and comes in up to 5 versions to pick from; speech costs 5 credits for every 50 letters.\n\n| Part | Credits |\n|---|---|\n"]
+    top += ["| %s | %d |\n" % p for p in parts]
+    top.append("| **Everything** | **%d** |\n| With a tenth to spare for retakes | %d |\n" % (whole, math.ceil(whole * 1.1 / 10) * 10))
+    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "SOUND_PLAN.md"), "w") as f:
+        f.write("".join(top + out))
+    print(parts, whole)
+
+
+if __name__ == "__main__":
+    main()

@@ -29,8 +29,22 @@ func open(which: String, keeper_name: String) -> void:
 	_rebuild()
 
 
+## A forge, or a shop that also makes things.
+func _makes() -> bool:
+	return kind == "smith" or Shop.CITY.get(kind, {}).has("slots")
+
+
+## Wares stand in rows of one set.
+func _columns() -> int:
+	if kind in ["smith", "forge"]:
+		return 8
+	return Shop.CITY[kind].slots.size() if _makes() and mode() == "Buy" and Shop.CITY[kind].slots.size() > 1 else 6
+
+
 func _tabs() -> Array:
-	return ["Buy", "Make", "Improve", "Sell"] if kind == "smith" else ["Buy", "Sell"]
+	if Shop.CITY.has(kind) and not Shop.CITY[kind].has("improves"):
+		return ["Buy", "Make", "Sell"] if _makes() else ["Buy", "Sell"]
+	return ["Buy", "Make", "Improve", "Sell"] if _makes() else ["Buy", "Sell"]
 
 
 func mode() -> String:
@@ -39,19 +53,19 @@ func mode() -> String:
 
 func _rebuild() -> void:
 	_clear()
-	_title("The Forge" if kind == "smith" else "Village Shop", _tabs())
+	_title(Shop.CITY[kind].title if Shop.CITY.has(kind) else "The Forge" if kind == "smith" else "Village Shop", _tabs())
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 18)
 	_box.add_child(row)
 	row.add_child(_keeper())
-	var grid := _grid(8 if kind == "smith" else 6)  # his wares stand in rows of one set
+	var grid := _grid(_columns())  # his wares stand in rows of one set
 	(grid.get_parent() as ScrollContainer).custom_minimum_size.y = 198  # three rows
 	var list: Array = []
 	match mode():
 		"Buy":
 			list = Shop.stock(kind)
 		"Make":
-			list = Shop.craftable()
+			list = Shop.craftable(kind)
 		"Sell":
 			list = InventoryManager.items().keys().map(func(k): return String(k)).filter(func(id): return Shop.sell_price(id) > 0)
 		"Improve":
@@ -68,8 +82,8 @@ func _rebuild() -> void:
 		var dim := false
 		match mode():
 			"Buy":
-				corner = "%dg" % Shop.buy_price(id)
-				dim = Shop.buy_price(id) > InventoryManager.gold
+				corner = "%dg" % Shop.buy_price(id, kind)
+				dim = Shop.buy_price(id, kind) > InventoryManager.gold
 				if Shop.locked(id) != "":
 					corner = "Lv %d" % int(GameData.item(id).level)
 					dim = true
@@ -89,7 +103,7 @@ func _rebuild() -> void:
 
 func _keeper() -> Control:
 	var box := VBoxContainer.new()
-	var portrait := Art.codex("portraits/%s.png" % ("blacksmith" if kind == "smith" else "shopkeeper"))
+	var portrait: Texture2D = load(Citizen.FACES % Shop.CITY[kind].keeper) if Shop.CITY.has(kind) else Art.codex("portraits/%s.png" % ("blacksmith" if kind == "smith" else "shopkeeper"))
 	if portrait != null:
 		var pic := TextureRect.new()
 		pic.texture = portrait
@@ -123,7 +137,7 @@ func _build_details(list: Array) -> void:
 		return
 	match mode():
 		"Buy":
-			var price := Shop.buy_price(selected)
+			var price := Shop.buy_price(selected, kind)
 			var gear := str(GameData.item(selected).get("type", "")) == "gear"
 			amount = clampi(amount, 1, 1 if gear else maxi(1, mini(MOST, InventoryManager.gold / price)))
 			_warning = Shop.locked(selected)
@@ -140,7 +154,7 @@ func _build_details(list: Array) -> void:
 			amount = clampi(amount, 1, mini(MOST, have))
 			_details("%s  ·  sells for %d" % [GameData.item_name(selected), Shop.sell_price(selected) * amount],
 				describe(selected), color_of(selected), "Sell", _sell, true,
-				_apart_button() if kind == "smith" and GameData.item(selected).type == "gear" else _amount_row(mini(MOST, have)) if have > 1 else null)
+				_apart_button() if kind in ["smith", "forge"] and GameData.item(selected).type == "gear" else _amount_row(mini(MOST, have)) if have > 1 else null)
 		"Improve":
 			var cost := Shop.upgrade_cost(selected)
 			var next := Equipment.stats_of(selected, Equipment.upgrade_level(selected) + 1)
@@ -224,7 +238,7 @@ func _pick(id: String) -> void:
 
 func _buy() -> void:
 	var done := 0
-	while done < amount and Shop.buy(selected):
+	while done < amount and Shop.buy(selected, kind):
 		done += 1
 	if done > 0:
 		AudioManager.play_sfx(&"coin")

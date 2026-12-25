@@ -8,7 +8,7 @@ const KING := "res://assets/environments/kingdom/props/"
 const GREEN := "res://assets/environments/greenfield/props/"
 const FLOW := "res://assets/environments/kingdom/flow/"
 ## What gives light after dark: how far above its foot, how far it reaches, how bright.
-const LIGHTS := {"lamp": [50, 1.0, 1.0], "campfire": [12, 1.15, 0.85], "brazier": [40, 1.0, 0.95], "city_forge": [40, 1.2, 0.8], "fire_cauldron": [70, 1.2, 0.95],
+const LIGHTS := {"lamp": [50, 1.0, 1.0], "campfire": [12, 1.15, 0.85], "brazier": [40, 1.0, 0.95], "great_forge": [40, 1.2, 0.8], "fire_cauldron": [70, 1.2, 0.95],
 	"demon_portal": [70, 1.4, 1.0], "shrine": [26, 0.8, 0.9], "altar": [32, 0.8, 0.9], "crystals": [30, 0.8, 0.6], "castle_front": [90, 2.0, 0.6], "city_tower": [77, 1.0, 0.7], "city_tower_low": [92, 1.2, 0.9], "city_gate": [80, 1.8, 0.8], "camp_great_hut": [78, 1.2, 0.9]}
 const LIT_HOUSES := ["house", "mansion", "guild_hall", "jeweller", "potion_shop", "robe_maker", "spellbook_shop", "tavern", "watermill", "cottage", "hall"]
 
@@ -111,6 +111,9 @@ func _make(key: Vector2i) -> void:
 		nodes.append(s)
 		if size.y > 50.0 and int(t[6]) >= 0 and name != "bridge_rail":
 			world.cover(s, Rect2(s.position - Vector2(size.x / 2.0, size.y - 2.0), size).grow(-4))
+		HouseLife.bring(s, name, nodes.size() + key.x * 3 + key.y, world.glow_texture())
+		if name == "great_forge":  # the beacon on its tower
+			lights.append(world._add_lamp(s.position + Vector2(80, -146), 1.0, 0.85))
 		if LIGHTS.has(name):
 			var l: Array = LIGHTS[name]
 			lights.append(world._add_lamp(s.position + Vector2(0, -float(l[0])), l[1], l[2]))

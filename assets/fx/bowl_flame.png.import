@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ombcho6qfu7k"
-path="res://.godot/imported/smoke.png-21bec45adecf5b2c11dfaca525b61255.ctex"
+uid="uid://bvy5dcr5b2ryg"
+path="res://.godot/imported/bowl_flame.png-c119412c56179e15d213117630a3248f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/fx/smoke.png"
-dest_files=["res://.godot/imported/smoke.png-21bec45adecf5b2c11dfaca525b61255.ctex"]
+source_file="res://assets/fx/bowl_flame.png"
+dest_files=["res://.godot/imported/bowl_flame.png-c119412c56179e15d213117630a3248f.ctex"]
 
 [params]
 

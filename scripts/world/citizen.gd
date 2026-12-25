@@ -19,12 +19,15 @@ const TALK := "res://data/npcs/kingdom_talk.json"
 const FACES := "res://assets/kingdom_folk/faces/%s.png"
 const BOWS := ["Your Majesty.", "Long live the king!", "Sire.", "Good health, Your Majesty."]
 const THANKS := ["Good day to you.", "Stand easy.", "How is the family?", "Carry on, carry on."]
+const WAYS := {"up": Vector2.UP, "down": Vector2.DOWN, "left": Vector2.LEFT, "right": Vector2.RIGHT}
 const BESIDE := 36.0  # how far from the king his guards walk
 
 var leader: Citizen  # whom they walk beside when that one is about
 var _side := 1.0
 var is_near := false  # set by the kingdom, once a step
 var _awake := false
+var _hosted := false  # in the room the hero is in, at `_stand`
+var _stand := "down"
 var _nap := 0.0
 var _at := -1  # which place of their round, for those who go in order
 var _plan_in := 0.0
@@ -46,7 +49,9 @@ static func living(id: String, w: Node) -> Citizen:
 	n.def = GameData.npc(id).duplicate()
 	n.def.merge(GameData.load_json(DAYS).people[id])
 	n.def.merge({"house": "house"})
-	n.def.erase("service")  # until their shops can be entered
+	n.def.erase("service")
+	if Shop.CITY.has(n.def.house):
+		n.def.service = n.def.house
 	n.home = Vector2(n.def.door[0], n.def.door[1])
 	n.position = n.home
 	return n
@@ -105,7 +110,41 @@ func _chats() -> Array:
 	return GameData.load_json(WORDS).chats + GameData.load_json(TALK).chats
 
 
+## Is in the room the hero comes into, and stays there until they go.
+func be_there(key: String, at: Vector2, facing: String) -> void:
+	_part()
+	_path.clear()
+	_blocked_for = 0.0
+	_hosted = true
+	_awake = false
+	_stand = facing
+	room = key
+	inside = world.map_position()
+	position = at
+	visible = true
+	rig.moving = false
+	rig.face(WAYS[facing])
+
+
+func be_gone() -> void:
+	_hosted = false
+	visible = false
+	rig.set_process(false)
+	_drift()
+
+
+## Whether one would find them inside this door now.
+func is_in(at: Vector2) -> bool:
+	return door == at and not _on_tour() and (leader == null or not leader._on_tour()) and (room != "" or position.distance_to(at) > 420.0)
+
+
 func _physics_process(delta: float) -> void:
+	if _hosted:
+		_wait = 9.0
+		super(delta)
+		if world.player.position.distance_to(position) > INTERACT_RANGE + 6.0:
+			rig.face(WAYS[_stand])
+		return
 	if not is_near:
 		if _awake:
 			_awake = false
@@ -304,7 +343,7 @@ func _drift() -> void:
 		return
 	room = ""
 	position = Vector2(_goal[0], _goal[1])
-	rig.face({"up": Vector2.UP, "down": Vector2.DOWN, "left": Vector2.LEFT, "right": Vector2.RIGHT}[_goal[2]])
+	rig.face(WAYS[_goal[2]])
 	_wait = _rng.randf_range(1.0, 7.0 if def.has("guard") else 18.0)
 
 

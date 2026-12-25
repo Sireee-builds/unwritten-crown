@@ -6,6 +6,7 @@ shader_type canvas_item;
 // number is not light but depth. Lava glows and moves.
 
 uniform sampler2DArray layers : filter_linear_mipmap, repeat_enable;
+uniform sampler2DArray fine : filter_linear_mipmap, repeat_enable;  // paintings from 100 on: what one walks on
 uniform sampler2DArray lava : filter_linear_mipmap, repeat_enable;
 uniform sampler2D current : filter_linear, repeat_enable;
 uniform int bed;         // what lies under shallow water
@@ -66,6 +67,13 @@ vec3 water(int layer, float deep, vec2 dx, vec2 dy) {
 	return mix(c, froth, outer * smoothstep(0.55, 0.8, torn) * 0.4 * calm);
 }
 
+vec3 painting(float picture, vec2 uv, vec2 dx, vec2 dy) {
+	if (picture > 99.0) {
+		return textureGrad(fine, vec3(uv, picture - 100.0), dx, dy).rgb;
+	}
+	return textureGrad(layers, vec3(uv, picture), dx, dy).rgb;
+}
+
 vec3 ground(int layer, bool second, float deep, vec2 dx, vec2 dy) {
 	int way = int(kind[layer].y + 0.5);
 	float picture = kind[layer].x;
@@ -85,7 +93,10 @@ vec3 ground(int layer, bool second, float deep, vec2 dx, vec2 dy) {
 		return c * (0.9 + 0.22 * sin(TIME * 1.3 + noise(world / 90.0) * 14.0));
 	}
 	if (way == 1 || way == 2) {
-		c = textureGrad(layers, vec3((world + (second ? vec2(147.0, 101.0) : vec2(0.0))) / 256.0, picture), dx, dy).rgb;
+		c = painting(picture, (world + (second ? vec2(147.0, 101.0) : vec2(0.0))) / 256.0, dx, dy);
+		if (picture == 100.0) {  // the streets: worn paler here, darker there
+			c *= 0.86 + 0.26 * noise(world / 88.0);
+		}
 	} else {
 		float finer = 256.0 / 168.0;
 		vec2 uv = world / 168.0;
@@ -93,7 +104,7 @@ vec3 ground(int layer, bool second, float deep, vec2 dx, vec2 dy) {
 		float i = floor(pick);
 		vec2 a = vec2(hash(vec2(i, 3.0)), hash(vec2(i, 7.0)));
 		vec2 b = vec2(hash(vec2(i + 1.0, 3.0)), hash(vec2(i + 1.0, 7.0)));
-		c = mix(textureGrad(layers, vec3(uv + a, picture), dx * finer, dy * finer).rgb, textureGrad(layers, vec3(uv + b, picture), dx * finer, dy * finer).rgb, smoothstep(0.35, 0.65, fract(pick)));
+		c = mix(painting(picture, uv + a, dx * finer, dy * finer), painting(picture, uv + b, dx * finer, dy * finer), smoothstep(0.35, 0.65, fract(pick)));
 	}
 	c = base[layer].rgb + (c - base[layer].rgb) * base[layer].a;
 	float grey = dot(c, vec3(0.3, 0.59, 0.11));
