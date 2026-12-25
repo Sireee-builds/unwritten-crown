@@ -1,6 +1,6 @@
 # Codex art request 5: running list
 
-> **Replaced by `docs/CODEX_ASSETS_PROMPT_6.md`**, which has both portraits in its list. Do not paint from this file.
+> **Done.** Both portraits are painted. Do not paint from this file.
 
 You are painting art for **The Unwritten Crown**, a 2D dark fantasy action RPG made in Godot. This is a **running list**: new pictures are added here as the game needs them. It lists **2 images** so far.
 

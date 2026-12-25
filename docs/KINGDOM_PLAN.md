@@ -55,7 +55,7 @@ Stone walls and gates like Ashbrook's, only much larger. They stay open at night
 
 | Place | You can go inside | What it is for |
 |---|---|---|
-| The castle | Throne room, dining hall, long gallery, royal chambers, cells | Main story, royal quests, the king and his court |
+| The castle | Ten rooms, see below | Main story, royal quests, the king and his court |
 | Market square | Open air, stalls | Sell loot, buy food, hear rumours |
 | Robe maker | Yes | Robes and cloaks for the mage |
 | Spellbook shop | Yes | Spellbooks |
@@ -65,6 +65,35 @@ Stone walls and gates like Ashbrook's, only much larger. They stay open at night
 | Adventurers Guild | Yes | Hunting contracts, guild rank |
 | The tavern | Yes | A bed for the night, evening quests, gossip |
 | Houses | Some | Villagers with small quests, later a home of your own |
+
+### Inside the castle
+
+A picture of it: `docs/samples/castle_layout.png` (drawn by `tools/castle_plan.py`).
+
+- The front door leads into a long **hallway**. Straight ahead is the **throne room**, the main room.
+- Two rooms on the left: the **war room** and the **guards' room**. Two on the right: the **royal chapel** and the **treasury**.
+- Stairs beside the throne room's door go up to the dining hall, the long gallery and the king's bedroom, and down to the prison cells. The upper floor uses the hallway again, with a blue carpet.
+- **Guards**, with the royal guard we already have: two at the front door, two at the throne room's door, two beside the throne, two walking up and down the hallway, one each at the treasury, the gallery and the cells. They stand, look around, walk their rounds and change places. They stop anyone who goes where they may not: some rooms open only with a quest or a higher name in the city.
+
+**The two prisoners** in the cells, for the quest "The Cell Below" (38):
+
+- **The old knight** was in the queen's guard and has been locked up since the winter of the long snow. He knows the hero's face at once: he helped Mira carry the child out. He gives the first real hint of the truth.
+- **The young thief** was caught in the treasury. She opens the hero's cell with a hairpin and knows the way out, and wants to come along. Free her or leave her: later she stands in the tavern, or she does not.
+
+## Life in the city
+
+Everyone in the city behaves like the people of Ashbrook: a round of places to go in the day, their own house, walking around each other, stopping to talk with each other, shopping, sitting in the tavern in the evening, going home at night. Each has a standing animation, walks in every direction and has one habit of their own.
+
+- **The king leaves his castle.** Once a day he walks from the throne room through the hallway to the castle garden and the market square, with two guards beside him. People step aside and bow, and he says a few words to some of them. Then he goes back. On story days he stays where the story needs him.
+- **Visitors in Ashbrook.** Some days two or three city people come down the king's road in the morning, look around, buy at the shop, talk with the villagers and leave before the gates close.
+
+## The travelling trader
+
+- Every few days a trader comes down the king's road to Ashbrook with his **horse and wagon**, a **royal soldier in front and one behind** as bodyguards. The two fight any beast that attacks on the way.
+- He stops by the market, opens the side of his wagon and trades until the afternoon. Villagers and visitors come to buy as well. Then he closes it and drives back; he can be followed.
+- **You can buy** things the village does not have, different on every visit, and **sell** him your monster drops for a better price than in the shop.
+- On other days he stands in the market of Valedorn.
+- Ashbrook and the king's road already exist, so he and the visitors can come to the village before the kingdom's map is ready.
 
 ## New things to do
 
@@ -81,19 +110,20 @@ Nine main quests are already listed in the game under Quests, Upcoming, and open
 
 ## Building it, step by step
 
-Each step ends with a version you can play and check. Codex paints 112 props, chests, grounds, buildings, rooms, furniture and portraits that are missing (`docs/CODEX_ASSETS_PROMPT_6.md`); much of Greenfield's art is used again. PixelLab makes the monsters, people, the seven props that move (portal, cauldron, brazier, fountain, three banners), attack effects, item pictures, menus and things to gather. The credit numbers are rough guesses for PixelLab, added up from the art list. You get an exact number, and samples, before each step.
+Each step ends with a version you can play and check. Codex has painted 112 pictures and has 87 to go: monster drops, things to gather, crests, marks and badges, the castle's hallway and four more rooms, their furniture, and the portraits of the trader and two prisoners (`docs/CODEX_ASSETS_PROMPT_7.md`). Much of Greenfield's art is used again. PixelLab makes the monsters, the effects for all their attacks, the people, the prisoners, the props that move, the trader's wagon and horse, and the map, boss bar and story pictures. The credit numbers are rough guesses for PixelLab, added up from the art list. You get an exact number, and samples, before each step.
 
 | Step | What you get | Credits, roughly |
 |---|---|---|
-| 1. Samples | Fifteen paintings by Codex (**done and approved**), then one monster per land | 10 |
-| 2. Royal Fields | The first big land, seven monsters with its boss, quests from 30 | 115 |
-| 3. The city, outside | Streets, castle front, market, houses, fountain, banners, new people walking about | 115 |
-| 4. Inside | Castle rooms, shops, guild, tavern, cells, the king and the shopkeepers | 170 |
-| 5. Ironridge | One land, seven monsters with its boss | 110 |
-| 6. Shadowfen and the escape | One land, seven monsters with its boss, the truth | 115 |
-| 7. Ashenfall | One land, seven monsters with its boss, the portal and the cauldron | 120 |
-| 8. The Forgotten Crownlands and the ending | One land, six monsters with the last boss, the three endings | 95 |
-| **All together** | | **about 850, at most 1060** |
+| 1. Samples | Codex's 15 samples and the designs of all 34 monsters (**drawn**; their 73 credits are part of the lands below) | |
+| 2. Trader and visitors | The trader with his wagon, horse and two bodyguards in Ashbrook, two or three visitors from the city | 80 |
+| 3. Royal Fields | The first big land, seven monsters with its boss, their effects and drops, quests from 30 | 110 |
+| 4. The city, outside | Streets, castle front, market, houses, fountain, banners, new people walking about, the map | 75 |
+| 5. Inside | The castle's ten rooms and its guards, the king and his walk, the two prisoners, shops, guild, tavern | 185 |
+| 6. Ironridge | One land, seven monsters with its boss | 105 |
+| 7. Shadowfen and the escape | One land, seven monsters with its boss, the truth | 110 |
+| 8. Ashenfall | One land, seven monsters with its boss, the portal and the cauldron | 110 |
+| 9. The Forgotten Crownlands and the ending | One land, six monsters with the last boss, the three endings | 85 |
+| **All together** | | **about 860, at most 1080** |
 
 ## To decide before step 1
 

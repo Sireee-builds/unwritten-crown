@@ -1,6 +1,6 @@
 # The Kingdom of Valedorn: what still has to be made
 
-Only what is really missing; everything we can use again is listed at the end. Nothing here is drawn or in the game yet, and no credits are spent. Every line has a number, so you can answer like this: "remove RF-05, change IR-M2 to a bear, draw 14 new".
+Only what is really missing; everything we can use again is listed at the end. Nothing of it is in the game yet. ✓ = painted. Every line has a number, so you can answer like this: "remove RF-05, change IR-M2 to a bear, draw 14 new".
 
 Written by `tools/kingdom_list.py`. The story and the quests are in `docs/KINGDOM_PLAN.md`; a picture of the layout is `docs/samples/kingdom_big_layout.png`.
 
@@ -13,18 +13,20 @@ Written by `tools/kingdom_list.py`. The story and the quests are in `docs/KINGDO
 | Codex | City buildings | 15 |
 | Codex | Street props | 5 |
 | Codex | Treasure chests: six kinds, each closed and open | 12 |
-| Codex | Rooms you can enter | 8 |
-| Codex | Furniture | 15 |
-| Codex | Portraits, with the Goblin Lord and the Tax Collector | 12 |
-| **Codex** | **All together: 14 painted, 98 to go** | **112** |
+| Codex | Rooms you can enter | 13 |
+| Codex | Furniture | 21 |
+| Codex | Portraits, with the Goblin Lord and the Tax Collector | 15 |
+| Codex | Things to gather, each full and taken | 10 |
+| Codex | Monster drops and other items | 45 |
+| Codex | Crests, status marks and badges | 18 |
+| **Codex** | **All together: 112 painted, 87 to go** | **199** |
 | PixelLab | Monsters, with 4 mini-bosses and 5 bosses | 34 |
-| PixelLab | People who walk and talk | 16 |
-| PixelLab | Props that move | 7 |
-| PixelLab | Attack effects | 20 |
-| PixelLab | Item pictures | 39 |
-| PixelLab | Menus, map and story pictures | 17 |
-| PixelLab | Things to gather | 5 |
-| **PixelLab** | **All together** | **138** |
+| PixelLab | People who walk and talk | 17 |
+| PixelLab | Prisoners in their cells | 2 |
+| PixelLab | Props that move, with the trader's wagon and horse | 9 |
+| PixelLab | Attack effects, for all monsters | 40 |
+| PixelLab | Map, boss bar and story pictures | 6 |
+| **PixelLab** | **All together** | **108** |
 
 ## PixelLab credits
 
@@ -46,13 +48,12 @@ Greenfield's monsters cost 4 to 7 credits each. These are counted at 9 because t
 | What | Credits |
 |---|---|
 | Monsters and bosses | 425 |
-| People who walk and talk | 272 |
-| Props that move | 28 |
-| Attack effects | 40 |
-| Item pictures | 39 |
-| Menus, map and story pictures | 34 |
-| Things to gather | 8 |
-| **All together** | **about 850, at most 1060** |
+| People who walk and talk | 289 |
+| Prisoners in their cells | 16 |
+| Props that move, with the trader's wagon and horse | 40 |
+| Attack effects, for all monsters | 80 |
+| Map, boss bar and story pictures | 12 |
+| **All together** | **about 860, at most 1080** |
 
 You get samples and an exact number before each part. Sound is separate (VARCO credits): about 500 for monster voices and about 600 for six pieces of music.
 
@@ -164,9 +165,9 @@ White ruins, broken statues and purple light. Lies south-east, opened by the sto
 | FC-M5 | Royal Executioner | 49–50 | Slow, strong | 2,540–2,590 | 105–107 | Huge axe |
 | FC-M6 | **The Forgotten King** | 50 | BOSS | 31,830 | 178 | Royal execution, shockwave, calls shadows, King's Judgment, three stages |
 
-## Painted by Codex: 112
+## Painted by Codex: 199
 
-What each picture shows and its size is in `docs/CODEX_ASSETS_PROMPT_6.md`. ✓ = painted and approved; they are on the branch `codex-assets-batch6`. A number that is missing moves in the game, so PixelLab makes it.
+What the pictures still to paint show is in `docs/CODEX_ASSETS_PROMPT_7.md`. ✓ = painted; they are on the branch `codex-assets-batch6`. A number that is missing moves in the game, so PixelLab makes it.
 
 ### Props for Royal Fields: 4
 
@@ -174,309 +175,420 @@ What each picture shows and its size is in `docs/CODEX_ASSETS_PROMPT_6.md`. ✓ 
 |---|---|
 | RF-01 | Stone bridge ✓ |
 | RF-02 | Watermill ✓ |
-| RF-03 | Big red barn |
-| RF-04 | Toll gate |
+| RF-03 | Big red barn ✓ |
+| RF-04 | Toll gate ✓ |
 
 ### Props for Ironridge: 12
 
 | No. | What |
 |---|---|
-| IR-01 | Cliff wall, straight |
-| IR-02 | Cliff wall, corner |
-| IR-03 | Cliff stairs |
-| IR-04 | Snowy pine |
-| IR-05 | Snowy rocks |
+| IR-01 | Cliff wall, straight ✓ |
+| IR-02 | Cliff wall, corner ✓ |
+| IR-03 | Cliff stairs ✓ |
+| IR-04 | Snowy pine ✓ |
+| IR-05 | Snowy rocks ✓ |
 | IR-06 | Mine entrance ✓ |
-| IR-07 | Mine rails, straight |
-| IR-08 | Mine rails, bend |
-| IR-09 | Mine cart |
-| IR-10 | Crystals |
-| IR-11 | Stalagmites |
-| IR-12 | Orc totem |
+| IR-07 | Mine rails, straight ✓ |
+| IR-08 | Mine rails, bend ✓ |
+| IR-09 | Mine cart ✓ |
+| IR-10 | Crystals ✓ |
+| IR-11 | Stalagmites ✓ |
+| IR-12 | Orc totem ✓ |
 
 ### Props for Shadowfen: 7
 
 | No. | What |
 |---|---|
 | SF-01 | Giant swamp tree ✓ |
-| SF-02 | Cemetery gate |
-| SF-03 | Iron fence |
-| SF-04 | Stone crypt |
-| SF-05 | Sunken temple |
-| SF-06 | Hooded statue |
-| SF-08 | Witch's hut |
+| SF-02 | Cemetery gate ✓ |
+| SF-03 | Iron fence ✓ |
+| SF-04 | Stone crypt ✓ |
+| SF-05 | Sunken temple ✓ |
+| SF-06 | Hooded statue ✓ |
+| SF-08 | Witch's hut ✓ |
 
 ### Props for Ashenfall: 5
 
 | No. | What |
 |---|---|
-| AF-01 | Black rock spire |
-| AF-03 | Broken catapult |
-| AF-04 | Giant ribcage |
-| AF-05 | Heap of old weapons |
-| AF-06 | The Flame Tyrant's throne |
+| AF-01 | Black rock spire ✓ |
+| AF-03 | Broken catapult ✓ |
+| AF-04 | Giant ribcage ✓ |
+| AF-05 | Heap of old weapons ✓ |
+| AF-06 | The Flame Tyrant's throne ✓ |
 
 ### Props for Forgotten Crownlands: 8
 
 | No. | What |
 |---|---|
 | FC-01 | Broken statue of a king ✓ |
-| FC-02 | Marble stairs |
-| FC-03 | Giant stone hand |
-| FC-04 | Corrupted castle |
-| FC-05 | Dungeon door |
-| FC-06 | Stone coffin |
-| FC-07 | Rune circle |
-| FC-08 | The Forgotten King's throne |
+| FC-02 | Marble stairs ✓ |
+| FC-03 | Giant stone hand ✓ |
+| FC-04 | Corrupted castle ✓ |
+| FC-05 | Dungeon door ✓ |
+| FC-06 | Stone coffin ✓ |
+| FC-07 | Rune circle ✓ |
+| FC-08 | The Forgotten King's throne ✓ |
 
 ### Pathways and grounds: 9
 
 | No. | What |
 |---|---|
-| GR-01 | City pathway |
-| GR-02 | Castle tiles |
-| GR-03 | Mountain stone |
+| GR-01 | City pathway ✓ |
+| GR-02 | Castle tiles ✓ |
+| GR-03 | Mountain stone ✓ |
 | GR-04 | Snow ✓ |
-| GR-05 | Cave floor |
-| GR-06 | Swamp mud |
-| GR-07 | Volcanic rock |
-| GR-08 | Lava |
-| GR-09 | White marble floor |
+| GR-05 | Cave floor ✓ |
+| GR-06 | Swamp mud ✓ |
+| GR-07 | Volcanic rock ✓ |
+| GR-08 | Lava ✓ |
+| GR-09 | White marble floor ✓ |
 
 ### City buildings: 15
 
 | No. | What |
 |---|---|
 | CB-01 | The royal castle, front ✓ |
-| CB-02 | Castle side wing |
+| CB-02 | Castle side wing ✓ |
 | CB-03 | Tall town house, blue roof ✓ |
-| CB-04 | Tall town house, red roof |
-| CB-05 | Noble's mansion |
+| CB-04 | Tall town house, red roof ✓ |
+| CB-05 | Noble's mansion ✓ |
 | CB-06 | Robe maker ✓ |
-| CB-07 | Jeweller |
-| CB-08 | Potion shop |
-| CB-09 | Spellbook shop |
-| CB-10 | Adventurers Guild |
-| CB-11 | Tavern |
+| CB-07 | Jeweller ✓ |
+| CB-08 | Potion shop ✓ |
+| CB-09 | Spellbook shop ✓ |
+| CB-10 | Adventurers Guild ✓ |
+| CB-11 | Tavern ✓ |
 | CB-12 | The Great Forge ✓ |
-| CB-13 | House, red roof |
-| CB-14 | House, straw roof |
-| CB-15 | Small house |
+| CB-13 | House, red roof ✓ |
+| CB-14 | House, straw roof ✓ |
+| CB-15 | Small house ✓ |
 
 ### Street props: 5
 
 | No. | What |
 |---|---|
-| CS-02 | Statue of the king |
-| CS-04 | Trimmed hedge |
-| CS-05 | Castle steps |
-| CS-06 | Market stall 1 |
-| CS-07 | Market stall 2 |
+| CS-02 | Statue of the king ✓ |
+| CS-04 | Trimmed hedge ✓ |
+| CS-05 | Castle steps ✓ |
+| CS-06 | Market stall 1 ✓ |
+| CS-07 | Market stall 2 ✓ |
 
 ### Treasure chests, one kind for each region: 12
 
 | No. | What |
 |---|---|
-| CH-01 | Royal Fields: chest, closed |
-| CH-02 | Royal Fields: chest, open |
-| CH-03 | Ironridge: chest, closed |
-| CH-04 | Ironridge: chest, open |
-| CH-05 | Shadowfen: chest, closed |
-| CH-06 | Shadowfen: chest, open |
-| CH-07 | Ashenfall: chest, closed |
-| CH-08 | Ashenfall: chest, open |
-| CH-09 | Forgotten Crownlands: chest, closed |
-| CH-10 | Forgotten Crownlands: chest, open |
+| CH-01 | Royal Fields: chest, closed ✓ |
+| CH-02 | Royal Fields: chest, open ✓ |
+| CH-03 | Ironridge: chest, closed ✓ |
+| CH-04 | Ironridge: chest, open ✓ |
+| CH-05 | Shadowfen: chest, closed ✓ |
+| CH-06 | Shadowfen: chest, open ✓ |
+| CH-07 | Ashenfall: chest, closed ✓ |
+| CH-08 | Ashenfall: chest, open ✓ |
+| CH-09 | Forgotten Crownlands: chest, closed ✓ |
+| CH-10 | Forgotten Crownlands: chest, open ✓ |
 | CH-11 | Valedorn, the city: chest, closed ✓ |
 | CH-12 | Valedorn, the city: chest, open ✓ |
 
-### Rooms you can enter: 8
+### Rooms you can enter: 13
 
 | No. | What |
 |---|---|
 | RM-01 | Throne room ✓ |
-| RM-02 | Royal dining hall |
-| RM-03 | Long gallery |
-| RM-04 | Royal bedroom |
-| RM-05 | Prison cells |
-| RM-06 | Tavern, inside |
-| RM-07 | Guild hall, inside |
-| RM-08 | Spellbook shop, inside |
+| RM-02 | Royal dining hall ✓ |
+| RM-03 | Long gallery ✓ |
+| RM-04 | Royal bedroom ✓ |
+| RM-05 | Prison cells ✓ |
+| RM-06 | Tavern, inside ✓ |
+| RM-07 | Guild hall, inside ✓ |
+| RM-08 | Spellbook shop, inside ✓ |
+| RM-09 | Castle hallway |
+| RM-10 | Castle: war room |
+| RM-11 | Castle: guards' room |
+| RM-12 | Castle: royal chapel |
+| RM-13 | Castle: treasury |
 
-### Furniture: 15
-
-| No. | What |
-|---|---|
-| FU-01 | The king's throne |
-| FU-02 | Royal dining table, laid |
-| FU-03 | Painting of the king |
-| FU-04 | Painting turned to the wall |
-| FU-05 | Painting of the queen and child |
-| FU-06 | Prison bars and door |
-| FU-07 | Prison bed |
-| FU-08 | Robe on a stand |
-| FU-09 | Rolls of cloth |
-| FU-10 | Jewel case |
-| FU-11 | Potion maker's table |
-| FU-12 | Spellbook on a stand |
-| FU-13 | Tavern bar |
-| FU-14 | Royal bed |
-| FU-15 | Royal wall banner |
-
-### Portraits: 12
+### Furniture: 21
 
 | No. | What |
 |---|---|
-| PO-01 | Goblin Lord (Greenfield) |
-| PO-02 | Tax Collector (Greenfield) |
-| PO-03 | The King |
-| PO-04 | Royal Advisor |
-| PO-05 | Captain of the Guard |
+| FU-01 | The king's throne ✓ |
+| FU-02 | Royal dining table, laid ✓ |
+| FU-03 | Painting of the king ✓ |
+| FU-04 | Painting turned to the wall ✓ |
+| FU-05 | Painting of the queen and child ✓ |
+| FU-06 | Prison bars and door ✓ |
+| FU-07 | Prison bed ✓ |
+| FU-08 | Robe on a stand ✓ |
+| FU-09 | Rolls of cloth ✓ |
+| FU-10 | Jewel case ✓ |
+| FU-11 | Potion maker's table ✓ |
+| FU-12 | Spellbook on a stand ✓ |
+| FU-13 | Tavern bar ✓ |
+| FU-14 | Royal bed ✓ |
+| FU-15 | Royal wall banner ✓ |
+| FU-16 | War table |
+| FU-17 | Guards' bunk bed |
+| FU-18 | Chapel altar |
+| FU-19 | Chapel bench |
+| FU-20 | Heap of gold |
+| FU-21 | Crown on a stand |
+
+### Portraits: 15
+
+| No. | What |
+|---|---|
+| PO-01 | Goblin Lord (Greenfield) ✓ |
+| PO-02 | Tax Collector (Greenfield) ✓ |
+| PO-03 | The King ✓ |
+| PO-04 | Royal Advisor ✓ |
+| PO-05 | Captain of the Guard ✓ |
 | PO-06 | Guild Master ✓ |
-| PO-07 | Robe maker |
-| PO-08 | Jeweller |
-| PO-09 | Potion seller |
-| PO-10 | Spellbook keeper |
-| PO-11 | Master smith |
-| PO-12 | Tavern keeper |
+| PO-07 | Robe maker ✓ |
+| PO-08 | Jeweller ✓ |
+| PO-09 | Potion seller ✓ |
+| PO-10 | Spellbook keeper ✓ |
+| PO-11 | Master smith ✓ |
+| PO-12 | Tavern keeper ✓ |
+| PO-13 | Travelling trader |
+| PO-14 | Prisoner 1: the old knight |
+| PO-15 | Prisoner 2: the young thief |
 
-## Made with PixelLab, besides the monsters
-
-### Props that move: 7
-
-| No. | What | How it moves |
-|---|---|---|
-| MV-01 | Demon portal | the red fire turns inside the ring. Codex's picture is the first frame |
-| MV-02 | Fire cauldron | a horned black rock bowl with chains, for Ashenfall; the red fire burns. After `docs/samples/kingdom_fire_cauldron.png` |
-| MV-03 | Brazier | an iron fire bowl; the flames burn. Coloured green, red or purple by the game |
-| MV-04 | Fountain | the market's fountain; the water runs and splashes |
-| MV-05 | Royal banner on a pole | dark red with the gold tree; waves in the wind |
-| MV-06 | Bandits' banner | torn black cloth with two daggers; waves in the wind |
-| MV-07 | Orc war banner | torn dark red cloth with a tusked skull; waves in the wind |
-
-The game moves these by itself, for no credits: the lava, the watermill's wheel, the forge's fire and smoke, and everything that glows (crystals, rune circle, thrones, windows).
-
-### People who walk and talk: 16
-
-| No. | What |
-|---|---|
-| PE-01 | The King |
-| PE-02 | Royal Advisor |
-| PE-03 | Captain of the Guard |
-| PE-04 | Guild Master |
-| PE-05 | Robe maker |
-| PE-06 | Jeweller |
-| PE-07 | Potion seller |
-| PE-08 | Spellbook keeper |
-| PE-09 | Master smith |
-| PE-10 | Tavern keeper |
-| PE-11 | Noble man |
-| PE-12 | Noble woman |
-| PE-13 | City man |
-| PE-14 | City woman |
-| PE-15 | Old city man |
-| PE-16 | Market woman |
-
-### Attack effects of monsters and bosses: 20
-
-| No. | What |
-|---|---|
-| FX-01 | Arrow in flight |
-| FX-02 | Thrown knife |
-| FX-03 | Thrown rock |
-| FX-04 | Troll ground quake |
-| FX-05 | Orc healing magic |
-| FX-06 | Poison splash |
-| FX-07 | Poison cloud |
-| FX-08 | Dark blast |
-| FX-09 | Wraith slash |
-| FX-10 | Curse field |
-| FX-11 | Smoke puff (vanishing) |
-| FX-12 | Ember burst |
-| FX-13 | Fire trail |
-| FX-14 | Lava wave |
-| FX-15 | Falling meteor, enemy |
-| FX-16 | Demon portal opening |
-| FX-17 | Execution axe wave |
-| FX-18 | Purple shockwave |
-| FX-19 | Shadow rising |
-| FX-20 | King's Judgment light |
-
-### Things to gather: 5
+### Things to gather, each full and taken: 10
 
 | No. | What |
 |---|---|
 | GA-01 | Swamp flower |
-| GA-02 | Ash root |
-| GA-03 | Mythril ore |
-| GA-04 | Crystal to mine (dark, flame) |
-| GA-05 | Ancient relic pile |
+| GA-02 | Swamp flower, taken |
+| GA-03 | Ash root |
+| GA-04 | Ash root, taken |
+| GA-05 | Mythril ore |
+| GA-06 | Mythril ore, taken |
+| GA-07 | Crystal to mine |
+| GA-08 | Crystal to mine, taken |
+| GA-09 | Ancient relic pile |
+| GA-10 | Ancient relic pile, taken |
 
-### Item pictures: 39
+### Monster drops and other items: 45
 
 | No. | What |
 |---|---|
 | LO-01 | Hound fang |
 | LO-02 | Bandit's coin purse |
-| LO-03 | Stolen royal seal |
-| LO-04 | Cursed straw |
-| LO-05 | Beetle shell |
-| LO-06 | Thick pelt |
-| LO-07 | Orc tooth |
-| LO-08 | Troll hide |
-| LO-09 | Captain's emblem |
-| LO-10 | Leech extract |
-| LO-11 | Dark feather |
-| LO-12 | Bone fragment |
-| LO-13 | Rusted armour piece |
-| LO-14 | Shadow essence |
-| LO-15 | Ancient seal |
-| LO-16 | Wraith essence |
-| LO-17 | Ember core |
-| LO-18 | Flame pelt |
-| LO-19 | Lava stone |
-| LO-20 | Infernal plate |
-| LO-21 | Demon core |
-| LO-22 | Flame Tyrant's core |
-| LO-23 | Ancient shard |
-| LO-24 | Corrupted steel |
-| LO-25 | Abyssal hide |
-| LO-26 | Champion's relic |
-| LO-27 | Executioner's seal |
-| LO-28 | Forgotten King's fragment |
-| LO-29 | Mythril ore |
-| LO-30 | Mountain herb |
-| LO-31 | Swamp flower |
-| LO-32 | Ash root |
-| LO-33 | Dark crystal |
-| LO-34 | Flame crystal |
-| LO-35 | Antidote |
-| LO-36 | Royal letter |
-| LO-37 | Prison key |
-| LO-38 | Guild badge |
-| LO-39 | The queen's portrait |
+| LO-03 | Bandit's arrowheads |
+| LO-04 | Broken hammer head |
+| LO-05 | Cursed straw |
+| LO-06 | Stolen royal seal |
+| LO-07 | Bandit Captain's blade |
+| LO-08 | Beetle shell |
+| LO-09 | Thick pelt |
+| LO-10 | Orc tooth |
+| LO-11 | Shaman's charm |
+| LO-12 | Troll hide |
+| LO-13 | Captain's emblem |
+| LO-14 | Troll Chief's tusk |
+| LO-15 | Leech extract |
+| LO-16 | Dark feather |
+| LO-17 | Bone fragment |
+| LO-18 | Rusted armour piece |
+| LO-19 | Shadow essence |
+| LO-20 | Ancient seal |
+| LO-21 | Wraith essence |
+| LO-22 | Ember core |
+| LO-23 | Flame pelt |
+| LO-24 | Ashen mask |
+| LO-25 | Lava stone |
+| LO-26 | Infernal plate |
+| LO-27 | Demon core |
+| LO-28 | Flame Tyrant's core |
+| LO-29 | Ancient shard |
+| LO-30 | Corrupted steel |
+| LO-31 | Abyssal hide |
+| LO-32 | Champion's relic |
+| LO-33 | Executioner's seal |
+| LO-34 | Forgotten King's fragment |
+| LO-35 | Mythril ore |
+| LO-36 | Mountain herb |
+| LO-37 | Swamp flower |
+| LO-38 | Ash root |
+| LO-39 | Dark crystal |
+| LO-40 | Flame crystal |
+| LO-41 | Antidote |
+| LO-42 | Royal letter |
+| LO-43 | Prison key |
+| LO-44 | Guild badge |
+| LO-45 | The queen's portrait |
 
-### Menus, map and story pictures: 17
+### Crests, status marks and badges: 18
 
 | No. | What |
 |---|---|
-| UI-01 | Kingdom map picture |
-| UI-02 | Land crest: Royal Fields |
-| UI-03 | Land crest: Ironridge |
-| UI-04 | Land crest: Shadowfen |
-| UI-05 | Land crest: Ashenfall |
-| UI-06 | Land crest: Crownlands |
-| UI-07 | Valedorn city crest |
-| UI-08 | Boss health bar frame |
-| UI-09 | Poison mark |
-| UI-10 | Curse mark |
-| UI-11 | Burning mark |
-| UI-12 | Reputation badges (5 ranks) |
-| UI-13 | Guild rank badges (4 ranks) |
-| UI-14 | Loading picture: the city |
-| UI-15 | Ending picture: wear the crown |
-| UI-16 | Ending picture: share the crown |
-| UI-17 | Ending picture: break the crown |
+| UI-01 | Land crest: Royal Fields |
+| UI-02 | Land crest: Ironridge |
+| UI-03 | Land crest: Shadowfen |
+| UI-04 | Land crest: Ashenfall |
+| UI-05 | Land crest: Forgotten Crownlands |
+| UI-06 | City crest: Valedorn |
+| UI-07 | Status mark: poisoned |
+| UI-08 | Status mark: cursed |
+| UI-09 | Status mark: burning |
+| UI-10 | City badge 1: Stranger |
+| UI-11 | City badge 2: Known |
+| UI-12 | City badge 3: Trusted |
+| UI-13 | City badge 4: Friend of the Crown |
+| UI-14 | City badge 5: Hero of Valedorn |
+| UI-15 | Guild badge 1: Iron |
+| UI-16 | Guild badge 2: Bronze |
+| UI-17 | Guild badge 3: Silver |
+| UI-18 | Guild badge 4: Gold |
+
+## Made with PixelLab, besides the monsters
+
+### Props that move: 9
+
+| No. | What | How it moves |
+|---|---|---|
+| MV-01 | Demon portal | the red fire turns inside the ring. **Drawn** ✓ |
+| MV-02 | Fire cauldron | a horned black rock bowl with chains, for Ashenfall; the red fire burns. **Drawn** ✓ |
+| MV-03 | Brazier | an iron fire bowl; the flames burn. Coloured green, red or purple by the game |
+| MV-04 | Fountain | the market's fountain; the water runs and splashes |
+| MV-05 | Royal banner on a pole | dark red with the gold tree; waves in the wind |
+| MV-06 | Bandits' banner | torn black cloth with two daggers; waves in the wind |
+| MV-07 | Orc war banner | torn dark red cloth with a tusked skull; waves in the wind |
+| MV-08 | The trader's wagon | a covered wagon from the side, full of goods: rolls with turning wheels and swinging pots and lantern, stands, and its side folds up into a shop |
+| MV-09 | The trader's horse | a strong brown draught horse in harness, from the side: pulls the wagon at a walk, and stands breathing and shaking its head |
+
+The two that are drawn cost 13 credits, tries included; their frames are in `hero_source/kingdom_moving/`.
+
+The game moves these by itself, for no credits: the lava, the watermill's wheel, the forge's fire and smoke, and everything that glows (crystals, rune circle, thrones, windows).
+
+### People who walk and talk: 17, and 2 prisoners
+
+Each is drawn like the villagers in Ashbrook: standing and breathing, walking in every direction, and one habit of their own. In the game they get the same behaviour too: a round of places to go, their own house, they stop and talk with each other, shop, go indoors and go home at night. The plan for their days is in `docs/KINGDOM_PLAN.md`.
+
+| No. | Who | Own habit |
+|---|---|---|
+| PE-01 | The King | straightens his cloak and looks over his people |
+| PE-02 | Royal Advisor | reads a small scroll |
+| PE-03 | Captain of the Guard | rests a hand on the sword and looks around |
+| PE-04 | Guild Master | crosses arms and nods |
+| PE-05 | Robe maker | measures with a tape |
+| PE-06 | Jeweller | holds a gem to the light |
+| PE-07 | Potion seller | shakes a bottle |
+| PE-08 | Spellbook keeper | turns a page |
+| PE-09 | Master smith | wipes the forehead, hammer in hand |
+| PE-10 | Tavern keeper | wipes a mug |
+| PE-11 | Noble man | takes off his hat and bows |
+| PE-12 | Noble woman | opens a fan |
+| PE-13 | City man | eats an apple |
+| PE-14 | City woman | sorts a shopping basket |
+| PE-15 | Old city man | leans on a stick and coughs |
+| PE-16 | Market woman | calls out and waves |
+| PE-17 | Travelling trader | polishes a small lamp and holds it up |
+| PE-18 | Prisoner 1: the old knight | sits, stands up when you come, holds the bars and talks |
+| PE-19 | Prisoner 2: the young thief | leans on the wall, plays with a bent hairpin, picks a lock |
+
+The two prisoners stay in their cells, so they are drawn from the front only and do not walk.
+
+The castle guards, the trader's two bodyguards and the city watch use the royal soldiers we already have (standing, walking, fighting), so they cost nothing.
+
+### Every monster's attacks and drop
+
+Each attack has its effect in the list below. The monsters' own movements for them (swing, bite, throw, cast) are drawn with the monster. Where one effect serves several monsters, the game changes its colour and size: green in Shadowfen, fire in Ashenfall, purple in the Crownlands.
+
+| No. | Monster | Attacks → effect | Drops |
+|---|---|---|---|
+| RF-M1 | Field Hound | Bite → *Bite snap* | Hound fang |
+| RF-M2 | Bandit | Sword cut → *Blade slash* | Bandit's coin purse |
+| RF-M3 | Bandit Archer | Shoots an arrow → *Arrow in flight* | Bandit's arrowheads |
+| RF-M4 | Bandit Brute | Hammer blow → *Heavy blow, dust and stones* | Broken hammer head |
+| RF-M5 | Cursed Scarecrow | Two sickles → *Blade slash*; Bursts into cursed straw → *Cursed straw burst* | Cursed straw |
+| RF-M6 | The Toll Master | Swings the flail round → *Flail sweep*; Smashes the ground → *Heavy blow, dust and stones* | Stolen royal seal |
+| RF-M7 | Bandit Captain | Blade rush → *Blade rush*; Fan of knives → *Thrown knife*; Calls his men → *War cry*; Faster when hurt → *Rage glow* | Bandit Captain's blade |
+| IR-M1 | Rock Beetle | Charges with the horn → *Charge dust* | Beetle shell |
+| IR-M2 | Mountain Wolf | Bite → *Bite snap*; Leap → *Charge dust* | Thick pelt |
+| IR-M3 | Orc Fighter | Axe cut → *Blade slash* | Orc tooth |
+| IR-M4 | Orc Shaman | Green bolt → *Shaman's bolt*; Heals other orcs → *Orc healing magic* | Shaman's charm |
+| IR-M5 | Mountain Troll | Throws a rock → *Thrown rock*; Club blow → *Heavy blow, dust and stones* | Troll hide |
+| IR-M6 | Ironridge Captain | Mace blow → *Heavy blow, dust and stones*; Battle roar → *War cry*; Shield charge → *Charge dust* | Captain's emblem |
+| IR-M7 | Ironhide Troll Chief | Heavy smash → *Heavy blow, dust and stones*; Rock throw → *Thrown rock*; Ground quake → *Troll ground quake*; Enrage → *Rage glow* | Troll Chief's tusk |
+| SF-M1 | Swamp Leech | Poison bite → *Bite snap*; Spits poison → *Poison splash* | Leech extract |
+| SF-M2 | Cursed Crow | Dives from above → *Diving feathers* | Dark feather |
+| SF-M3 | Skeleton Warrior | Spear thrust → *Spear thrust* | Bone fragment |
+| SF-M4 | Undead Knight | Sword cut → *Blade slash*; Shield blow → *Heavy blow, dust and stones* | Rusted armour piece |
+| SF-M5 | Shadow Assassin | Vanishes → *Smoke puff*; Strikes from behind → *Shadow cut* | Shadow essence |
+| SF-M6 | Cursed Guardian | Two stone swords → *Blade slash*; Cursed seal → *Cursed seal burst*; Poison breath → *Poison cloud* | Ancient seal |
+| SF-M7 | The Swamp Wraith | Spectral slash → *Wraith slash*; Dark blast → *Dark blast*; Raises the dead → *Dead hands rising*; Teleports → *Smoke puff*; Curse field → *Curse field* | Wraith essence |
+| AF-M1 | Ember Slime | Jumps at you → *Heavy blow, dust and stones*; Bursts when it dies → *Ember burst* | Ember core |
+| AF-M2 | Fire Wolf | Burning bite → *Bite snap*; Leaves fire behind → *Fire trail* | Flame pelt |
+| AF-M3 | Ashen Bandit | Burning blade → *Burning slash* | Ashen mask |
+| AF-M4 | Lava Golem | Lava fist → *Lava splash* | Lava stone |
+| AF-M5 | Infernal Knight | Greatsword → *Burning slash*; Fire along the ground → *Fire trail* | Infernal plate |
+| AF-M6 | Flame Demon | Fire whip → *Fire whip*; Breathes flames → *Flame burst*; Leaves fire behind → *Fire trail* | Demon core |
+| AF-M7 | The Flame Tyrant | Burning sword → *Burning slash*; Flame burst → *Flame burst*; Lava wave → *Lava wave*; Meteors → *Falling meteor*; Calls demons → *Demon portal opening*; New stage → *Rage glow* | Flame Tyrant's core |
+| FC-M1 | Ancient Guardian | Halberd blow → *Heavy blow, dust and stones*; Violet stone fist → *Purple shockwave* | Ancient shard |
+| FC-M2 | Corrupted Knight | Spear thrust → *Spear thrust* | Corrupted steel |
+| FC-M3 | Abyssal Beast | Bite → *Bite snap*; Leaps and lands → *Purple shockwave* | Abyssal hide |
+| FC-M4 | Fallen Champion | Fast sword → *Blade slash*; Blocks → *Blocked blow spark*; Dodges → *Smoke puff* | Champion's relic |
+| FC-M5 | Royal Executioner | Huge axe → *Heavy blow, dust and stones*; Axe wave → *Execution axe wave* | Executioner's seal |
+| FC-M6 | The Forgotten King | Royal execution → *Execution axe wave*; Shockwave → *Purple shockwave*; Calls shadows → *Shadow rising*; King's Judgment → *King's Judgment light*; New stage → *Rage glow* | Forgotten King's fragment |
+
+### Attack effects: 40
+
+| No. | Effect | Used by |
+|---|---|---|
+| FX-01 | Bite snap | Field Hound, Mountain Wolf, Swamp Leech, Fire Wolf, Abyssal Beast |
+| FX-02 | Blade slash | Bandit, Cursed Scarecrow, Orc Fighter, Undead Knight, Cursed Guardian, Fallen Champion |
+| FX-03 | Arrow in flight | Bandit Archer |
+| FX-04 | Heavy blow, dust and stones | Bandit Brute, The Toll Master, Mountain Troll, Ironridge Captain, Ironhide Troll Chief, Undead Knight, Ember Slime, Ancient Guardian, Royal Executioner |
+| FX-05 | Cursed straw burst | Cursed Scarecrow |
+| FX-06 | Flail sweep | The Toll Master |
+| FX-07 | Blade rush | Bandit Captain |
+| FX-08 | Thrown knife | Bandit Captain |
+| FX-09 | War cry | Bandit Captain, Ironridge Captain |
+| FX-10 | Rage glow | Bandit Captain, Ironhide Troll Chief, The Flame Tyrant, The Forgotten King |
+| FX-11 | Charge dust | Rock Beetle, Mountain Wolf, Ironridge Captain |
+| FX-12 | Shaman's bolt | Orc Shaman |
+| FX-13 | Orc healing magic | Orc Shaman |
+| FX-14 | Thrown rock | Mountain Troll, Ironhide Troll Chief |
+| FX-15 | Troll ground quake | Ironhide Troll Chief |
+| FX-16 | Poison splash | Swamp Leech |
+| FX-17 | Diving feathers | Cursed Crow |
+| FX-18 | Spear thrust | Skeleton Warrior, Corrupted Knight |
+| FX-19 | Smoke puff | Shadow Assassin, The Swamp Wraith, Fallen Champion |
+| FX-20 | Shadow cut | Shadow Assassin |
+| FX-21 | Cursed seal burst | Cursed Guardian |
+| FX-22 | Poison cloud | Cursed Guardian |
+| FX-23 | Wraith slash | The Swamp Wraith |
+| FX-24 | Dark blast | The Swamp Wraith |
+| FX-25 | Dead hands rising | The Swamp Wraith |
+| FX-26 | Curse field | The Swamp Wraith |
+| FX-27 | Ember burst | Ember Slime |
+| FX-28 | Fire trail | Fire Wolf, Infernal Knight, Flame Demon |
+| FX-29 | Burning slash | Ashen Bandit, Infernal Knight, The Flame Tyrant |
+| FX-30 | Lava splash | Lava Golem |
+| FX-31 | Fire whip | Flame Demon |
+| FX-32 | Flame burst | Flame Demon, The Flame Tyrant |
+| FX-33 | Lava wave | The Flame Tyrant |
+| FX-34 | Falling meteor | The Flame Tyrant |
+| FX-35 | Demon portal opening | The Flame Tyrant |
+| FX-36 | Purple shockwave | Ancient Guardian, Abyssal Beast, The Forgotten King |
+| FX-37 | Blocked blow spark | Fallen Champion |
+| FX-38 | Execution axe wave | Royal Executioner, The Forgotten King |
+| FX-39 | Shadow rising | The Forgotten King |
+| FX-40 | King's Judgment light | The Forgotten King |
+
+### Map, boss bar and story pictures: 6
+
+| No. | What |
+|---|---|
+| UI-P-01 | Kingdom map picture |
+| UI-P-02 | Boss health bar frame |
+| UI-P-03 | Loading picture: the city |
+| UI-P-04 | Ending picture: wear the crown |
+| UI-P-05 | Ending picture: share the crown |
+| UI-P-06 | Ending picture: break the crown |
 
 ## Used again, so not drawn: 172
 
