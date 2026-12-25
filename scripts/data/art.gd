@@ -11,6 +11,8 @@ static func codex(path: String) -> Texture2D:
 	return load(CODEX + path) as Texture2D if ResourceLoader.exists(CODEX + path) else null
 
 
+static var _crests := {}
+
 const DRAWN := 96  # the item pictures from this size on are painted ones
 
 
@@ -23,9 +25,16 @@ static func item_icon(id: String) -> Texture2D:
 	return painted if painted != null else own
 
 
+## Crests of the kingdom's lands, marks of what ails one, badges of the city and the guild.
+static func crest(id: String) -> Texture2D:
+	if not _crests.has(id):  # kept, or it is gone before the map is painted
+		_crests[id] = load("res://assets/ui/kingdom/crest_%s.png" % id)
+	return _crests[id]
+
+
 ## Painted art is shrunk smoothly; code-drawn pixel art stays crisp.
 static func filter_for(tex: Texture2D) -> CanvasItem.TextureFilter:
-	return CanvasItem.TEXTURE_FILTER_LINEAR if tex != null and (tex.resource_path.begins_with(CODEX) or tex.get_width() >= DRAWN) else CanvasItem.TEXTURE_FILTER_NEAREST
+	return CanvasItem.TEXTURE_FILTER_LINEAR if tex != null and (tex.resource_path.begins_with(CODEX) or tex.resource_path.contains("/ui/kingdom/") or tex.get_width() >= DRAWN) else CanvasItem.TEXTURE_FILTER_NEAREST
 
 
 ## The painted image for `path` if there is one, else the code-drawn assets/ui one.

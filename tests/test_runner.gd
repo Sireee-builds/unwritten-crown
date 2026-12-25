@@ -48,6 +48,11 @@ func _run() -> void:
 			print("%d passed, %d failed" % [_passed, _failed.size()])
 			get_tree().quit()
 			return
+		if "--kingdom" in OS.get_cmdline_user_args():
+			await _test_kingdom()
+			print("%d passed, %d failed" % [_passed, _failed.size()])
+			get_tree().quit()
+			return
 		if "--guide" in OS.get_cmdline_user_args():
 			await _test_visits()
 			print("%d passed, %d failed" % [_passed, _failed.size()])
@@ -108,6 +113,7 @@ func _run() -> void:
 	await _test_level_ten()
 	await _test_path_skills()
 	await _test_grown_looks()
+	await _test_kingdom()
 	await _test_begin_and_continue()
 	_clean()
 	print("\n%d passed, %d failed" % [_passed, _failed.size()])
@@ -2330,7 +2336,6 @@ func _test_east_road() -> void:
 	p.position = Vector2(world.size.x - 120.0, world.map.border[1])
 	p.use_test_input = true
 	p.test_input = Vector2.RIGHT
-	EventManager.set_flag(&"seen_the_border", false)
 	for i in 120:
 		await get_tree().physics_frame
 		if world.hud.is_modal():
@@ -2338,12 +2343,133 @@ func _test_east_road() -> void:
 	p.test_input = Vector2.ZERO
 	p.use_test_input = false
 	check(p.position.x > world.size.x - 62.0, "the player walks to the very edge (%d)" % int(p.position.x))
-	check(world.hud._dialogue.visible, "and there a word tells of the kingdom to come")
+	check(world.hud._dialogue.visible, "and there one is asked whether to go on to Valedorn")
 	check(world.area_at(p.position) == "The King's Border", "the place has a name")
 	world.hud.close_dialogue()
 	await _frames(20)
 	check(not world.hud.is_modal(), "which closes again")
 	p.position = world.home_spot
+
+
+## Over the border to Valedorn, across all of its lands, and home again.
+func _test_kingdom() -> void:
+	print("The kingdom")
+	TimeManager.minute_of_day = 10 * 60
+	EventManager.set_flag(&"seen_valedorn", false)
+	var world: Node = get_tree().current_scene
+	world.hud.close_dialogue()
+	var lone := ""
+	for id: String in GameData.item_ids():
+		if Art.item_icon(id) == null:
+			lone += id + " "
+	check(lone == "", "every item has its picture " + lone)
+	world.travel("kingdom")
+	await _new_map(world.get_instance_id())
+	world = get_tree().current_scene
+	check(world.map_id() == "kingdom", "the king's road leads to the kingdom")
+	check(world.player.position.distance_to(world.way_out().at) < 120.0 and world.area_at(world.player.position) == "To Ashbrook", "one comes in where the road does")
+	check(world.hud._dialogue.visible, "the first time a word is said about it")
+	world.hud.close_dialogue()
+	await _frames(10)
+	check(not world.hud.is_modal() and EventManager.get_flag(&"seen_valedorn"), "and only the first time")
+	check(get_tree().get_nodes_in_group("enemies").is_empty(), "no monsters live there yet")
+	var p: Player = world.player
+	check(world.is_walkable(world.home_spot), "the place one wakes up in is free")
+	var shut := ""
+	for a: Dictionary in world.map.areas:
+		var r := Rect2(a.rect[0], a.rect[1], a.rect[2], a.rect[3])
+		var free := 0
+		for i in 100:
+			free += int(world.is_walkable(r.position + r.size * Vector2(i % 10 + 0.5, i / 10 + 0.5) / 10.0))
+		if free < 25:
+			shut += "%s (%d) " % [a.name, free]
+	check(shut == "", "all places have room to stand " + shut)
+	# what stops the hero and what the map says about it are the same thing
+	var space: PhysicsDirectSpaceState2D = world.get_world_2d().direct_space_state
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var wrong := 0
+	var most := 0
+	var slowest := 0
+	for i in 40:
+		var at := Vector2(rng.randf_range(400, world.size.x - 400), rng.randf_range(300, world.size.y - 300))
+		var began := Time.get_ticks_usec()
+		world._place_player(at)
+		slowest = maxi(slowest, Time.get_ticks_usec() - began)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		most = maxi(most, world.entities.get_child_count())
+		for k in 30:
+			var q := PhysicsPointQueryParameters2D.new()
+			q.position = (at + Vector2(rng.randf_range(-300, 300), rng.randf_range(-170, 170))).snapped(Vector2(16, 16)) + Vector2(8, 8)
+			q.collision_mask = Combat.LAYER_WORLD | Combat.LAYER_WATER
+			var hit := not space.intersect_point(q, 1).is_empty()
+			wrong += int(hit and world.is_walkable(q.position))
+	check(wrong == 0, "nothing stands where the map says that it is free (%d)" % wrong)
+	check(most < 2500, "only what is near is there (%d things at most, %d ms to make the most of them)" % [most, slowest / 1000])
+	world._place_player(world.home_spot)
+	await _frames(60)
+	check(world.current_area == "Valedorn", "the city has its name")
+	p.use_test_input = true
+	p.test_input = Vector2.LEFT
+	var before: Vector2 = p.position
+	await _frames(150)
+	p.use_test_input = false
+	check(p.position.x < before.x - 60.0, "one walks out by the west gate (%d)" % int(before.x - p.position.x))
+	# over the toll bridge, whose rails hold
+	world._place_player(Vector2(3270, 4735))
+	await _frames(5)
+	p.use_test_input = true
+	p.test_input = Vector2.RIGHT
+	for i in 400:
+		await get_tree().physics_frame
+		if p.position.x > 3640.0:
+			break
+	check(p.position.x > 3640.0, "one walks over the toll bridge (%d)" % int(p.position.x))
+	p.position = Vector2(3450, 4735)
+	p.test_input = Vector2.DOWN
+	await _frames(60)
+	var low: float = p.position.y
+	p.test_input = Vector2.UP
+	await _frames(90)
+	p.use_test_input = false
+	check(low < 4770.0 and p.position.y > 4695.0, "and does not fall into the water (%d to %d)" % [int(p.position.y), int(low)])
+	world.wait_for_morning()
+	await _frames(20)
+	check(world.gates.gates.is_empty(), "a night in the city goes by")
+	world.save_to(1)
+	check(GameManager.character.map == "kingdom" and SceneManager.world_path() == SceneManager.MAPS.kingdom, "a saved hero wakes up in the kingdom")
+	world.hud.toggle_map()
+	await _frames(3)
+	check(world.hud.is_modal(), "the map of the kingdom opens")
+	world.hud.toggle_map()
+	await _frames(3)
+	world._place_player(world.way_out().at + Vector2(80, 0))
+	await _frames(10)
+	p = world.player
+	p.use_test_input = true
+	p.test_input = Vector2.LEFT
+	for i in 160:
+		await get_tree().physics_frame
+		if world.hud.is_modal():
+			break
+	p.use_test_input = false
+	check(world.hud._dialogue.visible, "at the end of the road one is asked whether to go home")
+	world.hud.close_dialogue()
+	world.travel("greenfield")
+	await _new_map(world.get_instance_id())
+	world = get_tree().current_scene
+	check(world.map_id() == "greenfield" and world.area_at(world.player.position) == "The King's Border", "and comes out at the border of Greenfield")
+	check(not world.hud.is_modal(), "without being asked again at once")
+	world.player.position = world.home_spot
+
+
+func _new_map(old: int) -> void:
+	for i in 1200:
+		await get_tree().process_frame
+		var now := get_tree().current_scene
+		if now != null and now.get_instance_id() != old and not SceneManager.is_transitioning():
+			return
 
 
 ## Walking to quests by themself, and the first lesson.

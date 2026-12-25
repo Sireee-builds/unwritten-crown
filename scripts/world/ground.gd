@@ -17,6 +17,11 @@ static var _pictures: Array[Image] = []
 var _pieces := []  # [sprite, its place on the map, file]
 
 
+## Gives the memory back when the hero leaves for the kingdom.
+static func drop() -> void:
+	_layers = null
+
+
 ## Makes one more texture ready. True when all are there.
 static func prepare() -> bool:
 	if _layers != null:

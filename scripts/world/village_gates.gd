@@ -146,6 +146,8 @@ func _is_clear(g: Dictionary) -> bool:
 
 
 func _process(_delta: float) -> void:
+	if gates.is_empty():
+		return
 	var now := TimeManager.minute_of_day
 	if now != _minute:
 		var was := _minute

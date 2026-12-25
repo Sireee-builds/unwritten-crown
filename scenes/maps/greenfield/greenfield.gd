@@ -58,6 +58,7 @@ var rooms: Interiors
 var indoors := ""  # the room the player is in, "" outside
 var _door_spot := Vector2.ZERO  # where they came in from
 var _moving := false
+var _asked := true  # at the end of the road; not again before the hero has gone from there
 
 var _blocked := PackedByteArray()
 var _gw := 0
@@ -100,7 +101,7 @@ func _ready() -> void:
 	fx_layer.name = "Effects"
 	fx_layer.z_index = 10
 	add_child(fx_layer)
-	entities.add_child(BorderSpot.new(Vector2(size.x - 34.0, map.border[1])))
+	entities.add_child(BorderSpot.new(Vector2(size.x - 34.0, map.border[1]), "Valedorn"))
 	_build_collision()
 	_build_trails()
 	_build_props()
@@ -143,6 +144,10 @@ func _ready() -> void:
 		hud.toast("Welcome back, %s." % GameManager.character.get("name", "traveller"))
 	if player.rig.is_hero() and not player.rig.is_caster() and not InputManager.touch:
 		hud.toast("Press T to try other weapons.")
+
+
+func map_id() -> String:
+	return "greenfield"
 
 
 func _intro_pages() -> Array:
@@ -340,6 +345,8 @@ func may_plan() -> bool:
 ## Empty when there is none.
 func trail(from: Vector2, to: Vector2, broad: bool) -> PackedVector2Array:
 	_trail_frame = Engine.get_physics_frames()
+	if _trails.is_empty():  # a map without beasts
+		return PackedVector2Array()
 	for grid in [_trails[1], _trails[0]] if broad else [_trails[0]]:
 		var points: PackedVector2Array = grid.get_point_path(_free_cell(grid, from), _free_cell(grid, to))
 		if not points.is_empty():
@@ -426,6 +433,14 @@ func cover(s: Sprite2D, rect: Rect2) -> void:
 	_tall[key].append([s, rect, s.position.y])
 
 
+## Nothing in this part of the map is there any longer.
+func uncover(part: Rect2) -> void:
+	for y in range(int(part.position.y / 256.0), int(ceil(part.end.y / 256.0))):
+		for x in range(int(part.position.x / 256.0), int(ceil(part.end.x / 256.0))):
+			_tall.erase(Vector2i(x, y))
+	_faded = _faded.filter(func(s: Variant) -> bool: return is_instance_valid(s) and not s.is_queued_for_deletion())
+
+
 func _build_interiors() -> void:
 	rooms = Interiors.new()
 	rooms.name = "Interiors"
@@ -494,8 +509,8 @@ func _bucket(p: Vector2) -> Vector2i:
 	return Vector2i(int(p.x / 256.0), int(p.y / 256.0))
 
 
-## A warm pool of light, seen only after dark. `reach` 1 is a street lamp.
-func _add_lamp(at: Vector2, reach := 1.0, power := 1.0) -> PointLight2D:
+## A round light, bright in the middle.
+func glow_texture() -> GradientTexture2D:
 	if _glow_tex == null:
 		var g := Gradient.new()  # bright in the middle, then a long soft edge
 		g.set_color(0, Color(1, 1, 1, 1))
@@ -510,8 +525,13 @@ func _add_lamp(at: Vector2, reach := 1.0, power := 1.0) -> PointLight2D:
 		_glow_tex.fill_to = Vector2(1.0, 0.5)
 		_glow_tex.width = 256
 		_glow_tex.height = 256
+	return _glow_tex
+
+
+## A warm pool of light, seen only after dark. `reach` 1 is a street lamp.
+func _add_lamp(at: Vector2, reach := 1.0, power := 1.0) -> PointLight2D:
 	var light := PointLight2D.new()
-	light.texture = _glow_tex
+	light.texture = glow_texture()
 	light.texture_scale = 1.35 * reach
 	light.color = LAMP_LIGHT
 	light.position = at
@@ -587,12 +607,16 @@ func _build_player() -> void:
 	player = Player.new()
 	player.world = self
 	var start := Vector2(map.player_start[0], map.player_start[1])
+	if GameManager.character.get("came_by_road", false):
+		start = _road_end()
+	GameManager.character.erase("came_by_road")
 	var ch := GameManager.character
 	var saved: Array = ch.get("position", [])
-	if ch.get("map", "") == "greenfield" and saved.size() == 2 and is_walkable(Vector2(saved[0], saved[1])):
+	if ch.get("map", "greenfield") == map_id() and saved.size() == 2 and is_walkable(Vector2(saved[0], saved[1])):
 		start = Vector2(saved[0], saved[1])
 	if home_spot == Vector2.ZERO:
 		home_spot = start
+	_asked = start.distance_to(way_out().at) < 28.0
 	player.position = start
 	player.died.connect(_on_player_died)
 	entities.add_child(player)
@@ -606,6 +630,11 @@ func _build_player() -> void:
 	add_child(camera)
 	camera.make_current()
 	camera.reset_smoothing()
+
+
+## Where one stands after coming from the other map.
+func _road_end() -> Vector2:
+	return Vector2(size.x - 110.0, map.border[1])
 
 
 func _build_atmosphere() -> void:
@@ -639,7 +668,7 @@ func _build_atmosphere() -> void:
 
 func _on_period(period: TimeManager.Period) -> void:
 	if indoors == "" and period == TimeManager.Period.NIGHT:
-		hud.toast("Night falls. Lamps are lit in Ashbrook.")
+		hud.toast("Night falls. Lamps are lit in %s." % ("Ashbrook" if map_id() == "greenfield" else "Valedorn"))
 
 
 ## Colours the world for the time of day, and lights the lamps after dark.
@@ -748,24 +777,45 @@ func _update_area(initial: bool) -> void:
 		return
 	current_area = name
 	QuestManager.record("visit", name)
+	if name == "The King's Border":
+		GameParts.fetch_kingdom()
 	if not initial:
 		hud.show_area(name)
 
 
-## The first time the hero stands where the king's road leaves the map.
+## Where the king's road leaves the map, and where it goes on.
+func way_out() -> Dictionary:
+	return {"at": Vector2(size.x - 34.0, map.border[1]), "to": "kingdom"}
+
+
+## Whoever walks to the end of the road is asked whether to go on.
 func _at_the_edge() -> void:
-	if indoors == "" and player.position.x > size.x - 60.0 and absf(player.position.y - float(map.border[1])) < 90.0 \
-			and not hud.is_modal() and not EventManager.get_flag(&"seen_the_border"):
-		EventManager.set_flag(&"seen_the_border")
-		hud.tell_of_the_border()
+	var there: bool = indoors == "" and player.position.distance_to(way_out().at) < 28.0
+	if there and not _asked and not hud.is_modal() and not _moving:
+		hud.ask_to_travel(way_out().to)
+	_asked = there
 
 
-## Where the king's road leaves the map: a word on what lies beyond.
+## Leaves for another map. The hero comes in where the road does.
+func travel(to: String) -> void:
+	if _moving or not SceneManager.MAPS.has(to):
+		return
+	_moving = true
+	GameManager.character["map"] = to
+	GameManager.character["position"] = []
+	GameManager.character["came_by_road"] = true
+	SceneManager.change_scene(SceneManager.world_path())
+
+
+## Where the king's road leaves the map: the way to the other one.
 class BorderSpot:
 	extends Node2D
 
-	func _init(at: Vector2) -> void:
+	var _prompt := ""
+
+	func _init(at: Vector2, prompt: String) -> void:
 		position = at
+		_prompt = prompt
 
 	func _ready() -> void:
 		add_to_group("interactable")
@@ -774,13 +824,13 @@ class BorderSpot:
 		return global_position
 
 	func interact_prompt() -> String:
-		return "Valedorn"
+		return _prompt
 
 	func can_interact() -> bool:
 		return true
 
 	func interact(w: Node) -> void:
-		w.hud.tell_of_the_border()
+		w.hud.ask_to_travel(w.way_out().to)
 
 
 func area_at(p: Vector2) -> String:
@@ -931,18 +981,20 @@ func return_home() -> bool:
 ## Sitting out the night in front of the gate: the time passes, wounds stay.
 func wait_for_morning() -> void:
 	TimeManager.sleep()
-	collectors.slept()
+	if collectors != null:
+		collectors.slept()
 
 
 func rest() -> void:
 	TimeManager.sleep()
-	collectors.slept()
+	if collectors != null:
+		collectors.slept()
 	player.revive()
 
 
 func save_to(slot: int) -> bool:
 	var at := map_position() + (Vector2(0, 8) if indoors != "" else Vector2.ZERO)
 	GameManager.character["position"] = [roundf(at.x), roundf(at.y)]
-	GameManager.character["map"] = "greenfield"
+	GameManager.character["map"] = map_id()
 	GameManager.character["location"] = current_area
 	return GameManager.save_to_slot(slot)

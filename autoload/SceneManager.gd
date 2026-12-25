@@ -12,6 +12,7 @@ const SETTINGS := "res://scenes/ui/settings_menu.tscn"
 const CREDITS := "res://scenes/ui/credits.tscn"
 ## Where a new or loaded game begins: the open map around Ashbrook.
 const WORLD := "res://scenes/maps/greenfield/greenfield.tscn"
+const MAPS := {"greenfield": WORLD, "kingdom": "res://scenes/maps/kingdom/kingdom.tscn"}
 
 const FADE_TIME := 0.35
 
@@ -50,6 +51,11 @@ func _input(event: InputEvent) -> void:
 		_quiet_until = maxi(_quiet_until, Time.get_ticks_msec() + 350)
 
 
+## The map the hero is on.
+func world_path() -> String:
+	return MAPS.get(GameManager.character.get("map", "greenfield"), WORLD)
+
+
 func is_transitioning() -> bool:
 	return _busy
 
@@ -72,9 +78,13 @@ func change_scene(path: String, fade_time := FADE_TIME) -> bool:
 	_fade.mouse_filter = Control.MOUSE_FILTER_STOP
 	await _tween_fade(1.0, fade_time)
 	var loading: LoadingScreen = null
-	if path == WORLD:
+	if path in MAPS.values():
 		loading = LoadingScreen.new()
 		add_child(loading)
+		var old := get_tree().current_scene
+		if old != null and old.scene_file_path in MAPS.values() and old.scene_file_path != path:
+			get_tree().current_scene = null  # a phone has no room for two maps
+			old.queue_free()
 		await loading.run()
 	var err := get_tree().change_scene_to_file(path)
 	if err != OK:

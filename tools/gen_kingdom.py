@@ -74,7 +74,7 @@ SOLID = {
     "giant_ribcage": [("rect", -80, -34, 160, 28)], "weapon_heap": [("rect", -34, -20, 68, 17)], "flame_throne": [("rect", -52, -40, 104, 36)],
     "stone_hand": [("rect", -46, -30, 92, 26)], "dungeon_door": [("rect", -36, -26, 72, 22)], "sarcophagus": [("rect", -42, -26, 84, 22)],
     "forgotten_throne": [("rect", -48, -38, 96, 34)], "demon_portal": [("rect", -52, -30, 104, 26)], "fire_cauldron": [("rect", -44, -34, 88, 30)],
-    "fountain": [("circle", 29, -24)], "brazier": [("circle", 9, -6)], "royal_banner": [("circle", 5, -3)], "orc_banner": [("circle", 5, -3)],
+    "fountain": [("rect", -50, -46, 100, 42)], "brazier": [("circle", 9, -6)], "royal_banner": [("circle", 5, -3)], "orc_banner": [("circle", 5, -3)],
     "bandit_banner": [("circle", 5, -3)], "city_tower": [("rect", -28, -24, 56, 23)], "watermill": [("rect", -66, -64, 120, 58)],
     "cliff_wall": [("rect", -96, -158, 192, 154)], "cliff_corner": [("rect", -52, -150, 90, 146)],
     "city_wall_h": [], "city_wall_v": [], "city_gate": [("rect", -108, -20, 75, 19), ("rect", 33, -20, 75, 19)],

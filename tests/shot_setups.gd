@@ -2037,9 +2037,8 @@ func before_world_roadend() -> void:
 
 func world_roadend(scene: Node) -> void:
 	_go(scene, Vector2(6850, 2080))
-	EventManager.set_flag(&"seen_the_border")
 	scene.hud.visible = true
-	scene.hud.tell_of_the_border()
+	scene.hud.ask_to_travel("kingdom")
 
 
 ## The end of the king's road, with the tax collectors on it.
@@ -2050,7 +2049,6 @@ func before_world_border() -> void:
 func world_border(scene: Node) -> void:
 	_go(scene, Vector2(6660, 2110))
 	scene.hud.visible = true
-	EventManager.set_flag(&"seen_the_border")
 	var c: TaxParty = scene.collectors
 	c.arrive()
 	for i in 3:
@@ -2146,3 +2144,207 @@ func world_last(scene: Node) -> void:
 	scene.hud._journal.tab = 1
 	scene.hud._journal.selected = &"k09_the_unwritten_crown"
 	scene.hud._journal._rebuild()
+
+
+## The kingdom of Valedorn at eight places.
+func _kingdom(scene: Node, at: Vector2) -> void:
+	EventManager.set_flag(&"seen_valedorn")
+	scene.hud.close_dialogue()
+	scene._place_player(at)
+	scene.hud.visible = true
+
+
+func before_world_k_west() -> void:
+	_teen()
+	GameManager.character["map"] = "kingdom"
+
+
+func before_world_k_market() -> void:
+	before_world_k_west()
+
+
+func before_world_k_castle() -> void:
+	before_world_k_west()
+
+
+func before_world_k_lava() -> void:
+	before_world_k_west()
+
+
+func before_world_k_ridge() -> void:
+	before_world_k_west()
+
+
+func before_world_k_fen() -> void:
+	before_world_k_west()
+
+
+func before_world_k_crown() -> void:
+	before_world_k_west()
+
+
+func before_world_k_night() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 22 * 60
+
+
+func before_world_k_map() -> void:
+	before_world_k_west()
+
+
+func before_world_k_gate() -> void:
+	before_world_k_west()
+
+
+func world_k_west(scene: Node) -> void:
+	_kingdom(scene, scene._road_end())
+
+
+func world_k_gate(scene: Node) -> void:
+	_kingdom(scene, Vector2(4330, 4800))
+
+
+func world_k_market(scene: Node) -> void:
+	_kingdom(scene, Vector2(5600, 4900))
+
+
+func world_k_castle(scene: Node) -> void:
+	_kingdom(scene, Vector2(5600, 4330))
+
+
+func world_k_night(scene: Node) -> void:
+	_kingdom(scene, Vector2(5600, 4800))
+
+
+func world_k_lava(scene: Node) -> void:
+	_kingdom(scene, Vector2(4460, 700))
+
+
+func world_k_ridge(scene: Node) -> void:
+	_kingdom(scene, Vector2(5650, 2250))
+
+
+func world_k_fen(scene: Node) -> void:
+	_kingdom(scene, Vector2(5650, 7520))
+
+
+func world_k_crown(scene: Node) -> void:
+	_kingdom(scene, Vector2(9820, 7220))
+
+
+func world_k_map(scene: Node) -> void:
+	_kingdom(scene, Vector2(5600, 4800))
+	scene.hud.toggle_map()
+
+
+func before_world_k_fall() -> void:
+	before_world_k_west()
+
+
+func world_k_fall(scene: Node) -> void:
+	_kingdom(scene, Vector2(11600, 1640))
+	scene.hud.visible = false
+
+
+func before_world_k_stairs() -> void:
+	before_world_k_west()
+
+
+func world_k_stairs(scene: Node) -> void:
+	_kingdom(scene, Vector2(8400, 4400))
+
+
+func before_world_k_bridge() -> void:
+	before_world_k_west()
+
+
+func world_k_bridge(scene: Node) -> void:
+	_kingdom(scene, Vector2(3480, 4741))
+	scene.hud.visible = false
+
+
+func before_world_k_thicket() -> void:
+	before_world_k_west()
+
+
+func world_k_thicket(scene: Node) -> void:
+	_kingdom(scene, Vector2(2500, 3000))
+
+
+func before_world_k_camp() -> void:
+	before_world_k_west()
+
+
+func world_k_camp(scene: Node) -> void:
+	_kingdom(scene, Vector2(11000, 4500))
+
+
+func before_world_k_ruin() -> void:
+	before_world_k_west()
+
+
+func world_k_ruin(scene: Node) -> void:
+	_kingdom(scene, Vector2(11050, 8480))
+
+
+func before_world_k_h1() -> void:
+	before_world_k_west()
+
+
+func world_k_h1(scene: Node) -> void:
+	_kingdom(scene, Vector2(4900, 4900))
+	scene.hud.visible = false
+
+
+func before_world_k_h2() -> void:
+	before_world_k_west()
+
+
+func world_k_h2(scene: Node) -> void:
+	_kingdom(scene, Vector2(6150, 4900))
+	scene.hud.visible = false
+
+
+func before_world_k_h3() -> void:
+	before_world_k_west()
+
+
+func world_k_h3(scene: Node) -> void:
+	_kingdom(scene, Vector2(5150, 5330))
+	scene.hud.visible = false
+
+
+func before_world_k_h4() -> void:
+	before_world_k_west()
+
+
+func world_k_h4(scene: Node) -> void:
+	_kingdom(scene, Vector2(6500, 5250))
+	scene.hud.visible = false
+
+
+func before_world_k_h5() -> void:
+	before_world_k_west()
+
+
+func world_k_h5(scene: Node) -> void:
+	_kingdom(scene, Vector2(5000, 4600))
+	scene.hud.visible = false
+
+
+func before_world_k_h6() -> void:
+	before_world_k_west()
+
+
+func world_k_h6(scene: Node) -> void:
+	_kingdom(scene, Vector2(4000, 4750))
+	scene.hud.visible = false
+
+
+func before_world_k_fall2() -> void:
+	before_world_k_west()
+
+
+func world_k_fall2(scene: Node) -> void:
+	_kingdom(scene, Vector2(11640, 2820))
+	scene.hud.visible = false

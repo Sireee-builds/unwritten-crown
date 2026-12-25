@@ -182,5 +182,5 @@ static func item_name(item_id: String) -> String:
 	return str(item(item_id).get("name", item_id.capitalize()))
 
 
-static func world_map() -> Dictionary:
-	return load_json(GREENFIELD_PATH)
+static func world_map(id := "greenfield") -> Dictionary:
+	return load_json(GREENFIELD_PATH.replace("greenfield", id))

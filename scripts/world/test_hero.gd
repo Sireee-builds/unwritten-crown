@@ -35,6 +35,9 @@ static func grow() -> void:
 			_:
 				InventoryManager.add_item(StringName(id), ALREADY)
 	take_path("archmage")
+	GameManager.character["map"] = "kingdom" if "--in-kingdom" in OS.get_cmdline_user_args() else "greenfield"
+	if GameManager.character.map == "greenfield":
+		GameManager.character["position"] = [6480, 2085]  # close to the road to Valedorn
 
 
 ## All skills of a path, the best things to wear for it, and its last look.

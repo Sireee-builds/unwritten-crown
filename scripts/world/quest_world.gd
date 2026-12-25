@@ -49,8 +49,15 @@ func _process(_delta: float) -> void:
 	_night.clear()
 
 
+## Whether this quest is played on the map the hero is on.
+func here(def: Dictionary) -> bool:
+	return ("kingdom" if def.has("land") else "greenfield") == world.map_id()
+
+
 func _populate(id: StringName, only_night := false) -> void:
 	var def := QuestManager.definition(id)
+	if not here(def):
+		return
 	for s: Dictionary in def.get("spawns", []):
 		var by_night: bool = s.get("night", false)
 		if (by_night and not _dark) or (only_night and not by_night):
@@ -80,6 +87,8 @@ func _beaten(id: StringName, tag: String) -> bool:
 func _refresh_spots() -> void:
 	var wanted := {}
 	for id in QuestManager.ids_in_state(QuestManager.State.ACTIVE):
+		if not here(QuestManager.definition(id)):
+			continue
 		var objectives: Array = QuestManager.definition(id).get("objectives", [])
 		for i in objectives.size():
 			var goal: Dictionary = objectives[i]
@@ -111,6 +120,8 @@ func places() -> Array[Vector2]:
 		if QuestManager.is_ready(id):
 			continue
 		var def := QuestManager.definition(id)
+		if not here(def):
+			continue
 		var objectives: Array = def.get("objectives", [])
 		for i in objectives.size():
 			if QuestManager.is_met(id, i):

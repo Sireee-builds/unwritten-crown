@@ -9,15 +9,16 @@ import os
 import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FOLDERS = ["assets/environments/greenfield", "assets/environments/greenfield/props", "assets/codex/furniture",
-           "assets/codex/interiors", "assets/codex/menu", "assets/codex/menu_anim", "assets/codex/logo", "assets/codex/portraits", "assets/fx", "assets/ui/touch"]
+FOLDERS = ["assets/environments/greenfield", "assets/environments/greenfield/props", "assets/environments/kingdom", "assets/environments/kingdom/props", "assets/environments/kingdom/flow",
+           "assets/codex/furniture",
+           "assets/codex/interiors", "assets/codex/menu", "assets/codex/menu_anim", "assets/codex/logo", "assets/codex/portraits", "assets/fx", "assets/ui/touch", "assets/ui/kingdom"]
 KEEP = ("dot.png", "shadow.png", "loading.png")
 
 
 def main():
     n = 0
     for folder in FOLDERS:
-        for path in glob.glob(os.path.join(ROOT, folder, "*map.png.import" if folder.endswith("greenfield") else "*.png.import")):
+        for path in glob.glob(os.path.join(ROOT, folder, "*map.png.import" if folder.endswith(("greenfield", "kingdom")) else "*.png.import")):
             if os.path.basename(path)[:-7] in KEEP:
                 continue
             text = open(path).read()

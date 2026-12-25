@@ -24,6 +24,7 @@ ABOUT = ("A 2D dark fantasy action RPG in your browser, on a computer or a phone
 
 SHIM = open(os.path.join(HERE, "web", "parts.js")).read()
 GROWN = re.compile(r"assets/hero/(archmage20|necromancer20|sage|sovereign|sage50|sovereign50)_(boy|girl)/")
+KINGDOM = re.compile(r"assets/environments/kingdom/")
 WORLD_PART = 8 * 1024 * 1024  # each is unpacked by itself, so a lost one is cheap to fetch again
 
 
@@ -68,25 +69,27 @@ def write_pck(files, head):
 
 
 def split(data):
-    """Three packs: all that is small or needed before the world, the clothes of grown heroes, and the rest."""
+    """Four packs: all that is small or needed before the world, the rest, the clothes of grown heroes, and the kingdom."""
     menu = set(json.load(open(os.path.join(HERE, "data", "loading.json")))["menu"])
     files, head = read_pck(data)
-    first, grown = set(), set()
+    first, grown, kingdom = set(), set(), set()
     for path, body, _ in files:
         if path.endswith(".import") and path[:-7].replace("res://", "") in {m[6:] for m in menu}:
             first |= set(re.findall(r"res://(\.godot/imported/[^\"\]]+)", body.decode()))
         elif path.endswith(".import") and GROWN.match(path.replace("res://", "")):
             grown |= set(re.findall(r"res://(\.godot/imported/[^\"\]]+)", body.decode()))
-    one, two, three = [], [], []
+        elif path.endswith(".import") and KINGDOM.match(path.replace("res://", "")):
+            kingdom |= set(re.findall(r"res://(\.godot/imported/[^\"\]]+)", body.decode()))
+    one, two, three, four = [], [], [], []
     for f in files:
         name = f[0].replace("res://", "")
         if name.endswith(".oggvorbisstr") and "theme_" in name:
             continue  # the page plays these
         assert not name.startswith("build/"), name
         late = name.endswith(".dat") or (name.startswith(".godot/imported/") and name not in first)
-        (three if name in grown else two if late else one).append(f)
-    assert len(first) > 80 and len(two) > 300 and len(three) >= 12, (len(first), len(two), len(three))
-    return write_pck(one, head), write_pck(two, head), write_pck(three, head)
+        (four if name in kingdom or (late and KINGDOM.match(name)) or name == "data/maps/kingdom.json" else three if name in grown else two if late else one).append(f)
+    assert len(first) > 80 and len(two) > 300 and len(three) >= 12 and len(four) > 400, (len(first), len(two), len(three), len(four))
+    return tuple(write_pck(lot, head) for lot in (one, two, three, four))
 
 
 def song(path):
@@ -108,14 +111,15 @@ def main(src, out):
         to = "data/%s.%s" % (hashlib.sha256(data).hexdigest()[:20], kind)
         open(os.path.join(out, to), "wb").write(data)
         return to
-    first, world, grown = split(open(os.path.join(src, "index.pck"), "rb").read())
-    for name, data in (("first.pck", first), ("world.pck", world), ("grown.pck", grown)):  # to try them out: see tests/menu_tour.gd
+    first, world, grown, kingdom = split(open(os.path.join(src, "index.pck"), "rb").read())
+    for name, data in (("first.pck", first), ("world.pck", world), ("grown.pck", grown), ("kingdom.pck", kingdom)):  # to try them out: see tests/menu_tour.gd
         open(os.path.join(os.path.dirname(out.rstrip("/")), name), "wb").write(data)
-    plan = {"first": {}, "world": {"size": len(world), "parts": []}, "grown": {"size": len(grown), "parts": []}, "music": {}}
+    plan = {"first": {}, "world": {"size": len(world), "parts": []}, "grown": {"size": len(grown), "parts": []},
+            "kingdom": {"size": len(kingdom), "parts": []}, "music": {}}
     for name, data in (("index.wasm", open(os.path.join(src, "index.wasm"), "rb").read()), ("index.pck", first)):
         tight = gzip.compress(data, 9, mtime=0)
         plan["first"][name] = {"file": put(tight, "bin"), "size": len(tight)}
-    for lot, data, at in [(lot, data, at) for lot, data in (("world", world), ("grown", grown)) for at in range(0, len(data), WORLD_PART)]:
+    for lot, data, at in [(lot, data, at) for lot, data in (("world", world), ("grown", grown), ("kingdom", kingdom)) for at in range(0, len(data), WORLD_PART)]:
         tight = gzip.compress(data[at:at + WORLD_PART], 9, mtime=0)
         plan[lot]["parts"].append({"file": put(tight, "bin"), "size": len(tight), "at": at})
     for n in ("theme_1", "theme_2"):
@@ -145,8 +149,8 @@ def main(src, out):
                    {"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]}]},
               open(os.path.join(out, "vercel.json"), "w"), indent=2)
     total = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(out) for f in fs)
-    print("%.1f MB in %s: %.1f to the title, then %.1f for the world, %.1f for grown heroes" % (total / 1e6, out,
-          sum(f["size"] for f in plan["first"].values()) / 1e6, *(sum(p["size"] for p in plan[lot]["parts"]) / 1e6 for lot in ("world", "grown"))))
+    print("%.1f MB in %s: %.1f to the title, then %.1f for the world, %.1f for grown heroes, %.1f for the kingdom" % (total / 1e6, out,
+          sum(f["size"] for f in plan["first"].values()) / 1e6, *(sum(p["size"] for p in plan[lot]["parts"]) / 1e6 for lot in ("world", "grown", "kingdom"))))
 
 
 main(*sys.argv[1:3])

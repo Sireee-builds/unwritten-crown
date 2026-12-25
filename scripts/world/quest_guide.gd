@@ -207,6 +207,8 @@ func _door_of(who: Npc) -> HouseDoor:
 func find_goal(id: StringName) -> Dictionary:
 	var def := QuestManager.definition(id)
 	var goal := {}
+	if not world.quests.here(def):  # it is played on the other map: to the end of the road
+		return {"at": world.way_out().at, "reach": 20.0, "act": "road"}
 	if QuestManager.state(id) == QuestManager.State.ACTIVE and not QuestManager.is_ready(id):
 		var why := ""
 		var objectives: Array = def.objectives

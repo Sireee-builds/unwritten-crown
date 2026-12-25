@@ -42,14 +42,14 @@ func begin_story(new_character: Dictionary) -> void:
 		TestHero.grow()
 	EventManager.set_flag(&"prologue_started")
 	story_started.emit()
-	SceneManager.change_scene(SceneManager.WORLD)
+	SceneManager.change_scene(SceneManager.world_path())
 
 
 ## Loads a slot and enters the world. Returns "" or a player-facing error.
 func continue_from_slot(from: int) -> String:
 	var error := load_from_slot(from)
 	if error == "":
-		SceneManager.change_scene(SceneManager.WORLD)
+		SceneManager.change_scene(SceneManager.world_path())
 	return error
 
 

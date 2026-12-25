@@ -683,7 +683,7 @@ def city(t, rng):
     for s in (-1, 1):
         t.put("castle_wing", SOUTH + s * 300, 2032, flip=s > 0), t.put("castle_wing", SOUTH + s * 470, 2016, flip=s > 0)
         t.put("royal_banner", SOUTH + s * 90, 2070), t.put("royal_banner", SOUTH + s * 140, KY + 30), t.put("brazier", SOUTH + s * 58, 2080), t.put("brazier", SOUTH + s * 92, KY + 36)
-        t.put("fountain", SOUTH + s * 210, 2170), t.put("king_statue", SOUTH + s * 120, 2260), t.put("lamp", SOUTH + s * 300, 2130), t.put("lamp", SOUTH + s * 300, 2240)
+        t.put("fountain", SOUTH + s * 232, 2170), t.put("king_statue", SOUTH + s * 120, 2260), t.put("lamp", SOUTH + s * 300, 2130), t.put("lamp", SOUTH + s * 300, 2240)
         for row, y in enumerate((2140, 2200, 2260)):
             for i in range(2):
                 t.put("hedge", SOUTH + s * (400 + i * 84), y, keep=False)
@@ -696,7 +696,6 @@ def city(t, rng):
     person(t, "king", SOUTH, 2190), person(t, "advisor", SOUTH + 34, 2196), person(t, "guard_captain", SOUTH - 34, 2200)
     # the market
     t.put("fountain", SOUTH, 2820)
-    t.put("fountain", SOUTH, 2820, k=1.0) if False else None
     for s in (-1, 1):
         for i, x in enumerate((130, 262)):
             t.put("market_stall_%d" % (1 + i % 2), SOUTH + s * x, 2740, flip=s > 0), t.put("market_stall_%d" % (2 - i % 2), SOUTH + s * x, 2920, flip=s < 0)
@@ -797,7 +796,8 @@ def cliffs(t, rng):
 def fire_and_water(t, rng):
     for x, y, half in FALLS:
         t.all.append((-1, y + 1, x, "~fall:%d" % half, (1, 1, 1), False, 1.0))
-        t.all.append((0, y + 9, x, "~foam:%d" % half, (1, 1, 1), False, 1.0))
+        for s, a in ((-1, "snow_rocks"), (1, "boulders")):  # wet stones at both sides of the foot
+            t.put(a if y < 2000 else "boulders", x + s * (half + 34), y + 16, flip=s > 0, keep=False, k=0.55)
         t.block(x, y - 60, 70), t.block(x, y + 20, 60)
     spots = []
     for x, y, rx, ry in LAVA_LAKES:
@@ -862,7 +862,7 @@ def places(t, rng):
         person(t, "city_man", x - 40, y + 26), person(t, "market_woman", x - 190 * s, y + 30, 2)
         for k in range(8):
             t.put("fence_h", x - 128 + k * 32, y + 100, keep=False)
-    many(None, ("windmill", 1130, 1120), ("windmill", 1800, 1180), ("windmill", 1160, 1700), ("windmill", 1120, 5560), ("windmill", 1900, 5120), ("watermill", 3196, 2440), ("toll_gate", 3180, WAY - 36), ("lamp", 3270, WAY - 44), ("lamp", 3640, WAY - 44), ("royal_banner", 3300, WAY - 46), ("royal_banner", 3610, WAY - 46),
+    many(None, ("windmill", 1130, 1120), ("windmill", 1800, 1180), ("windmill", 1160, 1700), ("windmill", 1120, 5560), ("windmill", 1900, 5120), ("watermill", 3196, 2440), ("toll_gate", 3180, WAY - 36), ("lamp", 3270, WAY - 44), ("lamp", 3640, WAY - 44),
          ("signpost", 1590, 3990), ("shrine", 420, 3930), ("milestone", 130, 3990), ("market_stall_1", 3960, WAY - 62), ("town_house_red", 4160, WAY - 190), ("town_house_small", 3860, WAY - 210), ("town_house_straw", 4170, WAY + 230), ("town_house_small", 3900, WAY + 240), ("well", 4040, WAY + 150), ("trader_wagon_shop", 2620, WAY - 50), ("trader_horse_stands", 2556, WAY - 50),
          ("town_house_straw", 1840, 3720), ("town_house_red", 2060, 3700), ("town_house_small", 1760, 3890), ("well", 1950, 3850), ("bench", 2090, 3790))
     P("trader", 2650, WAY - 22), P("city_woman", 2690, WAY - 14, 2, True), P("gate_guard_west", 3240, WAY + 40), P("old_city_man", 1990, 3790), P("city_woman_b", 1890, 3860)

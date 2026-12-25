@@ -132,6 +132,61 @@ for id, name, price, desc, art in (
     ("ancient_beast_fang", "Ancient Beast Fang", 200, "Proof that the old beast is gone.", "a huge curved ivory fang bound with a dark leather cord"),
 ):
     add(id, name, "material", price, desc, art)
+# What the creatures of the kingdom drop, land by land, and what grows and lies there.
+# Painted by Codex (codex-assets-batch6, icons/); "art" is only for those from PixelLab.
+for id, name, price, desc in (
+    # Royal Fields
+    ("hound_fang", "Hound Fang", 30, "The collar says he was called Biscuit."),
+    ("bandit_purse", "Bandit's Purse", 36, "Somebody else's money, twice over."),
+    ("bent_arrowheads", "Bent Arrowheads", 32, "They hit something harder than they were."),
+    ("hammer_head", "Cracked Hammer Head", 40, "It broke on the last door but one."),
+    ("cursed_straw", "Cursed Straw", 38, "Put it down, and it is a little closer in the morning."),
+    ("royal_seal", "Stolen Royal Seal", 220, "With this, anybody's toll was the king's toll."),
+    ("captains_blade", "The Captain's Broken Blade", 260, "The wolf on it is still looking for the other half."),
+    # Ironridge
+    ("beetle_shell", "Crystal Beetle Shell", 46, "Smiths pay for it. Jewellers pay more."),
+    ("thick_pelt", "Thick Winter Pelt", 48, "Two winters thick."),
+    ("orc_tooth", "Orc Tusk", 52, "The ring means that he had won before."),
+    ("shaman_charm", "Shaman's Charm", 58, "It hums when snow is coming."),
+    ("troll_hide", "Troll Hide", 60, "Still growing moss. Still growing."),
+    ("captains_emblem", "Ironridge Emblem", 300, "Only one orc in a hundred carries it, and he does not lend it."),
+    ("chief_tusk", "The Chief's Tusk", 340, "Three men to carry it, and one to be sorry."),
+    ("mythril_ore", "Mythril Ore", 85, "Lighter than it should be."),
+    ("mountain_herb", "Mountain Herb", 24, "It flowers under the snow, out of spite."),
+    # Shadowfen
+    ("leech_extract", "Leech Extract", 62, "Healers want it. Nobody asks how one gets it."),
+    ("dark_feather", "Dark Feather", 60, "It falls more slowly than other feathers."),
+    ("bone_fragment", "Old Bones", 56, "They have been buried twice already."),
+    ("rusted_armor", "Rusted Armour", 58, "Whoever wore it was very sure of himself."),
+    ("shadow_essence", "Shadow Essence", 74, "Do not open it to see what is inside. It is dark inside."),
+    ("ancient_seal", "Temple Seal", 380, "It kept something in. Or something out."),
+    ("wraith_essence", "Wraith Essence", 400, "It burns, and the glass stays cold."),
+    ("swamp_flower", "Swamp Flower", 34, "The only thing in the fen that smells nice."),
+    # The Scorchlands
+    ("ember_core", "Ember Core", 82, "Hold it with something you do not need."),
+    ("flame_pelt", "Flame Pelt", 86, "Warm in winter. Too warm in summer."),
+    ("ashen_mask", "Ashen Mask", 84, "Made for breathing where nobody should."),
+    ("lava_stone", "Lava Stone", 80, "It has been cooling for a hundred years."),
+    ("infernal_plate", "Infernal Plate", 95, "Hammered in a place without water."),
+    ("demon_core", "Demon Heart", 460, "It did not stop. It only waits."),
+    ("tyrant_core", "Core of the Tyrant", 520, "A crown that burned its king."),
+    ("ash_root", "Ash Root", 42, "It drinks fire the way others drink rain."),
+    ("flame_crystal", "Flame Crystal", 98, "There is a small noon inside."),
+    # Forgotten Crownlands
+    ("ancient_shard", "Ancient Shard", 104, "A piece of a wall that remembers the whole house."),
+    ("corrupted_steel", "Corrupted Steel", 108, "The violet part is growing."),
+    ("abyssal_hide", "Abyssal Hide", 112, "Nothing up here has scales on that side."),
+    ("champions_relic", "Champion's Laurel", 480, "He won everything but the last one."),
+    ("executioners_seal", "Executioner's Seal", 500, "Every notch on the edge had a name."),
+    ("king_fragment", "Fragment of the First Crown", 640, "It is warm where a brow has touched it."),
+    ("dark_crystal", "Dark Crystal", 120, "It takes a little light, and gives none back."),
+):
+    add(id, name, "material", price, desc, "")
+add("antidote", "Antidote", "potion", 130, "No healer of the fen leaves home without it.", "", level=40, where="valedorn", heal=150)
+add("royal_letter", "The King's Letter", "key", 0, "Fine paper, a red seal, and your name on it.", "")
+add("prison_key", "Prison Key", "key", 0, "It has not been turned for almost twenty years.", "")
+add("guild_badge", "Guild Badge", "key", 0, "It opens one door in the city, and that is enough.", "")
+add("queens_portrait", "The Queen's Portrait", "key", 0, "She looks at you as if she had been waiting.", "")
 add("ashwood_grip", "Ashwood Grip", "key", 0, "A well-made grip, a gift from a grateful neighbour.", "a polished pale wood tool handle wrapped in brown leather")
 
 # --- what everyone starts with (common, level 1 to 6) ----------------------------
@@ -318,7 +373,7 @@ for source, pieces in (
 
 art = {k: v.pop("_art") for k, v in items.items()}
 if "--art" in sys.argv:
-    print(json.dumps(art))
+    print(json.dumps({k: v for k, v in art.items() if v}))
     sys.exit()
 
 with open(os.path.join(ROOT, "data", "items", "items.json"), "w") as f:

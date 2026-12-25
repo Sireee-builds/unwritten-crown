@@ -1,6 +1,6 @@
 # Equipment and items
 
-Made by `tools/make_items.py`. 146 pieces of equipment and 47 items.
+Made by `tools/make_items.py`. 146 pieces of equipment and 92 items.
 
 A piece cannot be worn below its level. Brannoc works up to level 30; everything above it is sold and made in Valedorn, for half as much again. What a smith sells is bought with gold and is about 60% as strong as what is found, crafted or dropped at the same level.
 
@@ -225,4 +225,49 @@ A piece cannot be worn below its level. Brannoc works up to level 30; everything
 | Soul Ember | material | 1 | 180 |
 | Star Shard | material | 1 | 400 |
 | Ancient Beast Fang | material | 1 | 200 |
+| Hound Fang | material | 1 | 30 |
+| Bandit's Purse | material | 1 | 36 |
+| Bent Arrowheads | material | 1 | 32 |
+| Cracked Hammer Head | material | 1 | 40 |
+| Cursed Straw | material | 1 | 38 |
+| Stolen Royal Seal | material | 1 | 220 |
+| The Captain's Broken Blade | material | 1 | 260 |
+| Crystal Beetle Shell | material | 1 | 46 |
+| Thick Winter Pelt | material | 1 | 48 |
+| Orc Tusk | material | 1 | 52 |
+| Shaman's Charm | material | 1 | 58 |
+| Troll Hide | material | 1 | 60 |
+| Ironridge Emblem | material | 1 | 300 |
+| The Chief's Tusk | material | 1 | 340 |
+| Mythril Ore | material | 1 | 85 |
+| Mountain Herb | material | 1 | 24 |
+| Leech Extract | material | 1 | 62 |
+| Dark Feather | material | 1 | 60 |
+| Old Bones | material | 1 | 56 |
+| Rusted Armour | material | 1 | 58 |
+| Shadow Essence | material | 1 | 74 |
+| Temple Seal | material | 1 | 380 |
+| Wraith Essence | material | 1 | 400 |
+| Swamp Flower | material | 1 | 34 |
+| Ember Core | material | 1 | 82 |
+| Flame Pelt | material | 1 | 86 |
+| Ashen Mask | material | 1 | 84 |
+| Lava Stone | material | 1 | 80 |
+| Infernal Plate | material | 1 | 95 |
+| Demon Heart | material | 1 | 460 |
+| Core of the Tyrant | material | 1 | 520 |
+| Ash Root | material | 1 | 42 |
+| Flame Crystal | material | 1 | 98 |
+| Ancient Shard | material | 1 | 104 |
+| Corrupted Steel | material | 1 | 108 |
+| Abyssal Hide | material | 1 | 112 |
+| Champion's Laurel | material | 1 | 480 |
+| Executioner's Seal | material | 1 | 500 |
+| Fragment of the First Crown | material | 1 | 640 |
+| Dark Crystal | material | 1 | 120 |
+| Antidote | potion | 40 | 130 |
+| The King's Letter | key | 1 | 0 |
+| Prison Key | key | 1 | 0 |
+| Guild Badge | key | 1 | 0 |
+| The Queen's Portrait | key | 1 | 0 |
 | Ashwood Grip | key | 1 | 0 |

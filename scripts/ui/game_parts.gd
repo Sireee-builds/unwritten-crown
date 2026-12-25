@@ -2,11 +2,13 @@ class_name GameParts
 extends Object
 ## On the web the game comes in three downloads: the title and the making of a hero
 ## first; then the world, while the player is busy with those; and last, during the
-## game, the clothes of grown heroes, which only heroes near level 20 wait for
+## game, the clothes of grown heroes, which only heroes near level 20 wait for, and
+## the kingdom of Valedorn, for whoever travels there
 ## (tools/pack_vercel.py, web/parts.js). Everywhere else all is there from the start.
 
 const WORLD := ["restOfGame", "/world.pck"]
 const GROWN := ["grownLooks", "/grown.pck"]
+const KINGDOM := ["kingdom", "/kingdom.pck"]
 const NEARLY_GROWN := 18  # from this level on nobody enters the world without them
 
 static var _there := {}
@@ -21,7 +23,16 @@ static func _has(lot: Array) -> bool:
 	if not _there.get(lot[0], false):
 		var page := _page(lot)
 		_there[lot[0]] = page == null or (page.ready and ProjectSettings.load_resource_pack(lot[1], false))
+		if page != null and lot == KINGDOM:
+			fetch_kingdom()
 	return _there[lot[0]]
+
+
+## The kingdom comes only when somebody goes there; it begins on the way to the border.
+static func fetch_kingdom() -> void:
+	var page := _page(KINGDOM)
+	if page != null and not page.busy and not page.ready and not page.failed and not page.outdated:
+		page.start()
 
 
 static func grown_there() -> bool:
@@ -34,7 +45,10 @@ static func grown_there() -> bool:
 
 ## What has to be there before the world opens for this hero.
 static func _wanted() -> Array:
-	return [WORLD, GROWN] if int(GameManager.character.get("level", 1)) >= NEARLY_GROWN else [WORLD]
+	var out := [WORLD, GROWN] if int(GameManager.character.get("level", 1)) >= NEARLY_GROWN else [WORLD]
+	if GameManager.character.get("map", "") == "kingdom":
+		out.append(KINGDOM)
+	return out
 
 
 ## True until all that is wanted is there and opened.

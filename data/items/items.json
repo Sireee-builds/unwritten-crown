@@ -427,6 +427,279 @@
    "price": 200,
    "description": "Proof that the old beast is gone."
   },
+  "hound_fang": {
+   "name": "Hound Fang",
+   "type": "material",
+   "price": 30,
+   "description": "The collar says he was called Biscuit."
+  },
+  "bandit_purse": {
+   "name": "Bandit's Purse",
+   "type": "material",
+   "price": 36,
+   "description": "Somebody else's money, twice over."
+  },
+  "bent_arrowheads": {
+   "name": "Bent Arrowheads",
+   "type": "material",
+   "price": 32,
+   "description": "They hit something harder than they were."
+  },
+  "hammer_head": {
+   "name": "Cracked Hammer Head",
+   "type": "material",
+   "price": 40,
+   "description": "It broke on the last door but one."
+  },
+  "cursed_straw": {
+   "name": "Cursed Straw",
+   "type": "material",
+   "price": 38,
+   "description": "Put it down, and it is a little closer in the morning."
+  },
+  "royal_seal": {
+   "name": "Stolen Royal Seal",
+   "type": "material",
+   "price": 220,
+   "description": "With this, anybody's toll was the king's toll."
+  },
+  "captains_blade": {
+   "name": "The Captain's Broken Blade",
+   "type": "material",
+   "price": 260,
+   "description": "The wolf on it is still looking for the other half."
+  },
+  "beetle_shell": {
+   "name": "Crystal Beetle Shell",
+   "type": "material",
+   "price": 46,
+   "description": "Smiths pay for it. Jewellers pay more."
+  },
+  "thick_pelt": {
+   "name": "Thick Winter Pelt",
+   "type": "material",
+   "price": 48,
+   "description": "Two winters thick."
+  },
+  "orc_tooth": {
+   "name": "Orc Tusk",
+   "type": "material",
+   "price": 52,
+   "description": "The ring means that he had won before."
+  },
+  "shaman_charm": {
+   "name": "Shaman's Charm",
+   "type": "material",
+   "price": 58,
+   "description": "It hums when snow is coming."
+  },
+  "troll_hide": {
+   "name": "Troll Hide",
+   "type": "material",
+   "price": 60,
+   "description": "Still growing moss. Still growing."
+  },
+  "captains_emblem": {
+   "name": "Ironridge Emblem",
+   "type": "material",
+   "price": 300,
+   "description": "Only one orc in a hundred carries it, and he does not lend it."
+  },
+  "chief_tusk": {
+   "name": "The Chief's Tusk",
+   "type": "material",
+   "price": 340,
+   "description": "Three men to carry it, and one to be sorry."
+  },
+  "mythril_ore": {
+   "name": "Mythril Ore",
+   "type": "material",
+   "price": 85,
+   "description": "Lighter than it should be."
+  },
+  "mountain_herb": {
+   "name": "Mountain Herb",
+   "type": "material",
+   "price": 24,
+   "description": "It flowers under the snow, out of spite."
+  },
+  "leech_extract": {
+   "name": "Leech Extract",
+   "type": "material",
+   "price": 62,
+   "description": "Healers want it. Nobody asks how one gets it."
+  },
+  "dark_feather": {
+   "name": "Dark Feather",
+   "type": "material",
+   "price": 60,
+   "description": "It falls more slowly than other feathers."
+  },
+  "bone_fragment": {
+   "name": "Old Bones",
+   "type": "material",
+   "price": 56,
+   "description": "They have been buried twice already."
+  },
+  "rusted_armor": {
+   "name": "Rusted Armour",
+   "type": "material",
+   "price": 58,
+   "description": "Whoever wore it was very sure of himself."
+  },
+  "shadow_essence": {
+   "name": "Shadow Essence",
+   "type": "material",
+   "price": 74,
+   "description": "Do not open it to see what is inside. It is dark inside."
+  },
+  "ancient_seal": {
+   "name": "Temple Seal",
+   "type": "material",
+   "price": 380,
+   "description": "It kept something in. Or something out."
+  },
+  "wraith_essence": {
+   "name": "Wraith Essence",
+   "type": "material",
+   "price": 400,
+   "description": "It burns, and the glass stays cold."
+  },
+  "swamp_flower": {
+   "name": "Swamp Flower",
+   "type": "material",
+   "price": 34,
+   "description": "The only thing in the fen that smells nice."
+  },
+  "ember_core": {
+   "name": "Ember Core",
+   "type": "material",
+   "price": 82,
+   "description": "Hold it with something you do not need."
+  },
+  "flame_pelt": {
+   "name": "Flame Pelt",
+   "type": "material",
+   "price": 86,
+   "description": "Warm in winter. Too warm in summer."
+  },
+  "ashen_mask": {
+   "name": "Ashen Mask",
+   "type": "material",
+   "price": 84,
+   "description": "Made for breathing where nobody should."
+  },
+  "lava_stone": {
+   "name": "Lava Stone",
+   "type": "material",
+   "price": 80,
+   "description": "It has been cooling for a hundred years."
+  },
+  "infernal_plate": {
+   "name": "Infernal Plate",
+   "type": "material",
+   "price": 95,
+   "description": "Hammered in a place without water."
+  },
+  "demon_core": {
+   "name": "Demon Heart",
+   "type": "material",
+   "price": 460,
+   "description": "It did not stop. It only waits."
+  },
+  "tyrant_core": {
+   "name": "Core of the Tyrant",
+   "type": "material",
+   "price": 520,
+   "description": "A crown that burned its king."
+  },
+  "ash_root": {
+   "name": "Ash Root",
+   "type": "material",
+   "price": 42,
+   "description": "It drinks fire the way others drink rain."
+  },
+  "flame_crystal": {
+   "name": "Flame Crystal",
+   "type": "material",
+   "price": 98,
+   "description": "There is a small noon inside."
+  },
+  "ancient_shard": {
+   "name": "Ancient Shard",
+   "type": "material",
+   "price": 104,
+   "description": "A piece of a wall that remembers the whole house."
+  },
+  "corrupted_steel": {
+   "name": "Corrupted Steel",
+   "type": "material",
+   "price": 108,
+   "description": "The violet part is growing."
+  },
+  "abyssal_hide": {
+   "name": "Abyssal Hide",
+   "type": "material",
+   "price": 112,
+   "description": "Nothing up here has scales on that side."
+  },
+  "champions_relic": {
+   "name": "Champion's Laurel",
+   "type": "material",
+   "price": 480,
+   "description": "He won everything but the last one."
+  },
+  "executioners_seal": {
+   "name": "Executioner's Seal",
+   "type": "material",
+   "price": 500,
+   "description": "Every notch on the edge had a name."
+  },
+  "king_fragment": {
+   "name": "Fragment of the First Crown",
+   "type": "material",
+   "price": 640,
+   "description": "It is warm where a brow has touched it."
+  },
+  "dark_crystal": {
+   "name": "Dark Crystal",
+   "type": "material",
+   "price": 120,
+   "description": "It takes a little light, and gives none back."
+  },
+  "antidote": {
+   "name": "Antidote",
+   "type": "potion",
+   "price": 130,
+   "description": "No healer of the fen leaves home without it.",
+   "level": 40,
+   "where": "valedorn",
+   "heal": 150
+  },
+  "royal_letter": {
+   "name": "The King's Letter",
+   "type": "key",
+   "price": 0,
+   "description": "Fine paper, a red seal, and your name on it."
+  },
+  "prison_key": {
+   "name": "Prison Key",
+   "type": "key",
+   "price": 0,
+   "description": "It has not been turned for almost twenty years."
+  },
+  "guild_badge": {
+   "name": "Guild Badge",
+   "type": "key",
+   "price": 0,
+   "description": "It opens one door in the city, and that is enough."
+  },
+  "queens_portrait": {
+   "name": "The Queen's Portrait",
+   "type": "key",
+   "price": 0,
+   "description": "She looks at you as if she had been waiting."
+  },
   "ashwood_grip": {
    "name": "Ashwood Grip",
    "type": "key",

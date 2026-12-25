@@ -7,6 +7,7 @@ extends CanvasLayer
 ##             pause menu (Esc) with saving, rest, defeat
 ## Windows pause the world while they are open.
 
+const KINGDOM_MINIMAP := "res://assets/environments/kingdom/minimap.png"
 const MINIMAP := "res://assets/environments/greenfield/minimap.png"
 const SLOT := Vector2(54, 60)     # a skill slot; the menu buttons are a smaller copy
 const MENU_SLOT := Vector2(44, 48)
@@ -15,7 +16,6 @@ const TOUCH_MENU_ICON := 36.0
 const SLOT_ICON := 28.0
 const SLOT_ICON_TOP := 10.0
 const SLOT_KEY_TOP := 40.0
-const MINI_SCALE := 4.0  # world px per minimap px
 const MINI_ZOOM := 0.8   # minimap px drawn per screen px in the corner
 const MINI_SIZE := Vector2(176, 132)  # the whole framed map
 const MOST_TRACKED := 4  # quests on screen at once; the window (J) has them all
@@ -40,6 +40,7 @@ var _area_label: Label
 var _minimap: Control
 var _dots := {}  # map badges by name
 var _mini_tex: Texture2D
+var _mini_scale := 4.0  # world px per minimap px
 var _tracker: VBoxContainer
 var _character: CharacterPanel
 var _bag: BagWindow
@@ -86,7 +87,8 @@ var _death_text: Label
 func _ready() -> void:
 	layer = 10
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_mini_tex = load(MINIMAP)
+	_mini_tex = load(MINIMAP if world.map_id() == "greenfield" else KINGDOM_MINIMAP)
+	_mini_scale = 4.0 if world.map_id() == "greenfield" else 8.0
 	_root = Control.new()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -401,9 +403,9 @@ func _refresh_clock() -> void:
 ## Draws the neighbourhood around the player in the corner.
 func _draw_minimap(c: Control) -> void:
 	var p: Vector2 = world.map_position()
-	var scale := MINI_ZOOM
-	var origin := c.size / 2.0 - p / MINI_SCALE * scale
-	var to_screen := func(world_pos: Vector2) -> Vector2: return origin + world_pos / MINI_SCALE * scale
+	var scale := MINI_ZOOM * _mini_scale / 4.0
+	var origin := c.size / 2.0 - p / _mini_scale * scale
+	var to_screen := func(world_pos: Vector2) -> Vector2: return origin + world_pos / _mini_scale * scale
 	var shown := Rect2(origin, Vector2(_mini_tex.get_size()) * scale).intersection(Rect2(Vector2.ZERO, c.size))
 	c.draw_texture_rect_region(_mini_tex, shown, Rect2((shown.position - origin) / scale, shown.size / scale))
 	# People and quests first; houses and things to gather only where there is room.
@@ -1215,9 +1217,17 @@ func toggle_map() -> void:
 	_set_paused()
 
 
-## Where the king's road leaves the map: the kingdom is not built yet.
-func tell_of_the_border() -> void:
-	narrate("The King's Border", [{"title": "The Road to Valedorn", "text": "Beyond these towers the king's road goes on to Valedorn, the city of the crown. Anyone may go there. The beasts are stronger than here, from level 30 up, and everything costs more.\nThe kingdom opens in a later update."}], [["Turn back", close_dialogue]])
+## At the end of the road: to the other map, or not. Anyone may go.
+func ask_to_travel(to: String) -> void:
+	var go := func() -> void:
+		close_dialogue()
+		world.travel(to)
+	if to == "kingdom":
+		var level := int(GameManager.character.get("level", 1))
+		var warn := "" if level >= 30 else "\nThe land beyond is meant for level 30 and up. You are level %d. You can come back at any time." % level
+		narrate("The King's Border", [{"title": "The Road to Valedorn", "text": "Beyond these towers the king's road goes on to Valedorn, the city of the crown, and to the five lands around it. The gates are open to everyone." + warn}], [["Go to Valedorn", go], ["Turn back", close_dialogue]])
+	else:
+		narrate("The King's Border", [{"title": "The Road to Ashbrook", "text": "The road leads back through the watchtowers to Greenfield and home to Ashbrook."}], [["Go to Greenfield", go], ["Stay here", close_dialogue]])
 
 
 ## Clickable shortcuts in a column under the character panel, each with its key.
