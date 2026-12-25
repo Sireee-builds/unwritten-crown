@@ -348,7 +348,7 @@ def ground(args):
         out[m] = np.clip(t.mean((0, 1)) + best / math.hypot(part, 1 - part), 0, 255)
     snow = np.zeros(X.shape)
     if high is not None:
-        snow = np.array((0, 0.12, 0.42, 0.8, 1.15, 1.3))[np.where(face >= 0, 0, level)]
+        snow = np.array((0, 0.12, 0.42, 0.8, 1.15, 1.3))[np.where(face >= 0, np.where(face < 44, level + 1, 0), level)]
         snow = np.where(level == 5, snow * np.clip((3300 - Y) / 1500, 0.1, 1), snow)
     F, A, R, S, C = (land == k for k in range(5))
 
@@ -462,7 +462,16 @@ def ground(args):
         wet = deep > -14
         # the light catches the stone lip on top; below a wall and beside the mountain lies its shadow
         k = np.where(tall > 200, 1.5, 1.0)
-        shade = np.ones(X.shape)
+        # the ground above goes on to the edge and a little over it, with bare stone showing here and there
+        edge_ = np.where(wall, 0, near)
+        bare = np.clip(0.95 + (patch - 0.5) * 2.4 + fine * 0.35 - edge_ / 30, 0, 1) * 0.8 * ((edge_ >= 0) & (edge_ < 60)) * ~wet
+        m = bare > 0.02
+        if m.any():
+            under = out[m].copy()
+            lay(m, "stone")
+            out[m] = under + (out[m] * np.array((1.1, 1.06, 1.03)) - under) * bare[m][:, None]
+            light[m] = light[m] + (1.16 - light[m]) * bare[m]
+        above, above_light = out.copy(), light.copy()
         for size in (1.0, 1.5):
             m = wall & (k == size)
             if m.any():
@@ -501,19 +510,30 @@ def ground(args):
                 mouth = np.maximum(mouth, np.clip((26 - q) / 7, 0, 1) * (np.abs(Y - y + height) < 60) * ~wall)
                 q = np.hypot((X - x) / 1.25, np.maximum(Y - y, 0) * 1.1) + fine * 9 + (patch - 0.5) * 34
                 foot = np.maximum(foot, np.clip((44 - q) / 26, 0, 1) * (Y > y - 6) * (Y < y + 100) * ~wall)
-        frost = np.clip((np.where(wall, level, 0) - 0.5) * 0.5, 0, 1) * (face < 10 + fine * 7 + (vnoise(X, Y, 11, 514) - 0.5) * 16 - 7 * steps) * wall
-        out = np.where((frost > 0.3)[..., None], out * 0.35 + np.array((206, 216, 230)) * 0.65, out)
         low = np.clip(face / tall, 0, 1)
         light = np.where(wall, (1.16 - 0.42 * low ** 1.3) * (1 - 0.2 * np.tanh(turn)) * (0.92 + broad * 0.16), light)
         light = light * (1 + 0.16 * steps)
+        # the slabs of the edge come out of that ground one by one: light ones first, their cracks last
+        cap = np.where(tall > 200, 27, 18)
+        m = wall & (face < cap * 1.8)
+        if m.any():
+            bright = out[m].mean(1)
+            dim = np.minimum(1, 118 / np.maximum(bright, 1))  # nothing white along the edge
+            dim = 1 - (1 - dim) * np.clip(1.6 - face[m] / cap[m], 0, 1) * (steps[m] == 0)
+            out[m], bright = out[m] * dim[:, None], bright * dim
+            grey = np.clip(1.5 - face[m] / cap[m], 0, 1) * 0.55 * (1 - steps[m])
+            out[m] = out[m] * (1 - grey[:, None]) + (bright[:, None] * np.array((0.94, 0.95, 0.98))) * grey[:, None]
+            begin = 0.12 + 0.95 * np.clip((patch[m] - 0.5) * 1.7 + 0.42 + (vnoise(X, Y, 7, 515)[m] - 0.5) * 0.5, 0, 1) + (125 - bright) / 330
+            begin = np.where(steps[m] > 0, begin * 0.35, begin)
+            light[m] *= 1 - 0.2 * np.clip(1 - face[m] / 9, 0, 1) * np.clip(np.abs(turn[m]) * 1.6, 0, 1)  # no bright rim on the slopes
+            b = np.clip((face[m] / cap[m] - begin) * 3.4, 0, 1)
+            out[m] = above[m] * (1 - b[:, None]) + out[m] * b[:, None]
+            light[m] = above_light[m] * (1 - b) + light[m] * b
         rock = (side > -34 - patch * 30) & ~wall & (Y > -60) & ~wet & (foot < 0.1) & ~sunk
         t = cliff_rock(zoom, 1.0)
         out[rock] = t[(PJ[rock] % (t.shape[0] - 40)) + 30 if t.shape[0] > 80 else PJ[rock] % t.shape[0], PI[rock] % t.shape[1]]
         light = np.where(rock, np.clip(1.02 + side / 90, 0.45, 1), light)
         lip = (near > 0) & (near < 9 + fine * 4) & ~wet
-        lay(lip, "stone")
-        out[lip] = (out[lip] * 0.8 + 34) * np.array((1.1, 1.04, 1.0))
-        light = np.where(lip, 1.62 - np.clip(near, 0, 9) * 0.05, light)
         for amount in (mouth, foot):  # stone worn by many feet
             m = (amount > 0.02) & ~sunk
             if m.any():
@@ -1121,7 +1141,7 @@ SPOTS = [("Toll Bridge", 3450, WAY - 130), ("Golden Acres", 520, 2620), ("Three 
          ("Corrupted Castle", 10250, 5310), ("Ancient Battlefield", 8180, 5260), ("Abyssal Dungeon", 8130, 6680), ("Throne of the Forgotten King", 10280, 6680), ("Rocky Pass", 7580, 3480), ("To Ashbrook", 330, 3850)]
 # (what, middle, how large): 2 is the size on the screen while playing
 CLOSE = [("The Orc Camp: each orc has its own part", 10250, 3810, 0.6), ("The Abandoned Mine under its rock face", 8400, 2140, 1.0), ("While playing in the Orc Camp: the next orc is across", 0, 0, 2.0), ("From the city you climb Ironridge by its stairs", 7520, 3880, 1.0), ("Ironridge: the land lies on top of the rock", 8900, 4760, 0.8), ("Water falls from the peak", 10600, 2720, 1.0), ("Ashenfall burns", 4830, 1010, 1.0), ("While playing: a farm in the Royal Fields", 2290, 3040, 2.0)]
-STAIRS = [("From the city gate up to Ironridge", 7580, 3660, 1.25), ("While playing: at the foot of the stairs", 7580, 3730, 2.0), ("From the Forgotten Crownlands", 8900, 4850, 1.25), ("Higher up, in the snow", 9400, 670, 1.25)]
+STAIRS = [("The edge of the ridge goes over into the ground", 7580, 3590, 2.5, 3640), ("In the snow: no white edge any more", 9400, 620, 2.5, 668), ("From the city gate up to Ironridge", 7580, 3660, 1.25, 3730), ("Higher up, in the snow", 9400, 670, 1.25, 720)]
 # the same places as they move
 MOVING = [("The lava burns", 4830, 960), ("The river flows", 3440, WAY - 30), ("Waterfalls on Ironridge", 10640, 2760), ("Fire in Ashenfall", 6800, 800)]
 
@@ -1175,7 +1195,7 @@ def main():
             sheet = Image.new("RGB", (w * 2 + 60, (h + 80) * -(-len(shots) // 2) + 20), (18, 17, 22))
             d = ImageDraw.Draw(sheet)
             orcs = [b for b in beasts if "%orc_" in b[3]]
-            for i, (words, x, y, z) in enumerate(shots):
+            for i, (words, x, y, z, *stand) in enumerate(shots):
                 extra = list(beasts)
                 if x == 0:  # beside an orc, with the next one just in sight
                     pairs = [(abs(abs(a[2] - b[2]) - 430) + abs(a[1] - b[1]) * 0.5, a, b) for a in orcs for b in orcs if a is not b and abs(a[1] - b[1]) < 230]
@@ -1183,8 +1203,8 @@ def main():
                     x, y = (a[2] + b[2]) / 2 - (24 if b[2] > a[2] else -24), (a[1] + b[1]) / 2 - 20
                     s = 1 if b[2] > a[2] else -1
                     extra.append((0, a[1] + 8, a[2] - 62 * s, "@hero:0", (1, 1, 1), s < 0, 1.0))
-                if want == "stairs":  # the hero on the steps, for the size
-                    extra.append((0, y + (40 if z > 1.5 else 70), x + 6, "@hero:0", (1, 1, 1), False, 1.0))
+                if stand:  # the hero on the steps, for the size
+                    extra.append((0, stand[0], x + 6, "@hero:0", (1, 1, 1), False, 1.0))
                 px, py = 20 + i % 2 * (w + 20), 80 + i // 2 * (h + 80)
                 sheet.paste(draw(t, x - w / z / 2, y - h / z / 2, w, h, z, pool, extra), (px, py))
                 write(d, px + w / 2, py - 34, words, 38, stroke=0)
