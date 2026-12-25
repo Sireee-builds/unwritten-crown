@@ -8,6 +8,8 @@ extends RefCounted
 const STOCK := ["bread", "apple", "meat_pie", "hunters_stew", "honey_cake", "minor_health_potion", "health_potion", "greater_health_potion",
 	"supreme_health_potion", "mana_potion", "greater_mana_potion", "supreme_mana_potion", "elixir_of_power", "stoneskin_elixir",
 	"swift_elixir", "scholars_elixir", "lucky_coin", "scroll_of_return", "phoenix_feather"]
+## Materials the trader may have with him, for whoever does not find enough of them.
+const RARE := ["silver_ore", "moonstone", "guardian_fragment", "arcane_dust", "soul_ember", "mythril_ore", "ember_core", "flame_crystal", "dark_crystal", "star_shard", "mountain_herb", "ash_root"]
 const TIERS := ["common", "uncommon", "rare", "epic", "legendary"]
 const DUST := {"common": 1, "uncommon": 3, "rare": 6, "epic": 14, "legendary": 30}
 ## The shops of Valedorn: whose they are, and what they have. "slots": pieces of gear,
@@ -18,10 +20,12 @@ const CITY := {
 	"jewels": {"title": "Bellandi's Jewels", "keeper": "jeweller", "slots": ["ring", "necklace", "bracelet"]},
 	"books": {"title": "Quill's Spellbooks", "keeper": "spellbook_keeper", "slots": ["book"]},
 	"potions": {"title": "Fenwick's Potions", "keeper": "potion_seller", "types": ["potion", "elixir"], "also": ["greater_health_potion", "supreme_health_potion", "greater_mana_potion", "supreme_mana_potion", "scroll_of_return"]},
+	"wagon": {"title": "The Travelling Wagon", "keeper": "trader"},
 	"tavern": {"title": "The Gilded Goose", "keeper": "tavern_keeper", "types": ["food"], "also": ["bread", "meat_pie", "hunters_stew", "honey_cake"]},
 }
 const DEARER := 1.5  # what Ashbrook sells too costs half as much again in the city
 const BED := 40
+const FOR_DROPS := 1.4  # the trader sells them farther away, so he pays more for them
 ## What the three improvements ask for, by the level of the piece.
 const UPGRADE_COSTS := [
 	[0, [["copper_ore", 3], ["iron_ore", 3], ["iron_scrap", 4]]],
@@ -38,6 +42,8 @@ static func _level() -> int:
 ## What can be bought here. The smith shows his last pieces of each kind and the
 ## next, kind by kind, so that his wares stand in rows of eight.
 static func stock(kind: String) -> Array:
+	if kind == "wagon":
+		return _on_the_wagon()
 	if CITY.has(kind):
 		return _city_stock(CITY[kind])
 	if kind != "smith":
@@ -54,6 +60,25 @@ static func _around(steps: Array) -> Array:
 	var out: Array = []
 	for i in range(clampi(now - 1, 0, steps.size() - 3), mini(steps.size(), maxi(3, now + 2))):
 		out.append_array(steps[i])
+	return out
+
+
+## What the trader has with him: other things on every journey. Potions and dishes from the
+## city, ore and dust, and three pieces of gear for heroes of this level.
+static func _on_the_wagon() -> Array:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash("wagon %d" % ((TimeManager.day + 1) / TradeWagon.EVERY))
+	var out: Array = []
+	var pick := func(from: Array, many: int) -> void:
+		for i in mini(many, from.size()):
+			out.append(from.pop_at(dice.randi() % from.size()))
+	var wares := func(fits: Callable) -> Array:
+		var found: Array = GameData.item_ids().filter(func(id: String) -> bool: return fits.call(GameData.item(id)))
+		found.sort()
+		return found
+	pick.call(wares.call(func(item: Dictionary) -> bool: return item.has("where") and item.get("type", "") in ["potion", "elixir", "food"] and int(item.get("level", 1)) <= maxi(50, _level() + 10)), 5)
+	pick.call(RARE.filter(func(id: String) -> bool: return int(GameData.item(id).price) <= 60 + _level() * 6), 4)
+	pick.call(wares.call(func(item: Dictionary) -> bool: return item.get("source", "") == "smith" and absi(int(item.get("level", 1)) - _level()) <= 6), 3)
 	return out
 
 
@@ -138,17 +163,19 @@ static func take_apart(id: String) -> int:
 static func buy_price(id: String, kind := "shop") -> int:
 	var price := float(GameData.item(id).get("price", 0))
 	if CITY.has(kind) and not GameData.item(id).has("where"):
-		price *= DEARER
-	return maxi(1, int(round(price * (1.0 - Progression.modifier("shop_discount")))))
+		price *= DEARER if GameData.item(id).get("type", "") != "material" else 2.0
+	return maxi(1, int(round(price * (1.0 - Progression.modifier("shop_discount") - (Renown.discount() if CITY.has(kind) else 0.0)))))
 
 
 ## Half what it cost; materials fetch their full worth. 0: not for sale.
-static func sell_price(id: String) -> int:
+static func sell_price(id: String, kind := "shop") -> int:
 	var item := GameData.item(id)
 	var price := int(item.get("price", 0))
 	if price <= 0:
 		return 0
-	return price if item.get("type", "") == "material" else maxi(1, price / 2)
+	if item.get("type", "") == "material":
+		return int(ceil(price * FOR_DROPS)) if kind == "wagon" else price
+	return maxi(1, price / 2)
 
 
 static func buy(id: String, kind := "shop") -> bool:
@@ -158,8 +185,8 @@ static func buy(id: String, kind := "shop") -> bool:
 	return true
 
 
-static func sell(id: String) -> bool:
-	var price := sell_price(id)
+static func sell(id: String, kind := "shop") -> bool:
+	var price := sell_price(id, kind)
 	if price <= 0 or not InventoryManager.remove_item(StringName(id)):
 		return false
 	InventoryManager.add_gold(price)

@@ -32,6 +32,7 @@ var _hosted := false  # in the room the hero is in, at `_stand`
 var _stand := "down"
 var _nap := 0.0
 var _away := false  # on the road with the hero
+var _in_ashbrook := false
 var _at := -1  # which place of their round, for those who go in order
 var _plan_in := 0.0
 var _greet_in := 3.0
@@ -58,6 +59,8 @@ static func living(id: String, w: Node) -> Citizen:
 	n.def.erase("service")
 	if Shop.CITY.has(n.def.house):
 		n.def.service = n.def.house
+	if id == "trader":
+		n.def.service = "wagon"
 	n.home = Vector2(n.def.door[0], n.def.door[1])
 	n.position = n.home
 	return n
@@ -83,6 +86,11 @@ func move_house() -> void:
 	door = home
 	if not _hosted:  # else when the hero goes out of the room
 		_drift()
+
+
+## The trader on the road, or somebody who spends the day in Ashbrook.
+func is_in_ashbrook() -> bool:
+	return TradeWagon.is_out() if npc_id == "trader" else Visitors.is_out(npc_id)
 
 
 ## Out with the hero (Escort), and back again.
@@ -183,6 +191,9 @@ func is_in(at: Vector2) -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	if _in_ashbrook != is_in_ashbrook() and not _hosted:
+		_in_ashbrook = not _in_ashbrook
+		step_aside(_in_ashbrook)
 	if _away:
 		visible = false
 		return
@@ -498,11 +509,15 @@ func _have_a_word(delta: float) -> void:
 	if now - _hero_spoken_to > 25000 and position.distance_to(hero.position) < 70.0 and not _met.has("hero") and _rng.randf() < 0.3:
 		var level := int(GameManager.character.level)
 		var known: Array = GameData.load_json(TALK).hero.filter(func(h: Array) -> bool: return level >= h[0] and (level < 30 or h[0] >= 30))
+		var name := Renown.rank()
+		var for_name: Array = GameData.load_json(TALK).names[name]
 		_met.hero = true
 		_hero_spoken_to = now
 		if _path.is_empty():
 			rig.face(hero.position - position)
-		if _keeps_watch():
+		if not for_name.is_empty() and _rng.randf() < 0.45:
+			say(_pick(for_name), 3.2)
+		elif _keeps_watch():
 			say(_pick(GameData.load_json(TALK).guards[_hour()]), 3.2)
 		else:
 			say(_pick(known, func(h: Array) -> String: return h[1])[1], 3.2)

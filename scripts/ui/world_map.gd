@@ -134,6 +134,12 @@ func _draw_map() -> void:
 	for boss in get_tree().get_nodes_in_group("boss"):
 		if boss.is_alive():
 			_marker(_view, "boss", boss.home * k)
+	if world.attack_at() != Vector2.INF:
+		var red: Vector2 = world.attack_at() * k
+		_view.draw_circle(red, 17.0, Color(0.86, 0.2, 0.12, 0.45))
+		_marker(_view, "boss", red)
+		_view.draw_string_outline(font, red + Vector2(-90, 32), "Under attack", HORIZONTAL_ALIGNMENT_CENTER, 180, 14, 6, Color(Palette.OBSIDIAN_DEEP, 0.95))
+		_view.draw_string(font, red + Vector2(-90, 32), "Under attack", HORIZONTAL_ALIGNMENT_CENTER, 180, 14, Color("f0866a"))
 	for at in world.quests.places():
 		_marker(_view, "goal", at * k)
 	for s in get_tree().get_nodes_in_group("soldiers"):

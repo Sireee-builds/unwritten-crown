@@ -24,6 +24,9 @@ func _ready() -> void:
 
 func _run() -> void:
 	TaxParty.enabled = false  # they come when their own test calls them
+	TradeWagon.enabled = false
+	Visitors.enabled = false
+	GateAttack.enabled = false
 	if "--new" in OS.get_cmdline_user_args():  # only the newest checks, to run them quickly
 		GameManager.reset_state()
 		GameManager.character = CharacterFactory.create("Test", GameData.hero_look("boy"), "mage", ["agile", "brave"])
@@ -64,6 +67,18 @@ func _run() -> void:
 			await _test_foes(get_tree().current_scene)
 			print("%d passed, %d failed" % [_passed, _failed.size()])
 			get_tree().quit()
+			return
+		if "--guests" in OS.get_cmdline_user_args():
+			await _test_guests()
+			_sum_up()
+			return
+		if "--gates" in OS.get_cmdline_user_args():
+			EventManager.set_flag(&"seen_valedorn")
+			get_tree().current_scene.travel("kingdom")
+			await _new_map(get_tree().current_scene.get_instance_id())
+			await _test_name_and_contracts(get_tree().current_scene)
+			await _test_gate_attacks(get_tree().current_scene)
+			_sum_up()
 			return
 		if "--kquests" in OS.get_cmdline_user_args():
 			EventManager.set_flag(&"seen_valedorn")
@@ -2330,9 +2345,7 @@ func _test_east_road() -> void:
 	var world := get_tree().current_scene
 	var p: Player = world.player
 	var road: Array = world.map.kings_road
-	if not world.collectors._threaded:
-		world.collectors._thread_the_road()
-	var walked: Array[Vector2] = world.collectors._road
+	var walked: Array[Vector2] = world.kings_road()
 	var clear := true
 	for i in walked.size() - 1:
 		var a := walked[i]
@@ -2673,6 +2686,144 @@ func _test_foes(world: Node) -> void:
 	p.revive()
 	world._place_player(world.home_spot)
 	await _frames(10)
+
+
+## The travelling trader, and people of the city who spend a day in Ashbrook.
+func _test_guests() -> void:
+	print("Guests in Ashbrook")
+	var world := get_tree().current_scene
+	var p: Player = world.player
+	var was := p.position
+	p.position = Vector2(1840, 2040)
+	p.set_physics_process(false)
+	var party: TradeWagon = world.trader
+	var guests: Visitors = world.visitors
+	var words: Dictionary = GameData.load_json(Guest.WORDS)
+	check(words.guests.keys().all(func(id: String) -> bool: return not GameData.npc(id).is_empty() and words.guests[id].lines.size() == 4) and words.guests.size() == Visitors.POOL.size() + 1, "each guest has something to say about the village")
+	var spots := []
+	for id: String in Visitors.POOL:
+		for s: Array in words.guests[id].day:
+			var at := Vector2(s[0], s[1])
+			if not world.is_walkable(at) or world.route(Vector2(2272, 1834), at).size() == 0 or TradeWagon.BODY.grow(12.0).has_point(at - TradeWagon.STAND):
+				var better := at
+				for r in range(8, 90, 8):
+					for k in 12:
+						var q: Vector2 = (at + Vector2.from_angle(TAU * k / 12) * r).round()
+						if better == at and [Vector2.ZERO, Vector2(10, 0), Vector2(-10, 0), Vector2(0, 8), Vector2(0, -8)].all(func(o: Vector2) -> bool: return world.is_walkable(q + o)):
+							better = q
+				spots.append([id, s, better])
+	check(spots.is_empty(), "every place they go to can be reached %s" % [spots])
+	var out := {}
+	for day in range(1, 60):
+		var who := Visitors.of_day(day)
+		if who.size() < 2 or who.size() > 3:
+			out["wrong"] = who
+		for id: String in who:
+			out[id] = true
+	check(out.size() == Visitors.POOL.size(), "two or three a day, and in time all of them")
+	# a day with everybody
+	Visitors.enabled = true
+	TradeWagon.enabled = true
+	Engine.time_scale = 1.0
+	TimeManager.from_dict({"day": 5, "minute": 6 * 60 + 45})
+	await _frames(3)
+	check(guests.here.size() == Visitors.of_day(5).size() and party.step == TradeWagon.Step.AWAY, "the visitors set out first")
+	check(guests.here.all(func(g: Guest) -> bool: return g.position.x > world.size.x - 60.0), "from the edge of the map")
+	TimeManager.from_dict({"day": 5, "minute": 7 * 60})
+	await _frames(3)
+	check(party.step == TradeWagon.Step.COMING and party.men.size() == 2, "the trader follows with two soldiers")
+	var lost := 0
+	for i in 2600:  # their morning, faster than life
+		if party.step == TradeWagon.Step.COMING:
+			party._physics_process(0.05)
+			for s in party.men:
+				if s.foe != null:
+					s.foe = null
+		for g in guests.here:
+			if not g._road.is_empty():
+				g._physics_process(0.05)
+				if g.position.x < world.size.x - 44.0 and not world.is_walkable(g.position):
+					lost += 1
+		if i % 200 == 0:
+			await get_tree().physics_frame
+	check(party.step == TradeWagon.Step.OPEN and party.wagon.position.distance_to(TradeWagon.STAND) < 2.0, "he stops between the gate and the market (%s)" % party.wagon.position)
+	check(guests.here.all(func(g: Guest) -> bool: return g._road.is_empty() and world.village.grow(24.0).has_point(g.position)), "the visitors are in the village")
+	check(lost < 20, "nobody walks through anything on the way (%d)" % lost)
+	check(party.men[0].position.distance_to(party.men[1].position) > 150.0, "a soldier stands at each end of the wagon")
+	check(not world.is_walkable(party.wagon.position + Vector2(-20, -4)) and world.is_walkable(party.trader.position), "people walk around the wagon")
+	# trade
+	var wares := Shop.stock("wagon")
+	check(wares.size() >= 9 and wares.all(func(id: String) -> bool: return Shop.buy_price(id, "wagon") > 0), "he has %d things to sell" % wares.size())
+	TimeManager.day = 8
+	var others := Shop.stock("wagon")
+	TimeManager.day = 5
+	check(others != wares and Shop.stock("wagon") == wares, "other things on another journey, the same all day")
+	check(Shop.sell_price("wolf_pelt", "wagon") == 20 and Shop.sell_price("wolf_pelt") == 14, "and he pays more for a wolf's pelt than the shop")
+	world.hud.open_npc(party.trader)
+	check(world.hud._dialogue.visible, "he talks")
+	world.hud.close_dialogue()
+	world.hud.open_shop("wagon", party.trader.display_name())
+	check(world.hud._shop.visible and world.hud._shop._tabs() == ["Buy", "Sell"], "and opens his shop")
+	InventoryManager.add_item(&"wolf_pelt", 1)
+	world.hud._shop.tab = 1
+	world.hud._shop.selected = "wolf_pelt"
+	world.hud._shop.amount = 1
+	var gold := InventoryManager.gold
+	world.hud._shop._sell()
+	check(InventoryManager.gold == gold + 20, "the hero gets his price")
+	world.hud.close_shop()
+	party._send_somebody()
+	check(get_tree().get_nodes_in_group("npcs").any(func(n: Npc) -> bool: return n._with == party.trader), "a villager comes to buy")
+	var talked := {}
+	for g in guests.here:
+		g._wait = 0.0
+	for i in 2600:
+		if talked.size() > 2:
+			break
+		for n: Npc in get_tree().get_nodes_in_group("npcs"):
+			n._physics_process(0.05)
+			if n is Guest and n._with != null and n._bubble_for > 0.0:
+				talked[n.npc_id] = true
+		if i % 100 == 0:
+			await get_tree().physics_frame
+			if party.step == TradeWagon.Step.OPEN:
+				party._send_somebody()
+	check(talked.size() >= 2, "they talk with the villagers %s %s" % [talked.keys(), guests.here.map(func(g: Guest) -> Array: return [g.npc_id, g.position, g._goal, g._wait])])
+	# and home
+	p.position = Vector2(1400, 2360)
+	TimeManager.from_dict({"day": 5, "minute": TradeWagon.CLOSES})
+	await _frames(3)
+	check(party.step == TradeWagon.Step.LEAVING and world.is_walkable(TradeWagon.STAND + Vector2(-20, -4)), "at three he shuts the wagon and leaves")
+	TimeManager.from_dict({"day": 5, "minute": Visitors.HOME})
+	await _frames(3)
+	check(guests.here.all(func(g: Guest) -> bool: return g.going_home), "the visitors go home as well")
+	for i in 2600:
+		if party.step == TradeWagon.Step.LEAVING:
+			party._physics_process(0.05)
+			for s in party.men:
+				s.foe = null
+		for g in guests.here:
+			if not g.is_gone():
+				g._physics_process(0.05)
+		if i % 200 == 0:
+			await get_tree().physics_frame
+	await _frames(3)
+	check(party.step == TradeWagon.Step.AWAY and guests.here.is_empty(), "in the evening all of them are gone %s" % [[party.step, party._gone, guests.here.map(func(g: Guest) -> Array: return [g.position, g._road.size()])]])
+	# late in the morning they are there already
+	TimeManager.from_dict({"day": 8, "minute": 11 * 60})
+	await _frames(3)
+	check(party.step == TradeWagon.Step.OPEN and guests.here.size() >= 2 and guests.here.all(func(g: Guest) -> bool: return world.village.has_point(g.position)), "whoever comes late finds them there")
+	check(Visitors.is_out(Visitors.of_day(8)[0]) and TradeWagon.is_out() and not TradeWagon.comes(9), "and does not meet them in the city that day")
+	TimeManager.sleep()
+	await _frames(3)
+	check(party.step == TradeWagon.Step.AWAY, "a night's sleep, and he is long gone")
+	Visitors.enabled = false
+	TradeWagon.enabled = false
+	guests.clear()
+	party.clear()
+	p.set_physics_process(true)
+	p.position = was
+	await _frames(2)
 
 
 ## Everyone of the kingdom: a place, something to say, and a day like people have.
@@ -3297,6 +3448,186 @@ func _test_test_hero() -> void:
 
 ## All 51 of them, in their order: whoever gives them can be found, every goal can be
 ## reached, and so can whoever takes them back.
+func _test_name_and_contracts(world: Node) -> void:
+	print("The name in the city, and the guild's contracts")
+	var ch := GameManager.character
+	QuestManager.reset()
+	ch.erase("renown")
+	ch.level = 34
+	check(Renown.title() == "Stranger" and Renown.discount() == 0.0 and Renown.next() == 100, "a newcomer is a stranger")
+	check(not Contracts.is_due(), "no contracts before the name is in the book")
+	var full := Shop.buy_price("grand_health_potion", "potions")
+	var gold := InventoryManager.gold
+	Renown.add(120, world.hud)
+	check(Renown.title() == "Known" and InventoryManager.gold > gold, "with a hundred points one is known, and gets a gift")
+	check(Shop.buy_price("grand_health_potion", "potions") == roundi(full * 0.97), "and pays a little less in the city")
+	gold = InventoryManager.gold
+	Renown.look(world.hud)
+	check(InventoryManager.gold == gold, "a gift comes only once")
+	for id: String in GameData.quests():
+		QuestManager._states[StringName(id)] = QuestManager.State.COMPLETED
+	ch.renown.more = 0
+	check(Renown.points() >= 900, "whoever has done everything is the Hero of Valedorn (%d)" % Renown.points())
+	Renown.look(world.hud)
+	check(Renown.title() == "Hero of Valedorn" and Renown.next() == 0 and int(ch.renown.named) == 4, "with all the gifts on the way")
+	check(GameData.load_json(Citizen.TALK).names.size() == Renown.NAMES.size(), "the city has words for every name")
+	for step: Array in Renown.NAMES:
+		check(step[3].keys().all(func(i: String) -> bool: return not GameData.item(i).is_empty()), "%s: gifts that exist" % step[0])
+	# the contracts
+	var bad := []
+	var seen := {}
+	for level in range(33, 81):
+		for day in 4:
+			ch.level = level
+			TimeManager.day += 1
+			if not Contracts.is_due():
+				bad.append("not due on day %d" % TimeManager.day)
+			Contracts.renew()
+			var kinds := {}
+			for id: String in QuestManager.contracts:
+				var def: Dictionary = QuestManager.contracts[id]
+				var goal: Dictionary = def.objectives[0]
+				kinds[goal.target] = true
+				seen[goal.target] = true
+				if not QuestManager.is_available(StringName(id)) or absi(int(def.level) - level) > 14 or def.rewards.items.keys().any(func(i: String) -> bool: return GameData.item(i).is_empty()):
+					bad.append([level, id, def.level])
+			if QuestManager.contracts.size() != 3 or kinds.size() != 3:
+				bad.append([level, kinds.keys()])
+	check(bad.is_empty(), "three fitting contracts a day from level 33 to 80 %s" % [bad.slice(0, 4)])
+	check(seen.size() > 22, "in time nearly every kind of monster (%d)" % seen.size())
+	var ids := QuestManager.open_contracts()
+	check(QuestManager.of_person("guild_master").has(String(ids[0])) and not ids[0] in QuestManager.upcoming(), "the guild master has them")
+	QuestManager.start(ids[0])
+	var target: String = QuestManager.definition(ids[0]).objectives[0].target
+	QuestManager.record("kill", target)
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(QuestManager.to_dict()))
+	QuestManager.from_dict(saved)
+	check(QuestManager.contracts.size() == 3 and QuestManager.progress(ids[0]) == [1], "they are in the saved game")
+	TimeManager.day += 1
+	Contracts.renew()
+	check(QuestManager.state(ids[0]) == QuestManager.State.ACTIVE and QuestManager.contracts.size() == 4, "one under way stays the next day")
+	check(not world.quests.places().is_empty() and not world.guide.find_goal(ids[0]).has("why"), "the maps and the guide know where to go")
+	QuestManager.record("kill", target, 99)
+	var before := Renown.points()
+	var got := QuestManager.turn_in(ids[0])
+	check(got.get("gold", 0) > 0 and Renown.points() == before + Renown.CONTRACT, "it pays, and the city hears of it")
+	world.hud.open_board()
+	check(world.hud.is_modal(), "the board can be read")
+	world.hud._take_contracts()
+	check(QuestManager.open_contracts().is_empty(), "and all of them taken at once")
+	await _frames(2)
+	check(not world.hud.is_modal(), "then it closes")
+	var dice := RandomNumberGenerator.new()
+	var without := range(30, 81).filter(func(l: int) -> bool: return Loot.piece(l, dice) == "")
+	check(without.is_empty(), "there is a piece to wear for every level %s" % [without])
+	QuestManager.reset()
+
+
+func _test_gate_attacks(world: Node) -> void:
+	print("Attacks on the gates")
+	var a: GateAttack = world.attack
+	var p: Player = world.player
+	var ch := GameManager.character
+	world.foes.set_physics_process(false)
+	for e: Node in get_tree().get_nodes_in_group("enemies"):
+		e.queue_free()
+	await _frames(3)
+	ch.erase("gates")
+	ch.level = 31
+	TimeManager.minute_of_day = 9 * 60
+	p.position = world.home_spot
+	check(a._next_side() == "west", "the first one comes at the west gate")
+	GateAttack.enabled = true
+	GateAttack.book().next = 0.0
+	await _frames(70)
+	check(a.step == GateAttack.Step.WARNED and a.side == "west", "it begins by itself when it is time")
+	check(world.attack_at() != Vector2.INF, "and is on the maps")
+	GateAttack.enabled = false
+	a._time = GateAttack.WARNING
+	if a.step == GateAttack.Step.WARNED:
+		p.position = Vector2(5600, 4760)
+	await _frames(3)
+	check(a.step == GateAttack.Step.OVER and GateAttack.held("west") == 0, "without help the guards win alone")
+	a._time = 9.0
+	await _frames(3)
+	check(a.step == GateAttack.Step.QUIET and a.guards.is_empty(), "and go back to their watch")
+	ch.level = 80
+	check(range(200).map(func(_i: int) -> String: return a._next_side()).filter(func(s: String) -> bool: return s != "west").size() > 60, "later it can be any side")
+	TimeManager.minute_of_day = 20 * 60
+	check(not a._may_begin(), "never by night")
+	var one := Array(OS.get_cmdline_user_args()).filter(func(s: String) -> bool: return s.begins_with("--side="))
+	for which: String in GateAttack.SIDES if one.is_empty() else [one[0].trim_prefix("--side=")]:
+		var from: int = GateAttack.SIDES[which].from
+		for level: int in [from + 1, 80] if which == "west" else [from + 3]:
+			TimeManager.minute_of_day = 9 * 60
+			ch.level = level
+			GateAttack.book().held[which] = 4
+			p.position = Vector2(5600, 4760)
+			await _frames(4)
+			a.warn(which)
+			await _frames(50)
+			a._time = GateAttack.READY
+			var keepers: Array = world.folk.filter(func(c: Citizen) -> bool: return c.def.get("where", "") == which + " gate" and c.def.has("guard"))
+			check(a.guards.size() == 4 and keepers.size() == 4 and keepers.all(func(c: Citizen) -> bool: return not c.visible), "%s, level %d: four guards take up their weapons" % [which, level])
+			check(a.guards.all(func(g: GateGuard) -> bool: return world.is_walkable(g.position) and not world.village.has_point(g.position)), "outside, on free ground")
+			p.position = a._free(Rect2(a.ground() - Vector2(40, 30), Vector2(80, 60)))
+			var gold := InventoryManager.gold
+			var named := Renown.points()
+			var waves := {}
+			var knelt := {}
+			var hurt := 0
+			var stuck := []
+			var frames := 0
+			var came := {}
+			var lowest := 999999
+			while a.step in [GateAttack.Step.WARNED, GateAttack.Step.FIGHT] and frames < 60 * 172:
+				frames += 1
+				ch.hp = p.max_hp()
+				p._invuln = 1.0
+				lowest = mini(lowest, ch.hp)
+				if not p.is_alive():
+					print("    the hero fell after ", frames / 60)
+					break
+				waves[a.wave] = waves.get(a.wave, 0)
+				for g in a.guards:
+					if g.hp <= 0:
+						knelt[g.who.npc_id] = true
+					if not world.is_walkable(g.position):
+						stuck.append(g.position)
+				for e in a.foes:
+					if is_instance_valid(e) and e.is_alive() and e.position.distance_to(a.ground()) < 190.0:
+						came[e.get_instance_id()] = true
+				if frames % 50 == 0:  # a hero of modest strength
+					var near: Array = a.foes.filter(func(e: Variant) -> bool: return is_instance_valid(e) and e.is_alive() and e.position.distance_to(p.position) < 200.0)
+					if not near.is_empty():
+						near[0].take_hit(int(near[0].max_hp * 0.2) + 1, false, p.position, 5.0)
+						hurt += 1
+				await get_tree().physics_frame
+			check(waves.has(3) and a.step == GateAttack.Step.OVER, "three waves, %d seconds, %d came near, %d of the guards knelt" % [frames / 60, came.size(), knelt.size()])
+			check(stuck.is_empty(), "no guard in a wall %s" % [stuck.slice(0, 2)])
+			check(InventoryManager.gold > gold and Renown.points() > named and GateAttack.held(which) == 5, "the city says thank you")
+			check(a.chest != null and world.is_walkable(a.chest.position) and a.chest.content.size() >= 4 and a.chest.content.keys().all(func(i: String) -> bool: return not GameData.item(i).is_empty()), "a chest with the fifth gift %s" % [a.chest.content if a.chest != null else {}])
+			a.chest.interact(world)
+			check(not a.chest.can_interact(), "it can be opened once")
+			check(a.guards.all(func(g: GateGuard) -> bool: return g.fights()), "everyone gets up again")
+			await _frames(60 * 7)
+			check(a.step == GateAttack.Step.QUIET and keepers.all(func(c: Citizen) -> bool: return not c._away), "and keeps the gate as before")
+			await _frames(30)
+			check(get_tree().get_nodes_in_group("allies").is_empty() and keepers.any(func(c: Citizen) -> bool: return c.visible), "one sees them there")
+	ch.level = 31
+	p.position = Vector2(5600, 4760)
+	a.warn("west")
+	await _frames(5)
+	p.position = a.ground()
+	a._time = GateAttack.READY
+	await _frames(5)
+	check(a.step == GateAttack.Step.FIGHT, "the fight begins when the hero is there")
+	p.position = Vector2(5600, 4760)
+	var held := GateAttack.held("west")
+	await _frames(60 * 10)
+	check(a.step != GateAttack.Step.FIGHT and GateAttack.held("west") == held, "whoever runs away gets nothing")
+
+
 func _test_kingdom_quests(world: Node) -> void:
 	print("The quests of the kingdom")
 	var p: Player = world.player

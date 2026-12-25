@@ -49,4 +49,6 @@ static func piece(level: int, rng: RandomNumberGenerator) -> String:
 		if item.get("source", "") == "craft" and item.rarity != "legendary" and int(item.level) <= maxi(10, level) \
 				and int(item.level) > level - 12 and item.get("path", Equipment.path()) == Equipment.path():
 			fit.append(id)
+	if fit.is_empty() and level > 30:  # the last sets are made only by masters: one of the best below them
+		return piece(level - 6, rng)
 	return "" if fit.is_empty() else fit[rng.randi() % fit.size()]

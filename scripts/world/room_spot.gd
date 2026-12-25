@@ -2,7 +2,7 @@ class_name RoomSpot
 extends Node2D
 ## Something to use indoors: the bed, the shop counter, the smith's bench.
 
-var kind := ""  # "rest", "inn", or the shop (Shop)
+var kind := ""  # "rest", "inn", "board", or the shop (Shop)
 var keeper := ""
 
 
@@ -16,6 +16,12 @@ static func create(what: String, at: Vector2, whose := "") -> RoomSpot:
 
 func _ready() -> void:
 	add_to_group("interactable")
+	if kind == "board":  # the guild's
+		var board := Sprite2D.new()
+		board.texture = load("res://assets/environments/greenfield/props/notice_board.png")
+		board.offset.y = -board.texture.get_height() / 2.0
+		Hd.fit(board)
+		add_child(board)
 
 
 func interact_position() -> Vector2:
@@ -23,7 +29,7 @@ func interact_position() -> Vector2:
 
 
 func interact_prompt() -> String:
-	return {"rest": "Sleep", "inn": "A bed", "smith": "Forge", "forge": "Forge"}.get(kind, "Trade")
+	return {"rest": "Sleep", "inn": "A bed", "board": "Read", "smith": "Forge", "forge": "Forge"}.get(kind, "Trade")
 
 
 func can_interact() -> bool:
@@ -35,5 +41,7 @@ func interact(w: Node) -> void:
 		w.hud.open_rest()
 	elif kind == "inn":
 		w.hud.open_inn()
+	elif kind == "board":
+		w.hud.open_board()
 	else:
 		w.hud.open_shop(kind, keeper)

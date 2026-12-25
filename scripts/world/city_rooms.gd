@@ -47,7 +47,7 @@ const ROOMS := {
 	"guild": {"title": "The Adventurers Guild", "art": "guild", "hearth": Vector2.ZERO, "items": [
 		["long_table", 100, 214], ["long_table", 348, 214], ["chair", 62, 172], ["chair", 104, 172], ["chair", 146, 172], ["chair", 306, 172], ["chair", 390, 172],
 		["map_table", 80, 272], ["weapon_rack", 398, 274], ["armor_stand", 26, 142], ["armor_stand", 422, 142], ["candle_stand", 178, 134], ["candle_stand", 272, 134]],
-		"folk": {"guild_master": [Vector2(224, 152), "down"]}, "guests": [[Vector2(60, 236), "up"], [Vector2(348, 236), "up"]]},
+		"spots": [["board", Vector2(300, 246)]], "folk": {"guild_master": [Vector2(224, 152), "down"]}, "guests": [[Vector2(60, 236), "up"], [Vector2(348, 236), "up"]]},
 	# --- the castle
 	"castle": {"title": "The Royal Castle", "art": "", "picture": "castle_hall", "hearth": Vector2.ZERO, "size": HALL, "top": 118.0, "items": [],
 		"ways": ["throne", "war", "chapel", "barracks", "treasury", "upstairs", "cells"], "folk": {"royal_guard_a": [Vector2(108, 150), "down"], "royal_guard_b": [Vector2(212, 150), "down"], "castle_maid": [Vector2(238, 380), "left"],

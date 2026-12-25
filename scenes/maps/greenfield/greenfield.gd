@@ -40,6 +40,8 @@ var player: Player
 var hud: GameHud
 var camera: Camera2D
 var collectors: TaxParty
+var trader: TradeWagon
+var visitors: Visitors
 var quests: QuestWorld
 var guide: QuestGuide  # walks the hero to a quest
 var gates: VillageGates  # the doors in the wall, shut at night
@@ -67,6 +69,8 @@ var _paths: AStarGrid2D  # made when someone first needs a way
 var _trails: Array[AStarGrid2D] = []  # the same for beasts, over the whole map: slim ones, broad ones
 var _trail_frame := -1  # one beast plans its way in a frame, the others wait their turn
 var _gh := 0
+var _road_in: Array[Vector2] = []
+var _in_the_way: Array[Vector2i] = []
 var _tall: Dictionary = {}  # bucket -> Array of [sprite, rect, base_y]
 var _faded: Array = []
 var _lights: Array[PointLight2D] = []
@@ -118,6 +122,12 @@ func _ready() -> void:
 	collectors = TaxParty.new()
 	collectors.world = self
 	add_child(collectors)
+	trader = TradeWagon.new()
+	trader.world = self
+	add_child(trader)
+	visitors = Visitors.new()
+	visitors.world = self
+	add_child(visitors)
 	_build_atmosphere()
 	guide = QuestGuide.new()
 	guide.name = "Guide"
@@ -315,6 +325,41 @@ func route(from: Vector2, to: Vector2, standing := []) -> Array[Vector2]:
 		way.append(points[-1])
 	way.append(to)
 	return way
+
+
+## The king's road as one walks it, from the edge of the map to the village: around the
+## pond and the crags beside it.
+func kings_road() -> Array[Vector2]:
+	if _road_in.is_empty():
+		var corners: Array = map.kings_road.map(func(p: Array) -> Vector2: return Vector2(p[0], p[1]))
+		corners.reverse()
+		for next: Vector2 in corners:
+			if _road_in.size() < 2 or _clear_between(_road_in[-1], next):
+				_road_in.append(next)
+			else:
+				_road_in.append_array(guide.way(_road_in[-1], next))
+	return _road_in.duplicate()
+
+
+## Where a gate is under attack now, for the maps; only in the kingdom.
+func attack_at() -> Vector2:
+	return Vector2.INF
+
+
+## Something large stands here for a while: people walk around it.
+func stand_in_the_way(r: Rect2, yes: bool) -> void:
+	route(r.get_center(), r.get_center())  # makes the grid if there is none yet
+	for y in range(int(r.position.y / CELL), int(r.end.y / CELL) + 1):
+		for x in range(int(r.position.x / CELL), int(r.end.x / CELL) + 1):
+			var c := Vector2i(x, y)
+			if yes and _blocked[y * _gw + x] == 0:
+				_in_the_way.append(c)
+				_blocked[y * _gw + x] = 1
+				_paths.set_point_solid(c)
+			elif not yes and c in _in_the_way:
+				_in_the_way.erase(c)
+				_blocked[y * _gw + x] = 0
+				_paths.set_point_solid(c, false)
 
 
 ## Works out where beasts can go: everywhere but through things and the gates.

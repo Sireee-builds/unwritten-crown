@@ -70,6 +70,7 @@ var _bar_fill: ColorRect
 var _shadow: Sprite2D
 var _rng := RandomNumberGenerator.new()
 var by_player := true  # who struck last: the player earns nothing from others' kills
+var met_the_hero := false  # struck by them at least once
 var _clip := "attack"  # the drawings of the attack it is making
 var _size := 0.5  # how large the sheet is drawn
 var _way_around := PackedVector2Array()  # the way around whatever stands between it and where it is going
@@ -233,13 +234,18 @@ func go_for_the_hero() -> void:
 	_set_state(State.CHASE)
 
 
-## Whom it is after: the player, or a raised skeleton that struck it or stands much closer.
+## Whoever fights on the hero's side: raised skeletons, and the guards of a gate.
+static func friends_of_hero(tree: SceneTree) -> Array:
+	return tree.get_nodes_in_group("skeletons") + tree.get_nodes_in_group("allies")
+
+
+## Whom it is after: the player, or one of their friends that struck it or stands much closer.
 func prey() -> Node:
 	if _t < _rival_until and is_instance_valid(_rival) and _rival.fights():
 		return _rival
 	var best := player()
 	var least: float = best.global_position.distance_to(global_position) * 0.75 if best != null and best.is_alive() else INF
-	for s: Node2D in get_tree().get_nodes_in_group("skeletons"):
+	for s: Node2D in friends_of_hero(get_tree()):
 		var far := s.global_position.distance_to(global_position)
 		if far < least and s.fights():
 			least = far
@@ -336,7 +342,7 @@ func _physics_process(delta: float) -> void:
 				_wait = _rng.randf_range(1.0, 3.0)
 				_set_state(State.IDLE)
 		State.CHASE:
-			if p == null or not p.is_alive() or home.distance_to(global_position) > float(data.leash) or _player_safe():
+			if p == null or not p.is_alive() or home.distance_to(global_position) > float(data.leash) or (p == player() and _player_safe()):
 				_set_state(State.RETURN)
 			elif _backs_off(dist):
 				velocity = _free_way(-to_player.normalized()) * float(data.chase_speed) * speed_mult  # back away
@@ -443,7 +449,7 @@ func _impact(at: Vector2, reach: float) -> void:
 	var p := player()
 	if p != null and p.is_alive() and p.global_position.distance_to(at) < reach:
 		p.take_damage(might(), at)
-	for s: Node2D in get_tree().get_nodes_in_group("skeletons"):
+	for s: Node2D in friends_of_hero(get_tree()):
 		if s.global_position.distance_to(at) < reach:
 			s.take_damage(might(), at)
 	AudioManager.play_sfx(&"slam", 0.1)
@@ -611,6 +617,7 @@ func take_hit(amount: int, crit: bool, from_pos: Vector2, knockback := 40.0, stu
 	hp -= amount
 	_since_hurt = 0.0
 	by_player = not opts.has("ally")
+	met_the_hero = met_the_hero or by_player
 	_flash = 0.1
 	_update_bar()
 	_squash()

@@ -151,5 +151,12 @@
   [1, "Good day, stranger."], [1, "Mind the carts."], [1, "New here? You're holding the map upside down."], [1, "Lovely staff. Is it heavy?"],
   [30, "Look, that is the one from Ashbrook!"], [30, "You're the one from Ashbrook, aren't you?"], [30, "My girl wants to be a mage now. Thank you for that."], [30, "They say you beat a warlord. You look so tidy."],
   [40, "It's safer on the road since you came."], [45, "Look, it's the Archmage! Don't look. Look!"], [55, "You were in the fen? And came out again?"], [65, "If you go to the ruins, come back. We've got used to you."]
+ ],
+ "names": [
+  [],
+  ["Ah, you! From the guild, isn't it?", "I know your face now. It's a good face.", "My neighbour says you help people. Is that true?"],
+  ["Good to see you again.", "The gate is safer with you around.", "You need something? Just ask.", "We trust you here. That's not a small thing."],
+  ["A friend of the crown! Mind the puddle, please.", "The king asked about you. I heard it myself.", "My children play that they are you. It's very loud."],
+  ["The Hero of Valedorn! And I haven't even combed my hair.", "I'll tell my grandchildren that I stood next to you.", "Bless you. The whole city sleeps better.", "They want to put up a statue of you. I said: with the hat."]
  ]
 }

@@ -8,7 +8,7 @@ it sees anything. Here everything travels compressed and in lots:
   1. the engine and what the title and the making of a hero need (the "menu" list
      in data/loading.json, see loading_lists.py): the page waits only for this;
   2. the world, fetched while the player is busy there (scripts/ui/game_parts.gd);
-  3. the clothes of grown heroes (level 20 and on), fetched during the game;
+  3. the clothes of grown heroes (level 20 and on) and the guests from the kingdom, fetched during the game;
   4. the kingdom, when the hero nears the border, and then its monsters;
   5. the music, which the browser itself unpacks and plays.
 File names carry a fingerprint of what is inside, so a browser keeps them for good
@@ -25,6 +25,10 @@ ABOUT = ("A 2D dark fantasy action RPG in your browser, on a computer or a phone
 
 SHIM = open(os.path.join(HERE, "web", "parts.js")).read()
 GROWN = re.compile(r"assets/hero/(archmage20|necromancer20|sage|sovereign|sage50|sovereign50)_(boy|girl)/")
+# the trader and the visitors, who also come to Ashbrook (data/npcs/guests.json)
+GUESTS = re.compile(r"assets/(kingdom_folk/(faces/)?(%s)(_parts)?|environments/kingdom/props/trader_\w+)\.png" % "|".join(sorted(
+    {name for who in json.load(open(os.path.join(HERE, "data", "npcs", "guests.json")))["guests"]
+     for name in (who, json.load(open(os.path.join(HERE, "data", "npcs", "kingdom.json")))["npcs"][who]["look"])})))
 KINGDOM = re.compile(r"assets/(environments/kingdom|kingdom_folk)/")
 FOES = re.compile(r"assets/foes/")
 WORLD_PART = 8 * 1024 * 1024  # each is unpacked by itself, so a lost one is cheap to fetch again
@@ -91,7 +95,7 @@ def split(data):
     for path, body, _ in files:
         if path.endswith(".import") and path[:-7].replace("res://", "") in {m[6:] for m in menu}:
             first |= set(re.findall(r"res://(\.godot/imported/[^\"\]]+)", body.decode()))
-        elif path.endswith(".import") and GROWN.match(path.replace("res://", "")):
+        elif path.endswith(".import") and (GROWN.match(path.replace("res://", "")) or GUESTS.match(path.replace("res://", ""))):
             grown |= set(re.findall(r"res://(\.godot/imported/[^\"\]]+)", body.decode()))
         elif path.endswith(".import") and (KINGDOM.match(path.replace("res://", "")) or path.replace("res://", "")[:-7] in city - village):
             kingdom |= set(re.findall(r"res://(\.godot/imported/[^\"\]]+)", body.decode()))

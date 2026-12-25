@@ -30,7 +30,6 @@ var _ask_again := 0.0  # walking away from the question is no answer
 var next_visit := 0  # in minutes since the beginning
 
 var _road: Array[Vector2] = []  # from the edge of the map to the village
-var _threaded := false
 var _path: Array[Vector2] = []
 var _trail: Array[Vector2] = []
 var _line := 0
@@ -40,8 +39,6 @@ var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	_rng.randomize()
-	for p: Array in world.map.kings_road:
-		_road.push_front(Vector2(p[0], p[1]))
 	next_visit = TimeManager.absolute_minutes() + _rng.randi_range(150, 330)
 	QuestManager.quest_started.connect(func(_id: StringName) -> void: _hurry())
 
@@ -66,7 +63,9 @@ func _physics_process(delta: float) -> void:
 	match step:
 		Step.AWAY:
 			if enabled and TimeManager.absolute_minutes() >= next_visit:
-				if TimeManager.period() == TimeManager.Period.MORNING or TimeManager.minute_of_day in range(12 * 60, LAST_CALL):
+				if TradeWagon.comes(TimeManager.day) and TradeWagon.enabled:  # the trader has the road today
+					next_visit += 24 * 60
+				elif TimeManager.period() == TimeManager.Period.MORNING or TimeManager.minute_of_day in range(12 * 60, LAST_CALL):
 					arrive()
 				else:
 					next_visit += 60
@@ -85,22 +84,9 @@ func _physics_process(delta: float) -> void:
 			_fight()
 
 
-## The road as a man walks it: around the pond and the crags beside it.
-func _thread_the_road() -> void:
-	var out: Array[Vector2] = [_road[0]]
-	for next: Vector2 in _road.slice(1):
-		if out.size() == 1 or world._clear_between(out[-1], next):
-			out.append(next)
-		else:
-			out.append_array(world.guide.way(out[-1], next))
-	_road = out
-	_threaded = true
-
-
 ## They come down the road.
 func arrive() -> void:
-	if not _threaded:
-		_thread_the_road()
+	_road = world.kings_road()
 	settled = false
 	_called = false
 	var lvl := maxi(1, int(GameManager.character.get("level", 1)))

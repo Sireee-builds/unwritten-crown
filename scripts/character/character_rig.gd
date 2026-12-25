@@ -30,6 +30,9 @@ var _going := Vector2.DOWN
 var _slant := false  # walking at an angle, between the side and the front or back
 var _habit := -1.0  # seconds into the habit, below zero when not doing it
 var _painted: Sprite2D  # a villager or the hero drawn whole, instead of in layers
+var _deed := -1  # the first picture of a blow or of kneeling down, while it lasts
+var _deed_step := 0.1
+var _deed_time := 0.0
 var _folk := []  # somebody of the kingdom: where each picture is on the sheet
 ## The painted hero (tools/hero_sheet.py): a body, and a weapon on top of it.
 var _held: Sprite2D
@@ -205,7 +208,7 @@ func _apply_folk(row: int) -> void:
 	row = row if row < _folk.size() else 0
 	var cell: Variant = _folk[row][_frame]
 	if cell == null:  # not painted from this side
-		cell = _folk[row][_frame % 8]
+		cell = _folk[row - 3 if row > 2 else row][_frame % 8]
 	var flip := row > 0 and (_going.x < 0.0 if row > 2 else facing == Facing.LEFT)
 	_painted.flip_h = flip
 	_painted.region_rect = Rect2(cell[0], cell[1], cell[2], cell[3])
@@ -440,6 +443,23 @@ func do_habit() -> void:
 		_habit = 0.0
 
 
+## One blow of a gate's guard, `step` seconds for each of its eight pictures.
+func fight(step: float) -> void:
+	_deed = 28
+	_deed_step = step
+	_deed_time = 0.0
+
+
+## Down on one knee, and up again.
+func kneel(yes: bool) -> void:
+	_deed = 36 if yes else -1
+	_frame = 36 if yes else 0
+	_deed_step = 0.11
+	_deed_time = 0.0
+	if yes:
+		facing = Facing.DOWN
+
+
 func face(dir: Vector2) -> void:
 	if dir.length_squared() < 0.0001:
 		return
@@ -470,7 +490,13 @@ func _process(delta: float) -> void:
 		if _roll >= _roll_step * 8.0:
 			_roll = -1.0
 	if _painted != null:
-		if moving:
+		if _deed >= 0:
+			_deed_time += delta
+			_frame = _deed + mini(7, int(_deed_time / _deed_step))
+			if _deed == 28 and _deed_time >= _deed_step * 8.0:
+				_deed = -1
+				_frame = 0
+		elif moving:
 			_habit = -1.0
 			_frame = 8 + int(_time / (0.11 if _hero.is_empty() else HERO_WALK_TIME)) % 8
 		elif _habit >= 0.0:
@@ -561,7 +587,7 @@ func _walk_under(cast: int) -> void:
 func _apply() -> void:
 	var row := _row()
 	if _painted != null:
-		if moving and _slant:
+		if moving and _slant and _deed < 0:  # blows are painted from the front, back and side
 			row = 4 if facing == Facing.UP or (_going.y < 0.0) else 3
 		if not _folk.is_empty():
 			_apply_folk(row)

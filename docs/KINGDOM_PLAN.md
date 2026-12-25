@@ -1,6 +1,6 @@
 # The Kingdom of Valedorn: plan for the next map
 
-The map, its people, shops, monsters and all 51 quests are in the game (`KINGDOM_QUESTS.md`). Still to come: the attacks on the gates, the trader, the visitors, the name in the city and the guild's contracts. The highest level is 80 now (`LEVEL_80_PLAN.md`). Greenfield carries the hero from level 1 to 30. Valedorn takes over from 30 to 80, on one big map: the city in the middle, a different land on every side.
+The map, its people, shops, monsters and all 51 quests are in the game (`KINGDOM_QUESTS.md`). So are the attacks on the gates, the travelling trader, the visitors in Ashbrook, the name in the city and the guild's daily contracts. Still to come: the loading and ending pictures (`CODEX_ASSETS_PROMPT_8.md`) and the eight adventurers (`GUILD_PLAN.md`). The highest level is 80 now (`LEVEL_80_PLAN.md`). Greenfield carries the hero from level 1 to 30. Valedorn takes over from 30 to 80, on one big map: the city in the middle, a different land on every side.
 
 ## The story
 
@@ -117,7 +117,7 @@ The city has a gate on each side, and each side looks toward one land. From time
 
 The drawings: `docs/samples/kingdom_gate_guards.png`, moving: `docs/samples/kingdom_guards_moving.gif`. Four guards of the same kind stand at each gate; at quiet times they stand watch, walk along the wall and talk.
 
-- **When:** at random, about every 15 to 25 minutes of play, on one random side. Never during a story scene, a boss fight or inside a building, and only from lands the hero is already strong enough for. The first one comes at the west gate, soon after the hero reaches the city.
+- **When:** at random, about every 15 to 25 minutes of play, on one random side, in the morning or around noon (at night the gates are shut). Never during a story scene, a boss fight or inside a building, and only from lands the hero is already strong enough for: west from level 30, east 42, south 52, north 62. The monsters are as strong as the hero. The first one comes at the west gate, soon after the hero reaches the city.
 - **Warning:** a horn sounds, the message "The north gate is under attack!" appears, and the gate is marked on the map. There are two minutes to get there.
 - **The fight:** three waves; from the second visit on, sometimes a mini-boss leads the last one. The guards fight beside the hero, each with their own weapon.
 - **Guards do not die for good.** A beaten guard kneels down and gets up again after the fight.
@@ -135,8 +135,18 @@ The drawings: `docs/samples/kingdom_gate_guards.png`, moving: `docs/samples/king
 ## New things to do
 
 1. **Travel** between Ashbrook and Valedorn by the king's road at the east edge of Greenfield, and by signposts you have already visited.
-2. **Reputation.** Quests raise your name in the city: Stranger, Known, Trusted, Friend of the Crown, Hero of Valedorn. Higher names open shops, rooms and quests.
-3. **Guild contracts.** Small hunting quests that change every day.
+2. **Your name in the city.** Each quest of the kingdom raises it (main story 30 points, others 15), each contract (5) and each gate you defend (8 to 12, and 10 more every fifth time). It stands in the character window.
+
+   | Name | Points | The city's shops ask | Gift |
+   |---|---|---|---|
+   | Stranger | 0 | the full price | |
+   | Known | 100 | 3% less | potions, 1500 gold |
+   | Trusted | 300 | 6% less | potions, 2 lucky coins, 3000 gold |
+   | Friend of the Crown | 600 | 10% less | potions, 2 phoenix feathers, 4500 gold |
+   | Hero of Valedorn | 900 | 15% less | potions, 3 phoenix feathers, 3 star shards, 6000 gold |
+
+   People in the street also greet you differently. No quest, shop or room is locked behind a name.
+3. **Guild contracts.** Three hunting contracts for your level, new every day, from the guild master or the board in the guild hall. They begin after "A Name in the Guild Book" (33). One you have taken stays until it is done.
 4. **Evening quests**, as in Ashbrook: some people only talk in the tavern after dark, some monsters only come at night.
 5. **Who you really are.** From level 55, people in the city treat you differently, and the royal guards do too.
 6. **The ending**, with three choices.
@@ -147,7 +157,7 @@ All 51 quests of the kingdom can be played; `KINGDOM_QUESTS.md` lists what to do
 
 ## Building it, step by step
 
-Each step ends with a version you can play and check. Codex has painted 112 pictures and has 87 to go: monster drops, things to gather, crests, marks and badges, the castle's hallway and four more rooms, their furniture, and the portraits of the trader and two prisoners (`docs/CODEX_ASSETS_PROMPT_7.md`). Much of Greenfield's art is used again. PixelLab makes the monsters, the effects for all their attacks, the people, the prisoners, the props that move, the trader's wagon and horse, and the map, boss bar and story pictures. The credit numbers are rough guesses for PixelLab, added up from the art list. You get an exact number, and samples, before each step.
+Each step ends with a version you can play and check. Codex has painted all 199 pictures on its list; 12 more wait in `docs/CODEX_ASSETS_PROMPT_8.md`. Much of Greenfield's art is used again. PixelLab makes the monsters, the effects for all their attacks, the people, the prisoners, the props that move, the trader's wagon and horse, and the map, boss bar and story pictures. The credit numbers are rough guesses for PixelLab, added up from the art list. You get an exact number, and samples, before each step.
 
 | Step | What you get | Credits, roughly |
 |---|---|---|

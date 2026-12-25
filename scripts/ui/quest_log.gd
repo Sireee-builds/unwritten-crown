@@ -45,7 +45,7 @@ func _in_tab(which: int) -> Array[StringName]:
 		0:
 			return QuestManager.ids_in_state(QuestManager.State.ACTIVE)
 		1:
-			return QuestManager.upcoming()
+			return QuestManager.open_contracts() + QuestManager.upcoming()
 	return QuestManager.ids_in_state(QuestManager.State.COMPLETED)
 
 
@@ -96,7 +96,7 @@ func _rebuild() -> void:
 	var group := ""
 	for id in ids:
 		if tab == 1:
-			var part := "Ready to start" if QuestManager.is_available(id) else "Valedorn: %s" % QuestManager.definition(id).land if QuestManager.definition(id).has("land") else "Later"
+			var part := "The guild's contracts" if QuestManager.contracts.has(String(id)) else "Ready to start" if QuestManager.is_available(id) else "Valedorn: %s" % QuestManager.definition(id).land if QuestManager.definition(id).has("land") else "Later"
 			if part != group:
 				group = part
 				var heading := UIBuild.label(part, &"GoldLabel")

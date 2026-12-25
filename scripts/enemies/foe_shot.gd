@@ -59,7 +59,7 @@ func _physics_process(delta: float) -> void:
 	elif not move.has("still"):
 		_sprite.frame = int(_life / 0.06) % _sprite.hframes
 	var chest := Vector2.ZERO if move.kind == "wave" else Vector2(0, -16)
-	for who: Node2D in ([_hero] if _hero != null and _hero.is_alive() else []) + get_tree().get_nodes_in_group("skeletons"):
+	for who: Node2D in ([_hero] if _hero != null and _hero.is_alive() else []) + Enemy.friends_of_hero(get_tree()):
 		if who in _struck or position.distance_to(who.global_position + chest) > _reach():
 			continue
 		if who.has_method("is_invulnerable") and who.is_invulnerable():

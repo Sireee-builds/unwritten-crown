@@ -237,6 +237,19 @@ def charge():
     return sum(delayed(hoof, k * 0.13, 0.7) for k in range(5))
 
 
+def horn():
+    """The watch's horn over a gate: two long calls, the second one higher."""
+    out = np.zeros(int(SR * 3.4))
+    for at, sec, f in ((0.0, 1.1, 146.8), (1.15, 1.9, 220.0)):
+        t = t_of(sec)
+        ph = 2 * np.pi * np.cumsum(f * (1 + 0.004 * np.sin(2 * np.pi * 5 * t) - 0.05 * np.exp(-t * 14))) / SR
+        swell = np.clip(t / 0.12, 0, 1) * np.clip((sec - t) / 0.35, 0, 1)
+        brass = sum(np.sin(ph * k) / k ** (1.9 - 0.7 * swell) for k in range(1, 12))
+        i = int(SR * at)
+        out[i:i + len(t)] += brass * swell
+    return reverb(out, 0.3)
+
+
 SOUNDS = {
     "equip": (equip, 0.5), "bag": (bag, 0.45), "coin": (coin, 0.45), "anvil": (anvil, 0.55), "shop_bell": (shop_bell, 0.4),
     "chest": (chest, 0.6), "mine": (mine, 0.6),
@@ -247,6 +260,7 @@ SOUNDS = {
     "gather": (gather, 0.5), "quest_accept": (quest_accept, 0.6), "quest_complete": (quest_complete, 0.7),
     "level_up": (level_up, 0.7), "footstep": (footstep, 0.25),
     "gate": (gate, 0.6),
+    "horn": (horn, 0.6),
 }
 
 

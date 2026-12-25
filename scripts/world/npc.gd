@@ -590,7 +590,10 @@ func _visit_someone() -> bool:
 			and (world.gates == null or not world.gates.parts(door, n.position)))
 	if near.is_empty():
 		return false
-	var friend: Npc = near[_rng.randi() % near.size()]
+	return _walk_over_to(near[_rng.randi() % near.size()])
+
+
+func _walk_over_to(friend: Npc) -> bool:
 	var side := 1.0 if position.x > friend.position.x else -1.0
 	for s in [side, -side]:
 		var spot: Vector2 = friend.position + Vector2((SPACE + 2.0) * s, 0)
@@ -608,7 +611,7 @@ func _visit_someone() -> bool:
 func _pick_chat(friend: Npc) -> Array:
 	var own := []
 	var any := []
-	for c: Dictionary in _chats():
+	for c: Dictionary in (friend if friend is Guest else self)._chats():
 		if not c.has("who"):
 			any.append([c.lines, self, friend])
 		elif c.who == [npc_id, friend.npc_id]:

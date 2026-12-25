@@ -441,6 +441,10 @@ func _draw_minimap(c: Control) -> void:
 	for s in get_tree().get_nodes_in_group("soldiers"):
 		if s.is_alive():
 			WorldMap.royal_dot(c, to_screen.call(s.position), 4.0)
+	if world.attack_at() != Vector2.INF:
+		var red: Vector2 = to_screen.call(world.attack_at()).clamp(Vector2(11, 11), c.size - Vector2(11, 11))
+		c.draw_circle(red, 11.0 + 3.0 * sin(Time.get_ticks_msec() / 160.0), Color(0.86, 0.2, 0.12, 0.4))
+		_dot(c, "enemy", red, 17.0)
 	for at in world.quests.places():
 		var on_map: Vector2 = to_screen.call(at)
 		_dot(c, "goal", on_map.clamp(Vector2(9, 9), c.size - Vector2(9, 9)), 15.0)
@@ -1069,7 +1073,7 @@ func open_npc(npc: Npc) -> void:
 	# (those turned down wait behind the others), the lowest level first
 	var rank := func(q: StringName) -> int: return -2 if QuestManager.is_ready(q) else _refused.find(q) if QuestManager.is_available(q) else 999
 	order = order.filter(func(q: StringName) -> bool: return QuestManager.state(q) != QuestManager.State.INACTIVE or QuestManager.definition(q).giver == npc.npc_id)
-	order.sort_custom(func(a: StringName, b: StringName) -> bool: return [rank.call(a), QuestManager.level_of(a), String(a)] < [rank.call(b), QuestManager.level_of(b), String(b)])
+	order.sort_custom(func(a: StringName, b: StringName) -> bool: return [rank.call(a), int(QuestManager.contracts.has(String(a))), QuestManager.level_of(a), String(a)] < [rank.call(b), int(QuestManager.contracts.has(String(b))), QuestManager.level_of(b), String(b)])
 	for id: StringName in order:
 		var def := QuestManager.definition(id)
 		if QuestManager.is_ready(id) and QuestManager.ender(id) == npc.npc_id:
@@ -1225,6 +1229,30 @@ func _wait_at_gate() -> void:
 func open_rest() -> void:
 	_show_dialogue("Your bed", "", ["The cottage is warm and smells of bread. The covers are turned back, and somebody has put a hot stone under them for your feet. Sleep until morning? You will wake at six, fully healed, when the village gates open."],
 		[["Sleep", _rest], ["Not now", close_dialogue]])
+
+
+## The guild's board: what there is to hunt today.
+func open_board() -> void:
+	var open := QuestManager.open_contracts()
+	if not Contracts.are_open():
+		_show_dialogue("The contract board", "", ["Hunting contracts, one new sheet over the other. Only those whose name stands in the guild book may take one. Talk to the guild master."], [["Step back", close_dialogue]])
+		return
+	if open.is_empty():
+		_show_dialogue("The contract board", "", ["Nothing but nails and an old shopping list. You have taken everything there was. New contracts are pinned up every morning."], [["Step back", close_dialogue]])
+		return
+	var pages: Array = ["%s for somebody of your level today. Each is for one hunt, and the guild master pays when it is done." % ("One contract is left" if open.size() == 1 else "%d contracts hang here" % open.size())]
+	for id in open:
+		pages.append(_quest_page("On the board", id))
+	_show_dialogue("The contract board", "", pages, [["Take them all" if open.size() > 1 else "Take it", _take_contracts], ["Not now", close_dialogue]])
+
+
+func _take_contracts() -> void:
+	var taken := QuestManager.open_contracts()
+	for id in taken:
+		QuestManager.start(id)
+	AudioManager.play_sfx(&"quest_accept")
+	close_dialogue()
+	show_area("%d contracts taken" % taken.size() if taken.size() > 1 else str(QuestManager.definition(taken[0]).name), "New quest" + _press("journal", "  ·  press %s for details"))
 
 
 ## A room at the Gilded Goose.

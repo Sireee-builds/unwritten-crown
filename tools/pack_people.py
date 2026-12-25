@@ -10,7 +10,7 @@ and so on, so that both wear colours of their own (people_dress.py, people_zones
 reads   assets/kingdom_people/LOOK.png and data/npcs/kingdom_sheets.json (not in the game)
 writes  assets/kingdom_folk/LOOK.png, faces/LOOK.png and faces/PERSON.png (head and shoulders, for the
         talk window) and data/npcs/kingdom_folk.json:
-        {LOOK: {"rows": [[[x, y, w, h, left, up], ...28], ...5], "own": how many}, "dress":
+        {LOOK: {"rows": [[[x, y, w, h, left, up], ...28 (a gate guard: 8 more of a blow, 8 of kneeling down)], ...5], "own": how many}, "dress":
         {PERSON: [[red, green, blue, how light the part is], ...]}}
 """
 import glob
@@ -84,25 +84,25 @@ def main():
         cells = []
         for row in range(sheet.height // h):
             for name, (at, n) in clips.items():
-                if name in ("fight", "kneel", "two") or (row > 2 and name != "walk"):
-                    continue  # the fights come with the monsters; aslant they only walk
+                if name == "two" or (name in ("fight", "kneel") and not look.startswith("gate_guard_")) or (row > 2 and name != "walk"):
+                    continue  # only the guards of the gates fight; aslant they only walk
                 for i in range(n):
                     cell = sheet.crop(((at + i) * w, row * h, (at + i + 1) * w, (row + 1) * h))
                     box = cell.getchannel("A").point(lambda q: 255 if q > 8 else 0).getbbox()
-                    if box is None and name == "own":
+                    if box is None and name in ("own", "fight", "kneel"):
                         continue  # their habit is not painted from every side
                     if box is None:
                         raise SystemExit("%s: nothing painted in row %d, picture %d" % (look, row, at + i))
                     if box[0] == 0 or box[2] == w or box[1] == 0:
                         print("  cut off at the edge of its cell?", look, row, at + i, box)
                     part = small(cell.crop(box), k)
-                    to = {"stand": 0, "walk": 8, "own": 16}[name] + i
+                    to = {"stand": 0, "walk": 8, "own": 16, "fight": 28, "kneel": 36}[name] + i
                     if look in ZONES:
                         zone = Image.fromarray(mark(look, cell, spec["foot"], spec["tall"])).crop(box).resize(part.size, Image.NEAREST)
                     else:
                         zone = None
                     cells.append([row, to, part, zone, (box[0] - w / 2) * k, (box[1] - spec["foot"]) * k])
-        rows = [[None] * 28 for _ in range(5)]
+        rows = [[None] * (44 if look.startswith("gate_guard_") else 28) for _ in range(5)]
         x = y = line = 0
         for row, to, part, _z, left, up in sorted(cells, key=lambda c: -c[2].height):
             if x + part.width + 2 > WIDE:

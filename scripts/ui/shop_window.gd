@@ -67,7 +67,7 @@ func _rebuild() -> void:
 		"Make":
 			list = Shop.craftable(kind)
 		"Sell":
-			list = InventoryManager.items().keys().map(func(k): return String(k)).filter(func(id): return Shop.sell_price(id) > 0)
+			list = InventoryManager.items().keys().map(func(k): return String(k)).filter(func(id): return Shop.sell_price(id, kind) > 0)
 		"Improve":
 			for slot in Equipment.SLOTS:
 				if not Shop.upgrade_cost(Equipment.item_in(slot)).is_empty():
@@ -152,7 +152,7 @@ func _build_details(list: Array) -> void:
 		"Sell":
 			var have := InventoryManager.count(StringName(selected))
 			amount = clampi(amount, 1, mini(MOST, have))
-			_details("%s  ·  sells for %d" % [GameData.item_name(selected), Shop.sell_price(selected) * amount],
+			_details("%s  ·  sells for %d" % [GameData.item_name(selected), Shop.sell_price(selected, kind) * amount],
 				describe(selected), color_of(selected), "Sell", _sell, true,
 				_apart_button() if kind in ["smith", "forge"] and GameData.item(selected).type == "gear" else _amount_row(mini(MOST, have)) if have > 1 else null)
 		"Improve":
@@ -248,7 +248,7 @@ func _buy() -> void:
 
 func _sell() -> void:
 	var done := 0
-	while done < amount and Shop.sell(selected):
+	while done < amount and Shop.sell(selected, kind):
 		done += 1
 	if done > 0:
 		AudioManager.play_sfx(&"coin")

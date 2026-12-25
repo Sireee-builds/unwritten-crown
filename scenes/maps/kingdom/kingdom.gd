@@ -15,6 +15,7 @@ var _doors := {}  # of the houses one can visit
 var _parts: Array[Rect2] = []  # where people find their way, and the squares of each
 var _grids := {}
 var foes: KingdomFoes
+var attack: GateAttack
 var _told_shut := 0
 var _near_trails: Array = [null, null]  # where monsters find their way around the hero: slim ones, broad ones
 var _trail_at := Vector2i.ZERO
@@ -78,6 +79,10 @@ func _ready() -> void:
 	foes.name = "Foes"
 	foes.world = self
 	add_child(foes)
+	attack = GateAttack.new()
+	attack.name = "GateAttack"
+	attack.world = self
+	add_child(attack)
 	add_child(quests)
 	AudioManager.play_theme()
 	TimeManager.period_changed.connect(_on_period)
@@ -85,7 +90,9 @@ func _ready() -> void:
 	_update_area(true)
 	QuestManager.quest_completed.connect(func(_id: StringName) -> void:
 		for n in folk:
-			n.move_house())
+			n.move_house()
+		Renown.look.call_deferred(hud))
+	Renown.look.call_deferred(hud)
 	if not _locked_in().is_empty():
 		_wake_in(_locked_in())
 	if not EventManager.get_flag(&"seen_valedorn"):
@@ -242,7 +249,14 @@ func same_part(a: Citizen, b: Citizen) -> bool:
 ## Runs before any of them moves.
 func _physics_process(delta: float) -> void:
 	_see_folk()
+	if Contracts.is_due():
+		Contracts.renew()
+		hud.toast("New contracts hang on the board of the guild.", Palette.GOLD)
 	super(delta)
+
+
+func attack_at() -> Vector2:
+	return attack.place()
 
 
 func _see_folk() -> void:

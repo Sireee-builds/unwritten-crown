@@ -858,6 +858,7 @@ func world_newfilm(scene: Node) -> void:
 	var wait := func(s: float) -> Signal: return tree.create_timer(s).timeout
 	scene.hud.visible = false
 	TaxParty.enabled = false
+	GateAttack.enabled = false
 	for e in tree.get_nodes_in_group("enemies"):
 		e.position += Vector2(0, 6000)
 		e.home = e.position
@@ -2949,3 +2950,172 @@ func before_world_k_log() -> void:
 
 func world_k_log(scene: Node) -> void:
 	scene.hud.toggle_journal()
+
+
+func world_market_place(scene: Node) -> void:
+	var c: Camera2D = scene.camera
+	scene.player.position = Vector2(1840, 1960)
+	c.position = scene.player.position
+	c.zoom = Vector2.ONE * 1.1
+	c.reset_smoothing()
+	scene.hud.visible = false
+
+
+func before_world_trader() -> void:
+	_teen()
+	TimeManager.from_dict({"day": 5, "minute": 10 * 60})
+
+
+func world_trader(scene: Node) -> void:
+	_stand_at(scene, Vector2(2050, 1985))
+
+
+func before_world_trader_road() -> void:
+	_teen()
+	TimeManager.from_dict({"day": 5, "minute": 7 * 60})
+
+
+func world_trader_road(scene: Node) -> void:
+	var t: TradeWagon = scene.trader
+	t._day = 5
+	t._come(false)
+	t._gone = 1500.0
+	t._place(0.0)
+	_stand_at(scene, t.wagon.position + Vector2(-30, 60))
+
+
+func before_world_trader_shop() -> void:
+	before_world_trader()
+
+
+func world_trader_shop(scene: Node) -> void:
+	_stand_at(scene, Vector2(2050, 1985))
+	await scene.get_tree().create_timer(0.3).timeout
+	scene.hud.open_shop("wagon", "Jory Pennywhistle")
+
+
+func before_world_visitor() -> void:
+	before_world_trader()
+
+
+func world_visitor(scene: Node) -> void:
+	await scene.get_tree().create_timer(0.3).timeout
+	var g: Guest = scene.visitors.here[0]
+	_stand_at(scene, g.position + Vector2(24, 16))
+	scene.hud.open_npc(g)
+
+
+func _gate(scene: Node, side: String, seconds: float) -> void:
+	var a: GateAttack = scene.attack
+	for e: Node in scene.get_tree().get_nodes_in_group("enemies"):
+		e.queue_free()
+	GateAttack.book().held[side] = 4
+	a.warn(side)
+	_kingdom(scene, a.ground() - a.outward() * 30.0)
+	scene.hud._news.clear()
+	for id in a._kinds:
+		a._sheets.append(load(GameData.enemy(id).sheet))
+	a._time = GateAttack.READY
+	scene.player._invuln = 99.0
+	await scene.get_tree().create_timer(seconds).timeout
+
+
+func before_world_k_gate_w() -> void:
+	_kingdom_story(36, [], ["k01_the_gates_of_valedorn"])
+
+
+func world_k_gate_w(scene: Node) -> void:
+	await _gate(scene, "west", 7.0)
+
+
+func before_world_k_gate_n() -> void:
+	_kingdom_story(66, [], ["k01_the_gates_of_valedorn"])
+
+
+func world_k_gate_n(scene: Node) -> void:
+	await _gate(scene, "north", 7.5)
+
+
+func before_world_k_gate_e() -> void:
+	_kingdom_story(48, [], ["k01_the_gates_of_valedorn"])
+
+
+func world_k_gate_e(scene: Node) -> void:
+	await _gate(scene, "east", 8.5)
+
+
+func before_world_k_gate_s() -> void:
+	_kingdom_story(57, [], ["k01_the_gates_of_valedorn"])
+
+
+func world_k_gate_s(scene: Node) -> void:
+	await _gate(scene, "south", 7.0)
+
+
+func before_world_k_gate_won() -> void:
+	_kingdom_story(57, [], ["k01_the_gates_of_valedorn"])
+
+
+func world_k_gate_won(scene: Node) -> void:
+	await _gate(scene, "south", 7.0)
+	scene.attack.guards[1].take_damage(9999999.0, Vector2.ZERO)
+	await scene.get_tree().create_timer(1.4).timeout
+	scene.attack._won()
+
+
+func before_world_k_gate_map() -> void:
+	_kingdom_story(57, ["k01_the_gates_of_valedorn"], [])
+
+
+func world_k_gate_map(scene: Node) -> void:
+	_kingdom(scene, Vector2(5600, 4760))
+	scene.attack.warn("south")
+	scene.hud.toggle_map()
+
+
+func before_world_k_gate_horn() -> void:
+	_kingdom_story(57, ["k01_the_gates_of_valedorn"], [])
+
+
+func world_k_gate_horn(scene: Node) -> void:
+	_kingdom(scene, Vector2(5600, 4760))
+	scene.hud._news.clear()
+	scene.attack.warn("south")
+
+
+func before_world_k_board() -> void:
+	_kingdom_story(47, [], ["k01_the_gates_of_valedorn", "k02_a_name_in_the_guild_book"])
+
+
+func world_k_board(scene: Node) -> void:
+	await scene.enter("guild", scene.door_at("guild"), false)
+	scene.hud.open_board()
+	scene.hud._next_page()
+
+
+func before_world_k_guild() -> void:
+	before_world_k_board()
+
+
+func world_k_guild(scene: Node) -> void:
+	await scene.enter("guild", scene.door_at("guild"), false)
+
+
+func before_world_k_contracts() -> void:
+	before_world_k_board()
+
+
+func world_k_contracts(scene: Node) -> void:
+	Contracts.renew()
+	scene.hud.toggle_journal()
+	scene.hud._journal.tab = 1
+	scene.hud._journal._rebuild()
+
+
+func before_world_k_name() -> void:
+	_kingdom_story(57, [], GameData.quests().keys().filter(func(q: String) -> bool: return GameData.quest(q).has("land") and int(GameData.quest(q).level) < 57))
+
+
+func world_k_name(scene: Node) -> void:
+	scene.hud._news.clear()
+	scene.hud.toggle_character()

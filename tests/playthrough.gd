@@ -36,6 +36,9 @@ func _ready() -> void:
 	CharacterFactory.grant_starting_kit()
 	EventManager.set_flag(&"prologue_intro_seen")
 	TaxParty.enabled = false
+	TradeWagon.enabled = false
+	Visitors.enabled = false
+	GateAttack.enabled = false
 	for id: String in GameData.quests():  # what lies behind a late start
 		var def := QuestManager.definition(StringName(id))
 		if int(def.level) < from and not def.has("land"):

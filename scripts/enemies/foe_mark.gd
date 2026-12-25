@@ -60,7 +60,7 @@ func _strike() -> void:
 		AudioManager.play_sfx(&"slam", 0.15)
 	else:
 		AudioManager.play_take(key, 1.0, &"slam")
-	for who: Node2D in ([_hero] if is_instance_valid(_hero) and _hero.is_alive() else []) + get_tree().get_nodes_in_group("skeletons"):
+	for who: Node2D in ([_hero] if is_instance_valid(_hero) and _hero.is_alive() else []) + Enemy.friends_of_hero(get_tree()):
 		var off := who.global_position - global_position
 		if Vector2(off.x, off.y / 0.75).length() < reach + 4.0:
 			who.take_damage(power, global_position)

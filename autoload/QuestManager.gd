@@ -17,6 +17,8 @@ var _tracked: Array[StringName] = []
 var _of_person := {}
 var _chosen: Dictionary = {}  # quest_id -> the answer given at its end
 var _progress: Dictionary = {}  # quest_id -> Array[int], one count per objective
+var contracts: Dictionary = {}  # the guild's, of today or under way (Contracts): id -> definition
+var contract_day := 0
 
 
 func _ready() -> void:
@@ -28,7 +30,7 @@ func state(quest_id: StringName) -> State:
 
 
 func definition(quest_id: StringName) -> Dictionary:
-	return GameData.quest(String(quest_id))
+	return contracts.get(String(quest_id), GameData.quest(String(quest_id)))
 
 
 ## Inactive, every prerequisite quest completed and not too far above the hero.
@@ -71,7 +73,7 @@ func of_person(npc_id: String) -> Array:
 			for who: String in [str(definition(StringName(id)).get("giver", "")), ender(StringName(id))]:
 				if who != "" and not id in _of_person.get(who, []):
 					_of_person[who] = _of_person.get(who, []) + [id]
-	return _of_person.get(npc_id, [])
+	return _of_person.get(npc_id, []) + (contracts.keys() if npc_id == Contracts.MASTER else [])
 
 
 ## The map a person lives on, and the one a goal is met on.
@@ -99,6 +101,24 @@ func is_open(quest_id: StringName, objective: int) -> bool:
 ## What was chosen at the end of a quest, "" before that.
 func choice(quest_id: StringName) -> String:
 	return str(_chosen.get(quest_id, ""))
+
+
+## The guild's contracts that nobody has taken yet.
+func open_contracts() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for id: String in contracts:
+		if state(StringName(id)) == State.INACTIVE:
+			out.append(StringName(id))
+	return out
+
+
+## Away with all of them but those under way.
+func drop_contracts() -> void:
+	for id: String in contracts.keys():
+		if state(StringName(id)) != State.ACTIVE:
+			contracts.erase(id)
+			_states.erase(StringName(id))
+			_progress.erase(StringName(id))
 
 
 ## Every quest not taken up yet, the ones for the lowest level first.
@@ -243,6 +263,8 @@ func turn_in(quest_id: StringName, answer := "") -> Dictionary:
 	for key in r.get("attributes", {}):
 		attrs[key] = attrs.get(key, 0) + r.attributes[key]
 	Progression.grant_exp(exp)
+	if def.has("contract"):
+		Renown.add(Renown.CONTRACT)
 	return {"exp": exp, "gold": gold, "items": r.get("items", {})}
 
 
@@ -278,11 +300,13 @@ func to_dict() -> Dictionary:
 	var chosen := {}
 	for id in _chosen:
 		chosen[String(id)] = _chosen[id]
-	return {"states": states, "tracked": tracked_ids, "progress": prog, "chosen": chosen}
+	return {"states": states, "tracked": tracked_ids, "progress": prog, "chosen": chosen, "contracts": contracts.duplicate(true), "contract_day": contract_day}
 
 
 func from_dict(data: Dictionary) -> void:
 	reset()
+	contracts = data.get("contracts", {}).duplicate(true)
+	contract_day = int(data.get("contract_day", 0))
 	for id in data.get("states", {}):
 		var s := int(data.states[id])
 		if s >= State.INACTIVE and s <= State.FAILED:
@@ -299,6 +323,8 @@ func from_dict(data: Dictionary) -> void:
 
 
 func reset() -> void:
+	contracts.clear()
+	contract_day = 0
 	_states.clear()
 	_tracked.clear()
 	_progress.clear()

@@ -1,0 +1,443 @@
+{
+ "_comment": "People of Valedorn who come to Ashbrook for a day (scripts/world/guest.gd): what they say there and where they stand. chats: with a villager, by turns, 'who' begins.",
+ "guests": {
+  "trader": {
+   "lines": [
+    "Come closer, come closer! Things from the city, for people with sense.",
+    "I pay more for teeth and claws than Tansy does. She sells them in Ashbrook. I sell them where nobody has ever seen a wolf.",
+    "The two in armour? They are here for the wagon. Or for the horse. Nobody has told me which.",
+    "I am here every third day, until three in the afternoon. After that I am a man on a road."
+   ],
+   "service": "wagon",
+   "day": []
+  },
+  "home_noble": {
+   "lines": [
+    "I came for the country air. It has goats in it.",
+    "How charming. One can see all of your village at once.",
+    "Somebody curtsied to me and then sold me an egg. I have never been so happy.",
+    "Is it true that you all know each other? By name? How do you ever gossip?"
+   ],
+   "day": [
+    [
+     1776,
+     1844,
+     "up"
+    ],
+    [
+     1872,
+     1938,
+     "left"
+    ],
+    [
+     1960,
+     1846,
+     "down"
+    ],
+    [
+     1756,
+     1968,
+     "right"
+    ]
+   ]
+  },
+  "city_scribe": {
+   "lines": [
+    "I write letters for people here. Half of them say that the beans are fine.",
+    "Your elder has a very good hand. I asked who taught him, and he changed the subject.",
+    "So quiet! In the city I have to shut two windows to hear myself write.",
+    "Would you like a letter sent? No? Then I'll have another of those pies."
+   ],
+   "day": [
+    [
+     1856,
+     1836,
+     "up"
+    ],
+    [
+     1760,
+     1984,
+     "down"
+    ],
+    [
+     1916,
+     1900,
+     "left"
+    ],
+    [
+     1702,
+     1892,
+     "down"
+    ]
+   ]
+  },
+  "city_midwife": {
+   "lines": [
+    "A farmer sent for me. False alarm. It was a very round cow.",
+    "I have caught babies in palaces and in barns. Barns are warmer.",
+    "You were a winter child. I can always tell. Don't ask me how.",
+    "The road is safer than it was. They tell me that is your doing."
+   ],
+   "day": [
+    [
+     1888,
+     1994,
+     "up"
+    ],
+    [
+     1980,
+     1900,
+     "right"
+    ],
+    [
+     1688,
+     1939,
+     "up"
+    ],
+    [
+     1840,
+     1872,
+     "down"
+    ]
+   ]
+  },
+  "market_flowers": {
+   "lines": [
+    "These grow here by themselves? Nobody waters them? I must sit down.",
+    "I sell this one for six gold in the city. Here a goat is eating it.",
+    "I'll take the seeds, and the smell, and if I could I'd take the quiet.",
+    "Your lake has flowers that I've only ever seen in a book."
+   ],
+   "day": [
+    [
+     1716,
+     1936,
+     "down"
+    ],
+    [
+     1932,
+     1960,
+     "right"
+    ],
+    [
+     1808,
+     1914,
+     "down"
+    ],
+    [
+     2000,
+     1850,
+     "up"
+    ]
+   ]
+  },
+  "market_toys": {
+   "lines": [
+    "The children here have sticks. Do you know how hard it is to sell against a stick?",
+    "I came for the wood. Ash from Ashbrook, it carves like butter.",
+    "I carved your well. Look, the little roof comes off.",
+    "One child asked me for a wolf. A friendly one, she said. I have made three, and none of them looks friendly."
+   ],
+   "day": [
+    [
+     1748,
+     1872,
+     "right"
+    ],
+    [
+     1908,
+     1994,
+     "up"
+    ],
+    [
+     1960,
+     1900,
+     "right"
+    ],
+    [
+     1690,
+     1930,
+     "right"
+    ]
+   ]
+  },
+  "market_baker": {
+   "lines": [
+    "I came to taste your mother's bread. I have gone very quiet since.",
+    "What do you put in the oven here? Beech? I knew it. I knew it!",
+    "My first day off in four years, and what am I doing? Looking at flour.",
+    "Don't tell the city, but the pies here are better. If you do, I'll deny it."
+   ],
+   "day": [
+    [
+     1870,
+     1880,
+     "left"
+    ],
+    [
+     1744,
+     2000,
+     "up"
+    ],
+    [
+     1950,
+     1880,
+     "down"
+    ],
+    [
+     1686,
+     1992,
+     "up"
+    ]
+   ]
+  }
+ },
+ "chats": [
+  {
+   "who": [
+    "farmer",
+    "trader"
+   ],
+   "lines": [
+    "Do you have a hoe that doesn't break?",
+    "I have one that breaks later.",
+    "I'll take it."
+   ]
+  },
+  {
+   "who": [
+    "shopkeeper",
+    "trader"
+   ],
+   "lines": [
+    "You're cheaper than me again, Jory.",
+    "Only until three o'clock, Tansy.",
+    "Then I'll wait until three."
+   ]
+  },
+  {
+   "who": [
+    "blacksmith",
+    "trader"
+   ],
+   "lines": [
+    "Is that mythril? Real mythril?",
+    "Don't lick it, Brannoc.",
+    "I was going to look at it closely."
+   ]
+  },
+  {
+   "who": [
+    "hunter",
+    "trader"
+   ],
+   "lines": [
+    "What do you give me for six pelts?",
+    "A fair price and a sad face.",
+    "Keep the face."
+   ]
+  },
+  {
+   "who": [
+    "villager_1",
+    "trader"
+   ],
+   "lines": [
+    "Any blue thread this time?",
+    "Blue, and bluer.",
+    "Bluer, please."
+   ]
+  },
+  {
+   "who": [
+    "villager_2",
+    "trader"
+   ],
+   "lines": [
+    "How is the city?",
+    "Louder than the horse. Smells about the same."
+   ]
+  },
+  {
+   "who": [
+    "villager_3",
+    "trader"
+   ],
+   "lines": [
+    "Do you really buy slime?",
+    "By the jar.",
+    "And who wants it?",
+    "I never ask."
+   ]
+  },
+  {
+   "who": [
+    "mother",
+    "trader"
+   ],
+   "lines": [
+    "You are still on this road, Jory.",
+    "And you are still in this village, Mira.",
+    "It's a good village.",
+    "It is. I always thought so."
+   ]
+  },
+  {
+   "who": [
+    "elder",
+    "trader"
+   ],
+   "lines": [
+    "What news from the king?",
+    "He walks to the market every day. He never buys anything."
+   ]
+  },
+  {
+   "who": [
+    "home_noble",
+    "farmer"
+   ],
+   "lines": [
+    "And what is that?",
+    "A turnip, my lady.",
+    "How brave of it."
+   ]
+  },
+  {
+   "who": [
+    "home_noble",
+    "villager_1"
+   ],
+   "lines": [
+    "Did you make that shawl yourself?",
+    "With these hands.",
+    "I shall pay you double, if you never make another."
+   ]
+  },
+  {
+   "who": [
+    "home_noble",
+    "elder"
+   ],
+   "lines": [
+    "You were at court once, weren't you?",
+    "You mistake me for somebody, my lady.",
+    "I never do. But I can keep a secret for a whole afternoon."
+   ]
+  },
+  {
+   "who": [
+    "city_scribe",
+    "elder"
+   ],
+   "lines": [
+    "You keep the village books yourself?",
+    "Every birth and every harvest.",
+    "May I see the year of the long snow?",
+    "The mice had that one."
+   ]
+  },
+  {
+   "who": [
+    "city_scribe",
+    "blacksmith"
+   ],
+   "lines": [
+    "What shall I write to your brother?",
+    "That I'm well.",
+    "And the rest of the page?",
+    "Leave it. He'll worry less."
+   ]
+  },
+  {
+   "who": [
+    "city_midwife",
+    "mother"
+   ],
+   "lines": [
+    "You have careful hands. Did you ever work in a big house?",
+    "A long time ago.",
+    "It shows. You fold a cloth like the palace does."
+   ]
+  },
+  {
+   "who": [
+    "city_midwife",
+    "villager_3"
+   ],
+   "lines": [
+    "Eat more greens.",
+    "How did you know?",
+    "I always know. And sleep on your left side."
+   ]
+  },
+  {
+   "who": [
+    "market_flowers",
+    "hunter"
+   ],
+   "lines": [
+    "What is the blue one by the lake called?",
+    "We call it the blue one.",
+    "That's lovely. I'll charge extra for that."
+   ]
+  },
+  {
+   "who": [
+    "market_flowers",
+    "shopkeeper"
+   ],
+   "lines": [
+    "You dry your own herbs?",
+    "In the attic. Mind the cat.",
+    "I'd like to live in your attic."
+   ]
+  },
+  {
+   "who": [
+    "market_toys",
+    "villager_2"
+   ],
+   "lines": [
+    "Would your little ones like a dragon?",
+    "That is a horse, isn't it?",
+    "It's whatever they need it to be."
+   ]
+  },
+  {
+   "who": [
+    "market_toys",
+    "blacksmith"
+   ],
+   "lines": [
+    "I need very small nails.",
+    "How small?",
+    "Mouse-sized.",
+    "Finally, a challenge."
+   ]
+  },
+  {
+   "who": [
+    "market_baker",
+    "mother"
+   ],
+   "lines": [
+    "Mira, what is the secret?",
+    "Patience. And a warm towel.",
+    "I've been hitting mine.",
+    "Everyone in the city does."
+   ]
+  },
+  {
+   "who": [
+    "market_baker",
+    "shopkeeper"
+   ],
+   "lines": [
+    "Who bakes your honey cake?",
+    "I do, when it rains.",
+    "Then I hope for a wet summer."
+   ]
+  }
+ ]
+}

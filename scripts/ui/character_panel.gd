@@ -95,6 +95,34 @@ func _keyed(b: Button, key: String, action: Callable) -> Button:
 	return b
 
 
+## What the hero is called in Valedorn, and how far it is to the next name.
+func _name_in_the_city() -> Control:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 3)
+	box.custom_minimum_size.x = 330
+	var line := HBoxContainer.new()
+	line.add_child(_wide(UIBuild.label("Your name in Valedorn", &"MutedLabel")))
+	line.add_child(UIBuild.label(Renown.title(), &"GoldLabel"))
+	box.add_child(line)
+	var has := Renown.points()
+	var from: int = Renown.NAMES[Renown.rank()][1]
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.custom_minimum_size.y = 8
+	bar.max_value = maxi(1, Renown.next() - from)
+	bar.value = has - from if Renown.next() > 0 else 1
+	for part: Array in [["background", Color(Palette.OBSIDIAN_DEEP, 0.9)], ["fill", Palette.GOLD]]:
+		var look := StyleBoxFlat.new()
+		look.bg_color = part[1]
+		look.set_corner_radius_all(3)
+		bar.add_theme_stylebox_override(part[0], look)
+	box.add_child(bar)
+	var note := UIBuild.label(("%d of %d to \"%s\"" % [has, Renown.next(), Renown.NAMES[Renown.rank() + 1][0]] if Renown.next() > 0 else "The whole city knows you") + ("  ·  shops %d%% cheaper" % roundi(Renown.discount() * 100) if Renown.discount() > 0.0 else ""), &"MutedLabel")
+	note.add_theme_font_size_override("font_size", 13)
+	box.add_child(note)
+	return box
+
+
 func _build_character() -> void:
 	var ch := GameManager.character
 	var a: Dictionary = ch.attributes
@@ -107,7 +135,10 @@ func _build_character() -> void:
 	names.add_theme_constant_override("separation", -2)
 	names.add_child(UIBuild.label(str(ch.get("name", "")), &"HeadingLabel"))
 	names.add_child(UIBuild.label("Level %d %s" % [int(ch.level), spec.get("name", cls)], &"MutedLabel"))
+	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	who.add_child(names)
+	if EventManager.get_flag(&"seen_valedorn"):
+		who.add_child(_name_in_the_city())
 	_box.add_child(who)
 
 	var columns := HBoxContainer.new()

@@ -36,7 +36,15 @@ The first time you open the project, Godot imports the assets, which takes a few
 
 To get a newer phase later, run `git pull` in the project folder.
 
-### New: the quests of Valedorn
+### New: a city that needs you
+
+- **The travelling trader** comes down the king's road every third day with his horse, his wagon and two soldiers, and trades by the market of Ashbrook until the afternoon. He pays more for monster drops than anybody else.
+- **Visitors from the city** spend some days in Ashbrook, two or three at a time, look around and talk with the villagers.
+- **Attacks on the city gates.** A horn sounds, and you have two minutes to help the four guards of that gate against three waves. They pay with gold, experience and a chest.
+- **Your name in the city** grows from Stranger to Hero of Valedorn, with gifts, better prices and other greetings.
+- **Three guild contracts a day**, for your level, from the guild master or the board in the guild hall.
+
+### The quests of Valedorn
 
 - **51 quests from level 30 to 80**, 16 of them one story: who the hero is, who sits in the king's cells and what happened in the winter of the long snow. Three endings.
 - Search rooms, read notes, gather, hunt named monsters, and walk beside a wagon or a traveller who is attacked on the way.

@@ -47,7 +47,7 @@ func _physics_process(delta: float) -> void:
 	_next -= delta
 	if _next <= 0.0:
 		_next = EVERY
-		for who: Node2D in ([_hero] if is_instance_valid(_hero) and _hero.is_alive() else []) + get_tree().get_nodes_in_group("skeletons"):
+		for who: Node2D in ([_hero] if is_instance_valid(_hero) and _hero.is_alive() else []) + Enemy.friends_of_hero(get_tree()):
 			var off := who.global_position - global_position
 			if Vector2(off.x, off.y / 0.75).length() < reach:
 				who.take_damage(power, global_position + Vector2(0, 1), true)

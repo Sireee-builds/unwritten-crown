@@ -365,7 +365,7 @@ func _victims() -> Array:
 	var hero := foe.player()
 	if hero != null and hero.is_alive():
 		out.append(hero)
-	out.append_array(foe.get_tree().get_nodes_in_group("skeletons"))
+	out.append_array(Enemy.friends_of_hero(foe.get_tree()))
 	return out
 
 

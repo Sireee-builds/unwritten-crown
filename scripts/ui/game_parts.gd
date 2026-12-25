@@ -57,6 +57,8 @@ static func _come_later(lot: Array) -> bool:
 static func _wanted() -> Array:
 	var out := [WORLD, GROWN] if int(GameManager.character.get("level", 1)) >= NEARLY_GROWN else [WORLD]
 	if GameManager.character.get("map", "") == "kingdom":
+		if GROWN not in out:  # with the people who also come to Ashbrook
+			out.append(GROWN)
 		out.append(KINGDOM)
 	return out
 

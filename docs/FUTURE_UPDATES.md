@@ -14,12 +14,9 @@ The second set of 7 (a star rushing down, ice shattering, a dragon's roar, power
 
 - [ ] Spoken lines for the main quests: about 1,160 VARCO credits.
 
-## The kingdom map
+## Pictures for Codex
 
-The map, its people, monsters and 51 quests are in the game. What is left stands in `KINGDOM_PLAN.md`:
-
-- [ ] The attacks on the city gates, the name in the city and the guild's daily contracts.
-- [ ] The travelling trader and the visitors in Ashbrook.
+- [ ] 12 pictures: the loading picture of the city, the three endings and the portraits of the eight adventurers. The full list and the prompt: `CODEX_ASSETS_PROMPT_8.md`. Waiting for Codex's limit to reset.
 
 ## The Adventurers Guild
 

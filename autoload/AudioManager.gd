@@ -42,6 +42,7 @@ const SFX := {
 	&"equip": preload("res://assets/audio/sfx/equip.wav"),
 	&"bag": preload("res://assets/audio/sfx/bag.wav"),
 	&"coin": preload("res://assets/audio/sfx/coin.wav"),
+	&"horn": preload("res://assets/audio/sfx/horn.wav"),
 	&"anvil": preload("res://assets/audio/sfx/anvil.wav"),
 	&"shop_bell": preload("res://assets/audio/sfx/shop_bell.wav"),
 	&"gate": preload("res://assets/audio/sfx/gate.wav"),
