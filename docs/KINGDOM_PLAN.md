@@ -37,7 +37,7 @@ About ten times the size of Greenfield: the city alone is as big as Greenfield, 
 
 ### Lands and monsters
 
-Every land has five places, five kinds of monsters, a mini-boss and a boss; the last land has only its boss, the Forgotten King. The full list, with each monster's level, health and strength and every prop to be drawn, is in `docs/KINGDOM_ART_LIST.md` (written by `tools/kingdom_list.py`).
+Every land has five places, five kinds of monsters, a mini-boss and a boss; the last land has only its boss, the Forgotten King. The full list, with each monster's level, health and strength and every prop to be drawn, is in `docs/KINGDOM_ART_LIST.md` (written by `tools/kingdom_list.py`); the chosen designs with all their animations are in `docs/KINGDOM_MONSTERS.md`.
 
 | Land | Level | Looks like | Boss |
 |---|---|---|---|
@@ -119,11 +119,11 @@ Each step ends with a version you can play and check. Codex has painted 112 pict
 | 3. Royal Fields | The first big land, seven monsters with its boss, their effects and drops, quests from 30 | 110 |
 | 4. The city, outside | Streets, castle front, market, houses, fountain, banners, new people walking about, the map | 75 |
 | 5. Inside | The castle's ten rooms and its guards, the king and his walk, the two prisoners, shops, guild, tavern | 185 |
-| 6. Ironridge | One land, seven monsters with its boss | 105 |
-| 7. Shadowfen and the escape | One land, seven monsters with its boss, the truth | 110 |
-| 8. Ashenfall | One land, seven monsters with its boss, the portal and the cauldron | 110 |
-| 9. The Forgotten Crownlands and the ending | One land, six monsters with the last boss, the three endings | 85 |
-| **All together** | | **about 860, at most 1080** |
+| 6. Ironridge | One land, seven monsters with its boss | 110 |
+| 7. Shadowfen and the escape | One land, seven monsters with its boss, the truth | 105 |
+| 8. Ashenfall | One land, seven monsters with its boss, the portal and the cauldron | 115 |
+| 9. The Forgotten Crownlands and the ending | One land, six monsters with the last boss, the three endings | 110 |
+| **All together** | | **about 890, at most 1120** |
 
 ## To decide before step 1
 

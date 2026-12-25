@@ -24,9 +24,9 @@ Written by `tools/kingdom_list.py`. The story and the quests are in `docs/KINGDO
 | PixelLab | People who walk and talk | 17 |
 | PixelLab | Prisoners in their cells | 2 |
 | PixelLab | Props that move, with the trader's wagon and horse | 9 |
-| PixelLab | Attack effects, for all monsters | 40 |
+| PixelLab | Attack effects, for all monsters | 41 |
 | PixelLab | Map, boss bar and story pictures | 6 |
-| **PixelLab** | **All together** | **108** |
+| **PixelLab** | **All together** | **109** |
 
 ## PixelLab credits
 
@@ -34,26 +34,26 @@ Written by `tools/kingdom_list.py`. The story and the quests are in `docs/KINGDO
 
 | Land | Normal monsters | Mini-boss | Boss | Credits |
 |---|---|---|---|---|
-| Royal Fields | 5 × 9 = 45 | 15 | 28 | 88 |
-| Ironridge | 5 × 9 = 45 | 15 | 28 | 88 |
-| Shadowfen | 5 × 9 = 45 | 15 | 28 | 88 |
-| Ashenfall | 5 × 9 = 45 | 15 | 28 | 88 |
-| The Forgotten Crownlands | 5 × 9 = 45 | none | 28 | 73 |
-| **All 34** | **225** | **60** | **140** | **about 425, at most 530** |
+| Royal Fields | 5: 44 | 15 | 26 | 85 |
+| Ironridge | 5: 49 | 21 | 26 | 96 |
+| Shadowfen | 5: 42 | 15 | 28 | 85 |
+| Ashenfall | 5: 46 | 20 | 28 | 94 |
+| The Forgotten Crownlands | 5: 58 | none | 36 | 94 |
+| **All 34** | **239** | **71** | **144** | **about 454, at most 570** |
 
-Greenfield's monsters cost 4 to 7 credits each. These are counted at 9 because they are larger and have better attacks. A boss has four or five attacks of its own, so it is counted at 28. "At most" leaves room for drawing one in four again.
+The owner has picked the designs. Every animation of every monster (standing, walking, each attack, dying, a boss's roar and rage) and its price: `docs/KINGDOM_MONSTERS.md`. "At most" leaves room for drawing one in four again.
 
 ### Everything PixelLab makes
 
 | What | Credits |
 |---|---|
-| Monsters and bosses | 425 |
+| Monsters and bosses | 454 |
 | People who walk and talk | 289 |
 | Prisoners in their cells | 16 |
 | Props that move, with the trader's wagon and horse | 40 |
-| Attack effects, for all monsters | 80 |
+| Attack effects, for all monsters | 82 |
 | Map, boss bar and story pictures | 12 |
-| **All together** | **about 860, at most 1080** |
+| **All together** | **about 890, at most 1120** |
 
 You get samples and an exact number before each part. Sound is separate (VARCO credits): about 500 for monster voices and about 600 for six pieces of music.
 
@@ -499,63 +499,63 @@ Each attack has its effect in the list below. The monsters' own movements for th
 
 | No. | Monster | Attacks → effect | Drops |
 |---|---|---|---|
-| RF-M1 | Field Hound | Bite → *Bite snap* | Hound fang |
-| RF-M2 | Bandit | Sword cut → *Blade slash* | Bandit's coin purse |
-| RF-M3 | Bandit Archer | Shoots an arrow → *Arrow in flight* | Bandit's arrowheads |
-| RF-M4 | Bandit Brute | Hammer blow → *Heavy blow, dust and stones* | Broken hammer head |
-| RF-M5 | Cursed Scarecrow | Two sickles → *Blade slash*; Bursts into cursed straw → *Cursed straw burst* | Cursed straw |
-| RF-M6 | The Toll Master | Swings the flail round → *Flail sweep*; Smashes the ground → *Heavy blow, dust and stones* | Stolen royal seal |
-| RF-M7 | Bandit Captain | Blade rush → *Blade rush*; Fan of knives → *Thrown knife*; Calls his men → *War cry*; Faster when hurt → *Rage glow* | Bandit Captain's blade |
-| IR-M1 | Rock Beetle | Charges with the horn → *Charge dust* | Beetle shell |
+| RF-M1 | Field Hound | Bite → *Bite snap*; Leap → *Charge dust* | Hound fang |
+| RF-M2 | Bandit | Sword cut → *Blade slash*; Dagger stab → *Blade slash* | Bandit's coin purse |
+| RF-M3 | Bandit Archer | Draws the bow and shoots → *Arrow in flight* | Bandit's arrowheads |
+| RF-M4 | Bandit Brute | Hammer from above → *Heavy blow, dust and stones*; Wide hammer swing → *Heavy weapon sweep* | Broken hammer head |
+| RF-M5 | Cursed Scarecrow | Cuts with both sickles → *Blade slash*; Bursts into cursed straw when it dies → *Cursed straw burst* | Cursed straw |
+| RF-M6 | The Toll Master | Wide mace swing → *Heavy weapon sweep*; Smashes the ground → *Heavy blow, dust and stones*; Shouts for his men → *War cry* | Stolen royal seal |
+| RF-M7 | Bandit Captain | Double blade cut → *Blade slash*; Blade rush → *Blade rush*; Fan of knives → *Thrown knife*; Calls his men → *War cry*; New stage: rage → *Rage glow* | Bandit Captain's blade |
+| IR-M1 | Rock Beetle | Horn charge → *Charge dust*; Tosses you with the horn → *Heavy blow, dust and stones* | Beetle shell |
 | IR-M2 | Mountain Wolf | Bite → *Bite snap*; Leap → *Charge dust* | Thick pelt |
-| IR-M3 | Orc Fighter | Axe cut → *Blade slash* | Orc tooth |
+| IR-M3 | Orc Fighter | Axe cut → *Blade slash*; Shield blow → *Heavy blow, dust and stones* | Orc tooth |
 | IR-M4 | Orc Shaman | Green bolt → *Shaman's bolt*; Heals other orcs → *Orc healing magic* | Shaman's charm |
-| IR-M5 | Mountain Troll | Throws a rock → *Thrown rock*; Club blow → *Heavy blow, dust and stones* | Troll hide |
-| IR-M6 | Ironridge Captain | Mace blow → *Heavy blow, dust and stones*; Battle roar → *War cry*; Shield charge → *Charge dust* | Captain's emblem |
-| IR-M7 | Ironhide Troll Chief | Heavy smash → *Heavy blow, dust and stones*; Rock throw → *Thrown rock*; Ground quake → *Troll ground quake*; Enrage → *Rage glow* | Troll Chief's tusk |
+| IR-M5 | Mountain Troll | Club blow → *Heavy blow, dust and stones*; Throws a rock → *Thrown rock* | Troll hide |
+| IR-M6 | Ironridge Captain | Axe from above → *Heavy blow, dust and stones*; Spins with the axe → *Heavy weapon sweep*; Charge → *Charge dust*; Battle roar → *War cry* | Captain's emblem |
+| IR-M7 | Ironhide Troll Chief | Heavy smash → *Heavy blow, dust and stones*; Wide swing → *Heavy weapon sweep*; Rock throw → *Thrown rock*; Ground quake → *Troll ground quake*; New stage: rage → *Rage glow* | Troll Chief's tusk |
 | SF-M1 | Swamp Leech | Poison bite → *Bite snap*; Spits poison → *Poison splash* | Leech extract |
 | SF-M2 | Cursed Crow | Dives from above → *Diving feathers* | Dark feather |
-| SF-M3 | Skeleton Warrior | Spear thrust → *Spear thrust* | Bone fragment |
+| SF-M3 | Skeleton Warrior | Sword cut → *Blade slash*; Blocks with the shield → *Blocked blow spark* | Bone fragment |
 | SF-M4 | Undead Knight | Sword cut → *Blade slash*; Shield blow → *Heavy blow, dust and stones* | Rusted armour piece |
-| SF-M5 | Shadow Assassin | Vanishes → *Smoke puff*; Strikes from behind → *Shadow cut* | Shadow essence |
-| SF-M6 | Cursed Guardian | Two stone swords → *Blade slash*; Cursed seal → *Cursed seal burst*; Poison breath → *Poison cloud* | Ancient seal |
-| SF-M7 | The Swamp Wraith | Spectral slash → *Wraith slash*; Dark blast → *Dark blast*; Raises the dead → *Dead hands rising*; Teleports → *Smoke puff*; Curse field → *Curse field* | Wraith essence |
+| SF-M5 | Shadow Assassin | Vanishes and comes back → *Smoke puff*; Strikes from behind → *Shadow cut* | Shadow essence |
+| SF-M6 | Cursed Guardian | Cuts with both swords → *Blade slash*; Cursed seal → *Cursed seal burst*; Poison breath → *Poison cloud* | Ancient seal |
+| SF-M7 | The Swamp Wraith | Scythe slash → *Wraith slash*; Dark blast → *Dark blast*; Raises the dead → *Dead hands rising*; Teleports → *Smoke puff*; Curse field → *Curse field*; New stage: rage → *Rage glow* | Wraith essence |
 | AF-M1 | Ember Slime | Jumps at you → *Heavy blow, dust and stones*; Bursts when it dies → *Ember burst* | Ember core |
-| AF-M2 | Fire Wolf | Burning bite → *Bite snap*; Leaves fire behind → *Fire trail* | Flame pelt |
-| AF-M3 | Ashen Bandit | Burning blade → *Burning slash* | Ashen mask |
-| AF-M4 | Lava Golem | Lava fist → *Lava splash* | Lava stone |
-| AF-M5 | Infernal Knight | Greatsword → *Burning slash*; Fire along the ground → *Fire trail* | Infernal plate |
-| AF-M6 | Flame Demon | Fire whip → *Fire whip*; Breathes flames → *Flame burst*; Leaves fire behind → *Fire trail* | Demon core |
-| AF-M7 | The Flame Tyrant | Burning sword → *Burning slash*; Flame burst → *Flame burst*; Lava wave → *Lava wave*; Meteors → *Falling meteor*; Calls demons → *Demon portal opening*; New stage → *Rage glow* | Flame Tyrant's core |
+| AF-M2 | Fire Wolf | Burning bite → *Bite snap*; Leap → *Charge dust*; Leaves fire behind while it runs → *Fire trail* | Flame pelt |
+| AF-M3 | Ashen Bandit | Burning cut → *Burning slash*; Burning thrust → *Spear thrust* | Ashen mask |
+| AF-M4 | Lava Golem | Lava fist → *Lava splash*; Both fists on the ground → *Heavy blow, dust and stones* | Lava stone |
+| AF-M5 | Infernal Knight | Greatsword swing → *Burning slash*; Sword into the ground, fire runs out → *Fire trail* | Infernal plate |
+| AF-M6 | Flame Demon | Trident thrust → *Spear thrust*; Wing beat of fire → *Fire wing wave*; Breathes flames → *Flame burst* | Demon core |
+| AF-M7 | The Flame Tyrant | Burning sword → *Burning slash*; Flame burst → *Flame burst*; Lava wave → *Lava wave*; Calls meteors → *Falling meteor*; Calls demons → *Demon portal opening*; New stage: rage → *Rage glow* | Flame Tyrant's core |
 | FC-M1 | Ancient Guardian | Halberd blow → *Heavy blow, dust and stones*; Violet stone fist → *Purple shockwave* | Ancient shard |
-| FC-M2 | Corrupted Knight | Spear thrust → *Spear thrust* | Corrupted steel |
-| FC-M3 | Abyssal Beast | Bite → *Bite snap*; Leaps and lands → *Purple shockwave* | Abyssal hide |
-| FC-M4 | Fallen Champion | Fast sword → *Blade slash*; Blocks → *Blocked blow spark*; Dodges → *Smoke puff* | Champion's relic |
-| FC-M5 | Royal Executioner | Huge axe → *Heavy blow, dust and stones*; Axe wave → *Execution axe wave* | Executioner's seal |
-| FC-M6 | The Forgotten King | Royal execution → *Execution axe wave*; Shockwave → *Purple shockwave*; Calls shadows → *Shadow rising*; King's Judgment → *King's Judgment light*; New stage → *Rage glow* | Forgotten King's fragment |
+| FC-M2 | Corrupted Knight | Spear thrust → *Spear thrust*; Shield blow → *Heavy blow, dust and stones* | Corrupted steel |
+| FC-M3 | Abyssal Beast | Claw swipe → *Claw marks*; Leaps and lands → *Purple shockwave* | Abyssal hide |
+| FC-M4 | Fallen Champion | Fast sword cuts → *Blade slash*; Blocks → *Blocked blow spark*; Dodges → *Smoke puff* | Champion's relic |
+| FC-M5 | Royal Executioner | Axe from above → *Heavy blow, dust and stones*; Axe wave → *Execution axe wave* | Executioner's seal |
+| FC-M6 | The Forgotten King | Fast sword cuts → *Blade slash*; Royal execution → *Execution axe wave*; Shockwave → *Purple shockwave*; Calls shadows → *Shadow rising*; King's Judgment → *King's Judgment light*; New stage: rage → *Rage glow* | Forgotten King's fragment |
 
-### Attack effects: 40
+### Attack effects: 41
 
 | No. | Effect | Used by |
 |---|---|---|
-| FX-01 | Bite snap | Field Hound, Mountain Wolf, Swamp Leech, Fire Wolf, Abyssal Beast |
-| FX-02 | Blade slash | Bandit, Cursed Scarecrow, Orc Fighter, Undead Knight, Cursed Guardian, Fallen Champion |
-| FX-03 | Arrow in flight | Bandit Archer |
-| FX-04 | Heavy blow, dust and stones | Bandit Brute, The Toll Master, Mountain Troll, Ironridge Captain, Ironhide Troll Chief, Undead Knight, Ember Slime, Ancient Guardian, Royal Executioner |
-| FX-05 | Cursed straw burst | Cursed Scarecrow |
-| FX-06 | Flail sweep | The Toll Master |
-| FX-07 | Blade rush | Bandit Captain |
-| FX-08 | Thrown knife | Bandit Captain |
-| FX-09 | War cry | Bandit Captain, Ironridge Captain |
-| FX-10 | Rage glow | Bandit Captain, Ironhide Troll Chief, The Flame Tyrant, The Forgotten King |
-| FX-11 | Charge dust | Rock Beetle, Mountain Wolf, Ironridge Captain |
+| FX-01 | Bite snap | Field Hound, Mountain Wolf, Swamp Leech, Fire Wolf |
+| FX-02 | Charge dust | Field Hound, Rock Beetle, Mountain Wolf, Ironridge Captain, Fire Wolf |
+| FX-03 | Blade slash | Bandit, Cursed Scarecrow, Bandit Captain, Orc Fighter, Skeleton Warrior, Undead Knight, Cursed Guardian, Fallen Champion, The Forgotten King |
+| FX-04 | Arrow in flight | Bandit Archer |
+| FX-05 | Heavy blow, dust and stones | Bandit Brute, The Toll Master, Rock Beetle, Orc Fighter, Mountain Troll, Ironridge Captain, Ironhide Troll Chief, Undead Knight, Ember Slime, Lava Golem, Ancient Guardian, Corrupted Knight, Royal Executioner |
+| FX-06 | Heavy weapon sweep | Bandit Brute, The Toll Master, Ironridge Captain, Ironhide Troll Chief |
+| FX-07 | Cursed straw burst | Cursed Scarecrow |
+| FX-08 | War cry | The Toll Master, Bandit Captain, Ironridge Captain |
+| FX-09 | Blade rush | Bandit Captain |
+| FX-10 | Thrown knife | Bandit Captain |
+| FX-11 | Rage glow | Bandit Captain, Ironhide Troll Chief, The Swamp Wraith, The Flame Tyrant, The Forgotten King |
 | FX-12 | Shaman's bolt | Orc Shaman |
 | FX-13 | Orc healing magic | Orc Shaman |
 | FX-14 | Thrown rock | Mountain Troll, Ironhide Troll Chief |
 | FX-15 | Troll ground quake | Ironhide Troll Chief |
 | FX-16 | Poison splash | Swamp Leech |
 | FX-17 | Diving feathers | Cursed Crow |
-| FX-18 | Spear thrust | Skeleton Warrior, Corrupted Knight |
+| FX-18 | Blocked blow spark | Skeleton Warrior, Fallen Champion |
 | FX-19 | Smoke puff | Shadow Assassin, The Swamp Wraith, Fallen Champion |
 | FX-20 | Shadow cut | Shadow Assassin |
 | FX-21 | Cursed seal burst | Cursed Guardian |
@@ -565,19 +565,20 @@ Each attack has its effect in the list below. The monsters' own movements for th
 | FX-25 | Dead hands rising | The Swamp Wraith |
 | FX-26 | Curse field | The Swamp Wraith |
 | FX-27 | Ember burst | Ember Slime |
-| FX-28 | Fire trail | Fire Wolf, Infernal Knight, Flame Demon |
+| FX-28 | Fire trail | Fire Wolf, Infernal Knight |
 | FX-29 | Burning slash | Ashen Bandit, Infernal Knight, The Flame Tyrant |
-| FX-30 | Lava splash | Lava Golem |
-| FX-31 | Fire whip | Flame Demon |
-| FX-32 | Flame burst | Flame Demon, The Flame Tyrant |
-| FX-33 | Lava wave | The Flame Tyrant |
-| FX-34 | Falling meteor | The Flame Tyrant |
-| FX-35 | Demon portal opening | The Flame Tyrant |
-| FX-36 | Purple shockwave | Ancient Guardian, Abyssal Beast, The Forgotten King |
-| FX-37 | Blocked blow spark | Fallen Champion |
-| FX-38 | Execution axe wave | Royal Executioner, The Forgotten King |
-| FX-39 | Shadow rising | The Forgotten King |
-| FX-40 | King's Judgment light | The Forgotten King |
+| FX-30 | Spear thrust | Ashen Bandit, Flame Demon, Corrupted Knight |
+| FX-31 | Lava splash | Lava Golem |
+| FX-32 | Fire wing wave | Flame Demon |
+| FX-33 | Flame burst | Flame Demon, The Flame Tyrant |
+| FX-34 | Lava wave | The Flame Tyrant |
+| FX-35 | Falling meteor | The Flame Tyrant |
+| FX-36 | Demon portal opening | The Flame Tyrant |
+| FX-37 | Purple shockwave | Ancient Guardian, Abyssal Beast, The Forgotten King |
+| FX-38 | Claw marks | Abyssal Beast |
+| FX-39 | Execution axe wave | Royal Executioner, The Forgotten King |
+| FX-40 | Shadow rising | The Forgotten King |
+| FX-41 | King's Judgment light | The Forgotten King |
 
 ### Map, boss bar and story pictures: 6
 

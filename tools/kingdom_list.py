@@ -13,8 +13,8 @@ DOCS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
 # The hero at each level in gear of about that level (measured in the game): health, magic, defence.
 HERO = {30: (642, 147, 73), 32: (656, 177, 75), 34: (680, 181, 85), 36: (695, 180, 88), 38: (737, 185, 83), 40: (751, 195, 97),
         42: (765, 231, 99), 44: (850, 235, 112), 46: (870, 230, 116), 48: (871, 235, 109), 50: (851, 235, 112)}
-# kind: basic attacks to beat it, share of the hero's health one hit takes, PixelLab credits
-KIND = {"light": (6, 0.07, 9), "normal": (9, 0.09, 9), "strong": (13, 0.12, 9), "caster": (7, 0.11, 9), "elite": (45, 0.15, 15), "boss": (160, 0.20, 28)}
+# kind: basic attacks to beat it, share of the hero's health one hit takes
+KIND = {"light": (6, 0.07), "normal": (9, 0.09), "strong": (13, 0.12), "caster": (7, 0.11), "elite": (45, 0.15), "boss": (160, 0.20)}
 SAY = {"light": "Quick, weak", "normal": "Normal", "strong": "Slow, strong", "caster": "From afar", "elite": "Mini-boss", "boss": "BOSS"}
 
 LANDS = [
@@ -314,42 +314,43 @@ DROPS = {"Field Hound": "hound_fang", "Bandit": "bandit_purse", "Bandit Archer":
          "Swamp Leech": "leech_extract", "Cursed Crow": "dark_feather", "Skeleton Warrior": "bone_fragment", "Undead Knight": "rusted_armor", "Shadow Assassin": "shadow_essence", "Cursed Guardian": "ancient_seal", "The Swamp Wraith": "wraith_essence",
          "Ember Slime": "ember_core", "Fire Wolf": "flame_pelt", "Ashen Bandit": "ashen_mask", "Lava Golem": "lava_stone", "Infernal Knight": "infernal_plate", "Flame Demon": "demon_core", "The Flame Tyrant": "tyrant_core",
          "Ancient Guardian": "ancient_shard", "Corrupted Knight": "corrupted_steel", "Abyssal Beast": "abyssal_hide", "Fallen Champion": "champions_relic", "Royal Executioner": "executioners_seal", "The Forgotten King": "king_fragment"}
-# Each monster's attacks and the effect drawn for each. An effect can serve several monsters, in other colours.
+# Everything each monster does besides standing, walking and dying: (movement, the effect drawn for it). Made for the
+# designs the owner picked. "*" = no movement of its own: it happens while the monster walks or dies.
 ATTACKS = {
-    "Field Hound": [("Bite", "Bite snap")],
-    "Bandit": [("Sword cut", "Blade slash")],
-    "Bandit Archer": [("Shoots an arrow", "Arrow in flight")],
-    "Bandit Brute": [("Hammer blow", "Heavy blow, dust and stones")],
-    "Cursed Scarecrow": [("Two sickles", "Blade slash"), ("Bursts into cursed straw", "Cursed straw burst")],
-    "The Toll Master": [("Swings the flail round", "Flail sweep"), ("Smashes the ground", "Heavy blow, dust and stones")],
-    "Bandit Captain": [("Blade rush", "Blade rush"), ("Fan of knives", "Thrown knife"), ("Calls his men", "War cry"), ("Faster when hurt", "Rage glow")],
-    "Rock Beetle": [("Charges with the horn", "Charge dust")],
+    "Field Hound": [("Bite", "Bite snap"), ("Leap", "Charge dust")],
+    "Bandit": [("Sword cut", "Blade slash"), ("Dagger stab", "Blade slash")],
+    "Bandit Archer": [("Draws the bow and shoots", "Arrow in flight")],
+    "Bandit Brute": [("Hammer from above", "Heavy blow, dust and stones"), ("Wide hammer swing", "Heavy weapon sweep")],
+    "Cursed Scarecrow": [("Cuts with both sickles", "Blade slash"), ("*Bursts into cursed straw when it dies", "Cursed straw burst")],
+    "The Toll Master": [("Wide mace swing", "Heavy weapon sweep"), ("Smashes the ground", "Heavy blow, dust and stones"), ("Shouts for his men", "War cry")],
+    "Bandit Captain": [("Double blade cut", "Blade slash"), ("Blade rush", "Blade rush"), ("Fan of knives", "Thrown knife"), ("Calls his men", "War cry"), ("New stage: rage", "Rage glow")],
+    "Rock Beetle": [("Horn charge", "Charge dust"), ("Tosses you with the horn", "Heavy blow, dust and stones")],
     "Mountain Wolf": [("Bite", "Bite snap"), ("Leap", "Charge dust")],
-    "Orc Fighter": [("Axe cut", "Blade slash")],
+    "Orc Fighter": [("Axe cut", "Blade slash"), ("Shield blow", "Heavy blow, dust and stones")],
     "Orc Shaman": [("Green bolt", "Shaman's bolt"), ("Heals other orcs", "Orc healing magic")],
-    "Mountain Troll": [("Throws a rock", "Thrown rock"), ("Club blow", "Heavy blow, dust and stones")],
-    "Ironridge Captain": [("Mace blow", "Heavy blow, dust and stones"), ("Battle roar", "War cry"), ("Shield charge", "Charge dust")],
-    "Ironhide Troll Chief": [("Heavy smash", "Heavy blow, dust and stones"), ("Rock throw", "Thrown rock"), ("Ground quake", "Troll ground quake"), ("Enrage", "Rage glow")],
+    "Mountain Troll": [("Club blow", "Heavy blow, dust and stones"), ("Throws a rock", "Thrown rock")],
+    "Ironridge Captain": [("Axe from above", "Heavy blow, dust and stones"), ("Spins with the axe", "Heavy weapon sweep"), ("Charge", "Charge dust"), ("Battle roar", "War cry")],
+    "Ironhide Troll Chief": [("Heavy smash", "Heavy blow, dust and stones"), ("Wide swing", "Heavy weapon sweep"), ("Rock throw", "Thrown rock"), ("Ground quake", "Troll ground quake"), ("New stage: rage", "Rage glow")],
     "Swamp Leech": [("Poison bite", "Bite snap"), ("Spits poison", "Poison splash")],
     "Cursed Crow": [("Dives from above", "Diving feathers")],
-    "Skeleton Warrior": [("Spear thrust", "Spear thrust")],
+    "Skeleton Warrior": [("Sword cut", "Blade slash"), ("Blocks with the shield", "Blocked blow spark")],
     "Undead Knight": [("Sword cut", "Blade slash"), ("Shield blow", "Heavy blow, dust and stones")],
-    "Shadow Assassin": [("Vanishes", "Smoke puff"), ("Strikes from behind", "Shadow cut")],
-    "Cursed Guardian": [("Two stone swords", "Blade slash"), ("Cursed seal", "Cursed seal burst"), ("Poison breath", "Poison cloud")],
-    "The Swamp Wraith": [("Spectral slash", "Wraith slash"), ("Dark blast", "Dark blast"), ("Raises the dead", "Dead hands rising"), ("Teleports", "Smoke puff"), ("Curse field", "Curse field")],
-    "Ember Slime": [("Jumps at you", "Heavy blow, dust and stones"), ("Bursts when it dies", "Ember burst")],
-    "Fire Wolf": [("Burning bite", "Bite snap"), ("Leaves fire behind", "Fire trail")],
-    "Ashen Bandit": [("Burning blade", "Burning slash")],
-    "Lava Golem": [("Lava fist", "Lava splash")],
-    "Infernal Knight": [("Greatsword", "Burning slash"), ("Fire along the ground", "Fire trail")],
-    "Flame Demon": [("Fire whip", "Fire whip"), ("Breathes flames", "Flame burst"), ("Leaves fire behind", "Fire trail")],
-    "The Flame Tyrant": [("Burning sword", "Burning slash"), ("Flame burst", "Flame burst"), ("Lava wave", "Lava wave"), ("Meteors", "Falling meteor"), ("Calls demons", "Demon portal opening"), ("New stage", "Rage glow")],
+    "Shadow Assassin": [("Vanishes and comes back", "Smoke puff"), ("Strikes from behind", "Shadow cut")],
+    "Cursed Guardian": [("Cuts with both swords", "Blade slash"), ("Cursed seal", "Cursed seal burst"), ("Poison breath", "Poison cloud")],
+    "The Swamp Wraith": [("Scythe slash", "Wraith slash"), ("Dark blast", "Dark blast"), ("Raises the dead", "Dead hands rising"), ("Teleports", "Smoke puff"), ("Curse field", "Curse field"), ("New stage: rage", "Rage glow")],
+    "Ember Slime": [("Jumps at you", "Heavy blow, dust and stones"), ("*Bursts when it dies", "Ember burst")],
+    "Fire Wolf": [("Burning bite", "Bite snap"), ("Leap", "Charge dust"), ("*Leaves fire behind while it runs", "Fire trail")],
+    "Ashen Bandit": [("Burning cut", "Burning slash"), ("Burning thrust", "Spear thrust")],
+    "Lava Golem": [("Lava fist", "Lava splash"), ("Both fists on the ground", "Heavy blow, dust and stones")],
+    "Infernal Knight": [("Greatsword swing", "Burning slash"), ("Sword into the ground, fire runs out", "Fire trail")],
+    "Flame Demon": [("Trident thrust", "Spear thrust"), ("Wing beat of fire", "Fire wing wave"), ("Breathes flames", "Flame burst")],
+    "The Flame Tyrant": [("Burning sword", "Burning slash"), ("Flame burst", "Flame burst"), ("Lava wave", "Lava wave"), ("Calls meteors", "Falling meteor"), ("Calls demons", "Demon portal opening"), ("New stage: rage", "Rage glow")],
     "Ancient Guardian": [("Halberd blow", "Heavy blow, dust and stones"), ("Violet stone fist", "Purple shockwave")],
-    "Corrupted Knight": [("Spear thrust", "Spear thrust")],
-    "Abyssal Beast": [("Bite", "Bite snap"), ("Leaps and lands", "Purple shockwave")],
-    "Fallen Champion": [("Fast sword", "Blade slash"), ("Blocks", "Blocked blow spark"), ("Dodges", "Smoke puff")],
-    "Royal Executioner": [("Huge axe", "Heavy blow, dust and stones"), ("Axe wave", "Execution axe wave")],
-    "The Forgotten King": [("Royal execution", "Execution axe wave"), ("Shockwave", "Purple shockwave"), ("Calls shadows", "Shadow rising"), ("King's Judgment", "King's Judgment light"), ("New stage", "Rage glow")],
+    "Corrupted Knight": [("Spear thrust", "Spear thrust"), ("Shield blow", "Heavy blow, dust and stones")],
+    "Abyssal Beast": [("Claw swipe", "Claw marks"), ("Leaps and lands", "Purple shockwave")],
+    "Fallen Champion": [("Fast sword cuts", "Blade slash"), ("Blocks", "Blocked blow spark"), ("Dodges", "Smoke puff")],
+    "Royal Executioner": [("Axe from above", "Heavy blow, dust and stones"), ("Axe wave", "Execution axe wave")],
+    "The Forgotten King": [("Fast sword cuts", "Blade slash"), ("Royal execution", "Execution axe wave"), ("Shockwave", "Purple shockwave"), ("Calls shadows", "Shadow rising"), ("King's Judgment", "King's Judgment light"), ("New stage: rage", "Rage glow")],
 }
 FX = list(dict.fromkeys(e for l in LANDS for m in l[6] for _, e in ATTACKS[m[0]]))
 UI = ["Kingdom map picture", "Boss health bar frame", "Loading picture: the city", "Ending picture: wear the crown", "Ending picture: share the crown", "Ending picture: break the crown"]
@@ -381,7 +382,7 @@ def hero(level):
 
 
 def strength(kind, a, b):
-    hits, share, _ = KIND[kind]
+    hits, share = KIND[kind]
     # a basic attack is 161% magic, and these monsters block half of it
     hp = [int(round(hero(l)[1] * 1.61 * 0.5 * hits, -1)) for l in (a, b)]
     hit = [int(round(hero(l)[0] * share)) for l in (a, b)]
@@ -398,7 +399,9 @@ def art_list():
     painted = sum(len(still(g[3])) for g in CODEX)
     beasts = [m for l in LANDS for m in l[6]]
     elites, bosses = (sum(m[3] == k for m in beasts) for k in ("elite", "boss"))
-    mobs = sum(KIND[m[3]][2] for m in beasts)
+    from kingdom_moves import costs  # it needs this file first
+    credit = costs()
+    mobs = sum(sum(c) for c in credit.values())
     rest = [("People who walk and talk", len(PEOPLE), 17 * len(PEOPLE)), ("Prisoners in their cells", len(PRISONERS), 8 * len(PRISONERS)), ("Props that move, with the trader's wagon and horse", len(MOVING), 4 * len(MOVING) + 4), ("Attack effects, for all monsters", len(FX), 2 * len(FX)),
             ("Map, boss bar and story pictures", len(UI), 2 * len(UI))]
     lab = len(beasts) + sum(r[1] for r in rest)
@@ -420,9 +423,10 @@ def art_list():
     for l in LANDS:
         k = [m[3] for m in l[6]]
         n = len(k) - k.count("elite") - 1
-        o.append("| %s | %d × 9 = %d | %s | 28 | %d |" % (l[1], n, n * 9, "15" if "elite" in k else "none", sum(KIND[x][2] for x in k)))
-    o += ["| **All %d** | **%d** | **%d** | **%d** | **about %d, at most %d** |" % (len(beasts), 9 * (len(beasts) - elites - bosses), 15 * elites, 28 * bosses, mobs, round(mobs * SPARE, -1)), "",
-          "Greenfield's monsters cost 4 to 7 credits each. These are counted at 9 because they are larger and have better attacks. A boss has four or five attacks of its own, so it is counted at 28. \"At most\" leaves room for drawing one in four again.", "",
+        c = credit[l[1]]
+        o.append("| %s | %d: %d | %s | %d | %d |" % (l[1], n, c[0], c[1] or "none", c[2], sum(c)))
+    o += ["| **All %d** | **%d** | **%d** | **%d** | **about %d, at most %d** |" % (len(beasts), *[sum(c[i] for c in credit.values()) for i in range(3)], mobs, round(mobs * SPARE, -1)), "",
+          "The owner has picked the designs. Every animation of every monster (standing, walking, each attack, dying, a boss's roar and rage) and its price: `docs/KINGDOM_MONSTERS.md`. \"At most\" leaves room for drawing one in four again.", "",
           "### Everything PixelLab makes", "", "| What | Credits |", "|---|---|", "| Monsters and bosses | %d |" % mobs]
     o += ["| %s | %d |" % (r[0], r[2]) for r in rest] + ["| **All together** | **about %d, at most %d** |" % (round(credits, -1), round(credits * SPARE, -1)), "",
           "You get samples and an exact number before each part. Sound is separate (VARCO credits): about 500 for monster voices and about 600 for six pieces of music.", ""]
@@ -433,7 +437,7 @@ def art_list():
         o.append("| %s | %s | %s | **%s (%d)** |" % (l[1], l[2], e, l[6][-1][0], l[6][-1][1]))
     o += ["", "There are monsters for every level from 30 to 50, with no gap. A land does not grow with you: go in too early and it is hard, come back later and it is easy.", "",
           "Their strength is measured from your hero's real numbers in the game at those levels:", "", "| Kind | Basic attacks to beat it (skills are much quicker) | One hit takes, of your health |", "|---|---|---|"]
-    o += ["| %s | about %d | %d%% |" % (SAY[k], h, round(sh * 100)) for k, (h, sh, _) in KIND.items()] + ["", "These numbers are a start and get tuned when you play it."]
+    o += ["| %s | about %d | %d%% |" % (SAY[k], h, round(sh * 100)) for k, (h, sh) in KIND.items()] + ["", "These numbers are a start and get tuned when you play it."]
     for code, name, levels, where, look, places, foes in LANDS:
         o += ["", "### %s, level %s" % (name, levels), "", "%s Lies %s." % (look, where), "", "**Places in it:** " + ", ".join(places) + ".", "",
               "| No. | Monster | Level | Kind | Health | One hit takes | What it does |", "|---|---|---|---|---|---|---|"]
@@ -460,7 +464,7 @@ def art_list():
     items = {t[0].rstrip("*"): t[2] for g in CODEX if g[0] == "LO" for t in g[3]}
     for l in LANDS:
         for i, m in enumerate(l[6]):
-            o.append("| %s-M%d | %s | %s | %s |" % (l[0], i + 1, m[0], "; ".join("%s → *%s*" % a for a in ATTACKS[m[0]]), items[DROPS[m[0]]]))
+            o.append("| %s-M%d | %s | %s | %s |" % (l[0], i + 1, m[0], "; ".join("%s → *%s*" % (a.lstrip("*"), e) for a, e in ATTACKS[m[0]]), items[DROPS[m[0]]]))
     users = {e: [m[0] for l in LANDS for m in l[6] if e in [x for _, x in ATTACKS[m[0]]]] for e in FX}
     o += ["", "### Attack effects: %d" % len(FX), "", "| No. | Effect | Used by |", "|---|---|---|"]
     o += ["| FX-%02d | %s | %s |" % (i + 1, e, ", ".join(users[e])) for i, e in enumerate(FX)]
@@ -539,4 +543,5 @@ def main():
             f.write("\n".join(lines) + "\n")
 
 
-main()
+if __name__ == "__main__":
+    main()

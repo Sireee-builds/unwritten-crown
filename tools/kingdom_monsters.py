@@ -78,4 +78,5 @@ def main():
         print(land, o.size, n)
 
 
-main()
+if __name__ == "__main__":
+    main()
