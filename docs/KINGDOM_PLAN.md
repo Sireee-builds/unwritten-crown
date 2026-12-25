@@ -75,6 +75,11 @@ A picture of it: `docs/samples/castle_layout.png` (drawn by `tools/castle_plan.p
 - Stairs beside the throne room's door go up to the dining hall, the long gallery and the king's bedroom, and down to the prison cells. The upper floor uses the hallway again, with a blue carpet.
 - **Guards**, with the royal guard we already have: two at the front door, two at the throne room's door, two beside the throne, two walking up and down the hallway, one each at the treasury, the gallery and the cells. They stand, look around, walk their rounds and change places. They stop anyone who goes where they may not: some rooms open only with a quest or a higher name in the city.
 
+**The two prisoners** in the cells, for the quest "The Cell Below" (38):
+
+- **The old knight** was in the queen's guard and has been locked up since the winter of the long snow. He knows the hero's face at once: he helped Mira carry the child out. He gives the first real hint of the truth.
+- **The young thief** was caught in the treasury. She opens the hero's cell with a hairpin and knows the way out, and wants to come along. Free her or leave her: later she stands in the tavern, or she does not.
+
 ## Life in the city
 
 Everyone in the city behaves like the people of Ashbrook: a round of places to go in the day, their own house, walking around each other, stopping to talk with each other, shopping, sitting in the tavern in the evening, going home at night. Each has a standing animation, walks in every direction and has one habit of their own.
@@ -105,20 +110,20 @@ Nine main quests are already listed in the game under Quests, Upcoming, and open
 
 ## Building it, step by step
 
-Each step ends with a version you can play and check. Codex has painted 112 pictures and has 88 to go: monster drops, things to gather, crests, marks and badges, the castle's hallway and four more rooms, their furniture, and the trader's wagon and portrait (`docs/CODEX_ASSETS_PROMPT_7.md`). Much of Greenfield's art is used again. PixelLab makes the monsters, the effects for all their attacks, the people, the props that move, the trader's horse, and the map, boss bar and story pictures. The credit numbers are rough guesses for PixelLab, added up from the art list. You get an exact number, and samples, before each step.
+Each step ends with a version you can play and check. Codex has painted 112 pictures and has 87 to go: monster drops, things to gather, crests, marks and badges, the castle's hallway and four more rooms, their furniture, and the portraits of the trader and two prisoners (`docs/CODEX_ASSETS_PROMPT_7.md`). Much of Greenfield's art is used again. PixelLab makes the monsters, the effects for all their attacks, the people, the prisoners, the props that move, the trader's wagon and horse, and the map, boss bar and story pictures. The credit numbers are rough guesses for PixelLab, added up from the art list. You get an exact number, and samples, before each step.
 
 | Step | What you get | Credits, roughly |
 |---|---|---|
 | 1. Samples | Codex's 15 samples and the designs of all 34 monsters (**drawn**; their 73 credits are part of the lands below) | |
-| 2. Trader and visitors | The trader with his wagon, horse and two bodyguards in Ashbrook, two or three visitors from the city | 70 |
+| 2. Trader and visitors | The trader with his wagon, horse and two bodyguards in Ashbrook, two or three visitors from the city | 80 |
 | 3. Royal Fields | The first big land, seven monsters with its boss, their effects and drops, quests from 30 | 110 |
-| 4. The city, outside | Streets, castle front, market, houses, fountain, banners, new people walking about, the map | 85 |
-| 5. Inside | The castle's ten rooms and its guards, the king and his walk, shops, guild, tavern | 170 |
+| 4. The city, outside | Streets, castle front, market, houses, fountain, banners, new people walking about, the map | 75 |
+| 5. Inside | The castle's ten rooms and its guards, the king and his walk, the two prisoners, shops, guild, tavern | 185 |
 | 6. Ironridge | One land, seven monsters with its boss | 105 |
 | 7. Shadowfen and the escape | One land, seven monsters with its boss, the truth | 110 |
 | 8. Ashenfall | One land, seven monsters with its boss, the portal and the cauldron | 110 |
 | 9. The Forgotten Crownlands and the ending | One land, six monsters with the last boss, the three endings | 85 |
-| **All together** | | **about 840, at most 1050** |
+| **All together** | | **about 860, at most 1080** |
 
 ## To decide before step 1
 
