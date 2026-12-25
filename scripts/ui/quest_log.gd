@@ -14,12 +14,13 @@ var selected: StringName = &""
 var _box: VBoxContainer
 var _list: VBoxContainer
 var _page: VBoxContainer
+var _foot: HBoxContainer  # the buttons, which stay in place while the page scrolls
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(960, 580)
+	panel.custom_minimum_size = Vector2(1000, 610)
 	UIBuild.window_frame(panel, 26.0)
 	add_child(panel)
 	UIBuild.fit_screen(panel)
@@ -107,10 +108,17 @@ func _rebuild() -> void:
 			focus = b
 
 	row.add_child(VSeparator.new())
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", 10)
+	row.add_child(right)
 	var detail_scroll := ScrollContainer.new()
-	detail_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	row.add_child(detail_scroll)
+	right.add_child(detail_scroll)
+	_foot = HBoxContainer.new()
+	_foot.add_theme_constant_override("separation", 12)
+	right.add_child(_foot)
 	var detail := VBoxContainer.new()
 	detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	detail.add_theme_constant_override("separation", 8)
@@ -141,8 +149,8 @@ func _choose(id: StringName) -> void:
 
 ## The page on the right, from its top.
 func _fill_page() -> void:
-	for c in _page.get_children():
-		_page.remove_child(c)
+	for c in _page.get_children() + _foot.get_children():
+		c.get_parent().remove_child(c)
 		c.queue_free()
 	(_page.get_parent() as ScrollContainer).scroll_vertical = 0
 	var detail := _page
@@ -151,6 +159,7 @@ func _fill_page() -> void:
 		detail.add_child(UIBuild.label(none, &"MutedLabel", true))
 	else:
 		_detail(detail, selected)
+	_foot.visible = _foot.get_child_count() > 0
 
 
 ## The giver's own words, and where to go once the quest has begun.
@@ -226,9 +235,20 @@ func _detail(box: VBoxContainer, id: StringName) -> void:
 	var def := QuestManager.definition(id)
 	var giver: String = GameData.npc(def.get("giver", "")).get("name", "")
 	var done := QuestManager.state(id) == QuestManager.State.COMPLETED
-	box.add_child(UIBuild.label(str(def.get("name", id)), &"HeadingLabel", true))
 	var from: String = def.get("from", giver)
-	box.add_child(UIBuild.label("%s quest  ·  level %d  ·  from %s" % [def.get("category", ""), QuestManager.level_of(id), from], &"MutedLabel"))
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 14)
+	box.add_child(head)
+	var face := _face_of(str(def.get("giver", "")))
+	if face != null:
+		head.add_child(face)
+	var names := VBoxContainer.new()
+	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	names.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	names.add_theme_constant_override("separation", 0)
+	head.add_child(names)
+	names.add_child(UIBuild.label(str(def.get("name", id)), &"HeadingLabel", true))
+	names.add_child(UIBuild.label("%s quest  ·  level %d  ·  from %s" % [def.get("category", ""), QuestManager.level_of(id), from], &"MutedLabel"))
 	var hidden := QuestManager.is_secret(id)
 	box.add_child(UIBuild.label(str(def.hint if hidden else def.get("summary", "")), &"", true))
 	if hidden:
@@ -239,7 +259,7 @@ func _detail(box: VBoxContainer, id: StringName) -> void:
 		box.add_child(UIBuild.label(str(def.get("more", "")), &"MutedLabel", true))
 		box.add_child(UIBuild.label(QuestManager.missing(id), &"GoldLabel", true))
 		return
-	box.add_child(UIBuild.label("Objectives", &"GoldLabel"))
+	var todo := _framed(box, "Objectives")
 	var counts := QuestManager.progress(id)
 	var objs: Array = def.get("objectives", [])
 	for i in objs.size():
@@ -250,29 +270,31 @@ func _detail(box: VBoxContainer, id: StringName) -> void:
 		var text := UIBuild.label(str(objs[i].label), &"MutedLabel" if n >= need else &"")
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.add_child(text)
-		var bar := ProgressBar.new()
-		bar.show_percentage = false
-		bar.custom_minimum_size = Vector2(140, 13)
-		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		bar.max_value = need
-		bar.value = n
-		UIBuild.style_progress(bar, Color(0.62, 0.95, 0.6) if n >= need else Color.WHITE)
-		line.add_child(bar)
-		var num := UIBuild.label("%d / %d" % [n, need])
+		if need > 1:
+			var bar := ProgressBar.new()
+			bar.show_percentage = false
+			bar.custom_minimum_size = Vector2(140, 13)
+			bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			bar.max_value = need
+			bar.value = n
+			UIBuild.style_progress(bar, Color(0.62, 0.95, 0.6) if n >= need else Color.WHITE)
+			line.add_child(bar)
+		var num := UIBuild.label("Done" if n >= need else "%d / %d" % [n, need] if need > 1 else "To do", &"GoldLabel" if n >= need else &"")
 		num.custom_minimum_size.x = 52
+		num.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		line.add_child(num)
-		box.add_child(line)
-	box.add_child(UIBuild.label("Rewards", &"GoldLabel"))
-	box.add_child(QuestCard.rewards(id))
+		todo.add_child(line)
+	var gift := _framed(box, "Rewards")
+	gift.add_child(QuestCard.rewards(id))
 	var gains := QuestCard.gains(id)
 	if gains != "":
-		box.add_child(UIBuild.label("For good: " + gains, &"MutedLabel", true))
+		gift.add_child(UIBuild.label("For good: " + gains, &"MutedLabel", true))
 	_words(box, id, giver)
 	if QuestManager.state(id) == QuestManager.State.INACTIVE:
 		var need := QuestManager.missing(id)
 		box.add_child(UIBuild.label(need if need != "" else "Speak with %s to take it on." % giver, &"GoldLabel", true))
 		if need == "":
-			box.add_child(_walk_button(id))
+			_foot.add_child(_walk_button(id))
 		return
 	if done:
 		box.add_child(UIBuild.label("Completed.", &"GoldLabel"))
@@ -280,22 +302,64 @@ func _detail(box: VBoxContainer, id: StringName) -> void:
 	if QuestManager.is_ready(id):
 		box.add_child(UIBuild.label("Ready: return to %s to claim your reward." % giver, &"GoldLabel"))
 	var tracked := id in QuestManager.tracked()
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	row.add_child(_walk_button(id))
-	var track := UIBuild.button("Stop showing on screen" if tracked else "Show on screen", 250)
-	AudioManager.wire_button(track)
+	_foot.add_child(_walk_button(id))
+	var track := UIBuild.plain_button("Hide from screen" if tracked else "Show on screen", Palette.SILVER, "", 15)
 	track.pressed.connect(func() -> void:
 		QuestManager.set_tracked(id, not tracked)
 		changed.emit()
 		_fill_page())
-	row.add_child(track)
-	box.add_child(row)
+	_foot.add_child(track)
 
 
 func _walk_button(id: StringName) -> Button:
-	var b := UIBuild.button("Walk there", 170, true)
-	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	AudioManager.wire_button(b)
+	var b := UIBuild.plain_button("Walk there", Palette.GOLD, "", 15)
 	b.pressed.connect(func() -> void: walk_wanted.emit(id))
 	return b
+
+
+## A plate with a heading and room for what belongs to it.
+func _framed(box: VBoxContainer, heading: String) -> VBoxContainer:
+	var plate := PanelContainer.new()
+	var back := StyleBoxFlat.new()
+	back.bg_color = Color(Palette.BONE, 0.035)
+	back.border_color = Color(Palette.GOLD, 0.32)
+	back.set_border_width_all(1)
+	back.set_corner_radius_all(4)
+	back.content_margin_left = 14
+	back.content_margin_right = 14
+	back.content_margin_top = 7
+	back.content_margin_bottom = 10
+	plate.add_theme_stylebox_override("panel", back)
+	var inside := VBoxContainer.new()
+	inside.add_theme_constant_override("separation", 5)
+	plate.add_child(inside)
+	inside.add_child(UIBuild.label(heading, &"GoldLabel"))
+	box.add_child(plate)
+	return inside
+
+
+## The painted portrait of whoever gives the quest, or null.
+func _face_of(who: String) -> Control:
+	var def := GameData.npc(who)
+	var painted: Texture2D = Art.codex("portraits/%s.png" % def.portrait) if def.get("portrait", "") != "" else null
+	if painted == null:
+		painted = Art.codex("portraits/%s.png" % who)
+	if painted == null:
+		return null
+	var frame := PanelContainer.new()
+	frame.custom_minimum_size = Vector2(76, 76)
+	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var edge := StyleBoxFlat.new()
+	edge.bg_color = Palette.OBSIDIAN_DEEP
+	edge.border_color = Palette.GOLD.darkened(0.15)
+	edge.set_border_width_all(2)
+	edge.set_corner_radius_all(3)
+	edge.set_content_margin_all(2)
+	frame.add_theme_stylebox_override("panel", edge)
+	var picture := TextureRect.new()
+	picture.texture = painted
+	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	frame.add_child(picture)
+	return frame

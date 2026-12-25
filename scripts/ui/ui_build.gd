@@ -46,6 +46,54 @@ static func button(text: String, min_width := 160.0, main := false) -> Button:
 	return b
 
 
+## A small button with nothing but a thin line around it. `key` stands beside the
+## words in a ring.
+static func plain_button(text: String, colour := Palette.GOLD, key := "", size := 13) -> Button:
+	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	for state in ["normal", "hover", "pressed"]:
+		var face := StyleBoxFlat.new()
+		face.bg_color = Color(colour, {"normal": 0.08, "hover": 0.2, "pressed": 0.3}[state])
+		face.border_color = Color(colour, 0.6 if state == "normal" else 0.95)
+		face.set_border_width_all(1)
+		face.set_corner_radius_all(size)
+		b.add_theme_stylebox_override(state, face)
+	AudioManager.wire_button(b)
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 7)
+	row.set_anchors_preset(Control.PRESET_FULL_RECT)
+	b.add_child(row)
+	var words := label(text)
+	words.add_theme_font_size_override("font_size", size)
+	words.add_theme_color_override("font_color", colour.lightened(0.2))
+	row.add_child(words)
+	if key != "":
+		var ring := PanelContainer.new()
+		ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ring.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		ring.custom_minimum_size = Vector2(18, 18)
+		var line := StyleBoxFlat.new()
+		line.draw_center = false
+		line.border_color = colour
+		line.set_border_width_all(1)
+		line.set_corner_radius_all(9)
+		line.corner_detail = 12
+		ring.add_theme_stylebox_override("panel", line)
+		var letter := label(key)
+		letter.add_theme_font_size_override("font_size", 11)
+		letter.add_theme_color_override("font_color", colour.lightened(0.2))
+		letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		letter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		ring.add_child(letter)
+		row.add_child(ring)
+	var wide := words.get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + (25.0 if key != "" else 0.0)
+	b.custom_minimum_size = Vector2(wide + size * 2.0 + 6.0, 30 if InputManager.touch else size * 2 - 1)
+	return b
+
+
 ## A button that is only a picture from the kit, such as an arrow.
 static func icon_button(art: String, side: float, tip: String, hover := "", pressed := "") -> Button:
 	var b := Button.new()

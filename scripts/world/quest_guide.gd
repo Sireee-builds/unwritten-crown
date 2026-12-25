@@ -13,6 +13,8 @@ const ROUND := 0.35      # after this long they look for a way around
 const MOST_TRIES := 8    # so many times on one stretch
 const BERTH := 15.0      # this far from people standing about
 
+static var _carried: StringName = &""  # a walk that goes on beyond the border
+
 var world: Node2D
 var last_stop := ""  # why the last walk ended
 var quest: StringName = &""  # the one being walked to, "" for none
@@ -79,6 +81,11 @@ func _forget_way() -> void:
 
 func _physics_process(delta: float) -> void:
 	if quest == &"":
+		if _carried != &"" and not world._moving and not SceneManager.is_dark() and not world.hud.is_modal() and world.player.controls_enabled:
+			var on := _carried
+			_carried = &""
+			if QuestManager.state(on) == QuestManager.State.ACTIVE or QuestManager.is_available(on):
+				go(on)
 		return
 	var p: Player = world.player
 	p.auto_way = Vector2.ZERO
@@ -190,6 +197,11 @@ func _arrive() -> void:
 			_pause = 0.4
 			if not QuestManager.wanted("visit", str(_goal.target)).is_empty() and world.current_area != str(_goal.target):
 				stop()
+		"road":  # over the border, and on from there
+			var on := quest
+			stop()
+			_carried = on
+			world.travel(world.way_out().to)
 		_:
 			stop()
 
@@ -208,8 +220,8 @@ func find_goal(id: StringName) -> Dictionary:
 	var def := QuestManager.definition(id)
 	var goal := {}
 	if not world.quests.here(def):  # it is played on the other map: to the end of the road
-		return {"at": world.way_out().at, "reach": 20.0, "act": "road"}
-	if QuestManager.state(id) == QuestManager.State.ACTIVE and not QuestManager.is_ready(id):
+		goal = {"at": world.way_out().at, "reach": 20.0, "act": "road"}
+	elif QuestManager.state(id) == QuestManager.State.ACTIVE and not QuestManager.is_ready(id):
 		var why := ""
 		var objectives: Array = def.objectives
 		for i in objectives.size():
@@ -226,7 +238,7 @@ func find_goal(id: StringName) -> Dictionary:
 	else:
 		return {"why": "There is nothing to do for that quest now."}
 	if world.gates.any_shut() and world.village.has_point(goal.at) != world.village.has_point(world.map_position()):
-		return {"why": "The village gates are shut until six in the morning."}
+		return {"why": "The gates are shut until six in the morning."}
 	return goal
 
 

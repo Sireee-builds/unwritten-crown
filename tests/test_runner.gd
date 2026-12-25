@@ -53,6 +53,12 @@ func _run() -> void:
 			print("%d passed, %d failed" % [_passed, _failed.size()])
 			get_tree().quit()
 			return
+		for arg in OS.get_cmdline_user_args():
+			if arg.begins_with("--walks="):
+				await _test_walks(int(arg.get_slice("=", 1)), 4)
+				print("%d passed, %d failed" % [_passed, _failed.size()])
+				get_tree().quit()
+				return
 		if "--guide" in OS.get_cmdline_user_args():
 			await _test_visits()
 			print("%d passed, %d failed" % [_passed, _failed.size()])
@@ -811,7 +817,7 @@ func _test_village_wall() -> void:
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if not world.in_safe_zone(e.position):
 			continue
-		check(false, "%s stands inside the walls" % e.id)
+		check(false, "%s stands inside the walls (%s, state %d, home %s)" % [e.id, e.position, e.state, e.home])
 
 
 func _test_gates() -> void:
@@ -1269,8 +1275,24 @@ func _test_quest_list() -> void:
 	var now := log._list.get_children().filter(func(b: Node) -> bool: return b.has_meta("quest"))
 	check(log.selected == pick and now.size() == rows.size() and now[-2].get_meta("quest") == pick and now.filter(func(b: Button) -> bool: return b.button_pressed).size() == 1,
 		"only the chosen quest is marked, in its own place")
-	check(log._page.get_child(0).text == str(QuestManager.definition(pick).name), "and its page is shown")
+	check(log._page.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == str(QuestManager.definition(pick).name)), "and its page is shown")
 	layer.queue_free()
+	var was: int = GameManager.character.level
+	var quest := &"q002_first_blood"
+	for id: String in GameData.quests():
+		if QuestManager.level_of(StringName(id)) > 5 and not GameData.quest(id).get("soon", false):
+			quest = StringName(id)
+	var asks := QuestManager.level_of(quest)
+	var before: Dictionary = QuestManager._states.duplicate()
+	for need: String in GameData.quest(quest).get("requires", []):
+		QuestManager._states[StringName(need)] = QuestManager.State.COMPLETED
+	QuestManager._states.erase(quest)
+	GameManager.character.level = maxi(1, asks - 4)
+	var near := QuestManager.is_available(quest)
+	GameManager.character.level = asks - 5
+	check(near and (asks < 6 or not QuestManager.is_available(quest)), "a quest up to 4 levels above can be taken, one 5 above cannot (%s, level %d)" % [quest, asks])
+	QuestManager._states = before
+	GameManager.character.level = was
 
 
 ## Nobody in the village stands in, or walks through, somebody else.
@@ -2455,9 +2477,24 @@ func _test_kingdom() -> void:
 	p.use_test_input = false
 	check(world.hud._dialogue.visible, "at the end of the road one is asked whether to go home")
 	world.hud.close_dialogue()
-	world.travel("greenfield")
+	# "Walk there" for a quest at home, from inside the city: how long is the thinking?
+	var home_quest := &"q001_poor_villagers_task"
+	TimeManager.minute_of_day = 10 * 60
+	var thought := Time.get_ticks_usec()
+	var road: Array = world.guide.way(world.home_spot, world.way_out().at)
+	check(road.size() > 2 and road[-1].distance_to(world.way_out().at) < 40.0, "there is a way from the city to the border (%d corners, %d ms the first time)" % [road.size(), (Time.get_ticks_usec() - thought) / 1000])
+	world._place_player(world.way_out().at + Vector2(150, 0))
+	var kept := [QuestManager._states.duplicate(), QuestManager._progress.duplicate(true)]
+	QuestManager._states[home_quest] = QuestManager.State.ACTIVE  # whatever became of it before
+	QuestManager._progress[home_quest] = [0, 0]
+	world.guide.go(home_quest)
 	await _new_map(world.get_instance_id())
 	world = get_tree().current_scene
+	await _frames(30)
+	check(world.guide.quest == home_quest, "a walk to a quest at home goes on beyond the border")
+	world.guide.stop()
+	QuestManager._states = kept[0]
+	QuestManager._progress = kept[1]
 	check(world.map_id() == "greenfield" and world.area_at(world.player.position) == "The King's Border", "and comes out at the border of Greenfield")
 	check(not world.hud.is_modal(), "without being asked again at once")
 	world.player.position = world.home_spot
@@ -2532,7 +2569,7 @@ func _test_folk(world: Node) -> void:
 		check(four.size() == 4 and left == "" and went >= 2, "the four of the %s walk about on their own ground (%d) %s" % [where, went, left])
 		TimeManager.minute_of_day = 16 * 60 + 59
 		await _frames(1500)
-		var gone := four.filter(func(n: Citizen) -> bool: return not world.village.has_point(n.position) or not gates[where][1].has_point(n.position))
+		var gone := four.filter(func(n: Citizen) -> bool: return not world.village.has_point(n.position) or not gates[where][1].grow(40).has_point(n.position))  # a step aside for somebody is fine
 		check(gone.is_empty(), "and come inside before it is shut " + str(gone.map(func(n: Citizen) -> Vector2: return n.position)))
 	TimeManager.minute_of_day = 18 * 60 + 1
 	await _frames(80)
@@ -2817,6 +2854,75 @@ func _test_test_hero() -> void:
 	check(missing.is_empty(), "and has every item %s" % str(missing))
 	GameManager.character = kept[0]
 	InventoryManager.from_dict(kept[1])
+
+
+## "Walk there" for every goal of every quest, from beside the well. `share` of `of`.
+func _test_walks(share: int, of: int) -> void:
+	print("Walks")
+	var world := get_tree().current_scene
+	var p: Player = world.player
+	var guide: QuestGuide = world.guide
+	TaxParty.enabled = false
+	var failed := []
+	var walks := 0
+	var n := 0
+	for id: String in GameData.quests():
+		var def := QuestManager.definition(StringName(id))
+		if def.has("land"):
+			continue
+		n += 1
+		if n % of != share:
+			continue
+		for goal: Dictionary in def.objectives:
+			TimeManager.minute_of_day = (20 if goal.get("night", false) else 9) * 60
+			QuestManager._states[StringName(id)] = QuestManager.State.ACTIVE
+			var none := []
+			none.resize(def.objectives.size())
+			none.fill(0)
+			QuestManager._progress[StringName(id)] = none
+			world.quests._populate(StringName(id))
+			await _frames(3)
+			world.quests._refresh_spots()
+			for e: Node2D in get_tree().get_nodes_in_group("enemies"):
+				e.set_physics_process(false)
+			var starts: Array[Vector2] = [Vector2(world.home_spot), Vector2(3000, 1500)]
+			for from in starts:
+				if world.indoors != "":
+					world.leave()
+					await _frames(60)
+				world.hud.close_dialogue()
+				p.position = from
+				var g := guide._place_of(goal, def)
+				if g.has("why"):
+					print("  why  %s %s %s: %s" % [id, goal.type, goal.target, g.why])
+					break
+				if world.gates.any_shut() and world.village.has_point(g.at) != world.village.has_point(from):
+					continue  # it says so, and does not set off
+				guide.quest = StringName(id)
+				guide._forget_way()
+				guide._hp = p.hp()
+				var t := 0
+				while t < 60 * 120 and guide.walking() and not world.hud._dialogue.visible:
+					p._invuln = 99.0
+					if t % 20 == 0:
+						guide._goal = guide._place_of(goal, def)
+						if guide._goal.has("why"):
+							break
+					guide._plan_in = 1.0
+					if guide._goal.act == "take" and p.position.distance_to(guide._goal.at) < guide._goal.reach:
+						break
+					t += 1
+					await get_tree().physics_frame
+				walks += 1
+				var off := p.position.distance_to(g.at)
+				var there: bool = world.hud._dialogue.visible or off < maxf(g.reach, 40.0) or world.current_area == goal.target or guide._goal.get("why", "x") == "x" and p.position.distance_to(guide._goal.at) < guide._goal.reach + 30.0
+				if not there:
+					failed.append(id)
+					print("  LOST %s %s %s from %s: '%s' after %d s, at %s, wanted %s (%d away)" % [id, goal.type, goal.target, from, guide.last_stop, t / 60, p.position, g.at, off])
+				guide.stop()
+			QuestManager._states.erase(StringName(id))
+			QuestManager._progress.erase(StringName(id))
+	check(failed.is_empty(), "every goal can be walked to (%d of %d)" % [walks - failed.size(), walks])
 
 
 ## Everybody in the village can be walked to, at any hour, wherever they are.

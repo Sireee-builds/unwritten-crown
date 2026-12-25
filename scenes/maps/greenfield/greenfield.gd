@@ -800,7 +800,7 @@ func way_out() -> Dictionary:
 ## Whoever walks to the end of the road is asked whether to go on.
 func _at_the_edge() -> void:
 	var there: bool = indoors == "" and player.position.distance_to(way_out().at) < 28.0
-	if there and not _asked and not hud.is_modal() and not _moving:
+	if there and not _asked and not hud.is_modal() and not _moving and not guide.walking():
 		hud.ask_to_travel(way_out().to)
 	_asked = there
 

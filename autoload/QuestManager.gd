@@ -10,6 +10,8 @@ signal quest_progressed(quest_id: StringName)
 
 enum State { INACTIVE, ACTIVE, COMPLETED, FAILED }
 
+const TOO_HIGH := 5  # a quest this many levels above the hero is not given to them yet
+
 var _states: Dictionary = {}  # quest_id -> State
 var _tracked: Array[StringName] = []
 var _progress: Dictionary = {}  # quest_id -> Array[int], one count per objective
@@ -27,12 +29,12 @@ func definition(quest_id: StringName) -> Dictionary:
 	return GameData.quest(String(quest_id))
 
 
-## Inactive, every prerequisite quest completed and the hero grown enough.
+## Inactive, every prerequisite quest completed and not too far above the hero.
 func is_available(quest_id: StringName) -> bool:
 	return state(quest_id) == State.INACTIVE and not definition(quest_id).is_empty() and missing(quest_id) == ""
 
 
-## The level a quest asks for.
+## The level a quest is meant for.
 func level_of(quest_id: StringName) -> int:
 	return int(definition(quest_id).get("level", 1))
 
@@ -45,8 +47,8 @@ func missing(quest_id: StringName) -> String:
 	for req in def.get("requires", []):
 		if state(StringName(req)) != State.COMPLETED:
 			return "Finish \"%s\" first." % definition(StringName(req)).get("name", req)
-	if int(GameManager.character.get("level", 1)) < level_of(quest_id):
-		return "Reach level %d first." % level_of(quest_id)
+	if level_of(quest_id) - int(GameManager.character.get("level", 1)) >= TOO_HIGH:
+		return "This is far above you. Reach level %d first." % (level_of(quest_id) - TOO_HIGH + 1)
 	return ""
 
 

@@ -18,6 +18,7 @@ const SLOT_ICON_TOP := 10.0
 const SLOT_KEY_TOP := 40.0
 const MINI_ZOOM := 0.8   # minimap px drawn per screen px in the corner
 const MINI_SIZE := Vector2(176, 132)  # the whole framed map
+const TRACKER_WIDTH := 236.0  # the quests on screen; on a phone as narrow as the map
 const MOST_TRACKED := 4  # quests on screen at once; the window (J) has them all
 const MINI_INSET := 7.0             # how far the map sits under the frame
 const HP_COLOR := Color("b5534a")
@@ -460,10 +461,10 @@ func _dot(c: Control, kind: String, at: Vector2, side: float) -> void:
 ## The quests at hand: a banner, then each quest with its goals and how far
 ## along they are. As wide as the mini map above it.
 func _build_tracker() -> void:
-	var panel := _panel(Vector2(MINI_SIZE.x, 0), 0.6, Vector2(11, 10), "tracker_frame")
+	var panel := _panel(Vector2(_tracker_width(), 0), 0.6, Vector2(13, 11), "tracker_frame")
 	panel.anchor_left = 1.0
 	panel.anchor_right = 1.0
-	panel.offset_left = -MINI_SIZE.x - 14
+	panel.offset_left = -_tracker_width() - 14
 	panel.offset_right = -14
 	panel.offset_top = 14 + MINI_SIZE.y + 36
 	_tracker = VBoxContainer.new()
@@ -479,12 +480,12 @@ func _build_tracker() -> void:
 	_tracker_head.stretch_mode = TextureRect.STRETCH_SCALE
 	_tracker_head.anchor_left = 1.0
 	_tracker_head.anchor_right = 1.0
-	_tracker_head.offset_left = -MINI_SIZE.x - 6
-	_tracker_head.offset_right = -22
-	_tracker_head.offset_top = panel.offset_top - 11
-	_tracker_head.offset_bottom = panel.offset_top + 13
+	_tracker_head.offset_left = -_tracker_width() - 4
+	_tracker_head.offset_right = -24
+	_tracker_head.offset_top = panel.offset_top - 14
+	_tracker_head.offset_bottom = panel.offset_top + 15
 	_root.add_child(_tracker_head)
-	var word := _heading("Quests", 11, Palette.BONE)
+	var word := _heading("Quests", 13, Palette.BONE)
 	word.set_anchors_preset(Control.PRESET_FULL_RECT)
 	word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	word.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -540,9 +541,8 @@ func _quest_block(id: StringName) -> VBoxContainer:
 		shine.set_expand_margin_all(3)
 		b.add_theme_stylebox_override(state, shine)
 	b.pressed.connect(func() -> void:
-		if not is_modal():
-			AudioManager.play_sfx(&"ui_confirm")
-			world.guide.toggle.call_deferred(id))  # it builds this box anew, so not during the press
+		AudioManager.play_sfx(&"ui_confirm")
+		_walk_pressed(id))
 	block.add_child(b)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 3)
@@ -552,28 +552,23 @@ func _quest_block(id: StringName) -> VBoxContainer:
 	return box
 
 
-## The small plate at the foot of a quest: "Go", or "Stop" on the way there.
-func _go_plate(id: StringName, first: bool) -> Control:
+## The small button at the foot of a quest: walk there, or stop on the way.
+func _go_button(id: StringName, first: bool) -> Button:
 	var on_the_way: bool = world.guide.quest == id
-	var plate := PanelContainer.new()
-	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	plate.size_flags_horizontal = Control.SIZE_SHRINK_END
-	var face := StyleBoxFlat.new()
-	face.bg_color = Color(Palette.GOLD, 0.85) if on_the_way else Color(0.2, 0.17, 0.13, 0.9)
-	face.border_color = Palette.GOLD
-	face.set_border_width_all(1)
-	face.set_corner_radius_all(4)
-	face.content_margin_left = 8
-	face.content_margin_right = 8
-	face.content_margin_top = 1
-	face.content_margin_bottom = 1
-	plate.add_theme_stylebox_override("panel", face)
-	var words := "Stop" if on_the_way else "Walk there"
-	if first and not InputManager.touch:
-		words += "  (%s)" % _key(&"walk_to_quest")
-	var l := _small(words, Palette.OBSIDIAN if on_the_way else Palette.GOLD, 11)
-	plate.add_child(l)
-	return plate
+	var b := UIBuild.plain_button("Stop" if on_the_way else "Walk there", Palette.EMBER.lightened(0.25) if on_the_way else Palette.GOLD,
+		_key(&"walk_to_quest") if first and not InputManager.touch else "")
+	b.name = "Go"
+	b.pressed.connect(_walk_pressed.bind(id))
+	return b
+
+
+func _walk_pressed(id: StringName) -> void:
+	if not is_modal():
+		world.guide.toggle.call_deferred(id)  # it builds this box anew, so not during the press
+
+
+func _tracker_width() -> float:
+	return MINI_SIZE.x if InputManager.touch else TRACKER_WIDTH
 
 
 func _refresh_tracker() -> void:
@@ -593,6 +588,7 @@ func _refresh_tracker() -> void:
 		var id: StringName = ids[n]
 		var def := QuestManager.definition(id)
 		var ready := QuestManager.is_ready(id)
+		var whole: bool = n == 0 or world.guide.quest == id  # the others in short, with what comes next
 		if n > 0:
 			var rule := ColorRect.new()
 			rule.color = Color(Palette.GOLD, 0.28)
@@ -602,26 +598,33 @@ func _refresh_tracker() -> void:
 		var block := _quest_block(id)
 		var top := HBoxContainer.new()
 		top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		top.add_theme_constant_override("separation", 5)
-		var mark := _picture(Art.codex("markers/%s.png" % ("quest_turn_in" if ready else "quest_available")), 15)
+		top.add_theme_constant_override("separation", 6)
+		var mark := _picture(Art.codex("markers/%s.png" % ("quest_turn_in" if ready else "quest_available")), 18)
 		mark.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		top.add_child(mark)
-		var title := _heading(str(def.get("name", id)), 12, Palette.GOLD)
+		var title := _heading(str(def.get("name", id)), 13 if InputManager.touch else 14, Palette.GOLD.lightened(0.15 if whole else 0.0))
 		_wrap(title)
+		if InputManager.touch:  # one line
+			title.autowrap_mode = TextServer.AUTOWRAP_OFF
+			title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		top.add_child(title)
+		if not whole:
+			var arrow := _picture(Art.codex("kit/buttons/arrow_right.png"), 18)
+			arrow.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			top.add_child(arrow)
 		block.add_child(top)
 		if ready or QuestManager.state(id) != QuestManager.State.ACTIVE:
 			var giver: String = GameData.npc(def.get("giver", "")).get("name", "")
 			block.add_child(_goal(("Return to %s" if ready else "Talk to %s") % giver, "", Palette.BONE))
-			if n == 0 or world.guide.quest == id:
-				block.add_child(_go_plate(id, n == 0))
+			if whole:
+				block.add_child(_go_button(id, n == 0))
 			continue
 		var counts := QuestManager.progress(id)
 		var objs: Array = def.get("objectives", [])
 		var lines := 0
 		for i in objs.size():
-			if InputManager.touch:  # little room over the thumb's buttons: only the next two things to do
-				if QuestManager.is_met(id, i) or lines == 2:
+			if InputManager.touch or not whole:  # only the next things to do
+				if QuestManager.is_met(id, i) or lines == (2 if whole else 1):
 					continue
 				lines += 1
 			var need := int(objs[i].count)
@@ -629,15 +632,15 @@ func _refresh_tracker() -> void:
 			var done := have >= need
 			var count := "Done" if done else ("%d/%d" % [have, need] if need > 1 else "")
 			block.add_child(_goal(str(objs[i].label), count, Palette.MUTED_TEXT if done else Palette.BONE))
-			if need > 1 and not done and not InputManager.touch:
-				var bar := _bar(EXP_COLOR, 0, 8)
+			if whole and need > 1 and not done and not InputManager.touch:
+				var bar := _bar(EXP_COLOR, 0, 9)
 				UIBuild.style_progress(bar)
 				bar.max_value = need
 				bar.value = have
 				block.add_child(bar)
-		if n == 0 or world.guide.quest == id:  # pressing the others does the same
-			block.add_child(_go_plate(id, n == 0))
-	if more > 0:
+		if whole:
+			block.add_child(_go_button(id, n == 0))
+	if more > 0 and not InputManager.touch:
 		var rest := _goal("and %d more (%s)" % [more, _key(&"journal")], "", Palette.MUTED_TEXT)
 		_tracker.add_child(rest)
 	_fit_tracker.call_deferred()
@@ -645,7 +648,7 @@ func _refresh_tracker() -> void:
 
 ## Exactly as tall as the quests it lists.
 func _fit_tracker() -> void:
-	_tracker.get_parent().size = Vector2(MINI_SIZE.x, 0)
+	_tracker.get_parent().size = Vector2(_tracker_width(), 0)
 
 
 ## One goal: what to do on the left, how many on the right.
@@ -654,11 +657,11 @@ func _goal(text: String, count: String, color: Color) -> HBoxContainer:
 	row.add_theme_constant_override("separation", 4)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var what := _outlined(text, color)
-	what.add_theme_font_size_override("font_size", 11)
+	what.add_theme_font_size_override("font_size", 12 if InputManager.touch else 13)
 	_wrap(what)
 	row.add_child(what)
 	if count != "":
-		var how_many := _heading(count, 11, Palette.SILVER if count == "Done" else Palette.GOLD)
+		var how_many := _heading(count, 12, Palette.SILVER if count == "Done" else Palette.GOLD)
 		how_many.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		row.add_child(how_many)
 	return row
@@ -938,8 +941,8 @@ func _process(delta: float) -> void:
 	_minimap.queue_redraw()
 	_refresh_skillbar()
 	_refresh_boss()
-	var it: Node = world.current_interactable
-	if it != null and not is_modal() and not _death.visible and not InputManager.touch:
+	var it: Variant = world.current_interactable
+	if is_instance_valid(it) and not is_modal() and not _death.visible and not InputManager.touch:
 		var spot: Vector2 = it.interact_position() + Vector2(0, 20)
 		var hero: Vector2 = world.player.position
 		if absf(spot.x - hero.x) < 22.0 and spot.y > hero.y - 44.0:
