@@ -797,7 +797,7 @@
 - My notes are wet. My other notes are wetter.
 - *Level 41:* This temple has no altar at the front. The people sat in a ring, and the middle was empty. Do you see? Nobody stood above anybody else. No wonder it was left to drown.
 
-## Cindermoor
+## The Scorchlands
 
 **Captain Brandt**, Commander of the Ash Camp
 

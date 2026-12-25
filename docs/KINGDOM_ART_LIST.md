@@ -38,7 +38,7 @@ Written by `tools/kingdom_list.py`. The story and the quests are in `docs/KINGDO
 | Royal Fields | 5: 44 | 15 | 26 | 85 |
 | Ironridge | 5: 49 | 21 | 26 | 96 |
 | Shadowfen | 5: 42 | 15 | 28 | 85 |
-| Ashenfall | 5: 46 | 20 | 28 | 94 |
+| The Scorchlands | 5: 46 | 20 | 28 | 94 |
 | The Forgotten Crownlands | 5: 58 | none | 36 | 94 |
 | **All 34** | **239** | **71** | **144** | **about 454, at most 570** |
 
@@ -70,7 +70,7 @@ About **ten times** Greenfield: each land is about two Greenfields, and the city
 | Royal Fields | 30–34 | The Toll Master (33) | **Bandit Captain (34)** |
 | Ironridge | 34–38 | Ironridge Captain (37) | **Ironhide Troll Chief (38)** |
 | Shadowfen | 38–42 | Cursed Guardian (41) | **The Swamp Wraith (42)** |
-| Ashenfall | 42–46 | Flame Demon (45) | **The Flame Tyrant (46)** |
+| The Scorchlands | 42–46 | Flame Demon (45) | **The Flame Tyrant (46)** |
 | The Forgotten Crownlands | 46–50 | none, only the boss | **The Forgotten King (50)** |
 
 There are monsters for every level from 30 to 50, with no gap. A land does not grow with you: go in too early and it is hard, come back later and it is easy.
@@ -136,7 +136,7 @@ Green fog, black water, graves and sunken temples. Lies south.
 | SF-M6 | **Cursed Guardian** | 41 | Mini-boss | 7,510 | 116 | Before the temple |
 | SF-M7 | **The Swamp Wraith** | 42 | BOSS | 27,260 | 157 | Spectral slash, dark blast, raises the dead, teleports, curse field |
 
-### Ashenfall, level 42–46
+### The Scorchlands, level 42–46
 
 Black rock, rivers of lava and burnt fortresses. Lies north.
 
@@ -209,7 +209,7 @@ What the pictures still to paint show is in `docs/CODEX_ASSETS_PROMPT_7.md`. ✓
 | SF-06 | Hooded statue ✓ |
 | SF-08 | Witch's hut ✓ |
 
-### Props for Ashenfall: 5
+### Props for the Scorchlands: 5
 
 | No. | What |
 |---|---|
@@ -286,8 +286,8 @@ What the pictures still to paint show is in `docs/CODEX_ASSETS_PROMPT_7.md`. ✓
 | CH-04 | Ironridge: chest, open ✓ |
 | CH-05 | Shadowfen: chest, closed ✓ |
 | CH-06 | Shadowfen: chest, open ✓ |
-| CH-07 | Ashenfall: chest, closed ✓ |
-| CH-08 | Ashenfall: chest, open ✓ |
+| CH-07 | The Scorchlands: chest, closed ✓ |
+| CH-08 | The Scorchlands: chest, open ✓ |
 | CH-09 | Forgotten Crownlands: chest, closed ✓ |
 | CH-10 | Forgotten Crownlands: chest, open ✓ |
 | CH-11 | Valedorn, the city: chest, closed ✓ |
@@ -429,7 +429,7 @@ What the pictures still to paint show is in `docs/CODEX_ASSETS_PROMPT_7.md`. ✓
 | UI-01 | Land crest: Royal Fields |
 | UI-02 | Land crest: Ironridge |
 | UI-03 | Land crest: Shadowfen |
-| UI-04 | Land crest: Ashenfall |
+| UI-04 | Land crest: The Scorchlands |
 | UI-05 | Land crest: Forgotten Crownlands |
 | UI-06 | City crest: Valedorn |
 | UI-07 | Status mark: poisoned |
@@ -452,7 +452,7 @@ What the pictures still to paint show is in `docs/CODEX_ASSETS_PROMPT_7.md`. ✓
 | No. | What | How it moves |
 |---|---|---|
 | MV-01 | Demon portal | the red fire turns inside the ring. **Drawn** ✓ |
-| MV-02 | Fire cauldron | a horned black rock bowl with chains, for Ashenfall; the red fire burns. **Drawn** ✓ |
+| MV-02 | Fire cauldron | a horned black rock bowl with chains, for the Scorchlands; the red fire burns. **Drawn** ✓ |
 | MV-03 | Brazier | an iron fire bowl; the flames burn. Coloured green, red or purple by the game. **Drawn** ✓ |
 | MV-04 | Fountain | the market's fountain; the water runs and splashes. **Drawn** ✓ |
 | MV-05 | Royal banner on a pole | dark red with the gold tree; waves in the wind. **Drawn** ✓ |
@@ -503,7 +503,7 @@ The castle guards, the trader's two bodyguards and the city watch use the royal 
 
 ### Every monster's attacks and drop
 
-Each attack has its effect in the list below. The monsters' own movements for them (swing, bite, throw, cast) are drawn with the monster. Where one effect serves several monsters, the game changes its colour and size: green in Shadowfen, fire in Ashenfall, purple in the Crownlands.
+Each attack has its effect in the list below. The monsters' own movements for them (swing, bite, throw, cast) are drawn with the monster. Where one effect serves several monsters, the game changes its colour and size: green in Shadowfen, fire in the Scorchlands, purple in the Crownlands.
 
 | No. | Monster | Attacks → effect | Drops |
 |---|---|---|---|
@@ -698,7 +698,7 @@ The same picture can serve in more than one land; then it is counted in each. A 
 | 82 | Temple column | `pillar` |
 | 83 | Shore rocks | `shore_rocks` |
 
-### Ashenfall: 9
+### The Scorchlands: 9
 
 | No. | Used as | Picture we have |
 |---|---|---|

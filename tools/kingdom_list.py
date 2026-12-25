@@ -45,7 +45,7 @@ LANDS = [
       ("Shadow Assassin", 41, 42, "caster", "Vanishes, strikes from behind"),
       ("Cursed Guardian", 41, 41, "elite", "Before the temple"),
       ("The Swamp Wraith", 42, 42, "boss", "Spectral slash, dark blast, raises the dead, teleports, curse field")]),
-    ("AF", "Ashenfall", "42–46", "north", "Black rock, rivers of lava and burnt fortresses.",
+    ("AF", "The Scorchlands", "42–46", "north", "Black rock, rivers of lava and burnt fortresses.",
      ["Ashen Valley", "Fire Caverns", "The Ruined Fortress", "Demon Battlefield", "The Flame Tyrant's Throne (boss)"],
      [("Ember Slime", 42, 43, "light", "Bursts when it dies"),
       ("Fire Wolf", 42, 44, "light", "Leaves fire behind"),
@@ -98,7 +98,7 @@ CODEX = [
         ("brazier*", (40, 64), "Brazier", "a black iron fire bowl on three legs with **pale white-grey flames**: the game colours them green, red or purple"),
         ("witch_hut*", (152, 156), "Witch's hut", "a crooked old hut on stilts of twisted roots, mossy sagging roof, one round window with a sickly green light, dried herbs, bone charms and small bottles hanging from the eaves, a black pot by the door"),
     ]),
-    ("AF", "Ashenfall", "props", [
+    ("AF", "The Scorchlands", "props", [
         ("rock_spire*", (96, 176), "Black rock spire", "a tall sharp spire of black volcanic rock with thin glowing orange cracks near its foot"),
         ("demon_portal*", (132, 156), "Demon portal", "a ring of black volcanic rock with chains and carved horns, filled with dark red fire"),
         ("broken_catapult*", (120, 92), "Broken catapult", "a burnt wooden war catapult, one wheel broken, arm snapped"),
@@ -160,8 +160,8 @@ CODEX = [
         ("chest_mountain_open*", (36, 34), "Ironridge: chest, open", "**the same chest with its lid open**, dark and empty inside, exactly the same size and place in the picture as the closed one, like `chest.png` and `chest_open.png`"),
         ("chest_swamp*", (36, 34), "Shadowfen: chest, closed", "an old chest of black-green swollen wood with moss and small mushrooms, tarnished bronze bands shaped like snakes, a snake-head lock. Closed"),
         ("chest_swamp_open*", (36, 34), "Shadowfen: chest, open", "**the same chest with its lid open**, dark and empty inside, exactly the same size and place in the picture as the closed one, like `chest.png` and `chest_open.png`"),
-        ("chest_ash*", (36, 34), "Ashenfall: chest, closed", "a chest of black volcanic rock and scorched iron, short horns on the corners, thin glowing orange cracks, a demon-face lock. Closed"),
-        ("chest_ash_open*", (36, 34), "Ashenfall: chest, open", "**the same chest with its lid open**, dark and empty inside, exactly the same size and place in the picture as the closed one, like `chest.png` and `chest_open.png`"),
+        ("chest_ash*", (36, 34), "The Scorchlands: chest, closed", "a chest of black volcanic rock and scorched iron, short horns on the corners, thin glowing orange cracks, a demon-face lock. Closed"),
+        ("chest_ash_open*", (36, 34), "The Scorchlands: chest, open", "**the same chest with its lid open**, dark and empty inside, exactly the same size and place in the picture as the closed one, like `chest.png` and `chest_open.png`"),
         ("chest_crown*", (36, 34), "Forgotten Crownlands: chest, closed", "a chest of cracked white marble and dull gold, a broken crown on the lock, small purple crystals growing from one corner. Closed"),
         ("chest_crown_open*", (36, 34), "Forgotten Crownlands: chest, open", "**the same chest with its lid open**, dark and empty inside, exactly the same size and place in the picture as the closed one, like `chest.png` and `chest_open.png`"),
         ("chest_city*", (36, 34), "Valedorn, the city: chest, closed", "a royal chest of polished dark red wood and bright gold, the gold tree of `p_gate.png` on the front, a crown-shaped lock. Closed"),
@@ -285,7 +285,7 @@ CODEX = [
         ("crest_fields", None, "Land crest: Royal Fields", "a wheat sheaf and a windmill on gold and green"),
         ("crest_ironridge", None, "Land crest: Ironridge", "a snowy mountain with a crossed pickaxe and axe on steel grey and blue"),
         ("crest_shadowfen", None, "Land crest: Shadowfen", "a coiled snake around a dead tree on dark green and black"),
-        ("crest_ashenfall", None, "Land crest: Ashenfall", "a horned flame over a black volcano on dark red and black"),
+        ("crest_ashenfall", None, "Land crest: The Scorchlands", "a horned flame over a black volcano on dark red and black"),
         ("crest_crownlands", None, "Land crest: Forgotten Crownlands", "a broken crown with violet crystals on white marble and purple"),
         ("crest_valedorn", None, "City crest: Valedorn", "the gold tree of `p_gate.png` under a crown on dark red, the richest of the six"),
         ("mark_poison", None, "Status mark: poisoned", "a green drop with a small skull in it"),
@@ -359,7 +359,7 @@ FX = list(dict.fromkeys(e for l in LANDS for m in l[6] for _, e in ATTACKS[m[0]]
 UI = ["Kingdom map picture", "Boss health bar frame", "Loading picture: the city", "Ending picture: wear the crown", "Ending picture: share the crown", "Ending picture: break the crown"]
 # These move in the game, so PixelLab draws them; their numbers on Codex's list stay empty.
 MOVING = [("demon_portal", "Demon portal", "the red fire turns inside the ring. **Drawn** ✓"),
-          ("fire_cauldron", "Fire cauldron", "a horned black rock bowl with chains, for Ashenfall; the red fire burns. **Drawn** ✓"),
+          ("fire_cauldron", "Fire cauldron", "a horned black rock bowl with chains, for the Scorchlands; the red fire burns. **Drawn** ✓"),
           ("brazier", "Brazier", "an iron fire bowl; the flames burn. Coloured green, red or purple by the game. **Drawn** ✓"),
           ("fountain", "Fountain", "the market's fountain; the water runs and splashes. **Drawn** ✓"),
           ("royal_banner", "Royal banner on a pole", "dark red with the gold tree; waves in the wind. **Drawn** ✓"),
@@ -464,7 +464,7 @@ def art_list():
     o += ["", "The two prisoners stay in their cells, so they are drawn from the front only and do not walk.", "",
           "**All %d are drawn and move.** Their sheets, ready for the game, are in `hero_source/kingdom_people/sheets/` (`sheets.json` says where each movement starts); moving previews are `docs/samples/kingdom_people_moving.gif` and `docs/samples/kingdom_guards_moving.gif`." % (len(PEOPLE) + len(PRISONERS) + len(GUARDS))]
     o += ["", "The castle guards, the trader's two bodyguards and the city watch use the royal soldiers we already have (standing, walking, fighting), so they cost nothing."]
-    o += ["", "### Every monster's attacks and drop", "", "Each attack has its effect in the list below. The monsters' own movements for them (swing, bite, throw, cast) are drawn with the monster. Where one effect serves several monsters, the game changes its colour and size: green in Shadowfen, fire in Ashenfall, purple in the Crownlands.", "",
+    o += ["", "### Every monster's attacks and drop", "", "Each attack has its effect in the list below. The monsters' own movements for them (swing, bite, throw, cast) are drawn with the monster. Where one effect serves several monsters, the game changes its colour and size: green in Shadowfen, fire in the Scorchlands, purple in the Crownlands.", "",
           "| No. | Monster | Attacks → effect | Drops |", "|---|---|---|---|"]
     items = {t[0].rstrip("*"): t[2] for g in CODEX if g[0] == "LO" for t in g[3]}
     for l in LANDS:

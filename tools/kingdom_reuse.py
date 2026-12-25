@@ -27,7 +27,7 @@ REUSE = [
     ("Shadowfen", FEN, P, [
         ("willow", "Willow"), ("dead_tree", "Dead tree"), ("reeds", "Reeds"), ("lily_pad", "Lily pad"), ("lily_flower", "Lily flower"), ("giant_mushrooms", "Giant mushrooms"), ("mushrooms", "Mushrooms"), ("ferns", "Ferns"), ("thorns", "Thorns"),
         ("giant_log", "Rotten log"), ("graves", "Graves"), ("fishing_hut", "Witch's hut"), ("dock", "Wooden walkway"), ("altar", "Wraith's altar"), ("ruin_arch", "Temple arch"), ("pillar", "Temple column"), ("shore_rocks", "Shore rocks")]),
-    ("Ashenfall", ASH, P, [
+    ("The Scorchlands", ASH, P, [
         ("dead_tree", "Burnt tree"), ("boulders", "Black boulders"), ("rock", "Black rock"), ("cave", "Fire cavern"), ("bones", "Bones"), ("ruin_tower", "Fortress tower"), ("ruin_wall", "Fortress wall"), ("ruin_arch", "Fortress gate"), ("thorns", "Burnt thorns")]),
     ("Forgotten Crownlands", PALE, P, [
         ("pillar", "White column"), ("pillar_short", "Broken column"), ("standing_stone", "Standing stone"), ("ruin_arch", "White arch"), ("ruin_wall", "White ruined wall"), ("ruin_tower", "White ruined tower"), ("altar", "Crown altar"),
@@ -94,7 +94,7 @@ def main():
     font = lambda f, n: ImageFont.truetype(os.path.join(ROOT, "assets", "fonts", f + ".woff2"), n)
     head, body, num = font("Cinzel-Bold", 44), font("Inter-SemiBold", 19), font("Inter-SemiBold", 20)
     COLS, C, H = 7, 224, 236
-    pages = [("lands_1", ("Royal Fields", "Ironridge")), ("lands_2", ("Shadowfen", "Ashenfall", "Forgotten Crownlands")), ("city", ("The city", "People in the city", "Rooms", "Grounds")), ("furniture", ("Furniture",))]
+    pages = [("lands_1", ("Royal Fields", "Ironridge")), ("lands_2", ("Shadowfen", "The Scorchlands", "Forgotten Crownlands")), ("city", ("The city", "People in the city", "Rooms", "Grounds")), ("furniture", ("Furniture",))]
     groups = dict(numbered())
     for page, titles in pages:
         rows = sum(-(-len(groups[t]) // COLS) for t in titles)

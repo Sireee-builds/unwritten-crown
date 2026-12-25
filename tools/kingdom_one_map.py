@@ -873,7 +873,7 @@ def places(t, rng):
          ("broken_wagon", 1080, 7060), ("crate", 1700, 7420), ("barrel", 1730, 7430), ("crate", 820, 7100), ("log_pile", 1720, 6860))
     # the burnt farm, where the ash begins
     many((0.7, 0.62, 0.6), ("hut_ruin_0", 3660, 2420), ("hut_ruin_1", 3900, 2560), ("dead_tree", 3780, 2620), ("cart", 3700, 2560), ("dead_tree", 3560, 2320), ("scarecrow", 3960, 2400))
-    # Cindermoor
+    # The Scorchlands
     many(ASH, ("flame_throne", 5500, 330), ("fire_cauldron", 5290, 360), ("fire_cauldron", 5710, 360), ("rock_spire", 5160, 300), ("rock_spire", 5850, 310), ("brazier", 5410, 470), ("brazier", 5590, 470), ("stone_hand", 5830, 470), ("rock_spire", 5120, 480), ("giant_ribcage", 5240, 560),
          ("demon_portal", 6260, 1130), ("giant_ribcage", 6010, 1090), ("weapon_heap", 6420, 1260), ("broken_catapult", 6500, 1120), ("bones", 6200, 1320), ("weapon_heap", 6080, 1340), ("rock_spire", 6600, 1220), ("broken_wagon", 5920, 1380), ("weapon_heap", 6380, 1420),
          ("cave", 4260, 2080), ("cave", 4480, 2060), ("crystals", 4120, 2130), ("stalagmites", 4380, 2150), ("stalagmites", 4080, 2230), ("crystals", 4560, 2110),
@@ -1215,20 +1215,20 @@ def write(d, x, y, words, size, colour=(243, 217, 158), stroke=6, font="Cinzel-B
     d.text((x, y), words, font=ImageFont.truetype(os.path.join(FONT, font), size), fill=colour, anchor="mm", stroke_width=stroke, stroke_fill=(16, 14, 18))
 
 
-NAMES = [("Royal Fields", "Level 30 - 34", 960, 4300), ("Cindermoor", "Level 42 - 46", 5600, 2560), ("Ironridge", "Level 34 - 38", 9600, 2380), ("Shadowfen", "Level 38 - 42", 5450, 6300), ("Forgotten Crownlands", "Level 46 - 50", 9560, 6330), ("Valedorn", "The city", GATE_S, 2470 + OLD_SY)]
+NAMES = [("Royal Fields", "Level 30 - 34", 960, 4300), ("The Scorchlands", "Level 42 - 46", 5600, 2560), ("Ironridge", "Level 34 - 38", 9600, 2380), ("Shadowfen", "Level 38 - 42", 5450, 6300), ("Forgotten Crownlands", "Level 46 - 50", 9560, 6330), ("Valedorn", "The city", GATE_S, 2470 + OLD_SY)]
 SPOTS = [("Toll Bridge", 3450, OLD_WAY - 130), ("Golden Acres", 520, 2620), ("Three Mills", 1500, 960), ("The Burnt Farm", 3760, 2240), ("Bandits' Hold", 1450, 6480), ("Flame Tyrant's Throne", 5500, 130), ("Demon Battlefield", 6260, 930), ("Fire Caverns", 4330, 1930), ("Ruined Fortress", 7320, 1950),
          ("Abandoned Mine", 8380, 1850), ("Orc Camp", 10250, 3130), ("Ironridge Cavern", 10440, 100), ("Frostpeak", 8800, 520), ("Poisoned Marsh", 6300, 5200), ("Forgotten Cemetery", 4730, 5740), ("Ruined Temple", 6950, 5400), ("Shadow Hideout", 4190, 6880), ("Wraith Sanctuary", 6500, 6940),
          ("Corrupted Castle", 10250, 5310), ("Ancient Battlefield", 8180, 5260), ("Abyssal Dungeon", 8130, 6680), ("Throne of the Forgotten King", 10280, 6680), ("Rocky Pass", 7580, 3480), ("To Ashbrook", 330, 3850)]
 # (what, middle, how large): 2 is the size on the screen while playing
-CLOSE = [("The Orc Camp: each orc has its own part", 10250, 3810, 0.6), ("The Abandoned Mine under its rock face", 8400, 2140, 1.0), ("While playing in the Orc Camp: the next orc is across", 0, 0, 2.0), ("From the city you climb Ironridge by its stairs", 7520, 3880, 1.0), ("Ironridge: the land lies on top of the rock", 8900, 4760, 0.8), ("Water falls from the peak", 10600, 2720, 1.0), ("Cindermoor burns", 4830, 1010, 1.0), ("While playing: a farm in the Royal Fields", 2290, 3060, 2.0)]
+CLOSE = [("The Orc Camp: each orc has its own part", 10250, 3810, 0.6), ("The Abandoned Mine under its rock face", 8400, 2140, 1.0), ("While playing in the Orc Camp: the next orc is across", 0, 0, 2.0), ("From the city you climb Ironridge by its stairs", 7520, 3880, 1.0), ("Ironridge: the land lies on top of the rock", 8900, 4760, 0.8), ("Water falls from the peak", 10600, 2720, 1.0), ("The Scorchlands burn", 4830, 1010, 1.0), ("While playing: a farm in the Royal Fields", 2290, 3060, 2.0)]
 STAIRS = [("The edge of the ridge goes over into the ground", 7580, 3590, 2.5, 3640), ("In the snow: no white edge any more", 9400, 620, 2.5, 668), ("From the city gate up to Ironridge", 7580, 3660, 1.25, 3730), ("Higher up, in the snow", 9400, 670, 1.25, 720)]
 # the same places as they move
-MOVING = [("The lava burns", 4830, 960), ("The river flows", 3440, OLD_WAY - 30), ("Waterfalls on Ironridge", 10640, 2760), ("Fire in Cindermoor", 6800, 800)]
+MOVING = [("The lava burns", 4830, 960), ("The river flows", 3440, OLD_WAY - 30), ("Waterfalls on Ironridge", 10640, 2760), ("Fire in the Scorchlands", 6800, 800)]
 NAMES = [(n, level, *away(x, y)) for n, level, x, y in NAMES]
 SPOTS = [(n, *away(x, y)) for n, x, y in SPOTS]
 CLOSE, MOVING = [[(n, *(away(x, y) if x else (0, 0)), *more) for n, x, y, *more in q] for q in (CLOSE, MOVING)]
 STAIRS = [(n, *away(x, y), z, away(x, stand)[1]) for n, x, y, z, stand in STAIRS]
-GATES = [("Out of the north gate, toward Cindermoor", GATE_N - 120, Y0 - 420, 0.8), ("Out of the south gate, toward Shadowfen", GATE_S, Y1 + 440, 0.8), ("Out of the east gate, toward Ironridge", X1 + 680, WAY - 40, 0.8), ("While playing: the last post before the mountain", X1 + 640, WAY + 20, 2.0)]
+GATES = [("Out of the north gate, toward the Scorchlands", GATE_N - 120, Y0 - 420, 0.8), ("Out of the south gate, toward Shadowfen", GATE_S, Y1 + 440, 0.8), ("Out of the east gate, toward Ironridge", X1 + 680, WAY - 40, 0.8), ("While playing: the last post before the mountain", X1 + 640, WAY + 20, 2.0)]
 
 
 def main():

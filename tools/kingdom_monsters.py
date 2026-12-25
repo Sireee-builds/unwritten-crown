@@ -21,7 +21,7 @@ LANDS = [
     ("Shadowfen", "3_shadowfen", G + "grass_grove.png", (.85, 1.0, .8), [
         ("swamp_leech", "Swamp Leech", "38–39", "B", ""), ("cursed_crow", "Cursed Crow", "38–40", "A", ""), ("skeleton_warrior", "Skeleton Warrior", "39–41", "B", ""), ("undead_knight", "Undead Knight", "40–42", "A", ""),
         ("shadow_assassin", "Shadow Assassin", "41–42", "A", ""), ("cursed_guardian", "Cursed Guardian", "41, mini-boss", "A", ""), ("swamp_wraith", "The Swamp Wraith", "42, BOSS", "C", "")]),
-    ("Ashenfall", "4_ashenfall", G + "rocky_ground.png", (.8, .66, .68), [
+    ("The Scorchlands", "4_ashenfall", G + "rocky_ground.png", (.8, .66, .68), [
         ("ember_slime", "Ember Slime", "42–43", "B", ""), ("fire_wolf", "Fire Wolf", "42–44", "A", ""), ("ashen_bandit", "Ashen Bandit", "43–45", "A", ""), ("lava_golem", "Lava Golem", "44–46", "B", ""),
         ("infernal_knight", "Infernal Knight", "45–46", "B", ""), ("flame_demon", "Flame Demon", "45, mini-boss", "A", "B"), ("flame_tyrant", "The Flame Tyrant", "46, BOSS", "A", "")]),
     ("Forgotten Crownlands", "5_crownlands", G + "flagstone_ruin.png", (.95, .9, 1.1), [

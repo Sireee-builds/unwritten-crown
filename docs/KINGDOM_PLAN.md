@@ -1,6 +1,6 @@
 # The Kingdom of Valedorn: plan for the next map
 
-Nothing here is built yet. Greenfield carries the hero from level 1 to 30. Valedorn takes over from 30 to 50, on one big map: the city in the middle, a different land on every side.
+Nothing here is built yet. **A plan to stretch it from level 50 to level 80 waits for approval: `LEVEL_80_PLAN.md`.** The levels below are still the old ones. Greenfield carries the hero from level 1 to 30. Valedorn takes over from 30 to 50, on one big map: the city in the middle, a different land on every side.
 
 ## The story
 
@@ -44,7 +44,7 @@ Every land has five places, five kinds of monsters, a mini-boss and a boss; the 
 | Royal Fields | 30–34 | Gold wheat, stone bridges, windmills | Bandit Captain (34) |
 | Ironridge | 34–38 | Grey cliffs, snow on top, mine rails | Ironhide Troll Chief (38) |
 | Shadowfen | 38–42 | Green fog, black water, sunken temples | The Swamp Wraith (42) |
-| Cindermoor (was Ashenfall) | 42–46 | Black rock, lava, burnt fortresses | The Flame Tyrant (46) |
+| The Scorchlands (was Ashenfall) | 42–46 | Black rock, lava, burnt fortresses | The Flame Tyrant (46) |
 | Forgotten Crownlands | 46–50 | White ruins, broken statues, purple light | The Forgotten King (50) |
 
 There are monsters for every level from 30 to 50. A land keeps its level; it does not grow with the hero.
@@ -94,7 +94,7 @@ The city has a gate on each side, and each side looks toward one land. From time
 | Gate | Monsters from | Its guard | Weapon |
 |---|---|---|---|
 | West | Royal Fields | young, blond beard, kettle hat, wheat gold and green | spear and round shield |
-| North | Cindermoor | tall woman, soot-black plate with glowing edges | tower shield and axe |
+| North | The Scorchlands | tall woman, soot-black plate with glowing edges | tower shield and axe |
 | East | Ironridge | broad, long brown beard, wolf fur, blue-grey plate | two-handed axe |
 | South | Shadowfen | hooded woman, silver hair, green cloak and lantern | crossbow |
 
@@ -141,7 +141,7 @@ Each step ends with a version you can play and check. Codex has painted 112 pict
 | 5. Inside | The castle's ten rooms and its guards, the king and his walk, the two prisoners, shops, guild, tavern | 185 |
 | 6. Ironridge | One land, seven monsters with its boss | 110 |
 | 7. Shadowfen and the escape | One land, seven monsters with its boss, the truth | 105 |
-| 8. Cindermoor | One land, seven monsters with its boss, the portal and the cauldron | 115 |
+| 8. The Scorchlands | One land, seven monsters with its boss, the portal and the cauldron | 115 |
 | 9. The Forgotten Crownlands and the ending | One land, six monsters with the last boss, the three endings | 110 |
 | **All together** | | **about 970, at most 1220** |
 

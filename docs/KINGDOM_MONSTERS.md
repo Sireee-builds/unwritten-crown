@@ -9,7 +9,7 @@ Written by `tools/kingdom_moves.py`. The chosen designs together: `docs/samples/
 | Royal Fields: 7 monsters, 38 animations | 62 | 85 | 105 |
 | Ironridge: 7 monsters, 41 animations | 68 | 93 | 116 |
 | Shadowfen: 7 monsters, 40 animations | 63 | 85 | 107 |
-| Ashenfall: 7 monsters, 40 animations | 66 | 89 | 112 |
+| The Scorchlands: 7 monsters, 40 animations | 66 | 89 | 112 |
 | The Forgotten Crownlands: 6 monsters, 36 animations | 63 | 86 | 107 |
 | Changes to the drawings of 13A, 27B and 34B | 16 | 16 | 21 |
 | The 41 effects of their attacks | 82 | 82 | 107 |
@@ -55,7 +55,7 @@ Cursed Scarecrow: bursts into cursed straw when it dies; that is an effect on to
 | 20A | Cursed Guardian (mini-boss) | Stands (8), Walks (8), Cuts with both swords (16), Cursed seal (16), Poison breath (16), Dies (20) | 15 |
 | 21B | The Swamp Wraith (**BOSS**) | Stands (8), Floats (8), Roars when the fight begins (16), Scythe slash (16), Dark blast (16), Raises the dead (16), Teleports (16), Curse field (16), New stage: rage (16), Dies (32) | 28 |
 
-## Ashenfall
+## The Scorchlands
 
 | No. | Monster | Animations (pictures in each) | Credits, about |
 |---|---|---|---|
