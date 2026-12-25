@@ -198,6 +198,139 @@
     }
    }
   },
+  "grand_health_potion": {
+   "name": "Grand Health Potion",
+   "type": "potion",
+   "price": 620,
+   "description": "What the city's healers drink themselves.",
+   "level": 50,
+   "where": "valedorn",
+   "heal": 800
+  },
+  "royal_health_potion": {
+   "name": "Royal Health Potion",
+   "type": "potion",
+   "price": 1200,
+   "description": "It is poured for kings, and for people who hit them.",
+   "level": 68,
+   "where": "valedorn",
+   "heal": 1200
+  },
+  "grand_mana_potion": {
+   "name": "Grand Mana Potion",
+   "type": "potion",
+   "price": 440,
+   "description": "The owl on the stopper blinks. Do not mind it.",
+   "level": 50,
+   "where": "valedorn",
+   "mana": 300
+  },
+  "royal_mana_potion": {
+   "name": "Royal Mana Potion",
+   "type": "potion",
+   "price": 860,
+   "description": "A whole clear night in one glass.",
+   "level": 68,
+   "where": "valedorn",
+   "mana": 450
+  },
+  "elixir_of_wrath": {
+   "name": "Elixir of Wrath",
+   "type": "elixir",
+   "price": 380,
+   "description": "Count to ten. Then do not.",
+   "level": 45,
+   "where": "valedorn",
+   "buff": {
+    "id": "power",
+    "seconds": 180,
+    "text": "+18% damage",
+    "modifiers": {
+     "damage_bonus": 0.18
+    }
+   }
+  },
+  "ironblood_elixir": {
+   "name": "Ironblood Elixir",
+   "type": "elixir",
+   "price": 380,
+   "description": "It tastes of nails.",
+   "level": 45,
+   "where": "valedorn",
+   "buff": {
+    "id": "stoneskin",
+    "seconds": 180,
+    "text": "take 18% less damage",
+    "modifiers": {
+     "damage_reduction": 0.18
+    }
+   }
+  },
+  "quicksilver_elixir": {
+   "name": "Quicksilver Elixir",
+   "type": "elixir",
+   "price": 450,
+   "description": "Do not spill it. It comes back.",
+   "level": 55,
+   "where": "valedorn",
+   "buff": {
+    "id": "swift",
+    "seconds": 180,
+    "text": "attacks and skills 10% quicker",
+    "modifiers": {
+     "haste": 0.1
+    }
+   }
+  },
+  "harvest_pie": {
+   "name": "Harvest Pie",
+   "type": "food",
+   "price": 150,
+   "description": "The first of the harvest goes into it, every year.",
+   "level": 32,
+   "where": "valedorn",
+   "over": {
+    "hp": 450,
+    "seconds": 15
+   }
+  },
+  "fen_soup": {
+   "name": "Fen Fish Soup",
+   "type": "food",
+   "price": 260,
+   "description": "Ask for the spoon first, and for the fish later.",
+   "level": 50,
+   "where": "valedorn",
+   "over": {
+    "hp": 750,
+    "seconds": 15
+   }
+  },
+  "ember_skewer": {
+   "name": "Ember Skewer",
+   "type": "food",
+   "price": 320,
+   "description": "It is hot in both ways.",
+   "level": 60,
+   "where": "valedorn",
+   "over": {
+    "mp": 420,
+    "seconds": 15
+   }
+  },
+  "royal_roast": {
+   "name": "Royal Roast",
+   "type": "food",
+   "price": 520,
+   "description": "Left over from the king's table. There is always something left over.",
+   "level": 70,
+   "where": "valedorn",
+   "over": {
+    "hp": 1100,
+    "mp": 300,
+    "seconds": 20
+   }
+  },
   "wood": {
    "name": "Wood",
    "type": "material",
@@ -2338,6 +2471,1123 @@
     "damage_reduction": 0.04
    },
    "boss": "The Pale Beast"
+  },
+  "valedorn_primer": {
+   "name": "Valedorn Primer",
+   "type": "gear",
+   "price": 1140,
+   "description": "Every pupil of the city gets one, and loses it.",
+   "slot": "book",
+   "level": 32,
+   "rarity": "rare",
+   "source": "smith",
+   "stats": {
+    "magic_attack": 22
+   },
+   "trait": "+3% skill damage",
+   "modifiers": {
+    "skill_damage": 0.03
+   },
+   "where": "valedorn"
+  },
+  "valedorn_cowl": {
+   "name": "Valedorn Cowl",
+   "type": "gear",
+   "price": 685,
+   "description": "White, so that everybody sees who has been in the mud.",
+   "slot": "hood",
+   "level": 32,
+   "rarity": "rare",
+   "source": "smith",
+   "stats": {
+    "magic_defense": 7,
+    "mp": 25
+   },
+   "trait": "+2% critical chance",
+   "modifiers": {
+    "crit_bonus": 0.02
+   },
+   "where": "valedorn"
+  },
+  "valedorn_robe": {
+   "name": "Valedorn Robe",
+   "type": "gear",
+   "price": 1050,
+   "description": "The tree on the clasp has seven roots. Nobody knows why.",
+   "slot": "robe",
+   "level": 33,
+   "rarity": "rare",
+   "source": "smith",
+   "stats": {
+    "defense": 8,
+    "hp": 56
+   },
+   "trait": "Take 2% less damage",
+   "modifiers": {
+    "damage_reduction": 0.02
+   },
+   "where": "valedorn"
+  },
+  "valedorn_gloves": {
+   "name": "Valedorn Gloves",
+   "type": "gear",
+   "price": 770,
+   "description": "Made for shaking hands with people one does not like.",
+   "slot": "gloves",
+   "level": 34,
+   "rarity": "rare",
+   "source": "smith",
+   "stats": {
+    "magic_attack": 7,
+    "defense": 2
+   },
+   "trait": "Attacks and skills 3% quicker",
+   "modifiers": {
+    "haste": 0.03
+   },
+   "where": "valedorn"
+  },
+  "valedorn_boots": {
+   "name": "Valedorn Boots",
+   "type": "gear",
+   "price": 725,
+   "description": "Blue as the flags over the west gate.",
+   "slot": "boots",
+   "level": 33,
+   "rarity": "rare",
+   "source": "smith",
+   "stats": {
+    "defense": 5,
+    "agility": 3
+   },
+   "trait": "Move 3% faster",
+   "modifiers": {
+    "speed_bonus": 0.03
+   },
+   "where": "valedorn"
+  },
+  "aquamarine_ring": {
+   "name": "Aquamarine Ring",
+   "type": "gear",
+   "price": 905,
+   "description": "A drop of the sea, very far from home.",
+   "slot": "ring",
+   "level": 35,
+   "rarity": "rare",
+   "source": "smith",
+   "stats": {
+    "magic_attack": 6,
+    "intelligence": 3
+   },
+   "trait": "+9% critical damage",
+   "modifiers": {
+    "crit_damage_bonus": 0.09
+   },
+   "where": "valedorn"
+  },
+  "tree_pendant": {
+   "name": "City Tree Pendant",
+   "type": "gear",
+   "price": 955,
+   "description": "Mothers in Valedorn give it to children who travel.",
+   "slot": "necklace",
+   "level": 36,
+   "rarity": "rare",
+   "source": "smith",
+   "stats": {
+    "hp": 38,
+    "vitality": 2
+   },
+   "trait": "Slowly restores health outside of fights",
+   "modifiers": {
+    "regen": 0.005
+   },
+   "where": "valedorn"
+  },
+  "enamel_cuff": {
+   "name": "Enamel Cuff",
+   "type": "gear",
+   "price": 860,
+   "description": "It took the jeweller nine days and three tempers.",
+   "slot": "bracelet",
+   "level": 36,
+   "rarity": "rare",
+   "source": "smith",
+   "stats": {
+    "defense": 4,
+    "mp": 23
+   },
+   "trait": "Skills cost 4% less mana",
+   "modifiers": {
+    "mana_cost": 0.04
+   },
+   "where": "valedorn"
+  },
+  "moonsteel_tome": {
+   "name": "Moonsteel Tome",
+   "type": "gear",
+   "price": 3185,
+   "description": "It opens more easily at night.",
+   "slot": "book",
+   "level": 54,
+   "rarity": "epic",
+   "source": "smith",
+   "stats": {
+    "magic_attack": 37
+   },
+   "trait": "+5% skill damage",
+   "modifiers": {
+    "skill_damage": 0.05
+   },
+   "where": "valedorn"
+  },
+  "moonthread_cowl": {
+   "name": "Moonthread Cowl",
+   "type": "gear",
+   "price": 1910,
+   "description": "Woven by lamplight, worn by moonlight.",
+   "slot": "hood",
+   "level": 54,
+   "rarity": "epic",
+   "source": "smith",
+   "stats": {
+    "magic_defense": 12,
+    "mp": 41
+   },
+   "trait": "+3% critical chance",
+   "modifiers": {
+    "crit_bonus": 0.03
+   },
+   "where": "valedorn"
+  },
+  "moonthread_robe": {
+   "name": "Moonthread Robe",
+   "type": "gear",
+   "price": 2860,
+   "description": "The steel in it weighs less than the silk.",
+   "slot": "robe",
+   "level": 55,
+   "rarity": "epic",
+   "source": "smith",
+   "stats": {
+    "defense": 12,
+    "hp": 91
+   },
+   "trait": "Take 3% less damage",
+   "modifiers": {
+    "damage_reduction": 0.03
+   },
+   "where": "valedorn"
+  },
+  "moonsteel_gloves": {
+   "name": "Moonsteel Gloves",
+   "type": "gear",
+   "price": 2125,
+   "description": "The fingers are quicker than the eye, and colder.",
+   "slot": "gloves",
+   "level": 57,
+   "rarity": "epic",
+   "source": "smith",
+   "stats": {
+    "magic_attack": 11,
+    "defense": 3
+   },
+   "trait": "Attacks and skills 5% quicker",
+   "modifiers": {
+    "haste": 0.05
+   },
+   "where": "valedorn"
+  },
+  "moonsteel_boots": {
+   "name": "Moonsteel Boots",
+   "type": "gear",
+   "price": 1980,
+   "description": "They ring very softly on stone.",
+   "slot": "boots",
+   "level": 55,
+   "rarity": "epic",
+   "source": "smith",
+   "stats": {
+    "defense": 7,
+    "agility": 5
+   },
+   "trait": "Move 4% faster",
+   "modifiers": {
+    "speed_bonus": 0.04
+   },
+   "where": "valedorn"
+  },
+  "amethyst_ring": {
+   "name": "Amethyst Ring",
+   "type": "gear",
+   "price": 2445,
+   "description": "It is said to keep a clear head. It has never been tried on a lord.",
+   "slot": "ring",
+   "level": 58,
+   "rarity": "epic",
+   "source": "smith",
+   "stats": {
+    "magic_attack": 9,
+    "intelligence": 4
+   },
+   "trait": "+15% critical damage",
+   "modifiers": {
+    "crit_damage_bonus": 0.15
+   },
+   "where": "valedorn"
+  },
+  "amethyst_pendant": {
+   "name": "Amethyst Pendant",
+   "type": "gear",
+   "price": 2615,
+   "description": "The moon in it is always the same one.",
+   "slot": "necklace",
+   "level": 60,
+   "rarity": "epic",
+   "source": "smith",
+   "stats": {
+    "hp": 61,
+    "vitality": 3
+   },
+   "trait": "Slowly restores health outside of fights",
+   "modifiers": {
+    "regen": 0.007
+   },
+   "where": "valedorn"
+  },
+  "moonsteel_cuff": {
+   "name": "Moonsteel Cuff",
+   "type": "gear",
+   "price": 2355,
+   "description": "Count the moons, and you know the day.",
+   "slot": "bracelet",
+   "level": 60,
+   "rarity": "epic",
+   "source": "smith",
+   "stats": {
+    "defense": 6,
+    "mp": 38
+   },
+   "trait": "Skills cost 6% less mana",
+   "modifiers": {
+    "mana_cost": 0.06
+   },
+   "where": "valedorn"
+  },
+  "court_grimoire": {
+   "name": "Court Grimoire",
+   "type": "gear",
+   "price": 6435,
+   "description": "Its owner has never had to look for a pen.",
+   "slot": "book",
+   "level": 77,
+   "rarity": "epic",
+   "source": "smith",
+   "stats": {
+    "magic_attack": 52
+   },
+   "trait": "+7% skill damage",
+   "modifiers": {
+    "skill_damage": 0.07
+   },
+   "where": "valedorn"
+  },
+  "court_cowl": {
+   "name": "Court Cowl",
+   "type": "gear",
+   "price": 3860,
+   "description": "One does not wear it. One appears in it.",
+   "slot": "hood",
+   "level": 77,
+   "rarity": "epic",
+   "source": "smith",
+   "stats": {
+    "magic_defense": 17,
+    "mp": 57
+   },
+   "trait": "+5% critical chance",
+   "modifiers": {
+    "crit_bonus": 0.05
+   },
+   "where": "valedorn"
+  },
+  "court_robe": {
+   "name": "Court Robe",
+   "type": "gear",
+   "price": 5725,
+   "description": "The fur is real, and so is the bill.",
+   "slot": "robe",
+   "level": 78,
+   "rarity": "epic",
+   "source": "smith",
+   "stats": {
+    "defense": 17,
+    "hp": 126
+   },
+   "trait": "Take 5% less damage",
+   "modifiers": {
+    "damage_reduction": 0.05
+   },
+   "where": "valedorn"
+  },
+  "court_gloves": {
+   "name": "Court Gloves",
+   "type": "gear",
+   "price": 3965,
+   "description": "They have never touched a door handle.",
+   "slot": "gloves",
+   "level": 78,
+   "rarity": "epic",
+   "source": "smith",
+   "stats": {
+    "magic_attack": 15,
+    "defense": 4
+   },
+   "trait": "Attacks and skills 7% quicker",
+   "modifiers": {
+    "haste": 0.07
+   },
+   "where": "valedorn"
+  },
+  "court_boots": {
+   "name": "Court Boots",
+   "type": "gear",
+   "price": 3965,
+   "description": "Made for floors that somebody else cleans.",
+   "slot": "boots",
+   "level": 78,
+   "rarity": "epic",
+   "source": "smith",
+   "stats": {
+    "defense": 10,
+    "agility": 7
+   },
+   "trait": "Move 6% faster",
+   "modifiers": {
+    "speed_bonus": 0.06
+   },
+   "where": "valedorn"
+  },
+  "diamond_ring": {
+   "name": "Diamond Ring",
+   "type": "gear",
+   "price": 4515,
+   "description": "People stop talking when it comes into the room.",
+   "slot": "ring",
+   "level": 79,
+   "rarity": "epic",
+   "source": "smith",
+   "stats": {
+    "magic_attack": 12,
+    "intelligence": 6
+   },
+   "trait": "+21% critical damage",
+   "modifiers": {
+    "crit_damage_bonus": 0.21
+   },
+   "where": "valedorn"
+  },
+  "diamond_pendant": {
+   "name": "Diamond Pendant",
+   "type": "gear",
+   "price": 4630,
+   "description": "One tear, and it was not a sad one.",
+   "slot": "necklace",
+   "level": 80,
+   "rarity": "epic",
+   "source": "smith",
+   "stats": {
+    "hp": 80,
+    "vitality": 4
+   },
+   "trait": "Slowly restores health outside of fights",
+   "modifiers": {
+    "regen": 0.01
+   },
+   "where": "valedorn"
+  },
+  "court_cuff": {
+   "name": "Court Cuff",
+   "type": "gear",
+   "price": 4165,
+   "description": "The guards look at it before they look at you.",
+   "slot": "bracelet",
+   "level": 80,
+   "rarity": "epic",
+   "source": "smith",
+   "stats": {
+    "defense": 8,
+    "mp": 50
+   },
+   "trait": "Skills cost 8% less mana",
+   "modifiers": {
+    "mana_cost": 0.08
+   },
+   "where": "valedorn"
+  },
+  "codex_of_the_ninth_hour": {
+   "name": "Codex of the Ninth Hour",
+   "type": "gear",
+   "price": 3250,
+   "description": "The clock on it is right once in a lifetime.",
+   "slot": "book",
+   "level": 43,
+   "rarity": "epic",
+   "source": "craft",
+   "stats": {
+    "magic_attack": 49
+   },
+   "trait": "+13% skill damage",
+   "modifiers": {
+    "skill_damage": 0.13
+   },
+   "path": "archmage",
+   "where": "valedorn",
+   "recipe": {
+    "gold": 1625,
+    "items": {
+     "arcane_dust": 8,
+     "silver_ore": 5,
+     "moonstone": 4,
+     "soul_ember": 1
+    }
+   }
+  },
+  "litany_of_the_drowned": {
+   "name": "Litany of the Drowned",
+   "type": "gear",
+   "price": 3250,
+   "description": "The pages are still wet. They always will be.",
+   "slot": "book",
+   "level": 43,
+   "rarity": "epic",
+   "source": "craft",
+   "stats": {
+    "magic_attack": 49
+   },
+   "trait": "1 more skeleton, and they hit 15% harder",
+   "modifiers": {
+    "summon_count": 1,
+    "summon_damage": 0.15
+   },
+   "path": "necromancer",
+   "where": "valedorn",
+   "recipe": {
+    "gold": 1625,
+    "items": {
+     "arcane_dust": 8,
+     "silver_ore": 5,
+     "moonstone": 4,
+     "soul_ember": 1
+    }
+   }
+  },
+  "comet_robe": {
+   "name": "Robe of the Comet",
+   "type": "gear",
+   "price": 3215,
+   "description": "It has been seen three times, and each time something ended.",
+   "slot": "robe",
+   "level": 46,
+   "rarity": "epic",
+   "source": "craft",
+   "stats": {
+    "defense": 17,
+    "hp": 128,
+    "mp": 90
+   },
+   "trait": "+90 mana. Mana comes back 18% faster",
+   "modifiers": {
+    "mana_regen": 0.18
+   },
+   "path": "archmage",
+   "where": "valedorn",
+   "recipe": {
+    "gold": 1610,
+    "items": {
+     "arcane_dust": 8,
+     "silver_ore": 5,
+     "moonstone": 4,
+     "soul_ember": 1
+    }
+   }
+  },
+  "graveward_robe": {
+   "name": "Graveward Robe",
+   "type": "gear",
+   "price": 3215,
+   "description": "Whoever wore it did not leave the graves alone at night.",
+   "slot": "robe",
+   "level": 46,
+   "rarity": "epic",
+   "source": "craft",
+   "stats": {
+    "defense": 17,
+    "hp": 238
+   },
+   "trait": "+110 health. 6% of skill damage comes back as health",
+   "modifiers": {
+    "lifesteal": 0.06
+   },
+   "path": "necromancer",
+   "where": "valedorn",
+   "recipe": {
+    "gold": 1610,
+    "items": {
+     "arcane_dust": 8,
+     "silver_ore": 5,
+     "moonstone": 4,
+     "soul_ember": 1
+    }
+   }
+  },
+  "frostpeak_boots": {
+   "name": "Frostpeak Boots",
+   "type": "gear",
+   "price": 2420,
+   "description": "Snow makes no sound under them.",
+   "slot": "boots",
+   "level": 48,
+   "rarity": "epic",
+   "source": "craft",
+   "stats": {
+    "defense": 11,
+    "agility": 8
+   },
+   "trait": "Move 8% faster. Ice slows for 1 second longer",
+   "modifiers": {
+    "speed_bonus": 0.08,
+    "slow_bonus": 1.0
+   },
+   "where": "valedorn",
+   "recipe": {
+    "gold": 1210,
+    "items": {
+     "arcane_dust": 8,
+     "silver_ore": 5,
+     "moonstone": 4,
+     "soul_ember": 1
+    }
+   }
+  },
+  "trollhide_gloves": {
+   "name": "Trollhide Gloves",
+   "type": "gear",
+   "price": 2835,
+   "description": "They grow back when they are cut.",
+   "slot": "gloves",
+   "level": 52,
+   "rarity": "epic",
+   "source": "craft",
+   "stats": {
+    "magic_attack": 17,
+    "defense": 5
+   },
+   "trait": "Attacks and skills 11% quicker",
+   "modifiers": {
+    "haste": 0.11
+   },
+   "where": "valedorn",
+   "recipe": {
+    "gold": 1420,
+    "items": {
+     "arcane_dust": 8,
+     "silver_ore": 5,
+     "moonstone": 4,
+     "soul_ember": 1
+    }
+   }
+  },
+  "fenlight_ring": {
+   "name": "Fenlight Ring",
+   "type": "gear",
+   "price": 3520,
+   "description": "Do not follow it. Wear it.",
+   "slot": "ring",
+   "level": 55,
+   "rarity": "epic",
+   "source": "craft",
+   "stats": {
+    "magic_attack": 15,
+    "intelligence": 7
+   },
+   "trait": "+37% critical damage",
+   "modifiers": {
+    "crit_damage_bonus": 0.37
+   },
+   "where": "valedorn",
+   "recipe": {
+    "gold": 1760,
+    "items": {
+     "arcane_dust": 8,
+     "silver_ore": 5,
+     "moonstone": 4,
+     "soul_ember": 1
+    }
+   }
+  },
+  "raven_cowl": {
+   "name": "Raven Cowl",
+   "type": "gear",
+   "price": 3520,
+   "description": "The ravens gave the feathers themselves, for a price.",
+   "slot": "hood",
+   "level": 58,
+   "rarity": "epic",
+   "source": "craft",
+   "stats": {
+    "magic_defense": 21,
+    "mp": 73
+   },
+   "trait": "+9% critical chance",
+   "modifiers": {
+    "crit_bonus": 0.09
+   },
+   "where": "valedorn",
+   "recipe": {
+    "gold": 1760,
+    "items": {
+     "arcane_dust": 8,
+     "silver_ore": 5,
+     "moonstone": 4,
+     "soul_ember": 1
+    }
+   }
+  },
+  "emberheart_amulet": {
+   "name": "Emberheart Amulet",
+   "type": "gear",
+   "price": 4185,
+   "description": "It beats when a fire is near.",
+   "slot": "necklace",
+   "level": 60,
+   "rarity": "epic",
+   "source": "craft",
+   "stats": {
+    "hp": 201,
+    "vitality": 5
+   },
+   "trait": "+100 health. Fire burns 1 second longer",
+   "modifiers": {
+    "burn_bonus": 1.0
+   },
+   "where": "valedorn",
+   "recipe": {
+    "gold": 2090,
+    "items": {
+     "arcane_dust": 8,
+     "silver_ore": 5,
+     "moonstone": 4,
+     "soul_ember": 1
+    }
+   }
+  },
+  "ashforged_bracer": {
+   "name": "Ashforged Bracer",
+   "type": "gear",
+   "price": 4145,
+   "description": "It was made in a mountain that did not want to give it.",
+   "slot": "bracelet",
+   "level": 63,
+   "rarity": "epic",
+   "source": "craft",
+   "stats": {
+    "defense": 10,
+    "mp": 66
+   },
+   "trait": "Take 7% less damage. Skills are ready 9% sooner",
+   "modifiers": {
+    "damage_reduction": 0.07,
+    "cooldown_reduction": 0.09
+   },
+   "where": "valedorn",
+   "recipe": {
+    "gold": 2070,
+    "items": {
+     "arcane_dust": 8,
+     "silver_ore": 5,
+     "moonstone": 4,
+     "soul_ember": 1
+    }
+   }
+  },
+  "the_last_page": {
+   "name": "The Last Page",
+   "type": "gear",
+   "price": 10565,
+   "description": "Everything before it was only the way here.",
+   "slot": "book",
+   "level": 78,
+   "rarity": "legendary",
+   "source": "craft",
+   "stats": {
+    "magic_attack": 88
+   },
+   "trait": "+24% skill damage. Starfall calls 2 more stars",
+   "modifiers": {
+    "skill_damage": 0.24,
+    "starfall_stars": 2
+   },
+   "path": "archmage",
+   "where": "valedorn",
+   "recipe": {
+    "gold": 5280,
+    "items": {
+     "arcane_dust": 15,
+     "moonstone": 8,
+     "soul_ember": 3,
+     "star_shard": 2
+    }
+   }
+  },
+  "the_silent_choir": {
+   "name": "The Silent Choir",
+   "type": "gear",
+   "price": 10565,
+   "description": "Four voices. You hear them when nobody speaks.",
+   "slot": "book",
+   "level": 78,
+   "rarity": "legendary",
+   "source": "craft",
+   "stats": {
+    "magic_attack": 88
+   },
+   "trait": "3 more skeletons, and they hit 20% harder",
+   "modifiers": {
+    "summon_count": 3,
+    "summon_damage": 0.2
+   },
+   "path": "necromancer",
+   "where": "valedorn",
+   "recipe": {
+    "gold": 5280,
+    "items": {
+     "arcane_dust": 15,
+     "moonstone": 8,
+     "soul_ember": 3,
+     "star_shard": 2
+    }
+   }
+  },
+  "robe_of_first_light": {
+   "name": "Robe of First Light",
+   "type": "gear",
+   "price": 9395,
+   "description": "It was morning once, for the very first time.",
+   "slot": "robe",
+   "level": 79,
+   "rarity": "legendary",
+   "source": "craft",
+   "stats": {
+    "defense": 29,
+    "hp": 213,
+    "mp": 180
+   },
+   "trait": "+180 mana. Mana Shield holds 20% more",
+   "modifiers": {
+    "shield_bonus": 0.2
+   },
+   "path": "archmage",
+   "where": "valedorn",
+   "recipe": {
+    "gold": 4700,
+    "items": {
+     "arcane_dust": 15,
+     "moonstone": 8,
+     "soul_ember": 3,
+     "star_shard": 2
+    }
+   }
+  },
+  "robe_of_the_long_night": {
+   "name": "Robe of the Long Night",
+   "type": "gear",
+   "price": 9395,
+   "description": "Whoever wears it has stopped waiting for the sun.",
+   "slot": "robe",
+   "level": 79,
+   "rarity": "legendary",
+   "source": "craft",
+   "stats": {
+    "defense": 29,
+    "hp": 433
+   },
+   "trait": "+220 health. 8% of skill damage comes back as health",
+   "modifiers": {
+    "lifesteal": 0.08
+   },
+   "path": "necromancer",
+   "where": "valedorn",
+   "recipe": {
+    "gold": 4700,
+    "items": {
+     "arcane_dust": 15,
+     "moonstone": 8,
+     "soul_ember": 3,
+     "star_shard": 2
+    }
+   }
+  },
+  "crownless_kings_boots": {
+   "name": "Boots of the Crownless King",
+   "type": "gear",
+   "price": 6180,
+   "description": "He walked out of the castle in them, and never said why.",
+   "slot": "boots",
+   "level": 77,
+   "rarity": "legendary",
+   "source": "craft",
+   "stats": {
+    "defense": 16,
+    "agility": 12
+   },
+   "trait": "Move 12% faster. Blink is ready 25% sooner",
+   "modifiers": {
+    "speed_bonus": 0.12,
+    "blink_haste": 0.25
+   },
+   "where": "valedorn",
+   "recipe": {
+    "gold": 3090,
+    "items": {
+     "arcane_dust": 15,
+     "moonstone": 8,
+     "soul_ember": 3,
+     "star_shard": 2
+    }
+   }
+  },
+  "unwritten_gloves": {
+   "name": "The Unwritten Hands",
+   "type": "gear",
+   "price": 6340,
+   "description": "The writing changes with what you do.",
+   "slot": "gloves",
+   "level": 78,
+   "rarity": "legendary",
+   "source": "craft",
+   "stats": {
+    "magic_attack": 24,
+    "defense": 7
+   },
+   "trait": "Attacks and skills 17% quicker. +6% critical chance",
+   "modifiers": {
+    "haste": 0.17,
+    "crit_bonus": 0.06
+   },
+   "where": "valedorn",
+   "recipe": {
+    "gold": 3170,
+    "items": {
+     "arcane_dust": 15,
+     "moonstone": 8,
+     "soul_ember": 3,
+     "star_shard": 2
+    }
+   }
+  },
+  "five_stone_ring": {
+   "name": "Ring of the Five Stones",
+   "type": "gear",
+   "price": 7225,
+   "description": "One stone from every land. The rivers still remember them.",
+   "slot": "ring",
+   "level": 79,
+   "rarity": "legendary",
+   "source": "craft",
+   "stats": {
+    "magic_attack": 21,
+    "intelligence": 10
+   },
+   "trait": "+55% critical damage. +8% critical chance",
+   "modifiers": {
+    "crit_damage_bonus": 0.55,
+    "crit_bonus": 0.08
+   },
+   "where": "valedorn",
+   "recipe": {
+    "gold": 3610,
+    "items": {
+     "arcane_dust": 15,
+     "moonstone": 8,
+     "soul_ember": 3,
+     "star_shard": 2
+    }
+   }
+  },
+  "toll_ring": {
+   "name": "The Toll Ring",
+   "type": "gear",
+   "price": 1700,
+   "description": "He made it out of the first coin that he took.",
+   "slot": "ring",
+   "level": 38,
+   "rarity": "epic",
+   "source": "boss",
+   "stats": {
+    "magic_attack": 12,
+    "intelligence": 6
+   },
+   "trait": "+15% gold. +20% critical damage",
+   "modifiers": {
+    "gold_gain": 0.15,
+    "crit_damage_bonus": 0.2
+   },
+   "boss": "The Toll Master"
+  },
+  "captains_red_gloves": {
+   "name": "The Captain's Red Gloves",
+   "type": "gear",
+   "price": 1690,
+   "description": "They were white when he was still a soldier.",
+   "slot": "gloves",
+   "level": 40,
+   "rarity": "epic",
+   "source": "boss",
+   "stats": {
+    "magic_attack": 14,
+    "defense": 4
+   },
+   "trait": "Attacks and skills 9% quicker",
+   "modifiers": {
+    "haste": 0.09
+   },
+   "boss": "The Bandit Captain"
+  },
+  "ridge_shackle": {
+   "name": "Ridge Shackle",
+   "type": "gear",
+   "price": 2420,
+   "description": "The other end is still on the ridge.",
+   "slot": "bracelet",
+   "level": 48,
+   "rarity": "epic",
+   "source": "boss",
+   "stats": {
+    "defense": 9,
+    "mp": 56
+   },
+   "trait": "+10% damage to enemies of a higher level",
+   "modifiers": {
+    "damage_vs_stronger": 0.1
+   },
+   "boss": "The Ironridge Captain"
+  },
+  "troll_treads": {
+   "name": "Troll Treads",
+   "type": "gear",
+   "price": 2625,
+   "description": "One size. Troll.",
+   "slot": "boots",
+   "level": 50,
+   "rarity": "epic",
+   "source": "boss",
+   "stats": {
+    "defense": 12,
+    "agility": 9
+   },
+   "trait": "Take 7% less damage",
+   "modifiers": {
+    "damage_reduction": 0.07
+   },
+   "boss": "The Ironhide Troll Chief"
+  },
+  "temple_eye": {
+   "name": "Eye of the Temple",
+   "type": "gear",
+   "price": 3910,
+   "description": "It has watched one door for six hundred years.",
+   "slot": "necklace",
+   "level": 58,
+   "rarity": "epic",
+   "source": "boss",
+   "stats": {
+    "hp": 108,
+    "vitality": 6
+   },
+   "trait": "Skills are ready 8% sooner",
+   "modifiers": {
+    "cooldown_reduction": 0.08
+   },
+   "boss": "The Cursed Guardian"
+  },
+  "wraiths_red_hood": {
+   "name": "The Wraith's Red Hood",
+   "type": "gear",
+   "price": 3765,
+   "description": "She was called Ysmay, and she kept her promise.",
+   "slot": "hood",
+   "level": 60,
+   "rarity": "epic",
+   "source": "boss",
+   "stats": {
+    "magic_defense": 24,
+    "mp": 82
+   },
+   "trait": "Once every 3 minutes, death leaves you at 25% health",
+   "modifiers": {
+    "cheat_death": 0.25
+   },
+   "boss": "The Swamp Wraith"
+  },
+  "demon_horn_ring": {
+   "name": "Demon Horn Ring",
+   "type": "gear",
+   "price": 5365,
+   "description": "He has another one. He is still angry about this one.",
+   "slot": "ring",
+   "level": 68,
+   "rarity": "epic",
+   "source": "boss",
+   "stats": {
+    "magic_attack": 20,
+    "intelligence": 10
+   },
+   "trait": "Fire burns 2 seconds longer. +30% critical damage",
+   "modifiers": {
+    "burn_bonus": 2.0,
+    "crit_damage_bonus": 0.3
+   },
+   "boss": "The Flame Demon"
+  },
+  "tyrants_mantle": {
+   "name": "The Tyrant's Mantle",
+   "type": "gear",
+   "price": 7385,
+   "description": "It cools a little every hundred years.",
+   "slot": "robe",
+   "level": 70,
+   "rarity": "legendary",
+   "source": "boss",
+   "stats": {
+    "defense": 28,
+    "hp": 409
+   },
+   "trait": "+200 health. Take 7% less damage",
+   "modifiers": {
+    "damage_reduction": 0.07
+   },
+   "boss": "The Flame Tyrant"
+  },
+  "the_first_crowns_shard": {
+   "name": "Shard of the First Crown",
+   "type": "gear",
+   "price": 7410,
+   "description": "It belongs to whoever gives it away.",
+   "slot": "necklace",
+   "level": 80,
+   "rarity": "legendary",
+   "source": "boss",
+   "stats": {
+    "hp": 146,
+    "vitality": 8
+   },
+   "trait": "+10% to all damage. Heals slowly, also in fights",
+   "modifiers": {
+    "damage_bonus": 0.1,
+    "regen_fight": 0.004
+   },
+   "boss": "The Forgotten King"
   }
  }
 }

@@ -7,10 +7,10 @@
 - The kingdom goes from level 30 to **80** instead of 50. Each of the five lands is worth ten levels.
 - **No new skills are needed.** The later ones are spread out, and the ones we have can grow further ("Awakening").
 - **51 quests** instead of about 29: 16 on the main line, 25 side and 10 evening quests. The main line runs without a gap from the first quest in the village to the last one, for the king.
-- **No new outfits.** The ones we have are spread: 1, 5, 10, 20, **50** and **80**. A hero who already wears one keeps it.
+- **No new outfits.** The ones we have are spread: 1, 5, 10, 20, **50** and **70**. A hero who already wears one keeps it.
 - **The kingdom is not locked.** Anyone can walk there at any level; the monsters are stronger and the shops cost more.
 - **Brannoc stops at level 30.** Better pieces are sold and made in Valedorn.
-- **New items:** 61, see `KINGDOM_ITEMS.md`. They wait for a yes on the credits.
+- **New items:** 61, drawn and in the game: `ITEMS.md`.
 
 ## The lands
 
@@ -40,9 +40,9 @@ There is one real problem to solve, though. Every level gives 2 points. The whol
 | 55 | Signature | 45 |
 | 60 | **First Awakening**: starting skills and those up to level 15. Seventh step of the attributes | new |
 | 65 | The ultimate: Starfall / Army of the Dead | 50 |
-| 70 | Eighth step of the attributes | new |
+| 70 | Eighth step of the attributes; outfit Celestial King or Queen / Soul Emperor or Empress | new; outfit 50 |
 | 75 | **Second Awakening**: skills from level 20 to 45 | new |
-| 80 | **The ultimate awakens**; outfit Celestial King or Queen / Soul Emperor or Empress | new; outfit 50 |
+| 80 | **The ultimate awakens** | new |
 
 - **Awakening** is a last upgrade for a skill you already have, for one point. The skill gets 25% stronger, its picture larger and brighter, and it does one thing more: Meteor leaves a wider crater, Chain Lightning jumps to two more enemies, Raise Skeleton calls a third knight. It uses the pictures we have.
 - What each one gains:
@@ -203,7 +203,7 @@ The same 34 monsters, with new levels. Each kind covers more levels than before,
 
 - The pieces above level 30 are spread to level 80 by the same rule and get stronger with their level. The First Spell and The Book Without a Name went from 40 to 55, The Unwritten Crown from 50 to 80.
 - **Brannoc sells and makes up to level 30.** Everything above is sold and made in Valedorn, for half as much again.
-- **61 new items** for level 32 to 80 fill the gaps: `KINGDOM_ITEMS.md`.
+- **61 new items** for level 32 to 80 fill the gaps: `ITEMS.md`.
 
 ## EXP
 

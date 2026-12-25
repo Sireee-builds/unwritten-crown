@@ -18,8 +18,8 @@ const MAGE := [
 	{"id": "necromancer20", "name": "Bone Lord", "girl": "Bone Lady", "level": 20, "art": "necromancer20", "path": "necromancer"},
 	{"id": "sage", "name": "Astral Sage", "level": 50, "once": 30, "art": "sage", "path": "archmage"},
 	{"id": "sovereign", "name": "Soul Sovereign", "level": 50, "once": 30, "art": "sovereign", "path": "necromancer"},
-	{"id": "sage50", "name": "Celestial King", "girl": "Celestial Queen", "level": 80, "once": 50, "art": "sage50", "path": "archmage"},
-	{"id": "sovereign50", "name": "Soul Emperor", "girl": "Soul Empress", "level": 80, "once": 50, "art": "sovereign50", "path": "necromancer"},
+	{"id": "sage50", "name": "Celestial King", "girl": "Celestial Queen", "level": 70, "once": 50, "art": "sage50", "path": "archmage"},
+	{"id": "sovereign50", "name": "Soul Emperor", "girl": "Soul Empress", "level": 70, "once": 50, "art": "sovereign50", "path": "necromancer"},
 ]
 const MAGES := {"masculine": "boy", "feminine": "girl"}
 

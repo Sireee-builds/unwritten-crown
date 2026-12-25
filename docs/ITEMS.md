@@ -1,6 +1,6 @@
 # Equipment and items
 
-Made by `tools/make_items.py`. 96 pieces of equipment and 36 items.
+Made by `tools/make_items.py`. 146 pieces of equipment and 47 items.
 
 A piece cannot be worn below its level. Brannoc works up to level 30; everything above it is sold and made in Valedorn, for half as much again. What a smith sells is bought with gold and is about 60% as strong as what is found, crafted or dropped at the same level.
 
@@ -72,6 +72,14 @@ A piece cannot be worn below its level. Brannoc works up to level 30; everything
 
 | Level | Tier | Kind | Name | Strength | Trait | Price |
 |---|---|---|---|---|---|---|
+| 32 | Rare | Spellbook | Valedorn Primer | +22 magic | +3% skill damage | 1140 |
+| 32 | Rare | Hood | Valedorn Cowl | +7 magic defence, +25 mana | +2% critical chance | 685 |
+| 33 | Rare | Robe | Valedorn Robe | +8 defence, +56 health | Take 2% less damage | 1050 |
+| 33 | Rare | Boots | Valedorn Boots | +5 defence, +3 agility | Move 3% faster | 725 |
+| 34 | Rare | Gloves | Valedorn Gloves | +7 magic, +2 defence | Attacks and skills 3% quicker | 770 |
+| 35 | Rare | Ring | Aquamarine Ring | +6 magic, +3 intelligence | +9% critical damage | 905 |
+| 36 | Rare | Necklace | City Tree Pendant | +38 health, +2 vitality | Slowly restores health outside of fights | 955 |
+| 36 | Rare | Bracelet | Enamel Cuff | +4 defence, +23 mana | Skills cost 4% less mana | 860 |
 | 40 | Rare | Spellbook | Silver-Clasped Tome | +28 magic | +4% skill damage | 1760 |
 | 40 | Rare | Hood | Silverthread Cowl | +9 magic defence, +31 mana | +3% critical chance | 1055 |
 | 43 | Rare | Robe | Silverthread Robe | +10 defence, +72 health | Take 3% less damage | 1760 |
@@ -80,6 +88,14 @@ A piece cannot be worn below its level. Brannoc works up to level 30; everything
 | 48 | Rare | Ring | Sapphire Ring | +8 magic, +4 intelligence | +12% critical damage | 1680 |
 | 50 | Rare | Necklace | Sapphire Pendant | +51 health, +3 vitality | Slowly restores health outside of fights | 1820 |
 | 50 | Rare | Bracelet | Silver Cuff | +5 defence, +32 mana | Skills cost 5% less mana | 1640 |
+| 54 | Epic | Spellbook | Moonsteel Tome | +37 magic | +5% skill damage | 3185 |
+| 54 | Epic | Hood | Moonthread Cowl | +12 magic defence, +41 mana | +3% critical chance | 1910 |
+| 55 | Epic | Robe | Moonthread Robe | +12 defence, +91 health | Take 3% less damage | 2860 |
+| 55 | Epic | Boots | Moonsteel Boots | +7 defence, +5 agility | Move 4% faster | 1980 |
+| 57 | Epic | Gloves | Moonsteel Gloves | +11 magic, +3 defence | Attacks and skills 5% quicker | 2125 |
+| 58 | Epic | Ring | Amethyst Ring | +9 magic, +4 intelligence | +15% critical damage | 2445 |
+| 60 | Epic | Necklace | Amethyst Pendant | +61 health, +3 vitality | Slowly restores health outside of fights | 2615 |
+| 60 | Epic | Bracelet | Moonsteel Cuff | +6 defence, +38 mana | Skills cost 6% less mana | 2355 |
 | 65 | Epic | Spellbook | Gold-Bound Tome | +44 magic | +6% skill damage | 4595 |
 | 65 | Epic | Hood | Goldthread Cowl | +14 magic defence, +49 mana | +4% critical chance | 2760 |
 | 68 | Epic | Robe | Goldthread Robe | +15 defence, +111 health | Take 4% less damage | 4355 |
@@ -88,6 +104,14 @@ A piece cannot be worn below its level. Brannoc works up to level 30; everything
 | 73 | Epic | Ring | Ruby Ring | +12 magic, +6 intelligence | +18% critical damage | 3860 |
 | 75 | Epic | Necklace | Ruby Pendant | +75 health, +4 vitality | Slowly restores health outside of fights | 4070 |
 | 75 | Epic | Bracelet | Golden Cuff | +7 defence, +47 mana | Skills cost 7% less mana | 3665 |
+| 77 | Epic | Spellbook | Court Grimoire | +52 magic | +7% skill damage | 6435 |
+| 77 | Epic | Hood | Court Cowl | +17 magic defence, +57 mana | +5% critical chance | 3860 |
+| 78 | Epic | Robe | Court Robe | +17 defence, +126 health | Take 5% less damage | 5725 |
+| 78 | Epic | Gloves | Court Gloves | +15 magic, +4 defence | Attacks and skills 7% quicker | 3965 |
+| 78 | Epic | Boots | Court Boots | +10 defence, +7 agility | Move 6% faster | 3965 |
+| 79 | Epic | Ring | Diamond Ring | +12 magic, +6 intelligence | +21% critical damage | 4515 |
+| 80 | Epic | Necklace | Diamond Pendant | +80 health, +4 vitality | Slowly restores health outside of fights | 4630 |
+| 80 | Epic | Bracelet | Court Cuff | +8 defence, +50 mana | Skills cost 8% less mana | 4165 |
 
 ## Found, or crafted in Valedorn
 
@@ -99,17 +123,34 @@ A piece cannot be worn below its level. Brannoc works up to level 30; everything
 | 38 | Epic | Hood | Crownless Hood | +14 magic defence, +49 mana | +7% critical chance. +10% experience from quests | 1530 |
 | 40 | Epic | Gloves | Hands of the Magister | +13 magic, +4 defence | Attacks and skills 8% quicker. +4% critical chance | 1690 |
 | 43 | Epic | Ring | Bloodstone Ring | +12 magic, +6 intelligence | +30% critical damage. Critical hits give back 2% health | 2165 |
+| 43 | Epic | Spellbook | Codex of the Ninth Hour (Archmage) | +49 magic | +13% skill damage | 3250 |
+| 43 | Epic | Spellbook | Litany of the Drowned (Necromancer) | +49 magic | 1 more skeleton, and they hit 15% harder | 3250 |
 | 45 | Epic | Necklace | Heart of the Grove | +137 health, +4 vitality | +60 health. Heals slowly, also in fights | 2370 |
+| 46 | Epic | Robe | Robe of the Comet (Archmage) | +17 defence, +128 health, +90 mana | +90 mana. Mana comes back 18% faster | 3215 |
+| 46 | Epic | Robe | Graveward Robe (Necromancer) | +17 defence, +238 health | +110 health. 6% of skill damage comes back as health | 3215 |
+| 48 | Epic | Boots | Frostpeak Boots | +11 defence, +8 agility | Move 8% faster. Ice slows for 1 second longer | 2420 |
 | 50 | Epic | Bracelet | Oathkeeper | +8 defence, +53 mana | Take 6% less damage. Skills are ready 6% sooner | 2625 |
+| 52 | Epic | Gloves | Trollhide Gloves | +17 magic, +5 defence | Attacks and skills 11% quicker | 2835 |
 | 55 | Legendary | Spellbook | The First Spell (Archmage) | +63 magic | +18% skill damage. Meteor falls twice | 5280 |
 | 55 | Legendary | Spellbook | The Book Without a Name (Necromancer) | +63 magic | 2 more skeletons. An enemy killed by a skill may rise for you | 5280 |
+| 55 | Epic | Ring | Fenlight Ring | +15 magic, +7 intelligence | +37% critical damage | 3520 |
 | 58 | Legendary | Robe | Mantle of the Falling Sky (Archmage) | +21 defence, +159 health, +120 mana | +120 mana. A broken Mana Shield bursts and hurts everything near | 5085 |
 | 58 | Legendary | Robe | Shroud of the Soul Sovereign (Necromancer) | +21 defence, +309 health | +150 health. Once every 3 minutes, death leaves you at 25% health instead | 5085 |
+| 58 | Epic | Hood | Raven Cowl | +21 magic defence, +73 mana | +9% critical chance | 3520 |
 | 60 | Legendary | Boots | Steps of the Unseen | +13 defence, +10 agility | Move 10% faster. Blink can be used twice in a row | 3765 |
+| 60 | Epic | Necklace | Emberheart Amulet | +201 health, +5 vitality | +100 health. Fire burns 1 second longer | 4185 |
+| 63 | Epic | Bracelet | Ashforged Bracer | +10 defence, +66 mana | Take 7% less damage. Skills are ready 9% sooner | 4145 |
 | 65 | Legendary | Gloves | Hands of the Maker | +20 magic, +6 defence | Attacks and skills 14% quicker. Every fourth basic attack fires three bolts | 4415 |
 | 68 | Legendary | Ring | Ring of the Last Queen | +18 magic, +9 intelligence | +45% critical damage. +6% critical chance | 5365 |
 | 70 | Legendary | Necklace | Dawnkeeper | +117 health, +6 vitality | Heals slowly, also in fights. Below 30% health it shields you, once a minute | 5680 |
 | 75 | Legendary | Bracelet | Bond of Two Worlds | +12 defence, +78 mana | Skills are ready 12% sooner. Take 8% less damage | 5865 |
+| 77 | Legendary | Boots | Boots of the Crownless King | +16 defence, +12 agility | Move 12% faster. Blink is ready 25% sooner | 6180 |
+| 78 | Legendary | Spellbook | The Last Page (Archmage) | +88 magic | +24% skill damage. Starfall calls 2 more stars | 10565 |
+| 78 | Legendary | Spellbook | The Silent Choir (Necromancer) | +88 magic | 3 more skeletons, and they hit 20% harder | 10565 |
+| 78 | Legendary | Gloves | The Unwritten Hands | +24 magic, +7 defence | Attacks and skills 17% quicker. +6% critical chance | 6340 |
+| 79 | Legendary | Robe | Robe of First Light (Archmage) | +29 defence, +213 health, +180 mana | +180 mana. Mana Shield holds 20% more | 9395 |
+| 79 | Legendary | Robe | Robe of the Long Night (Necromancer) | +29 defence, +433 health | +220 health. 8% of skill damage comes back as health | 9395 |
+| 79 | Legendary | Ring | Ring of the Five Stones | +21 magic, +10 intelligence | +55% critical damage. +8% critical chance | 7225 |
 | 80 | Legendary | Hood | The Unwritten Crown | +29 magic defence, +99 mana | +12% to all damage. +10% critical chance | 6670 |
 
 ## From one creature only
@@ -124,6 +165,15 @@ A piece cannot be worn below its level. Brannoc works up to level 30; everything
 | 20 | Rare | Bracelet | Living Heartwood (The Heartwood Warden) | +4 defence, +25 mana | Heals slowly, also in fights | 300 |
 | 22 | Rare | Ring | Warlord's Knuckle (The Red Warlord) | +7 magic, +3 intelligence | +8% damage to enemies of a higher level | 395 |
 | 26 | Epic | Robe | Pale Hide Mantle (The Pale Beast) | +11 defence, +153 health | +70 health. Take 4% less damage | 705 |
+| 38 | Epic | Ring | The Toll Ring (The Toll Master) | +12 magic, +6 intelligence | +15% gold. +20% critical damage | 1700 |
+| 40 | Epic | Gloves | The Captain's Red Gloves (The Bandit Captain) | +14 magic, +4 defence | Attacks and skills 9% quicker | 1690 |
+| 48 | Epic | Bracelet | Ridge Shackle (The Ironridge Captain) | +9 defence, +56 mana | +10% damage to enemies of a higher level | 2420 |
+| 50 | Epic | Boots | Troll Treads (The Ironhide Troll Chief) | +12 defence, +9 agility | Take 7% less damage | 2625 |
+| 58 | Epic | Necklace | Eye of the Temple (The Cursed Guardian) | +108 health, +6 vitality | Skills are ready 8% sooner | 3910 |
+| 60 | Epic | Hood | The Wraith's Red Hood (The Swamp Wraith) | +24 magic defence, +82 mana | Once every 3 minutes, death leaves you at 25% health | 3765 |
+| 68 | Epic | Ring | Demon Horn Ring (The Flame Demon) | +20 magic, +10 intelligence | Fire burns 2 seconds longer. +30% critical damage | 5365 |
+| 70 | Legendary | Robe | The Tyrant's Mantle (The Flame Tyrant) | +28 defence, +409 health | +200 health. Take 7% less damage | 7385 |
+| 80 | Legendary | Necklace | Shard of the First Crown (The Forgotten King) | +146 health, +8 vitality | +10% to all damage. Heals slowly, also in fights | 7410 |
 
 ## Other items
 
@@ -148,6 +198,17 @@ A piece cannot be worn below its level. Brannoc works up to level 30; everything
 | Scroll of Return | special | 5 | 40 |
 | Phoenix Feather | special | 20 | 600 |
 | Lucky Coin | special | 10 | 70 |
+| Grand Health Potion | potion | 50 | 620 |
+| Royal Health Potion | potion | 68 | 1200 |
+| Grand Mana Potion | potion | 50 | 440 |
+| Royal Mana Potion | potion | 68 | 860 |
+| Elixir of Wrath | elixir | 45 | 380 |
+| Ironblood Elixir | elixir | 45 | 380 |
+| Quicksilver Elixir | elixir | 55 | 450 |
+| Harvest Pie | food | 32 | 150 |
+| Fen Fish Soup | food | 50 | 260 |
+| Ember Skewer | food | 60 | 320 |
+| Royal Roast | food | 70 | 520 |
 | Wood | material | 1 | 3 |
 | Medicinal Herb | material | 1 | 5 |
 | Copper Ore | material | 1 | 8 |

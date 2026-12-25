@@ -44,8 +44,8 @@ def level80(level):
     return level if level <= 30 else int(30 + 2.5 * (level - 30) + 0.5)
 
 
-def gear(id, name, slot, level, rarity, source, description, art, trait="", mods=None, stats=None, path=None, boss=None, later=False):
-    level = level80(level)
+def gear(id, name, slot, level, rarity, source, description, art, trait="", mods=None, stats=None, path=None, boss=None, later=False, spread=True):
+    level = level80(level) if spread else level
     base = strength(slot, level, QUALITY[source])
     for k, v in (stats or {}).items():
         base[k] = base.get(k, 0) + v
@@ -102,6 +102,17 @@ add("scholars_elixir", "Scholar's Elixir", "elixir", 120, "Every scratch becomes
 add("scroll_of_return", "Scroll of Return", "special", 40, "Read it aloud and think of your own door.", "a rolled parchment scroll with a blue wax seal showing a small house", level=5, use="return")
 add("phoenix_feather", "Phoenix Feather", "special", 600, "Keep it in the bag. When you would fall, it burns instead of you.", "a single glowing orange and red phoenix feather with small flames", level=20, use="keep")
 add("lucky_coin", "Lucky Coin", "special", 70, "Heads on both sides.", "a shiny gold coin with a four leaf clover on it", level=10, buff={"id": "luck", "seconds": 300, "text": "better finds", "modifiers": {"luck": 0.5}})
+add("grand_health_potion", "Grand Health Potion", "potion", 620, "What the city's healers drink themselves.", "a large faceted crystal flask of glowing crimson liquid in a silver cage with a lion head stopper", level=50, where="valedorn", heal=800)
+add("royal_health_potion", "Royal Health Potion", "potion", 1200, "It is poured for kings, and for people who hit them.", "a magnificent crown shaped crystal flask of radiant red liquid with gold bands and a ruby stopper", level=68, where="valedorn", heal=1200)
+add("grand_mana_potion", "Grand Mana Potion", "potion", 440, "The owl on the stopper blinks. Do not mind it.", "a large faceted crystal flask of glowing blue liquid in a silver cage with an owl head stopper", level=50, where="valedorn", mana=300)
+add("royal_mana_potion", "Royal Mana Potion", "potion", 860, "A whole clear night in one glass.", "a magnificent crown shaped crystal flask of radiant blue liquid with silver bands and a sapphire stopper", level=68, where="valedorn", mana=450)
+add("elixir_of_wrath", "Elixir of Wrath", "elixir", 380, "Count to ten. Then do not.", "a black glass bottle of glowing dark orange liquid with a snarling dragon stopper", level=45, where="valedorn", buff={"id": "power", "seconds": 180, "text": "+18% damage", "modifiers": {"damage_bonus": 0.18}})
+add("ironblood_elixir", "Ironblood Elixir", "elixir", 380, "It tastes of nails.", "a heavy iron bound bottle of dark metallic red liquid with rivets", level=45, where="valedorn", buff={"id": "stoneskin", "seconds": 180, "text": "take 18% less damage", "modifiers": {"damage_reduction": 0.18}})
+add("quicksilver_elixir", "Quicksilver Elixir", "elixir", 450, "Do not spill it. It comes back.", "a thin spiral glass bottle of liquid silver with a small wing on each side", level=55, where="valedorn", buff={"id": "swift", "seconds": 180, "text": "attacks and skills 10% quicker", "modifiers": {"haste": 0.1}})
+add("harvest_pie", "Harvest Pie", "food", 150, "The first of the harvest goes into it, every year.", "a golden round pie with a wheat ear pattern on the crust and one slice cut out", level=32, where="valedorn", over={"hp": 450, "seconds": 15})
+add("fen_soup", "Fen Fish Soup", "food", 260, "Ask for the spoon first, and for the fish later.", "a dark clay bowl of green fish soup with herbs and steam", level=50, where="valedorn", over={"hp": 750, "seconds": 15})
+add("ember_skewer", "Ember Skewer", "food", 320, "It is hot in both ways.", "a grilled meat and red pepper skewer with glowing charred edges", level=60, where="valedorn", over={"mp": 420, "seconds": 15})
+add("royal_roast", "Royal Roast", "food", 520, "Left over from the king's table. There is always something left over.", "a glazed roast on a silver plate with grapes and herbs", level=70, where="valedorn", over={"hp": 1100, "mp": 300, "seconds": 20})
 for id, name, price, desc, art in (
     ("wood", "Wood", 3, "Sound timber from the forest.", "two short cut logs tied together with cord"),
     ("medicinal_herb", "Medicinal Herb", 5, "Bitter leaves that close small wounds.", "a bundle of fresh green healing leaves tied with string"),
@@ -230,6 +241,80 @@ for id, name, slot, level, rarity, boss, text, art, trait, mods, stats in (
     ("pale_hide_mantle", "Pale Hide Mantle", "robe", 26, E, "The Pale Beast", "Snow does not melt on it.", "a folded robe of thick white bear fur with a dark leather belt and a claw clasp", "+70 health. Take 4% less damage", {"damage_reduction": 0.04}, {"hp": 70}),
 ):
     gear(id, name, slot, level, rarity, "boss", text, art, trait, mods, stats, boss=boss)
+
+# --- the kingdom of Valedorn, level 32 to 80 (these levels are the real ones) -----------
+for source, pieces in (
+    # Sold in the city: Valedorn set
+    ("smith", [
+        ("valedorn_primer", "Valedorn Primer", "book", 32, "rare", "Every pupil of the city gets one, and loses it.", "a white leather spellbook with blue corners and a small silver tree on the cover", "+3% skill damage", {"skill_damage": 0.03}, None, None, None),
+        ("valedorn_cowl", "Valedorn Cowl", "hood", 32, "rare", "White, so that everybody sees who has been in the mud.", "a white linen hood with a wide royal blue border, empty, no person", "+2% critical chance", {"crit_bonus": 0.02}, None, None, None),
+        ("valedorn_robe", "Valedorn Robe", "robe", 33, "rare", "The tree on the clasp has seven roots. Nobody knows why.", "a folded white robe with royal blue trim and a silver tree clasp", "Take 2% less damage", {"damage_reduction": 0.02}, None, None, None),
+        ("valedorn_gloves", "Valedorn Gloves", "gloves", 34, "rare", "Made for shaking hands with people one does not like.", "a pair of white leather gloves with royal blue cuffs", "Attacks and skills 3% quicker", {"haste": 0.03}, None, None, None),
+        ("valedorn_boots", "Valedorn Boots", "boots", 33, "rare", "Blue as the flags over the west gate.", "a pair of royal blue leather boots with white laces and silver buckles", "Move 3% faster", {"speed_bonus": 0.03}, None, None, None),
+        ("aquamarine_ring", "Aquamarine Ring", "ring", 35, "rare", "A drop of the sea, very far from home.", "a silver finger ring with an oval pale blue aquamarine", "+9% critical damage", {"crit_damage_bonus": 0.09}, None, None, None),
+        ("tree_pendant", "City Tree Pendant", "necklace", 36, "rare", "Mothers in Valedorn give it to children who travel.", "a silver necklace with a round pendant showing a small tree on blue enamel", "Slowly restores health outside of fights", {"regen": 0.005}, None, None, None),
+        ("enamel_cuff", "Enamel Cuff", "bracelet", 36, "rare", "It took the jeweller nine days and three tempers.", "a silver cuff bracelet with bands of royal blue enamel", "Skills cost 4% less mana", {"mana_cost": 0.04}, None, None, None),
+    ]),
+    # Sold in the city: Moonsteel set
+    ("smith", [
+        ("moonsteel_tome", "Moonsteel Tome", "book", 54, "epic", "It opens more easily at night.", "a thick violet spellbook bound in pale shining steel with a crescent moon on the cover", "+5% skill damage", {"skill_damage": 0.05}, None, None, None),
+        ("moonthread_cowl", "Moonthread Cowl", "hood", 54, "epic", "Woven by lamplight, worn by moonlight.", "a violet hood with pale silver crescent moon embroidery, empty, no person", "+3% critical chance", {"crit_bonus": 0.03}, None, None, None),
+        ("moonthread_robe", "Moonthread Robe", "robe", 55, "epic", "The steel in it weighs less than the silk.", "a folded violet robe with pale steel shoulder plates and a crescent moon clasp", "Take 3% less damage", {"damage_reduction": 0.03}, None, None, None),
+        ("moonsteel_gloves", "Moonsteel Gloves", "gloves", 57, "epic", "The fingers are quicker than the eye, and colder.", "a pair of violet gloves with pale steel plates on the fingers", "Attacks and skills 5% quicker", {"haste": 0.05}, None, None, None),
+        ("moonsteel_boots", "Moonsteel Boots", "boots", 55, "epic", "They ring very softly on stone.", "a pair of dark violet boots with pale steel shin plates", "Move 4% faster", {"speed_bonus": 0.04}, None, None, None),
+        ("amethyst_ring", "Amethyst Ring", "ring", 58, "epic", "It is said to keep a clear head. It has never been tried on a lord.", "a pale steel finger ring with a big hexagonal violet amethyst", "+15% critical damage", {"crit_damage_bonus": 0.15}, None, None, None),
+        ("amethyst_pendant", "Amethyst Pendant", "necklace", 60, "epic", "The moon in it is always the same one.", "a pale steel necklace with a violet amethyst in a crescent moon pendant", "Slowly restores health outside of fights", {"regen": 0.007}, None, None, None),
+        ("moonsteel_cuff", "Moonsteel Cuff", "bracelet", 60, "epic", "Count the moons, and you know the day.", "a wide pale steel cuff bracelet engraved with moon phases and small amethysts", "Skills cost 6% less mana", {"mana_cost": 0.06}, None, None, None),
+    ]),
+    # Sold in the city: Court set
+    ("smith", [
+        ("court_grimoire", "Court Grimoire", "book", 77, "epic", "Its owner has never had to look for a pen.", "a thick ivory white spellbook bound in white gold with a large diamond and purple ribbon", "+7% skill damage", {"skill_damage": 0.07}, None, None, None),
+        ("court_cowl", "Court Cowl", "hood", 77, "epic", "One does not wear it. One appears in it.", "an ivory white hood with rich purple lining and white gold embroidery, empty, no person", "+5% critical chance", {"crit_bonus": 0.05}, None, None, None),
+        ("court_robe", "Court Robe", "robe", 78, "epic", "The fur is real, and so is the bill.", "a folded ivory white robe with purple lining, white fur collar and white gold clasp", "Take 5% less damage", {"damage_reduction": 0.05}, None, None, None),
+        ("court_gloves", "Court Gloves", "gloves", 78, "epic", "They have never touched a door handle.", "a pair of ivory white silk gloves with purple cuffs and white gold embroidery", "Attacks and skills 7% quicker", {"haste": 0.07}, None, None, None),
+        ("court_boots", "Court Boots", "boots", 78, "epic", "Made for floors that somebody else cleans.", "a pair of ivory white boots with purple lining and white gold heels", "Move 6% faster", {"speed_bonus": 0.06}, None, None, None),
+        ("diamond_ring", "Diamond Ring", "ring", 79, "epic", "People stop talking when it comes into the room.", "a white gold finger ring with a big square cut sparkling diamond", "+21% critical damage", {"crit_damage_bonus": 0.21}, None, None, None),
+        ("diamond_pendant", "Diamond Pendant", "necklace", 80, "epic", "One tear, and it was not a sad one.", "a white gold necklace with a large teardrop diamond pendant", "Slowly restores health outside of fights", {"regen": 0.01}, None, None, None),
+        ("court_cuff", "Court Cuff", "bracelet", 80, "epic", "The guards look at it before they look at you.", "a wide white gold cuff bracelet with a row of diamonds and purple enamel", "Skills cost 8% less mana", {"mana_cost": 0.08}, None, None, None),
+    ]),
+    # Made in the city from what monsters drop
+    ("craft", [
+        ("codex_of_the_ninth_hour", "Codex of the Ninth Hour", "book", 43, "epic", "The clock on it is right once in a lifetime.", "an ornate deep blue spellbook with a golden clock face and star hands on the cover", "+13% skill damage", {"skill_damage": 0.13}, None, "archmage", None),
+        ("litany_of_the_drowned", "Litany of the Drowned", "book", 43, "epic", "The pages are still wet. They always will be.", "an ornate dark green waterlogged spellbook with a drowned skull, seaweed and bone clasps", "1 more skeleton, and they hit 15% harder", {"summon_count": 1, "summon_damage": 0.15}, None, "necromancer", None),
+        ("comet_robe", "Robe of the Comet", "robe", 46, "epic", "It has been seen three times, and each time something ended.", "a folded dark blue robe with a glowing golden white comet across the back and gold trim", "+90 mana. Mana comes back 18% faster", {"mana_regen": 0.18}, {"mp": 90}, "archmage", None),
+        ("graveward_robe", "Graveward Robe", "robe", 46, "epic", "Whoever wore it did not leave the graves alone at night.", "a folded charcoal black robe with rib bone clasps and glowing pale green stitching", "+110 health. 6% of skill damage comes back as health", {"lifesteal": 0.06}, {"hp": 110}, "necromancer", None),
+        ("frostpeak_boots", "Frostpeak Boots", "boots", 48, "epic", "Snow makes no sound under them.", "a pair of thick white wolf fur boots with ice crystals and blue leather straps", "Move 8% faster. Ice slows for 1 second longer", {"speed_bonus": 0.08, "slow_bonus": 1.0}, None, None, None),
+        ("trollhide_gloves", "Trollhide Gloves", "gloves", 52, "epic", "They grow back when they are cut.", "a pair of rough mossy grey green troll hide gloves with bone knuckles", "Attacks and skills 11% quicker", {"haste": 0.11}, None, None, None),
+        ("fenlight_ring", "Fenlight Ring", "ring", 55, "epic", "Do not follow it. Wear it.", "a dark twisted iron finger ring with a glowing green swamp light in a glass bead", "+37% critical damage", {"crit_damage_bonus": 0.37}, None, None, None),
+        ("raven_cowl", "Raven Cowl", "hood", 58, "epic", "The ravens gave the feathers themselves, for a price.", "a black hood covered in glossy raven feathers with a small silver beak on the brow, empty, no person", "+9% critical chance", {"crit_bonus": 0.09}, None, None, None),
+        ("emberheart_amulet", "Emberheart Amulet", "necklace", 60, "epic", "It beats when a fire is near.", "a black iron necklace with a cracked lava stone pendant glowing orange inside", "+100 health. Fire burns 1 second longer", {"burn_bonus": 1.0}, {"hp": 100}, None, None),
+        ("ashforged_bracer", "Ashforged Bracer", "bracelet", 63, "epic", "It was made in a mountain that did not want to give it.", "a heavy black iron bracelet with glowing orange lava cracks and ash grey rivets", "Take 7% less damage. Skills are ready 9% sooner", {"damage_reduction": 0.07, "cooldown_reduction": 0.09}, None, None, None),
+    ]),
+    # Made in the city: the last legendary pieces
+    ("craft", [
+        ("the_last_page", "The Last Page", "book", 78, "legendary", "Everything before it was only the way here.", "a legendary open golden spellbook with one glowing blank white page and floating golden letters", "+24% skill damage. Starfall calls 2 more stars", {"skill_damage": 0.24, "starfall_stars": 2}, None, "archmage", None),
+        ("the_silent_choir", "The Silent Choir", "book", 78, "legendary", "Four voices. You hear them when nobody speaks.", "a legendary black spellbook with four small golden skulls on the cover and violet flames", "3 more skeletons, and they hit 20% harder", {"summon_count": 3, "summon_damage": 0.2}, None, "necromancer", None),
+        ("robe_of_first_light", "Robe of First Light", "robe", 79, "legendary", "It was morning once, for the very first time.", "a legendary folded white and gold robe glowing like a sunrise with a radiant sun clasp", "+180 mana. Mana Shield holds 20% more", {"shield_bonus": 0.2}, {"mp": 180}, "archmage", None),
+        ("robe_of_the_long_night", "Robe of the Long Night", "robe", 79, "legendary", "Whoever wears it has stopped waiting for the sun.", "a legendary folded black robe with golden crescent trim and glowing violet ghost flames at the hem", "+220 health. 8% of skill damage comes back as health", {"lifesteal": 0.08}, {"hp": 220}, "necromancer", None),
+        ("crownless_kings_boots", "Boots of the Crownless King", "boots", 77, "legendary", "He walked out of the castle in them, and never said why.", "a legendary pair of old cracked golden armoured boots with purple cloth and white glowing cracks", "Move 12% faster. Blink is ready 25% sooner", {"speed_bonus": 0.12, "blink_haste": 0.25}, None, None, None),
+        ("unwritten_gloves", "The Unwritten Hands", "gloves", 78, "legendary", "The writing changes with what you do.", "a legendary pair of white gloves covered in glowing golden handwriting", "Attacks and skills 17% quicker. +6% critical chance", {"haste": 0.17, "crit_bonus": 0.06}, None, None, None),
+        ("five_stone_ring", "Ring of the Five Stones", "ring", 79, "legendary", "One stone from every land. The rivers still remember them.", "a legendary golden finger ring set with five small river stones, yellow, grey, green, red and violet", "+55% critical damage. +8% critical chance", {"crit_damage_bonus": 0.55, "crit_bonus": 0.08}, None, None, None),
+    ]),
+    # From one boss only
+    ("boss", [
+        ("toll_ring", "The Toll Ring", "ring", 38, "epic", "He made it out of the first coin that he took.", "a heavy brass finger ring made of a bent old coin with a hole in it", "+15% gold. +20% critical damage", {"gold_gain": 0.15, "crit_damage_bonus": 0.2}, None, None, "The Toll Master"),
+        ("captains_red_gloves", "The Captain's Red Gloves", "gloves", 40, "epic", "They were white when he was still a soldier.", "a pair of worn dark red leather gloves with small throwing knives in the cuffs", "Attacks and skills 9% quicker", {"haste": 0.09}, None, None, "The Bandit Captain"),
+        ("ridge_shackle", "Ridge Shackle", "bracelet", 48, "epic", "The other end is still on the ridge.", "a thick rough iron shackle bracelet with a broken chain and orc runes", "+10% damage to enemies of a higher level", {"damage_vs_stronger": 0.1}, None, None, "The Ironridge Captain"),
+        ("troll_treads", "Troll Treads", "boots", 50, "epic", "One size. Troll.", "a pair of huge boots of grey stony troll hide with tusks and iron plates", "Take 7% less damage", {"damage_reduction": 0.07}, None, None, "The Ironhide Troll Chief"),
+        ("temple_eye", "Eye of the Temple", "necklace", 58, "epic", "It has watched one door for six hundred years.", "a tarnished bronze necklace with a green stone eye pendant and small temple carvings", "Skills are ready 8% sooner", {"cooldown_reduction": 0.08}, None, None, "The Cursed Guardian"),
+        ("wraiths_red_hood", "The Wraith's Red Hood", "hood", 60, "epic", "She was called Ysmay, and she kept her promise.", "a torn dark red hood with a gold edge and pale ghostly mist inside, empty, no person", "Once every 3 minutes, death leaves you at 25% health", {"cheat_death": 0.25}, None, None, "The Swamp Wraith"),
+        ("demon_horn_ring", "Demon Horn Ring", "ring", 68, "epic", "He has another one. He is still angry about this one.", "a finger ring carved from a curled black demon horn with a glowing ember inside", "Fire burns 2 seconds longer. +30% critical damage", {"burn_bonus": 2.0, "crit_damage_bonus": 0.3}, None, None, "The Flame Demon"),
+        ("tyrants_mantle", "The Tyrant's Mantle", "robe", 70, "legendary", "It cools a little every hundred years.", "a legendary folded mantle of black volcanic plates and glowing lava seams with a flame clasp", "+200 health. Take 7% less damage", {"damage_reduction": 0.07}, {"hp": 200}, None, "The Flame Tyrant"),
+        ("the_first_crowns_shard", "Shard of the First Crown", "necklace", 80, "legendary", "It belongs to whoever gives it away.", "a legendary necklace with a broken piece of an ancient golden crown as pendant, glowing white at the break", "+10% to all damage. Heals slowly, also in fights", {"damage_bonus": 0.1, "regen_fight": 0.004}, None, None, "The Forgotten King"),
+    ]),
+):
+    for id, name, slot, level, rarity, text, art, trait, mods, stats, path, boss in pieces:
+        gear(id, name, slot, level, rarity, source, text, art, trait, mods, stats, path, boss, spread=False)
 
 art = {k: v.pop("_art") for k, v in items.items()}
 if "--art" in sys.argv:

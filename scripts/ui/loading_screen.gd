@@ -82,7 +82,8 @@ func run() -> void:
 		var got := GameParts.progress()
 		var lost := GameParts.failed()
 		_again.visible = lost
-		_say(got.x / maxf(got.y, 1.0), "The connection was lost." if lost else "Downloading the world  ·  %.1f of %.1f MB" % [got.x / 1e6, got.y / 1e6])
+		_again.text = "Load the Update" if lost and GameParts.outdated() else "Try Again"
+		_say(got.x / maxf(got.y, 1.0), ("The game has been updated. Your heroes are safe." if GameParts.outdated() else "The connection was lost.") if lost else "Downloading the world  ·  %.1f of %.1f MB" % [got.x / 1e6, got.y / 1e6])
 		await get_tree().process_frame
 	_again.visible = false
 	var since := Time.get_ticks_msec()

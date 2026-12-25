@@ -55,7 +55,15 @@ static func failed() -> bool:
 	return _wanted().any(func(lot: Array) -> bool: return _page(lot) != null and _page(lot).failed)
 
 
+## The game was updated after this page was opened, and only a fresh page has the new one.
+static func outdated() -> bool:
+	return _wanted().any(func(lot: Array) -> bool: return _page(lot) != null and _page(lot).outdated)
+
+
 static func try_again() -> void:
+	if outdated():
+		JavaScriptBridge.eval("window.location.reload()", true)
+		return
 	for lot in _wanted():
 		if _page(lot).failed:
 			_page(lot).start()

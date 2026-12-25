@@ -41,10 +41,11 @@ const lot = (plan, home, then) => ({
 	total: plan.parts.reduce(function (sum, p) { return sum + p.size; }, 0),
 	ready: false,
 	failed: false,
+	outdated: false, // the game was updated since this page was opened: its files are gone
 	busy: false,
 	whole: null,
 	start: async function () {
-		if (this.busy || this.ready) {
+		if (this.busy || this.ready || this.outdated) {
 			return;
 		}
 		this.busy = true;
@@ -52,7 +53,7 @@ const lot = (plan, home, then) => ({
 		this.whole = this.whole || new Uint8Array(plan.size);
 		const todo = plan.parts.filter(function (p) { return !p.done; });
 		const lane = async () => {
-			while (todo.length && !this.failed) {
+			while (todo.length && !this.failed && !this.outdated) {
 				await this.fetchPart(todo.shift());
 			}
 		};
@@ -76,6 +77,7 @@ const lot = (plan, home, then) => ({
 			try {
 				const answer = await fetch(part.file);
 				if (!answer.ok) {
+					this.outdated = this.outdated || answer.status === 404;
 					throw new Error(part.file + ': ' + answer.status);
 				}
 				const reader = answer.body.getReader();
@@ -95,7 +97,7 @@ const lot = (plan, home, then) => ({
 				return;
 			} catch (err) {
 				this.got -= mine;
-				if (turn >= 4 || this.failed) {
+				if (turn >= 4 || this.failed || this.outdated) {
 					throw err;
 				}
 				await new Promise(function (go) { setTimeout(go, 1000 * Math.pow(2, turn)); });

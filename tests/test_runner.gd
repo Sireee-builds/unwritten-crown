@@ -1797,6 +1797,7 @@ func _test_craft_and_traits(p: Player) -> void:
 			InventoryManager.add_item(StringName(id))
 			Equipment.equip(id)
 	check(Equipment.SLOTS.all(func(s): return GameData.item(Equipment.item_in(s)).get("rarity", "") == "legendary"), "all eight legendary pieces can be worn together")
+	Equipment.equip("dawnkeeper")  # the loop ended with the last necklace on the list
 	p._set_hp(p.max_hp())
 	p._invuln = 0.0
 	ch.modifiers.evasion = -1.0
@@ -2533,7 +2534,7 @@ func _test_test_hero() -> void:
 		var unknown := here.filter(func(n: Dictionary) -> bool: return Progression.tree_rank(n.id) == 0 and not Progression.knows(n.id)).map(func(n: Dictionary) -> String: return n.id)
 		check(Progression.level() == 80 and unknown.is_empty() and Progression.points() >= 0, "%s: level 80 with every skill %s, %d points over" % [path, str(unknown), Progression.points()])
 		check(not "" in Progression.loadout() and not Progression.waiting(), "nothing left to choose, its strongest skills on the keys %s" % str(Progression.loadout()))
-		check(Looks.current().level == 80 and Equipment.worn().size() == 8 and Equipment.worn().values().all(func(id: String) -> bool: return int(GameData.item(id).level) >= 22), "in the last look and the best gear %s" % str(Equipment.worn()))
+		check(Looks.current().level == 70 and Equipment.worn().size() == 8 and Equipment.worn().values().all(func(id: String) -> bool: return int(GameData.item(id).level) >= 22), "in the last look and the best gear %s" % str(Equipment.worn()))
 	var missing := []
 	for id: String in GameData.item_ids():
 		if GameData.item(id).type != "key" and InventoryManager.count(StringName(id)) == 0 and not id in Equipment.worn().values():
@@ -2683,7 +2684,7 @@ func _test_grown_looks() -> void:
 			GameManager.character = CharacterFactory.create("Test", GameData.hero_look(who), "mage", ["agile", "brave"])
 			GameManager.character.level = 19
 			Progression.choose_specialization(path)
-			var ids := [["archmage20", 20], ["sage", 50], ["sage50", 80]] if path == "archmage" else [["necromancer20", 20], ["sovereign", 50], ["sovereign50", 80]]
+			var ids := [["archmage20", 20], ["sage", 50], ["sage50", 70]] if path == "archmage" else [["necromancer20", 20], ["sovereign", 50], ["sovereign50", 70]]
 			for look: Array in ids:
 				var id: String = look[0]
 				GameManager.character.level = look[1] - 1
@@ -2703,7 +2704,7 @@ func _test_grown_looks() -> void:
 						if p.rig._swing_frame() != p.rig._goes(move, p.rig._swing_row) or at.y > -20.0 or at.y < -62.0 or absf(at.x) > 32.0 or (move == "throw" and way.x * at.x < 0.0):
 							wrong.append([way, spell, at])
 				check(p.rig.is_grown() and wrong.is_empty(), "every spell leaves the open hands %s" % [wrong])
-				check(p._look_auras[0].visible == (look[1] == 80), "only level 80 has an aura")
+				check(p._look_auras[0].visible == (look[1] == 70), "only level 70 has an aura")
 			GameManager.character.level = 52
 			check(Looks.best().level == 50 and Looks.wear(ids[0][0]) and Looks.current().id == ids[0][0], "older clothes can be worn again")
 	p.rig._swing = -1.0

@@ -30,7 +30,7 @@ var gate := Vector2.ZERO
 
 var _t := 0.0
 var _sent := 0
-var _small := SMALL + (2 if Progression.is_awake("starfall") else 0)
+var _small := SMALL + (2 if Progression.is_awake("starfall") else 0) + int(Progression.modifier("starfall_stars"))
 var _sky := []  # {at, size, shift, color}
 var _gate: Sprite2D
 var _sparks: Sparks
