@@ -476,11 +476,11 @@ Each is drawn like the villagers in Ashbrook: standing and breathing, walking in
 | PE-03 | Captain of the Guard | rests a hand on the sword and looks around |
 | PE-04 | Guild Master | crosses arms and nods |
 | PE-05 | Robe maker | measures with a tape |
-| PE-06 | Jeweller | holds a gem to the light |
+| PE-06 | Jeweller | looks at a ring through a magnifying glass |
 | PE-07 | Potion seller | shakes a bottle |
-| PE-08 | Spellbook keeper | turns a page |
+| PE-08 | Spellbook keeper | opens the book and feels along a page |
 | PE-09 | Master smith | wipes the forehead, hammer in hand |
-| PE-10 | Tavern keeper | wipes a mug |
+| PE-10 | Tavern keeper | holds her belly and laughs |
 | PE-11 | Noble man | takes off his hat and bows |
 | PE-12 | Noble woman | opens a fan |
 | PE-13 | City man | eats an apple |
@@ -490,12 +490,14 @@ Each is drawn like the villagers in Ashbrook: standing and breathing, walking in
 | PE-17 | Travelling trader | polishes a small lamp and holds it up |
 | PE-18 | Prisoner 1: the old knight | sits, stands up when you come, holds the bars and talks |
 | PE-19 | Prisoner 2: the young thief | leans on the wall, plays with a bent hairpin, picks a lock |
-| PE-20 | Guard of the west gate | spear and round shield, kettle hat, wheat gold and green. **Designed** ✓ |
-| PE-21 | Guard of the north gate | tower shield and axe, soot-black plate with glowing edges. **Designed** ✓ |
-| PE-22 | Guard of the east gate | two-handed axe, wolf fur, long braided beard. **Designed** ✓ |
-| PE-23 | Guard of the south gate | crossbow, green hood and lantern. **Designed** ✓ |
+| PE-20 | Guard of the west gate | spear and round shield, kettle hat, wheat gold and green. **Drawn** ✓ |
+| PE-21 | Guard of the north gate | tower shield and axe, soot-black plate with glowing edges. **Drawn** ✓ |
+| PE-22 | Guard of the east gate | two-handed axe, wolf fur, long braided beard. **Drawn** ✓ |
+| PE-23 | Guard of the south gate | crossbow, green hood and lantern. **Drawn** ✓ |
 
 The two prisoners stay in their cells, so they are drawn from the front only and do not walk.
+
+**All 23 are drawn and move.** Their sheets, ready for the game, are in `hero_source/kingdom_people/sheets/` (`sheets.json` says where each movement starts); moving previews are `docs/samples/kingdom_people_moving.gif` and `docs/samples/kingdom_guards_moving.gif`.
 
 The castle guards, the trader's two bodyguards and the city watch use the royal soldiers we already have (standing, walking, fighting), so they cost nothing.
 

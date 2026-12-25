@@ -1,4 +1,26 @@
 {
+ "advisor": {
+  "frame": [
+   114,
+   200
+  ],
+  "foot": 191,
+  "tall": 187,
+  "clips": {
+   "stand": [
+    0,
+    8
+   ],
+   "walk": [
+    8,
+    8
+   ],
+   "own": [
+    16,
+    12
+   ]
+  }
+ },
  "city_man": {
   "frame": [
    116,
@@ -147,6 +169,72 @@
    ]
   }
  },
+ "guard_captain": {
+  "frame": [
+   114,
+   204
+  ],
+  "foot": 197,
+  "tall": 194,
+  "clips": {
+   "stand": [
+    0,
+    8
+   ],
+   "walk": [
+    8,
+    8
+   ],
+   "own": [
+    16,
+    12
+   ]
+  }
+ },
+ "guild_master": {
+  "frame": [
+   114,
+   211
+  ],
+  "foot": 203,
+  "tall": 199,
+  "clips": {
+   "stand": [
+    0,
+    8
+   ],
+   "walk": [
+    8,
+    8
+   ],
+   "own": [
+    16,
+    12
+   ]
+  }
+ },
+ "jeweller": {
+  "frame": [
+   130,
+   207
+  ],
+  "foot": 197,
+  "tall": 193,
+  "clips": {
+   "stand": [
+    0,
+    8
+   ],
+   "walk": [
+    8,
+    8
+   ],
+   "own": [
+    16,
+    12
+   ]
+  }
+ },
  "king": {
   "frame": [
    136,
@@ -191,6 +279,72 @@
    ]
   }
  },
+ "master_smith": {
+  "frame": [
+   144,
+   210
+  ],
+  "foot": 202,
+  "tall": 189,
+  "clips": {
+   "stand": [
+    0,
+    8
+   ],
+   "walk": [
+    8,
+    8
+   ],
+   "own": [
+    16,
+    12
+   ]
+  }
+ },
+ "noble_man": {
+  "frame": [
+   154,
+   221
+  ],
+  "foot": 211,
+  "tall": 200,
+  "clips": {
+   "stand": [
+    0,
+    8
+   ],
+   "walk": [
+    8,
+    8
+   ],
+   "own": [
+    16,
+    12
+   ]
+  }
+ },
+ "noble_woman": {
+  "frame": [
+   128,
+   199
+  ],
+  "foot": 192,
+  "tall": 188,
+  "clips": {
+   "stand": [
+    0,
+    8
+   ],
+   "walk": [
+    8,
+    8
+   ],
+   "own": [
+    16,
+    12
+   ]
+  }
+ },
  "old_city_man": {
   "frame": [
    110,
@@ -198,6 +352,28 @@
   ],
   "foot": 197,
   "tall": 192,
+  "clips": {
+   "stand": [
+    0,
+    8
+   ],
+   "walk": [
+    8,
+    8
+   ],
+   "own": [
+    16,
+    12
+   ]
+  }
+ },
+ "potion_seller": {
+  "frame": [
+   110,
+   204
+  ],
+  "foot": 198,
+  "tall": 195,
   "clips": {
    "stand": [
     0,
@@ -253,6 +429,72 @@
    ],
    "two": [
     20,
+    12
+   ]
+  }
+ },
+ "robe_maker": {
+  "frame": [
+   144,
+   198
+  ],
+  "foot": 193,
+  "tall": 191,
+  "clips": {
+   "stand": [
+    0,
+    8
+   ],
+   "walk": [
+    8,
+    8
+   ],
+   "own": [
+    16,
+    12
+   ]
+  }
+ },
+ "spellbook_keeper": {
+  "frame": [
+   114,
+   202
+  ],
+  "foot": 189,
+  "tall": 184,
+  "clips": {
+   "stand": [
+    0,
+    8
+   ],
+   "walk": [
+    8,
+    8
+   ],
+   "own": [
+    16,
+    12
+   ]
+  }
+ },
+ "tavern_keeper": {
+  "frame": [
+   114,
+   206
+  ],
+  "foot": 198,
+  "tall": 194,
+  "clips": {
+   "stand": [
+    0,
+    8
+   ],
+   "walk": [
+    8,
+    8
+   ],
+   "own": [
+    16,
     12
    ]
   }

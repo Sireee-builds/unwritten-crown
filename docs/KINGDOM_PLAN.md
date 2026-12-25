@@ -98,7 +98,7 @@ The city has a gate on each side, and each side looks toward one land. From time
 | East | Ironridge | broad, long brown beard, wolf fur, blue-grey plate | two-handed axe |
 | South | Shadowfen | hooded woman, silver hair, green cloak and lantern | crossbow |
 
-The drawings: `docs/samples/kingdom_gate_guards.png`. Four guards of the same kind stand at each gate; at quiet times they stand watch, walk along the wall and talk.
+The drawings: `docs/samples/kingdom_gate_guards.png`, moving: `docs/samples/kingdom_guards_moving.gif`. Four guards of the same kind stand at each gate; at quiet times they stand watch, walk along the wall and talk.
 
 - **When:** at random, about every 15 to 25 minutes of play, on one random side. Never during a story scene, a boss fight or inside a building, and only from lands the hero is already strong enough for. The first one comes at the west gate, soon after the hero reaches the city.
 - **Warning:** a horn sounds, the message "The north gate is under attack!" appears, and the gate is marked on the map. There are two minutes to get there.

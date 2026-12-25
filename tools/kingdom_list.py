@@ -305,11 +305,11 @@ CODEX = [
 
 # Everything here behaves like the villagers in Ashbrook. Name, own habit (12 pictures, played now and then).
 # One for each side of the city. They walk, fight and kneel down when beaten.
-GUARDS = [("Guard of the west gate", "spear and round shield, kettle hat, wheat gold and green. **Designed** ✓"), ("Guard of the north gate", "tower shield and axe, soot-black plate with glowing edges. **Designed** ✓"),
-          ("Guard of the east gate", "two-handed axe, wolf fur, long braided beard. **Designed** ✓"), ("Guard of the south gate", "crossbow, green hood and lantern. **Designed** ✓")]
+GUARDS = [("Guard of the west gate", "spear and round shield, kettle hat, wheat gold and green. **Drawn** ✓"), ("Guard of the north gate", "tower shield and axe, soot-black plate with glowing edges. **Drawn** ✓"),
+          ("Guard of the east gate", "two-handed axe, wolf fur, long braided beard. **Drawn** ✓"), ("Guard of the south gate", "crossbow, green hood and lantern. **Drawn** ✓")]
 PEOPLE = [("The King", "straightens his cloak and looks over his people"), ("Royal Advisor", "reads a small scroll"), ("Captain of the Guard", "rests a hand on the sword and looks around"), ("Guild Master", "crosses arms and nods"),
-          ("Robe maker", "measures with a tape"), ("Jeweller", "holds a gem to the light"), ("Potion seller", "shakes a bottle"), ("Spellbook keeper", "turns a page"), ("Master smith", "wipes the forehead, hammer in hand"),
-          ("Tavern keeper", "wipes a mug"), ("Noble man", "takes off his hat and bows"), ("Noble woman", "opens a fan"), ("City man", "eats an apple"), ("City woman", "sorts a shopping basket"), ("Old city man", "leans on a stick and coughs"),
+          ("Robe maker", "measures with a tape"), ("Jeweller", "looks at a ring through a magnifying glass"), ("Potion seller", "shakes a bottle"), ("Spellbook keeper", "opens the book and feels along a page"), ("Master smith", "wipes the forehead, hammer in hand"),
+          ("Tavern keeper", "holds her belly and laughs"), ("Noble man", "takes off his hat and bows"), ("Noble woman", "opens a fan"), ("City man", "eats an apple"), ("City woman", "sorts a shopping basket"), ("Old city man", "leans on a stick and coughs"),
           ("Market woman", "calls out and waves"), ("Travelling trader", "polishes a small lamp and holds it up")]
 # What each monster leaves behind; every monster has its own.
 DROPS = {"Field Hound": "hound_fang", "Bandit": "bandit_purse", "Bandit Archer": "bent_arrowheads", "Bandit Brute": "hammer_head", "Cursed Scarecrow": "cursed_straw", "The Toll Master": "royal_seal", "Bandit Captain": "captains_blade",
@@ -461,7 +461,8 @@ def art_list():
     o += ["| PE-%02d | %s | %s |" % (i + 1, *p) for i, p in enumerate(PEOPLE)]
     o += ["| PE-%02d | %s | %s |" % (len(PEOPLE) + i + 1, *p) for i, p in enumerate(PRISONERS)]
     o += ["| PE-%02d | %s | %s |" % (len(PEOPLE) + len(PRISONERS) + i + 1, *p) for i, p in enumerate(GUARDS)]
-    o += ["", "The two prisoners stay in their cells, so they are drawn from the front only and do not walk."]
+    o += ["", "The two prisoners stay in their cells, so they are drawn from the front only and do not walk.", "",
+          "**All %d are drawn and move.** Their sheets, ready for the game, are in `hero_source/kingdom_people/sheets/` (`sheets.json` says where each movement starts); moving previews are `docs/samples/kingdom_people_moving.gif` and `docs/samples/kingdom_guards_moving.gif`." % (len(PEOPLE) + len(PRISONERS) + len(GUARDS))]
     o += ["", "The castle guards, the trader's two bodyguards and the city watch use the royal soldiers we already have (standing, walking, fighting), so they cost nothing."]
     o += ["", "### Every monster's attacks and drop", "", "Each attack has its effect in the list below. The monsters' own movements for them (swing, bite, throw, cast) are drawn with the monster. Where one effect serves several monsters, the game changes its colour and size: green in Shadowfen, fire in Ashenfall, purple in the Crownlands.", "",
           "| No. | Monster | Attacks → effect | Drops |", "|---|---|---|---|"]
