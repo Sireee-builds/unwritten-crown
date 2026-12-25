@@ -11,7 +11,7 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FOLDERS = ["assets/environments/greenfield", "assets/environments/greenfield/props", "assets/environments/kingdom", "assets/environments/kingdom/props", "assets/environments/kingdom/flow",
            "assets/codex/furniture",
-           "assets/codex/interiors", "assets/codex/menu", "assets/codex/menu_anim", "assets/codex/logo", "assets/codex/portraits", "assets/fx", "assets/ui/touch", "assets/ui/kingdom"]
+           "assets/codex/interiors", "assets/codex/menu", "assets/codex/menu_anim", "assets/codex/logo", "assets/codex/portraits", "assets/fx", "assets/ui/touch", "assets/ui/kingdom", "assets/kingdom_folk", "assets/kingdom_folk/faces"]
 KEEP = ("dot.png", "shadow.png", "loading.png")
 
 

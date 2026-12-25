@@ -30,6 +30,7 @@ var _going := Vector2.DOWN
 var _slant := false  # walking at an angle, between the side and the front or back
 var _habit := -1.0  # seconds into the habit, below zero when not doing it
 var _painted: Sprite2D  # a villager or the hero drawn whole, instead of in layers
+var _folk := []  # somebody of the kingdom: where each picture is on the sheet
 ## The painted hero (tools/hero_sheet.py): a body, and a weapon on top of it.
 var _held: Sprite2D
 var _legs: Sprite2D  # a caster's legs, walking under the casting body
@@ -88,6 +89,7 @@ const HEM := {"village_boy": [78, 78, 78], "village_girl": [76, 78, 77], "teen_b
 const CELL := Vector2(144, 136)
 ## The grown heroes are drawn in more than twice the detail (tools/grown_sheet.py).
 const GROWN_FEET := 244.0  # the row of their cells the feet stand on
+const FOLK_DOTS := 3.2  # the same for the people of the kingdom (tools/pack_people.py)
 const GROWN_DOTS := 4.16  # their texture pixels for every game pixel
 ## Where a mage's hands are in every frame of a casting movement, and the frame
 ## in which the spell leaves them: {who: {move: {"go": [row], "hands": [row][frame]}}}.
@@ -178,6 +180,30 @@ func paint(sheet: Texture2D) -> void:
 	Hd.fit(_painted, 2.0)
 	add_child(_painted)
 	_apply()
+
+
+## Shows somebody of the kingdom (tools/pack_people.py): the same rows and columns, but
+## every picture cut out by itself: [x, y, width, height, left and up from the feet].
+func paint_folk(look: String) -> void:
+	_folk = GameData.load_json("res://data/npcs/kingdom_folk.json")[look].rows
+	_painted = Sprite2D.new()
+	_painted.texture = load("res://assets/kingdom_folk/%s.png" % look)
+	_painted.centered = false
+	_painted.region_enabled = true
+	Hd.fit(_painted, FOLK_DOTS)
+	add_child(_painted)
+	_apply()
+
+
+func _apply_folk(row: int) -> void:
+	row = row if row < _folk.size() else 0
+	var cell: Variant = _folk[row][_frame]
+	if cell == null:  # not painted from this side
+		cell = _folk[row][_frame % 8]
+	var flip := row > 0 and (_going.x < 0.0 if row > 2 else facing == Facing.LEFT)
+	_painted.flip_h = flip
+	_painted.region_rect = Rect2(cell[0], cell[1], cell[2], cell[3])
+	_painted.offset = Vector2(-cell[4] * FOLK_DOTS - cell[2] if flip else cell[4] * FOLK_DOTS, cell[5] * FOLK_DOTS)
 
 
 func _attack_sheet(folder: String, kind: String) -> String:
@@ -419,6 +445,10 @@ func is_rolling() -> bool:
 ## Plays the villager's own habit once: wiping hands, checking a bow, and so on.
 func do_habit() -> void:
 	if _painted != null and not moving and _habit < 0.0:
+		if not _folk.is_empty() and (_row() >= _folk.size() or _folk[_row()][16] == null):
+			if _folk[0][16] == null:
+				return
+			facing = Facing.DOWN
 		_habit = 0.0
 
 
@@ -545,6 +575,9 @@ func _apply() -> void:
 	if _painted != null:
 		if moving and _slant:
 			row = 4 if facing == Facing.UP or (_going.y < 0.0) else 3
+		if not _folk.is_empty():
+			_apply_folk(row)
+			return
 		if not _hero.is_empty():
 			_apply_hero(row)
 			return

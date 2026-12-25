@@ -22,6 +22,7 @@ var home := Vector2.ZERO
 var world: Node
 var rig: CharacterRig
 
+var pace := PACE
 var _marker: Label
 var _name_label: Label
 var room := ""  # the kind of house they are inside, "" outdoors
@@ -75,10 +76,7 @@ func _ready() -> void:
 	add_child(Fx.shadow(0.75))
 	rig = CharacterRig.new()
 	add_child(rig)
-	if ResourceLoader.exists(PAINTED % npc_id):
-		rig.paint(load(PAINTED % npc_id))
-	else:
-		rig.build(rig_appearance(), str(def.get("class", "")))
+	_dress()
 	_name_label = _label(def.get("name", npc_id), 7, Palette.BONE, -60)
 	_name_label.visible = false
 	_marker = _label("", 12, Palette.GOLD, -76)
@@ -86,16 +84,47 @@ func _ready() -> void:
 	_goal = [home.x, home.y, "down"]
 	_wait = _rng.randf_range(10.0, 22.0)
 	if world != null and def.has("house"):
-		var h: Array = def.house
-		door = world.door_of(h[0], Vector2(h[1], h[2]))
-		if TimeManager.period() == TimeManager.Period.NIGHT:
-			_goal = ["home"]
-			_go_in()
-			position = _way_in()[-1]
-			_path.clear()
-		TimeManager.period_changed.connect(_on_period)
-		if world.gates != null:
-			world.gates.last_call.connect(_on_last_call)
+		_settle()
+
+
+func _dress() -> void:
+	if ResourceLoader.exists(PAINTED % npc_id):
+		rig.paint(load(PAINTED % npc_id))
+	else:
+		rig.build(rig_appearance(), str(def.get("class", "")))
+
+
+## Finds their house, and is in it when it is night.
+func _settle() -> void:
+	var h: Array = def.house
+	door = world.door_of(h[0], Vector2(h[1], h[2]))
+	if TimeManager.period() == TimeManager.Period.NIGHT:
+		_goal = ["home"]
+		_go_in()
+		position = _way_in()[-1]
+		_path.clear()
+	TimeManager.period_changed.connect(_on_period)
+	if world.gates != null:
+		world.gates.last_call.connect(_on_last_call)
+
+
+## Everyone they may meet.
+func _people() -> Array:
+	return get_tree().get_nodes_in_group("npcs")
+
+
+func _may_visit(_n: Npc) -> bool:
+	return true
+
+
+## Whether the map shows them: the large one, or the small one in the corner.
+func on_map(_big: bool) -> bool:
+	return true
+
+
+## What the talk window shows of them.
+func portrait() -> Dictionary:
+	return {"id": npc_id, "appearance": rig_appearance(), "class": str(def.get("class", ""))}
 
 
 func _label(text: String, size: int, color: Color, y: float) -> Label:
@@ -180,12 +209,15 @@ func _physics_process(delta: float) -> void:
 	var gap := position.distance_to(p.position) if p != null and visible else INF
 	if seen:
 		var m := marker()
-		_marker.text = m
-		_marker.add_theme_color_override("font_color", Palette.MUTED_TEXT if m == "..." else Palette.GOLD)
-		_marker.position.y = -76 + sin(Time.get_ticks_msec() / 250.0) * 1.5
+		if _marker.text != m:
+			_marker.text = m
+			_marker.add_theme_color_override("font_color", Palette.MUTED_TEXT if m == "..." else Palette.GOLD)
+		if m != "":
+			_marker.position.y = -76 + sin(Time.get_ticks_msec() / 250.0) * 1.5
 		_bubble_for -= delta
 		_bubble.visible = _bubble_for > 0.0 and gap < HEARD
-		_bubble.position = Vector2(-_bubble.size.x * 0.25, -54.0 - _bubble.size.y * 0.5)
+		if _bubble.visible:
+			_bubble.position = Vector2(-_bubble.size.x * 0.25, -54.0 - _bubble.size.y * 0.5)
 		_marker.visible = not _bubble.visible
 		_name_label.visible = gap < 90.0 and _with == null and not _bubble.visible
 	_heading = Vector2.ZERO
@@ -211,7 +243,7 @@ func _physics_process(delta: float) -> void:
 ## One step along the way, past the others and never through them.
 func _walk(delta: float) -> void:
 	var to := _path[0] - position
-	var step := PACE * delta
+	var step := pace * delta
 	_turn_for -= delta
 	_squeeze -= delta
 	var others := _others_near(SPACE + 34.0) if _squeeze <= 0.0 else []
@@ -269,7 +301,7 @@ func _on_free_ground(at: Vector2, there: bool) -> Vector2:
 ## Everyone they could bump into where they are now.
 func _others_near(reach: float) -> Array:
 	var found := []
-	for n: Npc in get_tree().get_nodes_in_group("npcs"):
+	for n: Npc in _people():
 		if n != self and n.room == room and (room == "" or n.inside == inside) and n.position.distance_to(position) < reach:
 			found.append(n)
 	if room == "":
@@ -281,7 +313,7 @@ func _others_near(reach: float) -> Array:
 
 ## Where the others are standing outdoors.
 func _standing() -> Array:
-	return get_tree().get_nodes_in_group("npcs").filter(func(n: Npc) -> bool:
+	return _people().filter(func(n: Npc) -> bool:
 		return n != self and n != _with and n.room == "" and n._path.is_empty()).map(func(n: Npc) -> Vector2: return n.position)
 
 
@@ -290,7 +322,7 @@ func _standing() -> Array:
 func _door_is_busy(last: bool, left: float) -> bool:
 	if _blocked_for > 12.0:
 		return false
-	var people := get_tree().get_nodes_in_group("npcs")
+	var people := _people()
 	if room != "":
 		return _leaving and position.distance_to(_path[-1]) > SPACE * 2.0 and people.any(func(n: Npc) -> bool:
 			return n != self and n.room == room and n.inside == inside and not n._leaving and not n._path.is_empty())
@@ -308,7 +340,7 @@ func _door_is_busy(last: bool, left: float) -> bool:
 
 
 func _someone_at(spot: Vector2) -> bool:
-	return _blocked_for < 5.0 and get_tree().get_nodes_in_group("npcs").any(func(n: Npc) -> bool:
+	return _blocked_for < 5.0 and _people().any(func(n: Npc) -> bool:
 		return n != self and n.room == "" and n.position.distance_to(spot) < SPACE)
 
 
@@ -436,8 +468,8 @@ func _next() -> void:
 
 func _taken(stop: Array, but: Npc = null) -> bool:
 	if stop[0] is String:
-		return stop[0] == "buy" and get_tree().get_nodes_in_group("npcs").any(func(n: Npc) -> bool: return n._goal == stop)
-	for n in get_tree().get_nodes_in_group("npcs"):
+		return stop[0] == "buy" and _people().any(func(n: Npc) -> bool: return n._goal == stop)
+	for n in _people():
 		if n != self and n != but and n._goal.size() > 2 and Vector2(n._goal[0], n._goal[1]).distance_to(Vector2(stop[0], stop[1])) < SPACE + 4.0:
 			return true
 		if n != self and n != but and n.room == "" and n._path.is_empty() and n.position.distance_to(Vector2(stop[0], stop[1])) < SPACE + 4.0:
@@ -521,20 +553,24 @@ static func _said() -> Dictionary:
 	return GameData.load_json(CHATS)
 
 
+func _chats() -> Array:
+	return _said().chats
+
+
 ## Who runs the shop or forge they are going to.
 func _keeper() -> Npc:
 	return _keeper_of(_goal[1])
 
 
 func _keeper_of(service: String) -> Npc:
-	for n in get_tree().get_nodes_in_group("npcs"):
+	for n in _people():
 		if n.def.get("service", "") == service:
 			return n
 	return null
 
 
 func _customer() -> Npc:
-	for n in get_tree().get_nodes_in_group("npcs"):
+	for n in _people():
 		if def.has("service") and n != self and n._goal == ["buy", def.service] and not n._leaving:
 			return n
 	return null
@@ -542,8 +578,8 @@ func _customer() -> Npc:
 
 ## Walks over to somebody who is standing about, to talk. False if nobody is.
 func _visit_someone() -> bool:
-	var near: Array = get_tree().get_nodes_in_group("npcs").filter(func(n: Npc) -> bool:
-		return n != self and n.room == "" and n._with == null and n._path.is_empty() and n._goal.size() > 2 \
+	var near: Array = _people().filter(func(n: Npc) -> bool:
+		return n != self and _may_visit(n) and n.room == "" and n._with == null and n._path.is_empty() and n._goal.size() > 2 \
 			and n._customer() == null and n.position.distance_to(position) < 420.0 \
 			and (world.gates == null or not world.gates.parts(door, n.position)))
 	if near.is_empty():
@@ -566,7 +602,7 @@ func _visit_someone() -> bool:
 func _pick_chat(friend: Npc) -> Array:
 	var own := []
 	var any := []
-	for c in _said().chats:
+	for c: Dictionary in _chats():
 		if not c.has("who"):
 			any.append([c.lines, self, friend])
 		elif c.who == [npc_id, friend.npc_id]:

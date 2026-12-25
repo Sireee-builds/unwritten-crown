@@ -119,7 +119,9 @@ func _draw_map() -> void:
 	for c in get_tree().get_nodes_in_group("chests"):
 		if c.is_opened():
 			_marker(_view, "chest", c.position * k)
-	for n in get_tree().get_nodes_in_group("npcs"):
+	for n: Npc in get_tree().get_nodes_in_group("npcs"):
+		if not n.on_map(true):
+			continue
 		var at: Vector2 = n.map_position() * k
 		var service := str(n.def.get("service", ""))
 		if service != "":
@@ -184,8 +186,9 @@ func _word(at: Rect2, text: String, height: int, color: Color) -> void:
 ## Houses and things to gather, where there is room for them.
 func _minor_markers(k: Vector2) -> void:
 	var taken: Array[Vector2] = []
-	for n in get_tree().get_nodes_in_group("npcs"):
-		taken.append(n.map_position() * k)
+	for n: Npc in get_tree().get_nodes_in_group("npcs"):
+		if n.on_map(true):
+			taken.append(n.map_position() * k)
 	for group in ["doors", "gather"]:
 		for n in get_tree().get_nodes_in_group(group):
 			var at: Vector2 = n.position * k

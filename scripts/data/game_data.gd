@@ -161,7 +161,8 @@ static func npcs() -> Dictionary:
 
 
 static func npc(npc_id: String) -> Dictionary:
-	return npcs().get(npc_id, {})
+	var at_home: Dictionary = npcs().get(npc_id, {})
+	return at_home if not at_home.is_empty() else load_json("res://data/npcs/kingdom.json").npcs.get(npc_id, {})
 
 
 ## What soldiers, bosses and the gate watch say aloud: by speaker, then by line.

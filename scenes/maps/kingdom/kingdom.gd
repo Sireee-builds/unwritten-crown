@@ -4,7 +4,14 @@ extends "res://scenes/maps/greenfield/greenfield.gd"
 ## times as large, so its ground (KingdomGround) and all that stands on it
 ## (KingdomThings) are only there around the hero. Written by tools/build_kingdom.py.
 
+const ABOUT := Vector2(560, 360)  # people farther away than this only change their places
+
 var things: KingdomThings
+var folk: Array[Citizen] = []  # everyone who lives here
+var awake: Array[Citizen] = []  # those near enough to the hero to be seen or met
+var _doors := {}  # of the houses one can visit
+var _parts: Array[Rect2] = []  # where people find their way, and the squares of each
+var _grids := {}
 var _held: Array[Texture2D] = []  # so that a tree seen again need not be read again
 
 
@@ -59,6 +66,7 @@ func _ready() -> void:
 	hud.world = self
 	add_child(hud)
 	gates.build(self, [])
+	_build_folk()
 	add_child(quests)
 	AudioManager.play_theme()
 	TimeManager.period_changed.connect(_on_period)
@@ -72,6 +80,59 @@ func _ready() -> void:
 		], [["Begin", hud.close_dialogue]])
 	else:
 		hud.toast("Welcome back, %s." % GameManager.character.get("name", "traveller"))
+
+
+func _build_folk() -> void:
+	var days: Dictionary = GameData.load_json(Citizen.DAYS)
+	for p: Array in days.parts:
+		_parts.append(Rect2(p[0], p[1], p[2], p[3]))
+	for key: String in days.doors:
+		_doors[key] = Vector2(days.doors[key][0], days.doors[key][1])
+	_grids[0] = _make_paths(_parts[0])
+	for id: String in days.people:
+		folk.append(Citizen.living(id, self))
+	for n in folk:
+		entities.add_child(n)
+	_see_folk()
+
+
+func citizen(id: String) -> Citizen:
+	for n in folk:
+		if n.npc_id == id:
+			return n
+	return null
+
+
+func door_at(key: String) -> Vector2:
+	return _doors[key]
+
+
+## Runs before any of them moves.
+func _physics_process(delta: float) -> void:
+	_see_folk()
+	super(delta)
+
+
+func _see_folk() -> void:
+	awake.clear()
+	var here: Vector2 = player.position
+	for n in folk:
+		var off := (n.position - here).abs()
+		n.is_near = indoors == "" and off.x < ABOUT.x and off.y < ABOUT.y
+		if n.is_near:
+			awake.append(n)
+
+
+## A way on foot, in whichever part of the map holds both ends.
+func route(from: Vector2, to: Vector2, standing := []) -> Array[Vector2]:
+	for i in _parts.size():
+		if _parts[i].has_point(from) and _parts[i].has_point(to):
+			if not _grids.has(i):
+				_grids[i] = _make_paths(_parts[i])
+			_paths = _grids[i]
+			return super(from, to, standing)
+	var straight: Array[Vector2] = [to]
+	return straight
 
 
 ## The map's edge. All the rest comes with the squares it stands in; the grid of

@@ -2402,3 +2402,123 @@ func before_world_k_g6() -> void:
 
 func world_k_g6(scene: Node) -> void:
 	_kingdom(scene, Vector2(4470, 4830))
+
+
+func before_world_k_p1() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 720
+
+
+func world_k_p1(scene: Node) -> void:
+	_kingdom(scene, Vector2(5600, 4870))
+
+
+func before_world_k_p2() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 720
+
+
+func world_k_p2(scene: Node) -> void:
+	_kingdom(scene, Vector2(4300, 4800))
+
+
+func before_world_k_p3() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 720
+
+
+func world_k_p3(scene: Node) -> void:
+	_kingdom(scene, Vector2(6480, 3640))
+
+
+func before_world_k_p4() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 720
+
+
+func world_k_p4(scene: Node) -> void:
+	_kingdom(scene, Vector2(5600, 5660))
+
+
+func before_world_k_p5() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 720
+
+
+func world_k_p5(scene: Node) -> void:
+	_kingdom(scene, Vector2(5600, 4660))
+
+
+func before_world_k_p6() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 1120
+
+
+func world_k_p6(scene: Node) -> void:
+	_kingdom(scene, Vector2(4540, 4800))
+
+
+func before_world_k_q3() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 1380
+
+
+func world_k_q3(scene: Node) -> void:
+	_kingdom(scene, Vector2(5600, 4720))
+
+
+func before_world_k_q4() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 720
+
+
+func world_k_q4(scene: Node) -> void:
+	_kingdom(scene, Vector2(3230, 4860))
+
+
+func before_world_k_q5() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 720
+
+
+func world_k_q5(scene: Node) -> void:
+	_kingdom(scene, Vector2(8960, 4150))
+
+
+func before_world_k_q6() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 720
+
+
+func world_k_q6(scene: Node) -> void:
+	_kingdom(scene, Vector2(6300, 7010))
+
+
+func before_world_k_q1() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 720
+
+
+func world_k_q1(scene: Node) -> void:
+	_kingdom(scene, Vector2(5320, 4950))
+	scene.hud.open_npc(scene.citizen("market_baker"))
+
+
+func before_world_k_q2() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 600
+
+
+## The king on his walk, and one word with him.
+func world_k_q2(scene: Node) -> void:
+	_kingdom(scene, Vector2(5600, 4870))
+	var king: Citizen = scene.citizen("king")
+	king._at = 1
+	king._goal = king.def.walk.stops[1]
+	king.position = Vector2(5600, 4800)
+	king.room = ""
+	king._path.clear()
+	king._nap = 99.0
+	king._wait = 0.0
+	for id in ["royal_guard_c", "royal_guard_d"]:
+		scene.citizen(id)._drift()

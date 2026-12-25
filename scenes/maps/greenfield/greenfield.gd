@@ -269,21 +269,27 @@ func door_of(kind: String, base: Vector2) -> Vector2:
 	return base + Vector2(DOORS[kind], 4)
 
 
+## The squares of this part of the map, and which of them one can walk on.
+func _make_paths(part: Rect2) -> AStarGrid2D:
+	var grid := AStarGrid2D.new()
+	grid.region = Rect2i(Vector2i(part.position / CELL), Vector2i(part.size / CELL))
+	grid.cell_size = Vector2(CELL, CELL)
+	grid.offset = Vector2(CELL, CELL) / 2.0
+	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	grid.update()
+	for y in range(grid.region.position.y, grid.region.end.y):
+		for x in range(grid.region.position.x, grid.region.end.x):
+			if _blocked[y * _gw + x] != 0:
+				grid.set_point_solid(Vector2i(x, y))
+	return grid
+
+
 ## A way on foot between two spots in the village or on the farm, around houses,
 ## fences and the well. Straight where nothing is in between. `standing` are the
 ## places of people to walk around as well.
 func route(from: Vector2, to: Vector2, standing := []) -> Array[Vector2]:
 	if _paths == null:
-		_paths = AStarGrid2D.new()
-		_paths.region = Rect2i(Vector2i(_safe.position / CELL), Vector2i(_safe.size / CELL))
-		_paths.cell_size = Vector2(CELL, CELL)
-		_paths.offset = Vector2(CELL, CELL) / 2.0
-		_paths.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
-		_paths.update()
-		for y in range(_paths.region.position.y, _paths.region.end.y):
-			for x in range(_paths.region.position.x, _paths.region.end.x):
-				if _blocked[y * _gw + x] != 0:
-					_paths.set_point_solid(Vector2i(x, y))
+		_paths = _make_paths(_safe)
 	var way: Array[Vector2] = []
 	var ends := [_free_cell(_paths, from), _free_cell(_paths, to)]
 	var shut := []  # squares somebody stands on, only for this one walk

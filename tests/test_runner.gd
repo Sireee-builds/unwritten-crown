@@ -2403,7 +2403,7 @@ func _test_kingdom() -> void:
 			var q := PhysicsPointQueryParameters2D.new()
 			q.position = (at + Vector2(rng.randf_range(-300, 300), rng.randf_range(-170, 170))).snapped(Vector2(16, 16)) + Vector2(8, 8)
 			q.collision_mask = Combat.LAYER_WORLD | Combat.LAYER_WATER
-			var hit := not space.intersect_point(q, 1).is_empty()
+			var hit := space.intersect_point(q, 4).any(func(h: Dictionary) -> bool: return not h.collider is Npc)
 			wrong += int(hit and world.is_walkable(q.position))
 	check(wrong == 0, "nothing stands where the map says that it is free (%d)" % wrong)
 	check(most < 2500, "only what is near is there (%d things at most, %d ms to make the most of them)" % [most, slowest / 1000])
@@ -2435,6 +2435,7 @@ func _test_kingdom() -> void:
 	p.use_test_input = false
 	check(low < 4770.0 and p.position.y > 4695.0, "and does not fall into the water (%d to %d)" % [int(p.position.y), int(low)])
 	await _test_city_gates(world)
+	await _test_folk(world)
 	world.save_to(1)
 	check(GameManager.character.map == "kingdom" and SceneManager.world_path() == SceneManager.MAPS.kingdom, "a saved hero wakes up in the kingdom")
 	world.hud.toggle_map()
@@ -2460,6 +2461,119 @@ func _test_kingdom() -> void:
 	check(world.map_id() == "greenfield" and world.area_at(world.player.position) == "The King's Border", "and comes out at the border of Greenfield")
 	check(not world.hud.is_modal(), "without being asked again at once")
 	world.player.position = world.home_spot
+
+
+## Everyone of the kingdom: a place, something to say, and a day like people have.
+func _test_folk(world: Node) -> void:
+	var p: Player = world.player
+	var people: Dictionary = GameData.load_json(Citizen.WORDS).npcs
+	check(world.folk.size() == 111, "%d people live in the kingdom" % world.folk.size())
+	var odd := ""
+	for n: Citizen in world.folk:
+		var face := n.portrait()
+		if n.def.lines.is_empty() or (Art.codex("portraits/%s.png" % face.id) == null if face.id != "" else not ResourceLoader.exists(face.face)):
+			odd += n.npc_id + " "
+		if n.room == "" and not world.is_walkable(n.position):
+			odd += n.npc_id + " stands in something "
+	check(odd == "", "each has a face, words and ground under their feet " + odd)
+	# by day in the market: nobody walks through anybody, and nobody stands still for ever
+	TimeManager.minute_of_day = 12 * 60
+	world._place_player(Vector2(5600, 4870))
+	await _frames(5)
+	if "--cost" in OS.get_cmdline_user_args():
+		await _cost_of_folk(world)
+	var began := {}
+	for n: Citizen in world.awake:
+		began[n] = n.position
+	check(world.awake.size() > 12 and world.awake.size() < 60, "%d people are about around the market" % world.awake.size())
+	var closest := INF
+	var pair := ""
+	var talks := 0
+	var spent := Time.get_ticks_usec()
+	for i in 1800:
+		await get_tree().physics_frame
+		if i % 10 != 0:
+			continue
+		var out: Array = world.awake.filter(func(n: Citizen) -> bool: return n.room == "" and n._awake)
+		for a in out.size():
+			talks += int(out[a]._bubble_for > 0.0)
+			for b in range(a + 1, out.size()):
+				var gap: float = out[a].position.distance_to(out[b].position)
+				if gap < closest:
+					closest = gap
+					pair = "%s to %s and %s to %s%s" % [out[a].npc_id, out[a]._goal, out[b].npc_id, out[b]._goal, " pushing past" if out[a]._squeeze > 0.0 or out[b]._squeeze > 0.0 else ""]
+	spent = (Time.get_ticks_usec() - spent) / 1800
+	check(closest > 8.0, "nobody walks through anybody (%.0f, %s)" % [closest, pair])
+	check(began.keys().filter(func(n: Citizen) -> bool: return n.position.distance_to(began[n]) > 20.0).size() > began.size() / 2, "most of them have gone somewhere")
+	check(talks > 0, "and they talk with each other (%d; a step takes %d us)" % [talks, spent])
+	# the guards of the four gates: about by day, each on their own ground, inside at night
+	var gates := {"west gate": [Vector2(4100, 4960), Rect2(4080, 4620, 520, 340)], "east gate": [Vector2(7100, 4960), Rect2(6600, 4620, 520, 340)],
+		"north gate": [Vector2(6700, 3420), Rect2(6280, 3420, 400, 620)], "south gate": [Vector2(5800, 5860), Rect2(5420, 5140, 360, 640)]}
+	for where: String in gates:
+		TimeManager.minute_of_day = 15 * 60
+		world._place_player(gates[where][0])
+		var four: Array = world.folk.filter(func(n: Citizen) -> bool: return n.def.where == where)
+		var from := four.map(func(n: Citizen) -> Vector2: return n.position)
+		var left := ""
+		for i in 1000:
+			await get_tree().physics_frame
+			for n: Citizen in four:
+				if not gates[where][1].has_point(n.position):
+					left = "%s at %s" % [n.npc_id, n.position]
+		var went := 0
+		for i in 4:
+			went += int(four[i].position.distance_to(from[i]) > 20.0)
+		check(four.size() == 4 and left == "" and went >= 2, "the four of the %s walk about on their own ground (%d) %s" % [where, went, left])
+		TimeManager.minute_of_day = 16 * 60 + 59
+		await _frames(1500)
+		var gone := four.filter(func(n: Citizen) -> bool: return not world.village.has_point(n.position) or not gates[where][1].has_point(n.position))
+		check(gone.is_empty(), "and come inside before it is shut " + str(gone.map(func(n: Citizen) -> Vector2: return n.position)))
+	TimeManager.minute_of_day = 18 * 60 + 1
+	await _frames(80)
+	check(world.gates.gates.all(func(g: Dictionary) -> bool: return g.shut), "then all four gates are shut")
+	# the king's walk
+	TimeManager.minute_of_day = 9 * 60 + 40
+	var king: Citizen = world.citizen("king")
+	world._place_player(Vector2(5600, 4900))
+	king._at = 1
+	king._goal = king.def.walk.stops[1]
+	king.position = Vector2(5600, 4740)
+	king.room = ""
+	king._awake = false
+	king._nap = 99.0
+	king._path.clear()
+	var beside := 0
+	var seen := 0
+	for i in 1500:
+		await get_tree().physics_frame
+		if i > 400 and i % 20 == 0 and king.room == "":
+			seen += 1
+			for id in ["royal_guard_c", "royal_guard_d"]:
+				beside += int(world.citizen(id).position.distance_to(king.position) < 90.0)
+	check(seen > 30 and beside > seen * 1.4, "the king goes to the market with a guard on each side (%d of %d)" % [beside, seen * 2])
+	# talking
+	var hester: Citizen = world.citizen("market_baker")
+	world.hud.open_npc(hester)
+	check(world.hud._dialogue.visible and world.hud._dialogue._name.text == "Hester Crumb" and world.hud._dialogue._face.texture != null, "one can talk with the baker, and sees her face")
+	world.hud.close_dialogue()
+	# night
+	TimeManager.minute_of_day = 22 * 60 + 30
+	TimeManager.period_changed.emit(TimeManager.Period.NIGHT)
+	world._place_player(Vector2(5600, 4870))
+	await _frames(2400)
+	var late: Array = world.folk.filter(func(n: Citizen) -> bool: return n.room == "" and not n.def.has("night") and n._goal != ["home"])
+	check(late.is_empty(), "at night only the guards are out " + str(late.map(func(n: Citizen) -> String: return n.npc_id)))
+	TimeManager.minute_of_day = 10 * 60
+
+
+func _cost_of_folk(world: Node) -> void:
+	for what: String in ["all", "none walk", "none at all", "all"]:
+		for n: Citizen in world.folk:
+			n.set_physics_process(what == "all")
+			n.rig.process_mode = Node.PROCESS_MODE_DISABLED if what == "none at all" else Node.PROCESS_MODE_INHERIT
+		var spent := Time.get_ticks_usec()
+		await _frames(400)
+		print("  cost, %s: %d us" % [what, (Time.get_ticks_usec() - spent) / 400])
 
 
 ## The four gates of Valedorn: open by day, shut from six to six.

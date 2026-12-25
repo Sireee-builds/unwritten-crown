@@ -251,7 +251,9 @@ func show_talk(who: String, trade: String, words: String, page: int, pages: int,
 	_shade.color = Color(0, 0, 0, 0.28)
 	_name.text = who
 	_trade.text = trade
-	var painted: Texture2D = Art.codex("portraits/%s.png" % portrait.id) if portrait.has("id") else null
+	var painted: Texture2D = Art.codex("portraits/%s.png" % portrait.id) if portrait.get("id", "") != "" else null
+	if painted == null and portrait.has("face"):
+		painted = load(portrait.face)
 	_face.texture = painted
 	_face.visible = painted != null
 	_figure.visible = painted == null and not portrait.is_empty()

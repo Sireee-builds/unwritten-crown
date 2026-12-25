@@ -411,7 +411,9 @@ func _draw_minimap(c: Control) -> void:
 	# People and quests first; houses and things to gather only where there is room.
 	var taken: Array[Vector2] = []
 	var people: Array = []
-	for n in get_tree().get_nodes_in_group("npcs"):
+	for n: Npc in get_tree().get_nodes_in_group("npcs"):
+		if not n.on_map(false):
+			continue
 		var at: Vector2 = to_screen.call(n.map_position())
 		people.append([n.marker(), at])
 		taken.append(at)
@@ -1030,7 +1032,7 @@ func _put_away(parts: Array) -> void:
 
 
 func open_npc(npc: Npc) -> void:
-	var portrait := {"id": npc.npc_id, "appearance": npc.rig_appearance(), "class": str(npc.def.get("class", ""))}
+	var portrait := npc.portrait()
 	var title := str(npc.def.get("title", ""))
 	# Quest text has no recordings yet, so a spoken everyday line comes first.
 	var lines: Array = npc.def.get("lines", ["..."])

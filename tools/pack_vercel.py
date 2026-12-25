@@ -24,7 +24,7 @@ ABOUT = ("A 2D dark fantasy action RPG in your browser, on a computer or a phone
 
 SHIM = open(os.path.join(HERE, "web", "parts.js")).read()
 GROWN = re.compile(r"assets/hero/(archmage20|necromancer20|sage|sovereign|sage50|sovereign50)_(boy|girl)/")
-KINGDOM = re.compile(r"assets/environments/kingdom/")
+KINGDOM = re.compile(r"assets/(environments/kingdom|kingdom_folk)/")
 WORLD_PART = 8 * 1024 * 1024  # each is unpacked by itself, so a lost one is cheap to fetch again
 
 
