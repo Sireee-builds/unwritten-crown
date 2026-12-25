@@ -1,0 +1,282 @@
+{
+ "city_man": {
+  "frame": [
+   116,
+   207
+  ],
+  "foot": 202,
+  "tall": 197,
+  "clips": {
+   "stand": [
+    0,
+    8
+   ],
+   "walk": [
+    8,
+    8
+   ],
+   "own": [
+    16,
+    12
+   ]
+  }
+ },
+ "city_woman": {
+  "frame": [
+   100,
+   203
+  ],
+  "foot": 198,
+  "tall": 196,
+  "clips": {
+   "stand": [
+    0,
+    8
+   ],
+   "walk": [
+    8,
+    8
+   ],
+   "own": [
+    16,
+    12
+   ]
+  }
+ },
+ "gate_guard_east": {
+  "frame": [
+   248,
+   205
+  ],
+  "foot": 195,
+  "tall": 182,
+  "clips": {
+   "stand": [
+    0,
+    8
+   ],
+   "walk": [
+    8,
+    8
+   ],
+   "fight": [
+    16,
+    8
+   ],
+   "kneel": [
+    24,
+    8
+   ]
+  }
+ },
+ "gate_guard_north": {
+  "frame": [
+   248,
+   212
+  ],
+  "foot": 204,
+  "tall": 200,
+  "clips": {
+   "stand": [
+    0,
+    8
+   ],
+   "walk": [
+    8,
+    8
+   ],
+   "fight": [
+    16,
+    8
+   ],
+   "kneel": [
+    24,
+    8
+   ]
+  }
+ },
+ "gate_guard_south": {
+  "frame": [
+   206,
+   206
+  ],
+  "foot": 197,
+  "tall": 195,
+  "clips": {
+   "stand": [
+    0,
+    8
+   ],
+   "walk": [
+    8,
+    8
+   ],
+   "fight": [
+    16,
+    8
+   ],
+   "kneel": [
+    24,
+    8
+   ]
+  }
+ },
+ "gate_guard_west": {
+  "frame": [
+   252,
+   237
+  ],
+  "foot": 225,
+  "tall": 213,
+  "clips": {
+   "stand": [
+    0,
+    8
+   ],
+   "walk": [
+    8,
+    8
+   ],
+   "fight": [
+    16,
+    8
+   ],
+   "kneel": [
+    24,
+    8
+   ]
+  }
+ },
+ "king": {
+  "frame": [
+   136,
+   211
+  ],
+  "foot": 202,
+  "tall": 192,
+  "clips": {
+   "stand": [
+    0,
+    8
+   ],
+   "walk": [
+    8,
+    8
+   ],
+   "own": [
+    16,
+    12
+   ]
+  }
+ },
+ "market_woman": {
+  "frame": [
+   124,
+   216
+  ],
+  "foot": 207,
+  "tall": 189,
+  "clips": {
+   "stand": [
+    0,
+    8
+   ],
+   "walk": [
+    8,
+    8
+   ],
+   "own": [
+    16,
+    12
+   ]
+  }
+ },
+ "old_city_man": {
+  "frame": [
+   110,
+   207
+  ],
+  "foot": 197,
+  "tall": 192,
+  "clips": {
+   "stand": [
+    0,
+    8
+   ],
+   "walk": [
+    8,
+    8
+   ],
+   "own": [
+    16,
+    12
+   ]
+  }
+ },
+ "prisoner_knight": {
+  "frame": [
+   112,
+   200
+  ],
+  "foot": 198,
+  "tall": 196,
+  "clips": {
+   "stand": [
+    0,
+    8
+   ],
+   "own": [
+    8,
+    12
+   ],
+   "two": [
+    20,
+    12
+   ]
+  }
+ },
+ "prisoner_thief": {
+  "frame": [
+   122,
+   204
+  ],
+  "foot": 203,
+  "tall": 198,
+  "clips": {
+   "stand": [
+    0,
+    8
+   ],
+   "own": [
+    8,
+    12
+   ],
+   "two": [
+    20,
+    12
+   ]
+  }
+ },
+ "trader": {
+  "frame": [
+   118,
+   211
+  ],
+  "foot": 204,
+  "tall": 193,
+  "clips": {
+   "stand": [
+    0,
+    8
+   ],
+   "walk": [
+    8,
+    8
+   ],
+   "own": [
+    16,
+    12
+   ]
+  }
+ }
+}
