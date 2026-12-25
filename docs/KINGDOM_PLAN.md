@@ -157,7 +157,7 @@ All 51 quests of the kingdom can be played; `KINGDOM_QUESTS.md` lists what to do
 
 ## Building it, step by step
 
-Each step ends with a version you can play and check. Codex has painted all 199 pictures on its list; 12 more wait in `docs/CODEX_ASSETS_PROMPT_8.md`. Much of Greenfield's art is used again. PixelLab makes the monsters, the effects for all their attacks, the people, the prisoners, the props that move, the trader's wagon and horse, and the map, boss bar and story pictures. The credit numbers are rough guesses for PixelLab, added up from the art list. You get an exact number, and samples, before each step.
+Each step ends with a version you can play and check. Codex has painted all 199 pictures on its list; 32 more wait in `docs/CODEX_ASSETS_PROMPT_8.md`. Much of Greenfield's art is used again. PixelLab makes the monsters, the effects for all their attacks, the people, the prisoners, the props that move, the trader's wagon and horse, and the map, boss bar and story pictures. The credit numbers are rough guesses for PixelLab, added up from the art list. You get an exact number, and samples, before each step.
 
 | Step | What you get | Credits, roughly |
 |---|---|---|

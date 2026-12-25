@@ -1,18 +1,19 @@
-# Codex art request 8: loading picture, endings and the eight adventurers
+# Codex art request 8: loading picture, endings, the eight adventurers and the hero's own house
 
-**Status: waiting.** Nothing below is painted yet. This is everything that Codex still has to do: **12 pictures**. All pictures of requests 1 to 7 are finished and in the game.
+**Status: waiting.** Nothing below is painted yet. This is everything that Codex still has to do: **32 pictures**. All pictures of requests 1 to 7 are finished and in the game.
 
 | Section | Pictures | What the game does until then |
 |---|---|---|
 | 1. The city, for the loading screen | 1 | shows the picture from the character creator |
 | 2. The three endings | 3 | shows the ending as text on a dark page |
 | 3. Portraits of the eight adventurers | 8 | nothing: they come with the Adventurers Guild (`GUILD_PLAN.md`). PixelLab draws the walking people **from these portraits**, so they must come first |
+| 4. The hero's own house in the city | 20 | nothing: the house can be bought when these are painted |
 
-Sections 1 and 2 can go into the game as soon as they are painted. If there is only room for a few pictures, paint them in this order.
+Sections 1, 2 and 4 can go into the game as soon as they are painted. If there is only room for a few pictures, paint them in this order.
 
 ---
 
-You are painting art for **The Unwritten Crown**, a 2D dark fantasy action RPG made in Godot. Your pictures from the earlier requests are finished: thank you, do not paint or change them again. This file lists **12 new images**.
+You are painting art for **The Unwritten Crown**, a 2D dark fantasy action RPG made in Godot. Your pictures from the earlier requests are finished: thank you, do not paint or change them again. This file lists **32 new images**.
 
 ## Rules (read first)
 
@@ -59,6 +60,50 @@ Final size **1024x1024**. Head and shoulders, the face large and in the middle w
 | PO-22 | `corvin.png` | storm caller: a thin, serious man of thirty-five with long black hair, a grey coat with silver thread, a small blue spark from a short wand lighting his face from below |
 | PO-23 | `edda.png` | alchemist: a short, cheerful woman of sixty with round goggles pushed up into curly grey hair, a stained apron, small colourful bottles on a belt over her shoulder |
 
+## 4. The hero's own house in Valedorn, 20 images: `batch8/house/`
+
+The hero can buy a run-down house in the city and improve it twice. It is the same house each time: the same size, the same shape and the door in the same place, so that the game can change one picture for the next.
+
+**The house from outside**, 3 images. Final size **448x512** each, transparent, seen from the front like `assets/environments/kingdom/props/town_house_red.png`, which is also the style to match. No ground, no plants standing in front, no shadow under it.
+
+| No. | File | Draws |
+|---|---|---|
+| HO-01 | `own_house_1.png` | a narrow two-storey town house that nobody has lived in for years: stone below, timber and stained plaster above, a dark green slate roof with missing tiles, one shutter hanging loose, boards over a window, a plain old door |
+| HO-02 | `own_house_2.png` | **the same house repaired**: whole roof, clean plaster, green shutters, a new oak door, a lamp beside it |
+| HO-03 | `own_house_3.png` | **the same house, now a fine one**: carved and painted beams, a small balcony with flowers, coloured glass in the upper window, brass on the door, two lamps, a small red banner with the golden tree |
+
+**The room inside**, 3 images. Final size **1792x1152** each, with **exactly the same layout as `assets/codex/interiors/room_house_stone.png`**: same wall height, same outer wall, the fireplace in the middle of the back wall at the same place and size **without a fire in it**, same gap for the door in the bottom edge. Empty: no furniture, no carpet, no people.
+
+| No. | File | Draws |
+|---|---|---|
+| HO-04 | `room_own_1.png` | bare and old: cracked plaster, worn floor boards with gaps, cobwebs in the corners, dull windows |
+| HO-05 | `room_own_2.png` | **the same room repaired**: clean cream plaster, whole warm floor boards, bright windows |
+| HO-06 | `room_own_3.png` | **the same room, now a fine one**: dark carved panels, deep green wall cloth with a thin gold pattern, polished floor, coloured glass in the windows, a carved stone fireplace |
+
+**Furniture**, 6 images. Transparent, painted at 4 times the in-game size listed, standing on the bottom edge, no shadow. Match `assets/codex/furniture/`.
+
+| No. | File | In-game size | Draws |
+|---|---|---|---|
+| HO-07 | `storage_trunk.png` | 64x48 | a large iron-bound oak trunk, closed: here the hero stores things |
+| HO-08 | `storage_trunk_open.png` | 64x64 | **the same trunk with its lid up**, cloth, bottles and a book inside. The box part has the same size and place, only the lid stands above it |
+| HO-09 | `trophy_shelf.png` | 112x72 | a wide dark wood wall shelf with two boards, **empty**, with room for four small things on each board |
+| HO-10 | `mage_desk.png` | 80x60 | a writing desk with open books, a candle, a quill and a small blue crystal. No readable words |
+| HO-11 | `bed_fine.png` | 72x84 | a comfortable carved bed with a dark green blanket and white pillows, seen like `bed_double.png` |
+| HO-12 | `arm_chair.png` | 40x52 | a deep, soft chair of dark red leather, for beside the fire |
+
+**Boss trophies**, 7 images, and the sign, 1 image. Transparent, 4 times the in-game size listed. Each trophy stands on its own small dark wood foot. They stand on the shelf HO-09.
+
+| No. | File | In-game size | Draws |
+|---|---|---|---|
+| HO-13 | `trophy_goblin_lord.png` | 24x28 | the Goblin Lord's crude crown of iron and bone |
+| HO-14 | `trophy_forest_beast.png` | 24x28 | one huge curved fang with moss on it |
+| HO-15 | `trophy_bandit_captain.png` | 24x28 | two crossed daggers with a torn black cloth |
+| HO-16 | `trophy_troll_chief.png` | 24x28 | a broken troll tusk with iron rings |
+| HO-17 | `trophy_swamp_wraith.png` | 24x28 | a small lantern of black iron with a pale green light inside |
+| HO-18 | `trophy_flame_tyrant.png` | 24x28 | a cracked black horn, glowing red in the cracks |
+| HO-19 | `trophy_forgotten_king.png` | 24x28 | a piece of an old golden crown with a violet stone |
+| HO-20 | `house_for_sale.png` | 32x40 | a wooden board on a post with a carved **picture** of a house and a key, no words. It stands in front of the house until it is bought |
+
 ## The prompt to give Codex
 
-> Read `docs/CODEX_ASSETS_PROMPT_8.md` in this repository and paint all 12 images it lists, in the order it gives, following its rules exactly. After each section make its preview sheet, commit only `codex_assets/batch8/` with the owner's GitHub account and push the branch `codex-assets-batch8`. Do not wait for an answer between the sections. Tell me when everything is pushed, and name any file you could not make.
+> Read `docs/CODEX_ASSETS_PROMPT_8.md` in this repository and paint all 32 images it lists, in the order it gives, following its rules exactly. After each section make its preview sheet, commit only `codex_assets/batch8/` with the owner's GitHub account and push the branch `codex-assets-batch8`. Do not wait for an answer between the sections. Tell me when everything is pushed, and name any file you could not make.
