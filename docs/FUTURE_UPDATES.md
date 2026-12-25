@@ -34,3 +34,7 @@ Today these skills reuse older sounds. New ones are made with VARCO Sound at **5
 ## The kingdom map
 
 - [ ] Levels 30 to 50, with its own steps and costs in `KINGDOM_PLAN.md`.
+
+## The Adventurers Guild
+
+- [ ] Eight adventurers with their own classes and skills, who hunt in teams and can be hired, and your own rank in the guild with extra stats: `GUILD_PLAN.md`. About 275 PixelLab credits, at most 350, and 8 portraits by Codex.

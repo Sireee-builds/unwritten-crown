@@ -62,7 +62,7 @@ Stone walls and gates like Ashbrook's, only much larger. They stay open at night
 | Jeweller | Yes | Rings and charms |
 | Potion shop | Yes | Stronger potions, antidotes |
 | Great forge | Yes | Improve gear up to a higher level |
-| Adventurers Guild | Yes | Hunting contracts, guild rank |
+| Adventurers Guild | Yes | Hunting contracts, guild rank; later eight adventurers to hire (`GUILD_PLAN.md`) |
 | The tavern | Yes | A bed for the night, evening quests, gossip |
 | Houses | Some | Villagers with small quests, later a home of your own |
 
