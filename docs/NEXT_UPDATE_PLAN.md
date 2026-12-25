@@ -7,11 +7,11 @@ Asked for by the owner. **Nothing here is built or paid for yet**: the credits w
 | Autosave | 0 | 0 | |
 | Fast travel: the portals | about 12, at most 18 | 0 | |
 | Your guild rank | 0 | 0 | |
-| Achievements | 0 | 0 | 8 medals |
+| Achievements | 0 | 0 | 57 pictures: 8 medals and 49 icons |
 | Collection book | 0 | 0 | 1 picture |
-| Festivals and seasonal events | about 16, at most 22 | 100 | 16 pictures |
+| Festivals and seasonal events | later: a new estimate, with the decorations | 100 | none |
 | Your own house | 0 | 0 | 20 pictures |
-| **All together** | **about 28, at most 40** | **100** | **45 pictures** (`CODEX_ASSETS_PROMPT_8.md`, sections 1 to 3) |
+| **All together, without the festivals** | **about 12, at most 18** | **0** | **78 pictures** (`CODEX_ASSETS_PROMPT_8.md`, sections 1 to 3) |
 
 ## 1. Autosave
 
@@ -41,7 +41,7 @@ Iron, Bronze, Silver, Gold as in `GUILD_PLAN.md`, with the four badges already p
 
 ## 4. Achievements
 
-A new tab in the character window, with a picture, what to do, how far you are and a small reward. Codex paints eight medals, one for each kind. About 40: levels, bosses, quests, gear, gathering, the city, the guild, festivals.
+A new tab in the character window, with a picture, what to do, how far you are and a small reward. Codex paints eight medals, one for each kind, and an icon for each achievement. 49: the important ones, and nine secrets that stay hidden until they are earned (`ACHIEVEMENTS.md`).
 
 ## 5. Collection book
 
@@ -58,15 +58,7 @@ A season lasts seven days in the game, and its last day is a festival in Ashbroo
 | Autumn | The Harvest Feast | bring food to the long table; hunt the straw king |
 | Winter | The Night of Lanterns | light the lanterns, remember the winter of the long snow |
 
-Codex paints the 12 decorations and four season signs. PixelLab only makes what has to move and cannot be done in code:
-
-| PixelLab | Credits |
-|---|---|
-| the maypole's ribbons waving, from Codex's picture | 4 |
-| 4 citizens who dance (3 each) | 12 |
-| **About** | **16, at most 22** |
-
-VARCO: one festival song, 100 credits. The fireworks, falling leaves, petals and snow and the sound of the fireworks are made in code, for nothing.
+**Later, and only after the owner has approved it.** Codex does not paint anything for it: some of it has to move, so all of it is made together. It gets its own estimate then: 12 decorations (flower arch, maypole, fire, flags, pumpkins, long table, straw king, apple tub, lanterns, fir tree, snowman, gift stall), four season signs, the maypole's ribbons waving, 4 citizens who dance, and one festival song from VARCO (100 credits). The fireworks, falling leaves, petals and snow are made in code, for nothing.
 
 ## 7. Your own house
 

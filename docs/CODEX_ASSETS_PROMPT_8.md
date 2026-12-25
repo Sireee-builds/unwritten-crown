@@ -1,20 +1,20 @@
-# Codex art request 8: everything still to paint, 57 pictures
+# Codex art request 8: everything still to paint, 90 pictures
 
 **Status: waiting.** Nothing below is painted yet, and this is the whole list. All pictures of requests 1 to 7 are finished and in the game. The sections stand in the order in which the game needs them, so if there is only room for a few pictures, start at the top.
 
 | Section | Pictures | What it is for |
 |---|---|---|
 | 1. The hero's own house | 20 | a house in the city to buy and improve twice |
-| 2. The four festivals | 12 | decorations for spring, summer, autumn and winter |
-| 3. Medals, seasons and the collection book | 13 | the achievements tab, the festivals, the book |
+| 2. Medals and the collection book | 9 | the eight groups of achievements, and the book |
+| 3. The achievement icons | 49 | one for each achievement |
 | 4. The loading picture | 1 | now the game shows the picture from the character creator |
 | 5. The three endings | 3 | now the game shows the ending as text on a dark page |
 | 6. The eight adventurers | 8 | portraits for the Adventurers Guild (`GUILD_PLAN.md`); the walking people are drawn from them later |
-| **All together** | **57** | |
+| **All together** | **90** | |
 
 ---
 
-You are painting art for **The Unwritten Crown**, a 2D dark fantasy action RPG made in Godot. Your pictures from the earlier requests are finished: thank you, do not paint or change them again. This file lists **57 new images**. The portals for fast travel are **not** yours: PixelLab makes them, because they move.
+You are painting art for **The Unwritten Crown**, a 2D dark fantasy action RPG made in Godot. Your pictures from the earlier requests are finished: thank you, do not paint or change them again. This file lists **90 new images**. The portals for fast travel and everything for the festivals are **not** yours: they are made elsewhere, because they move.
 
 ## Rules (read first)
 
@@ -78,26 +78,7 @@ The hero can buy a run-down house in the city and improve it twice. It is the sa
 | HO-19 | `trophy_forgotten_king.png` | 24x28 | a piece of an old golden crown with a violet stone |
 | HO-20 | `house_for_sale.png` | 32x40 | a wooden board on a post with a carved **picture** of a house and a key, no words. It stands in front of the house until it is bought |
 
-## 2. The four festivals, 12 images: `batch8/festival/`
-
-They stand in the village square and on the city market for one day. The game makes the fire, the glow of the lanterns, falling petals, leaves and snow.
-
-| No. | File | In-game size | Draws |
-|---|---|---|---|
-| FE-01 | `flower_arch.png` | 96x88 | spring: a wooden arch one can walk through, covered in white, pink and yellow flowers and green leaves. The way through is empty: transparent |
-| FE-02 | `maypole.png` | 96x144 | spring: a tall pole with a flower wreath on top and eight long ribbons in red, cream, green and blue hanging down and outward |
-| FE-03 | `bonfire_wood.png` | 72x56 | summer: a big stack of logs for a festival fire, stones around it. **No flames**: the game adds them |
-| FE-04 | `flag_string.png` | 160x64 | summer: two poles with a rope between them and small three-cornered flags in dark red, gold and cream. Empty between the poles below the flags |
-| FE-05 | `pumpkins.png` | 56x36 | autumn: a heap of orange and pale green pumpkins with some ears of corn |
-| FE-06 | `feast_table.png` | 160x56 | autumn: a long table with a cream cloth, full of bread, a roast, pies, apples, jugs and candles |
-| FE-07 | `straw_king.png` | 56x88 | autumn: a big figure of straw on a pole with a crown of twigs and an old red cloak, a little funny, a little eerie |
-| FE-08 | `apple_tub.png` | 44x36 | autumn: a wooden tub of water with red apples swimming in it |
-| FE-09 | `lantern_string.png` | 160x64 | winter: two poles with a rope between them and six paper and iron lanterns with a warm light inside. Empty between the poles below the lanterns |
-| FE-10 | `winter_tree.png` | 88x128 | winter: a fir tree with snow on it, small candles, red ribbons and a golden star |
-| FE-11 | `snowman.png` | 36x48 | winter: a snowman with a dented knight's helmet, coal eyes and a stick for a sword |
-| FE-12 | `gift_stall.png` | 96x88 | for all four: a market stall with a striped cream and dark green roof, full of small wrapped gifts, toys, sweets and candles. Its shape like `market_stall_1.png`, nobody in it |
-
-## 3. Medals, seasons and the collection book, 13 images: `batch8/medals/`
+## 2. Medals and the collection book, 9 images: `batch8/medals/`
 
 Final size **256x256** each (not times 4), transparent, the object in the middle and filling about 90%. They are shown small, so one clear shape each.
 
@@ -110,24 +91,108 @@ Final size **256x256** each (not times 4), transparent, the object in the middle
 | AC-03 | `medal_boss.png` | a horned skull with a crown |
 | AC-04 | `medal_quest.png` | an open scroll with a wax seal |
 | AC-05 | `medal_gear.png` | a ring and a glowing spellbook |
-| AC-06 | `medal_gather.png` | a pickaxe and a leaf |
+| AC-06 | `medal_secret.png` | a closed eye over a small keyhole |
 | AC-07 | `medal_city.png` | a city gate with the golden tree |
 | AC-08 | `medal_guild.png` | a shield with a sword and a staff crossed behind it |
-
-**Seasons**, all the same round wooden disc with a carved, painted picture.
-
-| No. | File | In the middle |
-|---|---|---|
-| AC-09 | `season_spring.png` | a pink blossom with green leaves |
-| AC-10 | `season_summer.png` | a golden sun |
-| AC-11 | `season_autumn.png` | an orange oak leaf and an ear of wheat |
-| AC-12 | `season_winter.png` | a white snow crystal on dark blue |
 
 **The book**
 
 | No. | File | Draws |
 |---|---|---|
-| AC-13 | `collection_book.png` | a thick old book of dark green leather, closed, seen a little from the side, with brass corners, a claw and a coin set into the cover |
+| AC-09 | `collection_book.png` | a thick old book of dark green leather, closed, seen a little from the side, with brass corners, a claw and a coin set into the cover |
+
+## 3. The achievement icons, 49 images: `batch8/achievements/`
+
+One icon for each achievement. Final size **256x256** each (not times 4), transparent, **one clear thing in the middle, filling about 90%**, without a rim, a disc or a background: only the medals of section 2 are round. They are shown about 40 pixels high, so use a bold shape and few small parts, and make every one look different from the others. Same painter as the item pictures in `assets/ui/icons/item/`. The secret ones are shown as a black shape until they are earned.
+
+**The Hero**
+
+| No. | File | Achievement | Draws |
+|---|---|---|---|
+| AI-01 | `feat_level_10.png` | A Path of Your Own (reach level 10) | a small silver star over an open road |
+| AI-02 | `feat_level_30.png` | The Edge of the Map (reach level 30) | a silver star with a torn map behind it |
+| AI-03 | `feat_level_50.png` | Older Than the Songs (reach level 50) | a golden star with a harp in front of it |
+| AI-04 | `feat_level_80.png` | Nothing Left to Learn (reach level 80) | a large golden star with rays, a small crown on top |
+| AI-05 | `feat_path.png` | Light or Bone (choose your path: Archmage or Necromancer) | a staff split down the middle: one half white wood with a sun, the other half bone with a violet flame |
+| AI-06 | `feat_ultimate.png` | The Last Word (learn an ultimate skill) | an open book with a beam of blue and gold light shooting up from its pages |
+
+**The Hunt**
+
+| No. | File | Achievement | Draws |
+|---|---|---|---|
+| AI-07 | `feat_kills_1.png` | The First One (defeat a monster) | a short plain dagger stuck in a tuft of grass |
+| AI-08 | `feat_kills_100.png` | A Name among Wolves (defeat 100 monsters) | a grey wolf's head seen from the side |
+| AI-09 | `feat_kills_1000.png` | They Have Heard of You (defeat 1,000 monsters) | a notched sword with many small cuts in the blade |
+| AI-10 | `feat_kills_3000.png` | Quiet Roads (defeat 3,000 monsters) | an old milestone with a sword leaning on it and a white flower |
+| AI-11 | `feat_kinds_greenfield.png` | Everything That Bites (defeat one of every kind of monster in Greenfield) | a green slime with a wolf's fang and a goblin's ear beside it |
+| AI-12 | `feat_kinds_kingdom.png` | Everything That Remembers (defeat one of every kind of monster in the kingdom) | a necklace of five different fangs, claws and shards |
+
+**Bosses**
+
+| No. | File | Achievement | Draws |
+|---|---|---|---|
+| AI-13 | `feat_boss_goblin_lord.png` | The Camp Has No Lord (defeat the Goblin Lord) | the Goblin Lord's crown of iron and bone, tipped over |
+| AI-14 | `feat_boss_ancient_beast.png` | Older Than the Oaks (defeat the Ancient Forest Beast) | a huge bear's paw with moss on it |
+| AI-15 | `feat_boss_bandit_captain.png` | Mutiny (defeat the Bandit Captain) | a black hat pinned to a board by a dagger |
+| AI-16 | `feat_boss_troll_chief.png` | The Mountain Is Quieter (defeat the Ironhide Troll Chief) | a broken troll tusk with iron rings |
+| AI-17 | `feat_boss_swamp_wraith.png` | Rest Now (defeat the Swamp Wraith) | a scythe with a pale green flame going out |
+| AI-18 | `feat_boss_flame_tyrant.png` | The Throne Is Cold (defeat the Flame Tyrant) | a black throne with cold blue ash on it |
+| AI-19 | `feat_boss_forgotten_king.png` | Remembered (defeat the Forgotten King) | a dark golden crown lying on a tombstone |
+
+**Quests**
+
+| No. | File | Achievement | Draws |
+|---|---|---|---|
+| AI-20 | `feat_quests_1.png` | Somebody Had to Do It (finish a quest) | a small rolled note with a red ribbon |
+| AI-21 | `feat_quests_greenfield.png` | Ashbrook Will Miss You (finish every quest of Ashbrook and Greenfield) | a cottage with smoke from its chimney and a waving hand of cloth on a pole |
+| AI-22 | `feat_letter.png` | Sealed in Red Wax (get a letter with a crown on it) | a cream letter with a red wax seal, a small crown pressed into the wax |
+| AI-23 | `feat_crown.png` | The Unwritten Crown (decide what becomes of the crown) | a golden crown with a violet stone, floating between two open hands |
+| AI-24 | `feat_quests_all.png` | Every Last One (finish all 86 quests) | a high stack of quest scrolls with a golden seal on top |
+
+**Gear**
+
+| No. | File | Achievement | Draws |
+|---|---|---|---|
+| AI-25 | `feat_worn.png` | Dressed for It (wear something in all 8 places) | a hooded robe, a ring and a book laid out together |
+| AI-26 | `feat_craft.png` | Made to Measure (have a piece of gear made) | a hammer on a small anvil with sparks |
+| AI-27 | `feat_finished.png` | As Good as It Gets (wear a piece improved to +3) | a ring with three small bright stones |
+| AI-28 | `feat_legend.png` | It Has a Name (own a legendary piece) | a gauntlet glowing orange-gold |
+| AI-29 | `feat_all_legendary.png` | People Kneel (wear a legendary piece in all 8 places) | a full set of golden-edged mage clothes on a stand |
+
+**The World**
+
+| No. | File | Achievement | Draws |
+|---|---|---|---|
+| AI-30 | `feat_greenfield.png` | Every Stone of Greenfield (visit all 24 places in Greenfield) | a flat stone with a compass rose and moss |
+| AI-31 | `feat_chests.png` | Nothing Stays Hidden (open all 15 treasure chests of Greenfield) | an open treasure chest full of coins |
+| AI-32 | `feat_valedorn.png` | So Many Roofs (walk into the city of Valedorn) | many red and blue roofs with one tall tower |
+| AI-33 | `feat_castle.png` | Who Let You In? (see every room of the royal castle) | an ornate key in front of a castle door left ajar |
+| AI-34 | `feat_kingdom.png` | The Map Is Finished (visit all 32 places in the kingdom) | an open map with five coloured marks |
+| AI-35 | `feat_renown.png` | They Name Children after You (be called "Hero of Valedorn") | a baby's cradle with a small red banner with the golden tree |
+
+**Guild and Gates**
+
+| No. | File | Achievement | Draws |
+|---|---|---|---|
+| AI-36 | `feat_member.png` | Written in the Book (join the Adventurers Guild) | an open guild book with a quill in it |
+| AI-37 | `feat_contracts.png` | Three before Breakfast (finish 30 guild contracts) | three small sheets on a board, a dagger through all of them |
+| AI-38 | `feat_gates_1.png` | Hold the Gate (defend a gate of Valedorn) | a closed city gate with one arrow stuck in it |
+| AI-39 | `feat_gates_20.png` | As Good as a Wall (defend the city's gates 20 times) | a wide stone wall with a shield on it, both full of dents |
+| AI-40 | `feat_nobody.png` | Everybody Goes Home (defend a gate with all four guards standing) | four spears leaning together, a red cloth tied around them |
+
+**Secret**
+
+| No. | File | Achievement | Draws |
+|---|---|---|---|
+| AI-41 | `feat_fall.png` | It Happens to Everyone (fall in battle, and get up again) | a broken staff with a green sprout growing out of it |
+| AI-42 | `feat_above.png` | Bigger Than You (defeat a monster at least 4 levels above yours) | a very small dagger beside a very large footprint |
+| AI-43 | `feat_tax.png` | No Taxation (beat the tax collectors on the king's road) | a torn tax paper and a split purse with coins falling out |
+| AI-44 | `feat_goose.png` | One Feather in the Pillow (spend a night at the Gilded Goose) | a single white feather on a pillow |
+| AI-45 | `feat_elixirs.png` | Do Not Mix (drink every kind of elixir) | seven small bottles in seven colours, one of them foaming over |
+| AI-46 | `feat_purse.png` | Richer Than the Taxman (carry 50,000 gold at once) | a bulging money bag that has burst its string |
+| AI-47 | `feat_gallery.png` | The Wall Has a Face (turn the painting around) | an oval portrait turned to the wall, a pale face looking around its edge |
+| AI-48 | `feat_cell.png` | Not Locked for Long (get out of the castle's cells) | an open cell door with a bent bar |
+| AI-49 | `feat_name.png` | The Unwritten Name (learn who you are) | a stone plate with a name scratched out and golden light behind it |
 
 ## 4. The loading picture, 1 image: `batch8/story/`
 
@@ -164,4 +229,4 @@ The walking people are drawn from these portraits later. Final size **1024x1024*
 
 ## The prompt to give Codex
 
-> Read `docs/CODEX_ASSETS_PROMPT_8.md` on the newest `main` of this repository and paint all 57 images it lists, in the order it gives, following its rules exactly. Save them under `codex_assets/batch8/`. **Do not commit and do not push anything: I will check the pictures first.** After each section make its preview sheet, show it to me here, and go on with the next section without waiting. When you are done, tell me which files you could not make. Commit and push only after I write that the pictures are approved.
+> Read `docs/CODEX_ASSETS_PROMPT_8.md` on the newest `main` of this repository and paint all 90 images it lists, in the order it gives, following its rules exactly. Save them under `codex_assets/batch8/`. **Do not commit and do not push anything: I will check the pictures first.** After each section make its preview sheet, show it to me here, and go on with the next section without waiting. When you are done, tell me which files you could not make. Commit and push only after I write that the pictures are approved.
