@@ -4,6 +4,7 @@ extends Node2D
 ## they pass through bleeds its life. Sheet: flying, then slashing (down, up, side).
 
 const LASTS := 5.0
+const LASTS_AWAKE := 7.0
 const FASTER := 0.35
 const TOUCH := 18.0
 const AGAIN := 0.9      # before the same enemy feels it again
@@ -24,7 +25,7 @@ static func take(p: Player, power: float) -> void:
 	for old in p.get_children():
 		if old is WraithForm:
 			old.queue_free()
-	p.buffs["wraith_form"] = LASTS
+	p.buffs["wraith_form"] = LASTS_AWAKE if Progression.is_awake("wraith_form") else LASTS
 	var w := WraithForm.new()
 	w._p = p
 	w._power = power

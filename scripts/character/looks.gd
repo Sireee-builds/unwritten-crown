@@ -3,10 +3,11 @@ extends RefCounted
 ## The hero's clothes, changed on the Character screen (GameManager.character.look).
 ## A mage starts in worn-out clothes and gets a robe at level 5; each path has its
 ## own clothes from level 10, and from level 20 the hero is grown up. The older classes have a
-## look every ten levels, made of the outfits and armour the game already has.
+## few looks made of the outfits and armour the game already has.
 
 ## The young mages: assets/hero/<art>_boy and <art>_girl, painted whole. "girl" is
-## the name a girl has in those clothes, where it is another one.
+## the name a girl has in those clothes, where it is another one. "once" is the
+## level they opened at while the highest level was 50 (see keep_old).
 const GROWN_FROM := 20  # the level of the first clothes in the last download (tools/pack_vercel.py)
 const MAGE := [
 	{"id": "village", "name": "Worn clothes", "level": 1, "art": "village"},
@@ -15,10 +16,10 @@ const MAGE := [
 	{"id": "necromancer", "name": "Necromancer", "level": 10, "art": "necromancer", "path": "necromancer"},
 	{"id": "archmage20", "name": "High Archmage", "level": 20, "art": "archmage20", "path": "archmage"},
 	{"id": "necromancer20", "name": "Bone Lord", "girl": "Bone Lady", "level": 20, "art": "necromancer20", "path": "necromancer"},
-	{"id": "sage", "name": "Astral Sage", "level": 30, "art": "sage", "path": "archmage"},
-	{"id": "sovereign", "name": "Soul Sovereign", "level": 30, "art": "sovereign", "path": "necromancer"},
-	{"id": "sage50", "name": "Celestial King", "girl": "Celestial Queen", "level": 50, "art": "sage50", "path": "archmage"},
-	{"id": "sovereign50", "name": "Soul Emperor", "girl": "Soul Empress", "level": 50, "art": "sovereign50", "path": "necromancer"},
+	{"id": "sage", "name": "Astral Sage", "level": 50, "once": 30, "art": "sage", "path": "archmage"},
+	{"id": "sovereign", "name": "Soul Sovereign", "level": 50, "once": 30, "art": "sovereign", "path": "necromancer"},
+	{"id": "sage50", "name": "Celestial King", "girl": "Celestial Queen", "level": 80, "once": 50, "art": "sage50", "path": "archmage"},
+	{"id": "sovereign50", "name": "Soul Emperor", "girl": "Soul Empress", "level": 80, "once": 50, "art": "sovereign50", "path": "necromancer"},
 ]
 const MAGES := {"masculine": "boy", "feminine": "girl"}
 
@@ -27,8 +28,8 @@ const ALL := [
 	{"id": "wayfarer", "name": "Wayfarer", "level": 10, "outfit": "traveler", "gear": {"boots": "leather"}},
 	{"id": "leathers", "name": "Hunter", "level": 20, "gear": {"armor": "leather", "boots": "hide"}},
 	{"id": "ironbound", "name": "Ironbound", "level": 30, "gear": {"armor": "iron", "boots": "iron"}},
-	{"id": "guardian", "name": "Guardian", "level": 40, "gear": {"armor": "guardian", "helmet": "guardian", "boots": "iron"}},
-	{"id": "legend", "name": "Legend", "level": 50, "class_costume": true},
+	{"id": "guardian", "name": "Guardian", "level": 50, "gear": {"armor": "guardian", "helmet": "guardian", "boots": "iron"}},
+	{"id": "legend", "name": "Legend", "level": 80, "class_costume": true},
 ]
 
 
@@ -76,7 +77,15 @@ static func current() -> Dictionary:
 
 
 static func unlocked(look: Dictionary) -> bool:
-	return int(GameManager.character.get("level", 1)) >= int(look.level) and look.get("path", Equipment.path()) == Equipment.path()
+	var ch := GameManager.character
+	return (int(ch.get("level", 1)) >= int(look.level) or look.id in ch.get("looks_kept", [])) and look.get("path", Equipment.path()) == Equipment.path()
+
+
+## Heroes from before level 80 keep the clothes they had already earned.
+static func keep_old(ch: Dictionary) -> void:
+	if ch.is_empty() or ch.has("looks_kept"):
+		return
+	ch.looks_kept = MAGE.filter(func(l: Dictionary) -> bool: return l.has("once") and int(ch.get("level", 1)) >= int(l.once)).map(func(l: Dictionary) -> String: return l.id)
 
 
 static func wear(id: String) -> bool:

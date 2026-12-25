@@ -887,11 +887,25 @@ func _test_story() -> void:
 		for q: String in GameData.npc(n).get("quests", []):
 			givers[q] = n
 	var soon := all.keys().filter(func(q: String) -> bool: return all[q].get("soon", false))
-	check(all.size() - soon.size() >= 35 and soon.size() == 9, "%d quests to play and %d for the kingdom" % [all.size() - soon.size(), soon.size()])
+	check(all.size() - soon.size() >= 35 and soon.size() == 51, "%d quests to play and %d for the kingdom" % [all.size() - soon.size(), soon.size()])
 	var short := all.keys().filter(func(q: String) -> bool:
 		var d: Dictionary = all[q]
 		return str(d.get("more", "")) == "" if d.get("soon", false) else d.offer.size() < 3 or d.complete.size() < 2 or str(d.progress) == "")
 	check(short.is_empty(), "every quest is told in full %s" % [short])
+	# one unbroken line from the first quest to the last
+	var behind := {}
+	var todo := ["k09_the_unwritten_crown"]
+	while not todo.is_empty():
+		var q: String = todo.pop_back()
+		if not behind.has(q):
+			behind[q] = true
+			todo.append_array(all[q].requires)
+	var loose := all.keys().filter(func(q: String) -> bool: return not behind.has(q) and (all[q].category == "Main Story" or q.begins_with("k")))
+	check(behind.has("q001_poor_villagers_task") and loose.is_empty(), "the first quest leads to the last through every main quest (%d) %s" % [behind.size(), loose])
+	var wrong := soon.filter(func(q: String) -> bool: return all[q].requires.is_empty() or all[q].requires.any(func(r: String) -> bool: return not all.has(r) or int(all[r].level) > int(all[q].level)))
+	check(wrong.is_empty(), "every quest of the kingdom follows an earlier one %s" % [wrong])
+	check(all.keys().all(func(q: String) -> bool: return int(all[q].level) <= Progression.MAX_LEVEL) and int(all["k09_the_unwritten_crown"].level) == Progression.MAX_LEVEL and all["k09_the_unwritten_crown"].from == "King Edric", "and the last is for the king, at the highest level")
+	check(QuestManager.is_secret(&"k09_the_unwritten_crown") and not QuestManager.is_secret(&"k01_the_gates_of_valedorn"), "but how it ends is not told beforehand")
 	var card := QuestCard.card(&"q018_teeth_in_the_dark")
 	check(card.get_child_count() == 2, "an offer shows the goals and the reward")
 	card.free()
@@ -901,7 +915,7 @@ func _test_story() -> void:
 	for q: String in all:
 		var def: Dictionary = all[q]
 		if def.get("soon", false):
-			ch.level = 50
+			ch.level = Progression.MAX_LEVEL
 			check(not QuestManager.is_available(StringName(q)) and "Valedorn" in QuestManager.missing(StringName(q)), "%s waits for the kingdom" % def.name)
 			continue
 		if givers.get(q, "") != def.giver:
@@ -1624,19 +1638,19 @@ func _test_phase_four() -> void:
 	check(Progression.choose_specialization("ranger") and p.speed() > speed, "a path changes how you play")
 	check(not Progression.choose_specialization("sharpshooter"), "and is chosen once")
 	check(Looks.wear("wayfarer") and not Looks.wear("legend"), "a look opens with its level")
-	# a level 50 hero, then back
+	# a level 80 hero, then back
 	var before: Dictionary = ch.duplicate(true)
-	ch.level = 50
+	ch.level = 80
 	for id in ["fan_shot", "snare_trap", "tumbling_shot", "bursting_arrow", "steady_hands", "heartseeker", "storm_of_arrows"]:
-		check(Progression.learn(id), "level 50 learns %s" % id)
+		check(Progression.learn(id), "level 80 learns %s" % id)
 	check(not Progression.learn("hawk_eye") and p.ability(Player.ULTIMATE).id == "storm_of_arrows", "the other path stays closed, and the ultimate has its own key")
 	check(Progression.known_skills().size() == 9 and Progression.choose_signature("heartseeker"), "nine skills to choose keys for, one of them the signature")
 	var total := 0
 	for n in Progression.nodes().values():
 		total += int(n.max) - (1 if n.get("starting", false) else 0)
 	check(total > Progression.points_earned(), "nobody can fill the whole tree (%d nodes for %d points)" % [total, Progression.points_earned()])
-	InventoryManager.add_gold(1000)
-	check(Progression.reset_tree() and Progression.points() == 98 and InventoryManager.gold >= 0 and Progression.specialization().is_empty(), "starting over gives everything back")
+	InventoryManager.add_gold(1600)
+	check(Progression.reset_tree() and Progression.points() == 158 and InventoryManager.gold >= 0 and Progression.specialization().is_empty(), "starting over gives everything back")
 	InventoryManager.spend_gold(InventoryManager.gold)
 	check(not Progression.reset_tree(), "but it costs gold")
 	GameManager.character = before
@@ -1647,10 +1661,20 @@ func _test_phase_four() -> void:
 	Progression.migrate(veteran)
 	check(veteran.attributes.hp == 200 and veteran.attributes.defense == 12 and veteran.attributes.attack == 24 and veteran.tree == {"heavy_strike": 2, "whirlwind": 1}
 		and not veteran.has("allocated"), "an old save keeps its skills and gets its attribute points back")
-	ch.level = 50
+	ch.level = 80
 	ch.exp = 0
 	Progression.grant_exp(100000)
-	check(int(ch.level) == 50, "the level cap is 50")
+	check(int(ch.level) == 80, "the level cap is 80")
+	# the last upgrade waits for its level
+	ch.level = 59
+	var tree: Dictionary = ch.tree
+	ch.tree = {"quick_shot": 2, "arrow_rain": 3}
+	check(not Progression.learn("quick_shot") and "60" in Progression.refusal("quick_shot"), "a skill awakens at level 60")
+	var sleeping := Progression.ability_power("quick_shot")
+	ch.level = 60
+	check(Progression.learn("quick_shot") and Progression.is_awake("quick_shot") and is_equal_approx(Progression.ability_power("quick_shot") - sleeping, 0.25), "and is a quarter stronger then")
+	check(not Progression.learn("quick_shot"), "that is as strong as it gets")
+	ch.tree = tree
 	ch.level = 10
 	ch.exp = 0
 	world.hud.close_dialogue()
@@ -1756,7 +1780,7 @@ func _worth(item: Dictionary) -> float:
 func _test_craft_and_traits(p: Player) -> void:
 	var ch := GameManager.character
 	var kept: Dictionary = ch.duplicate(true)
-	ch.level = 50
+	ch.level = 80
 	ch.specialization = "archmage"
 	check(Equipment.refusal("the_first_spell") == "" and Equipment.refusal("the_book_without_a_name") == "Only for the Necromancer.", "a path's books are for that path only")
 	check(not Shop.can_craft("the_unwritten_crown"), "a legendary piece asks for rare things")
@@ -1880,6 +1904,11 @@ func _test_gear_and_shops() -> void:
 	var gold := InventoryManager.gold
 	var wares := Shop.stock("smith")
 	check(wares.size() == 24 and wares.has("leather_cap") and wares.all(func(id): return GameData.item(id).source == "smith"), "the smith sells his own plain pieces, set by set")
+	var his_level: int = GameManager.character.level
+	GameManager.character.level = 80
+	var here: Array = Shop.stock("smith") + Shop.craftable()
+	check(here.size() > 24 and here.all(func(id: String) -> bool: return int(GameData.item(id).level) <= 30), "Brannoc's work ends at level 30, the rest is Valedorn's")
+	GameManager.character.level = his_level
 	check(Shop.buy("leather_cap") and InventoryManager.gold == gold - Shop.buy_price("leather_cap"), "buying takes gold and fills the bag")
 	check(not Shop.buy("iron_book"), "what is too high for you is not sold to you")
 	var defence := Equipment.stat("magic_defense")
@@ -2502,9 +2531,9 @@ func _test_test_hero() -> void:
 		TestHero.take_path(path)
 		var here: Array = Progression.nodes().values().filter(func(n: Dictionary) -> bool: return n.kind != "stat" and n.get("path", path) == path)
 		var unknown := here.filter(func(n: Dictionary) -> bool: return Progression.tree_rank(n.id) == 0 and not Progression.knows(n.id)).map(func(n: Dictionary) -> String: return n.id)
-		check(Progression.level() == 50 and unknown.is_empty() and Progression.points() >= 0, "%s: level 50 with every skill %s, %d points over" % [path, str(unknown), Progression.points()])
+		check(Progression.level() == 80 and unknown.is_empty() and Progression.points() >= 0, "%s: level 80 with every skill %s, %d points over" % [path, str(unknown), Progression.points()])
 		check(not "" in Progression.loadout() and not Progression.waiting(), "nothing left to choose, its strongest skills on the keys %s" % str(Progression.loadout()))
-		check(Looks.current().level == 50 and Equipment.worn().size() == 8 and Equipment.worn().values().all(func(id: String) -> bool: return int(GameData.item(id).level) >= 22), "in the last look and the best gear %s" % str(Equipment.worn()))
+		check(Looks.current().level == 80 and Equipment.worn().size() == 8 and Equipment.worn().values().all(func(id: String) -> bool: return int(GameData.item(id).level) >= 22), "in the last look and the best gear %s" % str(Equipment.worn()))
 	var missing := []
 	for id: String in GameData.item_ids():
 		if GameData.item(id).type != "key" and InventoryManager.count(StringName(id)) == 0 and not id in Equipment.worn().values():
@@ -2654,7 +2683,7 @@ func _test_grown_looks() -> void:
 			GameManager.character = CharacterFactory.create("Test", GameData.hero_look(who), "mage", ["agile", "brave"])
 			GameManager.character.level = 19
 			Progression.choose_specialization(path)
-			var ids := [["archmage20", 20], ["sage", 30], ["sage50", 50]] if path == "archmage" else [["necromancer20", 20], ["sovereign", 30], ["sovereign50", 50]]
+			var ids := [["archmage20", 20], ["sage", 50], ["sage50", 80]] if path == "archmage" else [["necromancer20", 20], ["sovereign", 50], ["sovereign50", 80]]
 			for look: Array in ids:
 				var id: String = look[0]
 				GameManager.character.level = look[1] - 1
@@ -2674,9 +2703,9 @@ func _test_grown_looks() -> void:
 						if p.rig._swing_frame() != p.rig._goes(move, p.rig._swing_row) or at.y > -20.0 or at.y < -62.0 or absf(at.x) > 32.0 or (move == "throw" and way.x * at.x < 0.0):
 							wrong.append([way, spell, at])
 				check(p.rig.is_grown() and wrong.is_empty(), "every spell leaves the open hands %s" % [wrong])
-				check(p._look_auras[0].visible == (look[1] == 50), "only level 50 has an aura")
-			GameManager.character.level = 32
-			check(Looks.best().level == 30 and Looks.wear(ids[0][0]) and Looks.current().id == ids[0][0], "older clothes can be worn again")
+				check(p._look_auras[0].visible == (look[1] == 80), "only level 80 has an aura")
+			GameManager.character.level = 52
+			check(Looks.best().level == 50 and Looks.wear(ids[0][0]) and Looks.current().id == ids[0][0], "older clothes can be worn again")
 	p.rig._swing = -1.0
 	GameManager.character = kept
 	p.refresh_gear()
@@ -2692,7 +2721,7 @@ func _test_path_skills() -> void:
 	for e: Node2D in far:
 		e.set_physics_process(false)
 	var foes: Array[Enemy] = []
-	# a fresh hero of level 50 who knows the whole path, and foes that stand still
+	# a fresh hero of level 65 who knows the whole path, and foes that stand still
 	var ready := func(path: String, places: Array) -> void:
 		for e: Variant in foes:
 			if is_instance_valid(e):
@@ -2701,7 +2730,7 @@ func _test_path_skills() -> void:
 		for s: Skeleton in Skeleton.all(p):
 			s.queue_free()
 		GameManager.character = CharacterFactory.create("Test", GameData.hero_look("girl"), "mage", ["agile", "brave"])
-		while Progression.level() < 50:
+		while Progression.level() < 65:
 			Progression.grant_exp(Progression.exp_to_next(Progression.level()))
 		Progression.choose_specialization(path)
 		for n: Dictionary in Progression.skills().skills.mage:
@@ -2848,6 +2877,47 @@ func _test_path_skills() -> void:
 		s.life = 0.01
 	await _frames(150)
 	check(get_tree().get_nodes_in_group("skeletons").is_empty(), "until their time is over")
+
+	# awakened skills do more
+	for path in ["archmage", "necromancer"]:
+		ready.call(path, [])
+		await _frames(2)
+		var plain := [Skeleton.most(), Progression.ability_power("blink")]
+		while Progression.level() < Progression.MAX_LEVEL:
+			Progression.grant_exp(Progression.exp_to_next(Progression.level()))
+		for n: Dictionary in Progression.nodes().values():
+			if n.kind in ["skill", "ultimate"] and n.get("path", path) == path:
+				while Progression.learn(n.id):
+					pass
+		var asleep := Progression.nodes().values().filter(func(n: Dictionary) -> bool: return n.kind in ["skill", "ultimate"] and n.get("path", path) == path and not (Progression.is_awake(n.id) and Progression.awakening(n.id) != "")).map(func(n: Dictionary) -> String: return n.id)
+		check(asleep.is_empty() and is_equal_approx(Progression.ability_power("blink"), plain[1] + 0.55), "%s: at level 80 every skill can awaken, and each gains something new %s" % [path, asleep])
+		if path == "necromancer":
+			check(Skeleton.most() == plain[0] + 1, "a third knight climbs out")
+			WraithForm.take(p, 1.0)
+			check(p.buffs.wraith_form == 7.0, "the wraith stays for 7 seconds")
+			p.buffs.erase("wraith_form")
+		else:
+			var from := p.global_position
+			var leap := 0.0
+			for way in 8:  # something may stand in the way on one side
+				p.global_position = from
+				p.aim = Vector2.from_angle(way * TAU / 8.0)
+				SkillMoves.use(p, "blink")
+				leap = maxf(leap, p.global_position.distance_to(from))
+			p.global_position = from
+			check(is_equal_approx(leap, 210.0), "Blink carries farther (%d)" % leap)
+			PathMoves.use(p, "arcane_surge")
+			check(p.buffs.arcane_surge == 12.0, "Arcane Surge lasts 12 seconds")
+			p.buffs.erase("arcane_surge")
+
+	# clothes earned before the highest level was 80 stay in the wardrobe
+	GameManager.character = CharacterFactory.create("Test", GameData.hero_look("girl"), "mage", ["agile", "brave"])
+	GameManager.character.merge({"level": 34, "specialization": "archmage"}, true)
+	Looks.keep_old(GameManager.character)
+	check(not Looks.wear("sage"), "a new hero waits for the Astral Sage until level 50")
+	GameManager.character.erase("looks_kept")
+	Looks.keep_old(GameManager.character)
+	check(Looks.wear("sage") and not Looks.wear("sage50"), "an older hero of level 34 keeps it")
 
 	# a hero from before the paths had their own skills
 	var tree := {"chain_lightning": 2, "frozen_ring": 1, "mana_well": 1, "arcane_beam": 3, "starfall": 1, "blink": 1}

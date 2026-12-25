@@ -126,7 +126,8 @@
 "res://scenes/ui/menu_background.tscn",
 "res://scenes/ui/settings_menu.gd",
 "res://scenes/ui/settings_menu.tscn",
-"res://scripts/world/ground.gdshader"
+"res://scripts/world/ground.gdshader",
+"res://shaders/palette_swap.gdshader"
 ],
 "world": [
 "res://scripts/world/hd.gd",
@@ -165,7 +166,6 @@
 "res://scripts/character/character_rig.gd",
 "res://scripts/player/spellbook.gd",
 "res://scripts/world/chest.gd",
-"res://scripts/combat/skill_fx.gd",
 "res://scripts/world/gather_node.gd",
 "res://scripts/character/looks.gd",
 "res://scripts/ui/quest_card.gd",
@@ -190,6 +190,7 @@
 "res://scripts/combat/life_drain.gd",
 "res://scripts/combat/projectile.gd",
 "res://scripts/player/dead_gate.gd",
+"res://scripts/combat/skill_fx.gd",
 "res://scripts/combat/arcane_beam.gd",
 "res://scripts/combat/great_fx.gd",
 "res://scripts/combat/starfall.gd",
@@ -208,7 +209,6 @@
 "res://scripts/ui/tutorial.gd",
 "res://scripts/ui/game_hud.gd",
 "res://scenes/maps/greenfield/greenfield.gd",
-"res://shaders/palette_swap.gdshader",
 "res://scripts/enemies/pale.gdshader",
 "res://assets/ui/touch/stick_base.png",
 "res://assets/ui/touch/stick_knob.png",

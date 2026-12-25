@@ -11,7 +11,7 @@ From the game design document, Part XVIII. Each phase ends with a playable build
 | 5 | Map 1, Greenfield Forest: environment, tilesets, sub-areas, enemies, farming, gathering, treasure, quests, boss | **Done** (`phase-5`): larger map, goblins and guardians, ore, chests, nine quests and the Ancient Forest Beast |
 | 6 | Inventory and equipment: item database, slots, weapons, armour, accessories, loot, rarity, blacksmith, merchants | Mostly brought forward into Phase 5: bag, slots, visible gear, shop, forge |
 | 7 | Quests and dialogue: quest database, objectives, tracking, NPCs, dialogue choices, rewards, story flags | Greenfield's part done: 35 quests from level 1 to 30, five of them only after dark |
-| 8 | The kingdom of Valedorn: one big map for levels 30 to 50 with the city, the castle and five lands around it. Planned in `docs/KINGDOM_PLAN.md` | Planned |
+| 8 | The kingdom of Valedorn: one big map for levels 30 to 80 with the city, the castle and five lands around it. Planned in `docs/KINGDOM_PLAN.md` | Planned |
 | 9 | Day/night and the royal story: clock, NPC schedules, royal invitation and missions, prison escape, political choices | |
 | 10 | Maps 2–5 | Now part of the kingdom map (phase 8) |
 | 11 | Additional systems: crafting, housing, achievements, collections, fast travel, relationships | |
@@ -50,7 +50,7 @@ Asked for after Phase 2: better movement, a better overall look, and a big scrol
 
 ## Phase 4 notes
 
-- **Growth:** level cap 50; attribute points into STR, AGI, INT, VIT; an advanced ability at level 5; a specialisation at level 10; a skill point every second level (two upgrades per skill); mastery from use (Disciplined is 10% faster). The later milestones (15 to 50) come with the regions that need them.
+- **Growth:** level cap 80; attribute points into STR, AGI, INT, VIT; an advanced ability at level 5; a specialisation at level 10; a skill point every second level (two upgrades per skill); mastery from use (Disciplined is 10% faster). The later milestones (15 to 50) come with the regions that need them.
 - **Voices:** 23 lines in two voices from VARCO Sound text-to-speech (230 credits), later 61 more for the villagers, soldiers, Goblin Lord and gate watch (755 credits, listed in VOICE_LINES.md), on their own bus with a volume slider; music ducks under skill callouts.
 - **Polish:** screen shake and a short impact pause (both can be turned off), squash on hit, four sword-swing takes, and enemy attack raised about a quarter after checking hits-to-kill with `tests/balance.tscn`.
 - **Skills used:** game-feel, audio-design, godot-audio, rpg and game-ui-ux from gamedev-skills/awesome-gamedev-agent-skills (Apache-2.0).

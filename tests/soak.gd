@@ -17,7 +17,7 @@ func _ready() -> void:
 		GameManager.reset_state()
 		GameManager.character = CharacterFactory.create("Soak", _look(), cls, ["brave", "determined"])
 		CharacterFactory.grant_starting_kit()
-		while Progression.level() < 50:  # everything the tree can teach
+		while Progression.level() < Progression.MAX_LEVEL:  # everything the tree can teach
 			Progression.grant_exp(Progression.exp_to_next(Progression.level()))
 		var path := 0
 		_learn_all(path)

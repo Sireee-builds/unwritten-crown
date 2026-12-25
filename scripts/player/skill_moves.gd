@@ -120,7 +120,8 @@ static func use(p: Player, id: String) -> bool:
 		# --- mage
 		"blink":
 			SkillFx.flash(p._fx_parent(), at)
-			p.global_position = reachable(p, at + p.aim * 140.0, 140.0)
+			var far := 210.0 if Progression.is_awake("blink") else 140.0
+			p.global_position = reachable(p, at + p.aim * far, far)
 			p._invuln = maxf(p._invuln, 0.35)
 			SkillFx.flash(p._fx_parent(), p.global_position)
 			AudioManager.play_sfx(&"cast")

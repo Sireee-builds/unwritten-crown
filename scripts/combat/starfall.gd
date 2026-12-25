@@ -30,6 +30,7 @@ var gate := Vector2.ZERO
 
 var _t := 0.0
 var _sent := 0
+var _small := SMALL + (2 if Progression.is_awake("starfall") else 0)
 var _sky := []  # {at, size, shift, color}
 var _gate: Sprite2D
 var _sparks: Sparks
@@ -67,10 +68,10 @@ func _process(delta: float) -> void:
 	if _t >= OVER or not is_instance_valid(p):
 		queue_free()
 		return
-	while _sent < SMALL and _t >= FIRST + EVERY * _sent:
+	while _sent < _small and _t >= FIRST + EVERY * SMALL / _small * _sent:
 		_sent += 1
 		_send(_mark(), false)
-	if _sent == SMALL and _t >= BIG_LEAVES:
+	if _sent == _small and _t >= BIG_LEAVES:
 		_sent += 1
 		_send(_crowd(), true)
 	if _t < SHUTS and randf() < delta * 40.0:  # stardust drizzles out of the gate

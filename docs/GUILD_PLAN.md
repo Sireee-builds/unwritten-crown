@@ -54,7 +54,7 @@ You talk to them in the guild hall or ask the Guild Master. You can hire **one, 
 
 ## Your rank in the guild
 
-Ashbrook has no ranks. They begin when the Guild Master writes your name into the book (main quest at level 31). Contracts and defending the gates give **rank points**.
+Ashbrook has no ranks. They begin when the Guild Master writes your name into the book (main quest at level 33). Contracts and defending the gates give **rank points**.
 
 | Rank | Badge | How you get it | Extra health, mana, attack and defense | Also |
 |---|---|---|---|---|

@@ -9,6 +9,7 @@ const CURSE_WEAK := 0.3    # how much weaker the cursed strike
 const CURSE_HURTS := 0.25  # how much more every blow hurts them
 const FROZEN := 2.0
 const BURSTS := 5          # bodies that burst at once
+const BURSTS_AWAKE := 8
 const REACH := 200.0
 const BONE := Color(0.93, 0.89, 0.78)
 const VIOLET := Color(0.7, 0.36, 1.0)
@@ -124,7 +125,7 @@ static func bodies(p: Player) -> Array:
 	var aim := p._target_point()
 	var found := p.get_tree().get_nodes_in_group("enemies").filter(func(e: Enemy) -> bool: return e.is_body() and e.global_position.distance_to(p.global_position) < REACH + 20.0)
 	found.sort_custom(func(a: Enemy, b: Enemy) -> bool: return a.global_position.distance_squared_to(aim) < b.global_position.distance_squared_to(aim))
-	return found.slice(0, BURSTS)
+	return found.slice(0, BURSTS_AWAKE if Progression.is_awake("corpse_explosion") else BURSTS)
 
 
 # --- the Archmage --------------------------------------------------------------------
@@ -137,7 +138,7 @@ static func _chain(p: Player, pw: float) -> void:
 	var hand := p.palm()
 	if next == null:
 		Bolt.strike(p._fx_parent(), hand, p.global_position + Player.CHEST + p.aim * 104.0, 0.35)
-	while next != null and struck.size() < 4 + int(Progression.modifier("lightning_jumps")):
+	while next != null and struck.size() < 4 + int(Progression.modifier("lightning_jumps")) + (2 if Progression.is_awake("chain_lightning") else 0):
 		struck.append(next)
 		next = SkillMoves.nearest(p, struck.back().global_position, 130.0, struck)
 	AudioManager.play_sfx(&"ice")
@@ -176,15 +177,16 @@ static func _shock(p: Player, at: Vector2, count: int) -> void:
 static func _freeze(p: Player, pw: float) -> void:
 	var at := p.global_position
 	var ground := p.get_parent()
-	var caught := SkillMoves.around(p, at, 108.0)
+	var wide := 1.34 if Progression.is_awake("frozen_ring") else 1.0
+	var caught := SkillMoves.around(p, at, 108.0 * wide)
 	var frost := GreatFx.put(ground, "frost", at, FROZEN + 0.9)
 	frost.z_index = GreatFx.UNDER
-	frost.create_tween().tween_property(frost, "scale", Vector2.ONE * GreatFx.DOT * 1.75, 0.25).from(Vector2.ONE * GreatFx.DOT * 0.4).set_ease(Tween.EASE_OUT)
+	frost.create_tween().tween_property(frost, "scale", Vector2.ONE * GreatFx.DOT * 1.75 * wide, 0.25).from(Vector2.ONE * GreatFx.DOT * 0.4).set_ease(Tween.EASE_OUT)
 	Sparks.on(p._fx_parent()).ring(at, 18.0, 330.0, Color(0.93, 0.98, 1.0), 2.0, 0.35).ring(at, 10.0, 290.0, BLUE, 1.5, 0.35).spray(at, 40, 190.0, [ICE, Color.WHITE], 0.7)
 	for e: Enemy in caught:
 		IceSpire.grow(p, e, e.global_position, 1.0, at.distance_to(e.global_position) / 420.0)
 	for i in 9:  # and some that stand empty, so that the ring closes
-		var spot := at + Vector2.from_angle(TAU * i / 9.0 + 0.3) * Vector2(80, 54) * randf_range(0.88, 1.06)
+		var spot := at + Vector2.from_angle(TAU * i / 9.0 + 0.3) * Vector2(80, 54) * wide * randf_range(0.88, 1.06)
 		if not caught.any(func(e: Enemy) -> bool: return e.global_position.distance_to(spot) < 26.0):
 			IceSpire.grow(p, null, spot, randf_range(0.5, 0.72), 0.17 + randf() * 0.06)
 	for e: Enemy in caught:
@@ -199,7 +201,7 @@ static func _freeze(p: Player, pw: float) -> void:
 
 
 static func _surge(p: Player) -> void:
-	p._buff("arcane_surge", 8.0)
+	p._buff("arcane_surge", 12.0 if Progression.is_awake("arcane_surge") else 8.0)
 	SurgeAura.wear(p)
 	GreatFx.put(p.get_parent(), "star_circle", p.global_position, 1.3).z_index = GreatFx.UNDER
 	GreatFx.glow(p.world, p.global_position, Color(0.55, 0.62, 1.0), 1.8, 1.0, 0.1, 1.2)
@@ -210,19 +212,20 @@ static func _surge(p: Player) -> void:
 static func _wall(p: Player, pw: float) -> void:
 	var at := SkillMoves.reachable(p, p._target_point(), 170.0)
 	var ground := p.get_parent()
-	var wall := GreatFx.put(ground, "fire_wall", at, 5.0, 126.0)
+	var more := 2.0 if Progression.is_awake("wall_of_fire") else 0.0  # seconds
+	var wall := GreatFx.put(ground, "fire_wall", at, 5.0 + more, 126.0)
 	wall._shuts = true
 	for i in 5:  # more flames between them
-		var fire := GreatFx.put(ground, "meteor_fire", at + Vector2(-38 + 19 * i, -2.0 - 2.0 * (i % 2)), 4.6, 66.0)
+		var fire := GreatFx.put(ground, "meteor_fire", at + Vector2(-38 + 19 * i, -2.0 - 2.0 * (i % 2)), 4.6 + more, 66.0)
 		fire._t = randf() * 0.4
-	var burning := SkillMoves.area(p, at + Vector2(-60, 0), 21.0, 4.8, 0.5, Color.WHITE, func(a: SkillArea) -> void:
+	var burning := SkillMoves.area(p, at + Vector2(-60, 0), 21.0, 4.8 + more, 0.5, Color.WHITE, func(a: SkillArea) -> void:
 		for e in a.enemies():
 			p.deal(e, 0.6 * pw, {"burn": 2, "knockback": 20.0})
 		Sparks.on(p._fx_parent()).spray(at + Vector2(randf_range(-50, 50), -14), 9, 26.0, [GOLD, EMBER, BLUE], 1.0, 60.0))
 	burning.line = Vector2(120, 0)
 	burning.visible = false
 	burning._next = 0.3
-	GreatFx.glow(p.world, at, Color(1.0, 0.55, 0.22), 2.4, 1.0, 0.3, 5.0)
+	GreatFx.glow(p.world, at, Color(1.0, 0.55, 0.22), 2.4, 1.0, 0.3, 5.0 + more)
 	Sparks.on(p._fx_parent()).spray(at, 60, 150.0, [GOLD, EMBER, EARTH], 0.9, 110.0, 260.0, 1.0, 0.2)
 	SkillMoves.shake(p, 0.5)
 	AudioManager.play_sfx(&"fire")
@@ -260,6 +263,13 @@ static func _spear(p: Player, pw: float) -> void:
 			Sparks.on(air).spray(at, 22, 140.0, [BONE, VIOLET, BONE], 0.8, 40.0, 220.0, 1.4)
 			SkillMoves.shake(p, 0.3))
 		spear.finished.connect(func(at: Vector2) -> void: GreatFx.put(air, "bone_shards", at))
+		if Progression.is_awake("bone_spear"):  # two smaller ones beside it
+			for turn: float in [-0.2, 0.2]:
+				var small := p.shoot("spear", p.aim.rotated(turn), 0.0, {"knockback": 40.0})
+				small.data.mult = 0.9 * pw
+				small._sprite.scale *= 0.66
+				small.pierce = true
+				small.max_range = 320.0
 		GreatFx.glow(p.world, p.global_position, Color(0.7, 0.45, 1.0), 1.0, 0.8, 0.03, 0.4)
 		AudioManager.play_sfx(&"bow")
 		AudioManager.play_swing())

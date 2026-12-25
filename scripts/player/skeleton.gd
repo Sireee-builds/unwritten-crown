@@ -59,7 +59,7 @@ static func knights(p: Player) -> Array:
 
 
 static func most() -> int:
-	return COUNT + int(Progression.modifier("summon_count"))
+	return COUNT + int(Progression.modifier("summon_count")) + (1 if Progression.is_awake("raise_skeleton") else 0)
 
 
 ## Raise Skeleton: those from before crumble, and new ones climb out in front of the hero.

@@ -636,6 +636,8 @@ func _release(a: Dictionary, movement: String) -> void:
 
 ## What a skill does. `wait` is the time until its blow lands.
 func _unleash(a: Dictionary, wait: float) -> void:
+	if Progression.is_awake(a.id):
+		SkillFx.awakened(self, CAST_TINT.get(a.id, CAST_TINT.basic))
 	match String(a.id):
 		"heavy_strike":
 			if wait > 0.0:
@@ -666,14 +668,16 @@ func _unleash(a: Dictionary, wait: float) -> void:
 		"firebolt":
 			var f := shoot("fire", aim, 1.6, {"burn": 3})
 			f.radius = 9.0
+			f.pierce = Progression.is_awake("firebolt")
 			AudioManager.play_sfx(&"fire")
 		"ice_shard":
 			_ice_burst()
 		"mana_shield":
-			_buff("mana_shield", 5.0)
+			var holds := 8.0 if Progression.is_awake("mana_shield") else 5.0
+			_buff("mana_shield", holds)
 			if _bubble != null and is_instance_valid(_bubble):
 				_bubble.queue_free()
-			_bubble = SkillFx.bubble(self, 5.0)
+			_bubble = SkillFx.bubble(self, holds)
 		"shadow_strike":
 			_shadow_strike()
 		"quickstep":
@@ -932,10 +936,11 @@ func _ice_burst() -> void:
 	if world != null and use_test_input == false:
 		var m := _pointer()
 		target = global_position + (m - global_position).limit_length(220.0)
+	var wide := 1.34 if Progression.is_awake("ice_shard") else 1.0
 	for e in get_tree().get_nodes_in_group("enemies"):
-		if e.is_alive() and e.global_position.distance_to(target) < 56.0 + e.radius:
+		if e.is_alive() and e.global_position.distance_to(target) < 56.0 * wide + e.radius:
 			deal(e, 1.1 * _power, {"slow": 3.0})
-	SkillFx.ice(_fx_parent(), target)
+	SkillFx.ice(_fx_parent(), target, wide)
 	AudioManager.play_sfx(&"ice")
 
 

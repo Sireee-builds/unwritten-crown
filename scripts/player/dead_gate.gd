@@ -56,8 +56,9 @@ func _ready() -> void:
 	var many := KNIGHTS + int(Progression.modifier("summon_count"))
 	for i in many:
 		SkillMoves.later(hero, 1.15 + 0.22 * i, func() -> void: _call(hero, at + Vector2(randf_range(-5, 5), 6.0), power, i, "knight", Vector2(way.x * 60.0, 26.0 + (i - (many - 1) / 2.0) * 22.0)))
-	for i in 2:
-		var beside: Vector2 = at + (Vector2(-22.0 * side, 46.0) if i == 0 else Vector2(62.0 * side, 14.0))  # never on top of the hero
+	var beds := [Vector2(-22.0 * side, 46.0), Vector2(62.0 * side, 14.0), Vector2(24.0 * side, -34.0)]  # never on top of the hero
+	for i in (3 if Progression.is_awake("army_of_the_dead") else 2):
+		var beside: Vector2 = at + beds[i]
 		SkillMoves.later(hero, 1.5 + 0.35 * i, func() -> void: _call(hero, SkillMoves.reachable(hero, beside, 170.0), power, i, "lich"))
 	SkillMoves.later(hero, 2.2, func() -> void: _call(hero, SkillMoves.reachable(hero, at + way * 62.0 + Vector2(0, 30), 190.0), power, 0, "colossus"))
 

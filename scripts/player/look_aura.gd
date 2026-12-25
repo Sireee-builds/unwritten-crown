@@ -1,6 +1,6 @@
 class_name LookAura
 extends Node2D
-## What surrounds a hero in the clothes of level 50: slow stars for the
+## What surrounds a hero in the clothes of level 80: slow stars for the
 ## Celestial King or Queen, ghost fire for the Soul Emperor or Empress. Drawn by code, half
 ## of it behind the hero and half in front.
 

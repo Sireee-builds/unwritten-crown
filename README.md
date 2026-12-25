@@ -90,7 +90,7 @@ python3 tools/pack_vercel.py build/web build/vercel
 python3 tools/deploy_vercel.py build/vercel unwrittencrown
 ```
 
-The test link, where every new hero starts at level 50 with every item, is the same
+The test link, where every new hero starts at level 80 with every item, is the same
 game with one switch in the page (its saves are its own):
 
 ```bash

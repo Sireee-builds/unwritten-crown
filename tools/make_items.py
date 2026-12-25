@@ -3,8 +3,8 @@ for people. The icons are assets/ui/icons/item/<id>.png; what is on each one is
 the "art" text here (python3 tools/make_items.py --art prints them as JSON).
 
 Equipment comes in five tiers. Three sources, from weak to strong:
-  smith   sold by Brannoc: plain, about 60% of the strength
-  craft   made by Brannoc from materials, or found: full strength and a trait
+  smith   sold by Brannoc, above level 30 in Valedorn: plain, about 60% of the strength
+  craft   made by Brannoc (above level 30 in Valedorn) from materials, or found: full strength and a trait
   boss    dropped by one named creature: a little stronger still
 """
 import json
@@ -14,6 +14,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 items = {}
 SLOTS = {"book": "Spellbook", "hood": "Hood", "robe": "Robe", "gloves": "Gloves", "boots": "Boots", "ring": "Ring", "necklace": "Necklace", "bracelet": "Bracelet"}
+KINGDOM_PRICE = 1.5  # everything costs more in Valedorn, where pieces above level 30 are sold and made
 QUALITY = {"smith": 0.6, "craft": 1.0, "boss": 1.1}
 WORTH = {"book": 1.5, "robe": 1.3, "ring": 1.0, "necklace": 1.0}  # others 0.9
 
@@ -38,11 +39,19 @@ def strength(slot, level, q):
     }[slot]()
 
 
+def level80(level):
+    """Kingdom pieces were first planned for levels 30 to 50; the kingdom goes to 80."""
+    return level if level <= 30 else int(30 + 2.5 * (level - 30) + 0.5)
+
+
 def gear(id, name, slot, level, rarity, source, description, art, trait="", mods=None, stats=None, path=None, boss=None, later=False):
+    level = level80(level)
     base = strength(slot, level, QUALITY[source])
     for k, v in (stats or {}).items():
         base[k] = base.get(k, 0) + v
     price = (15 + 0.48 * level * level) * WORTH.get(slot, 0.9) * (1.0 if source == "smith" else 1.6)
+    if level > 30:
+        price *= KINGDOM_PRICE
     price = int(round(price / 5.0) * 5) if price > 40 else int(round(price))
     extra = dict(slot=slot, level=level, rarity=rarity, source=source, stats=base)
     if trait:
@@ -53,6 +62,8 @@ def gear(id, name, slot, level, rarity, source, description, art, trait="", mods
         extra["path"] = path
     if boss:
         extra["boss"] = boss
+    if level > 30 and not boss:
+        extra["where"] = "valedorn"
     if later:
         extra["later"] = True  # the trait waits for a skill still to come
     if source == "craft" and rarity != "common":
@@ -153,7 +164,7 @@ LINE = [
       ("Move 5% faster", {"speed_bonus": 0.05}), ("+18% critical damage", {"crit_damage_bonus": 0.18}), ("Slowly restores health outside of fights", {"regen": 0.008}), ("Skills cost 7% less mana", {"mana_cost": 0.07})]),
 ]
 SAY = ["Brannoc's own work: plain, sound, and paid for.", "Brannoc's own work. It will not let you down, and it will not surprise you.", "Brannoc's better work. He knocks on the steel twice for luck.",
-       "Brannoc's best silver. He only makes one at a time.", "Brannoc says it is too fine for Ashbrook. He is right."]
+       "Made in Valedorn, and stamped with the city's tree.", "Made for the court of Valedorn. The price was made for the court, too."]
 for step, (rarity, pieces, traits) in enumerate(LINE):
     for slot, (id, name, level, art), t in zip(SLOTS, pieces, traits):
         gear(id, name, slot, level, rarity, "smith", SAY[step], art, *(t or ("", None)))
@@ -233,12 +244,14 @@ NAMES = {"magic_attack": "magic", "defense": "defence", "magic_defense": "magic 
 def numbers(i):
     return ", ".join("+%d %s" % (v, NAMES.get(k, k)) for k, v in i["stats"].items())
 out = ["# Equipment and items", "", "Made by `tools/make_items.py`. %d pieces of equipment and %d items." % (sum(i["type"] == "gear" for i in items.values()), sum(i["type"] != "gear" for i in items.values())), "",
-       "A piece cannot be worn below its level. Brannoc's own work is bought with gold and is about 60% as strong as what is found, crafted or dropped at the same level.", ""]
-for title, source in (("Sold by Brannoc", "smith"), ("Found, or crafted by Brannoc", "craft"), ("From one creature only", "boss")):
-    out += ["## " + title, "", "| Level | Tier | Kind | Name | Strength | Trait |", "|---|---|---|---|---|---|"]
-    for i in sorted((i for i in items.values() if i.get("source") == source), key=lambda i: i["level"]):
+       "A piece cannot be worn below its level. Brannoc works up to level 30; everything above it is sold and made in Valedorn, for half as much again. What a smith sells is bought with gold and is about 60% as strong as what is found, crafted or dropped at the same level.", ""]
+KIN = lambda i: i.get("where") == "valedorn"
+for title, source, there in (("Sold by Brannoc", "smith", False), ("Found, or crafted by Brannoc", "craft", False), ("Sold in Valedorn", "smith", True),
+                             ("Found, or crafted in Valedorn", "craft", True), ("From one creature only", "boss", False)):
+    out += ["## " + title, "", "| Level | Tier | Kind | Name | Strength | Trait | Price |", "|---|---|---|---|---|---|---|"]
+    for i in sorted((i for i in items.values() if i.get("source") == source and KIN(i) == there), key=lambda i: i["level"]):
         who = " (%s)" % i["path"].capitalize() if "path" in i else " (%s)" % i["boss"] if "boss" in i else ""
-        out.append("| %d | %s | %s | %s%s | %s | %s%s |" % (i["level"], i["rarity"].capitalize(), SLOTS[i["slot"]], i["name"], who, numbers(i), i.get("trait", "–"), " *(waits for that skill)*" if i.get("later") else ""))
+        out.append("| %d | %s | %s | %s%s | %s | %s%s | %s |" % (i["level"], i["rarity"].capitalize(), SLOTS[i["slot"]], i["name"], who, numbers(i), i.get("trait", "–"), " *(waits for that skill)*" if i.get("later") else "", i["price"]))
     out.append("")
 out += ["## Other items", "", "| Name | Kind | From level | Price |", "|---|---|---|---|"] + ["| %s | %s | %d | %d |" % (i["name"], i["type"], i.get("level", 1), i["price"]) for i in items.values() if i["type"] != "gear"] + [""]
 with open(os.path.join(ROOT, "docs", "ITEMS.md"), "w") as f:

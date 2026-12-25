@@ -16,7 +16,7 @@ def main(src, out):
     html = html.replace("</title>\n", '</title>\n\t\t<meta name="robots" content="noindex">\n')
     switch = "window.testHero = { level: 0 };"
     assert html.count(switch) == 1
-    html = html.replace(switch, "window.testHero = { level: 50 };")
+    html = html.replace(switch, "window.testHero = { level: 80 };")
     open(page, "w").write(html)
 
 

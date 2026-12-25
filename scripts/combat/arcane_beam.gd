@@ -24,6 +24,7 @@ var _from := Vector2.ZERO
 var _way := Vector2.RIGHT
 var _blows := 0
 var _on := 0.0
+var _wide := 2.0 if Progression.is_awake("arcane_beam") else 1.0
 var _lens: Array[Sprite2D] = []
 var _sparks: Sparks
 
@@ -68,7 +69,7 @@ func _process(delta: float) -> void:
 	for i in LENSES.size():
 		var up := clampf((_t - 0.1 * i) / 0.22, 0.0, 1.0) * ends
 		_lens[i].position.x = LENSES[i][0]
-		_lens[i].scale = Vector2.ONE * GreatFx.DOT * LENSES[i][1] * (0.5 + 0.5 * up) * (1.0 + 0.03 * sin(_t * 17.0 + i)) if up > 0.0 else Vector2.ZERO
+		_lens[i].scale = Vector2.ONE * GreatFx.DOT * LENSES[i][1] * lerpf(1.0, _wide, 0.5) * (0.5 + 0.5 * up) * (1.0 + 0.03 * sin(_t * 17.0 + i)) if up > 0.0 else Vector2.ZERO
 		_lens[i].modulate.a = up
 	if _t < OPENS:  # light gathers
 		for i in 2:
@@ -95,7 +96,7 @@ func _burn() -> void:
 	for e: Enemy in get_tree().get_nodes_in_group("enemies"):
 		var chest := e.global_position + Vector2(0, -12)
 		var at := Geometry2D.get_closest_point_to_segment(chest, position, end)
-		if e.is_alive() and at.distance_to(chest) < HALF + e.radius:
+		if e.is_alive() and at.distance_to(chest) < HALF * _wide + e.radius:
 			_p.deal(e, 0.3 * _power, {"knockback": 6.0})
 			_sparks.spray(at, 9, 125.0, [PathMoves.GOLD, PathMoves.BLUE, Color.WHITE], 0.4)
 			if not e.is_alive():
@@ -122,7 +123,7 @@ func _draw() -> void:
 		var x := 0.0
 		while x <= LONG:
 			var wave := (sin(x * 0.18 - _t * 34.0) + 1.3 * sin(x * 0.074 - _t * 21.0) + 0.55 * sin(x * 0.42 - _t * 52.0)) * k
-			var r: float = HALF * k * clampf(x / 13.0, 0.25, 1.0) * clampf((LONG - x) / 26.0, 0.0, 1.0) * layer[0]
+			var r: float = HALF * _wide * k * clampf(x / 13.0, 0.25, 1.0) * clampf((LONG - x) / 26.0, 0.0, 1.0) * layer[0]
 			top.append(Vector2(x, -r - 0.1 + wave * 0.35))
 			low.append(Vector2(x, r + 0.1 + wave * 0.35))
 			x += 5.0
@@ -131,7 +132,7 @@ func _draw() -> void:
 		draw_colored_polygon(top, layer[1])
 	for i in 7:  # streaks that race along
 		var x := fmod(_t * 420.0 + i * 41.0, LONG - 24.0)
-		var y := HALF * 0.6 * sin(i * 2.4) * k
+		var y := HALF * _wide * 0.6 * sin(i * 2.4) * k
 		draw_line(Vector2(x, y), Vector2(x + 14.0, y), Color(0.86, 0.95, 1.0), 1.0)
 	for i in 6:  # and golden letters
 		var at := Vector2(fmod(_t * 215.0 + i * 41.5, LONG - 16.0), sin(i * 2.1) * 3.0 * k - 3.5)

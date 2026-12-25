@@ -67,13 +67,13 @@ About **ten times** Greenfield: each land is about two Greenfields, and the city
 
 | Land | Level | Mini-boss | Boss |
 |---|---|---|---|
-| Royal Fields | 30–34 | The Toll Master (33) | **Bandit Captain (34)** |
-| Ironridge | 34–38 | Ironridge Captain (37) | **Ironhide Troll Chief (38)** |
-| Shadowfen | 38–42 | Cursed Guardian (41) | **The Swamp Wraith (42)** |
-| The Scorchlands | 42–46 | Flame Demon (45) | **The Flame Tyrant (46)** |
-| The Forgotten Crownlands | 46–50 | none, only the boss | **The Forgotten King (50)** |
+| Royal Fields | 30–40 | The Toll Master (38) | **Bandit Captain (40)** |
+| Ironridge | 40–50 | Ironridge Captain (48) | **Ironhide Troll Chief (50)** |
+| Shadowfen | 50–60 | Cursed Guardian (58) | **The Swamp Wraith (60)** |
+| The Scorchlands | 60–70 | Flame Demon (68) | **The Flame Tyrant (70)** |
+| The Forgotten Crownlands | 70–80 | none, only the boss | **The Forgotten King (80)** |
 
-There are monsters for every level from 30 to 50, with no gap. A land does not grow with you: go in too early and it is hard, come back later and it is easy.
+There are monsters for every level from 30 to 80, with no gap. A land does not grow with you: go in too early and it is hard, come back later and it is easy.
 
 Their strength is measured from your hero's real numbers in the game at those levels:
 
@@ -88,7 +88,7 @@ Their strength is measured from your hero's real numbers in the game at those le
 
 These numbers are a start and get tuned when you play it.
 
-### Royal Fields, level 30–34
+### Royal Fields, level 30–40
 
 Gold wheat, stone bridges, windmills. Bandits rob the king's harvest. Lies west, on the road from Ashbrook.
 
@@ -96,15 +96,15 @@ Gold wheat, stone bridges, windmills. Bandits rob the king's harvest. Lies west,
 
 | No. | Monster | Level | Kind | Health | One hit takes | What it does |
 |---|---|---|---|---|---|---|
-| RF-M1 | Field Hound | 30–31 | Quick, weak | 770–790 | 44–45 | Runs in packs |
-| RF-M2 | Bandit | 30–32 | Normal | 1,150–1,210 | 57–59 | Sword |
-| RF-M3 | Bandit Archer | 31–33 | From afar | 920–970 | 71–74 | Keeps its distance |
-| RF-M4 | Bandit Brute | 32–34 | Slow, strong | 1,750–1,840 | 79–82 | Big hammer |
-| RF-M5 | Cursed Scarecrow | 32–34 | Normal | 1,210–1,280 | 59–62 | Only at night |
-| RF-M6 | **The Toll Master** | 33 | Mini-boss | 6,220 | 101 | At the bridge |
-| RF-M7 | **Bandit Captain** | 34 | BOSS | 22,700 | 137 | Blade rush, fan of knives, calls his men, fights faster when hurt |
+| RF-M1 | Field Hound | 30–33 | Quick, weak | 690–770 | 38–43 | Runs in packs |
+| RF-M2 | Bandit | 30–35 | Normal | 1,040–1,230 | 49–58 | Sword |
+| RF-M3 | Bandit Archer | 33–38 | From afar | 900–1,050 | 67–78 | Keeps its distance |
+| RF-M4 | Bandit Brute | 35–40 | Slow, strong | 1,780–2,060 | 78–90 | Big hammer |
+| RF-M5 | Cursed Scarecrow | 35–40 | Normal | 1,230–1,420 | 58–67 | Only at night |
+| RF-M6 | **The Toll Master** | 38 | Mini-boss | 6,730 | 106 | At the bridge |
+| RF-M7 | **Bandit Captain** | 40 | BOSS | 25,290 | 149 | Blade rush, fan of knives, calls his men, fights faster when hurt |
 
-### Ironridge, level 34–38
+### Ironridge, level 40–50
 
 Grey cliffs, old mines, and snow at the top. Lies east.
 
@@ -112,15 +112,15 @@ Grey cliffs, old mines, and snow at the top. Lies east.
 
 | No. | Monster | Level | Kind | Health | One hit takes | What it does |
 |---|---|---|---|---|---|---|
-| IR-M1 | Rock Beetle | 34–35 | Slow, strong | 1,840–1,890 | 82–84 | Hard shell |
-| IR-M2 | Mountain Wolf | 34–36 | Quick, weak | 850–890 | 48–50 | Runs in packs |
-| IR-M3 | Orc Fighter | 35–37 | Normal | 1,310–1,370 | 63–65 | Axe |
-| IR-M4 | Orc Shaman | 36–37 | From afar | 1,040–1,070 | 78–79 | Heals other orcs |
-| IR-M5 | Mountain Troll | 36–38 | Slow, strong | 1,940–2,030 | 85–88 | Throws rocks |
-| IR-M6 | **Ironridge Captain** | 37 | Mini-boss | 6,870 | 108 | In the orc camp |
-| IR-M7 | **Ironhide Troll Chief** | 38 | BOSS | 24,980 | 147 | Heavy smash, rock throw, ground quake, enrage |
+| IR-M1 | Rock Beetle | 40–43 | Slow, strong | 2,060–2,220 | 90–97 | Hard shell |
+| IR-M2 | Mountain Wolf | 40–45 | Quick, weak | 950–1,080 | 52–59 | Runs in packs |
+| IR-M3 | Orc Fighter | 43–48 | Normal | 1,540–1,730 | 73–82 | Axe |
+| IR-M4 | Orc Shaman | 45–48 | From afar | 1,260–1,340 | 93–100 | Heals other orcs |
+| IR-M5 | Mountain Troll | 45–50 | Slow, strong | 2,330–2,610 | 102–114 | Throws rocks |
+| IR-M6 | **Ironridge Captain** | 48 | Mini-boss | 8,640 | 136 | In the orc camp |
+| IR-M7 | **Ironhide Troll Chief** | 50 | BOSS | 32,090 | 189 | Heavy smash, rock throw, ground quake, enrage |
 
-### Shadowfen, level 38–42
+### Shadowfen, level 50–60
 
 Green fog, black water, graves and sunken temples. Lies south.
 
@@ -128,15 +128,15 @@ Green fog, black water, graves and sunken temples. Lies south.
 
 | No. | Monster | Level | Kind | Health | One hit takes | What it does |
 |---|---|---|---|---|---|---|
-| SF-M1 | Swamp Leech | 38–39 | Quick, weak | 940–960 | 51–52 | Poison bite |
-| SF-M2 | Cursed Crow | 38–40 | Quick, weak | 940–980 | 51–53 | Dives from above |
-| SF-M3 | Skeleton Warrior | 39–41 | Normal | 1,440–1,500 | 67–70 | Different from your own skeletons |
-| SF-M4 | Undead Knight | 40–42 | Slow, strong | 2,120–2,220 | 91–94 | Shield and sword |
-| SF-M5 | Shadow Assassin | 41–42 | From afar | 1,170–1,190 | 85–86 | Vanishes, strikes from behind |
-| SF-M6 | **Cursed Guardian** | 41 | Mini-boss | 7,510 | 116 | Before the temple |
-| SF-M7 | **The Swamp Wraith** | 42 | BOSS | 27,260 | 157 | Spectral slash, dark blast, raises the dead, teleports, curse field |
+| SF-M1 | Swamp Leech | 50–53 | Quick, weak | 1,200–1,280 | 66–70 | Poison bite |
+| SF-M2 | Cursed Crow | 50–55 | Quick, weak | 1,200–1,330 | 66–73 | Dives from above |
+| SF-M3 | Skeleton Warrior | 53–58 | Normal | 1,920–2,110 | 91–99 | Different from your own skeletons |
+| SF-M4 | Undead Knight | 55–60 | Slow, strong | 2,880–3,160 | 125–137 | Shield and sword |
+| SF-M5 | Shadow Assassin | 58–60 | From afar | 1,640–1,700 | 122–126 | Vanishes, strikes from behind |
+| SF-M6 | **Cursed Guardian** | 58 | Mini-boss | 10,560 | 166 | Before the temple |
+| SF-M7 | **The Swamp Wraith** | 60 | BOSS | 38,890 | 229 | Spectral slash, dark blast, raises the dead, teleports, curse field |
 
-### The Scorchlands, level 42–46
+### The Scorchlands, level 60–70
 
 Black rock, rivers of lava and burnt fortresses. Lies north.
 
@@ -144,15 +144,15 @@ Black rock, rivers of lava and burnt fortresses. Lies north.
 
 | No. | Monster | Level | Kind | Health | One hit takes | What it does |
 |---|---|---|---|---|---|---|
-| AF-M1 | Ember Slime | 42–43 | Quick, weak | 1,020–1,040 | 55–56 | Bursts when it dies |
-| AF-M2 | Fire Wolf | 42–44 | Quick, weak | 1,020–1,070 | 55–57 | Leaves fire behind |
-| AF-M3 | Ashen Bandit | 43–45 | Normal | 1,570–1,630 | 72–74 | Burning blade |
-| AF-M4 | Lava Golem | 44–46 | Slow, strong | 2,310–2,400 | 97–100 | Very tough |
-| AF-M5 | Infernal Knight | 45–46 | Slow, strong | 2,350–2,400 | 99–100 | Greatsword |
-| AF-M6 | **Flame Demon** | 45 | Mini-boss | 8,150 | 124 | On the battlefield |
-| AF-M7 | **The Flame Tyrant** | 46 | BOSS | 29,550 | 167 | Flame burst, lava wave, meteors, calls demons, three stages |
+| AF-M1 | Ember Slime | 60–63 | Quick, weak | 1,460–1,530 | 80–84 | Bursts when it dies |
+| AF-M2 | Fire Wolf | 60–65 | Quick, weak | 1,460–1,590 | 80–87 | Leaves fire behind |
+| AF-M3 | Ashen Bandit | 63–68 | Normal | 2,300–2,490 | 108–117 | Burning blade |
+| AF-M4 | Lava Golem | 65–70 | Slow, strong | 3,440–3,710 | 149–161 | Very tough |
+| AF-M5 | Infernal Knight | 68–70 | Slow, strong | 3,600–3,710 | 157–161 | Greatsword |
+| AF-M6 | **Flame Demon** | 68 | Mini-boss | 12,470 | 196 | On the battlefield |
+| AF-M7 | **The Flame Tyrant** | 70 | BOSS | 45,690 | 269 | Flame burst, lava wave, meteors, calls demons, three stages |
 
-### The Forgotten Crownlands, level 46–50
+### The Forgotten Crownlands, level 70–80
 
 White ruins, broken statues and purple light. Lies south-east, opened by the story.
 
@@ -160,12 +160,12 @@ White ruins, broken statues and purple light. Lies south-east, opened by the sto
 
 | No. | Monster | Level | Kind | Health | One hit takes | What it does |
 |---|---|---|---|---|---|---|
-| FC-M1 | Ancient Guardian | 46–47 | Slow, strong | 2,400–2,450 | 100–102 | Living statue |
-| FC-M2 | Corrupted Knight | 46–48 | Normal | 1,660–1,730 | 75–78 | Spear |
-| FC-M3 | Abyssal Beast | 47–49 | Slow, strong | 2,450–2,540 | 102–105 | Leaps |
-| FC-M4 | Fallen Champion | 48–50 | Normal | 1,730–1,790 | 78–80 | Uses your own tricks: dodges and blocks |
-| FC-M5 | Royal Executioner | 49–50 | Slow, strong | 2,540–2,590 | 105–107 | Huge axe |
-| FC-M6 | **The Forgotten King** | 50 | BOSS | 31,830 | 178 | Royal execution, shockwave, calls shadows, King's Judgment, three stages |
+| FC-M1 | Ancient Guardian | 70–73 | Slow, strong | 3,710–3,880 | 161–168 | Living statue |
+| FC-M2 | Corrupted Knight | 70–75 | Normal | 2,570–2,760 | 121–130 | Spear |
+| FC-M3 | Abyssal Beast | 73–78 | Slow, strong | 3,880–4,150 | 168–180 | Leaps |
+| FC-M4 | Fallen Champion | 75–80 | Normal | 2,760–2,950 | 130–139 | Uses your own tricks: dodges and blocks |
+| FC-M5 | Royal Executioner | 78–80 | Slow, strong | 4,150–4,260 | 180–185 | Huge axe |
+| FC-M6 | **The Forgotten King** | 80 | BOSS | 52,490 | 309 | Royal execution, shockwave, calls shadows, King's Judgment, three stages |
 
 ## Painted by Codex: 199
 
@@ -209,7 +209,7 @@ What the pictures still to paint show is in `docs/CODEX_ASSETS_PROMPT_7.md`. ✓
 | SF-06 | Hooded statue ✓ |
 | SF-08 | Witch's hut ✓ |
 
-### Props for the Scorchlands: 5
+### Props for The Scorchlands: 5
 
 | No. | What |
 |---|---|
@@ -825,4 +825,4 @@ The same picture can serve in more than one land; then it is counted in each. A 
 | 185 | Deep water | `water_deep` |
 | 186 | Shallow water | `water_shallow` |
 
-All 96 pieces of gear up to level 50, all skills and all outfits are done as well.
+All 96 pieces of gear we have, all skills and all outfits are done as well.

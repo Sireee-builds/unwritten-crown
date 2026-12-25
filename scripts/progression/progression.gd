@@ -3,9 +3,9 @@ extends RefCounted
 ## EXP, levels and the skill tree, applied to GameManager.character.
 ##   EXP for next level = 100 x level x (1 + 0.08 x (level - 1))
 
-const MAX_LEVEL := 50
+const MAX_LEVEL := 80
 const SKILLS_PATH := "res://data/progression/skills.json"
-const MAX_RANK := 2            # upgrades after learning a skill
+const MAX_RANK := 2            # upgrades after learning a skill; the awakening comes on top
 const RANK_POWER := 0.15
 const RANK_COOLDOWN := 0.05
 const MASTERY_USES := 25       # uses per mastery step
@@ -92,7 +92,7 @@ static func nodes() -> Dictionary:
 	_nodes = {}
 	for a in GameData.get_class_data(_class()).get("abilities", []):
 		var n: Dictionary = a.duplicate()
-		n.merge({"kind": "skill", "level": 1, "starting": true, "max": 1 + MAX_RANK, "needs": []})
+		n.merge({"kind": "skill", "level": 1, "starting": true, "max": 2 + MAX_RANK, "needs": []})
 		_nodes[n.id] = n
 	var before: Array = []  # what the next skill hangs from: either path will do
 	var last_level := 0
@@ -100,7 +100,7 @@ static func nodes() -> Dictionary:
 	for a in skills().skills.get(_class(), []):
 		var n: Dictionary = a.duplicate()
 		n.merge({"kind": "skill"})
-		n.max = 1 if n.kind == "passive" else 1 + MAX_RANK
+		n.max = 1 if n.kind == "passive" else 2 + MAX_RANK
 		if int(n.level) != last_level:
 			before = row
 			row = []
@@ -142,6 +142,22 @@ static func knows(id: String) -> bool:
 	return tree_rank(id) > 0
 
 
+## The last upgrade of a skill: stronger than the others, and it gives the
+## skill something new. It opens late, the first skills before the last ones.
+static func awakens_at(n: Dictionary) -> int:
+	var when: Dictionary = skills().awakening.levels
+	return int(when.ultimate if n.kind == "ultimate" else when.early if int(n.level) <= int(skills().awakening.early_until) else when.late)
+
+
+static func is_awake(id: String) -> bool:
+	return tree_rank(id) > 1 + MAX_RANK
+
+
+## What a skill can do once it is awake ("" if it only gets stronger).
+static func awakening(id: String) -> String:
+	return str(skills().awakening.gives.get(id, ""))
+
+
 static func points_earned() -> int:
 	return int(skills().points_per_level) * (level() - 1)
 
@@ -163,6 +179,8 @@ static func refusal(id: String) -> String:
 		return "Fully learned." if int(n.max) == 1 else "As strong as it gets."
 	if level() < int(n.level):
 		return "Opens at level %d." % int(n.level)
+	if n.kind != "stat" and tree_rank(id) > MAX_RANK and level() < awakens_at(n):
+		return "Awakens at level %d." % awakens_at(n)
 	if n.has("path") and str(specialization().get("id", "")) != n.path:
 		return "Belongs to the %s path." % _path_name(n.path)
 	if not n.needs.is_empty() and not n.needs.any(knows):
@@ -355,6 +373,8 @@ static func news(at: int) -> String:
 		return "Choose your path"
 	if at == int(skills().signature_level):
 		return "Choose your signature skill"
+	if skills().awakening.levels.values().any(func(l: float) -> bool: return int(l) == at):
+		return "Your ultimate can awaken" if at == int(skills().awakening.levels.ultimate) else "Skills can awaken"
 	var names := []
 	for n in nodes().values():
 		if n.kind != "stat" and int(n.level) == at and (not n.has("path") or specialization().get("id", "") == n.path):
@@ -374,7 +394,7 @@ static func mastery(ability_id: String) -> int:
 
 
 static func ability_power(ability_id: String) -> float:
-	return 1.0 + RANK_POWER * maxi(0, tree_rank(ability_id) - 1) + MASTERY_POWER * mastery(ability_id) \
+	return 1.0 + RANK_POWER * clampi(tree_rank(ability_id) - 1, 0, MAX_RANK) + (float(skills().awakening.power) if is_awake(ability_id) else 0.0) + MASTERY_POWER * mastery(ability_id) \
 		+ (SIGNATURE_POWER if signature() == ability_id else 0.0)
 
 

@@ -33,7 +33,7 @@ Today these skills reuse older sounds. New ones are made with VARCO Sound at **5
 
 ## The kingdom map
 
-- [ ] Levels 30 to 50, with its own steps and costs in `KINGDOM_PLAN.md`.
+- [ ] Levels 30 to 80, with its own steps and costs in `KINGDOM_PLAN.md`.
 
 ## The Adventurers Guild
 

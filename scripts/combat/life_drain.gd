@@ -8,6 +8,7 @@ const LASTS := 2.5
 const EVERY := 0.25
 const EACH := 0.2       # ten times: 200%
 const GIVES := 0.4      # of the damage comes back as health
+const GIVES_AWAKE := 0.6
 const REACH := 190.0
 const BREAKS := 260.0
 const TILE := 96.0      # the length of one drawing of the stream
@@ -68,7 +69,7 @@ func _process(delta: float) -> void:
 	if _next <= 0.0:
 		_next += EVERY
 		var took := _p.deal(_foe, EACH * _power, {"knockback": 0.0, "slow": 0.6, "drain": true})
-		_p.heal(took * GIVES * (1.0 + Progression.modifier("drain_bonus")))
+		_p.heal(took * (GIVES_AWAKE if Progression.is_awake("life_drain") else GIVES) * (1.0 + Progression.modifier("drain_bonus")))
 		_sparks.spray(_p.global_position + Vector2(0, -8), 6, 22.0, [PathMoves.SOUL, Color(0.82, 1.0, 0.75)], 0.8, 34.0)
 		GreatFx.glow(_p.world, _foe.global_position, Color(1.0, 0.25, 0.3), 0.7, 0.7, 0.06, 0.25)
 	if randf() < delta * 30.0:

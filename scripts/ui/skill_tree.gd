@@ -5,16 +5,19 @@ extends HBoxContainer
 
 signal changed
 
-const COLUMNS := [1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50]
-const LEFT := 78.0
-const COL := 73.0
+## Every level that opens something, and how wide its column is: narrow where
+## only attributes open.
+const COLUMNS := {1: 56.0, 5: 56.0, 10: 78.0, 15: 56.0, 20: 56.0, 25: 56.0, 30: 56.0, 35: 56.0, 40: 42.0, 45: 56.0, 50: 42.0, 55: 56.0, 60: 42.0, 65: 56.0, 70: 42.0}
+const LEFT := 72.0
+const PATH_WIDE := 75.0
 const ROW := 50.0
 const TOP := 26.0
 const STAT_ROWS := {"attack": 0, "critical": 1, "haste": 2, "speed": 3, "health": 7, "defence": 8, "mana": 9}
 const KEYS := [&"skill_1", &"skill_2", &"skill_3", &"skill_4"]
-const SKILL_SIDE := 46.0
+const SKILL_SIDE := 44.0
 const PATH_ROWS := [3.72, 4.5, 5.52, 6.3]  # path, its skill, the other skill, the other path
-const STAT_SIDE := 34.0
+const STAT_SIDE := 32.0
+const AWAKE := Color(0.62, 0.9, 1.0)  # the last upgrade of a skill
 
 var picked := ""
 var _map: Control
@@ -27,7 +30,7 @@ var _sure := false  # the reset button has been pressed once
 func _ready() -> void:
 	add_theme_constant_override("separation", 18)
 	_map = Control.new()
-	_map.custom_minimum_size = Vector2(LEFT + COL * COLUMNS.size(), TOP + ROW * 10)
+	_map.custom_minimum_size = Vector2(LEFT + _left_of(1000), TOP + ROW * 10)
 	_map.draw.connect(_draw_links)
 	add_child(_map)
 	var frame := PanelContainer.new()
@@ -44,14 +47,23 @@ func _ready() -> void:
 
 
 func _spot(level: int, row: float) -> Vector2:
-	return Vector2(LEFT + COL * (COLUMNS.find(level) + 0.5), TOP + ROW * (row + 0.5))
+	return Vector2(LEFT + _left_of(level) + COLUMNS[level] / 2.0, TOP + ROW * (row + 0.5))
+
+
+## How far from the first column the column of this level begins.
+static func _left_of(level: int) -> float:
+	var x := 0.0
+	for l: int in COLUMNS:
+		if l < level:
+			x += COLUMNS[l]
+	return x
 
 
 func _place() -> void:
-	for i in COLUMNS.size():
-		var l := _small(str(COLUMNS[i]) if i > 0 else "Level 1", Palette.GOLD)
-		l.position = Vector2(LEFT + COL * i, 2)
-		l.size.x = COL
+	for level: int in COLUMNS:
+		var l := _small(str(level) if level > 1 else "Level 1", Palette.GOLD)
+		l.position = Vector2(LEFT + _left_of(level), 2)
+		l.size.x = COLUMNS[level]
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_map.add_child(l)
 	var starting := 4
@@ -77,7 +89,7 @@ func _place() -> void:
 	var paths := Progression.specialization_choices()
 	for i in paths.size():
 		_add("path:" + paths[i].id, _spot(10, PATH_ROWS[i * 3]), SKILL_SIDE, null, paths[i].name)
-	_add("signature", _spot(45, 5), SKILL_SIDE, Art.codex("kit/icons/exp.png"))
+	_add("signature", _spot(int(Progression.skills().signature_level), 5), SKILL_SIDE, Art.codex("kit/icons/exp.png"))
 
 
 func _add(id: String, at: Vector2, side: float, tex: Texture2D, text := "") -> void:
@@ -86,7 +98,7 @@ func _add(id: String, at: Vector2, side: float, tex: Texture2D, text := "") -> v
 	if text != "":
 		b.text = text
 		b.add_theme_font_size_override("font_size", 11)
-		b.size = Vector2(COL + 2, 30)
+		b.size = Vector2(PATH_WIDE, 30)
 	else:
 		b.size = Vector2(side, side)
 	b.position = at - b.size / 2.0
@@ -169,10 +181,9 @@ func focus() -> void:
 func _draw_links() -> void:
 	var link := func(a: String, b: String) -> void:
 		var lit: bool = _state(a) == "known" and _state(b) == "known"
-		var half := COL / 2.0
 		var from: Vector2 = _at[a]
 		var to: Vector2 = _at[b]
-		var bend := to.x - half
+		var bend := to.x - (PATH_WIDE if b.begins_with("path:") else SKILL_SIDE) / 2.0 - 5.0
 		if from.x == to.x:
 			_map.draw_line(from, to, Palette.GOLD if lit else Color(Palette.ASHEN, 0.55), 2.0 if lit else 1.0)
 			return
@@ -205,7 +216,8 @@ func _draw_pips(on: Control, id: String) -> void:
 	for i in int(n.max):
 		var at := Vector2(on.size.x / 2.0 + (i - (int(n.max) - 1) / 2.0) * gap, on.size.y)
 		on.draw_circle(at, 3.4, Palette.OBSIDIAN)
-		on.draw_circle(at, 2.4, Palette.GOLD if i < have else Palette.ASHEN)
+		var last: bool = i > Progression.MAX_RANK  # the awakening
+		on.draw_circle(at, 2.9 if last else 2.4, (AWAKE if last else Palette.GOLD) if i < have else Palette.ASHEN)
 
 
 func _pick(id: String) -> void:
@@ -280,7 +292,7 @@ func _text(text: String, color := Palette.BONE) -> void:
 func _explain_node(n: Dictionary) -> void:
 	var have := Progression.tree_rank(n.id)
 	if n.kind == "stat":
-		_title("%s %s" % [n.name, ["I", "II", "III", "IV", "V"][n.step]], "Attribute  ·  level %d" % int(n.level))
+		_title("%s %s" % [n.name, ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"][n.step]], "Attribute  ·  level %d" % int(n.level))
 		_text("Each rank: %s." % _gives(n, 1))
 		if have > 0:
 			_text("Now: %s." % _gives(n, have), Palette.GOLD)
@@ -291,11 +303,12 @@ func _explain_node(n: Dictionary) -> void:
 		if n.kind != "passive":
 			_text("%d MP  ·  ready again after %.1f s" % [int(n.cost), Progression.ability_cooldown(n)], Palette.DISABLED_TEXT.lightened(0.25))
 			_text("Each upgrade: 15% stronger, ready 5% sooner.", Palette.DISABLED_TEXT.lightened(0.25))
+			_text(("Awake: %s" if Progression.is_awake(n.id) else "Awakening, level %d: " % Progression.awakens_at(n) + "%s") % ("25% stronger. " + Progression.awakening(n.id)).strip_edges(), AWAKE if Progression.is_awake(n.id) else Palette.DISABLED_TEXT.lightened(0.25))
 			_text("Practice %d / %d" % [Progression.mastery(n.id), Progression.MAX_MASTERY], Palette.DISABLED_TEXT.lightened(0.25))
 	_text("Rank %d / %d" % [have, int(n.max)], Palette.GOLD)
 	var why := Progression.refusal(n.id)
 	if why == "":
-		_action("Learn  ·  1 point" if have == 0 else "Upgrade  ·  1 point", true, _buy)
+		_action("Learn  ·  1 point" if have == 0 else "Awaken  ·  1 point" if n.kind != "stat" and have > Progression.MAX_RANK else "Upgrade  ·  1 point", true, _buy)
 	else:
 		_text(why, Palette.EMBER.lightened(0.4) if have < int(n.max) else Palette.DISABLED_TEXT.lightened(0.25))
 	if n.kind == "skill" and have > 0:

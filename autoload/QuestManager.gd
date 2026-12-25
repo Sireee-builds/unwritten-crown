@@ -50,6 +50,12 @@ func missing(quest_id: StringName) -> String:
 	return ""
 
 
+## The end of the story is not told before the hero could know it.
+func is_secret(quest_id: StringName) -> bool:
+	var until: String = definition(quest_id).get("secret_until", "")
+	return until != "" and state(StringName(until)) != State.COMPLETED and state(quest_id) == State.INACTIVE
+
+
 ## Every quest not taken up yet, the ones for the lowest level first.
 func upcoming() -> Array[StringName]:
 	var out: Array[StringName] = []

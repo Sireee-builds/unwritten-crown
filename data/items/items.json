@@ -779,288 +779,304 @@
   "silver_tome": {
    "name": "Silver-Clasped Tome",
    "type": "gear",
-   "price": 855,
-   "description": "Brannoc's best silver. He only makes one at a time.",
+   "price": 1760,
+   "description": "Made in Valedorn, and stamped with the city's tree.",
    "slot": "book",
-   "level": 34,
+   "level": 40,
    "rarity": "rare",
    "source": "smith",
    "stats": {
-    "magic_attack": 24
+    "magic_attack": 28
    },
    "trait": "+4% skill damage",
    "modifiers": {
     "skill_damage": 0.04
-   }
+   },
+   "where": "valedorn"
   },
   "silverthread_cowl": {
    "name": "Silverthread Cowl",
    "type": "gear",
-   "price": 515,
-   "description": "Brannoc's best silver. He only makes one at a time.",
+   "price": 1055,
+   "description": "Made in Valedorn, and stamped with the city's tree.",
    "slot": "hood",
-   "level": 34,
+   "level": 40,
    "rarity": "rare",
    "source": "smith",
    "stats": {
-    "magic_defense": 8,
-    "mp": 26
+    "magic_defense": 9,
+    "mp": 31
    },
    "trait": "+3% critical chance",
    "modifiers": {
     "crit_bonus": 0.03
-   }
+   },
+   "where": "valedorn"
   },
   "silverthread_robe": {
    "name": "Silverthread Robe",
    "type": "gear",
-   "price": 785,
-   "description": "Brannoc's best silver. He only makes one at a time.",
+   "price": 1760,
+   "description": "Made in Valedorn, and stamped with the city's tree.",
    "slot": "robe",
-   "level": 35,
+   "level": 43,
    "rarity": "rare",
    "source": "smith",
    "stats": {
-    "defense": 8,
-    "hp": 59
+    "defense": 10,
+    "hp": 72
    },
    "trait": "Take 3% less damage",
    "modifiers": {
     "damage_reduction": 0.03
-   }
+   },
+   "where": "valedorn"
   },
   "silverstitch_gloves": {
    "name": "Silver-Stitched Gloves",
    "type": "gear",
-   "price": 575,
-   "description": "Brannoc's best silver. He only makes one at a time.",
+   "price": 1330,
+   "description": "Made in Valedorn, and stamped with the city's tree.",
    "slot": "gloves",
-   "level": 36,
+   "level": 45,
    "rarity": "rare",
    "source": "smith",
    "stats": {
-    "magic_attack": 7,
+    "magic_attack": 9,
     "defense": 2
    },
    "trait": "Attacks and skills 4% quicker",
    "modifiers": {
     "haste": 0.04
-   }
+   },
+   "where": "valedorn"
   },
   "silverheel_boots": {
    "name": "Silverheel Boots",
    "type": "gear",
-   "price": 545,
-   "description": "Brannoc's best silver. He only makes one at a time.",
+   "price": 1220,
+   "description": "Made in Valedorn, and stamped with the city's tree.",
    "slot": "boots",
-   "level": 35,
+   "level": 43,
    "rarity": "rare",
-   "source": "smith",
-   "stats": {
-    "defense": 5,
-    "agility": 3
-   },
-   "trait": "Move 4% faster",
-   "modifiers": {
-    "speed_bonus": 0.04
-   }
-  },
-  "sapphire_ring": {
-   "name": "Sapphire Ring",
-   "type": "gear",
-   "price": 670,
-   "description": "Brannoc's best silver. He only makes one at a time.",
-   "slot": "ring",
-   "level": 37,
-   "rarity": "rare",
-   "source": "smith",
-   "stats": {
-    "magic_attack": 6,
-    "intelligence": 3
-   },
-   "trait": "+12% critical damage",
-   "modifiers": {
-    "crit_damage_bonus": 0.12
-   }
-  },
-  "sapphire_pendant": {
-   "name": "Sapphire Pendant",
-   "type": "gear",
-   "price": 710,
-   "description": "Brannoc's best silver. He only makes one at a time.",
-   "slot": "necklace",
-   "level": 38,
-   "rarity": "rare",
-   "source": "smith",
-   "stats": {
-    "hp": 39,
-    "vitality": 2
-   },
-   "trait": "Slowly restores health outside of fights",
-   "modifiers": {
-    "regen": 0.006
-   }
-  },
-  "silver_cuff": {
-   "name": "Silver Cuff",
-   "type": "gear",
-   "price": 635,
-   "description": "Brannoc's best silver. He only makes one at a time.",
-   "slot": "bracelet",
-   "level": 38,
-   "rarity": "rare",
-   "source": "smith",
-   "stats": {
-    "defense": 4,
-    "mp": 25
-   },
-   "trait": "Skills cost 5% less mana",
-   "modifiers": {
-    "mana_cost": 0.05
-   }
-  },
-  "gold_tome": {
-   "name": "Gold-Bound Tome",
-   "type": "gear",
-   "price": 1415,
-   "description": "Brannoc says it is too fine for Ashbrook. He is right.",
-   "slot": "book",
-   "level": 44,
-   "rarity": "epic",
-   "source": "smith",
-   "stats": {
-    "magic_attack": 30
-   },
-   "trait": "+6% skill damage",
-   "modifiers": {
-    "skill_damage": 0.06
-   }
-  },
-  "goldthread_cowl": {
-   "name": "Goldthread Cowl",
-   "type": "gear",
-   "price": 850,
-   "description": "Brannoc says it is too fine for Ashbrook. He is right.",
-   "slot": "hood",
-   "level": 44,
-   "rarity": "epic",
-   "source": "smith",
-   "stats": {
-    "magic_defense": 10,
-    "mp": 33
-   },
-   "trait": "+4% critical chance",
-   "modifiers": {
-    "crit_bonus": 0.04
-   }
-  },
-  "goldthread_robe": {
-   "name": "Goldthread Robe",
-   "type": "gear",
-   "price": 1285,
-   "description": "Brannoc says it is too fine for Ashbrook. He is right.",
-   "slot": "robe",
-   "level": 45,
-   "rarity": "epic",
-   "source": "smith",
-   "stats": {
-    "defense": 10,
-    "hp": 75
-   },
-   "trait": "Take 4% less damage",
-   "modifiers": {
-    "damage_reduction": 0.04
-   }
-  },
-  "goldstitch_gloves": {
-   "name": "Gold-Stitched Gloves",
-   "type": "gear",
-   "price": 930,
-   "description": "Brannoc says it is too fine for Ashbrook. He is right.",
-   "slot": "gloves",
-   "level": 46,
-   "rarity": "epic",
-   "source": "smith",
-   "stats": {
-    "magic_attack": 9,
-    "defense": 3
-   },
-   "trait": "Attacks and skills 6% quicker",
-   "modifiers": {
-    "haste": 0.06
-   }
-  },
-  "goldheel_boots": {
-   "name": "Goldheel Boots",
-   "type": "gear",
-   "price": 890,
-   "description": "Brannoc says it is too fine for Ashbrook. He is right.",
-   "slot": "boots",
-   "level": 45,
-   "rarity": "epic",
    "source": "smith",
    "stats": {
     "defense": 6,
     "agility": 4
    },
-   "trait": "Move 5% faster",
+   "trait": "Move 4% faster",
    "modifiers": {
-    "speed_bonus": 0.05
-   }
+    "speed_bonus": 0.04
+   },
+   "where": "valedorn"
   },
-  "ruby_ring": {
-   "name": "Ruby Ring",
+  "sapphire_ring": {
+   "name": "Sapphire Ring",
    "type": "gear",
-   "price": 1075,
-   "description": "Brannoc says it is too fine for Ashbrook. He is right.",
+   "price": 1680,
+   "description": "Made in Valedorn, and stamped with the city's tree.",
    "slot": "ring",
-   "level": 47,
-   "rarity": "epic",
+   "level": 48,
+   "rarity": "rare",
    "source": "smith",
    "stats": {
     "magic_attack": 8,
     "intelligence": 4
    },
-   "trait": "+18% critical damage",
+   "trait": "+12% critical damage",
    "modifiers": {
-    "crit_damage_bonus": 0.18
-   }
+    "crit_damage_bonus": 0.12
+   },
+   "where": "valedorn"
   },
-  "ruby_pendant": {
-   "name": "Ruby Pendant",
+  "sapphire_pendant": {
+   "name": "Sapphire Pendant",
    "type": "gear",
-   "price": 1120,
-   "description": "Brannoc says it is too fine for Ashbrook. He is right.",
+   "price": 1820,
+   "description": "Made in Valedorn, and stamped with the city's tree.",
    "slot": "necklace",
-   "level": 48,
-   "rarity": "epic",
+   "level": 50,
+   "rarity": "rare",
    "source": "smith",
    "stats": {
-    "hp": 49,
+    "hp": 51,
     "vitality": 3
    },
    "trait": "Slowly restores health outside of fights",
    "modifiers": {
+    "regen": 0.006
+   },
+   "where": "valedorn"
+  },
+  "silver_cuff": {
+   "name": "Silver Cuff",
+   "type": "gear",
+   "price": 1640,
+   "description": "Made in Valedorn, and stamped with the city's tree.",
+   "slot": "bracelet",
+   "level": 50,
+   "rarity": "rare",
+   "source": "smith",
+   "stats": {
+    "defense": 5,
+    "mp": 32
+   },
+   "trait": "Skills cost 5% less mana",
+   "modifiers": {
+    "mana_cost": 0.05
+   },
+   "where": "valedorn"
+  },
+  "gold_tome": {
+   "name": "Gold-Bound Tome",
+   "type": "gear",
+   "price": 4595,
+   "description": "Made for the court of Valedorn. The price was made for the court, too.",
+   "slot": "book",
+   "level": 65,
+   "rarity": "epic",
+   "source": "smith",
+   "stats": {
+    "magic_attack": 44
+   },
+   "trait": "+6% skill damage",
+   "modifiers": {
+    "skill_damage": 0.06
+   },
+   "where": "valedorn"
+  },
+  "goldthread_cowl": {
+   "name": "Goldthread Cowl",
+   "type": "gear",
+   "price": 2760,
+   "description": "Made for the court of Valedorn. The price was made for the court, too.",
+   "slot": "hood",
+   "level": 65,
+   "rarity": "epic",
+   "source": "smith",
+   "stats": {
+    "magic_defense": 14,
+    "mp": 49
+   },
+   "trait": "+4% critical chance",
+   "modifiers": {
+    "crit_bonus": 0.04
+   },
+   "where": "valedorn"
+  },
+  "goldthread_robe": {
+   "name": "Goldthread Robe",
+   "type": "gear",
+   "price": 4355,
+   "description": "Made for the court of Valedorn. The price was made for the court, too.",
+   "slot": "robe",
+   "level": 68,
+   "rarity": "epic",
+   "source": "smith",
+   "stats": {
+    "defense": 15,
+    "hp": 111
+   },
+   "trait": "Take 4% less damage",
+   "modifiers": {
+    "damage_reduction": 0.04
+   },
+   "where": "valedorn"
+  },
+  "goldstitch_gloves": {
+   "name": "Gold-Stitched Gloves",
+   "type": "gear",
+   "price": 3195,
+   "description": "Made for the court of Valedorn. The price was made for the court, too.",
+   "slot": "gloves",
+   "level": 70,
+   "rarity": "epic",
+   "source": "smith",
+   "stats": {
+    "magic_attack": 13,
+    "defense": 4
+   },
+   "trait": "Attacks and skills 6% quicker",
+   "modifiers": {
+    "haste": 0.06
+   },
+   "where": "valedorn"
+  },
+  "goldheel_boots": {
+   "name": "Goldheel Boots",
+   "type": "gear",
+   "price": 3015,
+   "description": "Made for the court of Valedorn. The price was made for the court, too.",
+   "slot": "boots",
+   "level": 68,
+   "rarity": "epic",
+   "source": "smith",
+   "stats": {
+    "defense": 9,
+    "agility": 6
+   },
+   "trait": "Move 5% faster",
+   "modifiers": {
+    "speed_bonus": 0.05
+   },
+   "where": "valedorn"
+  },
+  "ruby_ring": {
+   "name": "Ruby Ring",
+   "type": "gear",
+   "price": 3860,
+   "description": "Made for the court of Valedorn. The price was made for the court, too.",
+   "slot": "ring",
+   "level": 73,
+   "rarity": "epic",
+   "source": "smith",
+   "stats": {
+    "magic_attack": 12,
+    "intelligence": 6
+   },
+   "trait": "+18% critical damage",
+   "modifiers": {
+    "crit_damage_bonus": 0.18
+   },
+   "where": "valedorn"
+  },
+  "ruby_pendant": {
+   "name": "Ruby Pendant",
+   "type": "gear",
+   "price": 4070,
+   "description": "Made for the court of Valedorn. The price was made for the court, too.",
+   "slot": "necklace",
+   "level": 75,
+   "rarity": "epic",
+   "source": "smith",
+   "stats": {
+    "hp": 75,
+    "vitality": 4
+   },
+   "trait": "Slowly restores health outside of fights",
+   "modifiers": {
     "regen": 0.008
-   }
+   },
+   "where": "valedorn"
   },
   "golden_cuff": {
    "name": "Golden Cuff",
    "type": "gear",
-   "price": 1010,
-   "description": "Brannoc says it is too fine for Ashbrook. He is right.",
+   "price": 3665,
+   "description": "Made for the court of Valedorn. The price was made for the court, too.",
    "slot": "bracelet",
-   "level": 48,
+   "level": 75,
    "rarity": "epic",
    "source": "smith",
    "stats": {
-    "defense": 5,
-    "mp": 31
+    "defense": 7,
+    "mp": 47
    },
    "trait": "Skills cost 7% less mana",
    "modifiers": {
     "mana_cost": 0.07
-   }
+   },
+   "where": "valedorn"
   },
   "book_of_embers": {
    "name": "Book of Embers",
@@ -1651,15 +1667,15 @@
   "robe_of_the_ninth_star": {
    "name": "Robe of the Ninth Star",
    "type": "gear",
-   "price": 990,
+   "price": 1680,
    "description": "Eight stars are known. This is the other one.",
    "slot": "robe",
-   "level": 31,
+   "level": 33,
    "rarity": "epic",
    "source": "craft",
    "stats": {
-    "defense": 12,
-    "hp": 89,
+    "defense": 13,
+    "hp": 94,
     "mp": 60
    },
    "trait": "+60 mana. Mana comes back 15% faster",
@@ -1667,8 +1683,9 @@
     "mana_regen": 0.15
    },
    "path": "archmage",
+   "where": "valedorn",
    "recipe": {
-    "gold": 495,
+    "gold": 840,
     "items": {
      "arcane_dust": 8,
      "silver_ore": 5,
@@ -1680,23 +1697,24 @@
   "soulbinder_robe": {
    "name": "Soulbinder Robe",
    "type": "gear",
-   "price": 990,
+   "price": 1680,
    "description": "It breathes when you do.",
    "slot": "robe",
-   "level": 31,
+   "level": 33,
    "rarity": "epic",
    "source": "craft",
    "stats": {
-    "defense": 12,
-    "hp": 169
+    "defense": 13,
+    "hp": 174
    },
    "trait": "+80 health. 5% of skill damage comes back as health",
    "modifiers": {
     "lifesteal": 0.05
    },
    "path": "necromancer",
+   "where": "valedorn",
    "recipe": {
-    "gold": 495,
+    "gold": 840,
     "items": {
      "arcane_dust": 8,
      "silver_ore": 5,
@@ -1708,23 +1726,24 @@
   "emberstride_boots": {
    "name": "Emberstride Boots",
    "type": "gear",
-   "price": 730,
+   "price": 1300,
    "description": "The grass remembers them.",
    "slot": "boots",
-   "level": 32,
+   "level": 35,
    "rarity": "epic",
    "source": "craft",
    "stats": {
-    "defense": 7,
-    "agility": 5
+    "defense": 8,
+    "agility": 6
    },
    "trait": "Move 7% faster. Dodging leaves fire behind",
    "modifiers": {
     "speed_bonus": 0.07,
     "dodge_fire": 1
    },
+   "where": "valedorn",
    "recipe": {
-    "gold": 365,
+    "gold": 650,
     "items": {
      "arcane_dust": 8,
      "silver_ore": 5,
@@ -1736,23 +1755,24 @@
   "crownless_hood": {
    "name": "Crownless Hood",
    "type": "gear",
-   "price": 775,
+   "price": 1530,
    "description": "For heads that never asked for one.",
    "slot": "hood",
-   "level": 33,
+   "level": 38,
    "rarity": "epic",
    "source": "craft",
    "stats": {
-    "magic_defense": 13,
-    "mp": 43
+    "magic_defense": 14,
+    "mp": 49
    },
    "trait": "+7% critical chance. +10% experience from quests",
    "modifiers": {
     "crit_bonus": 0.07,
     "quest_exp": 0.1
    },
+   "where": "valedorn",
    "recipe": {
-    "gold": 390,
+    "gold": 765,
     "items": {
      "arcane_dust": 8,
      "silver_ore": 5,
@@ -1764,23 +1784,24 @@
   "hands_of_the_magister": {
    "name": "Hands of the Magister",
    "type": "gear",
-   "price": 820,
+   "price": 1690,
    "description": "He is still looking for them.",
    "slot": "gloves",
-   "level": 34,
+   "level": 40,
    "rarity": "epic",
    "source": "craft",
    "stats": {
-    "magic_attack": 11,
-    "defense": 3
+    "magic_attack": 13,
+    "defense": 4
    },
    "trait": "Attacks and skills 8% quicker. +4% critical chance",
    "modifiers": {
     "haste": 0.08,
     "crit_bonus": 0.04
    },
+   "where": "valedorn",
    "recipe": {
-    "gold": 410,
+    "gold": 845,
     "items": {
      "arcane_dust": 8,
      "silver_ore": 5,
@@ -1792,23 +1813,24 @@
   "bloodstone_ring": {
    "name": "Bloodstone Ring",
    "type": "gear",
-   "price": 965,
+   "price": 2165,
    "description": "Warm. Always warm.",
    "slot": "ring",
-   "level": 35,
+   "level": 43,
    "rarity": "epic",
    "source": "craft",
    "stats": {
-    "magic_attack": 10,
-    "intelligence": 5
+    "magic_attack": 12,
+    "intelligence": 6
    },
    "trait": "+30% critical damage. Critical hits give back 2% health",
    "modifiers": {
     "crit_damage_bonus": 0.3,
     "crit_heal": 0.02
    },
+   "where": "valedorn",
    "recipe": {
-    "gold": 480,
+    "gold": 1080,
     "items": {
      "arcane_dust": 8,
      "silver_ore": 5,
@@ -1820,22 +1842,23 @@
   "heart_of_the_grove": {
    "name": "Heart of the Grove",
    "type": "gear",
-   "price": 1020,
+   "price": 2370,
    "description": "You can feel it beat.",
    "slot": "necklace",
-   "level": 36,
+   "level": 45,
    "rarity": "epic",
    "source": "craft",
    "stats": {
-    "hp": 123,
-    "vitality": 3
+    "hp": 137,
+    "vitality": 4
    },
    "trait": "+60 health. Heals slowly, also in fights",
    "modifiers": {
     "regen_fight": 0.004
    },
+   "where": "valedorn",
    "recipe": {
-    "gold": 510,
+    "gold": 1185,
     "items": {
      "arcane_dust": 8,
      "silver_ore": 5,
@@ -1847,23 +1870,24 @@
   "oathkeeper": {
    "name": "Oathkeeper",
    "type": "gear",
-   "price": 1020,
+   "price": 2625,
    "description": "It closes once and opens for no one else.",
    "slot": "bracelet",
-   "level": 38,
+   "level": 50,
    "rarity": "epic",
    "source": "craft",
    "stats": {
-    "defense": 7,
-    "mp": 41
+    "defense": 8,
+    "mp": 53
    },
    "trait": "Take 6% less damage. Skills are ready 6% sooner",
    "modifiers": {
     "damage_reduction": 0.06,
     "cooldown_reduction": 0.06
    },
+   "where": "valedorn",
    "recipe": {
-    "gold": 510,
+    "gold": 1310,
     "items": {
      "arcane_dust": 8,
      "silver_ore": 5,
@@ -1875,14 +1899,14 @@
   "the_first_spell": {
    "name": "The First Spell",
    "type": "gear",
-   "price": 1880,
+   "price": 5280,
    "description": "Before this there was only silence.",
    "slot": "book",
-   "level": 40,
+   "level": 55,
    "rarity": "legendary",
    "source": "craft",
    "stats": {
-    "magic_attack": 46
+    "magic_attack": 63
    },
    "trait": "+18% skill damage. Meteor falls twice",
    "modifiers": {
@@ -1890,8 +1914,9 @@
     "meteor_twice": 1
    },
    "path": "archmage",
+   "where": "valedorn",
    "recipe": {
-    "gold": 940,
+    "gold": 2640,
     "items": {
      "arcane_dust": 15,
      "moonstone": 8,
@@ -1903,14 +1928,14 @@
   "the_book_without_a_name": {
    "name": "The Book Without a Name",
    "type": "gear",
-   "price": 1880,
+   "price": 5280,
    "description": "You forget its cover as soon as you look away.",
    "slot": "book",
-   "level": 40,
+   "level": 55,
    "rarity": "legendary",
    "source": "craft",
    "stats": {
-    "magic_attack": 46
+    "magic_attack": 63
    },
    "trait": "2 more skeletons. An enemy killed by a skill may rise for you",
    "modifiers": {
@@ -1918,8 +1943,9 @@
     "raise_on_kill": 0.2
    },
    "path": "necromancer",
+   "where": "valedorn",
    "recipe": {
-    "gold": 940,
+    "gold": 2640,
     "items": {
      "arcane_dust": 15,
      "moonstone": 8,
@@ -1931,15 +1957,15 @@
   "mantle_of_the_falling_sky": {
    "name": "Mantle of the Falling Sky",
    "type": "gear",
-   "price": 1710,
+   "price": 5085,
    "description": "The stars on it are slowly moving.",
    "slot": "robe",
-   "level": 41,
+   "level": 58,
    "rarity": "legendary",
    "source": "craft",
    "stats": {
-    "defense": 15,
-    "hp": 115,
+    "defense": 21,
+    "hp": 159,
     "mp": 120
    },
    "trait": "+120 mana. A broken Mana Shield bursts and hurts everything near",
@@ -1947,8 +1973,9 @@
     "shield_burst": 1
    },
    "path": "archmage",
+   "where": "valedorn",
    "recipe": {
-    "gold": 855,
+    "gold": 2540,
     "items": {
      "arcane_dust": 15,
      "moonstone": 8,
@@ -1960,23 +1987,24 @@
   "shroud_of_the_sovereign": {
    "name": "Shroud of the Soul Sovereign",
    "type": "gear",
-   "price": 1710,
+   "price": 5085,
    "description": "Death has already asked for it back.",
    "slot": "robe",
-   "level": 41,
+   "level": 58,
    "rarity": "legendary",
    "source": "craft",
    "stats": {
-    "defense": 15,
-    "hp": 265
+    "defense": 21,
+    "hp": 309
    },
    "trait": "+150 health. Once every 3 minutes, death leaves you at 25% health instead",
    "modifiers": {
     "cheat_death": 0.25
    },
    "path": "necromancer",
+   "where": "valedorn",
    "recipe": {
-    "gold": 855,
+    "gold": 2540,
     "items": {
      "arcane_dust": 15,
      "moonstone": 8,
@@ -1988,23 +2016,24 @@
   "steps_of_the_unseen": {
    "name": "Steps of the Unseen",
    "type": "gear",
-   "price": 1240,
+   "price": 3765,
    "description": "Two footprints, then none.",
    "slot": "boots",
-   "level": 42,
+   "level": 60,
    "rarity": "legendary",
    "source": "craft",
    "stats": {
-    "defense": 9,
-    "agility": 7
+    "defense": 13,
+    "agility": 10
    },
    "trait": "Move 10% faster. Blink can be used twice in a row",
    "modifiers": {
     "speed_bonus": 0.1,
     "blink_twice": 1
    },
+   "where": "valedorn",
    "recipe": {
-    "gold": 620,
+    "gold": 1880,
     "items": {
      "arcane_dust": 15,
      "moonstone": 8,
@@ -2016,23 +2045,24 @@
   "hands_of_the_maker": {
    "name": "Hands of the Maker",
    "type": "gear",
-   "price": 1360,
+   "price": 4415,
    "description": "The world has his fingerprints.",
    "slot": "gloves",
-   "level": 44,
+   "level": 65,
    "rarity": "legendary",
    "source": "craft",
    "stats": {
-    "magic_attack": 14,
-    "defense": 4
+    "magic_attack": 20,
+    "defense": 6
    },
    "trait": "Attacks and skills 14% quicker. Every fourth basic attack fires three bolts",
    "modifiers": {
     "haste": 0.14,
     "triple_bolt": 4
    },
+   "where": "valedorn",
    "recipe": {
-    "gold": 680,
+    "gold": 2210,
     "items": {
      "arcane_dust": 15,
      "moonstone": 8,
@@ -2044,23 +2074,24 @@
   "ring_of_the_last_queen": {
    "name": "Ring of the Last Queen",
    "type": "gear",
-   "price": 1580,
+   "price": 5365,
    "description": "She took it off only once.",
    "slot": "ring",
-   "level": 45,
+   "level": 68,
    "rarity": "legendary",
    "source": "craft",
    "stats": {
-    "magic_attack": 12,
-    "intelligence": 6
+    "magic_attack": 18,
+    "intelligence": 9
    },
    "trait": "+45% critical damage. +6% critical chance",
    "modifiers": {
     "crit_damage_bonus": 0.45,
     "crit_bonus": 0.06
    },
+   "where": "valedorn",
    "recipe": {
-    "gold": 790,
+    "gold": 2680,
     "items": {
      "arcane_dust": 15,
      "moonstone": 8,
@@ -2072,23 +2103,24 @@
   "dawnkeeper": {
    "name": "Dawnkeeper",
    "type": "gear",
-   "price": 1650,
+   "price": 5680,
    "description": "It has never seen a night.",
    "slot": "necklace",
-   "level": 46,
+   "level": 70,
    "rarity": "legendary",
    "source": "craft",
    "stats": {
-    "hp": 79,
-    "vitality": 4
+    "hp": 117,
+    "vitality": 6
    },
    "trait": "Heals slowly, also in fights. Below 30% health it shields you, once a minute",
    "modifiers": {
     "regen_fight": 0.006,
     "low_shield": 0.25
    },
+   "where": "valedorn",
    "recipe": {
-    "gold": 825,
+    "gold": 2840,
     "items": {
      "arcane_dust": 15,
      "moonstone": 8,
@@ -2100,23 +2132,24 @@
   "bond_of_two_worlds": {
    "name": "Bond of Two Worlds",
    "type": "gear",
-   "price": 1615,
+   "price": 5865,
    "description": "One half is warm and one half is cold.",
    "slot": "bracelet",
-   "level": 48,
+   "level": 75,
    "rarity": "legendary",
    "source": "craft",
    "stats": {
-    "defense": 8,
-    "mp": 51
+    "defense": 12,
+    "mp": 78
    },
    "trait": "Skills are ready 12% sooner. Take 8% less damage",
    "modifiers": {
     "cooldown_reduction": 0.12,
     "damage_reduction": 0.08
    },
+   "where": "valedorn",
    "recipe": {
-    "gold": 810,
+    "gold": 2930,
     "items": {
      "arcane_dust": 15,
      "moonstone": 8,
@@ -2128,23 +2161,24 @@
   "the_unwritten_crown": {
    "name": "The Unwritten Crown",
    "type": "gear",
-   "price": 1750,
+   "price": 6670,
    "description": "It was never given to a name. Only to a deed.",
    "slot": "hood",
-   "level": 50,
+   "level": 80,
    "rarity": "legendary",
    "source": "craft",
    "stats": {
-    "magic_defense": 18,
-    "mp": 63
+    "magic_defense": 29,
+    "mp": 99
    },
    "trait": "+12% to all damage. +10% critical chance",
    "modifiers": {
     "damage_bonus": 0.12,
     "crit_bonus": 0.1
    },
+   "where": "valedorn",
    "recipe": {
-    "gold": 875,
+    "gold": 3335,
     "items": {
      "arcane_dust": 15,
      "moonstone": 8,

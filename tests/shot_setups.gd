@@ -2116,3 +2116,33 @@ func world_wardrobe_king(scene: Node) -> void:
 	scene.player.refresh_gear()
 	scene.hud.visible = true
 	scene.hud.toggle_character()
+
+
+## The Archmage's whole tree at the highest level, one skill awakened.
+func before_world_magetree() -> void:
+	before_world_tree()
+
+
+func world_magetree(scene: Node) -> void:
+	_level_ten(scene, "archmage", "girl")
+	GameManager.character.level = 74
+	for n: Dictionary in Progression.nodes().values():
+		if n.kind == "skill" and n.get("path", "archmage") == "archmage":
+			for i in 4 if n.id in ["firebolt", "blink", "ice_shard"] else 2:
+				Progression.learn(n.id)
+	scene.player.refresh_gear()
+	scene.hud.visible = true
+	scene.hud.toggle_character(1)
+	scene.hud._character.tree._press("blink")
+
+
+## The end of the story among the quests to come.
+func before_world_last() -> void:
+	_story(30, ["q030_a_letter_with_a_crown"])
+
+
+func world_last(scene: Node) -> void:
+	scene.hud.toggle_journal()
+	scene.hud._journal.tab = 1
+	scene.hud._journal.selected = &"k09_the_unwritten_crown"
+	scene.hud._journal._rebuild()

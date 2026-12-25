@@ -1,7 +1,7 @@
 class_name TestHero
 extends Object
 ## For trying things out: on the test link (tools/test_link.py) every new hero
-## starts at level 50 with every item, and may change between the two paths at will.
+## starts at the highest level with every item, and may change between the two paths at will.
 ## Nothing of this is on in the game itself. On a computer: godot -- --test-hero
 
 const ALREADY := 20  # of every potion, meal and material
@@ -47,7 +47,7 @@ static func take_path(path: String) -> void:
 	Progression.choose_specialization(path)
 	var order := Progression.nodes().values()
 	order.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.level) < int(b.level))
-	for kinds in [["skill", "passive", "ultimate"], ["skill"], ["skill"], ["stat"], ["stat"], ["stat"]]:  # first all of them, then make them stronger
+	for kinds in [["skill", "passive", "ultimate"], ["skill", "ultimate"], ["skill", "ultimate"], ["skill", "ultimate"], ["stat"], ["stat"], ["stat"]]:  # first all of them, then make them stronger
 		for n: Dictionary in order:
 			if n.kind in kinds:
 				Progression.learn(n.id)

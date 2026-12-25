@@ -29,14 +29,15 @@ Seven lines of five steps, three ranks each, one point a rank. The steps open at
 | 25 | Path skill: which one depends on the path |
 | 30 | New skill |
 | 35 | Passive: always on, no button |
-| 40 | New skill |
-| 45 | Signature, free: one skill becomes 30% stronger and ready 20% sooner |
-| 50 | The ultimate, in its own fifth slot (G) |
+| 45 | New skill |
+| 55 | Signature, free: one skill becomes 30% stronger and ready 20% sooner |
+| 65 | The ultimate, in its own fifth slot (G) |
+| 60, 75, 80 | Awakening: a last upgrade that makes a skill a quarter stronger and gives it something new (`LEVEL_80_PLAN.md`) |
 
 - Learning a skill costs 1 point, and each of its two upgrades costs 1 more (15% stronger, ready 5% sooner).
 - A skill needs the one before it on the tree.
 - Any learned skill can go in Q, R, F or V. The ultimate always sits in G.
-- The whole tree costs more than a level 50 hero has, so two heroes of one class can differ.
+- The whole tree costs more than a level 80 hero has, so two heroes of one class can differ.
 - **Start over** gives every point and the path back for 20 gold a level.
 - The numbers for level 15 and up are first guesses, to be tuned when those regions are built.
 
@@ -55,9 +56,9 @@ Seven lines of five steps, three ranks each, one point a rank. The steps open at
 | 25 | **Iron Will** (Guardian) | Take 40% less damage and stand unmoved by blows for 6 seconds. | 22 | 24 s | Plants the feet behind the shield |
 | 30 | **Leaping Cleave** | Jump to the spot you aim at and land for 260% damage. | 26 | 14 s | Leaps with the sword overhead |
 | 35 | **Unbroken (passive)** | Once every 3 minutes, a killing blow leaves you at 1 HP instead. | | | |
-| 40 | **Sword Wave** | A cut that flies forward as a wave, 230% damage to all it passes. | 28 | 12 s | A rising cut from low to high |
-| 45 | **Signature** | Pick your favourite skill. | | | |
-| 50 | **Kingbreaker** (ultimate) | Three giant blows, the last splitting the ground: 900% damage in all to everything in front. | 60 | 75 s | Two sweeping blows, then a huge overhead strike |
+| 45 | **Sword Wave** | A cut that flies forward as a wave, 230% damage to all it passes. | 28 | 12 s | A rising cut from low to high |
+| 55 | **Signature** | Pick your favourite skill. | | | |
+| 65 | **Kingbreaker** (ultimate) | Three giant blows, the last splitting the ground: 900% damage in all to everything in front. | 60 | 75 s | Two sweeping blows, then a huge overhead strike |
 
 ## Archer
 
@@ -74,9 +75,9 @@ Seven lines of five steps, three ranks each, one point a rank. The steps open at
 | 25 | **Tumbling Shot** (Ranger) | Roll in any direction, firing three arrows at 90% damage each. | 24 | 10 s | Rolls and shoots while rising |
 | 30 | **Bursting Arrow** | Explodes where it lands: 240% damage in an area. | 30 | 13 s | A slow, heavy draw and release |
 | 35 | **Steady Hands (passive)** | Stand still for a second and your shots deal 15% more. | | | |
-| 40 | **Heartseeker** | One arrow that turns to follow its target: 320% damage. | 34 | 14 s | Holds a long breath, then releases |
-| 45 | **Signature** | Pick your favourite skill. | | | |
-| 50 | **Storm of Arrows** (ultimate) | For 4 seconds arrows pour over the spot you aim at: 900% damage in all. | 80 | 75 s | Fires skyward again and again |
+| 45 | **Heartseeker** | One arrow that turns to follow its target: 320% damage. | 34 | 14 s | Holds a long breath, then releases |
+| 55 | **Signature** | Pick your favourite skill. | | | |
+| 65 | **Storm of Arrows** (ultimate) | For 4 seconds arrows pour over the spot you aim at: 900% damage in all. | 80 | 75 s | Fires skyward again and again |
 
 ## Mage
 
@@ -99,11 +100,11 @@ Seven lines of five steps, three ranks each, one point a rank. The steps open at
 | 30 | **Soul Sovereign** (Necromancer, passive) | Your basic attack becomes a soul that bursts. Each kill heals you by 4% and your dead by 10%. |  | | |
 | 35 | **Wall of Fire** (Archmage) | Two dragons guard a burning wall for 5 seconds. All who touch it burn: 60% damage every half second. | 60 | 16 s | Raises both hands |
 | 35 | **Corpse Explosion** (Necromancer) | Up to five fallen enemies near you burst: 220% damage around each. Those who die of it burst as well. | 55 | 9 s | Raises both hands |
-| 40 | **Arcane Beam** (Archmage) | A steady beam for 3 seconds: 300% damage in all. A roll breaks it off. | 80 | 16 s | Braces and holds the beam |
-| 40 | **Wraith Form** (Necromancer) | For 5 seconds you are a wraith: quicker, and nothing can hurt you. Enemies you pass through take 80% damage. | 75 | 24 s | Folds into smoke |
-| 45 | **Signature** | Pick your favourite skill. | | | |
-| 50 | **Starfall** (Archmage, ultimate) | Six crystal stars and one great star fall out of the night sky: 1,000% damage in all. | 180 | 80 s | Gathers, then throws both arms to the sky |
-| 50 | **Army of the Dead** (Necromancer, ultimate) | A crypt opens. Four knights, two liches and a giant of bones fight for you for 20 seconds. | 180 | 90 s | A hand on the ground, then the dead are called up |
+| 45 | **Arcane Beam** (Archmage) | A steady beam for 3 seconds: 300% damage in all. A roll breaks it off. | 80 | 16 s | Braces and holds the beam |
+| 45 | **Wraith Form** (Necromancer) | For 5 seconds you are a wraith: quicker, and nothing can hurt you. Enemies you pass through take 80% damage. | 75 | 24 s | Folds into smoke |
+| 55 | **Signature** | Pick your favourite skill. | | | |
+| 65 | **Starfall** (Archmage, ultimate) | Six crystal stars and one great star fall out of the night sky: 1,000% damage in all. | 180 | 80 s | Gathers, then throws both arms to the sky |
+| 65 | **Army of the Dead** (Necromancer, ultimate) | A crypt opens. Four knights, two liches and a giant of bones fight for you for 20 seconds. | 180 | 90 s | A hand on the ground, then the dead are called up |
 
 From level 10 on, each path of the mage has skills of its own: eight for the Archmage, eight for the Necromancer. The numbers are in `data/progression/skills.json`, the play in `scripts/player/path_moves.gd`, and the pictures come from `tools/level15_50_fx.py`. Heroes made before this keep their points: what a Necromancer had spent on Chain Lightning is now in Life Drain, and so on.
 
@@ -122,9 +123,9 @@ From level 10 on, each path of the mage has skills of its own: eight for the Arc
 | 25 | **Phantom Rush** (Shade) | Dash through every enemy in a line for 200% damage. | 28 | 12 s | A low sprint with both blades out |
 | 30 | **Poisoned Blades** | For 8 seconds your hits poison enemies. | 24 | 22 s | Draws one blade along the other |
 | 35 | **First Blood (passive)** | Deal 30% more to enemies at full health. | | | |
-| 40 | **Shadow Double** | For 6 seconds a shadow copies your attacks at 40% strength. | 36 | 26 s | Splits away from their own shadow |
-| 45 | **Signature** | Pick your favourite skill. | | | |
-| 50 | **Thousand Cuts** (ultimate) | Vanish and strike every enemy nearby from all sides: 950% damage in all. | 80 | 75 s | Fades, slashes in a blur, lands kneeling |
+| 45 | **Shadow Double** | For 6 seconds a shadow copies your attacks at 40% strength. | 36 | 26 s | Splits away from their own shadow |
+| 55 | **Signature** | Pick your favourite skill. | | | |
+| 65 | **Thousand Cuts** (ultimate) | Vanish and strike every enemy nearby from all sides: 950% damage in all. | 80 | 75 s | Fades, slashes in a blur, lands kneeling |
 
 ## Paladin
 
@@ -141,6 +142,6 @@ From level 10 on, each path of the mage has skills of its own: eight for the Arc
 | 25 | **Retribution** (Warden) | For 6 seconds, enemies who hit you take half the damage back. | 45 | 24 s | Holds the mace upright, light gathering |
 | 30 | **Renewal** | Restores 40% of your health at once. | 60 | 30 s | Kneels in prayer |
 | 35 | **Lasting Faith (passive)** | Everything that heals you heals 25% more. | | | |
-| 40 | **Sanctuary** | For 5 seconds a dome of light keeps enemies and arrows out. | 60 | 28 s | Kneels behind the raised mace |
-| 45 | **Signature** | Pick your favourite skill. | | | |
-| 50 | **Verdict of Dawn** (ultimate) | A pillar of light: 800% damage to everything around you, and you heal by 30%. | 140 | 80 s | Raises the mace, then brings it down in a burst |
+| 45 | **Sanctuary** | For 5 seconds a dome of light keeps enemies and arrows out. | 60 | 28 s | Kneels behind the raised mace |
+| 55 | **Signature** | Pick your favourite skill. | | | |
+| 65 | **Verdict of Dawn** (ultimate) | A pillar of light: 800% damage to everything around you, and you heal by 30%. | 140 | 80 s | Raises the mace, then brings it down in a burst |

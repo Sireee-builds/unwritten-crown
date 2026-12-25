@@ -1215,7 +1215,7 @@ def write(d, x, y, words, size, colour=(243, 217, 158), stroke=6, font="Cinzel-B
     d.text((x, y), words, font=ImageFont.truetype(os.path.join(FONT, font), size), fill=colour, anchor="mm", stroke_width=stroke, stroke_fill=(16, 14, 18))
 
 
-NAMES = [("Royal Fields", "Level 30 - 34", 960, 4300), ("The Scorchlands", "Level 42 - 46", 5600, 2560), ("Ironridge", "Level 34 - 38", 9600, 2380), ("Shadowfen", "Level 38 - 42", 5450, 6300), ("Forgotten Crownlands", "Level 46 - 50", 9560, 6330), ("Valedorn", "The city", GATE_S, 2470 + OLD_SY)]
+NAMES = [("Royal Fields", "Level 30 - 40", 960, 4300), ("The Scorchlands", "Level 60 - 70", 5600, 2560), ("Ironridge", "Level 40 - 50", 9600, 2380), ("Shadowfen", "Level 50 - 60", 5450, 6300), ("Forgotten Crownlands", "Level 70 - 80", 9560, 6330), ("Valedorn", "The city", GATE_S, 2470 + OLD_SY)]
 SPOTS = [("Toll Bridge", 3450, OLD_WAY - 130), ("Golden Acres", 520, 2620), ("Three Mills", 1500, 960), ("The Burnt Farm", 3760, 2240), ("Bandits' Hold", 1450, 6480), ("Flame Tyrant's Throne", 5500, 130), ("Demon Battlefield", 6260, 930), ("Fire Caverns", 4330, 1930), ("Ruined Fortress", 7320, 1950),
          ("Abandoned Mine", 8380, 1850), ("Orc Camp", 10250, 3130), ("Ironridge Cavern", 10440, 100), ("Frostpeak", 8800, 520), ("Poisoned Marsh", 6300, 5200), ("Forgotten Cemetery", 4730, 5740), ("Ruined Temple", 6950, 5400), ("Shadow Hideout", 4190, 6880), ("Wraith Sanctuary", 6500, 6940),
          ("Corrupted Castle", 10250, 5310), ("Ancient Battlefield", 8180, 5260), ("Abyssal Dungeon", 8130, 6680), ("Throne of the Forgotten King", 10280, 6680), ("Rocky Pass", 7580, 3480), ("To Ashbrook", 330, 3850)]

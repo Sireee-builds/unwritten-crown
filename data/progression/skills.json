@@ -1,7 +1,7 @@
 {
  "_comment": "The skill tree (docs/SKILL_PLAN.md). The three starting skills live in data/classes/classes.json. Edit here, and keep scripts/player/skill_moves.gd in step.",
  "specialization_level": 10,
- "signature_level": 45,
+ "signature_level": 55,
  "points_per_level": 2,
  "specializations": {
   "warrior": [
@@ -81,7 +81,7 @@
    "name": "Attack",
    "icon": "kit/icons/attack.png",
    "stat": "attack",
-   "ranks": [5, 6, 7, 8, 10],
+   "ranks": [5, 6, 7, 8, 10, 12, 14, 16],
    "text": "+%d attack"
   },
   {
@@ -89,7 +89,7 @@
    "name": "Critical",
    "icon": "kit/icons/exp.png",
    "modifier": "crit_bonus",
-   "ranks": [ 0.015, 0.015, 0.02, 0.02, 0.02 ],
+   "ranks": [ 0.015, 0.015, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02 ],
    "text": "+%s%% critical chance"
   },
   {
@@ -97,7 +97,7 @@
    "name": "Haste",
    "icon": "traits/disciplined.png",
    "modifier": "haste",
-   "ranks": [ 0.02, 0.02, 0.02, 0.02, 0.02 ],
+   "ranks": [ 0.02, 0.02, 0.02, 0.02, 0.02, 0.01, 0.01, 0.01 ],
    "text": "Attacks and skills %s%% quicker"
   },
   {
@@ -105,7 +105,7 @@
    "name": "Speed",
    "icon": "kit/icons/speed.png",
    "modifier": "speed_bonus",
-   "ranks": [ 0.015, 0.015, 0.015, 0.015, 0.015 ],
+   "ranks": [ 0.015, 0.015, 0.015, 0.015, 0.015, 0.01, 0.01, 0.01 ],
    "text": "Move %s%% faster"
   },
   {
@@ -113,7 +113,7 @@
    "name": "Health",
    "icon": "kit/icons/hp.png",
    "stat": "hp",
-   "ranks": [16, 22, 28, 36, 44],
+   "ranks": [16, 22, 28, 36, 44, 54, 64, 76],
    "text": "+%d HP"
   },
   {
@@ -121,7 +121,7 @@
    "name": "Defence",
    "icon": "kit/icons/defence.png",
    "stat": "defense",
-   "ranks": [ 2, 2, 3, 4, 5 ],
+   "ranks": [ 2, 2, 3, 4, 5, 6, 7, 8 ],
    "text": "+%d defence"
   },
   {
@@ -129,12 +129,37 @@
    "name": "Mana",
    "icon": "kit/icons/mp.png",
    "stat": "mp",
-   "ranks": [ 8, 10, 14, 18, 24 ],
+   "ranks": [ 8, 10, 14, 18, 24, 30, 36, 42 ],
    "text": "+%d MP"
   }
  ],
- "stat_levels": [ 1, 10, 20, 30, 40 ],
+ "stat_levels": [ 1, 10, 20, 30, 40, 50, 60, 70 ],
  "stat_ranks": 3,
+ "awakening": {
+  "levels": { "early": 60, "late": 75, "ultimate": 80 },
+  "early_until": 15,
+  "power": 0.25,
+  "gives": {
+   "firebolt": "It flies on through everyone it hits.",
+   "ice_shard": "It strikes a third farther around.",
+   "mana_shield": "It holds for 8 seconds.",
+   "blink": "It carries you half as far again.",
+   "meteor": "Its crater is wider and burns for 5 seconds.",
+   "chain_lightning": "It jumps to 2 more enemies.",
+   "frozen_ring": "It reaches a third farther.",
+   "arcane_surge": "It lasts for 12 seconds.",
+   "wall_of_fire": "It burns for 7 seconds.",
+   "arcane_beam": "The beam is twice as wide.",
+   "starfall": "Two more crystal stars fall.",
+   "raise_skeleton": "A third knight climbs out.",
+   "life_drain": "60% of the damage heals you.",
+   "bone_spear": "Two smaller spears fly beside it.",
+   "curse_of_decay": "It curses a third farther around.",
+   "corpse_explosion": "Up to eight bodies burst.",
+   "wraith_form": "It lasts for 7 seconds.",
+   "army_of_the_dead": "A third lich joins your army."
+  }
+ },
  "skills": {
   "warrior": [
    { "id": "whirlwind", "name": "Whirlwind", "level": 5, "cost": 16, "cooldown": 10.0, "description": "Spin with your whole weight, striking everything around you for 160% damage." },
@@ -144,8 +169,8 @@
    { "id": "iron_will", "name": "Iron Will", "level": 25, "cost": 22, "cooldown": 24, "description": "Take 40% less damage and stand unmoved by blows for 6 seconds.", "path": "guardian" },
    { "id": "leaping_cleave", "name": "Leaping Cleave", "level": 30, "cost": 26, "cooldown": 14, "description": "Jump to the spot you aim at and land for 260% damage." },
    { "id": "unbroken", "name": "Unbroken", "level": 35, "kind": "passive", "description": "Once every 3 minutes, a killing blow leaves you at 1 HP instead." },
-   { "id": "sword_wave", "name": "Sword Wave", "level": 40, "cost": 28, "cooldown": 12, "description": "A cut that flies forward as a wave, 230% damage to all it passes." },
-   { "id": "kingbreaker", "name": "Kingbreaker", "level": 50, "cost": 60, "cooldown": 75, "description": "Three giant blows, the last splitting the ground: 900% damage in all to everything in front.", "kind": "ultimate" }
+   { "id": "sword_wave", "name": "Sword Wave", "level": 45, "cost": 28, "cooldown": 12, "description": "A cut that flies forward as a wave, 230% damage to all it passes." },
+   { "id": "kingbreaker", "name": "Kingbreaker", "level": 65, "cost": 60, "cooldown": 75, "description": "Three giant blows, the last splitting the ground: 900% damage in all to everything in front.", "kind": "ultimate" }
   ],
   "archer": [
    { "id": "arrow_rain", "name": "Arrow Rain", "level": 5, "cost": 18, "cooldown": 12.0, "description": "Arrows fall on the spot you aim at, dealing 140% damage and pinning what they hit." },
@@ -155,8 +180,8 @@
    { "id": "tumbling_shot", "name": "Tumbling Shot", "level": 25, "cost": 24, "cooldown": 10, "description": "Roll in any direction, firing three arrows at 90% damage each.", "path": "ranger" },
    { "id": "bursting_arrow", "name": "Bursting Arrow", "level": 30, "cost": 30, "cooldown": 13, "description": "Explodes where it lands: 240% damage in an area." },
    { "id": "steady_hands", "name": "Steady Hands", "level": 35, "kind": "passive", "description": "Stand still for a second and your shots deal 15% more." },
-   { "id": "heartseeker", "name": "Heartseeker", "level": 40, "cost": 34, "cooldown": 14, "description": "One arrow that turns to follow its target: 320% damage." },
-   { "id": "storm_of_arrows", "name": "Storm of Arrows", "level": 50, "cost": 80, "cooldown": 75, "description": "For 4 seconds arrows pour over the spot you aim at: 900% damage in all.", "kind": "ultimate" }
+   { "id": "heartseeker", "name": "Heartseeker", "level": 45, "cost": 34, "cooldown": 14, "description": "One arrow that turns to follow its target: 320% damage." },
+   { "id": "storm_of_arrows", "name": "Storm of Arrows", "level": 65, "cost": 80, "cooldown": 75, "description": "For 4 seconds arrows pour over the spot you aim at: 900% damage in all.", "kind": "ultimate" }
   ],
   "mage": [
    { "id": "blink", "name": "Blink", "level": 5, "cost": 22, "cooldown": 8, "description": "Vanish and reappear a short way off, out of danger." },
@@ -172,10 +197,10 @@
    { "id": "soul_sovereign", "name": "Soul Sovereign", "level": 30, "kind": "passive", "description": "Your basic attack becomes a soul that bursts. Each kill heals you by 4% and your dead by 10%.", "path": "necromancer" },
    { "id": "wall_of_fire", "name": "Wall of Fire", "level": 35, "cost": 60, "cooldown": 16, "description": "Two dragons guard a burning wall for 5 seconds. All who touch it burn: 60% damage every half second.", "path": "archmage" },
    { "id": "corpse_explosion", "name": "Corpse Explosion", "level": 35, "cost": 55, "cooldown": 9, "description": "Up to five fallen enemies near you burst: 220% damage around each. Those who die of it burst as well.", "path": "necromancer" },
-   { "id": "arcane_beam", "name": "Arcane Beam", "level": 40, "cost": 80, "cooldown": 16, "description": "A steady beam for 3 seconds: 300% damage in all. A roll breaks it off.", "path": "archmage" },
-   { "id": "wraith_form", "name": "Wraith Form", "level": 40, "cost": 75, "cooldown": 24, "description": "For 5 seconds you are a wraith: quicker, and nothing can hurt you. Enemies you pass through take 80% damage.", "path": "necromancer" },
-   { "id": "starfall", "name": "Starfall", "level": 50, "cost": 180, "cooldown": 80, "description": "Six crystal stars and one great star fall out of the night sky: 1,000% damage in all.", "path": "archmage", "kind": "ultimate" },
-   { "id": "army_of_the_dead", "name": "Army of the Dead", "level": 50, "cost": 180, "cooldown": 90, "description": "A crypt opens. Four knights, two liches and a giant of bones fight for you for 20 seconds.", "path": "necromancer", "kind": "ultimate" }
+   { "id": "arcane_beam", "name": "Arcane Beam", "level": 45, "cost": 80, "cooldown": 16, "description": "A steady beam for 3 seconds: 300% damage in all. A roll breaks it off.", "path": "archmage" },
+   { "id": "wraith_form", "name": "Wraith Form", "level": 45, "cost": 75, "cooldown": 24, "description": "For 5 seconds you are a wraith: quicker, and nothing can hurt you. Enemies you pass through take 80% damage.", "path": "necromancer" },
+   { "id": "starfall", "name": "Starfall", "level": 65, "cost": 180, "cooldown": 80, "description": "Six crystal stars and one great star fall out of the night sky: 1,000% damage in all.", "path": "archmage", "kind": "ultimate" },
+   { "id": "army_of_the_dead", "name": "Army of the Dead", "level": 65, "cost": 180, "cooldown": 90, "description": "A crypt opens. Four knights, two liches and a giant of bones fight for you for 20 seconds.", "path": "necromancer", "kind": "ultimate" }
   ],
   "assassin": [
    { "id": "blade_dance", "name": "Blade Dance", "level": 5, "cost": 16, "cooldown": 10.0, "description": "Three cuts all around you in a heartbeat, 70% damage each." },
@@ -185,8 +210,8 @@
    { "id": "phantom_rush", "name": "Phantom Rush", "level": 25, "cost": 28, "cooldown": 12, "description": "Dash through every enemy in a line for 200% damage.", "path": "shade" },
    { "id": "poisoned_blades", "name": "Poisoned Blades", "level": 30, "cost": 24, "cooldown": 22, "description": "For 8 seconds your hits poison enemies." },
    { "id": "first_blood", "name": "First Blood", "level": 35, "kind": "passive", "description": "Deal 30% more to enemies at full health." },
-   { "id": "shadow_double", "name": "Shadow Double", "level": 40, "cost": 36, "cooldown": 26, "description": "For 6 seconds a shadow copies your attacks at 40% strength." },
-   { "id": "thousand_cuts", "name": "Thousand Cuts", "level": 50, "cost": 80, "cooldown": 75, "description": "Vanish and strike every enemy nearby from all sides: 950% damage in all.", "kind": "ultimate" }
+   { "id": "shadow_double", "name": "Shadow Double", "level": 45, "cost": 36, "cooldown": 26, "description": "For 6 seconds a shadow copies your attacks at 40% strength." },
+   { "id": "thousand_cuts", "name": "Thousand Cuts", "level": 65, "cost": 80, "cooldown": 75, "description": "Vanish and strike every enemy nearby from all sides: 950% damage in all.", "kind": "ultimate" }
   ],
   "paladin": [
    { "id": "consecration", "name": "Consecration", "level": 5, "cost": 18, "cooldown": 14.0, "description": "Holy ground burns your enemies for 130% damage and restores a tenth of your health." },
@@ -196,8 +221,8 @@
    { "id": "retribution", "name": "Retribution", "level": 25, "cost": 45, "cooldown": 24, "description": "For 6 seconds, enemies who hit you take half the damage back.", "path": "warden" },
    { "id": "renewal", "name": "Renewal", "level": 30, "cost": 60, "cooldown": 30, "description": "Restores 40% of your health at once." },
    { "id": "lasting_faith", "name": "Lasting Faith", "level": 35, "kind": "passive", "description": "Everything that heals you heals 25% more." },
-   { "id": "sanctuary", "name": "Sanctuary", "level": 40, "cost": 60, "cooldown": 28, "description": "For 5 seconds a dome of light keeps enemies and arrows out." },
-   { "id": "verdict_of_dawn", "name": "Verdict of Dawn", "level": 50, "cost": 140, "cooldown": 80, "description": "A pillar of light: 800% damage to everything around you, and you heal by 30%.", "kind": "ultimate" }
+   { "id": "sanctuary", "name": "Sanctuary", "level": 45, "cost": 60, "cooldown": 28, "description": "For 5 seconds a dome of light keeps enemies and arrows out." },
+   { "id": "verdict_of_dawn", "name": "Verdict of Dawn", "level": 65, "cost": 140, "cooldown": 80, "description": "A pillar of light: 800% damage to everything around you, and you heal by 30%.", "kind": "ultimate" }
   ]
  }
 }

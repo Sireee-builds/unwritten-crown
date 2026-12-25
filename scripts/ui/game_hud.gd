@@ -1217,7 +1217,7 @@ func toggle_map() -> void:
 
 ## Where the king's road leaves the map: the kingdom is not built yet.
 func tell_of_the_border() -> void:
-	narrate("The King's Border", [{"title": "The Road to Valedorn", "text": "Beyond these towers the king's road goes on to Valedorn, the city of the crown.\nThe kingdom opens in a later update."}], [["Turn back", close_dialogue]])
+	narrate("The King's Border", [{"title": "The Road to Valedorn", "text": "Beyond these towers the king's road goes on to Valedorn, the city of the crown. Anyone may go there. The beasts are stronger than here, from level 30 up, and everything costs more.\nThe kingdom opens in a later update."}], [["Turn back", close_dialogue]])
 
 
 ## Clickable shortcuts in a column under the character panel, each with its key.
@@ -1429,7 +1429,7 @@ func _other_path() -> void:
 	ask_test_path()
 
 
-## Only on the test link: which level 50 mage to be. See test_hero.gd.
+## Only on the test link: which grown mage to be. See test_hero.gd.
 func ask_test_path() -> void:
 	var take := func(path: String) -> void:
 		TestHero.take_path(path)
@@ -1437,8 +1437,8 @@ func ask_test_path() -> void:
 		_refresh_skillbar()
 		close_dialogue()
 		_news.clear()
-		toast("Level 50 %s. The bag holds every item." % Progression.specialization().name, Palette.GOLD)
-	narrate("Test Hero", [{"title": "Which Mage Will You Be?", "text": "Level 50, with every skill of the path, every item and plenty of gold.\nYou can change it at any time: pause menu, Change Path."}],
+		toast("Level %d %s. The bag holds every item." % [Progression.level(), Progression.specialization().name], Palette.GOLD)
+	narrate("Test Hero", [{"title": "Which Mage Will You Be?", "text": "Level %d, with every skill of the path, every item and plenty of gold.\nYou can change it at any time: pause menu, Change Path." % Progression.level()}],
 			[["Archmage", take.bind("archmage")], ["Necromancer", take.bind("necromancer")]])
 
 

@@ -16,6 +16,7 @@ var _p: Player
 var _power := 1.0
 var _t := 0.0
 var _struck := false
+var _wide := 1.0
 var _picture: Sprite2D
 
 
@@ -23,15 +24,16 @@ static func call_up(p: Player, at: Vector2, power: float) -> void:
 	var r := Reaper.new()
 	r._p = p
 	r._power = power
+	r._wide = 1.34 if Progression.is_awake("curse_of_decay") else 1.0
 	r.position = at + Vector2(0, -7)
 	p.get_parent().add_child(r)
 	var rot := GreatFx.put(p.get_parent(), "rot", at, PathMoves.CURSE_SECONDS)
 	rot.z_index = GreatFx.UNDER
 	rot.modulate.a = 0.7
-	rot.create_tween().tween_property(rot, "scale", Vector2.ONE * GreatFx.DOT * 1.35, 0.6).from(Vector2.ONE * GreatFx.DOT * 0.3).set_ease(Tween.EASE_OUT)
+	rot.create_tween().tween_property(rot, "scale", Vector2.ONE * GreatFx.DOT * 1.35 * r._wide, 0.6).from(Vector2.ONE * GreatFx.DOT * 0.3).set_ease(Tween.EASE_OUT)
 	var circle := GreatFx.put(p.get_parent(), "soul_circle", at, 1.4)
 	circle.z_index = GreatFx.UNDER
-	circle.scale *= 1.5
+	circle.scale *= 1.5 * r._wide
 	GreatFx.dim(p, Color(0.02, 0.0, 0.04, 0.3), 0.4, 1.2, 0.8)
 	GreatFx.glow(p.world, at, Color(0.5, 1.0, 0.5), 2.0, 0.8, 0.8, 2.5)
 	AudioManager.play_sfx(&"cast")
@@ -73,7 +75,7 @@ func _strike() -> void:
 	s.ring(at, 15.0, 280.0, PathMoves.SOUL, 1.8, 0.4).spray(at, 60, 140.0, [Color(0.59, 1.0, 0.51), Color(0.35, 0.7, 0.31), PathMoves.VIOLET], 1.0, 24.0)
 	SkillMoves.shake(_p, 0.6)
 	AudioManager.play_sfx(&"slam")
-	var cursed := SkillMoves.around(_p, at, REACH)
+	var cursed := SkillMoves.around(_p, at, REACH * _wide)
 	for e: Enemy in cursed:
 		_p.deal(e, 1.2 * _power, {"slow": PathMoves.CURSE_SECONDS, "burn": int(PathMoves.CURSE_SECONDS), "poison": true, "knockback": 10.0, "stun": 0.3})
 		e.decay(PathMoves.CURSE_SECONDS)

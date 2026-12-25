@@ -61,6 +61,14 @@ static func casting(hero: Node2D, rig: CharacterRig, tint: Color) -> void:
 
 
 ## The clear bubble of Mana Shield, all around the mage.
+## An awakened skill leaves the hands: a ring of gold and of its own colour.
+static func awakened(p: Player, tint: Color) -> void:
+	var gold := Color(1.0, 0.84, 0.43)
+	Sparks.on(p._fx_parent()).ring(p.global_position, 8.0, 240.0, gold, 2.0, 0.4).ring(p.global_position, 5.0, 200.0, tint, 1.6, 0.4) \
+		.spray(p.global_position + Vector2(0, -20), 26, 80.0, [gold, tint, Color.WHITE], 0.8, 70.0)
+	GreatFx.glow(p.world, p.global_position, tint.lerp(gold, 0.4), 1.5, 1.0, 0.04, 0.5)
+
+
 static func bubble(hero: Node2D, seconds: float) -> SkillFx:
 	var s := _make(hero, "mage_shield", Vector2(0, -23), seconds)
 	s.z_index = 2
@@ -71,9 +79,9 @@ static func bubble(hero: Node2D, seconds: float) -> SkillFx:
 
 
 ## Ice breaks out of the ground: a great cluster and smaller ones around it.
-static func ice(parent: Node, at: Vector2) -> void:
+static func ice(parent: Node, at: Vector2, wide := 1.0) -> void:
 	for i in 7:
-		var out := Vector2.ZERO if i == 0 else Vector2.from_angle(TAU * i / 6.0 + 0.4) * Vector2(38, 24)
+		var out := Vector2.ZERO if i == 0 else Vector2.from_angle(TAU * i / 6.0 + 0.4) * Vector2(38, 24) * wide
 		var s := _make(parent, "mage_ice", at + out)
 		s.offset.y = -54 * 2  # stands on its foot
 		s.scale *= 0.95 if i == 0 else randf_range(0.5, 0.62)

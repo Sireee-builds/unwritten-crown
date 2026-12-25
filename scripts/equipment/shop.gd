@@ -2,6 +2,8 @@ class_name Shop
 extends RefCounted
 ## Prices, buying and selling; and the blacksmith's work: his own plain pieces
 ## for gold, better ones from materials, improvements, and taking things apart.
+## Pieces above level 30 are sold and made in Valedorn ("where": "valedorn"),
+## not by Brannoc; tools/make_items.py puts the kingdom's prices on them.
 
 const STOCK := ["bread", "apple", "meat_pie", "hunters_stew", "honey_cake", "minor_health_potion", "health_potion", "greater_health_potion",
 	"supreme_health_potion", "mana_potion", "greater_mana_potion", "supreme_mana_potion", "elixir_of_power", "stoneskin_elixir",
@@ -44,7 +46,7 @@ static func _steps() -> Array:
 		var i := 0
 		for id in GameData.item_ids():
 			var item := GameData.item(id)
-			if item.get("source", "") == "smith" and item.slot == Equipment.SLOTS[s]:
+			if item.get("source", "") == "smith" and item.slot == Equipment.SLOTS[s] and not item.has("where"):
 				if rows.size() <= i:
 					rows.append([])
 				rows[i].append(id)
@@ -61,7 +63,7 @@ static func craftable() -> Array:
 		for slot in Equipment.SLOTS:
 			for id in GameData.item_ids():
 				var item := GameData.item(id)
-				if item.has("recipe") and item.rarity == tier and item.slot == slot and item.get("path", path) == path:
+				if item.has("recipe") and not item.has("where") and item.rarity == tier and item.slot == slot and item.get("path", path) == path:
 					out.append(id)
 	return out
 

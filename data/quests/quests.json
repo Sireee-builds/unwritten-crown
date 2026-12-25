@@ -1756,7 +1756,8 @@
    "progress": "Talk to Bram, to Wenna and to your mother before you go. They have a gold mark over their heads. Nobody will hurry you, and the rider can wait.",
    "complete": [
     "So. You have your cloak, and your good advice, and your letter. Then you are ready, and I have run out of reasons to keep you here.",
-    "The east road leads to Valedorn, and to every answer that we could not give you. Some of them will hurt. Come home when they do.",
+    "The east road leads to Valedorn. Show the letter at the castle, and ask for the king's herald. Every answer that we could not give you is there. Some of them will hurt. Come home when they do.",
+    "The gates of the city are open to everyone, so nobody will stop you. But the beasts out there are stronger than ours, and a loaf of bread costs what I pay for a goose. Take your potions with you.",
     "And whatever they call you there, remember who carried the water here, and the wood, and the wounded. Go well, child of Ashbrook."
    ]
   },
@@ -1767,115 +1768,816 @@
    "category": "Main Story",
    "level": 30,
    "soon": true,
-   "requires": [],
-   "summary": "The road is open. Walk to the capital, show the letter at the gate, and see a real city for the first time.",
+   "land": "Royal Fields",
+   "requires": [
+    "q030_a_letter_with_a_crown"
+   ],
+   "summary": "The king has asked for you by name. Follow the king's road to Valedorn and show his letter at the castle.",
    "objectives": [],
    "rewards": {},
    "more": "Valedorn has four gates and white towers, and more people in one street than in all of Ashbrook. Not all of them are glad to see you. Find the inn, find the guild, and find out who else knows your name."
   },
+  "f01_teeth_in_the_wheat": {
+   "name": "Teeth in the Wheat",
+   "giver": "",
+   "from": "Oswin Barley",
+   "category": "Side",
+   "level": 31,
+   "soon": true,
+   "land": "Royal Fields",
+   "requires": [
+    "k01_the_gates_of_valedorn"
+   ],
+   "summary": "Field Hounds hunt in the king's wheat, and nobody dares to bring the harvest in. Drive them out of Golden Acres.",
+   "objectives": [],
+   "rewards": {},
+   "more": "Oswin has lost two dogs and a very good hat. He has stopped counting the sheep, because it only makes him sad."
+  },
+  "f02_flour_for_the_city": {
+   "name": "Flour for the City",
+   "giver": "",
+   "from": "Aldous Grist",
+   "category": "Side",
+   "level": 32,
+   "soon": true,
+   "land": "Royal Fields",
+   "requires": [
+    "k01_the_gates_of_valedorn"
+   ],
+   "summary": "Bandits took nine sacks from the mill. Bring them back before the city runs out of bread.",
+   "objectives": [],
+   "rewards": {},
+   "more": "Aldous knows which of his brothers told the bandits about the cart. He asks you not to ask."
+  },
   "k02_a_name_in_the_guild_book": {
    "name": "A Name in the Guild Book",
    "giver": "",
-   "from": "the guild master",
+   "from": "Marshal Bronwen Ashdown",
    "category": "Guild",
-   "level": 31,
+   "level": 33,
    "soon": true,
-   "requires": [],
+   "land": "Royal Fields",
+   "requires": [
+    "k01_the_gates_of_valedorn"
+   ],
    "summary": "The Adventurers Guild takes anyone who can prove themselves. Take your first contract in the lands around the city.",
    "objectives": [],
    "rewards": {},
    "more": "The lands around the city are full of things that nobody in Ashbrook has ever seen, and the guild pays for every one of them. The guild master writes your name into the book, and frowns at it, and writes it again."
+  },
+  "f03_the_toll_that_is_not_a_toll": {
+   "name": "The Toll That Is Not a Toll",
+   "giver": "",
+   "from": "Humphrey Gage",
+   "category": "Side",
+   "level": 34,
+   "soon": true,
+   "land": "Royal Fields",
+   "requires": [
+    "k02_a_name_in_the_guild_book"
+   ],
+   "summary": "Somebody takes coins on the king's bridge, and it is not the king. Find out who.",
+   "objectives": [],
+   "rewards": {},
+   "more": "Humphrey has kept this bridge for thirty years. He still stands on it every morning, and every morning somebody larger tells him to go home."
+  },
+  "f04_he_moved_again": {
+   "name": "He Moved Again",
+   "giver": "",
+   "from": "Rolf",
+   "category": "Night",
+   "level": 35,
+   "soon": true,
+   "land": "Royal Fields",
+   "requires": [
+    "k02_a_name_in_the_guild_book"
+   ],
+   "summary": "There are five scarecrows in the far field. Rolf only put up four. Watch them after dark.",
+   "objectives": [],
+   "rewards": {},
+   "more": "In the evening they all look at the road. In the morning they all look at the house."
+  },
+  "k10_the_kings_harvest": {
+   "name": "The King's Harvest",
+   "giver": "",
+   "from": "Captain Roderic Strand",
+   "category": "Royal",
+   "level": 36,
+   "soon": true,
+   "land": "Royal Fields",
+   "requires": [
+    "k02_a_name_in_the_guild_book"
+   ],
+   "summary": "The harvest wagons leave tonight, and the bandits know it. Bring them to the city, past the Toll Master.",
+   "objectives": [],
+   "rewards": {},
+   "more": "Three wagons, six horses, and a captain who trusts nobody who wears his colours. He has asked for you instead."
+  },
+  "f05_a_farm_without_a_farmer": {
+   "name": "A Farm without a Farmer",
+   "giver": "",
+   "from": "Cuthbert Ember",
+   "category": "Side",
+   "level": 37,
+   "soon": true,
+   "land": "Royal Fields",
+   "requires": [
+    "k10_the_kings_harvest"
+   ],
+   "summary": "Cuthbert's farm burned in one night. Look through the ashes for the things that fire cannot eat.",
+   "objectives": [],
+   "rewards": {},
+   "more": "A plough, a ring, and a tin box with letters in it. He would like the letters first."
+  },
+  "f06_sister_marens_road": {
+   "name": "Sister Maren's Road",
+   "giver": "",
+   "from": "Sister Maren",
+   "category": "Side",
+   "level": 38,
+   "soon": true,
+   "land": "Royal Fields",
+   "requires": [
+    "k10_the_kings_harvest"
+   ],
+   "summary": "Sister Maren walks to the shrine alone every year. This year she should not.",
+   "objectives": [],
+   "rewards": {},
+   "more": "She walks slowly, she sings loudly, and she forgives everyone in advance. The bandits have never known what to do about her."
+  },
+  "f07_lantern_in_the_barn": {
+   "name": "Lantern in the Barn",
+   "giver": "",
+   "from": "Avice",
+   "category": "Night",
+   "level": 38,
+   "soon": true,
+   "land": "Royal Fields",
+   "requires": [
+    "k10_the_kings_harvest"
+   ],
+   "summary": "A light burns in the empty barn when everyone is asleep. Find out who meets there.",
+   "objectives": [],
+   "rewards": {},
+   "more": "Avice heard two voices. One of them talked like a bandit. The other one talked like the court."
+  },
+  "k11_the_captains_price": {
+   "name": "The Captain's Price",
+   "giver": "",
+   "from": "Marshal Bronwen Ashdown",
+   "category": "Guild",
+   "level": 39,
+   "soon": true,
+   "land": "Royal Fields",
+   "requires": [
+    "k10_the_kings_harvest"
+   ],
+   "summary": "The guild has found the Bandits' Hold. End the reign of the Bandit Captain.",
+   "objectives": [],
+   "rewards": {},
+   "more": "He was a soldier of the king once, and a good one. Somebody still pays him, in coins that have never been in any shop."
   },
   "k03_the_kings_table": {
    "name": "The King's Table",
    "giver": "",
    "from": "the king",
    "category": "Royal",
-   "level": 34,
+   "level": 40,
    "soon": true,
-   "requires": [],
+   "land": "Ironridge",
+   "requires": [
+    "k11_the_captains_price"
+   ],
    "summary": "Dine in the castle. The king thanks you for Ashbrook, and looks at you a moment too long.",
    "objectives": [],
    "rewards": {},
    "more": "Silver plates, forty candles, and nobody says what they mean. The king asks about your mother, about your age, and about the winter of the long snow. He asks it all with a smile."
   },
+  "i01_shells_for_the_smith": {
+   "name": "Shells for the Smith",
+   "giver": "",
+   "from": "Ingrid Cole",
+   "category": "Side",
+   "level": 41,
+   "soon": true,
+   "land": "Ironridge",
+   "requires": [
+    "k03_the_kings_table"
+   ],
+   "summary": "Ingrid wants to make shields from the shells of Rock Beetles. The beetles need theirs. Convince them.",
+   "objectives": [],
+   "rewards": {},
+   "more": "She has broken four hammers on a single shell, and she has never been happier."
+  },
+  "i02_the_closed_mine": {
+   "name": "The Closed Mine",
+   "giver": "",
+   "from": "Dougal Pickering",
+   "category": "Side",
+   "level": 42,
+   "soon": true,
+   "land": "Ironridge",
+   "requires": [
+    "k03_the_kings_table"
+   ],
+   "summary": "The mine closed in one night. Clear the first gallery, so that the men can go back for their tools.",
+   "objectives": [],
+   "rewards": {},
+   "more": "Their lamps still hang there in a row. Dougal says that two of them were burning when he last looked in."
+  },
+  "i03_three_who_did_not_come_home": {
+   "name": "Three Who Did Not Come Home",
+   "giver": "",
+   "from": "Hilde",
+   "category": "Side",
+   "level": 43,
+   "soon": true,
+   "land": "Ironridge",
+   "requires": [
+    "k03_the_kings_table"
+   ],
+   "summary": "Three miners stayed behind to hold the door. Hilde's husband was one of them. Look for them.",
+   "objectives": [],
+   "rewards": {},
+   "more": "She has set his plate every evening. She knows how it looks, and she does not care."
+  },
+  "i04_white_fur": {
+   "name": "White Fur",
+   "giver": "",
+   "from": "Eirik Frost",
+   "category": "Side",
+   "level": 44,
+   "soon": true,
+   "land": "Ironridge",
+   "requires": [
+    "k03_the_kings_table"
+   ],
+   "summary": "The wolves of Frostpeak have come down as far as the houses. Send them back up.",
+   "objectives": [],
+   "rewards": {},
+   "more": "Eirik says that wolves only come down when something worse has moved in above them."
+  },
   "k04_the_long_gallery": {
    "name": "The Long Gallery",
    "giver": "",
-   "from": "a castle maid",
+   "from": "Elsbeth, a castle maid",
    "category": "Main Story",
-   "level": 36,
+   "level": 45,
    "soon": true,
-   "requires": [],
+   "land": "Ironridge",
+   "requires": [
+    "k03_the_kings_table"
+   ],
    "summary": "Your mother told you to look at the paintings. One of them has been turned to the wall.",
    "objectives": [],
    "rewards": {},
    "more": "The gallery is as long as a street, and every king and queen of Valedorn hangs there. The maid has the key for one hour, after dark, while the guards change. She says that you have somebody's eyes."
+  },
+  "i05_drums_at_night": {
+   "name": "Drums at Night",
+   "giver": "",
+   "from": "Ivar",
+   "category": "Night",
+   "level": 46,
+   "soon": true,
+   "land": "Ironridge",
+   "requires": [
+    "k04_the_long_gallery"
+   ],
+   "summary": "The orcs drum when the moon is up. Creep close, count their fires, and come back alive.",
+   "objectives": [],
+   "rewards": {},
+   "more": "One fire for ten orcs, says Ivar. He stopped counting at thirty fires. He would very much like to be wrong."
+  },
+  "i06_banner_for_banner": {
+   "name": "Banner for Banner",
+   "giver": "",
+   "from": "Skarde",
+   "category": "Side",
+   "level": 47,
+   "soon": true,
+   "land": "Ironridge",
+   "requires": [
+    "k04_the_long_gallery"
+   ],
+   "summary": "The orcs took the banner of the Rocky Pass. Take theirs, and beat the captain who carries it.",
+   "objectives": [],
+   "rewards": {},
+   "more": "Skarde does not want the old banner back. It has been used to clean boots. What he wants is a better one."
+  },
+  "i07_knocking_in_the_rock": {
+   "name": "Knocking in the Rock",
+   "giver": "",
+   "from": "Grandfather Torvald",
+   "category": "Night",
+   "level": 48,
+   "soon": true,
+   "land": "Ironridge",
+   "requires": [
+    "k04_the_long_gallery"
+   ],
+   "summary": "Every night something knocks deep under the mine. Three times, and then it waits.",
+   "objectives": [],
+   "rewards": {},
+   "more": "Torvald knocked back once, when he was seven years old. He has never told anybody what happened next."
+  },
+  "k12_the_chief_under_the_ridge": {
+   "name": "The Chief under the Ridge",
+   "giver": "",
+   "from": "Marshal Bronwen Ashdown",
+   "category": "Guild",
+   "level": 49,
+   "soon": true,
+   "land": "Ironridge",
+   "requires": [
+    "k04_the_long_gallery"
+   ],
+   "summary": "Orcs do not march for nothing. Something drove them here, and it lives in Ironridge Cavern.",
+   "objectives": [],
+   "rewards": {},
+   "more": "The Ironhide Troll Chief is older than the mine. The guild has a page about him. Every hunter who wrote on it used a different hand, and only once."
   },
   "k05_the_cell_below": {
    "name": "The Cell Below",
    "giver": "",
    "from": "nobody you can see",
    "category": "Main Story",
-   "level": 38,
+   "level": 50,
    "soon": true,
-   "requires": [],
+   "land": "Shadowfen",
+   "requires": [
+    "k12_the_chief_under_the_ridge"
+   ],
    "summary": "Someone at court wants you gone. Wake in a cell, find your things, and be out before sunrise.",
    "objectives": [],
    "rewards": {},
    "more": "The wine tasted wrong, and then there was only darkness. Under the castle there are more prisoners than anyone admits to, and some of them have been waiting for you for a very long time."
+  },
+  "s01_black_water": {
+   "name": "Black Water",
+   "giver": "",
+   "from": "Old Nan Tarn",
+   "category": "Side",
+   "level": 51,
+   "soon": true,
+   "land": "Shadowfen",
+   "requires": [
+    "k05_the_cell_below"
+   ],
+   "summary": "The water of Shadowfen makes people forget. Bring Old Nan what she needs for a cure.",
+   "objectives": [],
+   "rewards": {},
+   "more": "Swamp flowers, leech teeth, and a joke that she has not heard before. The last one is the hardest to find."
+  },
+  "s02_mungos_last_net": {
+   "name": "Mungo's Last Net",
+   "giver": "",
+   "from": "Mungo",
+   "category": "Side",
+   "level": 52,
+   "soon": true,
+   "land": "Shadowfen",
+   "requires": [
+    "k05_the_cell_below"
+   ],
+   "summary": "Mungo left his boat among the crows. He would like it back, and most of all what is in it.",
+   "objectives": [],
+   "rewards": {},
+   "more": "It's a net that his wife made. He has never caught much with it. That was never what it was for."
+  },
+  "s03_the_graves_are_open": {
+   "name": "The Graves Are Open",
+   "giver": "",
+   "from": "Mortimer Sedge",
+   "category": "Side",
+   "level": 53,
+   "soon": true,
+   "land": "Shadowfen",
+   "requires": [
+    "k05_the_cell_below"
+   ],
+   "summary": "The dead of the Forgotten Cemetery have got up. Put them back to rest, politely.",
+   "objectives": [],
+   "rewards": {},
+   "more": "Mortimer knows all of them by name. He asks you to say good evening first. It costs nothing, he says."
+  },
+  "s04_names_on_the_stones": {
+   "name": "Names on the Stones",
+   "giver": "",
+   "from": "Mortimer Sedge",
+   "category": "Night",
+   "level": 54,
+   "soon": true,
+   "land": "Shadowfen",
+   "requires": [
+    "k05_the_cell_below"
+   ],
+   "summary": "Four gravestones can only be read by lantern light. Read them, and remember the names.",
+   "objectives": [],
+   "rewards": {},
+   "more": "They belong to the queen's guard. All four of them died on the same night, in the winter of the long snow."
   },
   "k06_the_unwritten_name": {
    "name": "The Unwritten Name",
    "giver": "",
    "from": "your mother",
    "category": "Main Story",
-   "level": 40,
+   "level": 55,
    "soon": true,
-   "requires": [],
+   "land": "Shadowfen",
+   "requires": [
+    "k05_the_cell_below"
+   ],
    "summary": "Go home and ask again. It is time to learn who you really are.",
    "objectives": [],
    "rewards": {},
    "more": "Bring her the box, and what you saw in the castle. She promised to tell you everything on the day that you came back and asked, and she has never broken a promise to you. Not one that she made out loud."
+  },
+  "s05_a_book_under_water": {
+   "name": "A Book under Water",
+   "giver": "",
+   "from": "Leopold Finch",
+   "category": "Side",
+   "level": 56,
+   "soon": true,
+   "land": "Shadowfen",
+   "requires": [
+    "k06_the_unwritten_name"
+   ],
+   "summary": "The Ruined Temple kept the oldest books of the kingdom. Bring back the pages that can still be read.",
+   "objectives": [],
+   "rewards": {},
+   "more": "Leopold only needs one page. It tells how the first crown was given, and by whom, and it was torn out of every other copy."
+  },
+  "s06_knives_without_hands": {
+   "name": "Knives without Hands",
+   "giver": "",
+   "from": "Rhosyn",
+   "category": "Side",
+   "level": 57,
+   "soon": true,
+   "land": "Shadowfen",
+   "requires": [
+    "k06_the_unwritten_name"
+   ],
+   "summary": "Someone hides assassins in the swamp. Find their hideout before they find you.",
+   "objectives": [],
+   "rewards": {},
+   "more": "Their purses are full, and the coins are new. Rhosyn has seen that kind of coin before, on the table of a Bandit Captain."
+  },
+  "s07_the_light_that_walks": {
+   "name": "The Light That Walks",
+   "giver": "",
+   "from": "Ceridwen",
+   "category": "Night",
+   "level": 58,
+   "soon": true,
+   "land": "Shadowfen",
+   "requires": [
+    "k06_the_unwritten_name"
+   ],
+   "summary": "A light goes through the fog at night, and whoever follows it does not come back. Follow it.",
+   "objectives": [],
+   "rewards": {},
+   "more": "It always stops before the temple. Something large stands there with its hands folded, and waits for someone who may pass."
+  },
+  "k13_what_the_swamp_kept": {
+   "name": "What the Swamp Kept",
+   "giver": "",
+   "from": "Ser Aldwin Thorne",
+   "category": "Main Story",
+   "level": 59,
+   "soon": true,
+   "land": "Shadowfen",
+   "requires": [
+    "k06_the_unwritten_name"
+   ],
+   "summary": "The old knight lost his four companions in this swamp. One of them is still there. Free her from Wraith Sanctuary.",
+   "objectives": [],
+   "rewards": {},
+   "more": "The Swamp Wraith wears a red cloak with a gold edge. Aldwin saw it once from far away. He could not go nearer. He asks you to do what he could not."
+  },
+  "a01_water_for_the_ash_camp": {
+   "name": "Water for the Ash Camp",
+   "giver": "",
+   "from": "Dagna",
+   "category": "Side",
+   "level": 60,
+   "soon": true,
+   "land": "The Scorchlands",
+   "requires": [
+    "k13_what_the_swamp_kept"
+   ],
+   "summary": "The wells of the Ash Camp are dry. Bring water through the Ashen Valley before it boils.",
+   "objectives": [],
+   "rewards": {},
+   "more": "Dagna drinks last. She has drunk last for so long that nobody notices any more, except for the cook."
+  },
+  "a02_steel_from_the_fire": {
+   "name": "Steel from the Fire",
+   "giver": "",
+   "from": "Corwin Slag",
+   "category": "Side",
+   "level": 61,
+   "soon": true,
+   "land": "The Scorchlands",
+   "requires": [
+    "k13_what_the_swamp_kept"
+   ],
+   "summary": "The best iron in the kingdom lies in the Fire Caverns, and it is still hot. Bring some to Corwin.",
+   "objectives": [],
+   "rewards": {},
+   "more": "He says that ordinary steel is only tired iron. He says it very loudly, because of his ears."
+  },
+  "a03_burning_paws": {
+   "name": "Burning Paws",
+   "giver": "",
+   "from": "Hervor",
+   "category": "Side",
+   "level": 62,
+   "soon": true,
+   "land": "The Scorchlands",
+   "requires": [
+    "k13_what_the_swamp_kept"
+   ],
+   "summary": "Fire Wolves circle the camp every evening, a little closer each time. Break the circle.",
+   "objectives": [],
+   "rewards": {},
+   "more": "Hervor has given all of them names. It makes it harder, she says, but it seems only fair."
+  },
+  "a04_the_men_who_stayed": {
+   "name": "The Men Who Stayed",
+   "giver": "",
+   "from": "Captain Brandt",
+   "category": "Side",
+   "level": 63,
+   "soon": true,
+   "land": "The Scorchlands",
+   "requires": [
+    "k13_what_the_swamp_kept"
+   ],
+   "summary": "The Ashen Bandits were soldiers of the king. Find out why they stayed behind, and who told them to.",
+   "objectives": [],
+   "rewards": {},
+   "more": "Captain Brandt used to share a tent with their leader. He has the other half of a coin that they once broke in two."
+  },
+  "a05_a_fire_that_is_not_red": {
+   "name": "A Fire That Is Not Red",
+   "giver": "",
+   "from": "The Grey Wanderer",
+   "category": "Night",
+   "level": 64,
+   "soon": true,
+   "land": "The Scorchlands",
+   "requires": [
+    "k13_what_the_swamp_kept"
+   ],
+   "summary": "Somewhere in the Scorchlands a blue fire burns, but only at night. Warm your hands on it.",
+   "objectives": [],
+   "rewards": {},
+   "more": "The Wanderer says that it remembers people. He did not say whether that was good."
   },
   "k07_five_banners": {
    "name": "Five Banners",
    "giver": "",
    "from": "the elder of each land",
    "category": "Royal",
-   "level": 44,
+   "level": 65,
    "soon": true,
-   "requires": [],
+   "land": "The Scorchlands",
+   "requires": [
+    "k13_what_the_swamp_kept"
+   ],
    "summary": "A name alone is worth nothing. Win the trust of the people in every land around the kingdom.",
    "objectives": [],
    "rewards": {},
    "more": "Wheat fields, mountain mines, black swamp, burning hills and the ruins behind them: each land has its own people, its own trouble, and its own reason not to trust a crown. Carry their water, their wood and their wounded."
+  },
+  "a06_the_heart_of_a_golem": {
+   "name": "The Heart of a Golem",
+   "giver": "",
+   "from": "Halvard Stonehand",
+   "category": "Side",
+   "level": 66,
+   "soon": true,
+   "land": "The Scorchlands",
+   "requires": [
+    "k07_five_banners"
+   ],
+   "summary": "The Great Forge has gone cold. Only the heart of a Lava Golem is hot enough to light it again.",
+   "objectives": [],
+   "rewards": {},
+   "more": "Halvard has the tongs ready. They are as long as a bed. He asks you to walk quickly on the way back."
+  },
+  "a07_the_battlefield_wakes": {
+   "name": "The Battlefield Wakes",
+   "giver": "",
+   "from": "Captain Brandt",
+   "category": "Night",
+   "level": 67,
+   "soon": true,
+   "land": "The Scorchlands",
+   "requires": [
+    "k07_five_banners"
+   ],
+   "summary": "Once a year the old battle is fought again, by those who lost it. Hold the hill until morning.",
+   "objectives": [],
+   "rewards": {},
+   "more": "Out of the smoke comes the Flame Demon, which burned both armies in one hour. It has never understood why they stopped."
+  },
+  "k14_the_tyrants_throne": {
+   "name": "The Tyrant's Throne",
+   "giver": "",
+   "from": "Captain Brandt",
+   "category": "Guild",
+   "level": 69,
+   "soon": true,
+   "land": "The Scorchlands",
+   "requires": [
+    "k07_five_banners"
+   ],
+   "summary": "The mountain has a king of its own. Climb to his throne, and end the Flame Tyrant.",
+   "objectives": [],
+   "rewards": {},
+   "more": "He was called up from below by somebody who wanted the north gate to burn. The one who called him has very clean hands."
+  },
+  "c01_the_last_sentrys_watch": {
+   "name": "The Last Sentry's Watch",
+   "giver": "",
+   "from": "The Last Sentry",
+   "category": "Side",
+   "level": 70,
+   "soon": true,
+   "land": "Forgotten Crownlands",
+   "requires": [
+    "k14_the_tyrants_throne"
+   ],
+   "summary": "He has guarded the old gate since before the city was built. Take over his watch for one night.",
+   "objectives": [],
+   "rewards": {},
+   "more": "He does not remember what he guards. He only remembers that he said yes when he was asked."
+  },
+  "c02_what_the_statues_guard": {
+   "name": "What the Statues Guard",
+   "giver": "",
+   "from": "Dame Ysolde Marchmain",
+   "category": "Side",
+   "level": 71,
+   "soon": true,
+   "land": "Forgotten Crownlands",
+   "requires": [
+    "k14_the_tyrants_throne"
+   ],
+   "summary": "The Ancient Guardians only wake for somebody they think worthy. Or for somebody they do not. Find out which.",
+   "objectives": [],
+   "rewards": {},
+   "more": "Dame Ysolde has walked past them for twenty years. They have never so much as blinked. She tries not to take it to heart."
+  },
+  "k15_the_purple_gate": {
+   "name": "The Purple Gate",
+   "giver": "",
+   "from": "Ser Aldwin Thorne",
+   "category": "Main Story",
+   "level": 72,
+   "soon": true,
+   "land": "Forgotten Crownlands",
+   "requires": [
+    "k14_the_tyrants_throne"
+   ],
+   "summary": "The way to the Corrupted Castle is shut with a purple light. It opens for one family only.",
+   "objectives": [],
+   "rewards": {},
+   "more": "Aldwin holds his lantern high, and does not say anything. He only steps aside, so that you stand before the gate alone."
+  },
+  "c03_a_song_for_the_fallen": {
+   "name": "A Song for the Fallen",
+   "giver": "",
+   "from": "Lark Merriweather",
+   "category": "Side",
+   "level": 73,
+   "soon": true,
+   "land": "Forgotten Crownlands",
+   "requires": [
+    "k15_the_purple_gate"
+   ],
+   "summary": "The song about the Ancient Battlefield has lost its last verse. Find it where it was sung for the last time.",
+   "objectives": [],
+   "rewards": {},
+   "more": "Lark has written eleven endings of his own. They are all quite good, and none of them is true."
+  },
+  "c04_the_pale_voice": {
+   "name": "The Pale Voice",
+   "giver": "",
+   "from": "A Pale Voice",
+   "category": "Night",
+   "level": 74,
+   "soon": true,
+   "land": "Forgotten Crownlands",
+   "requires": [
+    "k15_the_purple_gate"
+   ],
+   "summary": "Someone sings in the ruins at night. Listen to her, and choose whether to help.",
+   "objectives": [],
+   "rewards": {},
+   "more": "She asks for her name back. She does not say who took it, and she does not say what she will do with it."
+  },
+  "k16_the_first_crown": {
+   "name": "The First Crown",
+   "giver": "",
+   "from": "Dame Ysolde Marchmain",
+   "category": "Main Story",
+   "level": 75,
+   "soon": true,
+   "land": "Forgotten Crownlands",
+   "requires": [
+    "k15_the_purple_gate"
+   ],
+   "summary": "The old stones tell how the first crown was given, and who stole it. Read them before you go on.",
+   "objectives": [],
+   "rewards": {},
+   "more": "The crown was never made for a king. It was five river stones, one from every land, and it was given each year to whoever had helped the most. Then came a year in which somebody did not give it back."
+  },
+  "c05_champions": {
+   "name": "Champions",
+   "giver": "",
+   "from": "The Last Sentry",
+   "category": "Side",
+   "level": 76,
+   "soon": true,
+   "land": "Forgotten Crownlands",
+   "requires": [
+    "k16_the_first_crown"
+   ],
+   "summary": "The Fallen Champions wait on the plain, each for one last fair fight. Give it to them.",
+   "objectives": [],
+   "rewards": {},
+   "more": "They bow first. You should bow too. They have very strong feelings about it."
+  },
+  "c06_the_abyssal_dungeon": {
+   "name": "The Abyssal Dungeon",
+   "giver": "",
+   "from": "Professor Ignatia Voss",
+   "category": "Night",
+   "level": 77,
+   "soon": true,
+   "land": "Forgotten Crownlands",
+   "requires": [
+    "k16_the_first_crown"
+   ],
+   "summary": "On a night without a moon the lowest door stands open. Go down, and count the stars that you can see from there.",
+   "objectives": [],
+   "rewards": {},
+   "more": "There should be none. The Professor has counted seven, and one of them moved."
+  },
+  "c07_the_executioners_book": {
+   "name": "The Executioner's Book",
+   "giver": "",
+   "from": "Father Anselm",
+   "category": "Side",
+   "level": 78,
+   "soon": true,
+   "land": "Forgotten Crownlands",
+   "requires": [
+    "k16_the_first_crown"
+   ],
+   "summary": "The Royal Executioner wrote down every name. Bring the book back, so that somebody can read them aloud.",
+   "objectives": [],
+   "rewards": {},
+   "more": "Father Anselm has asked for one evening, one candle for each name, and as many candles as the city has."
   },
   "k08_the_forgotten_king": {
    "name": "The Forgotten King",
    "giver": "",
    "from": "the old stones",
    "category": "Main Story",
-   "level": 48,
+   "level": 79,
    "soon": true,
-   "requires": [],
+   "land": "Forgotten Crownlands",
+   "requires": [
+    "k16_the_first_crown"
+   ],
    "summary": "The first crown was taken from its altar and hidden with the king who stole it. He is still wearing it.",
    "objectives": [],
    "rewards": {},
-   "more": "The old stones say where he lies, deep below the oldest part of the castle, where the walls have no writing on them at all. The guardians will walk beside you as far as the door."
+   "more": "He sits below the old castle in the Forgotten Crownlands, where the walls have no writing on them at all. The guardians will walk beside you as far as the door."
   },
   "k09_the_unwritten_crown": {
    "name": "The Unwritten Crown",
    "giver": "",
-   "from": "the people of Valedorn",
+   "from": "King Edric",
    "category": "Main Story",
-   "level": 50,
+   "level": 80,
    "soon": true,
-   "requires": [],
-   "summary": "The ring is drawn and the crown is in your hands. Wear it, share it, or break it. How the story ends is yours to write.",
+   "land": "Forgotten Crownlands",
+   "requires": [
+    "k08_the_forgotten_king"
+   ],
+   "summary": "You know who you are now: the heir of Valedorn, and the child in the portrait. Bring the first crown to the king, and stand beside him in the long gallery.",
    "objectives": [],
    "rewards": {},
-   "more": "Everyone whom you ever helped stands in the ring, farmers and smiths and weavers, and your mother among them. No bloodline decides this, and no throne. Only you, and what you have become on the way."
+   "more": "King Edric sends the guards away. With his own hands he turns the painting back to the light: the queen, and in her arms a child in a blanket with a gold thread. He does not ask who you are. Then he opens the doors to everyone you ever helped, farmers and smiths and weavers, and your mother among them, and the crown is in your hands. Wear it, share it, or break it. How the story ends is yours to write.",
+   "secret_until": "k06_the_unwritten_name",
+   "hint": "The last page of the story. It waits for you in the castle, in front of a painting."
   },
   "n01_the_light_in_the_well": {
    "name": "The Light in the Well",

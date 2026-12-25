@@ -143,18 +143,23 @@ static func meteor(p: Player, at: Vector2, power: float) -> void:
 static func _strikes_down(p: Player, at: Vector2, power: float) -> void:
 	var ground := p.get_parent()
 	SkillMoves.hit_around(p, at, METEOR_REACH, 2.4 * power, {"burn": 3, "knockback": 120.0, "stun": 0.35})
-	put(ground, "meteor_crater", at, 3.6).z_index = UNDER
+	var awake := Progression.is_awake("meteor")
+	var burns := 5.0 if awake else 3.0
+	var wide := 1.4 if awake else 1.0
+	var crater := put(ground, "meteor_crater", at, burns + 0.6)
+	crater.z_index = UNDER
+	crater.scale *= wide
 	put(p._fx_parent(), "meteor_blast", at + Vector2(0, -15))
 	for spot in [Vector2(-26, 4), Vector2(22, 1), Vector2(-2, 17)]:
-		var fire := put(ground, "meteor_fire", at + spot, randf_range(3.0, 3.4), 66.0)
+		var fire := put(ground, "meteor_fire", at + spot * wide, burns + randf() * 0.4, 66.0)
 		fire._t = randf() * 0.4
-	var embers := SkillMoves.area(p, at, 46.0, 3.0, 0.75, Color.WHITE, func(a: SkillArea) -> void:
+	var embers := SkillMoves.area(p, at, 46.0 * wide, burns, 0.75, Color.WHITE, func(a: SkillArea) -> void:
 		for e in a.enemies():
 			p.deal(e, 0.15 * power, {"burn": 1, "knockback": 0.0}))
 	embers.visible = false
 	embers._next = 0.75
 	glow(p.world, at, Color(1.0, 0.62, 0.3), 2.4, 1.0, 0.05, 0.7)
-	glow(p.world, at, Color(1.0, 0.5, 0.2), 1.3, 0.8, 0.4, 3.0)
+	glow(p.world, at, Color(1.0, 0.5, 0.2), 1.3 * wide, 0.8, 0.4, burns)
 	SkillMoves.shake(p, 0.95)
 	AudioManager.play_sfx(&"slam")
 	AudioManager.play_sfx(&"fire")

@@ -294,8 +294,8 @@ def names(img):
     def text(x, y, words, font, colour):
         d.text((x, y), words, font=font, fill=colour, anchor="mm", stroke_width=7, stroke_fill=(16, 14, 18))
 
-    for name, level, x, y in (("Royal Fields", "Level 30 - 34", 420, 1130), ("Ironridge", "Level 34 - 38", 3230, 900), ("Shadowfen", "Level 38 - 42", 1580, 2040), ("The Scorchlands", "Level 42 - 46", 1700, 290),
-                              ("Forgotten Crownlands", "Level 46 - 50", 3190, 2240), ("Valedorn", "The city", MIDX, 1240)):
+    for name, level, x, y in (("Royal Fields", "Level 30 - 40", 420, 1130), ("Ironridge", "Level 40 - 50", 3230, 900), ("Shadowfen", "Level 50 - 60", 1580, 2040), ("The Scorchlands", "Level 60 - 70", 1700, 290),
+                              ("Forgotten Crownlands", "Level 70 - 80", 3190, 2240), ("Valedorn", "The city", MIDX, 1240)):
         text(x, y, name, big, (240, 212, 150))
         text(x, y + 72, level, mid, (238, 234, 224))
     text(210, 1390, "From Ashbrook", mid, (238, 234, 224))

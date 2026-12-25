@@ -95,7 +95,7 @@ func _rebuild() -> void:
 	var group := ""
 	for id in ids:
 		if tab == 1:
-			var part := "Ready to start" if QuestManager.is_available(id) else "The Kingdom of Valedorn" if QuestManager.definition(id).get("soon", false) else "Later"
+			var part := "Ready to start" if QuestManager.is_available(id) else "Valedorn: %s" % QuestManager.definition(id).land if QuestManager.definition(id).get("soon", false) else "Later"
 			if part != group:
 				group = part
 				var heading := UIBuild.label(part, &"GoldLabel")
@@ -229,7 +229,11 @@ func _detail(box: VBoxContainer, id: StringName) -> void:
 	box.add_child(UIBuild.label(str(def.get("name", id)), &"HeadingLabel", true))
 	var from: String = def.get("from", giver)
 	box.add_child(UIBuild.label("%s quest  ·  level %d  ·  from %s" % [def.get("category", ""), QuestManager.level_of(id), from], &"MutedLabel"))
-	box.add_child(UIBuild.label(str(def.get("summary", "")), &"", true))
+	var hidden := QuestManager.is_secret(id)
+	box.add_child(UIBuild.label(str(def.hint if hidden else def.get("summary", "")), &"", true))
+	if hidden:
+		box.add_child(UIBuild.label(QuestManager.missing(id), &"GoldLabel", true))
+		return
 	if def.get("soon", false):
 		box.add_child(UIBuild.label("What waits there", &"GoldLabel"))
 		box.add_child(UIBuild.label(str(def.get("more", "")), &"MutedLabel", true))

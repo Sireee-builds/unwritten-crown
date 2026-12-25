@@ -11,57 +11,58 @@ from kingdom_reuse import numbered
 DOCS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs")
 
 # The hero at each level in gear of about that level (measured in the game): health, magic, defence.
-HERO = {30: (642, 147, 73), 32: (656, 177, 75), 34: (680, 181, 85), 36: (695, 180, 88), 38: (737, 185, 83), 40: (751, 195, 97),
-        42: (765, 231, 99), 44: (850, 235, 112), 46: (870, 230, 116), 48: (871, 235, 109), 50: (851, 235, 112)}
+# (godot --headless --path . res://tests/balance.tscn -- --kingdom)
+HERO = {30: (592, 152, 68), 35: (630, 168, 81), 40: (737, 189, 96), 45: (861, 217, 98), 50: (860, 235, 112), 55: (993, 290, 128), 60: (1200, 314, 152),
+        65: (1289, 328, 167), 70: (1419, 357, 168), 75: (1404, 375, 192), 80: (1515, 406, 197)}
 # kind: basic attacks to beat it, share of the hero's health one hit takes
 KIND = {"light": (6, 0.07), "normal": (9, 0.09), "strong": (13, 0.12), "caster": (7, 0.11), "elite": (45, 0.15), "boss": (160, 0.20)}
 SAY = {"light": "Quick, weak", "normal": "Normal", "strong": "Slow, strong", "caster": "From afar", "elite": "Mini-boss", "boss": "BOSS"}
 
 LANDS = [
-    ("RF", "Royal Fields", "30–34", "west, on the road from Ashbrook", "Gold wheat, stone bridges, windmills. Bandits rob the king's harvest.",
+    ("RF", "Royal Fields", "30–40", "west, on the road from Ashbrook", "Gold wheat, stone bridges, windmills. Bandits rob the king's harvest.",
      ["Toll Bridge", "Golden Acres", "Three Mills", "The Burnt Farm", "The Bandits' Hold (boss)"],
-     [("Field Hound", 30, 31, "light", "Runs in packs"),
-      ("Bandit", 30, 32, "normal", "Sword"),
-      ("Bandit Archer", 31, 33, "caster", "Keeps its distance"),
-      ("Bandit Brute", 32, 34, "strong", "Big hammer"),
-      ("Cursed Scarecrow", 32, 34, "normal", "Only at night"),
-      ("The Toll Master", 33, 33, "elite", "At the bridge"),
-      ("Bandit Captain", 34, 34, "boss", "Blade rush, fan of knives, calls his men, fights faster when hurt")]),
-    ("IR", "Ironridge", "34–38", "east", "Grey cliffs, old mines, and snow at the top.",
+     [("Field Hound", 30, 33, "light", "Runs in packs"),
+      ("Bandit", 30, 35, "normal", "Sword"),
+      ("Bandit Archer", 33, 38, "caster", "Keeps its distance"),
+      ("Bandit Brute", 35, 40, "strong", "Big hammer"),
+      ("Cursed Scarecrow", 35, 40, "normal", "Only at night"),
+      ("The Toll Master", 38, 38, "elite", "At the bridge"),
+      ("Bandit Captain", 40, 40, "boss", "Blade rush, fan of knives, calls his men, fights faster when hurt")]),
+    ("IR", "Ironridge", "40–50", "east", "Grey cliffs, old mines, and snow at the top.",
      ["Rocky Pass", "The Abandoned Mine", "The Orc Camp", "Frostpeak", "Ironridge Cavern (boss)"],
-     [("Rock Beetle", 34, 35, "strong", "Hard shell"),
-      ("Mountain Wolf", 34, 36, "light", "Runs in packs"),
-      ("Orc Fighter", 35, 37, "normal", "Axe"),
-      ("Orc Shaman", 36, 37, "caster", "Heals other orcs"),
-      ("Mountain Troll", 36, 38, "strong", "Throws rocks"),
-      ("Ironridge Captain", 37, 37, "elite", "In the orc camp"),
-      ("Ironhide Troll Chief", 38, 38, "boss", "Heavy smash, rock throw, ground quake, enrage")]),
-    ("SF", "Shadowfen", "38–42", "south", "Green fog, black water, graves and sunken temples.",
+     [("Rock Beetle", 40, 43, "strong", "Hard shell"),
+      ("Mountain Wolf", 40, 45, "light", "Runs in packs"),
+      ("Orc Fighter", 43, 48, "normal", "Axe"),
+      ("Orc Shaman", 45, 48, "caster", "Heals other orcs"),
+      ("Mountain Troll", 45, 50, "strong", "Throws rocks"),
+      ("Ironridge Captain", 48, 48, "elite", "In the orc camp"),
+      ("Ironhide Troll Chief", 50, 50, "boss", "Heavy smash, rock throw, ground quake, enrage")]),
+    ("SF", "Shadowfen", "50–60", "south", "Green fog, black water, graves and sunken temples.",
      ["Poisoned Marsh", "The Forgotten Cemetery", "The Ruined Temple", "Shadow Hideout", "Wraith Sanctuary (boss)"],
-     [("Swamp Leech", 38, 39, "light", "Poison bite"),
-      ("Cursed Crow", 38, 40, "light", "Dives from above"),
-      ("Skeleton Warrior", 39, 41, "normal", "Different from your own skeletons"),
-      ("Undead Knight", 40, 42, "strong", "Shield and sword"),
-      ("Shadow Assassin", 41, 42, "caster", "Vanishes, strikes from behind"),
-      ("Cursed Guardian", 41, 41, "elite", "Before the temple"),
-      ("The Swamp Wraith", 42, 42, "boss", "Spectral slash, dark blast, raises the dead, teleports, curse field")]),
-    ("AF", "The Scorchlands", "42–46", "north", "Black rock, rivers of lava and burnt fortresses.",
+     [("Swamp Leech", 50, 53, "light", "Poison bite"),
+      ("Cursed Crow", 50, 55, "light", "Dives from above"),
+      ("Skeleton Warrior", 53, 58, "normal", "Different from your own skeletons"),
+      ("Undead Knight", 55, 60, "strong", "Shield and sword"),
+      ("Shadow Assassin", 58, 60, "caster", "Vanishes, strikes from behind"),
+      ("Cursed Guardian", 58, 58, "elite", "Before the temple"),
+      ("The Swamp Wraith", 60, 60, "boss", "Spectral slash, dark blast, raises the dead, teleports, curse field")]),
+    ("AF", "The Scorchlands", "60–70", "north", "Black rock, rivers of lava and burnt fortresses.",
      ["Ashen Valley", "Fire Caverns", "The Ruined Fortress", "Demon Battlefield", "The Flame Tyrant's Throne (boss)"],
-     [("Ember Slime", 42, 43, "light", "Bursts when it dies"),
-      ("Fire Wolf", 42, 44, "light", "Leaves fire behind"),
-      ("Ashen Bandit", 43, 45, "normal", "Burning blade"),
-      ("Lava Golem", 44, 46, "strong", "Very tough"),
-      ("Infernal Knight", 45, 46, "strong", "Greatsword"),
-      ("Flame Demon", 45, 45, "elite", "On the battlefield"),
-      ("The Flame Tyrant", 46, 46, "boss", "Flame burst, lava wave, meteors, calls demons, three stages")]),
-    ("FC", "The Forgotten Crownlands", "46–50", "south-east, opened by the story", "White ruins, broken statues and purple light.",
+     [("Ember Slime", 60, 63, "light", "Bursts when it dies"),
+      ("Fire Wolf", 60, 65, "light", "Leaves fire behind"),
+      ("Ashen Bandit", 63, 68, "normal", "Burning blade"),
+      ("Lava Golem", 65, 70, "strong", "Very tough"),
+      ("Infernal Knight", 68, 70, "strong", "Greatsword"),
+      ("Flame Demon", 68, 68, "elite", "On the battlefield"),
+      ("The Flame Tyrant", 70, 70, "boss", "Flame burst, lava wave, meteors, calls demons, three stages")]),
+    ("FC", "The Forgotten Crownlands", "70–80", "south-east, opened by the story", "White ruins, broken statues and purple light.",
      ["Forgotten Plains", "The Ancient Battlefield", "The Corrupted Castle", "The Abyssal Dungeon", "Throne of the Forgotten King (boss)"],
-     [("Ancient Guardian", 46, 47, "strong", "Living statue"),
-      ("Corrupted Knight", 46, 48, "normal", "Spear"),
-      ("Abyssal Beast", 47, 49, "strong", "Leaps"),
-      ("Fallen Champion", 48, 50, "normal", "Uses your own tricks: dodges and blocks"),
-      ("Royal Executioner", 49, 50, "strong", "Huge axe"),
-      ("The Forgotten King", 50, 50, "boss", "Royal execution, shockwave, calls shadows, King's Judgment, three stages")]),
+     [("Ancient Guardian", 70, 73, "strong", "Living statue"),
+      ("Corrupted Knight", 70, 75, "normal", "Spear"),
+      ("Abyssal Beast", 73, 78, "strong", "Leaps"),
+      ("Fallen Champion", 75, 80, "normal", "Uses your own tricks: dodges and blocks"),
+      ("Royal Executioner", 78, 80, "strong", "Huge axe"),
+      ("The Forgotten King", 80, 80, "boss", "Royal execution, shockwave, calls shadows, King's Judgment, three stages")]),
 ]
 
 # What Codex paints: file, in-game size (it paints four times that), short name, what it draws. "*" = already painted.
@@ -438,7 +439,7 @@ def art_list():
     for l in LANDS:
         e = next(("%s (%d)" % (m[0], m[1]) for m in l[6] if m[3] == "elite"), "none, only the boss")
         o.append("| %s | %s | %s | **%s (%d)** |" % (l[1], l[2], e, l[6][-1][0], l[6][-1][1]))
-    o += ["", "There are monsters for every level from 30 to 50, with no gap. A land does not grow with you: go in too early and it is hard, come back later and it is easy.", "",
+    o += ["", "There are monsters for every level from 30 to 80, with no gap. A land does not grow with you: go in too early and it is hard, come back later and it is easy.", "",
           "Their strength is measured from your hero's real numbers in the game at those levels:", "", "| Kind | Basic attacks to beat it (skills are much quicker) | One hit takes, of your health |", "|---|---|---|"]
     o += ["| %s | about %d | %d%% |" % (SAY[k], h, round(sh * 100)) for k, (h, sh) in KIND.items()] + ["", "These numbers are a start and get tuned when you play it."]
     for code, name, levels, where, look, places, foes in LANDS:
@@ -482,7 +483,7 @@ def art_list():
     for name, things in again:
         o += ["", "### %s: %d" % (name, len(things)), "", "| No. | Used as | Picture we have |", "|---|---|---|"]
         o += ["| %d | %s | `%s` |" % (n, what, f) for n, f, what, _, _ in things]
-    o += ["", "All 96 pieces of gear up to level 50, all skills and all outfits are done as well."]
+    o += ["", "All 96 pieces of gear we have, all skills and all outfits are done as well."]
     print("Codex %d, PixelLab %d; monsters %d for %d credits, all %d" % (painted, lab, len(beasts), mobs, credits))
     return o
 

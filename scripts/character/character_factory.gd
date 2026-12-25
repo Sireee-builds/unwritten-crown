@@ -72,6 +72,7 @@ static func create(name: String, appearance: Dictionary, class_id: String, trait
 		"weapon": cls.get("starting_weapon", {}).get("id", ""),
 		"abilities": cls.abilities.map(func(a): return a.id),
 		"location": "hometown",
+		"looks_kept": [],
 	}
 	if out.weapon == "":  # bare hands
 		out.equipment = {}
