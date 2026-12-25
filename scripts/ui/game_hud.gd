@@ -937,7 +937,10 @@ func _process(delta: float) -> void:
 	_caption_for -= delta
 	if _caption_for <= 0.0:
 		_caption.visible = false
-	_area_label.text = world.current_area
+	if _area_label.text != world.current_area:  # a long name is written smaller
+		_area_label.text = world.current_area
+		var wide := UITheme.FONT_HEADING.get_string_size(_area_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+		_area_label.add_theme_font_size_override("font_size", clampi(int(12.0 * (MINI_SIZE.x - 2 * MINI_INSET - 6) / maxf(wide, 1.0)), 8, 12))
 	_minimap.queue_redraw()
 	_refresh_skillbar()
 	_refresh_boss()
