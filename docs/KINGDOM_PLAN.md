@@ -21,7 +21,7 @@ Clues already in the game: the red cloth in the cart, the nameless grave, the ca
 
 ## The map
 
-The city stands in the middle, and each of the five lands around it is several times larger than the city. Its west edge joins the east edge of Greenfield: the king's road runs from Ashbrook's east gate to the border, and the tax collectors walk it. The hero walks from one land into the next without a loading screen; on the web the far lands are fetched in the background. **It is one single map: the city in the middle, and the lands touch and grow into each other.** The newest sample: `docs/samples/kingdom_one_map.jpg`, up close in `kingdom_one_map_close.jpg` (drawn by `tools/kingdom_one_map.py`). What moves there: `docs/samples/kingdom_moving.gif`. The lands are about two and a half times larger than on the first sample, so that monsters stand far apart: roaming ones at least 440 game pixels from each other, in camps about 330 or more, while the screen shows 640. **Paths** exist in the city, on the king's road and on the farm lanes only. **Ironridge** is a mountain with rock faces all around and four steps up to the peak, climbed by stairs cut into the rock (`docs/samples/kingdom_stairs.jpg`). Lava, rivers and waterfalls move (`assets/environments/kingdom/flow`, packed by `tools/pack_kingdom_flow.py`). What everybody says: `docs/KINGDOM_DIALOGUE.md` (from `data/npcs/kingdom.json`). An older sample of the layout: `docs/samples/kingdom_big_layout.png` (drawn by `tools/kingdom_sample.py`; not in the game).
+The city stands in the middle, and each of the five lands around it is several times larger than the city. Its west edge joins the east edge of Greenfield: the king's road runs from Ashbrook's east gate to the border, and the tax collectors walk it. The hero walks from one land into the next without a loading screen; on the web the far lands are fetched in the background. **It is one single map: the city in the middle, and the lands touch and grow into each other.** The newest sample: `docs/samples/kingdom_one_map.jpg`, up close in `kingdom_one_map_close.jpg` (drawn by `tools/kingdom_one_map.py`). What moves there: `docs/samples/kingdom_moving.gif`. The lands are about two and a half times larger than on the first sample, so that monsters stand far apart: roaming ones at least 440 game pixels from each other, in camps about 330 or more, while the screen shows 640. **Paths** exist in the city, on the king's road and on the farm lanes only. **Ironridge** is a mountain with rock faces all around and four steps up to the peak, climbed by stairs cut into the rock (`docs/samples/kingdom_stairs.jpg`). **Around the city** lies about 780 game pixels of green country on every side, with farms, a road out of each gate and a last guard post where the next land begins (`docs/samples/kingdom_gates.jpg`); the map is 12020 x 9360. Lava, rivers and waterfalls move (`assets/environments/kingdom/flow`, packed by `tools/pack_kingdom_flow.py`). What everybody says: `docs/KINGDOM_DIALOGUE.md` (from `data/npcs/kingdom.json`). An older sample of the layout: `docs/samples/kingdom_big_layout.png` (drawn by `tools/kingdom_sample.py`; not in the game).
 
 ```
                  ASHENFALL (42-46)
@@ -44,7 +44,7 @@ Every land has five places, five kinds of monsters, a mini-boss and a boss; the 
 | Royal Fields | 30–34 | Gold wheat, stone bridges, windmills | Bandit Captain (34) |
 | Ironridge | 34–38 | Grey cliffs, snow on top, mine rails | Ironhide Troll Chief (38) |
 | Shadowfen | 38–42 | Green fog, black water, sunken temples | The Swamp Wraith (42) |
-| Ashenfall | 42–46 | Black rock, lava, burnt fortresses | The Flame Tyrant (46) |
+| Cindermoor (was Ashenfall) | 42–46 | Black rock, lava, burnt fortresses | The Flame Tyrant (46) |
 | Forgotten Crownlands | 46–50 | White ruins, broken statues, purple light | The Forgotten King (50) |
 
 There are monsters for every level from 30 to 50. A land keeps its level; it does not grow with the hero.
@@ -94,7 +94,7 @@ The city has a gate on each side, and each side looks toward one land. From time
 | Gate | Monsters from | Its guard | Weapon |
 |---|---|---|---|
 | West | Royal Fields | young, blond beard, kettle hat, wheat gold and green | spear and round shield |
-| North | Ashenfall | tall woman, soot-black plate with glowing edges | tower shield and axe |
+| North | Cindermoor | tall woman, soot-black plate with glowing edges | tower shield and axe |
 | East | Ironridge | broad, long brown beard, wolf fur, blue-grey plate | two-handed axe |
 | South | Shadowfen | hooded woman, silver hair, green cloak and lantern | crossbow |
 
@@ -141,7 +141,7 @@ Each step ends with a version you can play and check. Codex has painted 112 pict
 | 5. Inside | The castle's ten rooms and its guards, the king and his walk, the two prisoners, shops, guild, tavern | 185 |
 | 6. Ironridge | One land, seven monsters with its boss | 110 |
 | 7. Shadowfen and the escape | One land, seven monsters with its boss, the truth | 105 |
-| 8. Ashenfall | One land, seven monsters with its boss, the portal and the cauldron | 115 |
+| 8. Cindermoor | One land, seven monsters with its boss, the portal and the cauldron | 115 |
 | 9. The Forgotten Crownlands and the ending | One land, six monsters with the last boss, the three endings | 110 |
 | **All together** | | **about 970, at most 1220** |
 

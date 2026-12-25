@@ -1,9 +1,9 @@
 """A sample of the kingdom as ONE map: the city in the middle, the five lands around it
 and growing into each other. Only pictures, nothing of it is in the game.
 
-    python3 tools/kingdom_one_map.py [map | close | stairs | moving]
+    python3 tools/kingdom_one_map.py [map | close | stairs | gates | moving]
 
-Writes docs/samples/kingdom_one_map.jpg (all of it), kingdom_stairs.jpg, kingdom_one_map_close.jpg (eight
+Writes docs/samples/kingdom_one_map.jpg (all of it), kingdom_stairs.jpg, kingdom_gates.jpg, kingdom_one_map_close.jpg (eight
 places up close) and kingdom_moving.gif and .webp (fire and water as they move). Every thing is drawn at the size it
 has in the game, so one unit here is one pixel of the game's world.
 """
@@ -35,14 +35,14 @@ AVE, SOUTH, NORTH = 2580, 3680, 4560
 KX0, KX1, KY = 3060, 4300, 2320
 X0, X1, Y0, Y1 = CX0 + SX, CX1 + SX, CY0 + SY, CY1 + SY  # and on the map
 WAY, GATE_S, GATE_N = AVE + SY, SOUTH + SX, NORTH + SX
-RIVER = gk.bend([(2650, -40), (2800, 450), (2640, 1050), (2920, 1750), (3330, 2450), (3480, 3200), (3450, WAY - 130), (3450, WAY + 130), (3520, 4700), (3370, 5360), (3370, 5560), (3560, 6050), (3900, 6420)])
-LAVA = [gk.bend(p) for p in ([(4250, -40), (4330, 260), (4480, 560), (4260, 960), (4060, 1330), (4020, 1600)], [(4980, -40), (5060, 260), (4860, 640), (4780, 900), (4900, 1260), (4700, 1560), (4740, 1800)],
+RIVER = list([(2650, -40), (2800, 450), (2640, 1050), (2920, 1750), (3330, 2450), (3480, 3200), (3450, WAY - 130), (3450, WAY + 130), (3520, 4700), (3370, 5360), (3370, 5560), (3560, 6050), (3900, 6420)])
+LAVA = [list(p) for p in ([(4250, -40), (4330, 260), (4480, 560), (4260, 960), (4060, 1330), (4020, 1600)], [(4980, -40), (5060, 260), (4860, 640), (4780, 900), (4900, 1260), (4700, 1560), (4740, 1800)],
                              [(6420, -40), (6500, 280), (6760, 620), (6900, 900), (6860, 1220), (7060, 1500), (7060, 1720)])]
 LAVA_LAKES = [(4470, 580, 210, 120), (4020, 1650, 170, 96), (4810, 900, 260, 140), (4750, 1850, 170, 90), (6780, 700, 270, 150), (7060, 1760, 200, 110), (5080, 2820, 150, 70), (6060, 1880, 120, 66)]
 LAKES = [(3960, 6500, 400, 200), (4950, 7180, 340, 150), (5900, 6780, 300, 130), (7330, 5330, 260, 130), (5720, 7520, 380, 130), (7000, 6860, 270, 130), (3620, 7480, 260, 120), (4070, 5180, 170, 80), (6060, 5080, 150, 60), (7200, 7500, 230, 110)]
 CLEAR = [(620, 1980, 210, 110), (10700, 2935, 250, 118), (10760, 6330, 230, 120), (7950, 6120, 210, 110), (430, 6700, 210, 110), (2150, 2550, 150, 74), (10800, 1300, 190, 90)]  # lakes of clean water
 # every road: its bends, and which of its ends run out into the land ("a" the first, "b" the last)
-WAYS = [(gk.bend(p), ends) for p, ends in (
+WAYS = [(list(p), ends) for p, ends in (
     ([(-40, 4040), (700, 3980), (1500, 4040), (2400, 4000), (3100, WAY), (3700, WAY), (4100, WAY), (X0, WAY)], ""),
     ([(1500, 4040), (1400, 3400), (1520, 2750), (1380, 2050), (1500, 1400), (1350, 800), (1450, 330)], "b"), ([(1380, 2050), (1800, 1960), (2300, 2080), (2700, 2380), (3020, 2540)], "b"), ([(1520, 2750), (1100, 2800), (760, 2740), (480, 2860)], "b"),
     ([(1500, 4040), (1600, 4650), (1450, 5300), (1560, 5950), (1430, 6400), (1450, 6700), (1450, 6980)], "b"), ([(1450, 5300), (2100, 5480), (2900, 5460), (3700, 5460), (4300, 5600), (4900, 5560), (5500, 5520)], ""), ([(1600, 4650), (1100, 4720), (700, 4900)], "b"),
@@ -53,12 +53,7 @@ WAYS = [(gk.bend(p), ends) for p, ends in (
     ([(9000, 5700), (9600, 5760), (10200, 5900)], "b"), ([(8900, 6250), (8560, 6600), (8220, 6900)], "b"),
     ([(GATE_S, Y1), (5620, 5100), (5500, 5520), (5650, 6000), (6300, 6250), (6900, 6300), (7500, 6350), (8200, 6330), (8900, 6250)], ""), ([(5650, 6000), (5250, 6450), (4650, 6700), (4250, 7040)], "b"), ([(6300, 6250), (6400, 6700), (6480, 7060)], "b"),
     ([(5500, 5520), (5900, 5500), (6260, 5470)], "b"), ([(6900, 6300), (6950, 6060), (6950, 5820)], "b"), ([(4880, 6620), (4800, 6480), (4760, 6300)], "b"))]
-ROADS = [p for p, _ in WAYS]
-# Only the king's road and the farm lanes are really trodden; the rest is only kept free of trees.
-TRODDEN = [w for w in WAYS if w[0][0] in ((-40, 4040), (1500, 4040))]
-TRODDEN.append((gk.bend([(1450, 5300), (2100, 5480), (2900, 5460), (3700, 5460)]), "b"))  # to the old bridge, the swamp has no path
-GATEWAYS = [WAYS[7], next(w for w in WAYS if w[0][0] == (X1, WAY)), next(w for w in WAYS if w[0][0] == (GATE_S, Y1))]
-STREAMS = [gk.bend([(10760, 1330), (10700, 1470), (10700, 1660), (10750, 1950), (10650, 2300), (10700, 2560), (10700, 2700)])]  # down the mountain
+STREAMS = [list([(10760, 1330), (10700, 1470), (10700, 1660), (10750, 1950), (10650, 2300), (10700, 2560), (10700, 2700)])]  # down the mountain
 FALLS = [(10700, 1646, 34), (10700, 2806, 34)]  # waterfalls: x, foot, half as wide
 STREETS_Y = [1960, 2160, 2370, AVE, 2800, 3000, 3200]
 # Ironridge is a mountain: one plateau on top of the other, each with the outline of its top,
@@ -68,7 +63,7 @@ MESAS = [([(7640, -200), (7540, 420), (7690, 445), (7570, 960), (7720, 985), (76
          ([(8200, -200), (8110, 420), (8230, 445), (8090, 1040), (8200, 1065), (8080, 1560), (8180, 1790), (8380, 1852), (8640, 1820), (8800, 1600), (9100, 1430), (9500, 1400), (9800, 1472), (10300, 1410), (10800, 1490), (11400, 1420), (11400, -200)], 168, [(9800, 1640)]),
          ([(8330, -200), (8350, 300), (8500, 500), (8900, 620), (9400, 592), (9900, 650), (10400, 590), (10900, 660), (11400, 600), (11400, -200)], 168, [(9400, 760)]),
          ([(8700, -200), (9000, -70), (9600, -40), (10100, 30), (10440, 56), (10800, 40), (11020, 160), (11070, 900), (11040, 1700), (11080, 2400), (11050, 3100), (11090, 3900), (11060, 4420), (11400, 4480), (11400, -200)], 168, [])]
-RX, RY, CELL2 = 7000, -100, 2
+RX, RY, CELL2 = 7820, -100, 2
 FLOW = os.path.join(ROOT, "assets", "environments", "kingdom", "flow")
 FARMS = [(820, 640), (2050, 760), (2250, 1420), (520, 3080), (2240, 3080), (760, 3560), (560, 5080), (2350, 4640), (700, 5900), (2350, 6100), (2700, 6900)]
 HOLD, CAMP = (680, 2240, 6620, 7600, 1450), (9560, 10940, 3240, 4400, 10250)  # x0, x1, y0, y1, and the gate's x
@@ -77,6 +72,65 @@ WORN = [(fx, fy + 10, 330, 120, "earth") for fx, fy in FARMS] + [(3080, 3920, 23
         (10250, 5760, 640, 230, "marble"), (10260, 6980, 520, 260, "marble"), (8130, 6900, 360, 190, "paleflags"), (8180, 5560, 480, 230, "earth"), (5500, 400, 430, 190, "crust"), (6260, 1210, 420, 190, "crust"), (7330, 2270, 380, 220, "flags"), (4260, 2160, 300, 130, "cave"),
         (6500, 7140, 400, 180, "mossflags"), (6950, 5720, 420, 150, "mossflags"), (4170, 7120, 340, 160, "earth"), (4730, 6060, 420, 200, "earth"), (6480, 2900, 420, 130, "cinder")]
 PATHS = ("road", "ashroad", "gravel", "fenpath", "paleroad")
+
+# The lands were first laid out right at the city's walls. Now there is open country in between: every
+# place moves outward as a whole, so that camps, lakes and cliffs keep their shape.
+NORTHWARD, SOUTHWARD, EASTWARD = 760, 760, 820
+OUTSKIRTS = 780  # so far from the walls the land is the city's own
+
+
+def away(x, y, mountain=False):
+    """Where a place of the first layout is now."""
+    if y < 3056:
+        dx, dy = (x > (7000 if mountain else 7600)), 0
+    elif y < (4950 if x < 7300 and not mountain else 5030):
+        dx, dy = x > 6960, NORTHWARD
+    else:
+        dx, dy = x > 7700, NORTHWARD + SOUTHWARD
+    return x + dx * EASTWARD, y + dy
+
+
+def farther(pts):
+    """A river or road, with some new bends where it became longer."""
+    out = []
+    for k, (x, y) in enumerate(pts):
+        q = away(x, y)
+        if out:
+            (ax, ay), far = out[-1], math.hypot(q[0] - out[-1][0], q[1] - out[-1][1])
+            if far > math.hypot(x - pts[k - 1][0], y - pts[k - 1][1]) + 200:
+                for part, side in ((0.25, 0.03), (0.5, 0.045), (0.78, -0.02)):
+                    out.append((ax + (q[0] - ax) * part + (q[1] - ay) * side, ay + (q[1] - ay) * part - (q[0] - ax) * side))
+        out.append(q)
+    return gk.bend(out)
+
+
+OLD_WAY, OLD_SY = WAY, SY
+HOLD, CAMP = [(*(away(q[0], q[2])[0], away(q[1], q[2])[0]), away(q[0], q[2])[1], away(q[0], q[3])[1], away(q[4], q[2])[0]) for q in (HOLD, CAMP)]
+SITES = [(*away(x, y), k) for x, y, k in SITES]
+RIVER, LAVA, STREAMS = farther(RIVER), [farther(q) for q in LAVA], [farther(q) for q in STREAMS]
+LAKES, CLEAR = [[(*away(x, y), a, b) for x, y, a, b in q] for q in (LAKES, CLEAR)]
+WAYS = [(farther(q), ends) for q, ends in WAYS]
+FALLS = [(*away(x, y), w) for x, y, w in FALLS]
+MESAS = [([away(x, y, True) for x, y in top], high, [away(x, y, True) for x, y in stairs]) for top, high, stairs in MESAS]
+FARMS, WORN = [away(*q) for q in FARMS], [(*away(x, y), a, b, what) for x, y, a, b, what in WORN]
+MW, MH, SY = MW + EASTWARD, MH + NORTHWARD + SOUTHWARD, SY + NORTHWARD
+Y0, Y1, WAY = CY0 + SY, CY1 + SY, AVE + SY
+# what is new: farms in front of the gates, and fire and bog where those lands grew wider
+NEAR = [(5230, 3440), (4900, 5930), (6380, 5900), (7260, 5290)]
+FARMS += NEAR
+WORN += [(x, y + 10, 330, 120, "earth") for x, y in NEAR]
+LAVA.append(gk.bend([(7740, -40), (7830, 380), (7690, 900), (7880, 1380), (7840, 1800)]))
+LAVA_LAKES.append((7850, 1880, 180, 100))
+LAKES += [(8060, 8300, 300, 140), (8180, 6900, 200, 100)]
+ROADS = [q for q, _ in WAYS]
+# Only the king's road and the farm lanes are really trodden; the rest is only kept free of trees.
+TRODDEN = [WAYS[0], WAYS[1], WAYS[4], (farther([(1450, 5300), (2100, 5480), (2900, 5460), (3700, 5460)]), "b")]  # to the old bridge, the swamp has no path
+GATEWAYS = [w for w in WAYS if w[0][0] in ((GATE_N, Y0), (X1, WAY), (GATE_S, Y1))]
+
+
+def outside(X, Y):
+    """How far a point is from the city's walls."""
+    return np.hypot(np.maximum.reduce([X0 - X, X - X1, X * 0]), np.maximum.reduce([Y0 - Y, Y - Y1, X * 0]))
 
 
 def road_field(X, Y, fine, patch, ways=WAYS):
@@ -116,6 +170,8 @@ def land_at(X, Y):
     best = np.full((5, *X.shape), 1e9)
     for x, y, k in SITES:
         best[k] = np.minimum(best[k], np.hypot(wx - x, wy - y))
+    ring = (outside(X + (wx - X) * 0.5, Y + (wy - Y) * 0.5) - OUTSKIRTS) * 2
+    best[0] = np.minimum(best[0], best[1:].min(0) + ring)  # around the city lies green country
     order = np.argsort(best, axis=0)
     a, b = order[0], order[1]
     gap = np.take_along_axis(best, b[None], 0)[0] - np.take_along_axis(best, a[None], 0)[0]
@@ -137,8 +193,8 @@ def inside_of(poly, X, Y):
 def raise_mountain():
     """For every plateau: how deep inside its top each point lies, and where the rock face above a point begins."""
     from scipy.ndimage import map_coordinates
-    Y, X = np.mgrid[RY:5400:CELL2, RX:MW + 20:CELL2].astype(np.float32)
-    Yc, Xc = np.mgrid[RY:5432:16, RX:MW + 52:16].astype(np.float32)
+    Y, X = np.mgrid[RY:6160:CELL2, RX:MW + 20:CELL2].astype(np.float32)
+    Yc, Xc = np.mgrid[RY:6192:16, RX:MW + 52:16].astype(np.float32)
     at = np.stack([(Y - RY) / 16, (X - RX) / 16])
     wild = (fbm2(X, Y, 210, 301) - 0.5) * 190 + (fbm2(X, Y, 58, 302, 2) - 0.5) * 62
     out = []
@@ -173,7 +229,7 @@ MOUNTAIN = raise_mountain()
 def heights(X, Y):
     """Ironridge at these points: the plateau (0: below them all), how far down its rock face a point is
     (or -1), how high that face stands, how near the edge above, and the slope of the face."""
-    if X.max() < RX + 10 or Y.min() > 5380:
+    if X.max() < RX + 10 or Y.min() > 6140:
         return None
     fx, fy = np.clip((X - RX) / CELL2, 0, MOUNTAIN[0][0].shape[1] - 2.01), np.clip((Y - RY) / CELL2, 0, MOUNTAIN[0][0].shape[0] - 6.01)
     i, j = fx.astype(int), fy.astype(int)
@@ -278,7 +334,7 @@ def fields_list():
     """The patchwork of the Royal Fields: groups of fields, with open meadow between them."""
     rng = random.Random(7)
     out = []
-    for x0, x1 in ((90, 380), (450, 730), (800, 1090), (1130, 1300), (1700, 1980), (2050, 2320), (2390, 2640), (2700, 2960), (3020, 3260)):
+    for x0, x1 in ((90, 380), (450, 730), (800, 1090), (1130, 1300), (1700, 1980), (2050, 2320), (2390, 2640), (2700, 2960), (3020, 3260), (4300, 4560), (4660, 4900), (5760, 6010), (6090, 6330)):
         y = 100
         while y < MH - 260:
             h = rng.choice((200, 230, 260))
@@ -286,6 +342,7 @@ def fields_list():
             cx, cy = (r[0] + r[2]) / 2, (r[1] + r[3]) / 2
             P = np.array([(u, v) for u in np.linspace(r[0], r[2], 7) for v in np.linspace(r[1], r[3], 5)], float)
             fine = fbm2(np.array([cx]), np.array([cy]), 620, 4)[0] > 0.41 and near_lines(P[:, 0], P[:, 1], ROADS).min() > 66 and near_lines(P[:, 0], P[:, 1], [RIVER]).min() > 110 and (land_at(P[:, 0], P[:, 1])[2] == 0).all()
+            fine = fine and (x0 < 3300 or 150 < outside(P[:, 0], P[:, 1]).min() < OUTSKIRTS)
             fine = fine and not any(r[0] < fx + 380 and r[2] > fx - 380 and r[1] < fy + 110 and r[3] + 20 > fy - 230 for fx, fy in FARMS)
             fine = fine and all(math.hypot((cx - a) / (c + 190), (cy - b) / (d + 160)) > 1 for a, b, c, d in CLEAR) and not (r[3] > HOLD[2] - 160 and HOLD[0] - 160 < cx < HOLD[1] + 160)
             if fine and rng.random() < 0.94:
@@ -325,7 +382,7 @@ def ground(args):
     high = heights(X, Y)
     if high is not None:  # the mountain is Ironridge, and what lies below it is not
         level, face, tall, near, turn, side = high
-        land = np.where((level > 0) | (face >= 0), 2, np.where((land == 2) & (Y > 4500), 4, np.where((land == 2) & (Y < 3000), 1, land)))
+        land = np.where((level > 0) | (face >= 0), 2, np.where((land == 2) & (Y > 5260), 4, np.where((land == 2) & (Y < 3000), 1, land)))
 
     def lay(m, name):
         t = texture(name, zoom)
@@ -392,7 +449,7 @@ def ground(args):
             v = (1 - np.hypot((X - x) / rx, (Y - y) / ry) + fine * 0.05 + (patch - 0.5) * 0.45) * min(rx, ry)
             dirty |= foul & (v > -30) & (v > deep)
             deep = np.maximum(deep, v)
-    foul = dirty | (S & (Y > 5400))
+    foul = dirty | (S & (Y > 6800))
     for m, tail in ((~foul, ("shore", "shallow", "deep")), (foul, ("mud", "bogedge", "bog"))):
         lay(m & (deep > -16) & (deep <= 0), tail[0]), flow(m & (deep > 0), tail[1]), flow(m & (deep > 17), tail[2])
     foam = (deep > 0) & (deep < 4) & (vnoise(X, Y, 3, 210) + 0.16 * np.sin(phase * math.pi / 8 + vnoise(X, Y, 40, 211) * 12) > 0.42)
@@ -421,8 +478,7 @@ def ground(args):
     road, faint = road_field(X, Y, fine, patch, TRODDEN)
     start, start_faint = road_field(X, Y, fine, patch, GATEWAYS)
     open_way = road_field(X, Y, fine, patch)[0]
-    gate = np.minimum.reduce([np.hypot(X - a, Y - b) for a, b in ((GATE_N, Y0), (X1, WAY), (GATE_S, Y1))])
-    gone = np.clip((gate - 60) / 230 + (patch - 0.5) * 0.9, 0, 1)  # a few steps before each gate the way is lost
+    gone = np.clip((outside(X, Y) - OUTSKIRTS + 130) / 260 + (patch - 0.5) * 0.9, 0, 1)  # where the green land ends, so does the way
     use = (start < road) & (gone < 0.98)
     road, faint = np.where(use, start, road), np.where(use, np.maximum(gone, start_faint), faint)
     inside = (X > X0) & (X < X1) & (Y > Y0 - 40) & (Y < Y1)
@@ -717,14 +773,14 @@ def cliffs(t, rng):
                 t.put("rock_small", x + side * rng.uniform(58, 66), y + rng.uniform(2, 8), flip=side > 0, k=rng.uniform(0.7, 0.9), keep=False)
                 t.put("tuft", x + side * rng.uniform(44, 52), y + rng.uniform(4, 10), keep=False)
                 t.put("rock_small", x + side * rng.uniform(52, 62), y - high - rng.uniform(4, 9), flip=side < 0, k=0.55, keep=False)
-            t.block(x, y - 80, 70), t.block(x, y - high + 60, 60)
-        x = 7300
+            t.block(x, y - 80, 70), t.block(x, y - high + 60, 60), t.block(x, y + 50, 90), t.block(x, y - high - 50, 80)  # free to walk
+        x = 8120
         while x < MW - 10:
             i = int((x - RX) / CELL2)
             top = sd[:, i] > 0
             for j in np.nonzero(top[:-1] & ~top[1:])[0]:
                 e = RY + j * CELL2
-                if any(abs(x - a) < 80 for a in [q[0] for q in MESAS[n][2] + FALLS]) or e > 5200:
+                if any(abs(x - a) < 80 for a in [q[0] for q in MESAS[n][2] + FALLS]) or e > 5960:
                     continue
                 if n < 4 and any(sd2[min(j + 60, sd.shape[0] - 1), i] > 0 for sd2, _e, _h in MOUNTAIN[n + 1:]):
                     continue
@@ -788,45 +844,53 @@ def ring(t, box, h, v, corner, tint=None, gate=None, north=False):
 
 
 def places(t, rng):
-    def many(tint, *things):
+    WAY = OLD_WAY  # here everything has its place in the first layout; away() says where it is now
+
+    def T(name, x, y, **more):
+        t.put(name, *away(x, y), **more)
+
+    def P(who, x, y, *more):
+        person(t, who, *away(x, y), *more)
+
+    def many(tint, *things, old=True):
         for n, x, y, *more in things:
-            t.put(n, x, y, tint=None if n in gk.NEW else tint, **(more[0] if more else {}))
+            t.put(n, *(away(x, y) if old else (x, y)), tint=None if n in gk.NEW else tint, **(more[0] if more else {}))
     # Royal Fields: the farms, each with room around it
     for i, (x, y) in enumerate(FARMS):
         s = 1 if i % 2 else -1
-        many(None, (("farmhouse", "town_house_straw", "cottage")[i % 3], x - 150 * s, y - 50), ("red_barn", x + 130 * s, y - 62), ("haystack", x + 10 * s, y - 36), ("haystack", x + 262 * s, y - 6), ("haystack", x + 236 * s, y + 24), ("well", x - 262 * s, y + 12), ("cart", x + 30 * s, y + 44), ("beehives", x - 276 * s, y - 84), ("log_pile", x + 160 * s, y + 6), ("bush", x - 60 * s, y - 50), ("bush_berry", x + 226 * s, y - 66), ("autumn_oak", x - 340 * s, y - 40))
+        many(None, (("farmhouse", "town_house_straw", "cottage")[i % 3], x - 150 * s, y - 50), ("red_barn", x + 130 * s, y - 62), ("haystack", x + 10 * s, y - 36), ("haystack", x + 262 * s, y - 6), ("haystack", x + 236 * s, y + 24), ("well", x - 262 * s, y + 12), ("cart", x + 30 * s, y + 44), ("beehives", x - 276 * s, y - 84), ("log_pile", x + 160 * s, y + 6), ("bush", x - 60 * s, y - 50), ("bush_berry", x + 226 * s, y - 66), ("autumn_oak", x - 340 * s, y - 40), old=False)
         person(t, "city_man", x - 40, y + 26), person(t, "market_woman", x - 190 * s, y + 30, 2)
         for k in range(8):
             t.put("fence_h", x - 128 + k * 32, y + 100, keep=False)
     many(None, ("windmill", 1130, 1120), ("windmill", 1800, 1180), ("windmill", 1160, 1700), ("windmill", 1120, 5560), ("windmill", 1900, 5120), ("watermill", 3196, 2440), ("toll_gate", 3180, WAY - 36), ("lamp", 3270, WAY - 44), ("lamp", 3640, WAY - 44), ("royal_banner", 3300, WAY - 46), ("royal_banner", 3610, WAY - 46),
          ("signpost", 1590, 3990), ("shrine", 420, 3930), ("milestone", 130, 3990), ("market_stall_1", 3960, WAY - 62), ("town_house_red", 4160, WAY - 190), ("town_house_small", 3860, WAY - 210), ("town_house_straw", 4170, WAY + 230), ("town_house_small", 3900, WAY + 240), ("well", 4040, WAY + 150), ("trader_wagon_shop", 2620, WAY - 50), ("trader_horse_stands", 2556, WAY - 50),
          ("town_house_straw", 1840, 3720), ("town_house_red", 2060, 3700), ("town_house_small", 1760, 3890), ("well", 1950, 3850), ("bench", 2090, 3790))
-    person(t, "trader", 2650, WAY - 22), person(t, "city_woman", 2690, WAY - 14, 2, True), person(t, "gate_guard_west", 3240, WAY + 40), person(t, "old_city_man", 1990, 3790), person(t, "city_woman_b", 1890, 3860)
-    t.put("stone_bridge", 3450, WAY + 62, keep=False), t.put("stone_bridge", 3370, 5460 + 62, keep=False)
+    P("trader", 2650, WAY - 22), P("city_woman", 2690, WAY - 14, 2, True), P("gate_guard_west", 3240, WAY + 40), P("old_city_man", 1990, 3790), P("city_woman_b", 1890, 3860)
+    T("stone_bridge", 3450, WAY + 62, keep=False), T("stone_bridge", 3370, 5460 + 62, keep=False)
     # the bandits' hold: the road comes in from the north
     ring(t, HOLD, "wall_h", "wall_v", "wall_tower", north=True)
     many(None, ("tent_0", 900, 6860), ("tent_1", 1180, 6800), ("tent_0", 2010, 6860), ("tent_1", 1960, 7330), ("tent_0", 900, 7340), ("campfire", 1300, 7180), ("campfire", 1880, 7060), ("hunter_shelter", 1220, 7430), ("camp_loot", 1480, 7390), ("cook_pot", 1230, 7200), ("camp_loot", 2100, 7100), ("bandit_banner", 1360, 6600), ("bandit_banner", 1540, 6600), ("bandit_banner", 1450, 7300), ("spikes", 1200, 6560), ("spikes", 1700, 6560),
          ("broken_wagon", 1080, 7060), ("crate", 1700, 7420), ("barrel", 1730, 7430), ("crate", 820, 7100), ("log_pile", 1720, 6860))
     # the burnt farm, where the ash begins
     many((0.7, 0.62, 0.6), ("hut_ruin_0", 3660, 2420), ("hut_ruin_1", 3900, 2560), ("dead_tree", 3780, 2620), ("cart", 3700, 2560), ("dead_tree", 3560, 2320), ("scarecrow", 3960, 2400))
-    # Ashenfall
+    # Cindermoor
     many(ASH, ("flame_throne", 5500, 330), ("fire_cauldron", 5290, 360), ("fire_cauldron", 5710, 360), ("rock_spire", 5160, 300), ("rock_spire", 5850, 310), ("brazier", 5410, 470), ("brazier", 5590, 470), ("stone_hand", 5830, 470), ("rock_spire", 5120, 480), ("giant_ribcage", 5240, 560),
          ("demon_portal", 6260, 1130), ("giant_ribcage", 6010, 1090), ("weapon_heap", 6420, 1260), ("broken_catapult", 6500, 1120), ("bones", 6200, 1320), ("weapon_heap", 6080, 1340), ("rock_spire", 6600, 1220), ("broken_wagon", 5920, 1380), ("weapon_heap", 6380, 1420),
          ("cave", 4260, 2080), ("cave", 4480, 2060), ("crystals", 4120, 2130), ("stalagmites", 4380, 2150), ("stalagmites", 4080, 2230), ("crystals", 4560, 2110),
          ("ruin_tower", 7080, 2160), ("ruin_wall", 7220, 2130), ("ruin_wall", 7320, 2130), ("ruin_wall", 7420, 2130), ("ruin_tower", 7560, 2170), ("ruin_arch", 7300, 2440), ("broken_catapult", 7430, 2330), ("weapon_heap", 7160, 2280), ("bones", 7350, 2240), ("ruin_wall", 7180, 2450), ("ruin_wall", 7420, 2450), ("ruin_tower", 7560, 2470),
          ("tent_0", 6260, 2900), ("tent_1", 6720, 2900), ("campfire", 6640, 2960), ("royal_banner", 6380, 2960), ("royal_banner", 6580, 2830), ("spikes", 6280, 2730), ("spikes", 6600, 2700), ("crate", 6220, 2940), ("barrel", 6200, 2950))
     for x in (6400, 6560):
-        person(t, "gate_guard_north", x, 3000)
+        P("gate_guard_north", x, 3000)
     for x, y in ((5150, 1500), (5760, 1000), (5260, 1050), (5800, 1560), (6500, 1760), (4500, 1300), (4560, 260), (5300, 1900), (6240, 600), (6000, 300), (7150, 1100), (3900, 700), (3950, 1150), (7300, 700), (6500, 2200), (5300, 2650), (5700, 2640), (4700, 2600)):
-        t.put("rock_spire", x, y)
+        T("rock_spire", x, y)
     # Ironridge: the mine under its cliff, with a yard in front
     many(SNOW, ("mine_entrance", 8380, 2020), ("mine_cart", 8590, 2110), ("mine_cart", 8130, 2170), ("crate", 8240, 2060), ("crate", 8216, 2080), ("barrel", 8200, 2064), ("lamp", 8280, 2050), ("lamp", 8480, 2050), ("log_pile", 8060, 2060), ("broken_wagon", 8010, 2280), ("boulders", 8640, 2010), ("ore_mythril", 8700, 2090), ("campfire", 8180, 2300), ("tent_0", 8080, 2360),
          ("cave", 10440, 250), ("crystals", 10250, 250), ("crystals", 10640, 260), ("stalagmites", 10160, 240), ("stalagmites", 10740, 360), ("crystals", 10080, 230), ("crystals", 10830, 270),
          ("town_house_red", 7990, 3290, {}), ("town_house_small", 8180, 3270, {}), ("city_house_red", 8400, 3290, {}), ("town_house_small", 8480, 3460, {"flip": True}), ("well", 8200, 3420), ("campfire", 8060, 3440), ("log_pile", 7880, 3380), ("cart", 8370, 3560),
          ("ore_mythril", 8640, 1300), ("ore_mythril", 10300, 1400), ("ore_mythril", 10900, 900), ("crystals", 8300, 520), ("crystals", 11000, 1380), ("signpost", 8900, 3050), ("milestone", 7150, 4060), ("lamp", 6930, WAY - 50), ("lamp", 6930, WAY + 50), ("shrine", 9720, 1060), ("den", 8500, 1240), ("den", 8650, 300), ("tent_1", 10300, 2300), ("campfire", 10380, 2360), ("cart", 7720, 4130), ("signpost", 9010, 4600), ("signpost", 8060, 3780))
     for i in range(5):
-        t.put("rail_straight", 8660 + i * 62, 2140, keep=False)
-    person(t, "master_smith", 8330, 2100), person(t, "city_man", 8130, 3400), person(t, "city_woman", 8260, 3400, 2), person(t, "gate_guard_east", 6890, WAY - 30), person(t, "gate_guard_east", 6890, WAY + 46)
+        T("rail_straight", 8660 + i * 62, 2140, keep=False)
+    P("master_smith", 8330, 2100), P("city_man", 8130, 3400), P("city_woman", 8260, 3400, 2), P("gate_guard_east", 6890, WAY - 30), P("gate_guard_east", 6890, WAY + 46)
     # the orcs' stockade: twice as wide as Greenfield's goblin camp
     ring(t, CAMP, "camp_wall_h", "camp_wall_v", "camp_watch", gate="camp_gate")
     many(SNOW, ("camp_great_hut", 10250, 3480), ("camp_throne", 10250, 3570), ("camp_hut_a", 9720, 3440), ("camp_hut_b", 9870, 3390), ("camp_hut_b", 10770, 3500), ("camp_hut_a", 10600, 3400), ("camp_hut_b", 9690, 3900), ("camp_hut_a", 10820, 4030), ("camp_hut_b", 10800, 3850), ("camp_drum", 10090, 3560), ("camp_drum", 10410, 3560), ("campfire", 9830, 3560), ("campfire", 10660, 3930), ("cook_pot", 9790, 3580), ("goblin_rack", 9660, 3560), ("goblin_rack", 10860, 3640), ("camp_loot", 10690, 3560), ("camp_skulls", 9980, 3950), ("camp_skulls", 10540, 3700), ("orc_banner", 9640, 4130), ("orc_banner", 10870, 4190), ("log_pile", 10730, 4070), ("orc_totem", 10120, 4180), ("orc_totem", 10380, 4180), ("camp_cage", 9680, 4260), ("camp_cage", 9770, 4270), ("camp_loot", 10820, 4240),
@@ -838,12 +902,12 @@ def places(t, rng):
          ("altar", 6500, 7040), ("hooded_statue", 6290, 7080), ("hooded_statue", 6710, 7080), ("ruin_arch", 6760, 7260), ("ruin_wall", 6260, 7250), ("fishing_hut", 5560, 6640, {}), ("signpost", 5590, 5520), ("lamp", 5540, 4900, {}), ("lamp", 5670, 4900, {}))
     for x in range(4390, 5080, 95):
         if abs(x - 4760) > 100:
-            t.put("iron_fence", x, 6250)
-        t.put("iron_fence", x, 5800)
+            T("iron_fence", x, 6250)
+        T("iron_fence", x, 5800)
     for x, y in ((5100, 5350), (6150, 6050), (4500, 6500), (6600, 6550), (3800, 5900), (5400, 6950), (7400, 6050), (5150, 5950), (4700, 7450), (6200, 7450), (7000, 7300), (3400, 7000), (7600, 6700)):
-        t.put("swamp_tree", x, y)
-    t.put("rune_circle", 6500, 7200, keep=False)
-    person(t, "gate_guard_south", 5550, 4850), person(t, "gate_guard_south", 5660, 4850), person(t, "old_city_man", 5610, 6680)
+        T("swamp_tree", x, y)
+    T("rune_circle", 6500, 7200, keep=False)
+    P("gate_guard_south", 5550, 4850), P("gate_guard_south", 5660, 4850), P("old_city_man", 5610, 6680)
     for x, y, rx, ry in LAKES:
         for _ in range(int(rx / 14)):
             a, q = rng.uniform(0, 6.283), rng.uniform(0.2, 0.62)
@@ -853,8 +917,23 @@ def places(t, rng):
          ("broken_catapult", 8000, 5480), ("broken_catapult", 8420, 5660), ("weapon_heap", 8180, 5560), ("weapon_heap", 7860, 5640), ("giant_ribcage", 8260, 5420), ("graves", 7980, 5760), ("graves", 8090, 5780), ("graves", 8200, 5770), ("bones", 8330, 5560), ("weapon_heap", 8520, 5480), ("broken_wagon", 7780, 5520), ("standing_stone", 8620, 5600),
          ("dungeon_door", 8130, 6830), ("ruin_wall", 8030, 6826), ("ruin_wall", 8230, 6826), ("hooded_statue", 7940, 6920), ("hooded_statue", 8330, 6920), ("sarcophagus", 7990, 7060), ("sarcophagus", 8290, 7060), ("standing_stone", 7850, 6850), ("standing_stone", 8420, 6850),
          ("forgotten_throne", 10280, 6880), ("pillar", 10040, 6840), ("pillar", 10520, 6840), ("pillar", 10040, 7010), ("pillar", 10520, 7010), ("pillar_short", 10040, 7180), ("pillar_short", 10520, 7180), ("brazier", 10140, 6940), ("brazier", 10420, 6940), ("altar", 10280, 7140), ("stone_hand", 10700, 7060), ("broken_king_statue", 9880, 7090), ("relic_pile", 10380, 7150), ("ruin_arch", 8906, 5330), ("ruin_wall", 8800, 5340), ("ruin_wall", 9012, 5340))
-    t.put("marble_stairs", 10280, 6950, keep=False)
-    person(t, "prisoner_knight", 8960, 5470)
+    T("marble_stairs", 10280, 6950, keep=False)
+    P("prisoner_knight", 8960, 5470)
+
+    # the country around the city: a mill or two, and a last post where each way out ends
+    many(None, ("windmill", 5890, 3420), ("windmill", 7130, 4330), ("windmill", 5150, 6060), ("well", 6930, 5080), ("shrine", 6720, 3560), ("town_house_straw", 7010, 4560), ("town_house_small", 7170, 4540), ("town_house_red", 7060, 4960), old=False)
+    for line, _e in GATEWAYS:
+        x, y = min(line, key=lambda q: abs(float(outside(np.array([q[0]]), np.array([q[1]]))[0]) - 640))
+        flat = line[0][0] == X1
+        for s in (-1, 1):
+            a, c = (0, s * 62) if flat else (s * 70, 0)
+            t.put("royal_banner", x + a, y + c + (16 if flat and s > 0 else 0)), t.put("lamp", x + a + (40 if flat else s * 26), y + c + 8)
+            person(t, "gate_guard_east" if flat else "gate_guard_north" if y < Y0 else "gate_guard_south", x + a * 0.8 - (34 if flat else 0), y + c * 0.8 + (0 if flat else 26))
+        t.put("signpost", x + (84 if flat else 120), y - 50)
+    for x, y in ((7420, 1300), (8000, 700), (7560, 560), (7980, 2350), (7500, 2750), (8050, 1500)):
+        t.put("rock_spire", x, y)
+    for x, y in ((7900, 7300), (8300, 7700), (7800, 8700), (8350, 8800)):
+        t.put("swamp_tree", x, y)
 
 
 # what fights where: (kind, height, how many) and the place it keeps to: x0, y0, x1, y1
@@ -865,6 +944,7 @@ BEASTS = [
     ((6150, 6850, 6950, 7400, 0), 340, [("swamp_wraith_B", 96, 1, (6500, 7180)), ("undead_knight_A", 58, 1)]), ((5100, 5900, 300, 700, 0), 340, [("flame_tyrant_A", 104, 1, (5500, 450)), ("infernal_knight_A", 60, 2)]), ((5850, 6700, 1000, 1500, 0), 370, [("flame_demon_final", 88, 1, (6270, 1240)), ("fire_wolf_A", 46, 3)]),
     ((7000, 7650, 2100, 2560, 0), 340, [("infernal_knight_A", 60, 2), ("ashen_bandit_A", 52, 1)]), ((9750, 10800, 5600, 6050, 0), 380, [("royal_executioner_B", 74, 1, (10250, 5780)), ("corrupted_knight_B", 62, 3)]), ((7750, 8700, 5400, 5900, 0), 380, [("fallen_champion_B", 58, 1), ("corrupted_knight_B", 62, 2)]),
     ((7850, 8450, 6800, 7200, 0), 340, [("abyssal_beast_B", 78, 2)]), ((9900, 10700, 6850, 7300, 0), 340, [("forgotten_king_final", 104, 1, (10280, 7060)), ("ancient_guardian_B", 70, 2)])]
+BEASTS = [(box if box in (HOLD, CAMP) else (*(q for k in (0, 1) for q in [away(box[k], (box[2] + box[3]) / 2)[0]]), *(away((box[0] + box[1]) / 2, box[k])[1] for k in (2, 3)), 0), apart, [(n, h, c, *(away(*q) for q in spot)) for n, h, c, *spot in kinds]) for box, apart, kinds in BEASTS]
 ROAMING = [[("field_hound_B", 42), ("field_hound_B", 42), ("cursed_scarecrow_B", 54), ("bandit_A", 52), ("bandit_archer_A", 50)], [("ember_slime_B", 34), ("fire_wolf_A", 46), ("lava_golem_B", 72), ("ashen_bandit_A", 52)], [("mountain_wolf_B", 46), ("mountain_wolf_B", 46), ("rock_beetle_B", 42), ("mountain_troll_B", 80)],
            [("swamp_leech_B", 30), ("cursed_crow_A", 40), ("skeleton_warrior_A", 54), ("cursed_crow_A", 40)], [("ancient_guardian_B", 70), ("abyssal_beast_B", 78), ("corrupted_knight_B", 62)]]
 APART = 440  # between any two that roam; the farthest any monster notices the hero is 210
@@ -892,9 +972,9 @@ def monsters(t, rng, land, clear):
     camp = len(out)
     for _ in range(9000):
         x, y = rng.uniform(140, MW - 140), rng.uniform(160, MH - 100)
-        if X0 - 420 < x < X1 + 420 and Y0 - 420 < y < Y1 + 420 or not fits(x, y, APART) or any(a - 260 < x < b + 260 and c - 260 < y < d + 260 for (a, b, c, d, _), _s, _k in BEASTS):
+        if X0 - 420 < x < X1 + OUTSKIRTS and Y0 - OUTSKIRTS < y < Y1 + OUTSKIRTS or not fits(x, y, APART) or any(a - 260 < x < b + 260 and c - 260 < y < d + 260 for (a, b, c, d, _), _s, _k in BEASTS):
             continue
-        if any(math.hypot(x - fx, y - fy) < 620 for fx, fy in FARMS + [(8230, 3380), (1900, 3800), (4030, WAY)]):
+        if any(math.hypot(x - fx, y - fy) < 620 for fx, fy in FARMS + [away(8230, 3380), away(1900, 3800), (4030, WAY)]):
             continue
         name, tall = rng.choice(ROAMING[int(land[int(y // 8), int(x // 8)])])
         out.append((x, y, name, tall))
@@ -1135,15 +1215,20 @@ def write(d, x, y, words, size, colour=(243, 217, 158), stroke=6, font="Cinzel-B
     d.text((x, y), words, font=ImageFont.truetype(os.path.join(FONT, font), size), fill=colour, anchor="mm", stroke_width=stroke, stroke_fill=(16, 14, 18))
 
 
-NAMES = [("Royal Fields", "Level 30 - 34", 960, 4300), ("Ashenfall", "Level 42 - 46", 5600, 2560), ("Ironridge", "Level 34 - 38", 9600, 2380), ("Shadowfen", "Level 38 - 42", 5450, 6300), ("Forgotten Crownlands", "Level 46 - 50", 9560, 6330), ("Valedorn", "The city", GATE_S, 2470 + SY)]
-SPOTS = [("Toll Bridge", 3450, WAY - 130), ("Golden Acres", 520, 2620), ("Three Mills", 1500, 960), ("The Burnt Farm", 3760, 2240), ("Bandits' Hold", 1450, 6480), ("Flame Tyrant's Throne", 5500, 130), ("Demon Battlefield", 6260, 930), ("Fire Caverns", 4330, 1930), ("Ruined Fortress", 7320, 1950),
+NAMES = [("Royal Fields", "Level 30 - 34", 960, 4300), ("Cindermoor", "Level 42 - 46", 5600, 2560), ("Ironridge", "Level 34 - 38", 9600, 2380), ("Shadowfen", "Level 38 - 42", 5450, 6300), ("Forgotten Crownlands", "Level 46 - 50", 9560, 6330), ("Valedorn", "The city", GATE_S, 2470 + OLD_SY)]
+SPOTS = [("Toll Bridge", 3450, OLD_WAY - 130), ("Golden Acres", 520, 2620), ("Three Mills", 1500, 960), ("The Burnt Farm", 3760, 2240), ("Bandits' Hold", 1450, 6480), ("Flame Tyrant's Throne", 5500, 130), ("Demon Battlefield", 6260, 930), ("Fire Caverns", 4330, 1930), ("Ruined Fortress", 7320, 1950),
          ("Abandoned Mine", 8380, 1850), ("Orc Camp", 10250, 3130), ("Ironridge Cavern", 10440, 100), ("Frostpeak", 8800, 520), ("Poisoned Marsh", 6300, 5200), ("Forgotten Cemetery", 4730, 5740), ("Ruined Temple", 6950, 5400), ("Shadow Hideout", 4190, 6880), ("Wraith Sanctuary", 6500, 6940),
          ("Corrupted Castle", 10250, 5310), ("Ancient Battlefield", 8180, 5260), ("Abyssal Dungeon", 8130, 6680), ("Throne of the Forgotten King", 10280, 6680), ("Rocky Pass", 7580, 3480), ("To Ashbrook", 330, 3850)]
 # (what, middle, how large): 2 is the size on the screen while playing
-CLOSE = [("The Orc Camp: each orc has its own part", 10250, 3810, 0.6), ("The Abandoned Mine under its rock face", 8400, 2140, 1.0), ("While playing in the Orc Camp: the next orc is across", 0, 0, 2.0), ("From the city you climb Ironridge by its stairs", 7520, 3880, 1.0), ("Ironridge: the land lies on top of the rock", 8900, 4760, 0.8), ("Water falls from the peak", 10600, 2720, 1.0), ("Ashenfall burns", 4830, 1010, 1.0), ("While playing: a farm in the Royal Fields", 2290, 3040, 2.0)]
+CLOSE = [("The Orc Camp: each orc has its own part", 10250, 3810, 0.6), ("The Abandoned Mine under its rock face", 8400, 2140, 1.0), ("While playing in the Orc Camp: the next orc is across", 0, 0, 2.0), ("From the city you climb Ironridge by its stairs", 7520, 3880, 1.0), ("Ironridge: the land lies on top of the rock", 8900, 4760, 0.8), ("Water falls from the peak", 10600, 2720, 1.0), ("Cindermoor burns", 4830, 1010, 1.0), ("While playing: a farm in the Royal Fields", 2290, 3060, 2.0)]
 STAIRS = [("The edge of the ridge goes over into the ground", 7580, 3590, 2.5, 3640), ("In the snow: no white edge any more", 9400, 620, 2.5, 668), ("From the city gate up to Ironridge", 7580, 3660, 1.25, 3730), ("Higher up, in the snow", 9400, 670, 1.25, 720)]
 # the same places as they move
-MOVING = [("The lava burns", 4830, 960), ("The river flows", 3440, WAY - 30), ("Waterfalls on Ironridge", 10640, 2760), ("Fire in Ashenfall", 6800, 800)]
+MOVING = [("The lava burns", 4830, 960), ("The river flows", 3440, OLD_WAY - 30), ("Waterfalls on Ironridge", 10640, 2760), ("Fire in Cindermoor", 6800, 800)]
+NAMES = [(n, level, *away(x, y)) for n, level, x, y in NAMES]
+SPOTS = [(n, *away(x, y)) for n, x, y in SPOTS]
+CLOSE, MOVING = [[(n, *(away(x, y) if x else (0, 0)), *more) for n, x, y, *more in q] for q in (CLOSE, MOVING)]
+STAIRS = [(n, *away(x, y), z, away(x, stand)[1]) for n, x, y, z, stand in STAIRS]
+GATES = [("Out of the north gate, toward Cindermoor", GATE_N - 120, Y0 - 420, 0.8), ("Out of the south gate, toward Shadowfen", GATE_S, Y1 + 440, 0.8), ("Out of the east gate, toward Ironridge", X1 + 680, WAY - 40, 0.8), ("While playing: the last post before the mountain", X1 + 640, WAY + 20, 2.0)]
 
 
 def main():
@@ -1190,7 +1275,7 @@ def main():
             pal = film[0].quantize(255, method=Image.Quantize.MEDIANCUT)
             film = [f.quantize(palette=pal, dither=Image.Dither.NONE) for f in film]
             film[0].save(os.path.join(OUT, "kingdom_moving.gif"), save_all=True, append_images=film[1:], duration=80, loop=0, optimize=False)
-        for want, shots, file in [q for q in (("close", CLOSE, "kingdom_one_map_close"), ("stairs", STAIRS, "kingdom_stairs")) if want in ("all", q[0])]:
+        for want, shots, file in [q for q in (("close", CLOSE, "kingdom_one_map_close"), ("stairs", STAIRS, "kingdom_stairs"), ("gates", GATES, "kingdom_gates")) if want in ("all", q[0])]:
             w, h = 1280, 800
             sheet = Image.new("RGB", (w * 2 + 60, (h + 80) * -(-len(shots) // 2) + 20), (18, 17, 22))
             d = ImageDraw.Draw(sheet)
