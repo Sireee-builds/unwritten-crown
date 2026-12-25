@@ -22,7 +22,7 @@ const THICK := 32.0
 ## place of the doors in the drawing of the gatehouse, and what the watch says.
 const CITY := {"root": "res://assets/environments/kingdom/props/", "leaf": Vector2(134, 233), "wide": 104.0, "px": 1.5, "half": 33.0,
 	"soon": "The gates of Valedorn close in an hour, at 6 PM.",
-	"shut": "Evening. The gates are shut until six.",
+	"shut": "Evening. The gates of Valedorn stay shut until six.",
 	"open": "Morning. The gates of Valedorn are open.",
 	"inside": "The gates stay shut from six in the evening until six in the morning. King's order, and a good one. If you have no bed in the city, sit down by our brazier. Nobody will trouble you here, and we will wake you when we open.",
 	"danger": "Something is moving close by, we can hear it from up here. This is no place to sit down. Deal with it, or lead it away, and then come back to us.",
@@ -196,13 +196,13 @@ func _process(_delta: float) -> void:
 			if not night(now) and not _city:
 				_call("closing")
 			if not night(now):
-				world.hud.toast(CITY.soon if _city else "The village gates close in an hour, at 6 PM.", Palette.GOLD)
+				world.hud.show_area("The gates close soon", CITY.soon if _city else "The village gates close in an hour, at 6 PM.", _style())
 		if not night(was) and night(now):
 			if _city:
 				_call("closing")
-			world.hud.toast(CITY.shut if _city else "Evening. The village gates are shut. Sleep in your bed at home until morning.", Palette.GOLD)
+			world.hud.show_area("The gates are shut", CITY.shut if _city else "Evening. Sleep in your bed at home until morning.", _style())
 		elif night(was) and not night(now):
-			world.hud.toast(CITY.open if _city else "Morning. The village gates are open.", Palette.GOLD)
+			world.hud.show_area("The gates are open", CITY.open if _city else "Morning. The road is free again.", _style())
 			_call("open")
 		if night(now) and world.collectors != null:
 			world.collectors.turn_in()
@@ -299,3 +299,8 @@ class GateSpot:
 
 	func interact(_w: Node) -> void:
 		gates.knock()
+
+
+## Whose banner tells of the gates.
+func _style() -> String:
+	return "valedorn" if _city else "greenfield"

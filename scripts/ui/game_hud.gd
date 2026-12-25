@@ -51,7 +51,7 @@ var _boss_box: VBoxContainer
 var _boss_bar: ProgressBar
 var _boss_name: Label
 var _boss_face: TextureRect
-var _caption: Label
+var _caption: PanelContainer
 var _caption_for := 0.0
 var _shop: ShopWindow
 var _level_hint: Label
@@ -61,9 +61,8 @@ var _settings_open := false  # the pause menu is showing the settings
 var _saved := false  # nothing has happened since the last save
 var _clock_icon: TextureRect
 var _toasts: VBoxContainer
-var _banner: Label
-var _banner_sub: Label
-var _banner_back: TextureRect
+var _said: Announcement  # the banner on screen
+var _news_place := 0  # it lies under every window
 var _news: Array = []  # announcements waiting their turn
 var _skillbar: Control
 var _minimap_box: Control
@@ -704,7 +703,7 @@ func _on_quest_progressed(id: StringName) -> void:
 	if QuestManager.is_ready(id):
 		var def := QuestManager.definition(id)
 		var giver: String = GameData.npc(QuestManager.ender(id)).get("name", "")
-		toast("%s: ready to hand in to %s" % [def.name, giver], Palette.GOLD)
+		show_area(str(def.name), "Ready to hand in to %s" % giver, "quest")
 		AudioManager.play_sfx(&"pickup")
 
 
@@ -840,48 +839,13 @@ func _build_feedback() -> void:
 	_toasts.alignment = BoxContainer.ALIGNMENT_END
 	_toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_toasts)
-	_banner_back = TextureRect.new()
-	_banner_back.texture = Art.codex("ui/banner.png")
-	_banner_back.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	_banner_back.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_banner_back.anchor_left = 0.5
-	_banner_back.anchor_right = 0.5
-	_banner_back.offset_left = -170
-	_banner_back.offset_right = 170
-	_banner_back.offset_top = 74
-	_banner_back.offset_bottom = 120
-	_banner_back.modulate.a = 0.0
-	_banner_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_root.add_child(_banner_back)
-	_banner = UIBuild.label("", &"HeadingLabel")
-	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_banner.anchor_left = 0.5
-	_banner.anchor_right = 0.5
-	_banner.offset_left = -400
-	_banner.offset_right = 400
-	_banner.offset_top = 82
-	_banner.add_theme_font_size_override("font_size", 19)
-	_banner.add_theme_color_override("font_outline_color", Palette.OBSIDIAN)
-	_banner.add_theme_constant_override("outline_size", 8)
-	_banner.modulate.a = 0.0
-	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_root.add_child(_banner)
-	_banner_sub = _outlined("", Palette.BONE)
-	_banner_sub.add_theme_constant_override("outline_size", 7)
-	_banner_sub.add_theme_font_size_override("font_size", 14)
-	_banner_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_banner_sub.anchor_left = 0.5
-	_banner_sub.anchor_right = 0.5
-	_banner_sub.offset_left = -400
-	_banner_sub.offset_right = 400
-	_banner_sub.offset_top = 122
-	_banner_sub.modulate.a = 0.0
-	_root.add_child(_banner_sub)
+	_news_place = _root.get_child_count()
 
 
+## A small note at the side: what was found, what was drunk, why something does not work.
+## What the player must not miss goes on a banner (show_area).
 func toast(text: String, color := Palette.BONE) -> void:
-	var l := _outlined(text, color)
-	l.add_theme_font_size_override("font_size", 14)
+	var l := Announcement.note(text, color, world.region(), absf(_toasts.offset_right - _toasts.offset_left))
 	_toasts.add_child(l)
 	while _toasts.get_child_count() > 6:
 		var old := _toasts.get_child(0)
@@ -914,53 +878,49 @@ func show_saved() -> void:
 	tw.tween_property(_saved_sign, "modulate:a", 0.0, 0.6)
 
 
-## New achievements: a card among the messages.
+## New achievements: a banner of their own.
 func _on_achievements(ids: Array, gold: int) -> void:
-	var card := AchievementList.news(ids, gold)
-	_toasts.add_child(card)
+	var a: Dictionary = AchievementManager.all().filter(func(x: Dictionary) -> bool: return x.id == ids[0])[0]
+	var one := ids.size() == 1
+	show_area(a.name if one else "%d achievements earned" % ids.size(), ("Achievement  ·  %s" % a.text if one else "They are in your character window") + "  ·  +%s gold" % BookPage._number(gold), "achievement", a.icon if one else "kit/icons/exp")
 	AudioManager.play_sfx(&"quest_accept")
-	var tw := card.create_tween()
-	tw.tween_property(card, "modulate:a", 1.0, 0.3).from(0.0)
-	tw.tween_interval(5.0)
-	tw.tween_property(card, "modulate:a", 0.0, 0.6)
-	tw.tween_callback(card.queue_free)
 	_refresh_status()
 
 
-## Announces a place, or with `art` a level or a finished quest. One at a time.
-func show_area(name: String, sub := "", art := "") -> void:
-	_news.append([name, sub, art])
+## Announces something on a banner, one at a time. `style` is one of assets/ui/banners;
+## without it, it is that of the land the hero is in. `icon` stands on top (BookPage.picture).
+func show_area(name: String, sub := "", style := "", icon := "") -> void:
+	if style == "":
+		style = world.region()
+	if icon == "" and Announcement.EDGE.keys().find(style) in range(1, 7):  # the lands have crests
+		icon = "kingdom/crest_" + style
+	var it := [name, sub, style, icon]
+	if it in _news:
+		return
+	if style == "alarm" and _news.size() > 1:
+		_news.insert(1, it)  # danger does not wait behind good news
+	else:
+		_news.append(it)
 	if _news.size() == 1:
 		_show_news()
 
 
 func _show_news() -> void:
-	_banner.text = _news[0][0]
-	_banner_sub.text = _news[0][1]
-	var art: String = _news[0][2]
-	var big := art != ""
-	_banner_back.texture = Art.codex("kit/ui/%s.png" % art) if big else Art.codex("ui/banner.png")
-	var half := Vector2(180, 48) if big else Vector2(170, 23)
-	_banner_back.offset_left = -half.x
-	_banner_back.offset_right = half.x
-	var drop := _news_drop()
-	_banner_back.offset_top = 97 + drop - half.y
-	_banner_back.offset_bottom = 97 + drop + half.y
-	_banner.offset_top = 82 + drop
-	_banner.offset_bottom = _banner.offset_top
-	var shift := 22.0 if art == "quest_done_banner" else 0.0  # the seal takes the left end
-	_banner.offset_left = -400 + shift
-	_banner.offset_right = 400 + shift
-	_banner_sub.offset_top = drop + (148 if big else 122)
-	var tw := create_tween()
-	var seen := 0.7 if big else 1.0  # the large ribbons let the world show through
-	for step in [[1.0, 0.4], [0.0, 0.8]]:
-		if step[0] == 0.0:
-			tw.tween_interval(1.8)
-		tw.tween_property(_banner_back, "modulate:a", step[0] * seen, step[1])
-		tw.parallel().tween_property(_banner, "modulate:a", step[0], step[1])
-		tw.parallel().tween_property(_banner_sub, "modulate:a", step[0], step[1])
+	var it: Array = _news[0]
+	if is_instance_valid(_said):
+		_said.queue_free()
+	_said = Announcement.create(it[0], it[1], it[2], BookPage.picture(it[3]) if it[3] != "" else null, _root.size.x - 24.0)
+	var at := Vector2(roundf((_root.size.x - _said.size.x) / 2.0), 97.0 + _news_drop() - (Announcement.TOP + Announcement.LOW) / 2.0)
+	_said.position = at
+	_root.add_child(_said)
+	_root.move_child(_said, _news_place)
+	var tw := _said.create_tween()
+	tw.tween_property(_said, "modulate:a", 1.0, 0.35).from(0.0)
+	tw.parallel().tween_property(_said, "position:y", at.y, 0.35).from(at.y - 10.0).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tw.tween_interval(1.9 if it[1] == "" else 2.8)
+	tw.tween_property(_said, "modulate:a", 0.0, 0.6)
 	tw.tween_callback(func() -> void:
+		_said.queue_free()
 		_news.pop_front()
 		if not _news.is_empty():
 			_show_news())
@@ -972,15 +932,15 @@ func _news_drop() -> float:
 
 
 func _on_level_up(level: int) -> void:
-	show_area("Level %d" % level, "", "level_up_banner")  # no words, spoken or written
+	show_area("Level %d" % level, "", "level")  # no words, spoken or written
 	var news := Progression.news(level)
 	if news != "":
-		toast(news + _press("skills"), Palette.GOLD)
+		show_area("Something new to learn", news + _press("skills"), "level")
 	var look := Looks.opened_at(level)
 	if not look.is_empty():
 		Looks.wear(look.id)
 		world.player.refresh_gear()
-		toast("New look: %s%s" % [look.name, _press("character")], Palette.GOLD)
+		show_area("New look: %s" % look.name, ("In your character window" + _press("character")), "level")
 	AudioManager.play_sfx(&"level_up")
 	Fx.ring(world.fx_layer, world.player.position, true, 3.0, 0.9)
 	_refresh_status()
@@ -1234,7 +1194,7 @@ func _accept(id: StringName) -> void:
 		world.begin_quest(def)
 		narrate(str(def.name), def.begin)
 		return
-	show_area(str(def.name), "New quest" + _press("journal", "  ·  press %s for details"))
+	show_area(str(def.name), "New quest" + _press("journal", "  ·  press %s for details"), "quest")
 
 
 func _turn_in(id: StringName, npc: Npc, choice := {}) -> void:
@@ -1243,7 +1203,7 @@ func _turn_in(id: StringName, npc: Npc, choice := {}) -> void:
 		close_dialogue()
 		return
 	AudioManager.play_sfx(&"quest_complete")
-	show_area("Quest complete", str(QuestManager.definition(id).name), "quest_done_banner")
+	show_area("Quest complete", str(QuestManager.definition(id).name), "done")
 	var def := QuestManager.definition(id)
 	var scene: Dictionary = {"title": choice.title, "pages": choice.scene} if choice.has("scene") else def.get("scene", {})
 	_show_dialogue(npc.display_name(), str(npc.def.get("title", "")),
@@ -1293,7 +1253,7 @@ func _take_contracts() -> void:
 		QuestManager.start(id)
 	AudioManager.play_sfx(&"quest_accept")
 	close_dialogue()
-	show_area("%d contracts taken" % taken.size() if taken.size() > 1 else str(QuestManager.definition(taken[0]).name), "New quest" + _press("journal", "  ·  press %s for details"))
+	show_area("%d contracts taken" % taken.size() if taken.size() > 1 else str(QuestManager.definition(taken[0]).name), "New quest" + _press("journal", "  ·  press %s for details"), "quest")
 
 
 ## A room at the Gilded Goose.
@@ -1314,7 +1274,7 @@ func _rest() -> void:
 	await SceneManager.fade_out(0.4)
 	world.rest()
 	await SceneManager.fade_in(0.6)
-	toast("You wake at dawn, rested. The village gates are open. Day %d." % TimeManager.day, Palette.GOLD)
+	show_area("Day %d" % TimeManager.day, "You wake at dawn, rested. The village gates are open.")
 
 
 # --- quests and map -------------------------------------------------------------
@@ -1417,7 +1377,6 @@ func _fit_touch() -> void:
 	_toasts.offset_bottom = 356 if fingers else -20
 	_toasts.alignment = BoxContainer.ALIGNMENT_BEGIN if fingers else BoxContainer.ALIGNMENT_END
 	_boss_box.offset_top = 86 if fingers else 18
-	_caption.offset_top = 128 + _news_drop()
 	_refresh_tracker()
 	_refresh_status()
 
@@ -1570,7 +1529,7 @@ func ask_test_path() -> void:
 		_refresh_skillbar()
 		close_dialogue()
 		_news.clear()
-		toast("Level %d %s. The bag holds every item." % [Progression.level(), Progression.specialization().name], Palette.GOLD)
+		show_area("Level %d %s" % [Progression.level(), Progression.specialization().name], "The bag holds every item.", "level")
 	narrate("Test Hero", [{"title": "Which Mage Will You Be?", "text": "Level %d, with every skill of the path, every item and plenty of gold.\nYou can change it at any time: pause menu, Change Path." % Progression.level()}],
 			[["Archmage", take.bind("archmage")], ["Necromancer", take.bind("necromancer")]])
 
@@ -1691,7 +1650,7 @@ func show_death() -> void:
 
 func hide_death(gold_lost: int) -> void:
 	create_tween().tween_property(_death, "color:a", 0.0, 0.8).finished.connect(func() -> void: _death.visible = false)
-	toast("You wake at home, bruised. %s" % ("You lost %d gold." % gold_lost if gold_lost > 0 else ""), Palette.SILVER)
+	show_area("You wake at home", "Bruised, but alive.%s" % ("  ·  You lost %d gold." % gold_lost if gold_lost > 0 else ""))
 	_refresh_status()
 
 
@@ -1733,21 +1692,23 @@ func _build_boss_bar() -> void:
 			ring.size = Vector2(80, 80)
 			_boss_bar.add_child(ring)
 	_root.add_child(_boss_box)
-	_caption = _outlined("", Palette.BONE)
-	_caption.anchor_left = 0.5
-	_caption.anchor_right = 0.5
-	_caption.offset_left = -320
-	_caption.offset_right = 320
-	_caption.offset_top = 128
-	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_caption.add_theme_font_size_override("font_size", 20)
+	_caption = Announcement.note("", Palette.BONE, "alarm", 640.0)
 	_caption.visible = false
 	_root.add_child(_caption)
 
 
 ## What a boss is saying, under its health bar.
 func caption(words: String, seconds: float) -> void:
-	_caption.text = "\"%s\"" % words
+	var at := _caption.get_index()
+	_caption.free()
+	_caption = Announcement.note("\"%s\"" % words, Palette.BONE, "alarm", 620.0, 18)
+	_caption.get_child(0).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var under := 128.0 + _news_drop()
+	if is_instance_valid(_said):
+		under = maxf(under, _said.position.y + _said.size.y + 6.0)
+	_caption.position = Vector2(roundf((_root.size.x - _caption.size.x) / 2.0), under)
+	_root.add_child(_caption)
+	_root.move_child(_caption, at)
 	_caption.visible = true
 	_caption_for = seconds
 

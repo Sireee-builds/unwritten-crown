@@ -1748,7 +1748,7 @@ func _test_voices() -> void:
 	var lord: Boss = get_tree().get_nodes_in_group("boss").filter(func(b: Boss) -> bool: return b.id == "goblin_lord")[0]
 	var stood: Vector2 = world.player.position
 	world.player.position = lord.position + Vector2(-80, 0)
-	check(lord.speak("rage", true) and "angry" in world.hud._caption.text, "the Goblin Lord's words are heard and can be read")
+	check(lord.speak("rage", true) and "angry" in world.hud._caption.get_child(0).text, "the Goblin Lord's words are heard and can be read")
 	world.hud._caption_for = 0.0
 	world.player.position = stood
 	check(spoken == 57 and silent.is_empty(), "every line of the villagers is spoken (%d) %s" % [spoken, silent])
@@ -2735,7 +2735,7 @@ func _test_achievements() -> void:
 	check("kills_1" in new and InventoryManager.gold >= before + 10 and before >= gold, "the first monster is an achievement")
 	check(am.look().is_empty(), "and only once")
 	check(am.counted("kill:green_slime") == 1 and am.progress(list.filter(func(a: Dictionary) -> bool: return a.id == "kinds_greenfield")[0]) == 1, "a slime is one slime")
-	check(hud._toasts.get_children().any(func(c: Node) -> bool: return c is PanelContainer), "a card tells of it")
+	check(hud._news.any(func(n: Array) -> bool: return n[2] == "achievement"), "a banner of its own tells of it")
 	am.enabled = true
 	am.note("craft")
 	await _frames(80)
@@ -2791,6 +2791,7 @@ func _test_achievements() -> void:
 	am.look()
 	check(am.how_many() == list.size(), "and then all are")
 	await _test_collection()
+	await _test_banners()
 	await _test_guild_rank()
 	await _test_autosave()
 
@@ -2818,6 +2819,41 @@ func _test_collection() -> void:
 			book.tell(e)
 	check(true, "every page can be read")
 	world.hud.toggle_character()
+
+
+## Whatever is said, the words stay inside the banner and the banner on the screen.
+func _test_banners() -> void:
+	print("Banners")
+	var names := []
+	for id: String in GameData.quests():
+		names.append(str(GameData.quest(id).name))
+	for path: String in ["greenfield", "kingdom"]:
+		for a: Dictionary in GameData.load_json("res://data/maps/%s.json" % path).areas:
+			names.append(str(a.name))
+	for a: Dictionary in AchievementManager.all():
+		names.append(str(a.name))
+	for n: Array in Renown.NAMES:
+		names.append("Valedorn calls you: %s" % n[0])
+	names.append("The Unwritten Crown of a Very Long Name That Nobody Would Ever Give to Anything")
+	var more := ["", "New quest  ·  press J for details"]
+	for a: Dictionary in AchievementManager.all():
+		more.append("Achievement  ·  %s  ·  +%d gold" % [a.text, int(a.gold)])
+	more.append("A gift from the city is in your bag  ·  +4500 gold  ·  the city's shops ask 10% less  ·  and a great many other things that somebody may one day want to say here")
+	var wrong := []
+	var root: Control = get_tree().current_scene.hud._root
+	for room: float in [1256.0, 1060.0, 620.0]:
+		for i in maxi(names.size(), more.size()):
+			var style: String = Announcement.EDGE.keys()[i % Announcement.EDGE.size()]
+			var b := Announcement.create(names[i % names.size()], more[i % more.size()], style, null, room)
+			root.add_child(b)
+			var inside := b.words.get_minimum_size().x <= b.wide - Announcement.CLEAR * 2.0 + 0.5 and b.wide <= room + 0.5
+			if b.plate != null:
+				inside = inside and b.plate.size.x <= b.wide and b.plate.position.y + b.plate.size.y <= b.size.y + 0.5
+			if not inside:
+				wrong.append([room, b.title, b.sub, b.wide, b.words.get_minimum_size().x])
+			b.free()
+	check(wrong.is_empty(), "every text fits its banner %s" % [wrong.slice(0, 4)])
+	check(Announcement.EDGE.keys().all(func(k: String) -> bool: return ResourceLoader.exists("res://assets/ui/banners/%s.png" % k)), "each land and each kind has its own")
 
 
 func _test_guild_rank() -> void:
@@ -2994,13 +3030,27 @@ func _test_guests() -> void:
 	world.hud._shop._sell()
 	check(InventoryManager.gold == gold + 20, "the hero gets his price")
 	world.hud.close_shop()
+	var passer: Npc = get_tree().get_nodes_in_group("npcs").filter(func(n: Npc) -> bool: return not n is Guest and n.room == "" and n._with == null)[0]
+	var stood := passer.position
+	passer._path.assign([passer.position + Vector2(300, 0)])
+	var place: Vector2 = world.player.position
+	world.player.position = passer.position + Vector2(20, 0)
+	passer._stood_by = 0.0
+	passer._physics_process(1.0)
+	check(passer._path.size() == 1 and not passer.rig.moving, "somebody who comes past stops for a word")
+	for i in 200:
+		passer._physics_process(0.05)
+	check(passer._path.is_empty() or passer.position.distance_to(world.player.position) > 34.0, "but does not wait for ever")
+	world.player.position = place
+	passer.position = stood
+	passer._path.clear()
 	party._send_somebody()
 	check(get_tree().get_nodes_in_group("npcs").any(func(n: Npc) -> bool: return n._with == party.trader), "a villager comes to buy")
 	var talked := {}
 	for g in guests.here:
 		g._wait = 0.0
-	for i in 2600:
-		if talked.size() > 2:
+	for i in 9000:  # whom they walk up to, and when, is chance
+		if talked.size() >= 2:
 			break
 		for n: Npc in get_tree().get_nodes_in_group("npcs"):
 			n._physics_process(0.05)

@@ -12,6 +12,7 @@ const NAMES := [
 	["Friend of the Crown", 600, 0.10, {"royal_health_potion": 5, "royal_mana_potion": 5, "phoenix_feather": 2}],
 	["Hero of Valedorn", 900, 0.15, {"royal_health_potion": 10, "royal_mana_potion": 10, "phoenix_feather": 3, "star_shard": 3}],
 ]
+const BADGES := ["rep_1_stranger", "rep_2_known", "rep_3_trusted", "rep_4_friend", "rep_5_hero"]
 const GOLD := 1500  # with every gift, times the step
 const STORY := 30
 const FAVOUR := 15
@@ -76,4 +77,4 @@ static func look(hud: Node = null) -> void:
 	b.named = now
 	InventoryManager.add_gold(gold)
 	if hud != null:
-		hud.show_area("Valedorn calls you: %s" % NAMES[now][0], "A gift from the city is in your bag  ·  +%d gold  ·  the city's shops ask %d%% less" % [gold, roundi(discount() * 100)], "quest_done_banner")
+		hud.show_area("Valedorn calls you: %s" % NAMES[now][0], "A gift from the city is in your bag  ·  +%d gold  ·  the city's shops ask %d%% less" % [gold, roundi(discount() * 100)], "valedorn", "kingdom/" + BADGES[now])

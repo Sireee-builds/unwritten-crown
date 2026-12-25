@@ -107,7 +107,7 @@ func _physics_process(delta: float) -> void:
 			elif _time >= WARNING:
 				_won_alone()
 			elif _time >= WARNING - 45.0 and _time - delta < WARNING - 45.0:
-				world.hud.toast("The guards of %s cannot wait much longer." % gate_name(), Palette.EMBER.lightened(0.3))
+				world.hud.show_area("The guards need you", "%s cannot hold much longer." % gate_name().capitalize().replace(" Gate", " gate"), "alarm")
 		Step.FIGHT:
 			_fight(delta)
 		Step.OVER:
@@ -159,7 +159,7 @@ func warn(which: String) -> void:
 	_kinds = SIDES[side].foes.filter(func(f: Array) -> bool: return Progression.level() + 1 >= int(f[1])).map(func(f: Array) -> String: return f[0])
 	_kinds.append(SIDES[side].leader[0])
 	AudioManager.play_sfx(&"horn")
-	world.hud.show_area("The %s gate is under attack!" % side, "The guards need help. It is marked on the map.")
+	world.hud.show_area("The %s gate is under attack!" % side, "The guards need help. It is marked on the map.", "alarm")
 	_call_the_guards()
 
 
@@ -241,8 +241,8 @@ func _next_wave() -> void:
 		var e := _send(leader[0], {"name": leader[1], "tag": "gate_leader", "hp": 3.2, "attack": 1.25, "scale": 1.25})
 		e.killed.connect(func(_e: Enemy) -> void:
 			if world.hud != null:
-				world.hud.toast("%s has fallen!" % leader[1], Palette.GOLD))
-	world.hud.toast(["The first wave is coming!", "The second wave is coming!", "%s leads the last wave!" % SIDES[side].leader[1] if led else "The last wave is coming!"][wave - 1], Palette.EMBER.lightened(0.3))
+				world.hud.show_area("%s has fallen!" % leader[1], "", "valedorn"))
+	world.hud.show_area(["The first wave is coming!", "The second wave is coming!", "The last wave is coming!"][wave - 1], "%s leads it." % SIDES[side].leader[1] if led else "", "alarm")
 	var up := guards.filter(func(g: GateGuard) -> bool: return g.fights())
 	if not up.is_empty():
 		up.pick_random().say(CALLS.pick_random())
@@ -305,7 +305,7 @@ func _won() -> void:
 	InventoryManager.add_gold(gold)
 	Progression.grant_exp(exp)
 	AudioManager.play_sfx(&"quest_complete")
-	world.hud.show_area("The %s gate is safe" % side, "%s  ·  +%d EXP  ·  +%d gold" % ["All four guards are standing" if up == 4 else "%d of 4 guards are standing" % up if up != 1 else "1 of 4 guards is standing", exp, gold], "quest_done_banner")
+	world.hud.show_area("The %s gate is safe" % side, "%s  ·  +%d EXP  ·  +%d gold" % ["All four guards are standing" if up == 4 else "%d of 4 guards are standing" % up if up != 1 else "1 of 4 guards is standing", exp, gold], "valedorn")
 	var gift := held(side) % EVERY_GIFT == 0
 	chest = GateChest.create(SIDES[side].chest, _free(Rect2(ground() - Vector2(60, 34), Vector2(120, 68))), _thanks_in(gift))
 	world.entities.add_child(chest)
@@ -345,7 +345,7 @@ static func potion(kind: String) -> String:
 
 ## Nobody helped, or not to the end. Nothing is lost.
 func _won_alone() -> void:
-	world.hud.toast("The guards of %s have beaten the monsters back by themselves." % gate_name())
+	world.hud.show_area("The attack is over", "The guards of %s have beaten the monsters back by themselves." % gate_name(), "valedorn")
 	_end()
 
 

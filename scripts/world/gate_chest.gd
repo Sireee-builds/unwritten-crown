@@ -59,7 +59,7 @@ func interact(w: Node) -> void:
 	AudioManager.play_sfx(&"chest")
 	_look()
 	Fx.anim(w.fx_layer, "spark", global_position + Vector2(0, -14), 0, 2.0)
-	w.hud.show_area("The guards' thanks", ",  ".join(found))
+	w.hud.show_area("The guards' thanks", ",  ".join(found), "valedorn", "markers/chest")
 	var tw := create_tween()
 	tw.tween_interval(14.0)
 	tw.tween_property(self, "modulate:a", 0.0, 1.0)

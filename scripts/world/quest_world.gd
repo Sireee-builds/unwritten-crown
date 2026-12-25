@@ -173,7 +173,7 @@ func _tell() -> void:
 		var who: String = GameData.npc(QuestManager.definition(id).giver).get("name", "")
 		if not id in _open and not who in said:
 			said.append(who)
-			world.hud.toast("%s has a new quest for you." % who, Palette.GOLD)
+			world.hud.show_area(who, "Has a new quest for you", "quest")
 	_open = now
 
 

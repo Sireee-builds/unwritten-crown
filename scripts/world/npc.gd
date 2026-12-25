@@ -12,6 +12,7 @@ const PACE := 34.0
 const STEP_OUT := Vector2(0, 8)  # from the door to the ground in front of it
 const CHATS := "res://data/npcs/chats.json"
 const HEARD := 170.0  # how close the player must be to read what is said
+const PATIENCE := 8.0  # then they walk on, around the player
 const SPACE := 28.0  # the room people leave each other
 const TURNS := [0.0, 0.45, 0.9, 1.35, -0.45, -0.9, -1.35]  # ways past somebody: on the right first
 const PAINTED := "res://assets/villagers/%s.png"
@@ -48,6 +49,7 @@ var _turn_for := 0.0
 var _aside := false  # they left their way, and have to find it again
 var _blocked_for := 0.0
 var _replan_in := 0.0
+var _stood_by := 0.0  # how long they have waited beside the player for a word
 var _squeeze := 0.0  # seconds they walk on without minding anyone
 var _rng := RandomNumberGenerator.new()
 
@@ -227,7 +229,11 @@ func _physics_process(delta: float) -> void:
 		_marker.visible = not _bubble.visible
 		_name_label.visible = gap < 90.0 and _with == null and not _bubble.visible
 	_heading = Vector2.ZERO
-	if gap < INTERACT_RANGE:  # stops to talk
+	if gap > INTERACT_RANGE * (3.0 if _stood_by >= PATIENCE else 1.2):  # not before they are well past
+		_stood_by = 0.0
+	if gap < INTERACT_RANGE and (_path.is_empty() or _stood_by < PATIENCE):  # stops to talk
+		if not world.hud.is_modal():
+			_stood_by += delta
 		rig.moving = false
 		rig.face(p.position - position)
 		return
@@ -310,6 +316,8 @@ func _others_near(reach: float) -> Array:
 	for n: Npc in _people():
 		if n != self and n.room == room and (room == "" or n.inside == inside) and n.position.distance_to(position) < reach:
 			found.append(n)
+	if _stood_by >= PATIENCE and world.player.position.distance_to(position) < reach:
+		found.append(world.player)
 	if room == "":
 		for s: Soldier in get_tree().get_nodes_in_group("soldiers"):
 			if s.is_alive() and s.position.distance_to(position) < reach:
@@ -319,8 +327,11 @@ func _others_near(reach: float) -> Array:
 
 ## Where the others are standing outdoors.
 func _standing() -> Array:
-	return _people().filter(func(n: Npc) -> bool:
+	var spots := _people().filter(func(n: Npc) -> bool:
 		return n != self and n != _with and n.room == "" and n._path.is_empty()).map(func(n: Npc) -> Vector2: return n.position)
+	if _stood_by >= PATIENCE:
+		spots.append(world.player.position)
+	return spots
 
 
 ## One at a time through a door: whoever comes out goes first, and nobody turns

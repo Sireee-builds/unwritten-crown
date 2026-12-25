@@ -104,7 +104,7 @@ func _ready() -> void:
 			{"title": "The City and Its Lands", "text": "The king's road runs east to Valedorn. Around the city lie the Royal Fields, the Scorchlands, Ironridge, Shadowfen and the Forgotten Crownlands. Open the map to see where you are."},
 		], [["Begin", hud.close_dialogue]])
 	else:
-		hud.toast("Welcome back, %s." % GameManager.character.get("name", "traveller"))
+		hud.show_area("Welcome back, %s" % GameManager.character.get("name", "traveller"), current_area)
 
 
 func _build_folk() -> void:
@@ -253,7 +253,7 @@ func _physics_process(delta: float) -> void:
 	_see_folk()
 	if Contracts.is_due():
 		Contracts.renew()
-		hud.toast("New contracts hang on the board of the guild." if GuildRank.trial() == 0 else "The trial for %s hangs on the board of the guild." % GuildRank.RANKS[GuildRank.trial()][0], Palette.GOLD)
+		hud.show_area("The Adventurers Guild", "New contracts hang on its board." if GuildRank.trial() == 0 else "The trial for %s hangs on its board." % GuildRank.RANKS[GuildRank.trial()][0], "valedorn")
 	super(delta)
 
 
@@ -365,12 +365,27 @@ func _place_player(at: Vector2) -> void:
 	super(at)
 
 
+const IN_THE_CITY := ["Valedorn", "Market Square", "Valedorn Castle"]
+const REGIONS := {"Royal Fields": "fields", "The Scorchlands": "scorchlands", "Ironridge": "ironridge", "Shadowfen": "shadowfen", "Forgotten Crownlands": "crownlands"}
+
+
+## The city and its houses are Valedorn, outside it is the land one stands on.
+func region() -> String:
+	if indoors != "" or area_at(player.position) in IN_THE_CITY:
+		return "valedorn"
+	return REGIONS[_land_at(player.position)]
+
+
 func area_at(p: Vector2) -> String:
 	if indoors != "":
 		return rooms.title(indoors)
 	for a: Dictionary in map.areas:
 		if Rect2(a.rect[0], a.rect[1], a.rect[2], a.rect[3]).has_point(p):
 			return a.name
+	return _land_at(p)
+
+
+func _land_at(p: Vector2) -> String:
 	var row: String = map.land[clampi(int(p.y / 64.0), 0, map.land.size() - 1)]
 	return map.lands[int(row[clampi(int(p.x / 64.0), 0, row.length() - 1)])]
 

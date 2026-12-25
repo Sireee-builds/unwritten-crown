@@ -16,7 +16,7 @@ The second set of 7 (a star rushing down, ice shattering, a dragon's roar, power
 
 ## Pictures for Codex
 
-- [ ] 90 pictures: the hero's own house, eight medals, an icon for each of the 49 achievements, the collection book, the loading picture of the city, the three endings and the portraits of the eight adventurers. The full list and the prompt: `CODEX_ASSETS_PROMPT_8.md`. Waiting for Codex's limit to reset.
+- [ ] 126 pictures: the hero's own house, eight medals, an icon for each of the 49 achievements, the collection book, the loading picture of the city, the three endings, and 44 portraits: the eight adventurers, the nine bosses of the kingdom, the four kinds of gate guard and 23 people who give quests (references in `docs/samples/portraits_8/`). The full list and the prompt: `CODEX_ASSETS_PROMPT_8.md`. Waiting for Codex's limit to reset.
 
 ## The Adventurers Guild
 

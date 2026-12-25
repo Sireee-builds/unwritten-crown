@@ -98,7 +98,7 @@ func _come(is_there: bool) -> void:
 		_place(0.0)
 		_open()
 	else:
-		world.hud.toast("The trader's wagon is on the king's road.", Palette.GOLD)
+		world.hud.show_area("The travelling trader", "His wagon is on the king's road.")
 
 
 func _go_by(way: Array[Vector2]) -> void:

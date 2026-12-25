@@ -1,4 +1,4 @@
-# Codex art request 8: everything still to paint, 90 pictures
+# Codex art request 8: everything still to paint, 126 pictures
 
 **Status: waiting.** Nothing below is painted yet, and this is the whole list. All pictures of requests 1 to 7 are finished and in the game. The sections stand in the order in which the game needs them, so if there is only room for a few pictures, start at the top.
 
@@ -10,11 +10,13 @@
 | 4. The loading picture | 1 | now the game shows the picture from the character creator |
 | 5. The three endings | 3 | now the game shows the ending as text on a dark page |
 | 6. The eight adventurers | 8 | portraits for the Adventurers Guild (`GUILD_PLAN.md`); the walking people are drawn from them later |
-| **All together** | **90** | |
+| 7. The nine bosses of the kingdom | 9 | painted faces for their health bars; now they show a small cut-out of the game figure |
+| 8. Guards and people who give quests | 27 | painted faces for their conversations; now they show a small cut-out of the game figure |
+| **All together** | **126** | |
 
 ---
 
-You are painting art for **The Unwritten Crown**, a 2D dark fantasy action RPG made in Godot. Your pictures from the earlier requests are finished: thank you, do not paint or change them again. This file lists **90 new images**. The portals for fast travel and everything for the festivals are **not** yours: they are made elsewhere, because they move.
+You are painting art for **The Unwritten Crown**, a 2D dark fantasy action RPG made in Godot. Your pictures from the earlier requests are finished: thank you, do not paint or change them again. This file lists **126 new images**. The portals for fast travel and everything for the festivals are **not** yours: they are made elsewhere, because they move. Neither are the banners of the announcements and the icons for Greenfield and Trophies.
 
 ## Rules (read first)
 
@@ -227,6 +229,62 @@ The walking people are drawn from these portraits later. Final size **1024x1024*
 | PO-22 | `corvin.png` | storm caller: a thin, serious man of thirty-five with long black hair, a grey coat with silver thread, a small blue spark from a short wand lighting his face from below |
 | PO-23 | `edda.png` | alchemist: a short, cheerful woman of sixty with round goggles pushed up into curly grey hair, a stained apron, small colourful bottles on a belt over her shoulder |
 
+## 7. The nine bosses of the kingdom, 9 images: `batch8/portraits/`
+
+These fighters are finished and move in the game. The portrait must show **the very same one**, painted at the quality of `assets/codex/portraits/goblin_lord.png` and `ancient_forest_beast.png`, which are the style to match.
+
+**Before each picture open its reference, `docs/samples/portraits_8/<same file name>`.** On the left is the face as the game shows it now, on the right the whole figure. Keep its face, colours, headgear, armour, marks and which side things are on. Add detail, but do not redesign it. All of them together: `docs/samples/portraits_8/all.png`. If a word below and the reference disagree, the reference is right.
+
+Final size **1024x1024**, opaque. Head and shoulders, turned as in the reference, the face large and in the middle, horns, hat, crown and flames inside the picture. It is shown only 80 pixels wide beside the health bar, so the face must be lighter or stronger in colour than what is behind it.
+
+| No. | File | Who | Behind them, dark and quiet |
+|---|---|---|---|
+| PB-01 | `toll_master.png` | **The Toll Master**: a stout, red-faced officer who likes his gold: brown beard, black and gold three-cornered hat with two long feathers, wine-red coat with gold buttons, coin chains round his neck, the spiked mace at his shoulder | his toll bridge at dusk |
+| PB-02 | `bandit_captain.png` | **Bandit Captain**: a man of forty, long black hair and a short beard, a cold smile; a grey steel wolf head on his right shoulder, black leather, a dark red collar | a camp fire behind a wooden wall |
+| PB-03 | `ironridge_captain.png` | **Ironridge Captain**: a green-skinned orc commander: black steel helmet with two great curved horns, black plate with spikes, a red war flag behind his shoulder | snow and dark rock |
+| PB-04 | `troll_chief.png` | **Ironhide Troll Chief**: a grey-blue troll with large tusks and small angry eyes, a crude crown of broken blades, brown fur over the shoulders, skulls on his belt | a mountain cave with snow light |
+| PB-05 | `cursed_guardian.png` | **Cursed Guardian**: a snake-headed warrior: green scales, one glowing green eye in shadow, a hood and heavy armour of the same dark green metal | a drowned temple in green mist |
+| PB-06 | `swamp_wraith.png` | **The Swamp Wraith**: a dead thing in a ragged black hood with branches growing from it, a skull face with glowing green eyes, bone arms, small skulls floating beside it | a black swamp at night |
+| PB-07 | `flame_demon.png` | **Flame Demon**: a black horned demon whose skin cracks with fire, burning eyes, great wings with burning edges spread behind it. **Make the face easy to see**: in the game figure it is very dark | smoke and embers |
+| PB-08 | `flame_tyrant.png` | **The Flame Tyrant**: a giant king of black stone plates with fire in the cracks, a beard of flames and a black crown that burns | a hall of black rock and lava |
+| PB-09 | `forgotten_king.png` | **The Forgotten King**: a dead king in blackened gold armour, the face hidden in the dark of the crowned helmet with two purple eyes, purple flames on his shoulders, a large golden sun ring behind his head. The whole ring stays inside the picture | a ruined throne room |
+
+## 8. Guards and people who give quests, 27 images: `batch8/portraits/`
+
+The same rules as in section 7: open the reference of the same name in `docs/samples/portraits_8/` first and paint **that person**, with the same face, skin, hair and clothes in the same colours. Style and framing as `guard_captain.png`, `tavern_keeper.png` and `jeweller.png` in `assets/codex/portraits/`. Final size **1024x1024**, opaque. Some of them wear the same cut of clothes as somebody else in the city: give each an own face, so that nobody takes them for the same person.
+
+The first four stand for all the guards who wear that armour.
+
+| No. | File | Who | What to keep | Behind them, dark and quiet |
+|---|---|---|---|---|
+| PP-01 | `gate_guard_west.png` | guards of the west gate, the bridge and the city watch | young man, blond beard, wide steel hat, yellow and green coat with the golden tree, spear | the city gate by day |
+| PP-02 | `gate_guard_north.png` | guards of the north gate and the Ash Camp | woman with brown skin, long black braid, dark plate with the golden tree, sand-coloured scarf | a dark stone gate |
+| PP-03 | `gate_guard_east.png` | guards of the east gate and the Rocky Pass | big man, red-brown braided beard, blue steel helmet with a nose guard, grey fur over the shoulders, blue plate | snow on a mountain gate |
+| PP-04 | `gate_guard_south.png` | guards of the south gate and the Fen Watch | woman with silver hair and green eyes, dark green hood and cloak, silver plate with the golden tree, quiver | reeds and mist |
+| PP-05 | `castle_maid.png` | Elsbeth, castle maid | young woman, white headscarf, blue dress, linen apron | a castle corridor |
+| PP-06 | `castle_priest.png` | Father Anselm, royal chaplain | man with a short black beard, purple hat with a white feather, purple coat with silver | candles in the chapel |
+| PP-07 | `city_bard.png` | Lark Merriweather, bard | man with dark hair and a short beard, dark red waistcoat, white shirt, leather strap; a lute may show behind him | a tavern corner |
+| PP-08 | `city_astronomer.png` | Professor Ignatia Voss, star reader | woman with black hair, wine-red hood and shoulder cape, grey dress | a tower room with a brass telescope |
+| PP-09 | `fields_farmer.png` | Oswin Barley, farmer | man with fair hair and stubble, green waistcoat, leather strap | golden wheat |
+| PP-10 | `fields_miller.png` | Aldous Grist, miller | heavy old man, white beard, red cheeks, straw hat, green shirt, white apron | flour sacks in a mill |
+| PP-11 | `fields_pilgrim.png` | Sister Maren, pilgrim | young woman with dark skin, white headscarf, lilac dress | a small shrine at the roadside |
+| PP-12 | `toll_keeper.png` | Humphrey Gage, bridge keeper | thin old man, bald, long white beard, brown knitted shirt, braces | a stone bridge |
+| PP-13 | `burnt_farmer.png` | Cuthbert Ember, farmer without a farm | young man, wild brown hair, sand-coloured shirt, blue work apron with burn marks; he smiles, but he is tired | burnt fields |
+| PP-14 | `millbrook_woman.png` | Avice, innkeeper's daughter | young woman with dark skin, black curly hair with a white band, lilac blouse | a village inn |
+| PP-15 | `mine_foreman.png` | Dougal Pickering, foreman of the mine | man of fifty, grey hair, moustache, round glasses, brown coat, yellow waistcoat | a mine entrance with a lantern |
+| PP-16 | `oreham_woman.png` | Hilde, miner's wife | woman with black hair, blue-grey hood and shoulder cape | a snowy village |
+| PP-17 | `oreham_old.png` | Grandfather Torvald, oldest man in Oreham | very old man, bald, long white beard, dark blue knitted shirt, braces. He and Humphrey must look like two different men | a fireplace in a log house |
+| PP-18 | `oreham_smith.png` | Ingrid Cole, village smith | strong woman, red-brown headscarf with a gold edge, grey dress, soot on her cheek | a glowing forge |
+| PP-19 | `peak_hunter.png` | Eirik Frost, mountain hunter | man with a full brown beard, wide brown hat with a feather, light blue scarf, blue-grey coat | pines in the snow |
+| PP-20 | `fen_witch.png` | Old Nan Tarn, marsh witch | old woman, grey hair in a bun with a pin, green patterned shawl, round silver clasp; clever and kind, not evil | a hut with hanging herbs |
+| PP-21 | `fen_fisher.png` | Mungo, fisherman | old man, white beard, dark blue cap, patched blue-grey coat | nets and still, dark water |
+| PP-22 | `fen_gravekeeper.png` | Mortimer Sedge, gravekeeper | man with a black beard, dark green hat with a white feather, dark green coat with gold | old gravestones in the mist |
+| PP-23 | `fen_scholar.png` | Leopold Finch, scholar | bald, thin man, high dark green collar with silver patterns, a green stone on his chest | books and glass jars |
+| PP-24 | `ash_smith.png` | Corwin Slag, camp smith | huge bald man, black beard with braids, torn rust-brown leather, dark apron with a crossed-hammers badge | a camp forge under a red sky |
+| PP-25 | `ash_wanderer.png` | The Grey Wanderer | old man in a grey hood with silver edges, long white beard, the eyes in shadow | falling ash |
+| PP-26 | `crown_scholar.png` | Dame Ysolde Marchmain, keeper of ruins | woman of fifty, short copper hair, olive coat with a pale fur collar and a silver star badge | broken columns |
+| PP-27 | `crown_ghost.png` | A Pale Voice, lady of the ruins | a ghost: a young lady with white skin and white hair in braids, a pale blue gown, faint cold light on her face; sad, not frightening. Opaque like the others | a moonlit ruined hall |
+
 ## The prompt to give Codex
 
-> Read `docs/CODEX_ASSETS_PROMPT_8.md` on the newest `main` of this repository and paint all 90 images it lists, in the order it gives, following its rules exactly. Save them under `codex_assets/batch8/`. **Do not commit and do not push anything: I will check the pictures first.** After each section make its preview sheet, show it to me here, and go on with the next section without waiting. When you are done, tell me which files you could not make. Commit and push only after I write that the pictures are approved.
+> Read `docs/CODEX_ASSETS_PROMPT_8.md` on the newest `main` of this repository and paint all 126 images it lists, in the order it gives, following its rules exactly. For sections 7 and 8 open the reference picture of each person in `docs/samples/portraits_8/` first and paint exactly that person. Save them under `codex_assets/batch8/`. **Do not commit and do not push anything: I will check the pictures first.** After each section make its preview sheet, show it to me here, and go on with the next section without waiting. When you are done, tell me which files you could not make. Commit and push only after I write that the pictures are approved.

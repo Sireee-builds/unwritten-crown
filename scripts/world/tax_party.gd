@@ -99,7 +99,7 @@ func arrive() -> void:
 	_path.assign(_road.slice(1))
 	_path.append_array(world.route(_road[-1], HALL))
 	step = Step.COMING
-	world.hud.toast("The king's tax collectors are on the east road.", Palette.GOLD)
+	world.hud.show_area("The tax collectors are coming", "The king's men are on the east road.", "alarm")
 
 
 ## The rider leads; the guards follow in his track. True at the end of the way.

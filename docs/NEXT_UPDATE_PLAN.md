@@ -1,6 +1,6 @@
 # Next update: seven new things
 
-Asked for by the owner. **Built: autosave, guild rank, achievements, collection book** (no credits). The portals and the festivals wait for the owner's yes, the house waits for Codex.
+Asked for by the owner. **Built: autosave, guild rank, achievements, collection book, the new announcements** (no credits). The portals and the festivals wait for the owner's yes, the house waits for Codex.
 
 | What | PixelLab | VARCO Sound | Codex |
 |---|---|---|---|
@@ -8,10 +8,11 @@ Asked for by the owner. **Built: autosave, guild rank, achievements, collection 
 | Fast travel: the portals | about 12, at most 18 | 0 | |
 | Your guild rank | 0 | 0 | |
 | Achievements | 0 | 0 | 57 pictures: 8 medals and 49 icons |
-| Collection book | 0 | 0 | 1 picture |
+| Collection book: icons for Greenfield and Trophies | about 4, at most 6 | 0 | 1 picture |
 | Festivals and seasonal events | later: a new estimate, with the decorations | 100 | none |
 | Your own house | 0 | 0 | 20 pictures |
-| **All together, without the festivals** | **about 12, at most 18** | **0** | **78 pictures** (`CODEX_ASSETS_PROMPT_8.md`, sections 1 to 3) |
+| New announcements, one design for each land and each kind | 0 | 0 | |
+| **All together, without the festivals** | **about 16, at most 24** | **0** | **78 pictures** (`CODEX_ASSETS_PROMPT_8.md`, sections 1 to 3) |
 
 ## 1. Autosave
 
@@ -45,7 +46,7 @@ A new tab in the character window, with a picture, what to do, how far you are a
 
 ## 5. Collection book
 
-The last tab of the character window: 51 monsters by land with picture, a line about them, how many were beaten and what they leave behind; 17 boss trophies; 11 treasures. Written by `tools/make_collection.py`, which also cuts the pictures out of the monsters' drawings.
+The last tab of the character window: 51 monsters by land with picture, a line about them, how many were beaten and what they leave behind; 17 boss trophies; 11 treasures. Two of its eight pages still borrow a picture: PixelLab draws an icon for **Greenfield** (a shield like the crests of the five lands, green, with an oak) and one for **Trophies** (a mounted horned skull), 2 designs each to choose from, about 4 credits. Written by `tools/make_collection.py`, which also cuts the pictures out of the monsters' drawings.
 
 ## 6. Festivals and seasonal events
 

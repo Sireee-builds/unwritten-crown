@@ -356,7 +356,7 @@ func _check_rage() -> void:
 		if not speak("rage", true):
 			cry("call", 0.92)
 		if world != null:
-			world.hud.toast("The %s is enraged!" % data.title, Palette.EMBER.lightened(0.3))
+			world.hud.show_area("The %s is enraged!" % data.title, "", "alarm")
 
 
 func _die() -> void:

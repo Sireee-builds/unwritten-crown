@@ -409,7 +409,7 @@ func before_world_news() -> void:
 func world_news(scene: Node) -> void:
 	scene.hud.close_dialogue()
 	scene.hud._news.clear()
-	scene.hud.show_area("Quest complete", "Wolves at the Fence", "quest_done_banner")
+	scene.hud.show_area("Quest complete", "Wolves at the Fence", "done")
 
 
 func before_world_fallen() -> void:
@@ -3154,18 +3154,52 @@ func world_k_feats_secret(scene: Node) -> void:
 	_feats(57, "secret", scene)
 
 
+func before_world_k_said() -> void:
+	AchievementManager.enabled = false
+	before_world_k_name()
+
+
+## Every banner at once, with words short and long.
+func world_k_said(scene: Node) -> void:
+	scene.hud.visible = false
+	var page := CanvasLayer.new()
+	scene.add_child(page)
+	var rows := [["The King's Border", "", "greenfield", ""], ["The Golden Wheat", "", "fields", "kingdom/crest_fields"], ["The Whispering Pass of the Old Kings", "", "ironridge", "kingdom/crest_ironridge"], ["Shadowfen", "", "shadowfen", "kingdom/crest_shadowfen"],
+		["The Scorchlands", "", "scorchlands", "kingdom/crest_scorchlands"], ["Forgotten Crownlands", "", "crownlands", "kingdom/crest_crownlands"],
+		["Valedorn calls you: Friend of the Crown", "A gift from the city is in your bag  ·  +4500 gold  ·  the city's shops ask 10% less", "valedorn", "kingdom/rep_4_friend"],
+		["The Mountain Is Quieter", "Achievement  ·  Defeat the Ironhide Troll Chief  ·  +1,000 gold", "achievement", "item:troll_treads"],
+		["Level 57", "", "level", ""], ["Knives without Hands", "New quest  ·  press J for details", "quest", ""], ["Quest complete", "The Long Way to the Watchtower at the Edge of the World", "done", ""],
+		["The north gate is under attack!", "The guards need help. It is marked on the map.", "alarm", ""]]
+	for i in rows.size():
+		var a := Announcement.create(rows[i][0], rows[i][1], rows[i][2], BookPage.picture(rows[i][3]) if rows[i][3] != "" else null, 620.0)
+		a.position = Vector2(320 + 640 * (i % 2) - a.size.x / 2.0, 6 + 118 * (i / 2))
+		page.add_child(a)
+
+
+func before_world_k_notes() -> void:
+	AchievementManager.enabled = false
+	before_world_k_name()
+
+
+## The small notes at the side, a boss's words and the banner of the hour.
+func world_k_notes(scene: Node) -> void:
+	scene.hud._news.clear()
+	scene.hud.show_area("The first wave is coming!", "Gorrak the Splitter leads it.", "alarm")
+	scene.hud.toast("+2 Golden Wheat  (Resourceful)")
+	scene.hud.toast("Bandit Captain defeated  ·  +1240 gold  ·  Supreme Health Potion, Royal Seal, Bandit Coin, Wolf Fang")
+	scene.hud.toast("Found: Crownless Hood (Legendary)", Color("e2a33a"))
+	scene.hud.toast("The door is locked. Somebody here may know a way.")
+	scene.hud.caption("You carry his face. I buried that face twenty years ago, and I will bury it again tonight.", 9.0)
+
+
 func before_world_k_feat_card() -> void:
 	AchievementManager.enabled = false
 	before_world_k_name()
 
 
 func world_k_feat_card(scene: Node) -> void:
-	AchievementManager.look()
-	for c in scene.hud._toasts.get_children():
-		c.free()
+	scene.hud._news.clear()
 	scene.hud._on_achievements(["boss_troll_chief"], 1000)
-	scene.hud.toast("Cursed Crow defeated  ·  +61 gold")
-	scene.hud._on_achievements(["level_30", "level_50", "path"], 1600)
 
 
 func before_world_k_book() -> void:

@@ -68,5 +68,5 @@ func interact(w: Node) -> Array:
 	if w != null:
 		Fx.anim(w.fx_layer, "spark", global_position + Vector2(0, -16), 0, 2.0)
 		if w.hud != null:
-			w.hud.show_area("Treasure", ",  ".join(found))
+			w.hud.show_area("Treasure", ",  ".join(found), "", "markers/chest")
 	return found

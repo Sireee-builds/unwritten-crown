@@ -146,7 +146,7 @@ func _check_rage() -> void:
 		_stages_due += 1
 		_roar(0.9)
 		if world != null:
-			world.hud.toast("%s is enraged!" % data.title, Palette.EMBER.lightened(0.3))
+			world.hud.show_area("%s is enraged!" % data.title, "", "alarm")
 
 
 func reset_fight() -> void:

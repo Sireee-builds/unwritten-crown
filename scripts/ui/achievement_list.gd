@@ -69,30 +69,3 @@ func _row(a: Dictionary) -> Control:
 	if not done and not hidden:
 		side.add_child(_bar(AchievementManager.progress(a), int(a.need)))
 	return card
-
-
-## The small card that tells of a new one, among the messages.
-static func news(ids: Array, gold: int) -> Control:
-	var a: Dictionary = AchievementManager.all().filter(func(x: Dictionary) -> bool: return x.id == ids[0])[0]
-	var card := PanelContainer.new()
-	card.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := _box(Color(Palette.OBSIDIAN_DEEP, 0.92), Palette.GOLD)
-	style.content_margin_left = 10
-	style.content_margin_right = 16
-	style.content_margin_top = 7
-	style.content_margin_bottom = 8
-	card.add_theme_stylebox_override("panel", style)
-	var line := HBoxContainer.new()
-	line.add_theme_constant_override("separation", 12)
-	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.add_child(line)
-	line.add_child(_icon(a.icon, 38))
-	var words := VBoxContainer.new()
-	words.add_theme_constant_override("separation", -1)
-	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	line.add_child(words)
-	var one := ids.size() == 1
-	words.add_child(_text(("Achievement" if one else "Achievements") + "  ·  +%s gold" % _number(gold), 12, Palette.GOLD))
-	words.add_child(_text(a.name if one else "%d earned at once" % ids.size(), 16, Palette.BONE))
-	return card

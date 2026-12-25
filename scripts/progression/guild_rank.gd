@@ -53,7 +53,7 @@ static func look(hud: Node = null) -> void:
 	while rank() + 1 < RANKS.size() and points() >= int(RANKS[rank() + 1][1]) and _passed(rank() + 1):
 		GameManager.character.guild_rank = rank() + 1
 	if rank() > before and hud != null:
-		hud.show_area("Guild rank: %s" % title(), "+%d%% health, mana, attack and defence%s" % [roundi(RANKS[rank()][2] * 100), "  ·  contracts pay %d%% more" % roundi(PAY * (rank() - 1) * 100) if rank() > 1 else ""], "quest_done_banner")
+		hud.show_area("Guild rank: %s" % title(), "+%d%% health, mana, attack and defence%s" % [roundi(RANKS[rank()][2] * 100), "  ·  contracts pay %d%% more" % roundi(PAY * (rank() - 1) * 100) if rank() > 1 else ""], "valedorn", "kingdom/" + BADGES[rank()])
 
 
 static func _passed(to: int) -> bool:

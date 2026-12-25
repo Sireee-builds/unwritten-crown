@@ -152,7 +152,7 @@ func _ready() -> void:
 		else:
 			hud.narrate("Prologue", _intro_pages(), [["Teach me", hud.start_tutorial], ["I know how to play", hud.close_dialogue]])
 	else:
-		hud.toast("Welcome back, %s." % GameManager.character.get("name", "traveller"))
+		hud.show_area("Welcome back, %s" % GameManager.character.get("name", "traveller"), current_area)
 
 
 func map_id() -> String:
@@ -782,7 +782,7 @@ func _build_atmosphere() -> void:
 
 func _on_period(period: TimeManager.Period) -> void:
 	if indoors == "" and period == TimeManager.Period.NIGHT:
-		hud.toast("Night falls. Lamps are lit in %s." % ("Ashbrook" if map_id() == "greenfield" else "Valedorn"))
+		hud.show_area("Night falls", "Lamps are lit in %s." % ("Ashbrook" if map_id() == "greenfield" else "Valedorn"))
 
 
 ## Colours the world for the time of day, and lights the lamps after dark.
@@ -887,6 +887,11 @@ func _draw_smoothly() -> void:
 			hero = at
 		RenderingServer.canvas_item_set_transform(n.get_canvas_item(), Transform2D(n.rotation, n.scale, n.skew, at))
 	camera.position = hero + Vector2(0, -16)
+
+
+## Whose banner tells of things here (assets/ui/banners).
+func region() -> String:
+	return "greenfield"
 
 
 func _update_area(initial: bool) -> void:
@@ -1072,7 +1077,7 @@ func on_enemy_killed(e: Enemy) -> void:
 		hud.toast("Found: %s (%s)" % [GameData.item_name(id), GameData.item(id).rarity], ItemWindow.color_of(id))
 	if e is Boss:
 		AudioManager.play_sfx(&"quest_complete")
-		hud.show_area(e.data.fallen[0], e.data.fallen[1])
+		hud.show_area(e.data.fallen[0], e.data.fallen[1], "", "markers/boss")
 
 
 func _on_player_died() -> void:
