@@ -39,6 +39,7 @@ func _ready() -> void:
 	TradeWagon.enabled = false
 	Visitors.enabled = false
 	GateAttack.enabled = false
+	Autosave.enabled = false
 	for id: String in GameData.quests():  # what lies behind a late start
 		var def := QuestManager.definition(StringName(id))
 		if int(def.level) < from and not def.has("land"):

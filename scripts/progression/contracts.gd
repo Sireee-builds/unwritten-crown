@@ -32,11 +32,15 @@ static func are_open() -> bool:
 
 
 static func is_due() -> bool:
-	return QuestManager.contract_day != TimeManager.day and are_open()
+	return are_open() and (QuestManager.contract_day != TimeManager.day or GuildRank.trial() > 0 and not QuestManager.contracts.has(_trial_id()))
 
 
 ## New ones for today. Those under way stay.
 static func renew() -> void:
+	if GuildRank.trial() > 0 and not QuestManager.contracts.has(_trial_id()):
+		QuestManager.contracts[_trial_id()] = _write_trial(GuildRank.trial())
+	if QuestManager.contract_day == TimeManager.day:
+		return
 	QuestManager.drop_contracts()
 	QuestManager.contract_day = TimeManager.day
 	var dice := RandomNumberGenerator.new()
@@ -52,6 +56,31 @@ static func renew() -> void:
 		var id: String = from[dice.randi() % from.size()]
 		usual.erase(id)
 		QuestManager.contracts["contract_%d_%d" % [TimeManager.day, i + 1]] = _write(id, level, dice)
+
+
+static func _trial_id() -> String:
+	return "trial_%s" % str(GuildRank.RANKS[GuildRank.trial()][0]).to_lower()
+
+
+## The trial for a rank: one or two great ones near the hero's level, alone.
+static func _write_trial(to: int) -> Dictionary:
+	var level := Progression.level()
+	var great := []
+	for z: Dictionary in GameData.load_json("res://data/maps/kingdom_foes.json").zones:
+		if GameData.enemy(z.enemy).kind == "elite" and not z.enemy in great:
+			great.append(z.enemy)
+	var off := func(id: String) -> int: return absi(int(GameData.enemy(id).level[0]) - level)
+	great.sort_custom(func(a: String, b: String) -> bool: return off.call(a) < off.call(b))
+	great = great.slice(0, GuildRank.TRIALS[to])
+	var names := " and ".join(great.map(func(id: String) -> String: return str(GameData.enemy(id).name).replace("The ", "the ")))
+	var rank: String = GuildRank.RANKS[to][0]
+	return {"name": "The Trial for %s" % rank, "category": "Guild", "contract": true, "trial": to, "level": level, "land": GameData.enemy(great[0]).land, "giver": MASTER,
+		"summary": "Whoever wants to be %s in the Adventurers Guild shows that they can stand alone. This sheet stays on the board until it is done." % rank,
+		"objectives": great.map(func(id: String) -> Dictionary: return {"type": "kill", "target": id, "count": 1, "label": "Defeat %s" % str(GameData.enemy(id).name).replace("The ", "the ")}),
+		"rewards": {"exp": int(Progression.exp_to_next(level) * 0.25 * great.size()), "gold": level * 40 * great.size(), "items": {GateAttack.potion("health"): 3, GateAttack.potion("mana"): 3}},
+		"offer": ["You want %s? Then it is %s, and nobody goes with you. I will know. I always know." % [rank.to_lower(), names]],
+		"progress": "The place is marked on your map. Take your time. The badge does not rust.",
+		"complete": ["Alone, then. I believe you, because the one who followed you says so too. Give me your badge. No, the old one. Here is the %s one." % rank.to_lower()]}
 
 
 ## Whose hunting suits this level: the nearest six kinds.
@@ -83,10 +112,10 @@ static func _write(id: String, hero: int, dice: RandomNumberGenerator) -> Dictio
 	var who: String = kind.name if great else plural(kind.name)
 	var said: String = (ASKED_GREAT if great else ASKED)[dice.randi() % (ASKED_GREAT if great else ASKED).size()] % who
 	var land: String = kind.land
-	return {"name": "Contract: %s" % who, "category": "Guild", "contract": true, "level": level, "land": land, "giver": MASTER,
+	return {"name": "Contract: %s" % who, "category": "Guild", "contract": true, "great": great, "level": level, "land": land, "giver": MASTER,
 		"summary": "A hunting contract of the Adventurers Guild. Tomorrow another one hangs in its place, but once you take it, it is yours until it is done.",
 		"objectives": [{"type": "kill", "target": id, "count": count, "label": "Defeat %s" % who}],
-		"rewards": {"exp": int(Progression.exp_to_next(level) * (0.22 if great else 0.15)), "gold": level * (30 if great else 18),
+		"rewards": {"exp": int(Progression.exp_to_next(level) * (0.22 if great else 0.15)), "gold": roundi(level * (30 if great else 18) * (1.0 + GuildRank.PAY * maxi(0, GuildRank.rank() - 1))),
 			"items": {GateAttack.potion("health" if dice.randf() < 0.5 else "mana"): 2 if great else 1}},
 		"offer": [said], "progress": "They live in %s. The place is marked on your map." % land.replace("The ", "the ") if not great else "It was last seen in %s. The place is marked on your map." % land.replace("The ", "the "),
 		"complete": [DONE[dice.randi() % DONE.size()]]}

@@ -81,10 +81,14 @@ To get a newer phase later, run `git pull` in the project folder.
 - **M** opens the painted world map, with places, people, quest markers and a legend.
 - **Buttons** down the left side, under your character panel, open the bag, character, skills, map, quests and settings, and every window has an **X** to close it.
 - **Esc** opens the pause menu: Save Game (three slots), Main Menu or Quit. Continue on the main menu puts you back where you saved, with your quests intact.
+- **Autosave:** the game also saves itself to your slot after quests, new levels, a night's sleep, on reaching another map and every four minutes, never in a fight. Settings → Display turns it off.
 
 ### New in Phase 4
 
 - **Character screen (C):** your hero, what they wear and what it adds up to.
+- **Achievements:** a tab beside it, 49 of them, nine of them secret. Each pays a little gold. The list: `docs/ACHIEVEMENTS.md`.
+- **Collection:** the last tab: every monster you have beaten, what the bosses left behind, and rare treasures.
+- **Guild rank:** from level 33, contracts and gate defences lift you from Iron to Bronze, Silver and Gold. A rank makes you stronger and contracts pay more; Silver and Gold ask for a trial.
 - **Skills (K):** one big skill tree. New skills open as you level up.
 - **Level 10:** choose your path, Archmage or Necromancer.
 - **Music:** two background tunes. Pick **Theme 1** or **Theme 2** in Settings → Audio, or in the pause menu (Esc).

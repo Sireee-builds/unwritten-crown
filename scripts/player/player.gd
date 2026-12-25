@@ -591,6 +591,13 @@ func drink_potion() -> bool:
 
 ## Eats, drinks or reads something from the bag.
 func use_item(item_id: String) -> bool:
+	if not _use(item_id):
+		return false
+	AchievementManager.note("use:" + item_id)
+	return true
+
+
+func _use(item_id: String) -> bool:
 	var item := GameData.item(item_id)
 	if item.has("over"):
 		return _eat(item_id, item.over)

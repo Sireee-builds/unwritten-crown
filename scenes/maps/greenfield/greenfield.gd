@@ -1061,6 +1061,7 @@ func on_enemy_killed(e: Enemy) -> void:
 			pieces.append(id)
 		else:
 			loot.append(GameData.item_name(id))
+	AchievementManager.slain(e)
 	QuestManager.record("kill", e.id)
 	if e.tag != "":
 		QuestManager.record("kill", e.tag)
@@ -1075,6 +1076,7 @@ func on_enemy_killed(e: Enemy) -> void:
 
 
 func _on_player_died() -> void:
+	AchievementManager.note("fall")
 	hud.show_death()
 	await get_tree().create_timer(3.0).timeout
 	var lost := InventoryManager.gold / 10

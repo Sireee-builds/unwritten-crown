@@ -1,0 +1,1043 @@
+{
+ "_comment": "Written by tools/make_collection.py.",
+ "groups": [
+  {
+   "id": "greenfield",
+   "name": "Greenfield",
+   "icon": "kit/markers/villager"
+  },
+  {
+   "id": "fields",
+   "name": "Royal Fields",
+   "icon": "kingdom/crest_fields"
+  },
+  {
+   "id": "ironridge",
+   "name": "Ironridge",
+   "icon": "kingdom/crest_ironridge"
+  },
+  {
+   "id": "shadowfen",
+   "name": "Shadowfen",
+   "icon": "kingdom/crest_shadowfen"
+  },
+  {
+   "id": "scorchlands",
+   "name": "The Scorchlands",
+   "icon": "kingdom/crest_scorchlands"
+  },
+  {
+   "id": "crownlands",
+   "name": "The Crownlands",
+   "icon": "kingdom/crest_crownlands"
+  },
+  {
+   "id": "trophies",
+   "name": "Trophies",
+   "icon": "markers/boss"
+  },
+  {
+   "id": "treasures",
+   "name": "Treasures",
+   "icon": "markers/chest"
+  }
+ ],
+ "entries": [
+  {
+   "id": "green_slime",
+   "page": "greenfield",
+   "name": "Green Slime",
+   "text": "Harmless, unless you are a boot. It eats grass, rain and whatever falls into it.",
+   "key": "kill:green_slime",
+   "icon": "collection/green_slime",
+   "drops": [
+    "slime_gel"
+   ]
+  },
+  {
+   "id": "wild_boar",
+   "page": "greenfield",
+   "name": "Wild Boar",
+   "text": "Short legs, shorter temper. It lowers its head before it runs. That is your moment to step aside.",
+   "key": "kill:wild_boar",
+   "icon": "collection/wild_boar",
+   "drops": [
+    "boar_hide"
+   ]
+  },
+  {
+   "id": "forest_wolf",
+   "page": "greenfield",
+   "name": "Forest Wolf",
+   "text": "One wolf is a surprise. The second one is already behind you.",
+   "key": "kill:forest_wolf",
+   "icon": "collection/forest_wolf",
+   "drops": [
+    "wolf_pelt"
+   ]
+  },
+  {
+   "id": "goblin_scout",
+   "page": "greenfield",
+   "name": "Goblin Scout",
+   "text": "Small, quick and always out of reach. It throws stones, and it keeps score.",
+   "key": "kill:goblin_scout",
+   "icon": "collection/goblin_scout",
+   "drops": [
+    "goblin_coin"
+   ]
+  },
+  {
+   "id": "goblin_warrior",
+   "page": "greenfield",
+   "name": "Goblin Warrior",
+   "text": "It found a sword once and has been unbearable ever since.",
+   "key": "kill:goblin_warrior",
+   "icon": "collection/goblin_warrior",
+   "drops": [
+    "iron_scrap",
+    "goblin_coin"
+   ]
+  },
+  {
+   "id": "forest_guardian",
+   "page": "greenfield",
+   "name": "Forest Guardian",
+   "text": "The grove grew it to keep people out. Nobody has told it that the people live here now.",
+   "key": "kill:forest_guardian",
+   "icon": "collection/forest_guardian",
+   "drops": [
+    "guardian_fragment",
+    "arcane_dust"
+   ]
+  },
+  {
+   "id": "goblin_lord",
+   "page": "greenfield",
+   "name": "Goblin Lord",
+   "text": "He calls it a kingdom. It is a camp with a chair in it.",
+   "key": "kill:goblin_lord",
+   "icon": "collection/goblin_lord",
+   "great": true,
+   "drops": [
+    "goblin_coin",
+    "iron_scrap"
+   ]
+  },
+  {
+   "id": "ancient_beast",
+   "page": "greenfield",
+   "name": "Ancient Forest Beast",
+   "text": "Older than the village and the oaks around it. It was asleep. Something woke it.",
+   "key": "kill:ancient_beast",
+   "icon": "collection/ancient_beast",
+   "great": true,
+   "drops": [
+    "ancient_beast_fang"
+   ]
+  },
+  {
+   "id": "old_greyfang",
+   "page": "greenfield",
+   "name": "Old Greyfang",
+   "text": "Half the hunters of Ashbrook have a story about him. The other half have a scar.",
+   "key": "kill:old_greyfang",
+   "icon": "collection/old_greyfang",
+   "great": true,
+   "level": [
+    14,
+    14
+   ],
+   "drops": []
+  },
+  {
+   "id": "ploughbreaker",
+   "page": "greenfield",
+   "name": "The Ploughbreaker",
+   "text": "Three ploughs, two fences and one scarecrow. The farmers stopped counting after that.",
+   "key": "kill:ploughbreaker",
+   "icon": "collection/ploughbreaker",
+   "great": true,
+   "level": [
+    16,
+    16
+   ],
+   "drops": []
+  },
+  {
+   "id": "mushroom_mother",
+   "page": "greenfield",
+   "name": "The Mushroom Mother",
+   "text": "She does not chase anybody. She only waits until you are tired.",
+   "key": "kill:mushroom_mother",
+   "icon": "collection/mushroom_mother",
+   "great": true,
+   "level": [
+    18,
+    18
+   ],
+   "drops": []
+  },
+  {
+   "id": "black_howler",
+   "page": "greenfield",
+   "name": "The Black Howler",
+   "text": "It hunts when there is no moon. You hear it first, and then you hear nothing.",
+   "key": "kill:black_howler",
+   "icon": "collection/black_howler",
+   "great": true,
+   "level": [
+    21,
+    21
+   ],
+   "drops": []
+  },
+  {
+   "id": "heartwood_warden",
+   "page": "greenfield",
+   "name": "The Heartwood Warden",
+   "text": "The oldest guardian of the grove. The rest of them listen to it.",
+   "key": "kill:heartwood_warden",
+   "icon": "collection/heartwood_warden",
+   "great": true,
+   "level": [
+    23,
+    23
+   ],
+   "drops": []
+  },
+  {
+   "id": "red_warlord",
+   "page": "greenfield",
+   "name": "The Red Warlord",
+   "text": "He united the warbands with one good speech and a very large club.",
+   "key": "kill:red_warlord",
+   "icon": "collection/red_warlord",
+   "great": true,
+   "level": [
+    24,
+    24
+   ],
+   "drops": []
+  },
+  {
+   "id": "pale_beast",
+   "page": "greenfield",
+   "name": "The Pale Beast",
+   "text": "White from nose to tail, and cold to the touch. It leaves no tracks in the snow.",
+   "key": "kill:pale_beast",
+   "icon": "collection/pale_beast",
+   "great": true,
+   "level": [
+    27,
+    27
+   ],
+   "drops": []
+  },
+  {
+   "id": "field_hound",
+   "page": "fields",
+   "name": "Field Hound",
+   "text": "Somebody trained them to guard the wheat. Then somebody stopped feeding them.",
+   "key": "kill:field_hound",
+   "icon": "collection/field_hound",
+   "level": [
+    30,
+    33
+   ],
+   "drops": [
+    "hound_fang"
+   ]
+  },
+  {
+   "id": "bandit",
+   "page": "fields",
+   "name": "Bandit",
+   "text": "He was a farmer until the third tax of the year.",
+   "key": "kill:bandit",
+   "icon": "collection/bandit",
+   "level": [
+    30,
+    35
+   ],
+   "drops": [
+    "bandit_purse"
+   ]
+  },
+  {
+   "id": "bandit_archer",
+   "page": "fields",
+   "name": "Bandit Archer",
+   "text": "He never misses a barn. A person who moves is another matter.",
+   "key": "kill:bandit_archer",
+   "icon": "collection/bandit_archer",
+   "level": [
+    33,
+    38
+   ],
+   "drops": [
+    "bent_arrowheads"
+   ]
+  },
+  {
+   "id": "bandit_brute",
+   "page": "fields",
+   "name": "Bandit Brute",
+   "text": "He carries the hammer because he keeps forgetting the word for door.",
+   "key": "kill:bandit_brute",
+   "icon": "collection/bandit_brute",
+   "level": [
+    35,
+    40
+   ],
+   "drops": [
+    "hammer_head"
+   ]
+  },
+  {
+   "id": "cursed_scarecrow",
+   "page": "fields",
+   "name": "Cursed Scarecrow",
+   "text": "The crows left first. Then the farmer. The scarecrow stayed, and got bored.",
+   "key": "kill:cursed_scarecrow",
+   "icon": "collection/cursed_scarecrow",
+   "level": [
+    35,
+    40
+   ],
+   "drops": [
+    "cursed_straw"
+   ]
+  },
+  {
+   "id": "toll_master",
+   "page": "fields",
+   "name": "The Toll Master",
+   "text": "It is not his road, and the toll has no upper limit.",
+   "key": "kill:toll_master",
+   "icon": "collection/toll_master",
+   "great": true,
+   "level": [
+    38,
+    38
+   ],
+   "drops": [
+    "royal_seal"
+   ]
+  },
+  {
+   "id": "bandit_captain",
+   "page": "fields",
+   "name": "Bandit Captain",
+   "text": "He still wears the coat of the king's army, with the badge cut off.",
+   "key": "kill:bandit_captain",
+   "icon": "collection/bandit_captain",
+   "great": true,
+   "level": [
+    40,
+    40
+   ],
+   "drops": [
+    "captains_blade"
+   ]
+  },
+  {
+   "id": "fifth_scarecrow",
+   "page": "fields",
+   "name": "The Fifth Scarecrow",
+   "text": "There are four scarecrows in that field. Everybody agrees on four.",
+   "key": "kill:fifth_scarecrow",
+   "icon": "collection/fifth_scarecrow",
+   "great": true,
+   "level": [
+    36,
+    36
+   ],
+   "drops": []
+  },
+  {
+   "id": "rock_beetle",
+   "page": "ironridge",
+   "name": "Rock Beetle",
+   "text": "Hit it on the shell and only one of you will be hurt.",
+   "key": "kill:rock_beetle",
+   "icon": "collection/rock_beetle",
+   "level": [
+    40,
+    43
+   ],
+   "drops": [
+    "beetle_shell"
+   ]
+  },
+  {
+   "id": "mountain_wolf",
+   "page": "ironridge",
+   "name": "Mountain Wolf",
+   "text": "Bigger than its cousins in the forest, and it has not had a warm meal since autumn.",
+   "key": "kill:mountain_wolf",
+   "icon": "collection/mountain_wolf",
+   "level": [
+    40,
+    45
+   ],
+   "drops": [
+    "thick_pelt"
+   ]
+  },
+  {
+   "id": "orc_fighter",
+   "page": "ironridge",
+   "name": "Orc Fighter",
+   "text": "It respects a good fight. It respects a fast one less.",
+   "key": "kill:orc_fighter",
+   "icon": "collection/orc_fighter",
+   "level": [
+    43,
+    48
+   ],
+   "drops": [
+    "orc_tooth"
+   ]
+  },
+  {
+   "id": "orc_shaman",
+   "page": "ironridge",
+   "name": "Orc Shaman",
+   "text": "The spirits tell him where you are. They do not tell him to duck.",
+   "key": "kill:orc_shaman",
+   "icon": "collection/orc_shaman",
+   "level": [
+    45,
+    48
+   ],
+   "drops": [
+    "shaman_charm"
+   ]
+  },
+  {
+   "id": "mountain_troll",
+   "page": "ironridge",
+   "name": "Mountain Troll",
+   "text": "It sleeps for a week, eats for a day and is in a bad mood for all of it.",
+   "key": "kill:mountain_troll",
+   "icon": "collection/mountain_troll",
+   "level": [
+    45,
+    50
+   ],
+   "drops": [
+    "troll_hide"
+   ]
+  },
+  {
+   "id": "ironridge_captain",
+   "page": "ironridge",
+   "name": "Ironridge Captain",
+   "text": "He closed the mine, kept the keys and put the miners behind the door.",
+   "key": "kill:ironridge_captain",
+   "icon": "collection/ironridge_captain",
+   "great": true,
+   "level": [
+    48,
+    48
+   ],
+   "drops": [
+    "captains_emblem"
+   ]
+  },
+  {
+   "id": "troll_chief",
+   "page": "ironridge",
+   "name": "Ironhide Troll Chief",
+   "text": "The other trolls carry his food. None of them has asked why.",
+   "key": "kill:troll_chief",
+   "icon": "collection/troll_chief",
+   "great": true,
+   "level": [
+    50,
+    50
+   ],
+   "drops": [
+    "chief_tusk"
+   ]
+  },
+  {
+   "id": "swamp_leech",
+   "page": "shadowfen",
+   "name": "Swamp Leech",
+   "text": "It only wants a little. There are a great many of them.",
+   "key": "kill:swamp_leech",
+   "icon": "collection/swamp_leech",
+   "level": [
+    50,
+    53
+   ],
+   "drops": [
+    "leech_extract"
+   ]
+  },
+  {
+   "id": "cursed_crow",
+   "page": "shadowfen",
+   "name": "Cursed Crow",
+   "text": "It follows travellers for days and remembers every face.",
+   "key": "kill:cursed_crow",
+   "icon": "collection/cursed_crow",
+   "level": [
+    50,
+    55
+   ],
+   "drops": [
+    "dark_feather"
+   ]
+  },
+  {
+   "id": "skeleton_warrior",
+   "page": "shadowfen",
+   "name": "Skeleton Warrior",
+   "text": "It has forgotten who it fought for. It has not forgotten how.",
+   "key": "kill:skeleton_warrior",
+   "icon": "collection/skeleton_warrior",
+   "level": [
+    53,
+    58
+   ],
+   "drops": [
+    "bone_fragment"
+   ]
+  },
+  {
+   "id": "undead_knight",
+   "page": "shadowfen",
+   "name": "Undead Knight",
+   "text": "His last order was to hold the road. Nobody came back to tell him to stop.",
+   "key": "kill:undead_knight",
+   "icon": "collection/undead_knight",
+   "level": [
+    55,
+    60
+   ],
+   "drops": [
+    "rusted_armor"
+   ]
+  },
+  {
+   "id": "shadow_assassin",
+   "page": "shadowfen",
+   "name": "Shadow Assassin",
+   "text": "If you can see it, it has already decided that you may.",
+   "key": "kill:shadow_assassin",
+   "icon": "collection/shadow_assassin",
+   "level": [
+    58,
+    60
+   ],
+   "drops": [
+    "shadow_essence"
+   ]
+  },
+  {
+   "id": "cursed_guardian",
+   "page": "shadowfen",
+   "name": "Cursed Guardian",
+   "text": "It was built to keep something in, not to keep you out.",
+   "key": "kill:cursed_guardian",
+   "icon": "collection/cursed_guardian",
+   "great": true,
+   "level": [
+    58,
+    58
+   ],
+   "drops": [
+    "ancient_seal"
+   ]
+  },
+  {
+   "id": "swamp_wraith",
+   "page": "shadowfen",
+   "name": "The Swamp Wraith",
+   "text": "She hums a cradle song. The fishermen know the words, and none of them will say why.",
+   "key": "kill:swamp_wraith",
+   "icon": "collection/swamp_wraith",
+   "great": true,
+   "level": [
+    60,
+    60
+   ],
+   "drops": [
+    "wraith_essence"
+   ]
+  },
+  {
+   "id": "ember_slime",
+   "page": "scorchlands",
+   "name": "Ember Slime",
+   "text": "Like the green ones at home, except for the smell of burnt boot.",
+   "key": "kill:ember_slime",
+   "icon": "collection/ember_slime",
+   "level": [
+    60,
+    63
+   ],
+   "drops": [
+    "ember_core"
+   ]
+  },
+  {
+   "id": "fire_wolf",
+   "page": "scorchlands",
+   "name": "Fire Wolf",
+   "text": "It does not bark. It crackles.",
+   "key": "kill:fire_wolf",
+   "icon": "collection/fire_wolf",
+   "level": [
+    60,
+    65
+   ],
+   "drops": [
+    "flame_pelt"
+   ]
+  },
+  {
+   "id": "ashen_bandit",
+   "page": "scorchlands",
+   "name": "Ashen Bandit",
+   "text": "He came for the gold under the ash. There was no gold.",
+   "key": "kill:ashen_bandit",
+   "icon": "collection/ashen_bandit",
+   "level": [
+    63,
+    68
+   ],
+   "drops": [
+    "ashen_mask"
+   ]
+  },
+  {
+   "id": "lava_golem",
+   "page": "scorchlands",
+   "name": "Lava Golem",
+   "text": "It is slow. The ground around it is faster.",
+   "key": "kill:lava_golem",
+   "icon": "collection/lava_golem",
+   "level": [
+    65,
+    70
+   ],
+   "drops": [
+    "lava_stone"
+   ]
+  },
+  {
+   "id": "infernal_knight",
+   "page": "scorchlands",
+   "name": "Infernal Knight",
+   "text": "The armour is empty. The anger inside it is not.",
+   "key": "kill:infernal_knight",
+   "icon": "collection/infernal_knight",
+   "level": [
+    68,
+    70
+   ],
+   "drops": [
+    "infernal_plate"
+   ]
+  },
+  {
+   "id": "flame_demon",
+   "page": "scorchlands",
+   "name": "Flame Demon",
+   "text": "It was called once, by mistake, and has never found the way back.",
+   "key": "kill:flame_demon",
+   "icon": "collection/flame_demon",
+   "great": true,
+   "level": [
+    68,
+    68
+   ],
+   "drops": [
+    "demon_core"
+   ]
+  },
+  {
+   "id": "flame_tyrant",
+   "page": "scorchlands",
+   "name": "The Flame Tyrant",
+   "text": "He asked the fire for a throne, and it gave him one.",
+   "key": "kill:flame_tyrant",
+   "icon": "collection/flame_tyrant",
+   "great": true,
+   "level": [
+    70,
+    70
+   ],
+   "drops": [
+    "tyrant_core"
+   ]
+  },
+  {
+   "id": "old_cinder",
+   "page": "scorchlands",
+   "name": "Old Cinder",
+   "text": "The first of the fire wolves. The others keep warm beside it.",
+   "key": "kill:old_cinder",
+   "icon": "collection/old_cinder",
+   "great": true,
+   "level": [
+    63,
+    63
+   ],
+   "drops": []
+  },
+  {
+   "id": "ancient_guardian",
+   "page": "crownlands",
+   "name": "Ancient Guardian",
+   "text": "It still bows to the crown on your coin. Then it attacks you.",
+   "key": "kill:ancient_guardian",
+   "icon": "collection/ancient_guardian",
+   "level": [
+    70,
+    73
+   ],
+   "drops": [
+    "ancient_shard"
+   ]
+  },
+  {
+   "id": "corrupted_knight",
+   "page": "crownlands",
+   "name": "Corrupted Knight",
+   "text": "There were three hundred of them, sworn to stay for ever. They stayed.",
+   "key": "kill:corrupted_knight",
+   "icon": "collection/corrupted_knight",
+   "level": [
+    70,
+    75
+   ],
+   "drops": [
+    "corrupted_steel"
+   ]
+  },
+  {
+   "id": "abyssal_beast",
+   "page": "crownlands",
+   "name": "Abyssal Beast",
+   "text": "Nobody has a name for it that was not made up while running.",
+   "key": "kill:abyssal_beast",
+   "icon": "collection/abyssal_beast",
+   "level": [
+    73,
+    78
+   ],
+   "drops": [
+    "abyssal_hide"
+   ]
+  },
+  {
+   "id": "fallen_champion",
+   "page": "crownlands",
+   "name": "Fallen Champion",
+   "text": "Songs were written about them. Nobody remembers the tunes.",
+   "key": "kill:fallen_champion",
+   "icon": "collection/fallen_champion",
+   "level": [
+    75,
+    80
+   ],
+   "drops": [
+    "champions_relic"
+   ]
+  },
+  {
+   "id": "royal_executioner",
+   "page": "crownlands",
+   "name": "Royal Executioner",
+   "text": "The last king gave no more orders. He goes on with the old ones.",
+   "key": "kill:royal_executioner",
+   "icon": "collection/royal_executioner",
+   "level": [
+    78,
+    80
+   ],
+   "drops": [
+    "executioners_seal"
+   ]
+  },
+  {
+   "id": "forgotten_king",
+   "page": "crownlands",
+   "name": "The Forgotten King",
+   "text": "His name was cut out of every stone in the kingdom. He has been looking for it.",
+   "key": "kill:forgotten_king",
+   "icon": "collection/forgotten_king",
+   "great": true,
+   "level": [
+    80,
+    80
+   ],
+   "drops": [
+    "king_fragment"
+   ]
+  },
+  {
+   "id": "beast_eye_ring",
+   "page": "trophies",
+   "name": "Beast Eye Ring",
+   "text": "It seems to watch.",
+   "key": "own:beast_eye_ring",
+   "icon": "item:beast_eye_ring",
+   "from": "ancient_beast",
+   "whose": "The Ancient Forest Beast"
+  },
+  {
+   "id": "lords_stolen_seal",
+   "page": "trophies",
+   "name": "Lord's Stolen Seal",
+   "text": "A noble's seal on a goblin's string.",
+   "key": "own:lords_stolen_seal",
+   "icon": "item:lords_stolen_seal",
+   "from": "goblin_lord",
+   "whose": "The Goblin Lord"
+  },
+  {
+   "id": "ironhide_boots",
+   "page": "trophies",
+   "name": "Ironhide Boots",
+   "text": "The hide broke three knives.",
+   "key": "own:ironhide_boots",
+   "icon": "item:ironhide_boots",
+   "from": "ploughbreaker",
+   "whose": "The Ploughbreaker"
+  },
+  {
+   "id": "sporecap_hood",
+   "page": "trophies",
+   "name": "Sporecap Hood",
+   "text": "Soft, spotted, and still growing.",
+   "key": "own:sporecap_hood",
+   "icon": "item:sporecap_hood",
+   "from": "mushroom_mother",
+   "whose": "The Mushroom Mother"
+  },
+  {
+   "id": "howlers_claws",
+   "page": "trophies",
+   "name": "Howler's Claws",
+   "text": "They twitch at night.",
+   "key": "own:howlers_claws",
+   "icon": "item:howlers_claws",
+   "from": "black_howler",
+   "whose": "The Black Howler"
+  },
+  {
+   "id": "living_heartwood",
+   "page": "trophies",
+   "name": "Living Heartwood",
+   "text": "It put out a leaf this morning.",
+   "key": "own:living_heartwood",
+   "icon": "item:living_heartwood",
+   "from": "heartwood_warden",
+   "whose": "The Heartwood Warden"
+  },
+  {
+   "id": "warlords_knuckle",
+   "page": "trophies",
+   "name": "Warlord's Knuckle",
+   "text": "Far too big. It fits anyway.",
+   "key": "own:warlords_knuckle",
+   "icon": "item:warlords_knuckle",
+   "from": "red_warlord",
+   "whose": "The Red Warlord"
+  },
+  {
+   "id": "pale_hide_mantle",
+   "page": "trophies",
+   "name": "Pale Hide Mantle",
+   "text": "Snow does not melt on it.",
+   "key": "own:pale_hide_mantle",
+   "icon": "item:pale_hide_mantle",
+   "from": "pale_beast",
+   "whose": "The Pale Beast"
+  },
+  {
+   "id": "toll_ring",
+   "page": "trophies",
+   "name": "The Toll Ring",
+   "text": "He made it out of the first coin that he took.",
+   "key": "own:toll_ring",
+   "icon": "item:toll_ring",
+   "from": "toll_master",
+   "whose": "The Toll Master"
+  },
+  {
+   "id": "captains_red_gloves",
+   "page": "trophies",
+   "name": "The Captain's Red Gloves",
+   "text": "They were white when he was still a soldier.",
+   "key": "own:captains_red_gloves",
+   "icon": "item:captains_red_gloves",
+   "from": "bandit_captain",
+   "whose": "The Bandit Captain"
+  },
+  {
+   "id": "ridge_shackle",
+   "page": "trophies",
+   "name": "Ridge Shackle",
+   "text": "The other end is still on the ridge.",
+   "key": "own:ridge_shackle",
+   "icon": "item:ridge_shackle",
+   "from": "ironridge_captain",
+   "whose": "The Ironridge Captain"
+  },
+  {
+   "id": "troll_treads",
+   "page": "trophies",
+   "name": "Troll Treads",
+   "text": "One size. Troll.",
+   "key": "own:troll_treads",
+   "icon": "item:troll_treads",
+   "from": "troll_chief",
+   "whose": "The Ironhide Troll Chief"
+  },
+  {
+   "id": "temple_eye",
+   "page": "trophies",
+   "name": "Eye of the Temple",
+   "text": "It has watched one door for six hundred years.",
+   "key": "own:temple_eye",
+   "icon": "item:temple_eye",
+   "from": "cursed_guardian",
+   "whose": "The Cursed Guardian"
+  },
+  {
+   "id": "wraiths_red_hood",
+   "page": "trophies",
+   "name": "The Wraith's Red Hood",
+   "text": "She was called Ysmay, and she kept her promise.",
+   "key": "own:wraiths_red_hood",
+   "icon": "item:wraiths_red_hood",
+   "from": "swamp_wraith",
+   "whose": "The Swamp Wraith"
+  },
+  {
+   "id": "demon_horn_ring",
+   "page": "trophies",
+   "name": "Demon Horn Ring",
+   "text": "He has another one. He is still angry about this one.",
+   "key": "own:demon_horn_ring",
+   "icon": "item:demon_horn_ring",
+   "from": "flame_demon",
+   "whose": "The Flame Demon"
+  },
+  {
+   "id": "tyrants_mantle",
+   "page": "trophies",
+   "name": "The Tyrant's Mantle",
+   "text": "It cools a little every hundred years.",
+   "key": "own:tyrants_mantle",
+   "icon": "item:tyrants_mantle",
+   "from": "flame_tyrant",
+   "whose": "The Flame Tyrant"
+  },
+  {
+   "id": "the_first_crowns_shard",
+   "page": "trophies",
+   "name": "Shard of the First Crown",
+   "text": "It belongs to whoever gives it away.",
+   "key": "own:the_first_crowns_shard",
+   "icon": "item:the_first_crowns_shard",
+   "from": "forgotten_king",
+   "whose": "The Forgotten King"
+  },
+  {
+   "id": "ashwood_grip",
+   "page": "treasures",
+   "name": "Ashwood Grip",
+   "text": "A well-made grip, a gift from a grateful neighbour.",
+   "key": "own:ashwood_grip",
+   "icon": "item:ashwood_grip"
+  },
+  {
+   "id": "royal_letter",
+   "page": "treasures",
+   "name": "The King's Letter",
+   "text": "Fine paper, a red seal, and your name on it.",
+   "key": "own:royal_letter",
+   "icon": "item:royal_letter"
+  },
+  {
+   "id": "guild_badge",
+   "page": "treasures",
+   "name": "Guild Badge",
+   "text": "It opens one door in the city, and that is enough.",
+   "key": "own:guild_badge",
+   "icon": "item:guild_badge"
+  },
+  {
+   "id": "queens_portrait",
+   "page": "treasures",
+   "name": "The Queen's Portrait",
+   "text": "She looks at you as if she had been waiting.",
+   "key": "own:queens_portrait",
+   "icon": "item:queens_portrait"
+  },
+  {
+   "id": "prison_key",
+   "page": "treasures",
+   "name": "Prison Key",
+   "text": "It has not been turned for almost twenty years.",
+   "key": "own:prison_key",
+   "icon": "item:prison_key"
+  },
+  {
+   "id": "moonstone",
+   "page": "treasures",
+   "name": "Moonstone",
+   "text": "It holds a little of the night.",
+   "key": "own:moonstone",
+   "icon": "item:moonstone"
+  },
+  {
+   "id": "soul_ember",
+   "page": "treasures",
+   "name": "Soul Ember",
+   "text": "Only the great beasts leave one behind.",
+   "key": "own:soul_ember",
+   "icon": "item:soul_ember"
+  },
+  {
+   "id": "star_shard",
+   "page": "treasures",
+   "name": "Star Shard",
+   "text": "It fell over the kingdom, a long time ago.",
+   "key": "own:star_shard",
+   "icon": "item:star_shard"
+  },
+  {
+   "id": "lucky_coin",
+   "page": "treasures",
+   "name": "Lucky Coin",
+   "text": "Heads on both sides.",
+   "key": "own:lucky_coin",
+   "icon": "item:lucky_coin"
+  },
+  {
+   "id": "phoenix_feather",
+   "page": "treasures",
+   "name": "Phoenix Feather",
+   "text": "Keep it in the bag. When you would fall, it burns instead of you.",
+   "key": "own:phoenix_feather",
+   "icon": "item:phoenix_feather"
+  },
+  {
+   "id": "the_unwritten_crown",
+   "page": "treasures",
+   "name": "The Unwritten Crown",
+   "text": "It was never given to a name. Only to a deed.",
+   "key": "own:the_unwritten_crown",
+   "icon": "item:the_unwritten_crown"
+  }
+ ]
+}

@@ -147,6 +147,7 @@ static func craft(id: String) -> bool:
 	for m in recipe["items"]:
 		InventoryManager.remove_item(StringName(m), int(recipe["items"][m]))
 	InventoryManager.add_item(StringName(id))
+	AchievementManager.note("craft")
 	return true
 
 

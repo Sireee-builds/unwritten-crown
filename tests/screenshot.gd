@@ -9,6 +9,7 @@ extends Node
 
 
 func _ready() -> void:
+	Autosave.enabled = false
 	var args := {}
 	for a in OS.get_cmdline_user_args():
 		var parts := a.trim_prefix("--").split("=", true, 1)

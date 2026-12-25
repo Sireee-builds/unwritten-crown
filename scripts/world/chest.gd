@@ -51,6 +51,7 @@ func interact(w: Node) -> Array:
 	if is_opened():
 		return []
 	EventManager.set_flag(StringName("chest_" + chest_id))
+	AchievementManager.note("chest:" + chest_id)
 	var content: Dictionary = GameData.load_json(PATH).get("chests", {}).get(chest_id, {})
 	var found: Array = []
 	var gold := Progression.gold_with_bonus(int(content.get("gold", 0)))

@@ -32,6 +32,7 @@ InventoryManager="*res://autoload/InventoryManager.gd"
 QuestManager="*res://autoload/QuestManager.gd"
 SaveManager="*res://autoload/SaveManager.gd"
 GameManager="*res://autoload/GameManager.gd"
+AchievementManager="*res://autoload/AchievementManager.gd"
 
 [display]
 

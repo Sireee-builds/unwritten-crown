@@ -25,6 +25,8 @@ const HP_COLOR := Color("b5534a")
 const MP_COLOR := Color("4f6fa8")
 const EXP_COLOR := Color("c5a36a")
 
+var autosave: Autosave
+var _saved_sign: HBoxContainer
 var world: Node
 
 var _root: Control
@@ -145,12 +147,16 @@ func _ready() -> void:
 	InputManager.touch_changed.connect(_fit_touch)
 	_fit_touch()
 	PhonePage.on_away(_step_away)
+	autosave = Autosave.new()
+	autosave.hud = self
+	add_child(autosave)
 	InventoryManager.item_changed.connect(func(_i, _n): _refresh_tracker())
 	var p: Player = world.player
 	p.hp_changed.connect(func(_a, _b): _refresh_status())
 	p.mp_changed.connect(func(_a, _b): _refresh_status())
 	GameManager.exp_gained.connect(func(_a): _refresh_status())
 	GameManager.leveled_up.connect(_on_level_up)
+	AchievementManager.earned.connect(_on_achievements)
 	InventoryManager.gold_changed.connect(func(_g): _refresh_status())
 	QuestManager.quest_progressed.connect(_on_quest_progressed)
 	QuestManager.quest_started.connect(func(_q): _refresh_tracker())
@@ -887,6 +893,40 @@ func toast(text: String, color := Palette.BONE) -> void:
 	tw.tween_callback(l.queue_free)
 
 
+## The small sign beside the map: the game has saved itself.
+func show_saved() -> void:
+	if _saved_sign == null:
+		_saved_sign = HBoxContainer.new()
+		_saved_sign.add_theme_constant_override("separation", 6)
+		_saved_sign.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_saved_sign.anchor_left = 1.0
+		_saved_sign.anchor_right = 1.0
+		_saved_sign.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		_saved_sign.offset_right = -MINI_SIZE.x - 26
+		_saved_sign.offset_left = _saved_sign.offset_right
+		_saved_sign.offset_top = 16
+		_saved_sign.add_child(BookPage._icon("hud/journal", 20))
+		_saved_sign.add_child(_outlined("Saved", Palette.GOLD))
+		_root.add_child(_saved_sign)
+	var tw := _saved_sign.create_tween()
+	tw.tween_property(_saved_sign, "modulate:a", 1.0, 0.3).from(0.0)
+	tw.tween_interval(1.6)
+	tw.tween_property(_saved_sign, "modulate:a", 0.0, 0.6)
+
+
+## New achievements: a card among the messages.
+func _on_achievements(ids: Array, gold: int) -> void:
+	var card := AchievementList.news(ids, gold)
+	_toasts.add_child(card)
+	AudioManager.play_sfx(&"quest_accept")
+	var tw := card.create_tween()
+	tw.tween_property(card, "modulate:a", 1.0, 0.3).from(0.0)
+	tw.tween_interval(5.0)
+	tw.tween_property(card, "modulate:a", 0.0, 0.6)
+	tw.tween_callback(card.queue_free)
+	_refresh_status()
+
+
 ## Announces a place, or with `art` a level or a finished quest. One at a time.
 func show_area(name: String, sub := "", art := "") -> void:
 	_news.append([name, sub, art])
@@ -1234,13 +1274,14 @@ func open_rest() -> void:
 ## The guild's board: what there is to hunt today.
 func open_board() -> void:
 	var open := QuestManager.open_contracts()
+	GuildRank.look(self)
 	if not Contracts.are_open():
 		_show_dialogue("The contract board", "", ["Hunting contracts, one new sheet over the other. Only those whose name stands in the guild book may take one. Talk to the guild master."], [["Step back", close_dialogue]])
 		return
 	if open.is_empty():
-		_show_dialogue("The contract board", "", ["Nothing but nails and an old shopping list. You have taken everything there was. New contracts are pinned up every morning."], [["Step back", close_dialogue]])
+		_show_dialogue("The contract board", "", ["Nothing but nails and an old shopping list. You have taken everything there was. New contracts are pinned up every morning.", GuildRank.words()], [["Step back", close_dialogue]])
 		return
-	var pages: Array = ["%s for somebody of your level today. Each is for one hunt, and the guild master pays when it is done." % ("One contract is left" if open.size() == 1 else "%d contracts hang here" % open.size())]
+	var pages: Array = ["%s for somebody of your level today. Each is for one hunt, and the guild master pays when it is done." % ("One contract is left" if open.size() == 1 else "%d contracts hang here" % open.size()), GuildRank.words()]
 	for id in open:
 		pages.append(_quest_page("On the board", id))
 	_show_dialogue("The contract board", "", pages, [["Take them all" if open.size() > 1 else "Take it", _take_contracts], ["Not now", close_dialogue]])
@@ -1264,6 +1305,7 @@ func open_inn() -> void:
 
 func _rest_at_inn() -> void:
 	if InventoryManager.spend_gold(Shop.BED):
+		AchievementManager.note("inn")
 		_rest()
 
 
@@ -1435,7 +1477,7 @@ func _press(action: StringName, words := " (%s)") -> String:
 func _step_away() -> void:
 	if not InputManager.touch or not world.player.is_alive() or SceneManager.is_dark():
 		return
-	var to: int = _own_slot()
+	var to: int = own_slot()
 	var kept: bool = to > 0 and world.save_to(to)
 	if not is_modal():
 		toggle_menu()
@@ -1444,7 +1486,7 @@ func _step_away() -> void:
 
 
 ## This game's own slot, or the first empty one; 0 if there is neither.
-func _own_slot() -> int:
+func own_slot() -> int:
 	if GameManager.slot > 0:
 		return GameManager.slot
 	for entry in SaveManager.list_slots():
@@ -1574,7 +1616,7 @@ func _show_leave_page(leave: Callable) -> void:
 ## Saves to this game's own slot, or the first empty one. If there is neither,
 ## the player says which game to replace.
 func _save_and(leave: Callable) -> void:
-	var to: int = _own_slot()
+	var to: int = own_slot()
 	if to == 0:
 		_show_save_page(leave)
 	elif world.save_to(to):
@@ -1586,7 +1628,7 @@ func _save_and(leave: Callable) -> void:
 func _show_save_page(leave := Callable()) -> void:
 	_clear_menu()
 	_menu_box.add_child(UIBuild.label("Save Game", &"HeadingLabel"))
-	_menu_box.add_child(UIBuild.label("Choose a slot. Saving over a slot replaces what was there.", &"MutedLabel", true))
+	_menu_box.add_child(UIBuild.label("Choose a slot. Saving over a slot replaces what was there. From then on the game also saves itself there.", &"MutedLabel", true))
 	var first: Button = null
 	for entry in SaveManager.list_slots():
 		var b := UIBuild.button(UIBuild.save_slot_text(entry), 600)

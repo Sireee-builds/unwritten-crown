@@ -27,6 +27,8 @@ func _run() -> void:
 	TradeWagon.enabled = false
 	Visitors.enabled = false
 	GateAttack.enabled = false
+	AchievementManager.enabled = false
+	Autosave.enabled = false
 	if "--new" in OS.get_cmdline_user_args():  # only the newest checks, to run them quickly
 		GameManager.reset_state()
 		GameManager.character = CharacterFactory.create("Test", GameData.hero_look("boy"), "mage", ["agile", "brave"])
@@ -67,6 +69,10 @@ func _run() -> void:
 			await _test_foes(get_tree().current_scene)
 			print("%d passed, %d failed" % [_passed, _failed.size()])
 			get_tree().quit()
+			return
+		if "--feats" in OS.get_cmdline_user_args():
+			await _test_achievements()
+			_sum_up()
 			return
 		if "--guests" in OS.get_cmdline_user_args():
 			await _test_guests()
@@ -2689,6 +2695,222 @@ func _test_foes(world: Node) -> void:
 
 
 ## The travelling trader, and people of the city who spend a day in Ashbrook.
+func _test_achievements() -> void:
+	print("Achievements")
+	var world := get_tree().current_scene
+	var hud: GameHud = world.hud
+	var am := AchievementManager
+	var list := am.all()
+	check(list.size() >= 40 and list.size() <= 60 and am.in_group("secret").size() >= 8, "the important ones, and some secrets (%d)" % list.size())
+	check(am.groups().size() == 8 and list.all(func(a: Dictionary) -> bool: return am.groups().any(func(g: Dictionary) -> bool: return g.id == a.group)), "in eight groups")
+	var bare := list.filter(func(a: Dictionary) -> bool: return AchievementList.picture(a.icon) == null) + am.groups().filter(func(g: Dictionary) -> bool: return AchievementList.picture(g.icon) == null)
+	check(bare.is_empty(), "each has a picture %s" % [bare.map(func(a: Dictionary) -> String: return a.icon)])
+	var foes := {"tax_collectors": true}
+	for path: String in ["enemies", "kingdom"]:
+		for e: Dictionary in GameData.load_json("res://data/enemies/%s.json" % path).enemies:
+			foes[e.id] = true
+	for id: String in Loot.NAMED.keys() + ["old_greyfang"]:
+		foes[id] = true
+	var keys := []
+	for a: Dictionary in list:
+		keys.append_array(a.get("of", []) + ([a.count] if a.has("count") else []))
+	check(keys.all(func(k: String) -> bool: return not k.begins_with("kill:") or foes.has(k.trim_prefix("kill:"))), "every monster they name exists")
+	# somebody who has played before
+	GameManager.character.erase("deeds")
+	QuestManager._states[&"q002_first_blood"] = QuestManager.State.COMPLETED
+	EventManager.set_flag(&"chest_pond")
+	Equipment.worn()["book"] = "worn_primer"
+	check(am.counted("kill:green_slime") > 0 and am.counted("chest:pond") == 1 and am.counted("own:worn_primer") == 1, "an old hero's deeds are remembered")
+	QuestManager.reset()
+	EventManager.set_flag(&"chest_pond", false)
+	GameManager.character.deeds = {"counts": {}, "done": {}}
+	# what happens is counted, and paid once
+	am.look()
+	var gold := InventoryManager.gold
+	var slime: Enemy = get_tree().get_nodes_in_group("enemies").filter(func(e: Enemy) -> bool: return e.id == "green_slime")[0]
+	slime.by_player = true
+	world.on_enemy_killed(slime)
+	var before := InventoryManager.gold
+	var new := am.look()
+	check("kills_1" in new and InventoryManager.gold >= before + 10 and before >= gold, "the first monster is an achievement")
+	check(am.look().is_empty(), "and only once")
+	check(am.counted("kill:green_slime") == 1 and am.progress(list.filter(func(a: Dictionary) -> bool: return a.id == "kinds_greenfield")[0]) == 1, "a slime is one slime")
+	check(hud._toasts.get_children().any(func(c: Node) -> bool: return c is PanelContainer), "a card tells of it")
+	am.enabled = true
+	am.note("craft")
+	await _frames(80)
+	check(am.is_earned("craft"), "nobody has to ask for them")
+	hud.toggle_character(2)
+	am.note("inn")
+	await _frames(80)
+	check(not am.is_earned("goose"), "they wait while a window is open")
+	for g: Dictionary in am.groups():
+		hud._character.find_children("*", "AchievementList", true, false)[0].show_group(g.id)
+	await _frames(3)
+	check(hud._character.find_children("*", "AchievementList", true, false)[0]._rows.get_child_count() == am.in_group("secret").size(), "the window shows a group of them")
+	hud.toggle_character()
+	am.enabled = false
+	am.look()
+	InventoryManager.add_item(&"elixir_of_power")
+	world.player.use_item("elixir_of_power")
+	check(am.counted("use:elixir_of_power") == 1, "what is drunk is counted")
+	var kept: Dictionary = JSON.parse_string(JSON.stringify(GameManager.character.deeds))
+	GameManager.character.deeds = kept
+	check(am.is_earned("kills_1") and am.look().is_empty(), "a save keeps them")
+	# all of them can be earned
+	for a: Dictionary in list:
+		if a.has("count"):
+			am.note(a.count, int(a.need))
+		for k: String in a.get("of", []):
+			am.note(k)
+		for q: String in a.get("quests", []):
+			QuestManager._states[StringName(q)] = QuestManager.State.COMPLETED
+	GameManager.character.level = 80
+	for path: String in ["archmage", "necromancer"]:
+		GameManager.character.tree = {}
+		GameManager.character.erase("specialization")
+		Progression.choose_specialization(path)
+		for turn in 200:
+			var any := false
+			for id: String in Progression.nodes():
+				if Progression.learn(id):
+					any = true
+			if not any:
+				break
+		GameManager.character.equipment = {}
+		for slot: String in Equipment.SLOTS:
+			for id: String in GameData.item_ids():
+				var item := GameData.item(id)
+				if item.get("slot", "") == slot and item.get("rarity", "") == "legendary" and Equipment.refusal(id) == "":
+					Equipment.worn()[slot] = id
+					GameManager.character.get_or_add("upgrades", {})[id] = 3
+		InventoryManager.gold = 100000
+		TimeManager.from_dict({"day": 99, "minute": 600})
+		var short := list.filter(func(a: Dictionary) -> bool: return am._reach(a) < int(a.need)).map(func(a: Dictionary) -> String: return "%s %d/%d" % [a.id, am._reach(a), int(a.need)])
+		check(short.is_empty(), "every single one can be earned (%s) %s" % [path, short])
+	am.look()
+	check(am.how_many() == list.size(), "and then all are")
+	await _test_collection()
+	await _test_guild_rank()
+	await _test_autosave()
+
+
+func _test_collection() -> void:
+	print("Collection book")
+	var world := get_tree().current_scene
+	var am := AchievementManager
+	var all := CollectionBook.entries()
+	check(all.all(func(e: Dictionary) -> bool: return BookPage.picture(e.icon) != null and str(e.text) != ""), "every page has a picture and words")
+	for path: String in ["enemies", "kingdom"]:
+		for e: Dictionary in GameData.load_json("res://data/enemies/%s.json" % path).enemies:
+			if not all.any(func(x: Dictionary) -> bool: return x.id == e.id):
+				check(false, "%s is in the book" % e.id)
+	GameManager.character.deeds = {"counts": {}, "done": {}}
+	InventoryManager.add_item(&"moonstone")
+	am.note("kill:green_slime", 3)
+	world.hud.toggle_character(3)
+	await _frames(3)
+	var book: CollectionBook = world.hud._character.find_children("*", "CollectionBook", true, false)[0]
+	check(book.count() == Vector2i(2, all.size()) and book.count("greenfield").x == 1 and book.count("treasures").x == 1, "it knows what was found")
+	for g: Dictionary in book.groups():
+		book.show_group(g.id)
+		for e: Dictionary in all.filter(func(x: Dictionary) -> bool: return x.page == g.id):
+			book.tell(e)
+	check(true, "every page can be read")
+	world.hud.toggle_character()
+
+
+func _test_guild_rank() -> void:
+	print("Guild rank")
+	var am := AchievementManager
+	GameManager.character.deeds = {"counts": {}, "done": {}}
+	QuestManager.reset()
+	GameManager.character.erase("guild_rank")
+	GameManager.character.level = 45
+	GuildRank.look()
+	var bare := Equipment.stat("hp")
+	check(GuildRank.rank() == 0, "nobody has a rank before the guild knows them")
+	QuestManager._states[Contracts.OPENS] = QuestManager.State.COMPLETED
+	GuildRank.look()
+	check(GuildRank.title() == "Iron" and is_equal_approx(Equipment.stat("hp"), bare * 1.02), "the guild book makes them Iron, and a little stronger")
+	Contracts.renew()
+	var one: StringName = QuestManager.open_contracts()[0]
+	var pay: int = QuestManager.definition(one).rewards.gold
+	QuestManager.start(one)
+	for o: Dictionary in QuestManager.definition(one).objectives:
+		QuestManager.record("kill", o.target, int(o.count))
+	QuestManager.turn_in(one)
+	check(GuildRank.points() in [GuildRank.CONTRACT, GuildRank.CONTRACT + GuildRank.GREAT] and pay > 0, "a contract gives points")
+	am.note("contract", 10)
+	GuildRank.look()
+	check(GuildRank.title() == "Bronze", "a hundred points make Bronze")
+	am.note("gate", 14)
+	GuildRank.look()
+	check(GuildRank.title() == "Bronze" and GuildRank.trial() == 3 and Contracts.is_due(), "Silver asks for a trial")
+	Contracts.renew()
+	check(QuestManager.open_contracts().has(&"trial_silver") and not Contracts.is_due(), "it hangs on the board")
+	TimeManager.from_dict({"day": 60, "minute": 600})
+	Contracts.renew()
+	check(QuestManager.open_contracts().has(&"trial_silver"), "and stays there")
+	for turn: Array in [[&"trial_silver", "Silver", 1, 0], [&"trial_gold", "Gold", 2, 40]]:
+		am.note("contract", turn[3])
+		if Contracts.is_due():
+			Contracts.renew()
+		var def := QuestManager.definition(turn[0])
+		check(def.objectives.size() == turn[2] and def.objectives.all(func(o: Dictionary) -> bool: return GameData.enemy(o.target).kind == "elite"), "the trial for %s is against %d great ones" % [turn[1], turn[2]])
+		var before := GuildRank.points()
+		QuestManager.start(turn[0])
+		for o: Dictionary in def.objectives:
+			QuestManager.record("kill", o.target)
+		QuestManager.turn_in(turn[0])
+		GuildRank.look()
+		check(GuildRank.title() == turn[1] and GuildRank.points() == before, "whoever passes it is %s" % turn[1])
+	check(GuildRank.next() == 0 and GuildRank.trial() == 0 and is_equal_approx(Equipment.stat("hp"), bare * 1.1), "Gold is the highest")
+	var kept: Dictionary = JSON.parse_string(JSON.stringify(GameManager.character))
+	GameManager.character = kept
+	check(GuildRank.title() == "Gold", "a save keeps the rank")
+
+
+func _test_autosave() -> void:
+	print("Autosave")
+	var world := get_tree().current_scene
+	var p: Player = world.player
+	var auto: Autosave = world.hud.autosave
+	var saves := [0]
+	var count := func(_slot: int) -> void: saves[0] += 1
+	SaveManager.game_saved.connect(count)
+	GameManager.slot = 2
+	Autosave.enabled = true
+	auto.due = false
+	auto._since = 0.0
+	p.position = Vector2(1840, 2040)
+	await _frames(150)
+	check(saves[0] == 0, "it does not save without a reason")
+	QuestManager.quest_completed.emit(&"q001_poor_villagers_task")
+	world.hud.toggle_character()
+	await _frames(150)
+	check(saves[0] == 0 and auto.due, "it waits while a window is open")
+	world.hud.toggle_character()
+	var wolf := Enemy.create("forest_wolf", 1, p.position + Vector2(120, 0), Rect2(p.position - Vector2(300, 300), Vector2(600, 600)))
+	wolf.world = world
+	world.entities.add_child(wolf)
+	wolf.state = Enemy.State.CHASE
+	check(not auto.is_calm(), "a fight is no time to save")
+	wolf.queue_free()
+	await _frames(170)
+	check(saves[0] == 1 and SaveManager.latest_slot() == 2 and not auto.due, "then it saves once, to the game's own slot")
+	check(world.hud._saved_sign.modulate.a > 0.0, "and shows it")
+	auto._since = Autosave.EVERY
+	SettingsManager.set_value("game", "autosave", false)
+	await _frames(150)
+	check(saves[0] == 1, "not if the player does not want it")
+	SettingsManager.set_value("game", "autosave", true)
+	await _frames(150)
+	check(saves[0] == 2, "and every few minutes")
+	Autosave.enabled = false
+	SaveManager.game_saved.disconnect(count)
+
+
 func _test_guests() -> void:
 	print("Guests in Ashbrook")
 	var world := get_tree().current_scene

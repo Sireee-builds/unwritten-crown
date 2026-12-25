@@ -859,6 +859,7 @@ func world_newfilm(scene: Node) -> void:
 	scene.hud.visible = false
 	TaxParty.enabled = false
 	GateAttack.enabled = false
+	Autosave.enabled = false
 	for e in tree.get_nodes_in_group("enemies"):
 		e.position += Vector2(0, 6000)
 		e.home = e.position
@@ -3119,3 +3120,105 @@ func before_world_k_name() -> void:
 func world_k_name(scene: Node) -> void:
 	scene.hud._news.clear()
 	scene.hud.toggle_character()
+
+
+func _feats(level: int, group: String, scene: Node) -> void:
+	GameManager.character.level = level
+	for a: Dictionary in AchievementManager.all():
+		if a.has("count"):
+			AchievementManager.note(a.count, int(int(a.need) * [1.0, 0.4, 0.15][hash(a.id) % 3]))
+		for k: String in a.get("of", []):
+			if hash(k) % 5 < 2:
+				AchievementManager.note(k)
+	AchievementManager.look()
+	for c in scene.hud._toasts.get_children():
+		c.queue_free()
+	scene.hud._news.clear()
+	BookPage._chosen["Achievements"] = group
+	scene.hud.toggle_character(2)
+
+
+func before_world_k_feats() -> void:
+	before_world_k_name()
+
+
+func world_k_feats(scene: Node) -> void:
+	_feats(57, "hunt", scene)
+
+
+func before_world_k_feats_secret() -> void:
+	before_world_k_name()
+
+
+func world_k_feats_secret(scene: Node) -> void:
+	_feats(57, "secret", scene)
+
+
+func before_world_k_feat_card() -> void:
+	AchievementManager.enabled = false
+	before_world_k_name()
+
+
+func world_k_feat_card(scene: Node) -> void:
+	AchievementManager.look()
+	for c in scene.hud._toasts.get_children():
+		c.free()
+	scene.hud._on_achievements(["boss_troll_chief"], 1000)
+	scene.hud.toast("Cursed Crow defeated  ·  +61 gold")
+	scene.hud._on_achievements(["level_30", "level_50", "path"], 1600)
+
+
+func before_world_k_book() -> void:
+	before_world_k_name()
+
+
+func world_k_book(scene: Node) -> void:
+	_feats(57, "hunt", scene)
+	scene.hud.toggle_character()
+	for id: String in ["old_greyfang", "goblin_scout", "goblin_warrior", "pale_beast", "mushroom_mother"]:
+		AchievementManager.note("kill:" + id, 14)
+	scene.hud.toggle_character(3)
+
+
+func before_world_k_book_gifts() -> void:
+	before_world_k_name()
+
+
+func world_k_book_gifts(scene: Node) -> void:
+	for id: String in ["ashwood_grip", "royal_letter", "guild_badge", "moonstone", "lucky_coin"]:
+		AchievementManager.note("own:" + id)
+	BookPage._chosen["Collection"] = "treasures"
+	scene.hud.toggle_character(3)
+	scene.hud.show_saved()
+
+
+func before_world_k_rank() -> void:
+	before_world_k_name()
+
+
+func world_k_rank(scene: Node) -> void:
+	AchievementManager.note("contract", 22)
+	AchievementManager.note("gate", 3)
+	GuildRank.look(scene.hud)
+	scene.hud._news.clear()
+	scene.hud.toggle_character(0)
+
+
+func before_world_k_trial() -> void:
+	before_world_k_name()
+
+
+func world_k_trial(scene: Node) -> void:
+	AchievementManager.note("contract", 32)
+	GuildRank.look(scene.hud)
+	Contracts.renew()
+	scene.hud.open_board()
+
+
+func before_world_k_saved() -> void:
+	before_world_k_name()
+
+
+func world_k_saved(scene: Node) -> void:
+	scene.hud._news.clear()
+	scene.hud.show_saved()

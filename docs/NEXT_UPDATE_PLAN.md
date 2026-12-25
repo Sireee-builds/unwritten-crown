@@ -1,6 +1,6 @@
 # Next update: seven new things
 
-Asked for by the owner. **Nothing here is built or paid for yet**: the credits wait for the owner's yes.
+Asked for by the owner. **Built: autosave, guild rank, achievements, collection book** (no credits). The portals and the festivals wait for the owner's yes, the house waits for Codex.
 
 | What | PixelLab | VARCO Sound | Codex |
 |---|---|---|---|
@@ -37,7 +37,7 @@ All seven are one drawing by PixelLab, and the game colours the light, so it is 
 
 ## 3. Your guild rank
 
-Iron, Bronze, Silver, Gold as in `GUILD_PLAN.md`, with the four badges already painted. Points come from contracts and gate defences. Until the adventurers are drawn, the test for Silver is a strong monster to beat alone instead of the fight against Garrick, and the board shows only your own rank.
+Iron, Bronze, Silver, Gold as in `GUILD_PLAN.md`, with the four badges already painted. Points come from contracts (10, a great one 25) and gate defences (15, and 10 more if no guard falls): Bronze 100, Silver 300, Gold 700. A rank adds 2, 4, 7 or 10% to health, mana, attack and defence. Until the adventurers are drawn, the test for Silver is a strong monster to beat alone instead of the fight against Garrick, and the board shows only your own rank.
 
 ## 4. Achievements
 
@@ -45,7 +45,7 @@ A new tab in the character window, with a picture, what to do, how far you are a
 
 ## 5. Collection book
 
-Every monster with its picture, where it lives and how many you have beaten, boss trophies, the notes and documents of the quests, and rare treasures. Opened next to the achievements.
+The last tab of the character window: 51 monsters by land with picture, a line about them, how many were beaten and what they leave behind; 17 boss trophies; 11 treasures. Written by `tools/make_collection.py`, which also cuts the pictures out of the monsters' drawings.
 
 ## 6. Festivals and seasonal events
 

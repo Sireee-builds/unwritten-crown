@@ -7,6 +7,7 @@ signal quest_started(quest_id: StringName)
 signal quest_completed(quest_id: StringName)
 signal quest_failed(quest_id: StringName)
 signal quest_progressed(quest_id: StringName)
+signal recorded(kind: String, target: String, amount: int)  # whether a quest wants it or not
 
 enum State { INACTIVE, ACTIVE, COMPLETED, FAILED }
 
@@ -115,7 +116,7 @@ func open_contracts() -> Array[StringName]:
 ## Away with all of them but those under way.
 func drop_contracts() -> void:
 	for id: String in contracts.keys():
-		if state(StringName(id)) != State.ACTIVE:
+		if state(StringName(id)) != State.ACTIVE and not (contracts[id].has("trial") and state(StringName(id)) == State.INACTIVE):
 			contracts.erase(id)
 			_states.erase(StringName(id))
 			_progress.erase(StringName(id))
@@ -210,6 +211,7 @@ func _on_item_changed(item: StringName, left: int) -> void:
 ## kind is "gather", "kill", "visit", "talk", "find" or "pick"; target an item, enemy,
 ## area, villager or hidden place.
 func record(kind: String, target: String, amount := 1) -> void:
+	recorded.emit(kind, target, amount)
 	for id in _states:
 		if _states[id] != State.ACTIVE:
 			continue
@@ -265,6 +267,12 @@ func turn_in(quest_id: StringName, answer := "") -> Dictionary:
 	Progression.grant_exp(exp)
 	if def.has("contract"):
 		Renown.add(Renown.CONTRACT)
+		if def.has("trial"):
+			GameManager.character.guild_trial = int(def.trial)
+		else:
+			AchievementManager.note("contract")
+			if def.get("great", false):
+				AchievementManager.note("contract_great")
 	return {"exp": exp, "gold": gold, "items": r.get("items", {})}
 
 

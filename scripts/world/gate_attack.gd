@@ -297,6 +297,9 @@ func _won() -> void:
 	var level := Progression.level()
 	var b := book()
 	b.held[side] = held(side) + 1
+	AchievementManager.note("gate")
+	if up == guards.size():
+		AchievementManager.note("gate_all")
 	var gold := Progression.gold_with_bonus(level * (20 + 5 * up))
 	var exp := int(round(Progression.exp_to_next(level) * (0.08 + 0.02 * up) * (1.0 + Progression.modifier("exp_gain"))))
 	InventoryManager.add_gold(gold)
@@ -310,6 +313,7 @@ func _won() -> void:
 	if not guards.is_empty():
 		guards.pick_random().say("Five times now. This is from all of us." if gift else THANKS.pick_random(), 6.0)
 	Renown.add(8 + up + (10 if gift else 0), world.hud)
+	GuildRank.look(world.hud)
 
 
 ## What the chest holds: a potion, something from that land, and seldom a piece to wear.

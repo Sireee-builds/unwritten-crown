@@ -56,6 +56,9 @@ func _build_display() -> void:
 	calm.tooltip_text = "Stops all shaking and keeps the title picture still."
 	_row(page, "Reduce motion blur").add_child(calm)
 	_row(page, "Impact pause on heavy hits").add_child(_toggle("game", "hit_stop"))
+	var alone := _toggle("game", "autosave")
+	alone.tooltip_text = "After quests, new levels and every few minutes, to your own save slot."
+	_row(page, "The game saves itself").add_child(alone)
 
 
 func _toggle(section: String, key: String) -> CheckButton:

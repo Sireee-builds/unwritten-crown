@@ -4,6 +4,7 @@ extends Node
 
 
 func _ready() -> void:
+	Autosave.enabled = false
 	var stand_in := Node.new()
 	get_tree().root.add_child.call_deferred(stand_in)
 	await get_tree().process_frame

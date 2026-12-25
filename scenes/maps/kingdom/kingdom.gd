@@ -91,8 +91,10 @@ func _ready() -> void:
 	QuestManager.quest_completed.connect(func(_id: StringName) -> void:
 		for n in folk:
 			n.move_house()
-		Renown.look.call_deferred(hud))
+		Renown.look.call_deferred(hud)
+		GuildRank.look.call_deferred(hud))
 	Renown.look.call_deferred(hud)
+	GuildRank.look.call_deferred(hud)
 	if not _locked_in().is_empty():
 		_wake_in(_locked_in())
 	if not EventManager.get_flag(&"seen_valedorn"):
@@ -251,7 +253,7 @@ func _physics_process(delta: float) -> void:
 	_see_folk()
 	if Contracts.is_due():
 		Contracts.renew()
-		hud.toast("New contracts hang on the board of the guild.", Palette.GOLD)
+		hud.toast("New contracts hang on the board of the guild." if GuildRank.trial() == 0 else "The trial for %s hangs on the board of the guild." % GuildRank.RANKS[GuildRank.trial()][0], Palette.GOLD)
 	super(delta)
 
 

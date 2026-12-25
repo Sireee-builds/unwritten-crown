@@ -8,7 +8,7 @@ signal setting_changed(section: String, key: String, value: Variant)
 const DEFAULT_PATH := "user://settings.cfg"
 const DEFAULTS := {
 	"audio": {"master": 0.8, "music": 1.0, "sfx": 0.8, "voice": 0.9, "theme": 1, "muted": false},
-	"game": {"screen_shake": 1.0, "hit_stop": true, "reduce_motion": false},
+	"game": {"screen_shake": 1.0, "hit_stop": true, "reduce_motion": false, "autosave": true},
 	"display": {"fullscreen": false, "vsync": true},
 }
 

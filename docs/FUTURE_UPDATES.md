@@ -16,8 +16,8 @@ The second set of 7 (a star rushing down, ice shattering, a dragon's roar, power
 
 ## Pictures for Codex
 
-- [ ] 57 pictures: the hero's own house, the festivals, medals and season signs, the loading picture of the city, the three endings and the portraits of the eight adventurers. The full list and the prompt: `CODEX_ASSETS_PROMPT_8.md`. Waiting for Codex's limit to reset.
+- [ ] 90 pictures: the hero's own house, eight medals, an icon for each of the 49 achievements, the collection book, the loading picture of the city, the three endings and the portraits of the eight adventurers. The full list and the prompt: `CODEX_ASSETS_PROMPT_8.md`. Waiting for Codex's limit to reset.
 
 ## The Adventurers Guild
 
-- [ ] Eight adventurers with their own classes and skills, who hunt in teams and can be hired, and your own rank in the guild with extra stats: `GUILD_PLAN.md`. About 275 PixelLab credits, at most 350, and 8 portraits by Codex.
+- [ ] Eight adventurers with their own classes and skills, who hunt in teams and can be hired: `GUILD_PLAN.md`. About 275 PixelLab credits, at most 350, and 8 portraits by Codex.

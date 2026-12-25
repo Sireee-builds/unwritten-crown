@@ -6,6 +6,7 @@ extends Node
 
 
 func _ready() -> void:
+	Autosave.enabled = false
 	SaveManager.save_dir = "user://tour_saves"
 	var stand_in := Node.new()
 	get_tree().root.add_child.call_deferred(stand_in)

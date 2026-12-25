@@ -1,12 +1,12 @@
 class_name CharacterPanel
 extends CenterContainer
 ## The character screen (C): attributes, stats and the hero's look.
-## The skill tree (K): see skill_tree.gd.
+## The skill tree (K): see skill_tree.gd. The achievements and the collection: see book_page.gd.
 
 signal changed
 signal closed
 
-const TABS := ["Character", "Skill Tree"]
+const TABS := ["Character", "Skill Tree", "Achievements", "Collection"]
 
 var world: Node
 var tab := 0
@@ -54,6 +54,11 @@ func _rebuild() -> void:
 	_box.add_child(head)
 	if tab == 0:
 		_build_character()
+	elif tab >= 2:
+		var list: BookPage = AchievementList.new() if tab == 2 else CollectionBook.new()
+		_box.add_child(list)
+		list.focus()
+		return
 	else:
 		tree = SkillTree.new()
 		tree.changed.connect(func() -> void: changed.emit())
@@ -97,27 +102,33 @@ func _keyed(b: Button, key: String, action: Callable) -> Button:
 
 ## What the hero is called in Valedorn, and how far it is to the next name.
 func _name_in_the_city() -> Control:
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 3)
-	box.custom_minimum_size.x = 330
-	var line := HBoxContainer.new()
-	line.add_child(_wide(UIBuild.label("Your name in Valedorn", &"MutedLabel")))
-	line.add_child(UIBuild.label(Renown.title(), &"GoldLabel"))
-	box.add_child(line)
 	var has := Renown.points()
 	var from: int = Renown.NAMES[Renown.rank()][1]
-	var bar := ProgressBar.new()
-	bar.show_percentage = false
-	bar.custom_minimum_size.y = 8
-	bar.max_value = maxi(1, Renown.next() - from)
-	bar.value = has - from if Renown.next() > 0 else 1
-	for part: Array in [["background", Color(Palette.OBSIDIAN_DEEP, 0.9)], ["fill", Palette.GOLD]]:
-		var look := StyleBoxFlat.new()
-		look.bg_color = part[1]
-		look.set_corner_radius_all(3)
-		bar.add_theme_stylebox_override(part[0], look)
-	box.add_child(bar)
-	var note := UIBuild.label(("%d of %d to \"%s\"" % [has, Renown.next(), Renown.NAMES[Renown.rank() + 1][0]] if Renown.next() > 0 else "The whole city knows you") + ("  ·  shops %d%% cheaper" % roundi(Renown.discount() * 100) if Renown.discount() > 0.0 else ""), &"MutedLabel")
+	var note := ("%d of %d to \"%s\"" % [has, Renown.next(), Renown.NAMES[Renown.rank() + 1][0]] if Renown.next() > 0 else "The whole city knows you") + ("  ·  shops %d%% cheaper" % roundi(Renown.discount() * 100) if Renown.discount() > 0.0 else "")
+	return _climb("Your name in Valedorn", Renown.title(), has - from, Renown.next() - from, note, 310)
+
+
+## The rank in the guild, with its badge.
+func _rank_in_the_guild() -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	row.add_child(_art(load("res://assets/ui/kingdom/%s.png" % GuildRank.BADGES[GuildRank.rank()]), 56))
+	var from: int = GuildRank.RANKS[GuildRank.rank()][1]
+	var note := "The highest there is" if GuildRank.next() == 0 else "The trial hangs on the board" if GuildRank.trial() > 0 else "%d of %d to %s" % [GuildRank.points(), GuildRank.next(), GuildRank.RANKS[GuildRank.rank() + 1][0]]
+	row.add_child(_climb("Guild rank", GuildRank.title(), GuildRank.points() - from, GuildRank.next() - from, note, 190))
+	return row
+
+
+func _climb(title: String, name_now: String, has: int, needs: int, words: String, wide: float) -> Control:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 3)
+	box.custom_minimum_size.x = wide
+	var line := HBoxContainer.new()
+	line.add_child(_wide(UIBuild.label(title, &"MutedLabel")))
+	line.add_child(UIBuild.label(name_now, &"GoldLabel"))
+	box.add_child(line)
+	box.add_child(BookPage._bar(has if needs > 0 else 1, maxi(1, needs), 8.0))
+	var note := UIBuild.label(words, &"MutedLabel")
 	note.add_theme_font_size_override("font_size", 13)
 	box.add_child(note)
 	return box
@@ -129,7 +140,7 @@ func _build_character() -> void:
 	var cls: String = GameData.get_class_data(str(ch.get("class", ""))).get("name", "")
 	var spec := Progression.specialization()
 	var who := HBoxContainer.new()
-	who.add_theme_constant_override("separation", 14)
+	who.add_theme_constant_override("separation", 20)
 	who.add_child(_art(Art.codex("emblems/mage.png"), 52))
 	var names := VBoxContainer.new()
 	names.add_theme_constant_override("separation", -2)
@@ -138,6 +149,8 @@ func _build_character() -> void:
 	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	who.add_child(names)
 	if EventManager.get_flag(&"seen_valedorn"):
+		if GuildRank.rank() > 0:
+			who.add_child(_rank_in_the_guild())
 		who.add_child(_name_in_the_city())
 	_box.add_child(who)
 
