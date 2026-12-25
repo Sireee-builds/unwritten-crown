@@ -357,13 +357,13 @@ UI = ["Kingdom map picture", "Boss health bar frame", "Loading picture: the city
 # These move in the game, so PixelLab draws them; their numbers on Codex's list stay empty.
 MOVING = [("demon_portal", "Demon portal", "the red fire turns inside the ring. **Drawn** ✓"),
           ("fire_cauldron", "Fire cauldron", "a horned black rock bowl with chains, for Ashenfall; the red fire burns. **Drawn** ✓"),
-          ("brazier", "Brazier", "an iron fire bowl; the flames burn. Coloured green, red or purple by the game"),
-          ("fountain", "Fountain", "the market's fountain; the water runs and splashes"),
-          ("royal_banner", "Royal banner on a pole", "dark red with the gold tree; waves in the wind"),
-          ("bandit_banner", "Bandits' banner", "torn black cloth with two daggers; waves in the wind"),
-          ("orc_banner", "Orc war banner", "torn dark red cloth with a tusked skull; waves in the wind"),
-          ("trader_wagon", "The trader's wagon", "a covered wagon from the side, full of goods: rolls with turning wheels and swinging pots and lantern, stands, and its side folds up into a shop"),
-          ("trader_horse", "The trader's horse", "a strong brown draught horse in harness, from the side: pulls the wagon at a walk, and stands breathing and shaking its head")]
+          ("brazier", "Brazier", "an iron fire bowl; the flames burn. Coloured green, red or purple by the game. **Drawn** ✓"),
+          ("fountain", "Fountain", "the market's fountain; the water runs and splashes. **Drawn** ✓"),
+          ("royal_banner", "Royal banner on a pole", "dark red with the gold tree; waves in the wind. **Drawn** ✓"),
+          ("bandit_banner", "Bandits' banner", "torn black cloth with two daggers; waves in the wind. **Drawn** ✓"),
+          ("orc_banner", "Orc war banner", "torn dark red cloth with a tusked skull; waves in the wind. **Drawn** ✓"),
+          ("trader_wagon", "The trader's wagon", "a covered wagon from the side, full of goods: rolls with turning wheels and swinging pots and lantern, stands, and its side folds up into a shop. **Drawn** ✓"),
+          ("trader_horse", "The trader's horse", "a strong brown draught horse in harness, from the side: pulls the wagon at a walk, and stands breathing and shaking its head. **Drawn** ✓")]
 # Seen only in their cells, from the front: no walking, so they cost about half.
 PRISONERS = [("Prisoner 1: the old knight", "sits, stands up when you come, holds the bars and talks"), ("Prisoner 2: the young thief", "leans on the wall, plays with a bent hairpin, picks a lock")]
 SPARE = 1.25  # room for pictures that have to be drawn again
@@ -451,7 +451,7 @@ def art_list():
     o += ["", "## Made with PixelLab, besides the monsters"]
     o += ["", "### Props that move: %d" % len(MOVING), "", "| No. | What | How it moves |", "|---|---|---|"]
     o += ["| MV-%02d | %s | %s |" % (i + 1, m[1], m[2]) for i, m in enumerate(MOVING)]
-    o += ["", "The two that are drawn cost 13 credits, tries included; their frames are in `hero_source/kingdom_moving/`.", "", "The game moves these by itself, for no credits: the lava, the watermill's wheel, the forge's fire and smoke, and everything that glows (crystals, rune circle, thrones, windows)."]
+    o += ["", "All nine are drawn and move; their frames are in `hero_source/kingdom_moving/`, a moving preview is `docs/samples/kingdom_props.gif`.", "", "The game moves these by itself, for no credits: the lava, the watermill's wheel, the forge's fire and smoke, and everything that glows (crystals, rune circle, thrones, windows)."]
     o += ["", "### People who walk and talk: %d, and %d prisoners" % (len(PEOPLE), len(PRISONERS)), "",
           "Each is drawn like the villagers in Ashbrook: standing and breathing, walking in every direction, and one habit of their own. In the game they get the same behaviour too: a round of places to go, their own house, they stop and talk with each other, shop, go indoors and go home at night. The plan for their days is in `docs/KINGDOM_PLAN.md`.", "",
           "| No. | Who | Own habit |", "|---|---|---|"]

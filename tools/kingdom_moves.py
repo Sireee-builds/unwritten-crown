@@ -13,7 +13,7 @@ from kingdom_monsters import LANDS as SHEETS
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART = os.path.join(ROOT, "hero_source/kingdom_monsters")
-PICKS = {1: "B", 2: "A", 3: "A", 4: "B", 5: "B", 6: "A", 7: "A", 8: "B", 9: "B", 10: "B", 11: "B", 12: "B", 13: "A", 14: "", 15: "B", 16: "A", 17: "A", 18: "A", 19: "A", 20: "A", 21: "B",
+PICKS = {1: "B", 2: "A", 3: "A", 4: "B", 5: "B", 6: "A", 7: "A", 8: "B", 9: "B", 10: "B", 11: "B", 12: "B", 13: "A", 14: "A", 15: "B", 16: "A", 17: "A", 18: "A", 19: "A", 20: "A", 21: "B",
          22: "B", 23: "A", 24: "A", 25: "B", 26: "A", 27: "B", 28: "A", 29: "B", 30: "B", 31: "B", 32: "B", 33: "B", 34: "B"}
 # What has to change in the drawing first, and the credits for it with tries.
 FIX = {13: ("the cut-off axe drawn whole", 3), 27: ("the cut-off wings and trident drawn whole, much more fire on the wings", 5),
@@ -36,7 +36,8 @@ def monsters():
 
 
 def picture(file, pick):
-    im = Image.open(os.path.join(ART, "%s_%s.png" % (file, pick or "A"))).convert("RGBA")
+    final = os.path.join(ART, file + "_final.png")  # changed after the owner picked it
+    im = Image.open(final if os.path.exists(final) else os.path.join(ART, "%s_%s.png" % (file, pick or "A"))).convert("RGBA")
     return im.crop(im.getbbox())
 
 
@@ -70,7 +71,7 @@ def main():
     fix, fx = sum(f[1] for f in FIX.values()), 2 * len(K.FX)
     about = lambda v: round(v * TRIES)
     most = lambda v: round(v * MOST)
-    o = ["# The kingdom's monsters: chosen designs, animations and cost", "", "Written by `tools/kingdom_moves.py`. The chosen designs together: `docs/samples/kingdom_monsters_chosen.png`. Nothing is animated yet.", "",
+    o = ["# The kingdom's monsters: chosen designs, animations and cost", "", "Written by `tools/kingdom_moves.py`. The chosen designs together: `docs/samples/kingdom_monsters_chosen.png`. The 41 effects are drawn (`docs/samples/kingdom_effects.gif`, frames in `hero_source/kingdom_effects/`). Of the animations, the Field Hound, the Bandit, the Bandit Archer and the Bandit Brute are done (`hero_source/kingdom_monsters/moves/`); the rest waits.", "",
          "## Cost in PixelLab credits", "", "| What | Without any redo | About | At most |", "|---|---|---|---|"]
     for land, foes in lands.items():
         v = sum(f[5] for f in foes)

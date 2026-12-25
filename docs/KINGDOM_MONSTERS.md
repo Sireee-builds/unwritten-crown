@@ -1,6 +1,6 @@
 # The kingdom's monsters: chosen designs, animations and cost
 
-Written by `tools/kingdom_moves.py`. The chosen designs together: `docs/samples/kingdom_monsters_chosen.png`. Nothing is animated yet.
+Written by `tools/kingdom_moves.py`. The chosen designs together: `docs/samples/kingdom_monsters_chosen.png`. The 41 effects are drawn (`docs/samples/kingdom_effects.gif`, frames in `hero_source/kingdom_effects/`). Of the animations, the Field Hound, the Bandit, the Bandit Archer and the Bandit Brute are done (`hero_source/kingdom_monsters/moves/`); the rest waits.
 
 ## Cost in PixelLab credits
 
@@ -41,7 +41,7 @@ Cursed Scarecrow: bursts into cursed straw when it dies; that is an effect on to
 | 11B | Orc Shaman | Stands (8), Walks (8), Green bolt (12), Heals other orcs (12), Dies (16) | 11 |
 | 12B | Mountain Troll | Stands (8), Walks (8), Club blow (12), Throws a rock (12), Dies (16) | 11 |
 | 13A | Ironridge Captain (mini-boss); first: the cut-off axe drawn whole | Stands (8), Walks (8), Axe from above (16), Spins with the axe (16), Charge (16), Battle roar (16), Dies (20) | 18 |
-| 14? | Ironhide Troll Chief (**BOSS**) | Stands (8), Walks (8), Roars when the fight begins (16), Heavy smash (16), Wide swing (16), Rock throw (16), Ground quake (16), New stage: rage (16), Dies (32) | 26 |
+| 14A | Ironhide Troll Chief (**BOSS**) | Stands (8), Walks (8), Roars when the fight begins (16), Heavy smash (16), Wide swing (16), Rock throw (16), Ground quake (16), New stage: rage (16), Dies (32) | 26 |
 
 ## Shadowfen
 

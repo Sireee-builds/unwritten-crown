@@ -1,0 +1,142 @@
+{
+ "bandit_brute_walk": {
+  "foot": [
+   127,
+   244
+  ],
+  "frames": 9
+ },
+ "bandit_brute_attack1": {
+  "foot": [
+   103,
+   204
+  ],
+  "frames": 13
+ },
+ "field_hound_attack2": {
+  "foot": [
+   119,
+   180
+  ],
+  "frames": 13
+ },
+ "field_hound_death": {
+  "foot": [
+   127,
+   180
+  ],
+  "frames": 17
+ },
+ "field_hound_attack1": {
+  "foot": [
+   119,
+   180
+  ],
+  "frames": 13
+ },
+ "field_hound_walk": {
+  "foot": [
+   127,
+   244
+  ],
+  "frames": 9
+ },
+ "field_hound_stand": {
+  "foot": [
+   127,
+   244
+  ],
+  "frames": 9
+ },
+ "bandit_attack2": {
+  "foot": [
+   103,
+   204
+  ],
+  "frames": 13
+ },
+ "bandit_attack1": {
+  "foot": [
+   103,
+   204
+  ],
+  "frames": 13
+ },
+ "bandit_stand": {
+  "foot": [
+   127,
+   244
+  ],
+  "frames": 9
+ },
+ "bandit_walk": {
+  "foot": [
+   127,
+   244
+  ],
+  "frames": 9
+ },
+ "bandit_death": {
+  "foot": [
+   111,
+   204
+  ],
+  "frames": 17
+ },
+ "bandit_archer_stand": {
+  "foot": [
+   128,
+   244
+  ],
+  "frames": 9
+ },
+ "bandit_archer_walk": {
+  "foot": [
+   128,
+   244
+  ],
+  "frames": 9
+ },
+ "bandit_archer_attack1": {
+  "foot": [
+   104,
+   204
+  ],
+  "frames": 13
+ },
+ "bandit_archer_death": {
+  "foot": [
+   112,
+   204
+  ],
+  "frames": 17
+ },
+ "bandit_brute_stand": {
+  "foot": [
+   127,
+   244
+  ],
+  "frames": 9
+ },
+ "bandit_brute_attack2": {
+  "foot": [
+   103,
+   204
+  ],
+  "frames": 13
+ },
+ "bandit_brute_death": {
+  "foot": [
+   111,
+   204
+  ],
+  "frames": 17
+ },
+ "cursed_scarecrow_stand": {
+  "foot": [
+   127,
+   244
+  ],
+  "frames": 9
+ }
+}

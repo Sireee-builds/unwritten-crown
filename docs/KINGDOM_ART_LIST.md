@@ -451,15 +451,15 @@ What the pictures still to paint show is in `docs/CODEX_ASSETS_PROMPT_7.md`. ✓
 |---|---|---|
 | MV-01 | Demon portal | the red fire turns inside the ring. **Drawn** ✓ |
 | MV-02 | Fire cauldron | a horned black rock bowl with chains, for Ashenfall; the red fire burns. **Drawn** ✓ |
-| MV-03 | Brazier | an iron fire bowl; the flames burn. Coloured green, red or purple by the game |
-| MV-04 | Fountain | the market's fountain; the water runs and splashes |
-| MV-05 | Royal banner on a pole | dark red with the gold tree; waves in the wind |
-| MV-06 | Bandits' banner | torn black cloth with two daggers; waves in the wind |
-| MV-07 | Orc war banner | torn dark red cloth with a tusked skull; waves in the wind |
-| MV-08 | The trader's wagon | a covered wagon from the side, full of goods: rolls with turning wheels and swinging pots and lantern, stands, and its side folds up into a shop |
-| MV-09 | The trader's horse | a strong brown draught horse in harness, from the side: pulls the wagon at a walk, and stands breathing and shaking its head |
+| MV-03 | Brazier | an iron fire bowl; the flames burn. Coloured green, red or purple by the game. **Drawn** ✓ |
+| MV-04 | Fountain | the market's fountain; the water runs and splashes. **Drawn** ✓ |
+| MV-05 | Royal banner on a pole | dark red with the gold tree; waves in the wind. **Drawn** ✓ |
+| MV-06 | Bandits' banner | torn black cloth with two daggers; waves in the wind. **Drawn** ✓ |
+| MV-07 | Orc war banner | torn dark red cloth with a tusked skull; waves in the wind. **Drawn** ✓ |
+| MV-08 | The trader's wagon | a covered wagon from the side, full of goods: rolls with turning wheels and swinging pots and lantern, stands, and its side folds up into a shop. **Drawn** ✓ |
+| MV-09 | The trader's horse | a strong brown draught horse in harness, from the side: pulls the wagon at a walk, and stands breathing and shaking its head. **Drawn** ✓ |
 
-The two that are drawn cost 13 credits, tries included; their frames are in `hero_source/kingdom_moving/`.
+All nine are drawn and move; their frames are in `hero_source/kingdom_moving/`, a moving preview is `docs/samples/kingdom_props.gif`.
 
 The game moves these by itself, for no credits: the lava, the watermill's wheel, the forge's fire and smoke, and everything that glows (crystals, rune circle, thrones, windows).
 
