@@ -1,6 +1,6 @@
 # Levels up to 80
 
-**In the game now:** the highest level, the skill tree with Awakening, the outfits, the equipment's levels and the full list of quests. **Waiting for the kingdom's map:** the lands, the monsters, the kingdom's shops and playing those quests. Greenfield (level 1 to 30) stays as it is.
+**All of it is in the game now:** the highest level, the skill tree with Awakening, the outfits, the equipment's levels, the lands, the monsters, the kingdom's shops and all 51 quests (`KINGDOM_QUESTS.md`). Greenfield (level 1 to 30) stays as it is.
 
 ## In short
 
@@ -212,9 +212,9 @@ The formula stays the same. From level 30 to 80 a hero needs 1,522,100 EXP, abou
 ## Order of work
 
 1. **Levels, tree and gear:** done. The test link starts at level 80 instead of 50.
-2. **The kingdom's map** with its people, their stories at the new levels, the shops and the city gates. No monsters yet, as agreed.
-3. **The quests that need no monsters** (walking, talking, finding, choosing) together with the map.
-4. **The quests with monsters**, land by land, when the monsters go in.
+2. **The kingdom's map** with its people, their stories at the new levels, the shops and the city gates: done.
+3. **The monsters**, land by land: done.
+4. **The quests**, all 51: done.
 
 ## Cost
 

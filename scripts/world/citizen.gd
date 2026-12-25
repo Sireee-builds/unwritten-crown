@@ -31,6 +31,7 @@ var _awake := false
 var _hosted := false  # in the room the hero is in, at `_stand`
 var _stand := "down"
 var _nap := 0.0
+var _away := false  # on the road with the hero
 var _at := -1  # which place of their round, for those who go in order
 var _plan_in := 0.0
 var _greet_in := 3.0
@@ -53,12 +54,47 @@ static func living(id: String, w: Node) -> Citizen:
 	n.def = GameData.npc(id).duplicate()
 	n.def.merge(GameData.load_json(DAYS).people[id])
 	n.def.merge({"house": "house"})
+	n._as_it_is_now()
 	n.def.erase("service")
 	if Shop.CITY.has(n.def.house):
 		n.def.service = n.def.house
 	n.home = Vector2(n.def.door[0], n.def.door[1])
 	n.position = n.home
 	return n
+
+
+## For some people a quest changes where they live. "after" in kingdom_days.json holds
+## [quest, answer or "", what is different from then on].
+func _as_it_is_now() -> void:
+	for change: Array in def.get("after", []):
+		var id := StringName(change[0])
+		if QuestManager.state(id) == QuestManager.State.COMPLETED and (change[1] == "" or QuestManager.choice(id) == change[1]):
+			def.merge(change[2], true)
+
+
+func move_house() -> void:
+	if not def.has("after"):
+		return
+	var was := [def.door, def.house]
+	_as_it_is_now()
+	if was == [def.door, def.house]:
+		return
+	home = Vector2(def.door[0], def.door[1])
+	door = home
+	if not _hosted:  # else when the hero goes out of the room
+		_drift()
+
+
+## Out with the hero (Escort), and back again.
+func step_aside(yes: bool) -> void:
+	if yes:
+		_part()
+		_path.clear()
+		visible = false
+		_away = true
+	else:
+		_away = false
+		_drift()
 
 
 func _dress() -> void:
@@ -147,6 +183,9 @@ func is_in(at: Vector2) -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	if _away:
+		visible = false
+		return
 	if _hosted:
 		_wait = 9.0
 		super(delta)

@@ -42,7 +42,7 @@ const ROOMS := {
 	"tavern": {"title": "The Gilded Goose", "art": "tavern", "hearth": Vector2(227, 96), "fire": ["log_fire", 227, 107, 1.5], "items": [
 		["tavern_bar", 352, 178], ["table", 72, 184], ["stool", 26, 188], ["stool", 118, 188], ["table", 150, 246], ["stool", 104, 250],
 		["stool", 196, 250], ["table", 370, 252], ["stool", 324, 256], ["stool", 416, 256], ["sacks", 34, 268]],
-		"folk": {"tavern_keeper": [Vector2(256, 160), "down"]}, "guests": [[Vector2(72, 200), "up"], [Vector2(150, 262), "up"], [Vector2(290, 206), "right"], [Vector2(370, 268), "up"], [Vector2(196, 150), "up"], [Vector2(44, 230), "right"]],
+		"folk": {"tavern_keeper": [Vector2(256, 160), "down"], "prisoner_knight": [Vector2(118, 206), "down"], "prisoner_thief": [Vector2(312, 160), "down"]}, "guests": [[Vector2(72, 200), "up"], [Vector2(150, 262), "up"], [Vector2(290, 206), "right"], [Vector2(370, 268), "up"], [Vector2(196, 150), "up"], [Vector2(44, 230), "right"]],
 		"spots": [["tavern", Vector2(352, 192)], ["inn", Vector2(256, 180)]]},
 	"guild": {"title": "The Adventurers Guild", "art": "guild", "hearth": Vector2.ZERO, "items": [
 		["long_table", 100, 214], ["long_table", 348, 214], ["chair", 62, 172], ["chair", 104, 172], ["chair", 146, 172], ["chair", 306, 172], ["chair", 390, 172],
@@ -78,5 +78,6 @@ const ROOMS := {
 	"council": {"title": "The Council Chamber", "art": "hall", "hearth": Vector2.ZERO, "back": "upstairs", "items": [
 		["elder_chair", 224, 140], ["long_table", 110, 264], ["long_table", 344, 208], ["chair", 90, 220], ["chair", 130, 220], ["chair", 322, 164], ["chair", 362, 164], ["candle_stand", 168, 136], ["candle_stand", 280, 136], ["map_table", 372, 276]]},
 	"cells": {"title": "The Castle Cells", "art": "cells", "hearth": Vector2.ZERO, "back": "castle", "items": [
-		["cell_bars", 68, 176], ["cell_bars", 380, 176], ["straw_bed", 62, 138], ["straw_bed", 386, 138], ["bucket", 104, 140], ["table", 352, 254], ["stool", 302, 258]]},
+		["cell_bars", 68, 176], ["cell_bars", 380, 176], ["straw_bed", 62, 138], ["straw_bed", 386, 138], ["bucket", 38, 150], ["table", 352, 254], ["stool", 302, 258]],
+		"folk": {"prisoner_knight": [Vector2(97, 164), "down"], "prisoner_thief": [Vector2(351, 164), "down"], "advisor": [Vector2(351, 164), "down"]}},
 }

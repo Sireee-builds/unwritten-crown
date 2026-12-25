@@ -2829,3 +2829,123 @@ func before_world_sign() -> void:
 func world_sign(scene: Node) -> void:
 	scene.hud.toggle_character(1)
 	scene.hud._character.tree._pick("signature")
+
+
+# --- the quests of the kingdom ------------------------------------------------------
+func _kingdom_story(level: int, active: Array, done: Array, minute := 11 * 60) -> void:
+	_teen()
+	GameManager.character.level = level
+	GameManager.character["map"] = "kingdom"
+	EventManager.set_flag(&"seen_valedorn")
+	TimeManager.from_dict({"day": 40, "minute": minute})
+	for id: String in GameData.quests():
+		if not id in active and (not GameData.quest(id).has("land") or id in done):
+			QuestManager._states[StringName(id)] = QuestManager.State.COMPLETED
+	for id: String in active:
+		QuestManager.start(StringName(id))
+
+
+func _stand_at(scene: Node, at: Vector2) -> void:
+	scene.player.position = at
+	scene.camera.position = at
+	scene.camera.reset_smoothing()
+
+
+func before_world_k_wagon() -> void:
+	_kingdom_story(36, ["k10_the_kings_harvest"], [])
+	QuestManager.record("kill", "toll_master")
+
+
+func world_k_wagon(scene: Node) -> void:
+	var e: Escort = scene.get_tree().get_first_node_in_group("escorts")
+	if e == null:
+		scene.quests._refresh_spots()
+		e = scene.get_tree().get_first_node_in_group("escorts")
+	_stand_at(scene, e.position + Vector2(10, 40))
+	e.interact(scene)
+
+
+func before_world_k_maren() -> void:
+	_kingdom_story(38, ["f06_sister_marens_road"], [])
+
+
+func world_k_maren(scene: Node) -> void:
+	world_k_wagon(scene)
+
+
+func before_world_k_cells() -> void:
+	_kingdom_story(50, [], ["k12_the_chief_under_the_ridge"])
+
+
+func world_k_cells(scene: Node) -> void:
+	scene.hud._accept(&"k05_the_cell_below")
+	await scene.get_tree().process_frame
+	scene.hud.close_dialogue()
+
+
+func world_k_wine(scene: Node) -> void:
+	scene.hud._accept(&"k05_the_cell_below")
+
+
+func before_world_k_wine() -> void:
+	before_world_k_cells()
+
+
+func before_world_k_gallery() -> void:
+	_kingdom_story(45, ["k04_the_long_gallery"], [], 21 * 60)
+
+
+func world_k_gallery(scene: Node) -> void:
+	await scene.enter("castle", scene.door_at("castle"), false)
+	await scene.pass_to("upstairs", false)
+	scene.indoors = "gallery"
+	scene.rooms.show_room("gallery")
+	scene._place_player(scene.rooms.room("gallery").position + Vector2(260, 160))
+	scene.quests._refresh_spots()
+
+
+func before_world_k_choice() -> void:
+	_kingdom_story(80, [], GameData.quests().keys().filter(func(q: String) -> bool: return q != "k09_the_unwritten_crown"))
+	QuestManager.start(&"k09_the_unwritten_crown")
+	QuestManager.record("talk", "guard_captain")
+	QuestManager.record("talk", "advisor")
+
+
+func world_k_choice(scene: Node) -> void:
+	scene.hud.open_npc(scene.citizen("king"))
+	while not scene.hud._dlg_pages.is_empty():
+		scene.hud._next_page()
+
+
+func before_world_k_ending() -> void:
+	before_world_k_choice()
+
+
+func world_k_ending(scene: Node) -> void:
+	var c: Dictionary = GameData.quest("k09_the_unwritten_crown").choices[1]
+	scene.hud.narrate(c.title, c.scene, [["Go on playing", scene.hud.close_dialogue]])
+
+
+func before_world_k_goose() -> void:
+	_kingdom_story(58, [], ["k01_the_gates_of_valedorn", "k05_the_cell_below", "k06_the_unwritten_name"], 21 * 60)
+
+
+func world_k_goose(scene: Node) -> void:
+	await scene.enter("tavern", scene.door_at("tavern"), false)
+
+
+func before_world_k_pick() -> void:
+	_kingdom_story(51, ["s01_black_water"], ["k05_the_cell_below"])
+
+
+func world_k_pick(scene: Node) -> void:
+	_kingdom(scene, Vector2(6000, 6940))
+	scene.quests._refresh_spots()
+
+
+func before_world_k_log() -> void:
+	_kingdom_story(42, ["i02_the_closed_mine"], ["k03_the_kings_table"])
+
+
+func world_k_log(scene: Node) -> void:
+	scene.hud.toggle_journal()

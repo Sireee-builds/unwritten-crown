@@ -38,7 +38,7 @@ func _ready() -> void:
 	TaxParty.enabled = false
 	for id: String in GameData.quests():  # what lies behind a late start
 		var def := QuestManager.definition(StringName(id))
-		if int(def.level) < from and not def.get("soon", false):
+		if int(def.level) < from and not def.has("land"):
 			QuestManager._states[StringName(id)] = QuestManager.State.COMPLETED
 			InventoryManager.add_gold(int(def.rewards.get("gold", 0)) / 2)
 			for o: Dictionary in def.objectives:
@@ -53,7 +53,7 @@ func _ready() -> void:
 	p.use_test_input = true
 	_prepare()
 	while true:
-		var open: Array = QuestManager.upcoming().filter(func(q: StringName) -> bool: return not QuestManager.definition(q).get("soon", false) and QuestManager.level_of(q) <= to)
+		var open: Array = QuestManager.upcoming().filter(func(q: StringName) -> bool: return not QuestManager.definition(q).has("land") and QuestManager.level_of(q) <= to)
 		if open.is_empty():
 			break
 		var q: StringName = open[0]

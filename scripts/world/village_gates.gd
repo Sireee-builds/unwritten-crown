@@ -22,7 +22,7 @@ const THICK := 32.0
 ## place of the doors in the drawing of the gatehouse, and what the watch says.
 const CITY := {"root": "res://assets/environments/kingdom/props/", "leaf": Vector2(134, 233), "wide": 104.0, "px": 1.5, "half": 33.0,
 	"soon": "The gates of Valedorn close in an hour, at 6 PM.",
-	"shut": "Evening. The gates of Valedorn are shut until six in the morning.",
+	"shut": "Evening. The gates are shut until six.",
 	"open": "Morning. The gates of Valedorn are open.",
 	"inside": "The gates stay shut from six in the evening until six in the morning. King's order, and a good one. If you have no bed in the city, sit down by our brazier. Nobody will trouble you here, and we will wake you when we open.",
 	"danger": "Something is moving close by, we can hear it from up here. This is no place to sit down. Deal with it, or lead it away, and then come back to us.",

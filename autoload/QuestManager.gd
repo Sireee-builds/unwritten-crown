@@ -14,6 +14,8 @@ const TOO_HIGH := 5  # a quest this many levels above the hero is not given to t
 
 var _states: Dictionary = {}  # quest_id -> State
 var _tracked: Array[StringName] = []
+var _of_person := {}
+var _chosen: Dictionary = {}  # quest_id -> the answer given at its end
 var _progress: Dictionary = {}  # quest_id -> Array[int], one count per objective
 
 
@@ -42,8 +44,6 @@ func level_of(quest_id: StringName) -> int:
 ## What still keeps a quest from being offered, or "" when nothing does.
 func missing(quest_id: StringName) -> String:
 	var def := definition(quest_id)
-	if def.get("soon", false):
-		return "This story opens with the Kingdom of Valedorn, the next great map."
 	for req in def.get("requires", []):
 		if state(StringName(req)) != State.COMPLETED:
 			return "Finish \"%s\" first." % definition(StringName(req)).get("name", req)
@@ -58,6 +58,49 @@ func is_secret(quest_id: StringName) -> bool:
 	return until != "" and state(StringName(until)) != State.COMPLETED and state(quest_id) == State.INACTIVE
 
 
+## Whoever takes the finished quest: mostly the one who gave it.
+func ender(quest_id: StringName) -> String:
+	var def := definition(quest_id)
+	return str(def.get("ender", def.get("giver", "")))
+
+
+## The quests somebody gives or takes back, in the order of the story.
+func of_person(npc_id: String) -> Array:
+	if _of_person.is_empty():
+		for id: String in GameData.quests():
+			for who: String in [str(definition(StringName(id)).get("giver", "")), ender(StringName(id))]:
+				if who != "" and not id in _of_person.get(who, []):
+					_of_person[who] = _of_person.get(who, []) + [id]
+	return _of_person.get(npc_id, [])
+
+
+## The map a person lives on, and the one a goal is met on.
+func map_of_person(npc_id: String) -> String:
+	return "kingdom" if GameData.npc(npc_id).get("royal", false) else "greenfield"
+
+
+func map_of(def: Dictionary, goal := {}) -> String:
+	if goal.get("type", "") == "talk":
+		return map_of_person(str(goal.target))
+	return str(goal.get("map", "kingdom" if def.has("land") else "greenfield"))
+
+
+## Whether this goal can be met now. In some quests one thing comes after the other.
+func is_open(quest_id: StringName, objective: int) -> bool:
+	if state(quest_id) != State.ACTIVE or is_met(quest_id, objective):
+		return false
+	if definition(quest_id).get("ordered", false):
+		for i in objective:
+			if not is_met(quest_id, i):
+				return false
+	return true
+
+
+## What was chosen at the end of a quest, "" before that.
+func choice(quest_id: StringName) -> String:
+	return str(_chosen.get(quest_id, ""))
+
+
 ## Every quest not taken up yet, the ones for the lowest level first.
 func upcoming() -> Array[StringName]:
 	var out: Array[StringName] = []
@@ -65,7 +108,7 @@ func upcoming() -> Array[StringName]:
 		if state(StringName(id)) == State.INACTIVE:
 			out.append(StringName(id))
 	out.sort_custom(func(a: StringName, b: StringName) -> bool:
-		var rank := func(id: StringName) -> int: return 0 if is_available(id) else 2 if definition(id).get("soon", false) else 1
+		var rank := func(id: StringName) -> int: return 0 if is_available(id) else 1
 		return [rank.call(a), level_of(a), String(a)] < [rank.call(b), level_of(b), String(b)])
 	return out
 
@@ -76,7 +119,7 @@ func wanted(kind: String, target: String) -> Dictionary:
 	for id in ids_in_state(State.ACTIVE):
 		var objectives: Array = definition(id).get("objectives", [])
 		for i in objectives.size():
-			if objectives[i].type == kind and objectives[i].target == target and not is_met(id, i):
+			if objectives[i].type == kind and objectives[i].target == target and is_open(id, i):
 				return objectives[i]
 	return {}
 
@@ -155,7 +198,7 @@ func record(kind: String, target: String, amount := 1) -> void:
 		var changed := false
 		for i in objectives.size():
 			var o: Dictionary = objectives[i]
-			if o.type == kind and o.target == target and i < counts.size() and counts[i] < int(o.count):
+			if o.type == kind and o.target == target and i < counts.size() and is_open(id, i):
 				counts[i] = mini(int(o.count), counts[i] + amount)
 				changed = true
 		if changed:
@@ -179,10 +222,12 @@ func is_ready(quest_id: StringName) -> bool:
 
 ## Completes a finished quest and grants its rewards. Returns the rewards
 ## actually given (EXP and gold after trait bonuses), or {} if not ready.
-func turn_in(quest_id: StringName) -> Dictionary:
+func turn_in(quest_id: StringName, answer := "") -> Dictionary:
 	if not is_ready(quest_id):
 		return {}
 	var def := definition(quest_id)
+	if answer != "":
+		_chosen[quest_id] = answer
 	if def.get("consume", false):
 		for o in def.objectives:
 			if o.type == "gather":
@@ -230,7 +275,10 @@ func to_dict() -> Dictionary:
 	var prog := {}
 	for id in _progress:
 		prog[String(id)] = _progress[id].duplicate()
-	return {"states": states, "tracked": tracked_ids, "progress": prog}
+	var chosen := {}
+	for id in _chosen:
+		chosen[String(id)] = _chosen[id]
+	return {"states": states, "tracked": tracked_ids, "progress": prog, "chosen": chosen}
 
 
 func from_dict(data: Dictionary) -> void:
@@ -244,6 +292,8 @@ func from_dict(data: Dictionary) -> void:
 		for c in data.progress[id]:
 			counts.append(int(c))
 		_progress[StringName(id)] = counts
+	for id in data.get("chosen", {}):
+		_chosen[StringName(id)] = str(data.chosen[id])
 	for id in data.get("tracked", []):
 		set_tracked(StringName(id), true)
 
@@ -252,3 +302,4 @@ func reset() -> void:
 	_states.clear()
 	_tracked.clear()
 	_progress.clear()
+	_chosen.clear()

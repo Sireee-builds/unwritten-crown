@@ -16,7 +16,10 @@ The second set of 7 (a star rushing down, ice shattering, a dragon's roar, power
 
 ## The kingdom map
 
-- [ ] Levels 30 to 80, with its own steps and costs in `KINGDOM_PLAN.md`.
+The map, its people, monsters and 51 quests are in the game. What is left stands in `KINGDOM_PLAN.md`:
+
+- [ ] The attacks on the city gates, the name in the city and the guild's daily contracts.
+- [ ] The travelling trader and the visitors in Ashbrook.
 
 ## The Adventurers Guild
 

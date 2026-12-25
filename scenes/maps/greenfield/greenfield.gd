@@ -856,6 +856,16 @@ func _update_area(initial: bool) -> void:
 		hud.show_area(name)
 
 
+## The room of a building in which somebody will be found (the kingdom).
+func room_of(_n: Npc) -> String:
+	return ""
+
+
+## What happens at once when a quest is taken (the kingdom).
+func begin_quest(_def: Dictionary) -> void:
+	pass
+
+
 ## Where the king's road leaves the map, and where it goes on.
 func way_out() -> Dictionary:
 	return {"at": Vector2(size.x - 34.0, map.border[1]), "to": "kingdom"}
@@ -995,7 +1005,7 @@ func on_enemy_killed(e: Enemy) -> void:
 	InventoryManager.add_gold(gold)
 	var loot: Array = []
 	for l in e.data.get("loot", []):
-		if _rng.randf() < float(l.chance):
+		if _rng.randf() < (maxf(0.85, l.chance) if not QuestManager.wanted("gather", l.item).is_empty() else float(l.chance)):
 			loot.append(GameData.item_name(l.item))
 			InventoryManager.add_item(StringName(l.item))
 			QuestManager.record("gather", l.item)

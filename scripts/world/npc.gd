@@ -65,7 +65,8 @@ func _ready() -> void:
 	_rng.seed = hash(npc_id)
 	add_to_group("interactable")
 	add_to_group("npcs")
-	collision_layer = Combat.LAYER_WORLD
+	collision_layer = Combat.LAYER_WORLD if visible else 0
+	visibility_changed.connect(func() -> void: collision_layer = Combat.LAYER_WORLD if visible else 0)  # nobody bumps into those who are indoors
 	collision_mask = 0  # their paths already lead around everything
 	var shape := CollisionShape2D.new()
 	var c := CircleShape2D.new()
@@ -157,7 +158,7 @@ func display_name() -> String:
 
 
 func quests() -> Array:
-	return def.get("quests", [])
+	return QuestManager.of_person(npc_id)
 
 
 ## "!" / "?" / "..." / "" for the head marker and the minimap.
@@ -165,10 +166,10 @@ func marker() -> String:
 	if not QuestManager.wanted("talk", npc_id).is_empty():
 		return "?"
 	for q in quests():
-		if QuestManager.is_ready(StringName(q)):
+		if QuestManager.is_ready(StringName(q)) and QuestManager.ender(StringName(q)) == npc_id:
 			return "?"
 	for q in quests():
-		if QuestManager.is_available(StringName(q)):
+		if QuestManager.is_available(StringName(q)) and QuestManager.definition(StringName(q)).giver == npc_id:
 			return "!"
 	for q in quests():
 		if QuestManager.state(StringName(q)) == QuestManager.State.ACTIVE:

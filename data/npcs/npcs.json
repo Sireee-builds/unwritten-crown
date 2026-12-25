@@ -17,12 +17,7 @@
     "hair_color"
    ],
    "class": "",
-   "tales": [
-    [1, "I was at the well this morning, and everybody asked after you. You were always the one who carried the buckets for the old ones, even when you were small. People remember that."],
-    [1, "When you were little, you were afraid of the dark, and I used to sing to you until the candle went out. You would not remember the song. It is just as well, it was a sad one."],
-    [8, "They talk about you in the village now. I am proud, of course I am. I only wish that you were known for something quieter. Baking, for example."],
-    [17, "You have your father's way of looking at things, as if they owed you an answer. I used to love that about him. It got him into terrible trouble."]
-   ],
+   "tales": [[1, "I was at the well this morning, and everybody asked after you. You were always the one who carried the buckets for the old ones, even when you were small. People remember that."], [1, "When you were little, you were afraid of the dark, and I used to sing to you until the candle went out. You would not remember the song. It is just as well, it was a sad one."], [8, "They talk about you in the village now. I am proud, of course I am. I only wish that you were known for something quieter. Baking, for example."], [17, "You have your father's way of looking at things, as if they owed you an answer. I used to love that about him. It got him into terrible trouble."], [80, "I went back to the castle kitchen, just to look. My apron still hung on the hook. I put it on, and I cried, and then I made soup, because somebody had to.", "k09_the_unwritten_crown"]],
    "quests": [
     "q001_poor_villagers_task",
     "q024_the_box_by_the_river"
@@ -97,12 +92,7 @@
     "outfit": "traveler"
    },
    "class": "mage",
-   "tales": [
-    [1, "The hall was built by the first families, from one single oak. If you put your ear to the wall on a windy night, you can hear it creak. I like to think that it is telling stories."],
-    [1, "The king's tax was one sack in ten when I was young. Now it is five. I write it all down in my book. Somebody may want to read it one day."],
-    [8, "There is a word in the old writing that means both \"ruler\" and \"servant\". I always thought that it was a mistake. I am no longer so sure of that."],
-    [17, "I have known your mother since the night she came here. I have never met a braver woman. She will tell you why herself, when she can bear to."]
-   ],
+   "tales": [[1, "The hall was built by the first families, from one single oak. If you put your ear to the wall on a windy night, you can hear it creak. I like to think that it is telling stories."], [1, "The king's tax was one sack in ten when I was young. Now it is five. I write it all down in my book. Somebody may want to read it one day."], [8, "There is a word in the old writing that means both \"ruler\" and \"servant\". I always thought that it was a mistake. I am no longer so sure of that."], [17, "I have known your mother since the night she came here. I have never met a braver woman. She will tell you why herself, when she can bear to."], [80, "I have closed the old book and begun a new one. Your name stands on the first page. I have beautiful handwriting, but it is still a little crooked. That was my eyes.", "k09_the_unwritten_crown"]],
    "quests": [
     "n04_the_grave_robbers",
     "q004_eyes_on_the_forest",

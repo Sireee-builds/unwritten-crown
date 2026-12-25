@@ -693,7 +693,7 @@ func _on_quest_progressed(id: StringName) -> void:
 	_refresh_tracker()
 	if QuestManager.is_ready(id):
 		var def := QuestManager.definition(id)
-		var giver: String = GameData.npc(def.get("giver", "")).get("name", "")
+		var giver: String = GameData.npc(QuestManager.ender(id)).get("name", "")
 		toast("%s: ready to hand in to %s" % [def.name, giver], Palette.GOLD)
 		AudioManager.play_sfx(&"pickup")
 
@@ -1068,14 +1068,16 @@ func open_npc(npc: Npc) -> void:
 	var order := npc.quests().map(func(q: String) -> StringName: return StringName(q))
 	# (those turned down wait behind the others), the lowest level first
 	var rank := func(q: StringName) -> int: return -2 if QuestManager.is_ready(q) else _refused.find(q) if QuestManager.is_available(q) else 999
+	order = order.filter(func(q: StringName) -> bool: return QuestManager.state(q) != QuestManager.State.INACTIVE or QuestManager.definition(q).giver == npc.npc_id)
 	order.sort_custom(func(a: StringName, b: StringName) -> bool: return [rank.call(a), QuestManager.level_of(a), String(a)] < [rank.call(b), QuestManager.level_of(b), String(b)])
 	for id: StringName in order:
 		var def := QuestManager.definition(id)
-		if QuestManager.is_ready(id):
-			_show_dialogue(npc.display_name(), title, def.get("complete", ["Thank you."]) + [_quest_page("Quest finished", id)],
-				[["Hand in quest", _turn_in.bind(id, npc)]] + _service(npc), portrait)
+		if QuestManager.is_ready(id) and QuestManager.ender(id) == npc.npc_id:
+			var answers: Array = def.get("choices", []).map(func(c: Dictionary) -> Array: return [c.label, _answer.bind(id, npc, c, portrait)])
+			_show_dialogue(npc.display_name(), title, def.get("complete", ["Thank you."]) + [_quest_page("Quest finished", id) if answers.is_empty() else str(def.ask)],
+				([["Hand in quest", _turn_in.bind(id, npc)]] if answers.is_empty() else answers) + _service(npc), portrait)
 			return
-		if QuestManager.is_available(id):
+		if QuestManager.is_available(id) and def.giver == npc.npc_id:
 			_show_dialogue(npc.display_name(), title, [hello] + def.get("offer", []) + [_quest_page("New quest", id)],
 				[["Accept", _accept.bind(id)]] + _service(npc) + [["Not now", _refuse.bind(id)]], portrait)
 			return
@@ -1083,6 +1085,12 @@ func open_npc(npc: Npc) -> void:
 			_show_dialogue(npc.display_name(), title, [hello, str(def.get("progress", "")), _quest_page("Under way", id)], _service(npc) + [["Farewell", close_dialogue]], portrait)
 			return
 	_show_dialogue(npc.display_name(), title, [hello] + _tale(npc), _service(npc) + [["Farewell", close_dialogue]], portrait)
+
+
+## At the end of some quests the hero decides. The answer comes first, then the reward.
+func _answer(id: StringName, npc: Npc, choice: Dictionary, portrait: Dictionary) -> void:
+	_show_dialogue(npc.display_name(), str(npc.def.get("title", "")), choice.say + [_quest_page("Quest finished", id)],
+		[["Hand in quest", _turn_in.bind(id, npc, choice)]], portrait)
 
 
 func _quest_page(kicker: String, id: StringName) -> Dictionary:
@@ -1093,10 +1101,12 @@ func _quest_page(kicker: String, id: StringName) -> Dictionary:
 ## Something longer a villager has on their mind, newer things as the story goes on.
 func _tale(npc: Npc) -> Array:
 	var level := Progression.level()
-	var known: Array = npc.def.get("tales", []).filter(func(t: Array) -> bool: return int(t[0]) <= level and (t.size() < 3 or QuestManager.state(StringName(t[2])) == QuestManager.State.COMPLETED))
+	var known: Array = npc.def.get("tales", []).filter(func(t: Array) -> bool: return int(t[0]) <= level and (t.size() < 3 or QuestManager.state(StringName(t[2])) == QuestManager.State.COMPLETED) and (t.size() < 4 or QuestManager.choice(StringName(t[2])) == t[3]))
 	if known.is_empty():
 		return []
 	var tale: Array = known[randi_range(maxi(0, known.size() - 3), known.size() - 1)]
+	if tale.size() > 2 and tale[2] == "k09_the_unwritten_crown":  # these are only written
+		return [tale[1]]
 	return [{"words": tale[1], "voice": "%s_%d" % [npc.npc_id, npc.def.lines.size() + npc.def.tales.find(tale) + 1]}]
 
 
@@ -1175,19 +1185,25 @@ func _accept(id: StringName) -> void:
 	QuestManager.start(id)
 	AudioManager.play_sfx(&"quest_accept")
 	close_dialogue()
-	show_area(str(QuestManager.definition(id).name), "New quest" + _press("journal", "  ·  press %s for details"))
+	var def := QuestManager.definition(id)
+	if def.has("begin"):  # something happens at once
+		world.begin_quest(def)
+		narrate(str(def.name), def.begin)
+		return
+	show_area(str(def.name), "New quest" + _press("journal", "  ·  press %s for details"))
 
 
-func _turn_in(id: StringName, npc: Npc) -> void:
-	var r := QuestManager.turn_in(id)
+func _turn_in(id: StringName, npc: Npc, choice := {}) -> void:
+	var r := QuestManager.turn_in(id, str(choice.get("id", "")))
 	if r.is_empty():
 		close_dialogue()
 		return
 	AudioManager.play_sfx(&"quest_complete")
 	show_area("Quest complete", str(QuestManager.definition(id).name), "quest_done_banner")
 	var def := QuestManager.definition(id)
+	var scene: Dictionary = {"title": choice.title, "pages": choice.scene} if choice.has("scene") else def.get("scene", {})
 	_show_dialogue(npc.display_name(), str(npc.def.get("title", "")),
-		[{"words": "Quest complete: %s" % def.name, "quest": id, "pay": {"exp": r.exp, "gold": r.gold}}], [["Farewell", close_dialogue]],
+		[{"words": "Quest complete: %s" % def.name, "quest": id, "pay": {"exp": r.exp, "gold": r.gold}}], [["Continue", narrate.bind(scene.title, scene.pages, [["Go on playing", close_dialogue]])] if not scene.is_empty() else ["Farewell", close_dialogue]],
 		{"id": npc.npc_id, "appearance": npc.rig_appearance(), "class": str(npc.def.get("class", ""))})
 	_refresh_status()
 	_refresh_tracker()

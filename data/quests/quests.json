@@ -1763,821 +1763,3647 @@
   },
   "k01_the_gates_of_valedorn": {
    "name": "The Gates of Valedorn",
-   "giver": "",
-   "from": "the king's herald",
    "category": "Main Story",
    "level": 30,
-   "soon": true,
    "land": "Royal Fields",
    "requires": [
     "q030_a_letter_with_a_crown"
    ],
    "summary": "The king has asked for you by name. Follow the king's road to Valedorn and show his letter at the castle.",
-   "objectives": [],
-   "rewards": {},
-   "more": "Valedorn has four gates and white towers, and more people in one street than in all of Ashbrook. Not all of them are glad to see you. Find the inn, find the guild, and find out who else knows your name."
+   "more": "Valedorn has four gates and white towers, and more people in one street than in all of Ashbrook. Not all of them are glad to see you. Find the inn, find the guild, and find out who else knows your name.",
+   "giver": "advisor",
+   "objectives": [
+    {
+     "type": "visit",
+     "target": "Market Square",
+     "count": 1,
+     "label": "See the Market Square"
+    },
+    {
+     "type": "talk",
+     "target": "tavern_keeper",
+     "count": 1,
+     "label": "Ask for a bed at the Gilded Goose",
+     "text": [
+      "From Ashbrook? Then sit down, and don't pay for the first soup. My mother came from there.",
+      "You have a letter from the king? Keep it in your shirt, dear, and not in your hand. Twenty years ago the soldiers went from door to door here, and asked for a woman with a baby. People still get quiet when somebody from the west walks in."
+     ]
+    },
+    {
+     "type": "talk",
+     "target": "guild_master",
+     "count": 1,
+     "label": "Look in at the Adventurers Guild",
+     "text": [
+      "So you are the one who opened the east road. The guild has work for you, if you want it. We don't ask where people come from.",
+      "Come back when you have seen the king's men. And count your fingers afterwards."
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 8960,
+    "gold": 1200,
+    "items": {
+     "supreme_health_potion": 3,
+     "supreme_mana_potion": 3,
+     "royal_letter": 1
+    },
+    "attributes": {
+     "hp": 40
+    }
+   },
+   "offer": [
+    "Ah. The hero of Ashbrook, and with the king's own letter. Lord Cassian Vane, royal advisor. I read all of his letters before they are sent. This one he sent without me. How very unlike him.",
+    "The king will receive you when he has time. He seldom has. Until then you are a guest of the city. See the market, take a bed at the Gilded Goose, and say good day to the guild. Everybody does.",
+    "And do tell me, what was your name again? No, you need not spell it. I will remember it."
+   ],
+   "progress": "The Market Square lies in the middle of the city, south of the castle. The Gilded Goose stands at the east side of it, and the guild at the west side.",
+   "complete": [
+    "You have found your way about. Good. Then you also know that the city is large, and that nobody in it has been waiting for you.",
+    "Make yourself useful in the fields, if you like. The king is fond of useful people. So am I. One always knows where they are."
+   ]
   },
   "f01_teeth_in_the_wheat": {
    "name": "Teeth in the Wheat",
-   "giver": "",
-   "from": "Oswin Barley",
    "category": "Side",
    "level": 31,
-   "soon": true,
    "land": "Royal Fields",
    "requires": [
     "k01_the_gates_of_valedorn"
    ],
    "summary": "Field Hounds hunt in the king's wheat, and nobody dares to bring the harvest in. Drive them out of Golden Acres.",
-   "objectives": [],
-   "rewards": {},
-   "more": "Oswin has lost two dogs and a very good hat. He has stopped counting the sheep, because it only makes him sad."
+   "more": "Oswin has lost two dogs and a very good hat. He has stopped counting the sheep, because it only makes him sad.",
+   "giver": "fields_farmer",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "field_hound",
+     "count": 8,
+     "label": "Drive off Field Hounds"
+    },
+    {
+     "type": "gather",
+     "target": "hound_fang",
+     "count": 4,
+     "label": "Bring Hound Fangs"
+    }
+   ],
+   "rewards": {
+    "exp": 6850,
+    "gold": 680,
+    "items": {
+     "harvest_pie": 3,
+     "supreme_health_potion": 2
+    }
+   },
+   "offer": [
+    "Don't step in there! There are hounds in the wheat. Big black ones. They have had two of my dogs, and a hat. It was a very good hat.",
+    "The corn is ripe, and I can't send anybody in to cut it. Eight of them fewer, and we could start on this side.",
+    "And bring me four of their teeth. I want to nail them over the barn door. The other hounds should see that we can bite too."
+   ],
+   "progress": "The Field Hounds run in the wheat south of Golden Acres and beside the king's road. They hunt in a pack, so do not let them get around you.",
+   "complete": [
+    "Four teeth. Look at the size of that one. My wife will want to know what it bit. I'll tell her that it was the hat.",
+    "We start cutting tomorrow. Here, take this. It isn't gold, but you can eat it, and that's more than you can say of gold."
+   ],
+   "consume": true
   },
   "f02_flour_for_the_city": {
    "name": "Flour for the City",
-   "giver": "",
-   "from": "Aldous Grist",
    "category": "Side",
    "level": 32,
-   "soon": true,
    "land": "Royal Fields",
    "requires": [
     "k01_the_gates_of_valedorn"
    ],
    "summary": "Bandits took nine sacks from the mill. Bring them back before the city runs out of bread.",
-   "objectives": [],
-   "rewards": {},
-   "more": "Aldous knows which of his brothers told the bandits about the cart. He asks you not to ask."
+   "more": "Aldous knows which of his brothers told the bandits about the cart. He asks you not to ask.",
+   "giver": "fields_miller",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "bandit",
+     "count": 6,
+     "label": "Defeat Bandits"
+    },
+    {
+     "type": "pick",
+     "target": "flour_sack",
+     "what": "Sack of Flour",
+     "count": 6,
+     "label": "Bring back the sacks of flour",
+     "places": [
+      [
+       1224,
+       3176
+      ],
+      [
+       1416,
+       3256
+      ],
+      [
+       1528,
+       3368
+      ],
+      [
+       1704,
+       3176
+      ],
+      [
+       1832,
+       3416
+      ],
+      [
+       1336,
+       3464
+      ]
+     ],
+     "verb": "Take",
+     "picture": "res://assets/codex/furniture/sacks.png",
+     "tall": 26
+    }
+   ],
+   "rewards": {
+    "exp": 7240,
+    "gold": 700,
+    "items": {
+     "harvest_pie": 2,
+     "bandit_purse": 3
+    }
+   },
+   "offer": [
+    "Nine sacks! They took nine sacks off my cart, on the open road, and the driver's boots as well.",
+    "Somebody told them when the cart would leave. I have two brothers who mill, and only one of them can't look at me since. Please don't ask which one.",
+    "Three sacks were torn, the birds have those. The other six must still be in the old camp south of here. The city has bread for four more days."
+   ],
+   "progress": "The bandits have their camp in the fields west of the road, half way between Three Mills and Golden Acres. The sacks lie about in it.",
+   "complete": [
+    "Six sacks, and hardly a hole in them. The bakers will kiss your feet. I would step back, if I were you, they are all covered in dough.",
+    "I talked to my brother. The bandits have his boy, up at their hold. So now you know it. If you ever go there, then look for a boy with flour in his hair."
+   ]
   },
   "k02_a_name_in_the_guild_book": {
    "name": "A Name in the Guild Book",
-   "giver": "",
-   "from": "Marshal Bronwen Ashdown",
    "category": "Guild",
    "level": 33,
-   "soon": true,
    "land": "Royal Fields",
    "requires": [
     "k01_the_gates_of_valedorn"
    ],
    "summary": "The Adventurers Guild takes anyone who can prove themselves. Take your first contract in the lands around the city.",
-   "objectives": [],
-   "rewards": {},
-   "more": "The lands around the city are full of things that nobody in Ashbrook has ever seen, and the guild pays for every one of them. The guild master writes your name into the book, and frowns at it, and writes it again."
+   "more": "The lands around the city are full of things that nobody in Ashbrook has ever seen, and the guild pays for every one of them. The guild master writes your name into the book, and frowns at it, and writes it again.",
+   "giver": "guild_master",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "field_hound",
+     "count": 6,
+     "label": "Defeat Field Hounds"
+    },
+    {
+     "type": "kill",
+     "target": "bandit_archer",
+     "count": 5,
+     "label": "Defeat Bandit Archers"
+    },
+    {
+     "type": "gather",
+     "target": "bent_arrowheads",
+     "count": 4,
+     "label": "Bring Bent Arrowheads"
+    }
+   ],
+   "rewards": {
+    "exp": 10570,
+    "gold": 1320,
+    "items": {
+     "guild_badge": 1,
+     "supreme_health_potion": 3,
+     "supreme_mana_potion": 3
+    },
+    "attributes": {
+     "magic_attack": 6
+    }
+   },
+   "offer": [
+    "You want to join? Then hold still. I write every name in the book myself. So. What is this? The ink runs off the page. Wait, I will write it again.",
+    "Hm. Three times. Thirty years, and that has never happened to me. It looks as if the book thinks that it is somebody else's place to write it.",
+    "Never mind the book. We know people by what they do. Your first contract: the hounds, and the archers who shoot at our farmers. Bring me four of their arrowheads. I want to see who makes them."
+   ],
+   "progress": "The hounds hunt in the fields on both sides of the king's road. The archers lie in the hills north of it, and farther south near the Bandits' Hold.",
+   "complete": [
+    "Look at these. The points are bent, but the steel is good. That is army steel. Bandits don't have a forge. Somebody gives it to them.",
+    "Here is your badge. It opens doors, and it buys you one beer a year. Your name is not in the book yet. But everybody in this hall knows it now, and that is worth more."
+   ],
+   "consume": true
   },
   "f03_the_toll_that_is_not_a_toll": {
    "name": "The Toll That Is Not a Toll",
-   "giver": "",
-   "from": "Humphrey Gage",
    "category": "Side",
    "level": 34,
-   "soon": true,
    "land": "Royal Fields",
    "requires": [
     "k02_a_name_in_the_guild_book"
    ],
    "summary": "Somebody takes coins on the king's bridge, and it is not the king. Find out who.",
-   "objectives": [],
-   "rewards": {},
-   "more": "Humphrey has kept this bridge for thirty years. He still stands on it every morning, and every morning somebody larger tells him to go home."
+   "more": "Humphrey has kept this bridge for thirty years. He still stands on it every morning, and every morning somebody larger tells him to go home.",
+   "giver": "toll_keeper",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "bandit_brute",
+     "count": 4,
+     "label": "Defeat Bandit Brutes"
+    },
+    {
+     "type": "gather",
+     "target": "bandit_purse",
+     "count": 5,
+     "label": "Bring Bandit Purses"
+    },
+    {
+     "type": "find",
+     "target": "toll_board",
+     "count": 1,
+     "label": "Read the board at the false toll",
+     "x": 2984,
+     "y": 5224,
+     "title": "A Painted Board",
+     "text": [
+      "By order. One coin for a foot, two for a wheel, and five for a face that we do not like.",
+      "Somebody has painted a crown under it. The paint is still soft. It is the same red that the king's own offices use, and it costs more than the whole board."
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 8040,
+    "gold": 750,
+    "items": {
+     "supreme_health_potion": 3,
+     "lucky_coin": 1
+    }
+   },
+   "offer": [
+    "Thirty years I have kept this bridge. One copper for a cart, and nothing for children. And now they stand down there, and take silver, and say that it is for the king.",
+    "Every morning I put on my hat and go to work. And every morning somebody larger tells me to go home. I go. And the next day I come again.",
+    "Could you find out who they are? And bring back some of the purses, if you can. I know whose they are. I know everybody who has crossed this bridge."
+   ],
+   "progress": "The false toll stands south of the bridge, on the way to the lower fields. The brutes sit farther west. There are purses on every bandit.",
+   "complete": [
+    "This is the baker's. And this one belongs to the widow with the geese. She will cry, and then she will count it. Thank you.",
+    "Painted with the king's own red, you say. Then somebody at the castle gave it to them. I am only a bridge keeper. But I will write that down."
+   ],
+   "consume": true
   },
   "f04_he_moved_again": {
    "name": "He Moved Again",
-   "giver": "",
-   "from": "Rolf",
    "category": "Night",
    "level": 35,
-   "soon": true,
    "land": "Royal Fields",
    "requires": [
     "k02_a_name_in_the_guild_book"
    ],
    "summary": "There are five scarecrows in the far field. Rolf only put up four. Watch them after dark.",
-   "objectives": [],
-   "rewards": {},
-   "more": "In the evening they all look at the road. In the morning they all look at the house."
+   "more": "In the evening they all look at the road. In the morning they all look at the house.",
+   "giver": "fields_watchman",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "cursed_scarecrow",
+     "count": 5,
+     "label": "Defeat Cursed Scarecrows after dark",
+     "night": true
+    },
+    {
+     "type": "kill",
+     "target": "fifth_scarecrow",
+     "count": 1,
+     "label": "Defeat the Fifth Scarecrow",
+     "night": true
+    }
+   ],
+   "rewards": {
+    "exp": 8460,
+    "gold": 770,
+    "items": {
+     "elixir_of_power": 1,
+     "supreme_mana_potion": 3
+    }
+   },
+   "offer": [
+    "Count them. Go on, count them. Five. I put up four of them, in spring, with my own hands. I don't know who the fifth one is.",
+    "In the evening they look at the road. In the morning they all look at my house. My wife says that it is the wind. The wind has never looked at anybody.",
+    "They only move after dark. Would you go there tonight? The fifth one wears a better coat than I do. I think that it tells the others what to do."
+   ],
+   "progress": "The Cursed Scarecrows walk between Golden Acres and Three Mills, but only by night, from eight in the evening. The fifth one stands in the lower field.",
+   "complete": [
+    "It had a coin sewn in where the heart should be? A new one? Then somebody put it there. Somebody wanted us to be afraid in our own fields.",
+    "I counted again this morning. Four. And they are all looking at the road. I could have hugged them."
+   ],
+   "spawns": [
+    {
+     "enemy": "cursed_scarecrow",
+     "tag": "fifth_scarecrow",
+     "name": "The Fifth Scarecrow",
+     "level": [
+      36,
+      36
+     ],
+     "rect": [
+      350,
+      2820,
+      360,
+      260
+     ],
+     "count": 1,
+     "scale": 1.3,
+     "unique": true,
+     "night": true
+    }
+   ]
   },
   "k10_the_kings_harvest": {
    "name": "The King's Harvest",
-   "giver": "",
-   "from": "Captain Roderica Strand",
    "category": "Royal",
    "level": 36,
-   "soon": true,
    "land": "Royal Fields",
    "requires": [
     "k02_a_name_in_the_guild_book"
    ],
    "summary": "The harvest wagons leave tonight, and the bandits know it. Bring them to the city, past the Toll Master.",
-   "objectives": [],
-   "rewards": {},
-   "more": "Three wagons, six horses, and a captain who trusts nobody who wears his colours. He has asked for you instead."
+   "more": "Three wagons, six horses, and a captain who trusts nobody who wears his colours. He has asked for you instead.",
+   "giver": "guard_captain",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "toll_master",
+     "count": 1,
+     "label": "Defeat the Toll Master"
+    },
+    {
+     "type": "escort",
+     "target": "harvest_wagon",
+     "count": 1,
+     "label": "Bring the harvest wagon to the west gate",
+     "who": "wagon",
+     "start": "Walk on, old girl. The city is hungry.",
+     "wait": "We are not going on without you!",
+     "says": [
+      "Do you hear that? No? Good.",
+      "My father drove this road. He never needed a guard.",
+      "They say that the king used to ride along with the harvest. When the queen was alive."
+     ],
+     "ambush": [
+      {
+       "at": 0.3,
+       "foes": [
+        [
+         "bandit",
+         35,
+         2
+        ],
+        [
+         "bandit_archer",
+         35,
+         1
+        ]
+       ],
+       "say": "Bandits! They come from both sides!"
+      },
+      {
+       "at": 0.68,
+       "foes": [
+        [
+         "bandit",
+         36,
+         2
+        ],
+        [
+         "bandit_brute",
+         36,
+         1
+        ]
+       ],
+       "say": "Here they are again! Keep them off the horse!"
+      }
+     ],
+     "path": [
+      [
+       1304,
+       4792
+      ],
+      [
+       2744,
+       4776
+      ],
+      [
+       3128,
+       4744
+      ],
+      [
+       3576,
+       4744
+      ],
+      [
+       3592,
+       4744
+      ],
+      [
+       3608,
+       4728
+      ],
+      [
+       4296,
+       4792
+      ]
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 12310,
+    "gold": 1440,
+    "items": {
+     "supreme_health_potion": 4,
+     "ironblood_elixir": 1
+    },
+    "attributes": {
+     "defense": 6,
+     "hp": 40
+    }
+   },
+   "offer": [
+    "Captain Strand, city guard. I will be short. The harvest comes in by wagon, and the bandits always know the hour. So one of my own people talks.",
+    "So I am asking somebody who doesn't wear my colours. First go south of the bridge. The man who calls himself the Toll Master sits there. As long as he does, no wagon gets through.",
+    "Then meet the last wagon on the king's road, west of the bridge, and walk beside it to the gate. The driver knows your face. I described it to him. He said: like somebody who has slept badly. That will do."
+   ],
+   "progress": "The Toll Master stands south of the Toll Bridge with a feather in his hat. When he is beaten, the wagon waits on the king's road, west of the bridge. Stay close to it.",
+   "complete": [
+    "All the sacks, and the horse, and even the driver. My report will say that the guard brought the wagon in. I am sorry for that. If I write your name, then the advisor reads it.",
+    "You had better know it. He asks about you. Where you sleep, whom you talk to. I told him that you are dull. Please try to look a little dull."
+   ],
+   "ordered": true
   },
   "f05_a_farm_without_a_farmer": {
    "name": "A Farm without a Farmer",
-   "giver": "",
-   "from": "Cuthbert Ember",
    "category": "Side",
    "level": 37,
-   "soon": true,
    "land": "Royal Fields",
    "requires": [
     "k10_the_kings_harvest"
    ],
    "summary": "Cuthbert's farm burned in one night. Look through the ashes for the things that fire cannot eat.",
-   "objectives": [],
-   "rewards": {},
-   "more": "A plough, a ring, and a tin box with letters in it. He would like the letters first."
+   "more": "A plough, a ring, and a tin box with letters in it. He would like the letters first.",
+   "giver": "burnt_farmer",
+   "objectives": [
+    {
+     "type": "find",
+     "target": "plough",
+     "count": 1,
+     "label": "Look for the plough",
+     "x": 3560,
+     "y": 2600,
+     "title": "A Plough",
+     "text": [
+      "The wood has burned away. The iron is black, but it is whole. It could be sharpened."
+     ]
+    },
+    {
+     "type": "find",
+     "target": "ring",
+     "count": 1,
+     "label": "Look for the ring",
+     "x": 3864,
+     "y": 2392,
+     "title": "A Thin Gold Ring",
+     "text": [
+      "It lies where the bed must have stood. There is a name on the inside. It says: Annie, always."
+     ]
+    },
+    {
+     "type": "find",
+     "target": "letters",
+     "count": 1,
+     "label": "Look for the tin box",
+     "x": 3672,
+     "y": 2696,
+     "title": "A Tin Box",
+     "text": [
+      "The lid is bent, and the box is full of letters. The edges are brown, but one can read all of them.",
+      "The one on top is not a love letter. It has the seal of the palace on it. It offers to buy the farm, for very little, before the end of the month. It is a week older than the fire."
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 9330,
+    "gold": 810,
+    "items": {
+     "supreme_health_potion": 3,
+     "supreme_mana_potion": 2
+    }
+   },
+   "offer": [
+    "You can walk in. The door is anywhere you like.",
+    "It took one night. I stood over there with a bucket. The well is on that side, and the fire was on this one, and that was that.",
+    "There were three things that fire can't eat. A plough, a ring and a tin box. I can't look for them. I start, and then I find a spoon, and I have to sit down. Would you? The letters first, please."
+   ],
+   "progress": "The Burnt Farm lies north of the king's road, where the fields end and the ash begins. Search between the walls and the old field.",
+   "complete": [
+    "Her letters. All of them. Thank you. The ring too. She took it off to bake, you know. She always lost it.",
+    "This one? I never opened it. I thought that it was about the tax. So they knew. They wanted the land, and I didn't answer, and then the fire came. It walked, you know. Fire doesn't walk by itself.",
+    "Take the plough to nobody. I'll need it. I have just decided that."
+   ]
   },
   "f06_sister_marens_road": {
    "name": "Sister Maren's Road",
-   "giver": "",
-   "from": "Sister Maren",
    "category": "Side",
    "level": 38,
-   "soon": true,
    "land": "Royal Fields",
    "requires": [
     "k10_the_kings_harvest"
    ],
    "summary": "Sister Maren walks to the shrine alone every year. This year she should not.",
-   "objectives": [],
-   "rewards": {},
-   "more": "She walks slowly, she sings loudly, and she forgives everyone in advance. The bandits have never known what to do about her."
+   "more": "She walks slowly, she sings loudly, and she forgives everyone in advance. The bandits have never known what to do about her.",
+   "giver": "fields_pilgrim",
+   "objectives": [
+    {
+     "type": "escort",
+     "target": "sister_maren",
+     "count": 1,
+     "label": "Walk with Sister Maren to the shrine by the north road",
+     "who": "fields_pilgrim",
+     "start": "How lovely, company. I walk slowly, and I sing. You have been warned.",
+     "wait": "I'll wait here, dear. I have a stone in my shoe anyway.",
+     "says": [
+      "Five stones in the ring, and none of them is on top. Isn't that nice?",
+      "I forgive them beforehand. It saves time.",
+      "The queen walked this road once a year, on foot. She had blisters like everybody else.",
+      "You may sing too. Nobody? Well."
+     ],
+     "ambush": [
+      {
+       "at": 0.35,
+       "foes": [
+        [
+         "bandit",
+         37,
+         2
+        ],
+        [
+         "bandit_archer",
+         37,
+         1
+        ]
+       ],
+       "say": "Good morning, gentlemen! I forgive you!"
+      },
+      {
+       "at": 0.75,
+       "foes": [
+        [
+         "bandit_brute",
+         38,
+         2
+        ]
+       ],
+       "say": "Oh, those two are large. I forgive them all the same."
+      }
+     ],
+     "path": [
+      [
+       4040,
+       4744
+      ],
+      [
+       4024,
+       4424
+      ],
+      [
+       4104,
+       4312
+      ],
+      [
+       4248,
+       3880
+      ],
+      [
+       4248,
+       3800
+      ],
+      [
+       4264,
+       3784
+      ],
+      [
+       4312,
+       3784
+      ],
+      [
+       4328,
+       3752
+      ],
+      [
+       5768,
+       3752
+      ],
+      [
+       6376,
+       3752
+      ],
+      [
+       6632,
+       3592
+      ]
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 9780,
+    "gold": 840,
+    "items": {
+     "phoenix_feather": 1,
+     "supreme_health_potion": 3
+    }
+   },
+   "offer": [
+    "Once a year I walk from this shrine to the one by the north road. It is not far. The queen used to do it too, in the old days.",
+    "The others say that I should not go alone this year. The bandits have never done anything to me. They stand there, and I sing, and then they look at their shoes. But there are new ones now, and they get paid.",
+    "I leave from the other side of the Toll Bridge. Come when you have time. I am in no hurry, and the shrine even less."
+   ],
+   "progress": "Sister Maren waits on the far side of the Toll Bridge, before the city's west gate. Walk with her around the city to the shrine by the north road, and stay close to her.",
+   "complete": [
+    "We are there and back, and nobody is hurt who didn't ask for it. I lit a candle for you. I had to write a name on it, and do you know, the wax would not take it.",
+    "The ring on these stones is older than the crown. My old teacher said that it was the crown, once. I never understood that. Perhaps you will."
+   ]
   },
   "f07_lantern_in_the_barn": {
    "name": "Lantern in the Barn",
-   "giver": "",
-   "from": "Avice",
    "category": "Night",
    "level": 38,
-   "soon": true,
    "land": "Royal Fields",
    "requires": [
     "k10_the_kings_harvest"
    ],
    "summary": "A light burns in the empty barn when everyone is asleep. Find out who meets there.",
-   "objectives": [],
-   "rewards": {},
-   "more": "Avice heard two voices. One of them talked like a bandit. The other one talked like the court."
+   "more": "Avice heard two voices. One of them talked like a bandit. The other one talked like the court.",
+   "giver": "millbrook_woman",
+   "objectives": [
+    {
+     "type": "find",
+     "target": "barn_light",
+     "count": 1,
+     "label": "Listen at the barn after dark",
+     "x": 2120,
+     "y": 3832,
+     "title": "Two Voices",
+     "text": [
+      "There is light between the boards. Two people are talking inside.",
+      "\"Half now,\" says a rough voice. \"The other half when the wagon is ours.\" A second voice laughs, very softly. \"You will have it all. He is a patient man, and he pays in new coins.\"",
+      "\"And the one from Ashbrook?\" asks the rough voice. \"He wants that one alive. For now.\" Then the light goes out."
+     ],
+     "night": true
+    },
+    {
+     "type": "kill",
+     "target": "night_messenger",
+     "count": 3,
+     "label": "Defeat the men at the barn",
+     "night": true
+    },
+    {
+     "type": "find",
+     "target": "dropped_purse",
+     "count": 1,
+     "label": "See what they dropped",
+     "x": 2152,
+     "y": 3864,
+     "title": "A Purse of New Coins",
+     "text": [
+      "Forty silver coins, all of them bright. Not one has a scratch. They have never been in a shop, or in a pocket, or in a child's hand.",
+      "They have come straight from the mint. And the mint stands in the cellar of the castle."
+     ],
+     "night": true
+    }
+   ],
+   "rewards": {
+    "exp": 9780,
+    "gold": 840,
+    "items": {
+     "swift_elixir": 1,
+     "supreme_mana_potion": 3
+    }
+   },
+   "offer": [
+    "Come here, where my father can't hear us. There is a light in the empty barn. It comes when everybody sleeps. I saw it from my window, three nights now.",
+    "I heard two voices. One of them talked like a bandit. The other one talked like the court. You know, as if every word had been ironed.",
+    "I would go myself, but I have to be up at five for the bread. And I'm afraid. Mostly it's the bread, though."
+   ],
+   "progress": "The empty red barn stands north of Millbrook, near the watchman's field. The light only burns after dark. Listen first, and then be ready.",
+   "complete": [
+    "New coins? We had some of those here last week! A man paid with them, for a room, and he never slept in it.",
+    "Let me show you something. My mother has had this button for twenty years. A lady paid with it, one night in the snow. She had a maid with her, and a baby, my mother always says. No. The lady stayed at the door. It was the maid who came in."
+   ],
+   "ordered": true,
+   "spawns": [
+    {
+     "enemy": "bandit",
+     "tag": "night_messenger",
+     "name": "Night Messenger",
+     "level": [
+      38,
+      38
+     ],
+     "rect": [
+      1990,
+      3860,
+      300,
+      160
+     ],
+     "count": 3,
+     "night": true,
+     "tint": [
+      0.6,
+      0.62,
+      0.78
+     ]
+    }
+   ]
   },
   "k11_the_captains_price": {
    "name": "The Captain's Price",
-   "giver": "",
-   "from": "Marshal Bronwen Ashdown",
    "category": "Guild",
    "level": 39,
-   "soon": true,
    "land": "Royal Fields",
    "requires": [
     "k10_the_kings_harvest"
    ],
    "summary": "The guild has found the Bandits' Hold. End the reign of the Bandit Captain.",
-   "objectives": [],
-   "rewards": {},
-   "more": "He was a soldier of the king once, and a good one. Somebody still pays him, in coins that have never been in any shop."
+   "more": "He was a soldier of the king once, and a good one. Somebody still pays him, in coins that have never been in any shop.",
+   "giver": "guild_master",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "bandit_archer",
+     "count": 6,
+     "label": "Break through the archers"
+    },
+    {
+     "type": "kill",
+     "target": "bandit_captain",
+     "count": 1,
+     "label": "Defeat the Bandit Captain"
+    },
+    {
+     "type": "find",
+     "target": "captains_chest",
+     "count": 1,
+     "label": "Search the Captain's chest",
+     "x": 1448,
+     "y": 8632,
+     "title": "The Captain's Chest",
+     "text": [
+      "New silver, three bags of it. A list of wagons, with the hours. And a letter without a name.",
+      "\"The toll and the wagons are yours to keep. In return you will bring me every traveller of twenty years or so who comes from the west. I will know the right one. Burn this.\"",
+      "He did not burn it. He must have thought that he might need it one day. Behind the chest sits a small boy with flour in his hair. He asks if his father is very angry."
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 14180,
+    "gold": 1560,
+    "items": {
+     "crownless_hood": 1,
+     "supreme_health_potion": 4
+    },
+    "attributes": {
+     "magic_attack": 8,
+     "attack": 8
+    }
+   },
+   "offer": [
+    "Shut the door. We have found it. The Bandits' Hold, down in the south-west, behind a wooden wall. I have waited three years to say that.",
+    "Their captain was one of ours. A soldier of the king, and a good one. He was sent away for asking a question. I don't know which. Now he has an army in rags, and more money than I do.",
+    "End it. And then look for whatever he keeps under lock. A man like that always keeps something. I want to know who pays him."
+   ],
+   "progress": "The Bandits' Hold lies in the far south-west of the Royal Fields. The gate is open, and the Captain stands in the middle of his camp. His chest is behind him, near the fire.",
+   "complete": [
+    "\"Every traveller of twenty years or so who comes from the west.\" Do you see what that means? The tolls, the wagons, all of that was only his wages. The work was to look for somebody.",
+    "Twenty years or so, and from the west. I won't ask. But I will keep this letter in the guild's own box, and I have the only key. You will need it one day.",
+    "And the miller's boy is home. His father has carried him on his shoulders through the whole village. He is eleven. He hated it, and he laughed all the way."
+   ],
+   "ordered": true
   },
   "k03_the_kings_table": {
    "name": "The King's Table",
-   "giver": "",
-   "from": "the king",
    "category": "Royal",
    "level": 40,
-   "soon": true,
    "land": "Ironridge",
    "requires": [
     "k11_the_captains_price"
    ],
    "summary": "Dine in the castle. The king thanks you for Ashbrook, and looks at you a moment too long.",
-   "objectives": [],
-   "rewards": {},
-   "more": "Silver plates, forty candles, and nobody says what they mean. The king asks about your mother, about your age, and about the winter of the long snow. He asks it all with a smile."
+   "more": "Silver plates, forty candles, and nobody says what they mean. The king asks about your mother, about your age, and about the winter of the long snow. He asks it all with a smile.",
+   "giver": "king",
+   "objectives": [
+    {
+     "type": "find",
+     "target": "dinner",
+     "count": 1,
+     "label": "Take your seat in the Dining Hall",
+     "x": 224,
+     "y": 262,
+     "title": "Dinner with the King",
+     "text": [
+      "Forty candles, and silver plates, and nobody says what they mean. The king asks about the road. Then he asks about your village. Then he asks how old you are.",
+      "\"And your mother,\" he says. \"Is she well? Does she sing?\" Lord Vane puts down his glass. It makes no sound at all.",
+      "\"It was a hard winter, that year,\" says the king. \"The winter of the long snow. I lost everything that I had in it.\" He looks at you a moment too long. Then he laughs, much too loudly, and calls for the pudding."
+     ],
+     "room": "dining",
+     "verb": "Sit down",
+     "at": [
+      224,
+      262
+     ]
+    },
+    {
+     "type": "talk",
+     "target": "castle_maid",
+     "count": 1,
+     "label": "Speak with the maid who dropped the plates",
+     "text": [
+      "Oh! I am sorry. I stared, I know that I did. Eleven plates. They will take it out of my wages until I'm fifty.",
+      "It is only that you turned your head, and the candle was behind you. I have dusted that face every week for six years. No. I can't say it here. The walls in this house have a very good memory.",
+      "Come and find me when you have been in the mountains, and the advisor has stopped counting your steps. There is a painting that you should see."
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 14830,
+    "gold": 1600,
+    "items": {
+     "hands_of_the_magister": 1,
+     "supreme_mana_potion": 3
+    },
+    "attributes": {
+     "mp": 40,
+     "magic_defense": 6
+    }
+   },
+   "offer": [
+    "So you are the one. Come closer. No, leave the bowing, my knees hurt when I watch it.",
+    "You opened a road, and you broke the hold, and my captain tells me that you are dull. She has never lied to me before. It was very interesting to watch.",
+    "Eat with me tonight. The dining hall is upstairs. I will be a poor host, I am out of practice. But the pudding is good."
+   ],
+   "progress": "The Dining Hall is on the upper floor of the castle: up the stairs at the end of the great hallway, and then the first door on the left. The maid Elsbeth works in the castle too.",
+   "complete": [
+    "Thank you for coming. I had forgotten what it is like when somebody at that table answers a question.",
+    "The people of Ironridge have written to me nine times. My advisor says that it is nothing. Would you go and look? I would like to hear it from somebody who has no reason to be polite to me.",
+    "And if you write home, then tell your mother. No. Tell her nothing. Tell her that the pudding was good."
+   ],
+   "ordered": true
   },
   "i01_shells_for_the_smith": {
    "name": "Shells for the Smith",
-   "giver": "",
-   "from": "Ingrid Cole",
    "category": "Side",
    "level": 41,
-   "soon": true,
    "land": "Ironridge",
    "requires": [
     "k03_the_kings_table"
    ],
    "summary": "Ingrid wants to make shields from the shells of Rock Beetles. The beetles need theirs. Convince them.",
-   "objectives": [],
-   "rewards": {},
-   "more": "She has broken four hammers on a single shell, and she has never been happier."
+   "more": "She has broken four hammers on a single shell, and she has never been happier.",
+   "giver": "oreham_smith",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "rock_beetle",
+     "count": 6,
+     "label": "Defeat Rock Beetles"
+    },
+    {
+     "type": "gather",
+     "target": "beetle_shell",
+     "count": 5,
+     "label": "Bring Beetle Shells"
+    }
+   ],
+   "rewards": {
+    "exp": 11190,
+    "gold": 900,
+    "items": {
+     "mythril_ore": 2,
+     "stoneskin_elixir": 1
+    }
+   },
+   "offer": [
+    "Mind the hammer. The pieces, I mean. That was my fourth one. Do you see that shell? I have been hitting it since Tuesday, and it hasn't noticed.",
+    "Think what a shield that would make! Oreham has nine people who can still hold one. We need nine shields, before the orcs find out how few we are.",
+    "I have four shells. Get me five more. The beetles will not want to give them up. You will have to talk them into it."
+   ],
+   "progress": "Rock Beetles crawl about in the hills west and south of Oreham. Their backs are hard, so wait until they have struck, and then hit them from the side.",
+   "complete": [
+    "Beautiful. Look at it, not a scratch. How did you even. No, don't tell me. I want to find out by myself.",
+    "Nine shields. I will put the first one on old Torvald's door. He will say that he doesn't need it, and he will polish it every night."
+   ],
+   "consume": true
   },
   "i02_the_closed_mine": {
    "name": "The Closed Mine",
-   "giver": "",
-   "from": "Dougal Pickering",
    "category": "Side",
    "level": 42,
-   "soon": true,
    "land": "Ironridge",
    "requires": [
     "k03_the_kings_table"
    ],
    "summary": "The mine closed in one night. Clear the first gallery, so that the men can go back for their tools.",
-   "objectives": [],
-   "rewards": {},
-   "more": "Their lamps still hang there in a row. Dougal says that two of them were burning when he last looked in."
+   "more": "Their lamps still hang there in a row. Dougal says that two of them were burning when he last looked in.",
+   "giver": "mine_foreman",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "gallery_beetle",
+     "count": 6,
+     "label": "Clear the beetles from the mine yard"
+    },
+    {
+     "type": "find",
+     "target": "lamps",
+     "count": 1,
+     "label": "Look into the first gallery",
+     "x": 9192,
+     "y": 2088,
+     "title": "A Row of Lamps",
+     "text": [
+      "Eleven lamps hang inside the entrance, each with a name on a small plate. Nine of them are cold. Two are burning.",
+      "They have been filled not long ago. On the ground below them stand two bowls, licked clean, and one very old boot. Somebody down there is still keeping the place in order."
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 11680,
+    "gold": 920,
+    "items": {
+     "mythril_ore": 2,
+     "supreme_health_potion": 4
+    }
+   },
+   "offer": [
+    "Stop there. The mine is closed. I closed it. It was the hardest thing that I ever did, and I once had a tooth pulled by my brother.",
+    "It was one night. The beetles came up out of the deep gallery, all at once, as if somebody had pushed them. We ran. The tools are still in there, and the lamps are still on the wall.",
+    "Clear the yard for us, so that the men can fetch their tools. And look in at the door. I looked yesterday, and I could swear that two of the lamps were burning."
+   ],
+   "progress": "The Abandoned Mine lies in the mountains north of Oreham. The beetles sit right in front of the entrance.",
+   "complete": [
+    "Burning. And filled. So I'm not mad, or at least not about that. Who fills a lamp down there?",
+    "Two of the names were old Per's and his brother's. They went back in to hold the door. If there is anyone alive in there, then. No. I'll say nothing to the wives until I'm sure."
+   ],
+   "spawns": [
+    {
+     "enemy": "rock_beetle",
+     "tag": "gallery_beetle",
+     "name": "Gallery Beetle",
+     "level": [
+      42,
+      43
+     ],
+     "rect": [
+      8980,
+      2130,
+      460,
+      260
+     ],
+     "count": 6,
+     "clear": true
+    }
+   ]
   },
   "i03_three_who_did_not_come_home": {
    "name": "Three Who Did Not Come Home",
-   "giver": "",
-   "from": "Hilde",
    "category": "Side",
    "level": 43,
-   "soon": true,
    "land": "Ironridge",
    "requires": [
     "k03_the_kings_table"
    ],
    "summary": "Three miners stayed behind to hold the door. Hilde's husband was one of them. Look for them.",
-   "objectives": [],
-   "rewards": {},
-   "more": "She has set his plate every evening. She knows how it looks, and she does not care."
+   "more": "She has set his plate every evening. She knows how it looks, and she does not care.",
+   "giver": "oreham_woman",
+   "objectives": [
+    {
+     "type": "find",
+     "target": "first_miner",
+     "count": 1,
+     "label": "Follow the tracks from the mine",
+     "x": 9032,
+     "y": 2216,
+     "title": "A Miner's Pick",
+     "text": [
+      "It leans on the rock, as if somebody had only put it down for a moment. The name on the handle is Per. The tracks lead away to the south, and there are three pairs of them."
+     ]
+    },
+    {
+     "type": "find",
+     "target": "second_miner",
+     "count": 1,
+     "label": "Look for the second mark",
+     "x": 9544,
+     "y": 2616,
+     "title": "A Red Scarf",
+     "text": [
+      "It is tied to a branch, high up, where a wolf can't reach it. It points to the east. Whoever tied it was in no hurry. There is even a bow in it."
+     ]
+    },
+    {
+     "type": "find",
+     "target": "third_miner",
+     "count": 1,
+     "label": "Look for the third mark",
+     "x": 10472,
+     "y": 2632,
+     "title": "A Fire, Still Warm",
+     "text": [
+      "Three men sit around it. They are thin, and very dirty, and one of them holds a shovel like a sword.",
+      "\"We held the door,\" he says. \"And then the way back was full of orcs. We have lived on mushrooms and Per's jokes. Is that Hilde's bread I smell? No? A man can hope.\""
+     ]
+    },
+    {
+     "type": "kill",
+     "target": "orc_fighter",
+     "count": 4,
+     "label": "Clear the way home of Orc Fighters"
+    }
+   ],
+   "rewards": {
+    "exp": 12190,
+    "gold": 950,
+    "items": {
+     "grand_health_potion": 2,
+     "hunters_stew": 3
+    },
+    "attributes": {
+     "vitality": 2
+    }
+   },
+   "offer": [
+    "Sit down, there is soup. Not on that chair. That one is his.",
+    "They closed the mine in one night. Three of them stayed behind to hold the door, so that the others could run. Mine was one. He can't even hold a door open for the cat.",
+    "I lay his plate every evening. I know how it looks. But nobody has shown me a grave. So would you look for them? Whatever you find, tell me. All of it."
+   ],
+   "progress": "Start at the Abandoned Mine, north of Oreham. The three men left marks. Their trail goes south-east, towards the land of the orcs.",
+   "complete": [
+    "I heard him before I saw him. He was complaining about his feet, all the way up the street. I have never heard anything so lovely.",
+    "He sat down on his chair, and he looked at the plate, and he said: you kept it warm. I said: no, you fool, I kept it. And then I had to go outside for a while.",
+    "They told me something. The orcs didn't come to rob us. They were running. They had their children with them."
+   ],
+   "ordered": true
   },
   "i04_white_fur": {
    "name": "White Fur",
-   "giver": "",
-   "from": "Eirik Frost",
    "category": "Side",
    "level": 44,
-   "soon": true,
    "land": "Ironridge",
    "requires": [
     "k03_the_kings_table"
    ],
    "summary": "The wolves of Frostpeak have come down as far as the houses. Send them back up.",
-   "objectives": [],
-   "rewards": {},
-   "more": "Eirik says that wolves only come down when something worse has moved in above them."
+   "more": "Eirik says that wolves only come down when something worse has moved in above them.",
+   "giver": "peak_hunter",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "mountain_wolf",
+     "count": 9,
+     "label": "Drive back Mountain Wolves"
+    },
+    {
+     "type": "gather",
+     "target": "thick_pelt",
+     "count": 4,
+     "label": "Bring Thick Pelts"
+    }
+   ],
+   "rewards": {
+    "exp": 12700,
+    "gold": 970,
+    "items": {
+     "thick_pelt": 2,
+     "supreme_health_potion": 4
+    }
+   },
+   "offer": [
+    "Quiet. Do you hear that? No. That's what I mean. The birds have stopped.",
+    "The wolves of Frostpeak never come down to the houses. They don't like us, we smell of cabbage. Now they are at the doors every night. Wolves only come down when something worse has moved in above them.",
+    "Send them back up a little. Nine of them, not more, I need the rest. And bring me four pelts. The winter comes early this year, and Oreham has children."
+   ],
+   "progress": "The Mountain Wolves have come down to the slopes south of Frostpeak and east of Oreham. They circle before they bite, so watch your back.",
+   "complete": [
+    "Good pelts. Clean work. I'll give two of them to Hilde, and she'll say that she doesn't need them.",
+    "I went up to see what had driven them down. There are trolls on the peak, and above them there is something bigger. And from up there I saw smoke in the north, in a straight line. Somebody is burning a road through the hills."
+   ],
+   "consume": true
   },
   "k04_the_long_gallery": {
    "name": "The Long Gallery",
-   "giver": "",
-   "from": "Elsbeth, a castle maid",
    "category": "Main Story",
    "level": 45,
-   "soon": true,
    "land": "Ironridge",
    "requires": [
     "k03_the_kings_table"
    ],
    "summary": "Your mother told you to look at the paintings. One of them has been turned to the wall.",
-   "objectives": [],
-   "rewards": {},
-   "more": "The gallery is as long as a street, and every king and queen of Valedorn hangs there. The maid has the key for one hour, after dark, while the guards change. She says that you have somebody's eyes."
+   "more": "The gallery is as long as a street, and every king and queen of Valedorn hangs there. The maid has the key for one hour, after dark, while the guards change. She says that you have somebody's eyes.",
+   "giver": "castle_maid",
+   "objectives": [
+    {
+     "type": "find",
+     "target": "the_painting",
+     "count": 1,
+     "label": "Turn the painting around, after dark",
+     "x": 310,
+     "y": 128,
+     "title": "The Painting",
+     "text": [
+      "It is heavier than it looks. When it turns, the dust comes down like snow.",
+      "A young woman, in a plain blue dress. She does not smile, but one can see that she has just stopped. A crown lies on the table beside her, as if she had forgotten to put it on. She has your eyes.",
+      "In her arms she holds a child in a blue blanket. There is a gold thread in the hem of it. You know that blanket. You know every stitch of it.",
+      "Below it stands: Queen Elowen, and. The rest has been scratched away."
+     ],
+     "room": "gallery",
+     "verb": "Turn it",
+     "night": true,
+     "at": [
+      310,
+      128
+     ]
+    },
+    {
+     "type": "talk",
+     "target": "castle_priest",
+     "count": 1,
+     "label": "Ask Father Anselm about the queen's child",
+     "text": [
+      "Who sent you to ask that? No. Don't tell me. I have waited for that question for twenty years, and I had hoped that I would be dead first.",
+      "The queen died in the night of the long snow. In the morning Lord Vane told the king that the child had gone with her. There was a small coffin. I buried it. I said all of the words.",
+      "It was too light. God forgive me, I carried it myself, and it weighed nothing at all. I looked at the king's face, and I did not dare to say it. I have not slept well since."
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 18310,
+    "gold": 1800,
+    "items": {
+     "heart_of_the_grove": 1,
+     "supreme_mana_potion": 4
+    },
+    "attributes": {
+     "magic_attack": 8,
+     "mp": 40
+    }
+   },
+   "offer": [
+    "Thank heavens. Quickly, in here. I have the key to the long gallery, but only for tonight, while the guards change.",
+    "You have to see the painting that hangs with its face to the wall. The king did that himself. He turned it around with his own hands, on the day after the funeral, and he has never been in there since.",
+    "I won't tell you what is on it. If I am wrong, then I'm only a silly maid. And if I am right, then you should be alone with it for a moment."
+   ],
+   "progress": "The Long Gallery is on the upper floor of the castle, the first door on the right. Go after dark, turn the painting that hangs with its back to the room, and then ask Father Anselm in the chapel.",
+   "complete": [
+    "So I was right. You are as white as the wall. Sit down. There, on the step. Nobody will come.",
+    "I don't know what it means. A child who is dead, and you, with that face. I only know that my aunt told me about a maid called Mira, who went out for firewood on that night and never came back.",
+    "Your mother's name is. No! Don't say it here. Ask her. Go home and ask her, as soon as you can. And until then, please, don't drink anything that you haven't poured yourself."
+   ],
+   "ordered": true
   },
   "i05_drums_at_night": {
    "name": "Drums at Night",
-   "giver": "",
-   "from": "Ivar",
    "category": "Night",
    "level": 46,
-   "soon": true,
    "land": "Ironridge",
    "requires": [
     "k04_the_long_gallery"
    ],
    "summary": "The orcs drum when the moon is up. Creep close, count their fires, and come back alive.",
-   "objectives": [],
-   "rewards": {},
-   "more": "One fire for ten orcs, says Ivar. He stopped counting at thirty fires. He would very much like to be wrong."
+   "more": "One fire for ten orcs, says Ivar. He stopped counting at thirty fires. He would very much like to be wrong.",
+   "giver": "pass_guard_a",
+   "objectives": [
+    {
+     "type": "pick",
+     "target": "orc_fire",
+     "what": "Fire counted",
+     "count": 6,
+     "label": "Count the fires in the Orc Camp, after dark",
+     "places": [
+      [
+       10648,
+       4376
+      ],
+      [
+       11480,
+       4744
+      ],
+      [
+       10584,
+       4632
+      ],
+      [
+       10904,
+       4600
+      ],
+      [
+       11176,
+       4552
+      ],
+      [
+       11272,
+       4904
+      ]
+     ],
+     "verb": "Count",
+     "picture": "",
+     "night": true
+    },
+    {
+     "type": "kill",
+     "target": "orc_fighter",
+     "count": 5,
+     "label": "Defeat Orc Fighters"
+    }
+   ],
+   "rewards": {
+    "exp": 13750,
+    "gold": 1010,
+    "items": {
+     "swift_elixir": 1,
+     "grand_mana_potion": 2
+    }
+   },
+   "offer": [
+    "Shh. Listen. Boom, boom. Every night, when the moon is up. I used to like drums.",
+    "One fire for ten orcs, that is the rule. I counted from up here, and I stopped at thirty. I would very much like to be wrong. I have never wanted to be wrong so badly.",
+    "Creep up to the camp in the dark, and count them from close by. If somebody sees you, then make it five orcs fewer. And come back. That is an order. Well. A request."
+   ],
+   "progress": "The Orc Camp lies in the east of Ironridge, behind a wall of wooden spikes. Go in after dark, and count the six great fires. The orcs are awake.",
+   "complete": [
+    "Only six great ones? But then. Six fires for so many? They sit close together. Why would they. Oh. They are cold. They don't have enough wood.",
+    "There were children at them? So it isn't an army. It is a whole people. Something has chased them out of their mountain. I'll write that down for the captain, and I'll sleep better. A little."
+   ]
   },
   "i06_banner_for_banner": {
    "name": "Banner for Banner",
-   "giver": "",
-   "from": "Skarde",
    "category": "Side",
    "level": 47,
-   "soon": true,
    "land": "Ironridge",
    "requires": [
     "k04_the_long_gallery"
    ],
    "summary": "The orcs took the banner of the Rocky Pass. Take theirs, and beat the captain who carries it.",
-   "objectives": [],
-   "rewards": {},
-   "more": "Skarde does not want the old banner back. It has been used to clean boots. What he wants is a better one."
+   "more": "Skarde does not want the old banner back. It has been used to clean boots. What he wants is a better one.",
+   "giver": "pass_guard_b",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "ironridge_captain",
+     "count": 1,
+     "label": "Defeat the Ironridge Captain"
+    },
+    {
+     "type": "find",
+     "target": "orc_banner",
+     "count": 1,
+     "label": "Take the great banner",
+     "x": 10952,
+     "y": 4312,
+     "title": "The Orcs' Banner",
+     "text": [
+      "Red cloth on a spear, as tall as two men. There is an iron ring sewn on it, with five knots. The cloth has been mended many times, by somebody with small hands.",
+      "A dark patch in the corner is older than all the rest of it. It has been cut from a blue cloak. The king's guard wore such cloaks, twenty years ago."
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 14300,
+    "gold": 1030,
+    "items": {
+     "captains_emblem": 1,
+     "grand_health_potion": 3
+    },
+    "attributes": {
+     "attack": 4,
+     "magic_attack": 4
+    }
+   },
+   "offer": [
+    "They took our banner. I was asleep. There, I have said it. It was my watch, and I had been up for two nights, and I was asleep.",
+    "I don't want the old one back. They have cleaned their boots with it, I saw it through the glass. I want theirs. The big one, from the captain's hut.",
+    "Their captain is as wide as a door. He's no coward, he always goes first. So look him in the face when you do it. He would do the same."
+   ],
+   "progress": "The Ironridge Captain stands before the great hut in the middle of the Orc Camp. His banner is planted beside him.",
+   "complete": [
+    "That's it! Look at it! It smells terrible. I'm going to hang it over my bed.",
+    "Five knots in a ring? That's odd. My grandmother had that on her door, and she was no orc. She said that it was from the time when they used to come down to trade.",
+    "You know what, I think I'll wash it first. And then perhaps I'll give it back. One day. If they ask."
+   ],
+   "ordered": true
   },
   "i07_knocking_in_the_rock": {
    "name": "Knocking in the Rock",
-   "giver": "",
-   "from": "Grandfather Torvald",
    "category": "Night",
    "level": 48,
-   "soon": true,
    "land": "Ironridge",
    "requires": [
     "k04_the_long_gallery"
    ],
    "summary": "Every night something knocks deep under the mine. Three times, and then it waits.",
-   "objectives": [],
-   "rewards": {},
-   "more": "Torvald knocked back once, when he was seven years old. He has never told anybody what happened next."
+   "more": "Torvald knocked back once, when he was seven years old. He has never told anybody what happened next.",
+   "giver": "oreham_old",
+   "objectives": [
+    {
+     "type": "find",
+     "target": "knock_one",
+     "count": 1,
+     "label": "Listen at the mine, after dark",
+     "x": 9160,
+     "y": 2104,
+     "title": "Knock, Knock, Knock",
+     "text": [
+      "Three times. Then it waits. It does not sound angry. It sounds like somebody who has forgotten the key."
+     ],
+     "night": true
+    },
+    {
+     "type": "find",
+     "target": "knock_two",
+     "count": 1,
+     "label": "Follow the sound along the rock",
+     "x": 9480,
+     "y": 2216,
+     "title": "Knock, Knock, Knock",
+     "text": [
+      "It is louder here. And it comes from the left now. It has moved. It is following you, on the other side of the stone."
+     ],
+     "night": true
+    },
+    {
+     "type": "find",
+     "target": "knock_three",
+     "count": 1,
+     "label": "Knock back",
+     "x": 8872,
+     "y": 2312,
+     "title": "A Voice in the Stone",
+     "text": [
+      "You knock three times. For a long while there is nothing. Then somebody says, very deep and very slowly: \"Is. It. Still. Snowing?\"",
+      "\"The big one is awake,\" says the voice. \"Somebody woke him, with fire. He has thrown us all out. We are small. We knocked for help. Nobody ever knocks back. Only once, a boy.\"",
+      "Something is pushed through a crack in the rock. It is a piece of cheese, as hard as a stone, and very, very old."
+     ],
+     "night": true,
+     "verb": "Knock"
+    }
+   ],
+   "rewards": {
+    "exp": 14850,
+    "gold": 1060,
+    "items": {
+     "elixir_of_wrath": 1,
+     "mythril_ore": 2
+    }
+   },
+   "offer": [
+    "Sit here, on the warm side. Now I'll tell you something, and you won't laugh, or I'll hit you with my stick.",
+    "Every night something knocks under the mine. Three times, and then it waits. The young ones think that it's the rock. The rock has no manners. This has manners.",
+    "I was seven years old when I knocked back. It said thank you. I ran home, and I never told anybody. I am eighty-one now, and I would like to know if I was rude."
+   ],
+   "progress": "Go to the Abandoned Mine after dark, and listen at the rock. The knocking moves along the wall, first to the right and then far to the left.",
+   "complete": [
+    "A boy. It remembers me. It has kept the cheese. Seventy-four years.",
+    "So it was the troll's own folk, the small ones. And something has woken the old one and driven them out, and the orcs, and the wolves. It all rolls downhill, and we live at the bottom.",
+    "Give me my coat. I'm going to go and knock."
+   ],
+   "ordered": true
   },
   "k12_the_chief_under_the_ridge": {
    "name": "The Chief under the Ridge",
-   "giver": "",
-   "from": "Marshal Bronwen Ashdown",
    "category": "Guild",
    "level": 49,
-   "soon": true,
    "land": "Ironridge",
    "requires": [
     "k04_the_long_gallery"
    ],
    "summary": "Orcs do not march for nothing. Something drove them here, and it lives in Ironridge Cavern.",
-   "objectives": [],
-   "rewards": {},
-   "more": "The Ironhide Troll Chief is older than the mine. The guild has a page about him. Every hunter who wrote on it used a different hand, and only once."
+   "more": "The Ironhide Troll Chief is older than the mine. The guild has a page about him. Every hunter who wrote on it used a different hand, and only once.",
+   "giver": "guild_master",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "mountain_troll",
+     "count": 3,
+     "label": "Defeat Mountain Trolls"
+    },
+    {
+     "type": "kill",
+     "target": "troll_chief",
+     "count": 1,
+     "label": "Defeat the Ironhide Troll Chief"
+    },
+    {
+     "type": "find",
+     "target": "burnt_ring",
+     "count": 1,
+     "label": "See what woke him",
+     "x": 11176,
+     "y": 344,
+     "title": "A Ring of Ash",
+     "text": [
+      "Behind the chief's sleeping place somebody has drawn a circle on the ground, and burned something in it. The stone has melted.",
+      "The chief had slept here since before the mine. This was put under him, like a hot coal under a sleeping dog.",
+      "In the ash lies a drop of red sealing wax. There is half a crown on it. It is the seal of the king's own offices."
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 21340,
+    "gold": 1960,
+    "items": {
+     "frostpeak_boots": 1,
+     "grand_health_potion": 3
+    },
+    "attributes": {
+     "defense": 8,
+     "hp": 60
+    }
+   },
+   "offer": [
+    "Wolves, beetles, orcs, all of them running downhill. I put pins in the map for each one. They all point at Ironridge Cavern.",
+    "We have a page about what lives there. The Ironhide Troll Chief. Every hunter who wrote on it has a different hand, and each of them wrote on it only once.",
+    "I'm not proud to ask it. But the mountain will not be quiet until he is. And have a look around afterwards. Things that old don't wake up for nothing."
+   ],
+   "progress": "Ironridge Cavern lies in the far north-east, high above the Orc Camp. Trolls stand on the way up. The chief is slow, but the ground breaks where he strikes, so keep moving.",
+   "complete": [
+    "You stood on his head? I'll have to add a page.",
+    "The seal of the king's offices. In a troll's bed. That goes into the box, with the letter. Somebody made the whole mountain run. And do you know who has bought half of it since then, for next to nothing? The crown. That is, the man who signs for the crown.",
+    "Go back to the castle, and let yourself be thanked. Smile, and eat, and say nothing. And be careful. I think that he knows how much you know."
+   ],
+   "ordered": true
   },
   "k05_the_cell_below": {
    "name": "The Cell Below",
-   "giver": "",
-   "from": "nobody you can see",
    "category": "Main Story",
    "level": 50,
-   "soon": true,
    "land": "Shadowfen",
    "requires": [
     "k12_the_chief_under_the_ridge"
    ],
    "summary": "Someone at court wants you gone. Wake in a cell, find your things, and be out before sunrise.",
-   "objectives": [],
-   "rewards": {},
-   "more": "The wine tasted wrong, and then there was only darkness. Under the castle there are more prisoners than anyone admits to, and some of them have been waiting for you for a very long time."
+   "more": "The wine tasted wrong, and then there was only darkness. Under the castle there are more prisoners than anyone admits to, and some of them have been waiting for you for a very long time.",
+   "giver": "advisor",
+   "objectives": [
+    {
+     "type": "talk",
+     "target": "prisoner_knight",
+     "count": 1,
+     "label": "Talk to the old man in the cell",
+     "text": [
+      "Come into the light. Oh. Oh, forgive me. An old man should not weep in front of strangers. But you are not a stranger. You have her eyes.",
+      "Ser Aldwin Thorne, of the queen's guard. There were five of us. We brought somebody out of this castle once, in the snow, no bigger than a loaf of bread. I held the gate. They have kept me here ever since, and asked me one single question. I never answered it.",
+      "I will not say it now either, not in this house. Ask the one who carried you. Go home and ask her. But first you must get out, before the sun is up. He will not come to talk. Ask the girl in the other cell. She can open anything."
+     ]
+    },
+    {
+     "type": "talk",
+     "target": "prisoner_thief",
+     "count": 1,
+     "label": "Ask the thief about the lock",
+     "text": [
+      "Finally! I've been listening to you two through the wall, and I've cried on my last clean sleeve. Wren. I steal things. Hold my candle.",
+      "This is a Harrow lock. Four pins, and one of them lies. Click. There. I could have gone a week ago, but the old man tells stories at night, and he hadn't finished yours.",
+      "Your things are in the guards' room, up the stairs and across the hall. They are playing cards in there, or sleeping. I'll take the old man out by the drain. We'll meet at the Goose. And hey. I looked into the treasury, before they got me. There is no first crown in there. They're guarding a cushion."
+     ]
+    },
+    {
+     "type": "find",
+     "target": "your_things",
+     "count": 1,
+     "label": "Fetch your things from the guards' room",
+     "x": 224,
+     "y": 250,
+     "title": "Your Things",
+     "text": [
+      "Your bag lies on the table, between the cards. They have searched it, and put it all back badly. The guild badge is there, and the letter, and the potions.",
+      "Beside it lies a note, in a very neat hand. \"The guest from Ashbrook left the city at midnight, and was not seen again. Enter it in the book for tomorrow.\" The captain of the guard has written one word under it. The word is: No."
+     ],
+     "room": "barracks",
+     "at": [
+      224,
+      250
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 22140,
+    "gold": 2000,
+    "items": {
+     "trollhide_gloves": 1,
+     "prison_key": 1,
+     "grand_mana_potion": 3
+    },
+    "attributes": {
+     "hp": 60,
+     "vitality": 3
+    }
+   },
+   "offer": [
+    "There you are, the pride of the kingdom! The trolls, the bandits, the harvest. One hardly knows how to thank you. So I thought, let us do it simply. A glass of wine. Between friends.",
+    "It is from the queen's own cellar. Nobody has opened a bottle of it for twenty years. I thought that you, of all people, ought to taste it.",
+    "To Ashbrook. And to mothers. Do drink up. It would be such a pity to waste it."
+   ],
+   "progress": "Ser Aldwin and Wren sit in the cells on both sides of you. When the lock is open, go up into the great hallway. The guards' room is the second door on the left. Then leave the castle, and go to the Gilded Goose.",
+   "complete": [
+    "Get in, and shut the door! They came through my cellar, an old man and a girl, dripping all over the hams. He won't let go of my hand. He says that it's the first warm one in twenty years.",
+    "The captain was here too. She drank a beer, and she looked at the ceiling, and she said very loudly that she had seen nobody. I like her better every day.",
+    "They can stay as long as they like. You had better go home for a while, dear. The old man says that there's a question you have to ask."
+   ],
+   "ordered": true,
+   "ender": "tavern_keeper",
+   "begin": [
+    {
+     "title": "The Queen's Wine",
+     "text": "It tastes of cherries, and of dust, and of something else. Lord Vane has not touched his own glass. He watches you as one watches a clock. Then the candles go out, one after the other. Or perhaps it is only your eyes."
+    },
+    {
+     "title": "Below",
+     "text": "Stone. Straw. Water dripping somewhere. You lie on the floor under the castle, and it is night. On both sides of you there are bars, and behind the bars somebody is breathing."
+    }
+   ],
+   "start_in": {
+    "room": "cells",
+    "at": [
+     224,
+     200
+    ],
+    "until": 1
+   }
   },
   "s01_black_water": {
    "name": "Black Water",
-   "giver": "",
-   "from": "Old Nan Tarn",
    "category": "Side",
    "level": 51,
-   "soon": true,
    "land": "Shadowfen",
    "requires": [
     "k05_the_cell_below"
    ],
    "summary": "The water of Shadowfen makes people forget. Bring Old Nan what she needs for a cure.",
-   "objectives": [],
-   "rewards": {},
-   "more": "Swamp flowers, leech teeth, and a joke that she has not heard before. The last one is the hardest to find."
+   "more": "Swamp flowers, leech teeth, and a joke that she has not heard before. The last one is the hardest to find.",
+   "giver": "fen_witch",
+   "objectives": [
+    {
+     "type": "pick",
+     "target": "swamp_flower",
+     "what": "Swamp Flower",
+     "count": 5,
+     "label": "Pick Swamp Flowers in the Poisoned Marsh",
+     "places": [
+      [
+       5976,
+       6904
+      ],
+      [
+       6088,
+       7064
+      ],
+      [
+       5880,
+       7112
+      ],
+      [
+       6440,
+       7112
+      ],
+      [
+       6200,
+       7192
+      ]
+     ],
+     "verb": "Pick",
+     "picture": "res://assets/environments/kingdom/props/swamp_flower.png",
+     "tall": 24
+    },
+    {
+     "type": "gather",
+     "target": "leech_extract",
+     "count": 4,
+     "label": "Bring Leech Extract"
+    }
+   ],
+   "rewards": {
+    "exp": 16580,
+    "gold": 1120,
+    "items": {
+     "fen_soup": 3,
+     "antidote": 3
+    },
+    "attributes": {
+     "magic_defense": 4
+    }
+   },
+   "offer": [
+    "Don't drink that! There. That is how it starts. People drink the black water, and in the morning they don't know where they left their children.",
+    "It isn't poison. It's homesick. It forgets, and so it makes others forget. But I can make a tea that helps. Swamp flowers, five of them, with the roots. And what the leeches carry in their teeth.",
+    "And a joke that I haven't heard before. That's not for the tea. I just live here all alone."
+   ],
+   "progress": "Swamp Flowers grow in the Poisoned Marsh, around the witch's hut. The leeches lie in the water beside the path, and they jump.",
+   "complete": [
+    "Good, good, in the pot with it. And the joke? \"How do you know that a troll has been in your kitchen? The kitchen is gone.\" Hm! Hm, hm. I'm not laughing. It's the steam.",
+    "Take a cup yourself. Then you'll remember something nice from long ago. What is it? A song? Yes. Somebody carried you, and sang. I thought so."
+   ],
+   "consume": true
   },
   "s02_mungos_last_net": {
    "name": "Mungo's Last Net",
-   "giver": "",
-   "from": "Mungo",
    "category": "Side",
    "level": 52,
-   "soon": true,
    "land": "Shadowfen",
    "requires": [
     "k05_the_cell_below"
    ],
    "summary": "Mungo left his boat among the crows. He would like it back, and most of all what is in it.",
-   "objectives": [],
-   "rewards": {},
-   "more": "It's a net that his wife made. He has never caught much with it. That was never what it was for."
+   "more": "It's a net that his wife made. He has never caught much with it. That was never what it was for.",
+   "giver": "fen_fisher",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "cursed_crow",
+     "count": 9,
+     "label": "Drive off Cursed Crows"
+    },
+    {
+     "type": "find",
+     "target": "the_boat",
+     "count": 1,
+     "label": "Find Mungo's boat",
+     "x": 5096,
+     "y": 7928,
+     "title": "A Small Green Boat",
+     "text": [
+      "It lies half in the reeds, with a hole in its side. The crows have made nests in it.",
+      "The net is under the seat, folded as carefully as a wedding dress. A line of blue thread runs through it, all the way around. In one corner somebody has knotted two letters: M and T."
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 17170,
+    "gold": 1140,
+    "items": {
+     "grand_health_potion": 3,
+     "fen_soup": 2
+    }
+   },
+   "offer": [
+    "Sixty years on this water, and then the crows took my boat. They sat down on it, a hundred of them, and they looked at me. So I got out and walked. I can't swim, you know. Nobody asks.",
+    "The boat is old, let it lie. It's what is in it that I want. A net. My Tilda made it.",
+    "I have never caught much with it. That was never what it was for."
+   ],
+   "progress": "The boat lies in the reeds between the Forgotten Cemetery and Mungo's hut. The Cursed Crows sit all around it.",
+   "complete": [
+    "There. There it is. She sang when she made it, and she counted the knots out loud, and she always lost count at two hundred.",
+    "You asked if I saw anything, in the winter of the long snow. I did. I rowed a woman over, with a child in her arms. Four soldiers stood in the water behind her, up to their belts, and they didn't come along. They turned around, so that she would have time. I never told that to anybody. Nobody asks."
+   ],
+   "ordered": false
   },
   "s03_the_graves_are_open": {
    "name": "The Graves Are Open",
-   "giver": "",
-   "from": "Mortimer Sedge",
    "category": "Side",
    "level": 53,
-   "soon": true,
    "land": "Shadowfen",
    "requires": [
     "k05_the_cell_below"
    ],
    "summary": "The dead of the Forgotten Cemetery have got up. Put them back to rest, politely.",
-   "objectives": [],
-   "rewards": {},
-   "more": "Mortimer knows all of them by name. He asks you to say good evening first. It costs nothing, he says."
+   "more": "Mortimer knows all of them by name. He asks you to say good evening first. It costs nothing, he says.",
+   "giver": "fen_gravekeeper",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "skeleton_warrior",
+     "count": 10,
+     "label": "Lay Skeleton Warriors to rest"
+    },
+    {
+     "type": "gather",
+     "target": "bone_fragment",
+     "count": 5,
+     "label": "Bring Bone Fragments"
+    }
+   ],
+   "rewards": {
+    "exp": 17780,
+    "gold": 1170,
+    "items": {
+     "grand_mana_potion": 3,
+     "bone_fragment": 2
+    }
+   },
+   "offer": [
+    "Good evening. You always have to say it first. If you say it first, then most of them lie down again by themselves.",
+    "But not since last month. They have got up, the whole lower field. I know every one of them by name, and they walk right past me. That hurts, you know. After forty years.",
+    "Would you put them back to rest? Politely, please. And bring me the bones that come off. I'll find out whose they are. I'm good at that."
+   ],
+   "progress": "The Forgotten Cemetery lies in the west of Shadowfen. The Skeleton Warriors walk between the graves and in front of the cemetery gate.",
+   "complete": [
+    "This is the old baker. And that is Joss's thumb, he always had it on the wrong side of things. Thank you. I'll put them back where they belong.",
+    "They weren't angry, were they? I thought so. They were looking for somebody. The dead don't get up because they are wicked. They get up because somebody owes them something."
+   ],
+   "consume": true
   },
   "s04_names_on_the_stones": {
    "name": "Names on the Stones",
-   "giver": "",
-   "from": "Mortimer Sedge",
    "category": "Night",
    "level": 54,
-   "soon": true,
    "land": "Shadowfen",
    "requires": [
     "k05_the_cell_below"
    ],
    "summary": "Four gravestones can only be read by lantern light. Read them, and remember the names.",
-   "objectives": [],
-   "rewards": {},
-   "more": "They belong to the queen's guard. All four of them died on the same night, in the winter of the long snow."
+   "more": "They belong to the queen's guard. All four of them died on the same night, in the winter of the long snow.",
+   "giver": "fen_gravekeeper",
+   "objectives": [
+    {
+     "type": "find",
+     "target": "stone_one",
+     "count": 1,
+     "label": "Read the first stone, after dark",
+     "x": 4440,
+     "y": 7560,
+     "title": "Ser Berrick Holt",
+     "text": [
+      "Queen's Guard. He sang badly, and he knew it. Fell in the winter of the long snow."
+     ],
+     "night": true
+    },
+    {
+     "type": "find",
+     "target": "stone_two",
+     "count": 1,
+     "label": "Read the second stone",
+     "x": 4504,
+     "y": 7672,
+     "title": "Joss Arden",
+     "text": [
+      "Queen's Guard. Nineteen years old. He told his mother that he would be back for the soup. Fell in the winter of the long snow."
+     ],
+     "night": true
+    },
+    {
+     "type": "find",
+     "target": "stone_three",
+     "count": 1,
+     "label": "Read the third stone",
+     "x": 4392,
+     "y": 7704,
+     "title": "Dame Merrin Rook",
+     "text": [
+      "Queen's Guard. She held the ford alone, until it was dark. Fell in the winter of the long snow."
+     ],
+     "night": true
+    },
+    {
+     "type": "find",
+     "target": "stone_four",
+     "count": 1,
+     "label": "Read the fourth stone",
+     "x": 4872,
+     "y": 7496,
+     "title": "Captain Brenna Marsh",
+     "text": [
+      "Queen's Guard. She wore the red cloak that the queen gave her. Fell in the winter of the long snow.",
+      "The earth in front of this stone has never been touched. Somebody has put a lamp on it, and it burns. There is nobody in this grave."
+     ],
+     "night": true
+    }
+   ],
+   "rewards": {
+    "exp": 18390,
+    "gold": 1190,
+    "items": {
+     "scholars_elixir": 1,
+     "grand_mana_potion": 2
+    },
+    "attributes": {
+     "magic_attack": 4
+    }
+   },
+   "offer": [
+    "You are here late. Good. There are four stones that one can only read by lantern light. By day they look empty. I think that the mason was afraid.",
+    "Somebody paid him to write nothing at all. He took the money, he had children. And then he wrote it anyway, so finely that one can only see it from the side, at night.",
+    "Read them for me, and remember the names. My eyes are too old, and somebody ought to know them who is still going to live for a while."
+   ],
+   "progress": "The four stones stand in the Forgotten Cemetery, three of them in the west and one in the east. You can only read them after dark.",
+   "complete": [
+    "Berrick, Joss, Merrin, Brenna. Say them once more. Yes. So.",
+    "The fourth grave is empty, you say. Then she is still out there. I have seen a red cloak in the fog, over by the sanctuary. I thought that it was the evening. One tells oneself such things.",
+    "The old knight in the city should hear this. He was the fifth."
+   ]
   },
   "k06_the_unwritten_name": {
    "name": "The Unwritten Name",
-   "giver": "",
-   "from": "your mother",
    "category": "Main Story",
    "level": 55,
-   "soon": true,
    "land": "Shadowfen",
    "requires": [
     "k05_the_cell_below"
    ],
    "summary": "Go home and ask again. It is time to learn who you really are.",
-   "objectives": [],
-   "rewards": {},
-   "more": "Bring her the box, and what you saw in the castle. She promised to tell you everything on the day that you came back and asked, and she has never broken a promise to you. Not one that she made out loud."
+   "more": "Bring her the box, and what you saw in the castle. She promised to tell you everything on the day that you came back and asked, and she has never broken a promise to you. Not one that she made out loud.",
+   "giver": "mother",
+   "objectives": [
+    {
+     "type": "find",
+     "target": "queens_letter",
+     "count": 1,
+     "label": "Lift the stone before your mother's door",
+     "x": 1436,
+     "y": 2272,
+     "title": "The Queen's Letter",
+     "text": [
+      "It is wrapped in oiled cloth, and as small as a hand. The ink has run a little, as if it had been written very fast.",
+      "\"My dear one. If you read this, then Mira has kept her word, as she always does. I am ill, and it did not come by itself. I do not know whom to trust in this house, except for your father, and he trusts everybody.",
+      "Do not hate him. He will have been told a lie, and he will have believed it, because it hurt. Be kind, and be stubborn. Wear the crown lightly, if you must. And laugh too loudly. He does. I have always loved it.\""
+     ],
+     "map": "greenfield",
+     "verb": "Lift it"
+    },
+    {
+     "type": "talk",
+     "target": "villager_1",
+     "count": 1,
+     "label": "Show Wenna the hem of your cloak",
+     "text": [
+      "Turn it up. Let me see. Yes. That is royal thread. There was one single spool of it in the whole kingdom, and it was made for one single blanket.",
+      "I knew it the day that your mother came in to have the blanket hidden. A maid's hands, and a queen's hem. I am a weaver, love. I see the back of things. I never said a word, and I nearly burst."
+     ]
+    },
+    {
+     "type": "talk",
+     "target": "elder",
+     "count": 1,
+     "label": "Ask Elder Osric about the village book",
+     "text": [
+      "I have been waiting for you with the book open. Look here. That winter, on that day. \"A woman came in from the snow, with a child.\" And then there is an empty line.",
+      "Your mother asked me not to write your name. She said that somebody was looking for it. So I left the place free. Twenty years, and I have looked at that empty line every spring.",
+      "Here is the pen. No, not I. It is your name. You write it."
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 26330,
+    "gold": 2200,
+    "items": {
+     "fenlight_ring": 1,
+     "queens_portrait": 1,
+     "phoenix_feather": 1
+    },
+    "attributes": {
+     "magic_attack": 10,
+     "attack": 10,
+     "mp": 60
+    }
+   },
+   "offer": [
+    "You turned the painting around. I can see it. You came in through the door, and you looked at my hands.",
+    "I was the queen's maid. Her name was Elowen, and she was twenty-six, and she was my friend. She got ill in that winter, and she knew who had made her ill, and nobody would have believed her. On the last night she put you into my arms. You did not cry. You looked at me as if I owed you an answer.",
+    "So now I'll tell you the rest. King Edric is your father. Everything that I ever told you about him is true. I only changed his name. But go and lift the stone before the door first. She wrote to you. I have walked over that letter every day for twenty years."
+   ],
+   "progress": "Your mother's house is in the west of Ashbrook. The stone lies right in front of her door. Then talk to Wenna and to Elder Osric. They are all in the village.",
+   "complete": [
+    "Come here. Sit down. Yes, I know that you are too big for it. Sit.",
+    "The name that you have is the one that she gave you. I never changed it. I only never let anybody write it down. And then the king's letter came, and there it stood, in his own hand. I sat on the floor of the kitchen. There was one other person in the whole world who knew that name.",
+    "So he has guessed it. He heard your name, and he hoped, and he was too afraid to ask. That is so like him. But Lord Vane has read the letter too.",
+    "You are the queen's child, and the king's. And you are mine. I carried you for eleven days through the snow. I don't care what they put on your head."
+   ],
+   "ordered": true,
+   "scene": {
+    "title": "The Unwritten Name",
+    "pages": [
+     {
+      "title": "The Night of the Long Snow",
+      "text": "The queen is dying, and she is quite calm. She wraps the child in a blue blanket. \"Not to the king,\" she says. \"Vane stands at his door.\" Five of her guard are waiting in the kitchen, with snow on their boots already."
+     },
+     {
+      "title": "Eleven Days",
+      "text": "One of them holds the gate. Four of them stand in black water, and turn around. And a maid called Mira, who has never been farther than the market, walks west through the snow, and sings, so that the child will not hear the dogs."
+     },
+     {
+      "title": "The Empty Line",
+      "text": "In a village that nobody has ever heard of, an old man opens a door. He writes one line into a book, and leaves a place free. Tonight there is a name in it."
+     }
+    ]
+   }
   },
   "s05_a_book_under_water": {
    "name": "A Book under Water",
-   "giver": "",
-   "from": "Leopold Finch",
    "category": "Side",
    "level": 56,
-   "soon": true,
    "land": "Shadowfen",
    "requires": [
     "k06_the_unwritten_name"
    ],
    "summary": "The Ruined Temple kept the oldest books of the kingdom. Bring back the pages that can still be read.",
-   "objectives": [],
-   "rewards": {},
-   "more": "Leopold only needs one page. It tells how the first crown was given, and by whom, and it was torn out of every other copy."
+   "more": "Leopold only needs one page. It tells how the first crown was given, and by whom, and it was torn out of every other copy.",
+   "giver": "fen_scholar",
+   "objectives": [
+    {
+     "type": "pick",
+     "target": "temple_page",
+     "what": "Page from the old book",
+     "count": 5,
+     "label": "Gather the pages in the Ruined Temple",
+     "places": [
+      [
+       6792,
+       7240
+      ],
+      [
+       6696,
+       7336
+      ],
+      [
+       7096,
+       7304
+      ],
+      [
+       7176,
+       7384
+      ],
+      [
+       6872,
+       7400
+      ]
+     ],
+     "verb": "Pick up",
+     "picture": "res://assets/ui/icons/item/the_last_page.png",
+     "tall": 20
+    },
+    {
+     "type": "kill",
+     "target": "cursed_guardian",
+     "count": 1,
+     "label": "Defeat the Cursed Guardian"
+    }
+   ],
+   "rewards": {
+    "exp": 19660,
+    "gold": 1230,
+    "items": {
+     "scholars_elixir": 2,
+     "ancient_seal": 1
+    },
+    "attributes": {
+     "magic_attack": 4
+    }
+   },
+   "offer": [
+    "Careful! You are standing on a chapter. Leopold Finch, scholar. I had a tent, and a table, and an assistant. The swamp has them now. Not the assistant. He just left.",
+    "This temple kept the oldest books in the kingdom. One page in one of them tells how the first crown was given, and by whom. It has been cut out of every other copy. Every single one. I have checked four hundred.",
+    "The pages are floating about in there. I would get them myself, but there's a statue inside that has rather strong feelings about readers."
+   ],
+   "progress": "The Ruined Temple stands in the east of Shadowfen. The pages lie on the steps and in the forecourt. The Cursed Guardian stands to the south of it.",
+   "complete": [
+    "Give, give, give. Yes. Yes! Listen. \"And in the fifth year they gave the ring to the woman who had carried the most water. And she said, it is too heavy for me alone.\"",
+    "Do you see it? It says \"gave\". The crown wasn't won, and it wasn't inherited. It was given. And it went from one to the next. Somebody has gone to very great trouble so that nobody should read that word."
+   ]
   },
   "s06_knives_without_hands": {
    "name": "Knives without Hands",
-   "giver": "",
-   "from": "Rhosyn",
    "category": "Side",
    "level": 57,
-   "soon": true,
    "land": "Shadowfen",
    "requires": [
     "k06_the_unwritten_name"
    ],
    "summary": "Someone hides assassins in the swamp. Find their hideout before they find you.",
-   "objectives": [],
-   "rewards": {},
-   "more": "Their purses are full, and the coins are new. Rhosyn has seen that kind of coin before, on the table of a Bandit Captain."
+   "more": "Their purses are full, and the coins are new. Rhosyn has seen that kind of coin before, on the table of a Bandit Captain.",
+   "giver": "fen_guard_a",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "shadow_assassin",
+     "count": 6,
+     "label": "Defeat Shadow Assassins"
+    },
+    {
+     "type": "find",
+     "target": "hideout_table",
+     "count": 1,
+     "label": "Search the Shadow Hideout",
+     "x": 4184,
+     "y": 8632,
+     "title": "A Table in the Dark",
+     "text": [
+      "Seven knives lie on it in a row, all of them clean. Beside them stands a bag of new silver coins.",
+      "There is a drawing too, made by a good hand. It shows a face. It is yours. Under it stands: \"Not in the city. It must look like the swamp.\""
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 20300,
+    "gold": 1250,
+    "items": {
+     "quicksilver_elixir": 1,
+     "grand_health_potion": 3
+    },
+    "attributes": {
+     "agility": 2
+    }
+   },
+   "offer": [
+    "Stay behind the white posts. No, further. Good. Rhosyn, Fen Watch. We watch the fen. It mostly watches back.",
+    "We have lost two people, and it wasn't the dead who did it. The dead are loud. These wear black, and they leave no tracks, and they are paid. I found a purse. The coins were as bright as mirrors.",
+    "They have a hideout somewhere in the south-west, among the trees. Find it before they find you. I'm fairly sure that they are looking."
+   ],
+   "progress": "The Shadow Hideout lies in the far south-west of Shadowfen. The assassins vanish, and then they stand behind you, so do not stand still.",
+   "complete": [
+    "Your own face, on their table. That would spoil my appetite. And you walked in there and took it off them. Remind me not to play cards with you.",
+    "The coins are the same as the ones that the Bandit Captain had? Then somebody has a very long arm, and a very full purse. Take this along to your guild master. I don't want it in my hut."
+   ]
   },
   "s07_the_light_that_walks": {
    "name": "The Light That Walks",
-   "giver": "",
-   "from": "Ceridwen",
    "category": "Night",
    "level": 58,
-   "soon": true,
    "land": "Shadowfen",
    "requires": [
     "k06_the_unwritten_name"
    ],
    "summary": "A light goes through the fog at night, and whoever follows it does not come back. Follow it.",
-   "objectives": [],
-   "rewards": {},
-   "more": "It always stops before the temple. Something large stands there with its hands folded, and waits for someone who may pass."
+   "more": "It always stops before the temple. Something large stands there with its hands folded, and waits for someone who may pass.",
+   "giver": "fen_guard_b",
+   "objectives": [
+    {
+     "type": "find",
+     "target": "light_one",
+     "count": 1,
+     "label": "Follow the light through the fog, after dark",
+     "x": 5656,
+     "y": 6616,
+     "title": "The Light",
+     "text": [
+      "It hangs over the path, as high as a hand would hold it. When you come closer, it goes on. It waits for you at the next bend."
+     ],
+     "night": true
+    },
+    {
+     "type": "find",
+     "target": "light_two",
+     "count": 1,
+     "label": "Follow it past the marsh",
+     "x": 6120,
+     "y": 6776,
+     "title": "The Light",
+     "text": [
+      "It stops where the ground is firm, and it goes around where it is not. It isn't leading people astray. It is showing the way. They only never dared to follow it to the end."
+     ],
+     "night": true
+    },
+    {
+     "type": "find",
+     "target": "light_three",
+     "count": 1,
+     "label": "Follow it to the temple",
+     "x": 6712,
+     "y": 7000,
+     "title": "The Light",
+     "text": [
+      "Before the temple it stands still. Somebody large is there, made of stone, with folded hands. The light goes up to it and settles in its palms, like a bird.",
+      "Then it looks at you. It isn't a lamp. It is the last one who prayed here, and she has been showing people the way home for four hundred years. She says one word, and it sounds like \"finally\"."
+     ],
+     "night": true
+    }
+   ],
+   "rewards": {
+    "exp": 20960,
+    "gold": 1280,
+    "items": {
+     "scholars_elixir": 1,
+     "grand_mana_potion": 3
+    }
+   },
+   "offer": [
+    "Do you see it? There, behind the third post. Now it is gone. Ceridwen, Fen Watch. I hate this place, and I can't leave it. I have written that home as well.",
+    "A light walks through the fog at night. People follow it, and they don't come back. That's what they say. I have the names here. But I have looked into it, and nobody has ever found one of them dead.",
+    "I want to know where it goes. I tried it twice, and I turned around twice. Would you go on to the end?"
+   ],
+   "progress": "The light begins on the path south of the watch post, after dark. It goes past the Poisoned Marsh and on to the Ruined Temple.",
+   "complete": [
+    "It shows people the way out? But then. Then they didn't come back because they went home! They just went home! Eleven people, and nobody thought of writing to us!",
+    "I'm laughing. I haven't done that here before. It echoes rather badly."
+   ],
+   "ordered": true
   },
   "k13_what_the_swamp_kept": {
    "name": "What the Swamp Kept",
-   "giver": "",
-   "from": "Ser Aldwin Thorne",
    "category": "Main Story",
    "level": 59,
-   "soon": true,
    "land": "Shadowfen",
    "requires": [
     "k06_the_unwritten_name"
    ],
    "summary": "The old knight lost his four companions in this swamp. One of them is still there. Free her from Wraith Sanctuary.",
-   "objectives": [],
-   "rewards": {},
-   "more": "The Swamp Wraith wears a red cloak with a gold edge. Aldwin saw it once from far away. He could not go nearer. He asks you to do what he could not."
+   "more": "The Swamp Wraith wears a red cloak with a gold edge. Aldwin saw it once from far away. He could not go nearer. He asks you to do what he could not.",
+   "giver": "prisoner_knight",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "undead_knight",
+     "count": 5,
+     "label": "Defeat Undead Knights"
+    },
+    {
+     "type": "kill",
+     "target": "swamp_wraith",
+     "count": 1,
+     "label": "Free the Swamp Wraith"
+    },
+    {
+     "type": "find",
+     "target": "red_cloak",
+     "count": 1,
+     "label": "Pick up what is left in the ring of stones",
+     "x": 6504,
+     "y": 8648,
+     "title": "A Red Cloak",
+     "text": [
+      "It lies in the middle of the ring, dry and warm, as if somebody had just taken it off. The edge is gold.",
+      "For a moment a woman stands there, in the armour of the queen's guard. She looks at your face for a long time. Then she lifts her hand to her forehead, as soldiers do.",
+      "\"The child is through,\" says Captain Brenna. \"I can go off duty.\" And then there is only fog, and it is getting lighter."
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 29950,
+    "gold": 2360,
+    "items": {
+     "wraith_essence": 2,
+     "phoenix_feather": 1,
+     "grand_mana_potion": 4
+    },
+    "attributes": {
+     "magic_attack": 10,
+     "magic_defense": 8
+    }
+   },
+   "offer": [
+    "The keeper of this house has the best beer that I ever drank. It may be the first one, too, I have forgotten. Sit with me. I have to ask you something, and I am ashamed of it.",
+    "There were five of us. Berrick, Joss, Merrin, Brenna and I. They went on into the swamp with Mira, and I stayed at the gate. Three of them have a grave. Brenna has none.",
+    "Something walks at Wraith Sanctuary, in a red cloak with a gold edge. The queen gave her that cloak. I went there when you got me out. I saw it from far away, and I could not go any nearer. She was my captain. Please. Do what I could not."
+   ],
+   "progress": "Wraith Sanctuary is a ring of stones in the far south of Shadowfen. Undead Knights stand around it. The Wraith floats out of reach and comes back, so wait for her.",
+   "complete": [
+    "That is it. That is hers. She would have shouted at me for crying on it.",
+    "\"The child is through.\" She stood in that water for twenty years, because nobody had told her. And you told her. You only had to stand there.",
+    "I am an old man, and I have no lord any more. But I have one oath left, and it was made to you, when you were as long as my arm. If you go on, I'll come along. Slowly. With a stick."
+   ],
+   "ordered": true
   },
   "a01_water_for_the_ash_camp": {
    "name": "Water for the Ash Camp",
-   "giver": "",
-   "from": "Dagna",
    "category": "Side",
    "level": 60,
-   "soon": true,
    "land": "The Scorchlands",
    "requires": [
     "k13_what_the_swamp_kept"
    ],
    "summary": "The wells of the Ash Camp are dry. Bring water through the Ashen Valley before it boils.",
-   "objectives": [],
-   "rewards": {},
-   "more": "Dagna drinks last. She has drunk last for so long that nobody notices any more, except for the cook."
+   "more": "Dagna drinks last. She has drunk last for so long that nobody notices any more, except for the cook.",
+   "giver": "ash_guard_a",
+   "objectives": [
+    {
+     "type": "pick",
+     "target": "water_jar",
+     "what": "Jar of Water",
+     "count": 4,
+     "label": "Fill a jar at each of the four wells around Valedorn",
+     "places": [
+      [
+       4968,
+       3496
+      ],
+      [
+       5160,
+       5992
+      ],
+      [
+       6120,
+       5960
+      ],
+      [
+       6936,
+       5128
+      ]
+     ],
+     "verb": "Draw water",
+     "picture": ""
+    },
+    {
+     "type": "kill",
+     "target": "ember_slime",
+     "count": 8,
+     "label": "Defeat the Ember Slimes that drink the wells dry"
+    }
+   ],
+   "rewards": {
+    "exp": 22310,
+    "gold": 1320,
+    "items": {
+     "ember_skewer": 3,
+     "grand_health_potion": 3
+    },
+    "attributes": {
+     "vitality": 2
+    }
+   },
+   "offer": [
+    "Water? No, I'm fine. Give it to him. No, really, I drink last. I always do. I'm not thirsty.",
+    "Our wells are empty. The slimes sit in them, glowing, and they drink until there's only steam. Forty people, and two barrels left.",
+    "There are four wells around the city, one on each side. If you could fill a jar at each of them. I'd go myself, but then nobody would be standing here."
+   ],
+   "progress": "The four wells stand outside the walls of Valedorn: one north of it, one east of it and two in the south. The Ember Slimes sit in the valleys on both sides of the camp.",
+   "complete": [
+    "Four full jars. Line up! Cups! No pushing! The little one first. Then the cook. Then.",
+    "What is that? For me? But I. Fine. Fine, I'm drinking. Is everybody looking? Oh. Oh, that is good. I had forgotten that it tastes of something."
+   ]
   },
   "a02_steel_from_the_fire": {
    "name": "Steel from the Fire",
-   "giver": "",
-   "from": "Corwin Slag",
    "category": "Side",
    "level": 61,
-   "soon": true,
    "land": "The Scorchlands",
    "requires": [
     "k13_what_the_swamp_kept"
    ],
    "summary": "The best iron in the kingdom lies in the Fire Caverns, and it is still hot. Bring some to Corwin.",
-   "objectives": [],
-   "rewards": {},
-   "more": "He says that ordinary steel is only tired iron. He says it very loudly, because of his ears."
+   "more": "He says that ordinary steel is only tired iron. He says it very loudly, because of his ears.",
+   "giver": "ash_smith",
+   "objectives": [
+    {
+     "type": "pick",
+     "target": "hot_iron",
+     "what": "Piece of hot iron",
+     "count": 5,
+     "label": "Break hot iron out of the Fire Caverns",
+     "places": [
+      [
+       4248,
+       2232
+      ],
+      [
+       4424,
+       2312
+      ],
+      [
+       4600,
+       2216
+      ],
+      [
+       4088,
+       2392
+      ],
+      [
+       4504,
+       2392
+      ]
+     ],
+     "verb": "Break off",
+     "picture": "res://assets/environments/kingdom/props/ore_mythril.png",
+     "tall": 24
+    },
+    {
+     "type": "gather",
+     "target": "ember_core",
+     "count": 4,
+     "label": "Bring Ember Cores"
+    }
+   ],
+   "rewards": {
+    "exp": 23000,
+    "gold": 1340,
+    "items": {
+     "lava_stone": 2,
+     "elixir_of_wrath": 1
+    }
+   },
+   "offer": [
+    "WHAT? Oh. HELLO! You have to speak up, it's the hammer. Corwin! Slag! Smith!",
+    "Ordinary steel is only TIRED IRON! It has cooled down and it has given up! In the Fire Caverns there's iron that has never been cold. I want some. Five pieces. While they're still awake!",
+    "And four of those hearts from the slimes. They keep it warm on the way. Don't put them in your pocket. The last one put them in his pocket. HE'S FINE! He walks a bit oddly."
+   ],
+   "progress": "The Fire Caverns are in the west of the Scorchlands. The iron glows in the rock there. The slimes carry Ember Cores.",
+   "complete": [
+    "LOOK at that! It's still humming! Do you hear it? No? I don't either! I feel it in my teeth!",
+    "I'll make spear points. Forty of them. My colleague in the city would say that it can't be done. Halvard! Hah! Greet him from me. Tell him that I'm RIGHT!"
+   ],
+   "consume": true
   },
   "a03_burning_paws": {
    "name": "Burning Paws",
-   "giver": "",
-   "from": "Hervor",
    "category": "Side",
    "level": 62,
-   "soon": true,
    "land": "The Scorchlands",
    "requires": [
     "k13_what_the_swamp_kept"
    ],
    "summary": "Fire Wolves circle the camp every evening, a little closer each time. Break the circle.",
-   "objectives": [],
-   "rewards": {},
-   "more": "Hervor has given all of them names. It makes it harder, she says, but it seems only fair."
+   "more": "Hervor has given all of them names. It makes it harder, she says, but it seems only fair.",
+   "giver": "ash_guard_b",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "fire_wolf",
+     "count": 9,
+     "label": "Defeat Fire Wolves"
+    },
+    {
+     "type": "kill",
+     "target": "old_cinder",
+     "count": 1,
+     "label": "Defeat Old Cinder, who leads them"
+    }
+   ],
+   "rewards": {
+    "exp": 23700,
+    "gold": 1360,
+    "items": {
+     "flame_pelt": 2,
+     "ember_skewer": 2
+    }
+   },
+   "offer": [
+    "That one is Sparky. The one with the torn ear is Duchess. And that is Old Cinder, right at the back. She's the one who thinks.",
+    "They run a ring around us every evening, and every evening it's a bit smaller. I've measured it. On Thursday they will be in the kitchen.",
+    "I gave them names. It makes it harder, but it seems only fair. If you break the ring, then start with the others. Cinder won't run until she has seen all of it."
+   ],
+   "progress": "The Fire Wolves run north of the camp and west of it, by the Fire Caverns. Old Cinder leads them. She is larger than the others, and she waits on the old road to the north-west.",
+   "complete": [
+    "All of them? Duchess too? Hm. Well. It had to be.",
+    "I went out this morning to look, and there was a small one sitting by the fence. It isn't even hot yet, only warm. I've called it Biscuit. Don't tell the captain."
+   ],
+   "spawns": [
+    {
+     "enemy": "fire_wolf",
+     "tag": "old_cinder",
+     "name": "Old Cinder",
+     "level": [
+      63,
+      63
+     ],
+     "rect": [
+      5950,
+      1880,
+      460,
+      260
+     ],
+     "count": 1,
+     "scale": 1.35,
+     "unique": true
+    }
+   ]
   },
   "a04_the_men_who_stayed": {
    "name": "The Men Who Stayed",
-   "giver": "",
-   "from": "Captain Brandt",
    "category": "Side",
    "level": 63,
-   "soon": true,
    "land": "The Scorchlands",
    "requires": [
     "k13_what_the_swamp_kept"
    ],
    "summary": "The Ashen Bandits were soldiers of the king. Find out why they stayed behind, and who told them to.",
-   "objectives": [],
-   "rewards": {},
-   "more": "Captain Brandt used to share a tent with their leader. He has the other half of a coin that they once broke in two."
+   "more": "Captain Brandt used to share a tent with their leader. He has the other half of a coin that they once broke in two.",
+   "giver": "ash_captain",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "ashen_bandit",
+     "count": 7,
+     "label": "Defeat Ashen Bandits"
+    },
+    {
+     "type": "gather",
+     "target": "ashen_mask",
+     "count": 4,
+     "label": "Bring Ashen Masks"
+    },
+    {
+     "type": "find",
+     "target": "half_coin",
+     "count": 1,
+     "label": "Search the Ruined Fortress",
+     "x": 7304,
+     "y": 2264,
+     "title": "Half a Coin",
+     "text": [
+      "It hangs on a nail, over a camp bed that has been made very neatly. Under it lies an order, with the seal of the king's offices.",
+      "\"The garrison will hold the fortress until it is relieved.\" It is ten years old. Nobody ever came to relieve them. Somebody has written on the back: \"The mountain at least answers when one prays to it.\""
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 24410,
+    "gold": 1390,
+    "items": {
+     "ashen_mask": 1,
+     "grand_health_potion": 4
+    },
+    "attributes": {
+     "defense": 4
+    }
+   },
+   "offer": [
+    "Close the flap, the ash gets in. Brandt, I command this camp. Somebody has to.",
+    "The men up there with the masks were my regiment. We shared tents. Their captain and I broke a coin in two once, for luck. Then I was called back, and he was told to stay. I have the other half here.",
+    "I have to fight them, and I don't know why. Go to the Ruined Fortress. Find out who told them to stay."
+   ],
+   "progress": "The Ruined Fortress lies in the east of the Scorchlands. The Ashen Bandits hold it, and they have more camps to the north.",
+   "complete": [
+    "\"Until it is relieved.\" I asked, you know. I asked every spring. I was told that they had all gone home.",
+    "This isn't the king's hand. He writes like a hen. This is lovely writing. Somebody left two hundred men on a burning hill, so that nobody would be there to ask who had lit it.",
+    "The two halves fit. Look. After ten years. Put them in the guild's box, with the rest of it."
+   ],
+   "consume": true
   },
   "a05_a_fire_that_is_not_red": {
    "name": "A Fire That Is Not Red",
-   "giver": "",
-   "from": "The Grey Wanderer",
    "category": "Night",
    "level": 64,
-   "soon": true,
    "land": "The Scorchlands",
    "requires": [
     "k13_what_the_swamp_kept"
    ],
    "summary": "Somewhere in the Scorchlands a blue fire burns, but only at night. Warm your hands on it.",
-   "objectives": [],
-   "rewards": {},
-   "more": "The Wanderer says that it remembers people. He did not say whether that was good."
+   "more": "The Wanderer says that it remembers people. He did not say whether that was good.",
+   "giver": "ash_wanderer",
+   "objectives": [
+    {
+     "type": "find",
+     "target": "blue_fire",
+     "count": 1,
+     "label": "Warm your hands on the blue fire, after dark",
+     "x": 4616,
+     "y": 1560,
+     "title": "A Blue Fire",
+     "text": [
+      "It makes no sound, and it burns on bare stone. It isn't hot. It is as warm as a kitchen.",
+      "In the flames a young man in the king's armour stands before a village. He holds a torch, and an order. He looks at the houses for a very long time. There is a crown on the seal, and it is hundreds of years old.",
+      "Then the fire remembers you. A child in a blue blanket, on somebody's arm. Somebody is singing. The young man looks up, as if he could hear it too, and he lets the torch sink. Only for a moment."
+     ],
+     "night": true,
+     "verb": "Warm your hands"
+    },
+    {
+     "type": "talk",
+     "target": "ash_wanderer",
+     "count": 1,
+     "label": "Tell the Wanderer what you saw",
+     "text": [
+      "So it has shown you. It doesn't show that to many. Most people see their dinner.",
+      "I was there. I was the one who brought the order. A young rider, very proud of his horse. I gave it to the captain, and he read it, and he looked at me. I said: it's the king's will. That's all I ever said to him.",
+      "I have walked around this mountain ever since. I don't know how long. It is a warm place. One could call it a punishment, if there were anybody here to give it."
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 25130,
+    "gold": 1410,
+    "items": {
+     "flame_crystal": 1,
+     "ironblood_elixir": 1,
+     "grand_mana_potion": 3
+    }
+   },
+   "offer": [
+    "You have cold hands. In a place like this. That's a gift.",
+    "Somewhere up there a blue fire burns, but only at night. I have seen it four times. It is not from below. It is from before.",
+    "It remembers people. Sit down by it for a while. And then come back, and tell me if I am in it."
+   ],
+   "progress": "The blue fire burns in the hills in the west of the Scorchlands, north of the Fire Caverns. You can only see it after dark.",
+   "complete": [
+    "He let the torch sink? Even if it was only for a moment? You're sure?",
+    "Then he's still in there. Under all that iron. You will have to go up to him, I think. When you do, don't call him tyrant. He was called Corbin. He had a little sister."
+   ],
+   "ordered": true
   },
   "k07_five_banners": {
    "name": "Five Banners",
-   "giver": "",
-   "from": "the elder of each land",
    "category": "Royal",
    "level": 65,
-   "soon": true,
    "land": "The Scorchlands",
    "requires": [
     "k13_what_the_swamp_kept"
    ],
    "summary": "A name alone is worth nothing. Win the trust of the people in every land around the kingdom.",
-   "objectives": [],
-   "rewards": {},
-   "more": "Wheat fields, mountain mines, black swamp, burning hills and the ruins behind them: each land has its own people, its own trouble, and its own reason not to trust a crown. Carry their water, their wood and their wounded."
+   "more": "Wheat fields, mountain mines, black swamp, burning hills and the ruins behind them: each land has its own people, its own trouble, and its own reason not to trust a crown. Carry their water, their wood and their wounded.",
+   "giver": "prisoner_knight",
+   "objectives": [
+    {
+     "type": "talk",
+     "target": "fields_farmer",
+     "count": 1,
+     "label": "Ask Oswin Barley, of the Royal Fields",
+     "text": [
+      "You want what? A piece of cloth? With our sign on it? For somebody who might be king or queen?",
+      "I'll tell you what I know. A crown never came to say thank you. You did. And you ate three pieces of cake. Here, take my good scarf. It has wheat on it, my wife sewed that."
+     ]
+    },
+    {
+     "type": "talk",
+     "target": "oreham_old",
+     "count": 1,
+     "label": "Ask Grandfather Torvald, of Ironridge",
+     "text": [
+      "I don't trust crowns. A crown told us that cheese was a waste of money. Look where that got us.",
+      "But you went and listened at the rock, at night, because an old man asked you to. No king has ever done that. So take this. It's from the first shift. There's a lamp on it."
+     ]
+    },
+    {
+     "type": "talk",
+     "target": "fen_witch",
+     "count": 1,
+     "label": "Ask Old Nan Tarn, of Shadowfen",
+     "text": [
+      "A crown was never good for the swamp. The last one drowned a temple, because it didn't like the seats.",
+      "But somebody told Brenna that she could go home. The water is clearer since then, did you see that? You can see your feet. Here, a ribbon. It was white once. It means: safe path."
+     ]
+    },
+    {
+     "type": "talk",
+     "target": "ash_captain",
+     "count": 1,
+     "label": "Ask Captain Brandt, of the Scorchlands",
+     "text": [
+      "My men stand in line when you come. I never ordered that. They even wash.",
+      "They would follow you up that mountain. I want you to know that before you ask them. Take the flag of the old regiment. It is burnt at one corner. So are we."
+     ]
+    },
+    {
+     "type": "talk",
+     "target": "crown_scholar",
+     "count": 1,
+     "label": "Ask Dame Ysolde, of the Crownlands",
+     "text": [
+      "Five banners. Do you know that this is how it was done, in the beginning? Somebody walked from land to land, and asked. Nobody has asked since.",
+      "Nobody lives here any more but me, and one sentry, and a voice. So I'll have to speak for all of them. Here. It was the cloth on the round table. Bring it back clean."
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 35800,
+    "gold": 2600,
+    "items": {
+     "emberheart_amulet": 1,
+     "royal_health_potion": 2
+    },
+    "attributes": {
+     "hp": 80,
+     "magic_defense": 8,
+     "defense": 8
+    }
+   },
+   "offer": [
+    "I have been thinking, and at my age that takes a while. You know your name now. But a name alone is worth nothing. Vane has a name too, and a very old one.",
+    "If you walk into that throne room and say that you are the heir, then it is your word against his. But if five lands stand behind you, then it is a different room.",
+    "Go to them, and ask. Don't promise them anything. Each has its own trouble, and each has a good reason not to trust a crown. Bring me five pieces of cloth, and my old hands will sew them together. Nobody in the guard could sew like I did."
+   ],
+   "progress": "Oswin is at Golden Acres, Torvald in Oreham, Old Nan at her hut in Shadowfen, Captain Brandt in the Ash Camp, and Dame Ysolde in the ruins in the south-east. A Scroll of Return does not help here, it leads home.",
+   "complete": [
+    "Wheat, a lamp, a white ribbon, a burnt flag, and a tablecloth. That is the best banner that I ever saw. It looks terrible.",
+    "They didn't give you this because of your mother. Either of them. You carried their water, and you found their husbands, and you ate their cake. Remember that, when somebody tells you that it is in your blood.",
+    "There is one thing left in the north. Captain Brandt will know. The mountain is waking up, and it is coming this way."
+   ]
   },
   "a06_the_heart_of_a_golem": {
    "name": "The Heart of a Golem",
-   "giver": "",
-   "from": "Halvard Stonehand",
    "category": "Side",
    "level": 66,
-   "soon": true,
    "land": "The Scorchlands",
    "requires": [
     "k07_five_banners"
    ],
    "summary": "The Great Forge has gone cold. Only the heart of a Lava Golem is hot enough to light it again.",
-   "objectives": [],
-   "rewards": {},
-   "more": "Halvard has the tongs ready. They are as long as a bed. He asks you to walk quickly on the way back."
+   "more": "Halvard has the tongs ready. They are as long as a bed. He asks you to walk quickly on the way back.",
+   "giver": "master_smith",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "lava_golem",
+     "count": 4,
+     "label": "Defeat Lava Golems"
+    },
+    {
+     "type": "gather",
+     "target": "lava_stone",
+     "count": 3,
+     "label": "Bring Lava Stones"
+    }
+   ],
+   "rewards": {
+    "exp": 26600,
+    "gold": 1450,
+    "items": {
+     "mythril_ore": 3,
+     "royal_health_potion": 1,
+     "stoneskin_elixir": 1
+    },
+    "attributes": {
+     "attack": 4,
+     "magic_attack": 4
+    }
+   },
+   "offer": [
+    "Feel that. Go on, put your hand on it. That is the Great Forge, and it's cold. My grandfather lit it. It has never been cold. I don't know where to look.",
+    "Wood won't do it, and coal won't do it. It wants a heart that was alive. The golems up in the Scorchlands have one, black as glass and hot as sin.",
+    "Three stones, and quickly, before they cool down. I have the tongs ready. They're as long as a bed. And if you meet a deaf fool called Corwin up there, then don't tell him that it went out."
+   ],
+   "progress": "The Lava Golems stand in the north and the east of the Scorchlands. They are slow, and they leave fire behind them. Do not follow them into it.",
+   "complete": [
+    "Stand back. Further. In with it, and. HA! Look at that! It's singing! That's an A! Grandfather always said that it was an A!",
+    "He knew it already? Corwin? He sent you to tell me that he's right? He was my best pupil, you know. I shouted at him for eleven years. That's why he can't hear. Here, take this, and tell him. Tell him that he was right."
+   ],
+   "consume": true
   },
   "a07_the_battlefield_wakes": {
    "name": "The Battlefield Wakes",
-   "giver": "",
-   "from": "Captain Brandt",
    "category": "Night",
    "level": 67,
-   "soon": true,
    "land": "The Scorchlands",
    "requires": [
     "k07_five_banners"
    ],
    "summary": "Once a year the old battle is fought again, by those who lost it. Hold the hill until morning.",
-   "objectives": [],
-   "rewards": {},
-   "more": "Out of the smoke comes the Flame Demon, which burned both armies in one hour. It has never understood why they stopped."
+   "more": "Out of the smoke comes the Flame Demon, which burned both armies in one hour. It has never understood why they stopped.",
+   "giver": "ash_captain",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "battle_ghost",
+     "count": 10,
+     "label": "Hold the hill against the Fallen Soldiers, after dark",
+     "night": true
+    },
+    {
+     "type": "kill",
+     "target": "flame_demon",
+     "count": 1,
+     "label": "Defeat the Flame Demon"
+    }
+   ],
+   "rewards": {
+    "exp": 27350,
+    "gold": 1470,
+    "items": {
+     "demon_core": 1,
+     "royal_mana_potion": 2,
+     "elixir_of_wrath": 1
+    }
+   },
+   "offer": [
+    "Tonight is the night. The men have already moved their beds. Once a year the old battle is fought again, over there on the hill, by the ones who lost it.",
+    "Two armies stood there. Then somebody opened a door that should have stayed shut, and the Flame Demon came through it, and burned them both in one hour. It has never understood why they stopped.",
+    "If nobody holds the hill, then they march down here. They don't mean any harm. They are only looking for their camp, and this is it. Hold it until they're tired. And shut that door, if you can."
+   ],
+   "progress": "The Demon Battlefield lies north of the camp, below the great gate of fire. The Fallen Soldiers rise after dark. The Flame Demon stands before the gate.",
+   "complete": [
+    "It's quiet. I have been here for eleven years, and I have never heard that. You can hear the camp fire. It crackles. I didn't know that ours did that.",
+    "They saluted, did they? Both sides? Then somebody should have told them long ago. Good. Good. I'm going to bed. In my own tent. I may even take my boots off."
+   ],
+   "spawns": [
+    {
+     "enemy": "undead_knight",
+     "tag": "battle_ghost",
+     "name": "Fallen Soldier",
+     "level": [
+      66,
+      67
+     ],
+     "rect": [
+      6020,
+      1280,
+      640,
+      260
+     ],
+     "count": 10,
+     "night": true,
+     "tint": [
+      1.15,
+      0.85,
+      0.7
+     ]
+    }
+   ]
   },
   "k14_the_tyrants_throne": {
    "name": "The Tyrant's Throne",
-   "giver": "",
-   "from": "Captain Brandt",
    "category": "Guild",
    "level": 69,
-   "soon": true,
    "land": "The Scorchlands",
    "requires": [
     "k07_five_banners"
    ],
    "summary": "The mountain has a king of its own. Climb to his throne, and end the Flame Tyrant.",
-   "objectives": [],
-   "rewards": {},
-   "more": "He was called up from below by somebody who wanted the north gate to burn. The one who called him has very clean hands."
+   "more": "He was called up from below by somebody who wanted the north gate to burn. The one who called him has very clean hands.",
+   "giver": "ash_captain",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "infernal_knight",
+     "count": 4,
+     "label": "Defeat Infernal Knights"
+    },
+    {
+     "type": "kill",
+     "target": "flame_tyrant",
+     "count": 1,
+     "label": "End the Flame Tyrant"
+    },
+    {
+     "type": "find",
+     "target": "summoning_table",
+     "count": 1,
+     "label": "Look at what lies before the throne",
+     "x": 5496,
+     "y": 472,
+     "title": "Before the Throne",
+     "text": [
+      "The armour is empty now. For a moment a young man sat in it. He looked at his hands, and he said: \"Is it out?\" And then he was gone.",
+      "At the foot of the throne stands a small folding table, such as gentlemen take along on journeys. On it there are a pen, an inkwell, and a circle drawn on fine paper.",
+      "\"Come down when I call,\" it says. \"Begin with the north gate. Spare the east wing, I have my rooms there.\" A ring with a seal lies on it, so that the wind won't take the page. The name on the ring is Vane."
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 39990,
+    "gold": 2760,
+    "items": {
+     "hands_of_the_maker": 1,
+     "royal_health_potion": 2,
+     "royal_mana_potion": 2
+    },
+    "attributes": {
+     "magic_attack": 12,
+     "attack": 12,
+     "hp": 80
+    }
+   },
+   "offer": [
+    "Every evening we put in a stake where the fire stands. Every morning it's black. Here are the numbers. In nineteen days it will be at the north gate.",
+    "It isn't a wild fire. It has a king of its own, up on that mountain. The Flame Tyrant. He was asleep for four hundred years. Somebody went up there and called him, by name.",
+    "I can hold the camp for as long as you need. I can't take my men up there. I would, and they would, and not one of them would come back. But you. I've seen you eat with trolls' blood in your hair."
+   ],
+   "progress": "The Flame Tyrant's Throne stands at the top of the Scorchlands, behind the Infernal Knights. He calls fire down on the place where you stand, so do not stand anywhere for long.",
+   "complete": [
+    "The stake was still white this morning. I took it to show the men. We've planted it in front of the kitchen.",
+    "A folding table. He sat up there, with a pen, and he ordered a fire like other people order curtains. And spared his own rooms! I've met many bad men. Most of them at least got their hands dirty.",
+    "That ring is the proof. The letter, the wax, the order, and now a name. But he won't fall over a ring. He'll say that it was stolen. You need the one thing that he can't talk away. The old knight says that it lies in the south, behind a purple gate."
+   ],
+   "ordered": true
   },
   "c01_the_last_sentrys_watch": {
    "name": "The Last Sentry's Watch",
-   "giver": "",
-   "from": "The Last Sentry",
    "category": "Side",
    "level": 70,
-   "soon": true,
    "land": "Forgotten Crownlands",
    "requires": [
     "k14_the_tyrants_throne"
    ],
    "summary": "He has guarded the old gate since before the city was built. Take over his watch for one night.",
-   "objectives": [],
-   "rewards": {},
-   "more": "He does not remember what he guards. He only remembers that he said yes when he was asked."
+   "more": "He does not remember what he guards. He only remembers that he said yes when he was asked.",
+   "giver": "crown_guard",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "night_marcher",
+     "count": 8,
+     "label": "Keep the watch at the old gate, after dark",
+     "night": true
+    },
+    {
+     "type": "talk",
+     "target": "crown_guard",
+     "count": 1,
+     "label": "Report to the Last Sentry",
+     "text": [
+      "Eight of them? And you didn't leave your post? Not even once? Not even when it rained?",
+      "I slept. I had forgotten how that goes. One closes one's eyes, and then one has been somewhere. I dreamed of what I am guarding. It was a table, and it was round, and there was a place free at it."
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 29670,
+    "gold": 1540,
+    "items": {
+     "ancient_shard": 2,
+     "royal_health_potion": 2
+    },
+    "attributes": {
+     "defense": 4,
+     "vitality": 2
+    }
+   },
+   "offer": [
+    "Halt. Who goes there? No, don't answer. I only like to say it.",
+    "I guard this gate. I have done it since before the city was built. I have forgotten what is behind it. I only know that somebody asked me: will you? And I said yes.",
+    "I am tired. I have never said that before. Would you stand here for one night? You need not do anything. Only what comes along the road at night must not go through."
+   ],
+   "progress": "The Last Sentry stands at the old gate in the north of the Crownlands. Corrupted Knights march along the road after dark. Beat them, and then report to him.",
+   "complete": [
+    "Your watch is over. Thank you. That is what one says. Nobody ever said it to me, so I wasn't sure.",
+    "I think that I know now what I am waiting for. I'm not guarding a gate. I'm keeping it open."
+   ],
+   "ordered": true,
+   "spawns": [
+    {
+     "enemy": "corrupted_knight",
+     "tag": "night_marcher",
+     "name": "Night Marcher",
+     "level": [
+      70,
+      71
+     ],
+     "rect": [
+      9560,
+      6780,
+      560,
+      240
+     ],
+     "count": 8,
+     "night": true,
+     "tint": [
+      0.7,
+      0.72,
+      0.95
+     ]
+    }
+   ]
   },
   "c02_what_the_statues_guard": {
    "name": "What the Statues Guard",
-   "giver": "",
-   "from": "Dame Ysolde Marchmain",
    "category": "Side",
    "level": 71,
-   "soon": true,
    "land": "Forgotten Crownlands",
    "requires": [
     "k14_the_tyrants_throne"
    ],
    "summary": "The Ancient Guardians only wake for somebody they think worthy. Or for somebody they do not. Find out which.",
-   "objectives": [],
-   "rewards": {},
-   "more": "Dame Ysolde has walked past them for twenty years. They have never so much as blinked. She tries not to take it to heart."
+   "more": "Dame Ysolde has walked past them for twenty years. They have never so much as blinked. She tries not to take it to heart.",
+   "giver": "crown_scholar",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "ancient_guardian",
+     "count": 4,
+     "label": "Wake and defeat Ancient Guardians"
+    },
+    {
+     "type": "pick",
+     "target": "rubbing",
+     "what": "Rubbing",
+     "count": 5,
+     "label": "Rub the signs off the five old arches",
+     "places": [
+      [
+       8968,
+       6392
+      ],
+      [
+       9304,
+       6376
+      ],
+      [
+       9720,
+       6904
+      ],
+      [
+       10008,
+       7112
+      ],
+      [
+       9928,
+       7928
+      ]
+     ],
+     "verb": "Rub",
+     "picture": ""
+    }
+   ],
+   "rewards": {
+    "exp": 30460,
+    "gold": 1560,
+    "items": {
+     "ancient_shard": 2,
+     "scholars_elixir": 2
+    },
+    "attributes": {
+     "magic_attack": 6
+    }
+   },
+   "offer": [
+    "Twenty years I have walked past those guardians. I have bowed, I have shouted, I have read poems to them. Not a blink. I try not to take it to heart.",
+    "And then you come over the hill, and one of them turns its head. I saw it! It creaked! They only wake for somebody they think worthy. Or for somebody they don't. I should like to know which.",
+    "Fight them, if they wish it. And on five of the old arches there are signs. Here is paper, and coal. Put the one on the other, and rub. You have done that as a child, surely."
+   ],
+   "progress": "The Ancient Guardians stand in the north-west and the east of the Crownlands. The five arches lie along the old road between them.",
+   "complete": [
+    "Let me put them side by side. A wheat ear, a hammer, a reed, a flame. And this one. An open hand. That is us. That was us, the people here.",
+    "Then they weren't guarding the king at all. They were guarding the ring. They test whoever comes, and then they let them through. And you beat them, and they bowed? They never bowed to me. I'm not hurt. I'm making a note of it."
+   ]
   },
   "k15_the_purple_gate": {
    "name": "The Purple Gate",
-   "giver": "",
-   "from": "Ser Aldwin Thorne",
    "category": "Main Story",
    "level": 72,
-   "soon": true,
    "land": "Forgotten Crownlands",
    "requires": [
     "k14_the_tyrants_throne"
    ],
    "summary": "The way to the Corrupted Castle is shut with a purple light. It opens for one family only.",
-   "objectives": [],
-   "rewards": {},
-   "more": "Aldwin holds his lantern high, and does not say anything. He only steps aside, so that you stand before the gate alone."
+   "more": "Aldwin holds his lantern high, and does not say anything. He only steps aside, so that you stand before the gate alone.",
+   "giver": "prisoner_knight",
+   "objectives": [
+    {
+     "type": "find",
+     "target": "purple_gate",
+     "count": 1,
+     "label": "Stand before the Purple Gate",
+     "x": 11064,
+     "y": 7288,
+     "title": "The Purple Gate",
+     "text": [
+      "The light stands in the doorway like water. It hums. Ser Aldwin has gone back three steps, and he holds his lantern high, and he says nothing.",
+      "You put out your hand. It is cold, and then it isn't. The light looks for something in you, and finds it, and draws back like a curtain.",
+      "But it doesn't close again behind you. Aldwin sees it too. \"It should shut,\" he says. \"It opens for one family, and it shuts behind them.\" It stays open. As if it had only waited for somebody who would not mind."
+     ],
+     "verb": "Reach out"
+    },
+    {
+     "type": "kill",
+     "target": "corrupted_knight",
+     "count": 8,
+     "label": "Free the castle from Corrupted Knights"
+    },
+    {
+     "type": "talk",
+     "target": "crown_ghost",
+     "count": 1,
+     "label": "Speak to the voice in the ruins",
+     "text": [
+      "Somebody has opened a window. I can feel it. Who are you? No. Wait. Don't tell me, or he'll take it away.",
+      "He is below. The first one who kept it. He took the ring off the table, and he made it into a crown, and he took all of our names, so that only his was left. Then he went down there with it, so that nobody could ask for it back.",
+      "He's still wearing it. It must be so heavy by now."
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 43290,
+    "gold": 2880,
+    "items": {
+     "ring_of_the_last_queen": 1,
+     "royal_mana_potion": 3
+    },
+    "attributes": {
+     "magic_attack": 12,
+     "mp": 80
+    }
+   },
+   "offer": [
+    "I have walked here with my stick, and it took me nine days, and I have enjoyed every step. Good evening. This is the old land. The first castle stands down there.",
+    "The kings of Valedorn say that they have the first crown in their treasury. It's a cushion, the girl says. I believe her. The real one was hidden here, by the first king, behind a purple light.",
+    "The light opens for one family only. No king has tried it for a hundred years. I think that they were afraid it would stay shut. I'll hold the lantern. You go."
+   ],
+   "progress": "The Corrupted Castle lies in the far east of the Crownlands. The Purple Gate is its door. Corrupted Knights march in front of it. The Pale Voice drifts about the ruins near by.",
+   "complete": [
+    "It stayed open. I saw it with my own eyes. In four hundred years it has not done that for anybody.",
+    "So the king who hid it is still down there, and still has it on his head. That's the proof that we need. Whoever brings the first crown back to Valedorn needs no ring and no letter.",
+    "But let Dame Ysolde read you the old stones first. One should know what a thing is before one picks it up."
+   ],
+   "ordered": true
   },
   "c03_a_song_for_the_fallen": {
    "name": "A Song for the Fallen",
-   "giver": "",
-   "from": "Lark Merriweather",
    "category": "Side",
    "level": 73,
-   "soon": true,
    "land": "Forgotten Crownlands",
    "requires": [
     "k15_the_purple_gate"
    ],
    "summary": "The song about the Ancient Battlefield has lost its last verse. Find it where it was sung for the last time.",
-   "objectives": [],
-   "rewards": {},
-   "more": "Lark has written eleven endings of his own. They are all quite good, and none of them is true."
+   "more": "Lark has written eleven endings of his own. They are all quite good, and none of them is true.",
+   "giver": "city_bard",
+   "objectives": [
+    {
+     "type": "pick",
+     "target": "verse",
+     "what": "Line of the song",
+     "count": 5,
+     "label": "Find the lines of the last verse on the Ancient Battlefield",
+     "places": [
+      [
+       8600,
+       7224
+      ],
+      [
+       8760,
+       7224
+      ],
+      [
+       8952,
+       7144
+      ],
+      [
+       9176,
+       7112
+      ],
+      [
+       9336,
+       7064
+      ]
+     ],
+     "verb": "Read",
+     "picture": ""
+    },
+    {
+     "type": "kill",
+     "target": "corrupted_knight",
+     "count": 6,
+     "label": "Defeat Corrupted Knights"
+    }
+   ],
+   "rewards": {
+    "exp": 32080,
+    "gold": 1610,
+    "items": {
+     "royal_mana_potion": 2,
+     "lucky_coin": 1
+    },
+    "attributes": {
+     "magic_attack": 4
+    }
+   },
+   "offer": [
+    "There you are! My favourite verse! You look awful. That is wonderful, stay like that.",
+    "I need help. There is a song about the Ancient Battlefield, and everybody knows it, and nobody knows how it ends. I've written eleven endings. They're all quite good. In one of them there's a swan.",
+    "But none of them is true. They say that the last verse was scratched into the shields and stones there, one line on each, by somebody who knew that they wouldn't get to sing it. Could you?"
+   ],
+   "progress": "The Ancient Battlefield is in the west of the Crownlands. The lines are scratched into the heaps of weapons there. Corrupted Knights still march across it.",
+   "complete": [
+    "Read it to me. Slowly. \"We were not brave. We only stood. The door was open, and the night was cold. Somebody had to close it. So we said: go on, we'll come. Go on, go home. We'll come.\"",
+    "Oh. No. There's no swan in that at all.",
+    "I'll sing it tonight, at the Goose. I'll sing it just like that. And if somebody claps, I'll throw a shoe at them."
+   ]
   },
   "c04_the_pale_voice": {
    "name": "The Pale Voice",
-   "giver": "",
-   "from": "A Pale Voice",
    "category": "Night",
    "level": 74,
-   "soon": true,
    "land": "Forgotten Crownlands",
    "requires": [
     "k15_the_purple_gate"
    ],
    "summary": "Someone sings in the ruins at night. Listen to her, and choose whether to help.",
-   "objectives": [],
-   "rewards": {},
-   "more": "She asks for her name back. She does not say who took it, and she does not say what she will do with it."
+   "more": "She asks for her name back. She does not say who took it, and she does not say what she will do with it.",
+   "giver": "crown_ghost",
+   "objectives": [
+    {
+     "type": "find",
+     "target": "name_stone_one",
+     "count": 1,
+     "label": "Find the first half of her name, after dark",
+     "x": 10552,
+     "y": 6264,
+     "title": "A Broken Stone",
+     "text": [
+      "Somebody has cut a name out of it, with great care. But the frost has worked in the stone, and it has pushed the letters out again from behind. One can feel them with a finger: MARI."
+     ],
+     "night": true
+    },
+    {
+     "type": "find",
+     "target": "name_stone_two",
+     "count": 1,
+     "label": "Find the second half",
+     "x": 10296,
+     "y": 7704,
+     "title": "The Other Half",
+     "text": [
+      "It has been built into a wall, with its face to the inside. The other half of the name: GOLD. And under it, very small: \"She carried the most water.\""
+     ],
+     "night": true
+    }
+   ],
+   "rewards": {
+    "exp": 32900,
+    "gold": 1630,
+    "items": {
+     "royal_mana_potion": 2,
+     "dark_crystal": 1
+    },
+    "attributes": {
+     "magic_attack": 6
+    }
+   },
+   "offer": [
+    "Do you hear me? Most people only hear the wind. I used to be somebody. I can remember the weight of a bucket. I can't remember what they called me.",
+    "I want my name back. It must lie here somewhere. He had it broken in two.",
+    "I don't know what I'll do when I have it. I may go. I may stay. I may be very, very angry. You should know that, before you help me."
+   ],
+   "progress": "The two halves of the stone lie in the Crownlands: one north-west of the Corrupted Castle, and one south-west of it. Look for them after dark.",
+   "complete": [
+    "You have found something. I can feel it. It's like a word on the tip of the tongue.",
+    "I was the last one that they gave the ring to, before him. It was my turn, and he took it out of my hand. I have had four hundred years to think about what I would do to him, if I were somebody again."
+   ],
+   "ask": "She waits. Do you tell her the name?",
+   "choices": [
+    {
+     "id": "tell",
+     "label": "Tell her",
+     "say": [
+      "Marigold. Marigold! It was Marigold. My father grew them. Oh, what a silly name. What a lovely, silly name.",
+      "I thought that I would be angry. I had it all ready. And now I only think of the garden. Go down to him, my dear. And when you have it in your hand, think of me. I'm not going yet. I want to see this."
+     ]
+    },
+    {
+     "id": "keep",
+     "label": "Keep it for now",
+     "say": [
+      "You aren't telling me. You have it, and you aren't telling me.",
+      "No. You're right. You looked at me, and you saw what I would do with it. He never looked. Keep it for me, then. And when it is all over, come and say it to me. I would like to hear it from a friend."
+     ]
+    }
+   ]
   },
   "k16_the_first_crown": {
    "name": "The First Crown",
-   "giver": "",
-   "from": "Dame Ysolde Marchmain",
    "category": "Main Story",
    "level": 75,
-   "soon": true,
    "land": "Forgotten Crownlands",
    "requires": [
     "k15_the_purple_gate"
    ],
    "summary": "The old stones tell how the first crown was given, and who stole it. Read them before you go on.",
-   "objectives": [],
-   "rewards": {},
-   "more": "The crown was never made for a king. It was five river stones, one from every land, and it was given each year to whoever had helped the most. Then came a year in which somebody did not give it back."
+   "more": "The crown was never made for a king. It was five river stones, one from every land, and it was given each year to whoever had helped the most. Then came a year in which somebody did not give it back.",
+   "giver": "crown_scholar",
+   "objectives": [
+    {
+     "type": "find",
+     "target": "tablet_one",
+     "count": 1,
+     "label": "Read the first stone",
+     "x": 9112,
+     "y": 6200,
+     "title": "The First Stone",
+     "text": [
+      "\"There were five lands, and they were always at war about who should be first. Then a woman took a stone out of each of the five rivers, and laid them in a ring. A ring has no first one, she said.\""
+     ]
+    },
+    {
+     "type": "find",
+     "target": "tablet_two",
+     "count": 1,
+     "label": "Read the second stone",
+     "x": 10408,
+     "y": 6392,
+     "title": "The Second Stone",
+     "text": [
+      "\"Every year they gave the ring to whoever had helped the most. That one wore it for a year, and did the hardest work, and sat on the lowest chair. And then they gave it on.\""
+     ]
+    },
+    {
+     "type": "find",
+     "target": "tablet_three",
+     "count": 1,
+     "label": "Read the third stone",
+     "x": 10728,
+     "y": 7560,
+     "title": "The Third Stone",
+     "text": [
+      "\"In the hundredth year they gave it to Aldric, who had been a good man. And when the year was over, he said: only one more. There is a war coming. It is safer with me.\"",
+      "The rest has been struck out with a hammer. But somebody has scratched a line under it with a nail: \"There was no war. He started it the next spring, so that he should be right.\""
+     ]
+    },
+    {
+     "type": "kill",
+     "target": "abyssal_beast",
+     "count": 3,
+     "label": "Defeat Abyssal Beasts"
+    }
+   ],
+   "rewards": {
+    "exp": 46710,
+    "gold": 3000,
+    "items": {
+     "dawnkeeper": 1,
+     "royal_health_potion": 3
+    },
+    "attributes": {
+     "magic_attack": 12,
+     "attack": 12,
+     "magic_defense": 10
+    }
+   },
+   "offer": [
+    "You have seen the arches, and you have heard the voice. Now you ought to read it in full. I've found where the three stones lie. I haven't been to all of them, there are beasts. I'm a scholar, not a snack.",
+    "They tell how the first crown was given, and who stole it. I have lived for this for twenty years. And now I'm afraid of it. What if it's only a list of taxes?",
+    "Read them in the right order. History makes very little sense backwards. It makes little enough forwards."
+   ],
+   "progress": "The three stones lie in the north, in the middle and in the south-east of the Crownlands. Abyssal Beasts prowl in the south, near the dungeon.",
+   "complete": [
+    "So it was never a crown. It was five river stones, and it was a job. And the whole kingdom, with its castle and its kings, comes from one man who didn't want to give it back.",
+    "Aldric is your ancestor, I'm afraid. Edric's, too. That's why the gate knows you. And it stayed open. Don't you see? It has been waiting for somebody of his blood who would bring it back.",
+    "He sits below the old castle. Go when you're ready. And what you do with it afterwards, that isn't written anywhere. I've looked."
+   ],
+   "ordered": true
   },
   "c05_champions": {
    "name": "Champions",
-   "giver": "",
-   "from": "The Last Sentry",
    "category": "Side",
    "level": 76,
-   "soon": true,
    "land": "Forgotten Crownlands",
    "requires": [
     "k16_the_first_crown"
    ],
    "summary": "The Fallen Champions wait on the plain, each for one last fair fight. Give it to them.",
-   "objectives": [],
-   "rewards": {},
-   "more": "They bow first. You should bow too. They have very strong feelings about it."
+   "more": "They bow first. You should bow too. They have very strong feelings about it.",
+   "giver": "crown_guard",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "fallen_champion",
+     "count": 6,
+     "label": "Give Fallen Champions their last fair fight"
+    },
+    {
+     "type": "gather",
+     "target": "champions_relic",
+     "count": 3,
+     "label": "Bring Champion's Relics"
+    }
+   ],
+   "rewards": {
+    "exp": 34580,
+    "gold": 1670,
+    "items": {
+     "champions_relic": 1,
+     "royal_health_potion": 3,
+     "elixir_of_wrath": 1
+    },
+    "attributes": {
+     "attack": 6,
+     "magic_attack": 6
+    }
+   },
+   "offer": [
+    "They are standing out there on the plain. My old friends. Champions, each of them. They were the best that the five lands had.",
+    "The first king told them to fight each other, until one was left. He wanted to know who was the best. They did it, because they had sworn to. And the last one was so ashamed that he lay down as well.",
+    "They want one more fight, and a fair one this time. Bow first. They have very strong feelings about it. And bring me what they leave behind. I'll keep it. I'm good at that."
+   ],
+   "progress": "The Fallen Champions wait in the south of the Crownlands, on the plain before the throne and near the Abyssal Dungeon. They fight well, and they wait for your mistakes.",
+   "complete": [
+    "This was Osbert's. He cheated at dice. And this is Ingram's. She could throw a horse.",
+    "They thanked you, didn't they? They always were polite. I'll put them here, beside the gate, where the sun comes in the morning. Then we can stand watch together."
+   ],
+   "consume": true
   },
   "c06_the_abyssal_dungeon": {
    "name": "The Abyssal Dungeon",
-   "giver": "",
-   "from": "Professor Ignatia Voss",
    "category": "Night",
    "level": 77,
-   "soon": true,
    "land": "Forgotten Crownlands",
    "requires": [
     "k16_the_first_crown"
    ],
    "summary": "On a night without a moon the lowest door stands open. Go down, and count the stars that you can see from there.",
-   "objectives": [],
-   "rewards": {},
-   "more": "There should be none. The Professor has counted seven, and one of them moved."
+   "more": "There should be none. The Professor has counted seven, and one of them moved.",
+   "giver": "city_astronomer",
+   "objectives": [
+    {
+     "type": "pick",
+     "target": "star",
+     "what": "Star counted",
+     "count": 7,
+     "label": "Count the seven stars before the lowest door, after dark",
+     "places": [
+      [
+       8760,
+       8392
+      ],
+      [
+       8952,
+       8440
+      ],
+      [
+       9096,
+       8424
+      ],
+      [
+       8696,
+       8616
+      ],
+      [
+       8952,
+       8632
+      ],
+      [
+       9192,
+       8664
+      ],
+      [
+       9336,
+       8520
+      ]
+     ],
+     "verb": "Count",
+     "picture": "",
+     "night": true
+    },
+    {
+     "type": "kill",
+     "target": "abyssal_beast",
+     "count": 4,
+     "label": "Defeat Abyssal Beasts"
+    }
+   ],
+   "rewards": {
+    "exp": 35440,
+    "gold": 1690,
+    "items": {
+     "dark_crystal": 2,
+     "royal_mana_potion": 3,
+     "star_shard": 1
+    },
+    "attributes": {
+     "magic_attack": 6
+    }
+   },
+   "offer": [
+    "Up there! No, not at me. Up! There is a ring of stars, do you see it? Five. It has no brightest one. The palace has asked me to choose one. I told them that I had a cold.",
+    "But that isn't the trouble. On a night without a moon the lowest door in the kingdom stands open, down in the Crownlands. And if one looks into it, there are stars. In the ground! I counted seven through my glass. One of them moved.",
+    "I'm seventy-three, and I have a bad hip. Go down there for me, and count again. If it's seven, then I'm not mad. If it's eight, then please hurry back."
+   ],
+   "progress": "The Abyssal Dungeon is in the south-west of the Crownlands. After dark, seven small lights glow in the ground before its door. The beasts live there, and they do not like to be counted.",
+   "complete": [
+    "Seven. And they are cold, and very small, and they hum. Then they're not stars. They're pieces of the light from the Purple Gate. He took it from the sky, to lock his door with.",
+    "That is why the Ring has no brightest star! He tore it out, so that people should look at him instead. Oh, I'm going to write such a letter to the palace. I'm going to use a very thick pen."
+   ]
   },
   "c07_the_executioners_book": {
    "name": "The Executioner's Book",
-   "giver": "",
-   "from": "Father Anselm",
    "category": "Side",
    "level": 78,
-   "soon": true,
    "land": "Forgotten Crownlands",
    "requires": [
     "k16_the_first_crown"
    ],
    "summary": "The Royal Executioner wrote down every name. Bring the book back, so that somebody can read them aloud.",
-   "objectives": [],
-   "rewards": {},
-   "more": "Father Anselm has asked for one evening, one candle for each name, and as many candles as the city has."
+   "more": "Father Anselm has asked for one evening, one candle for each name, and as many candles as the city has.",
+   "giver": "castle_priest",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "royal_executioner",
+     "count": 2,
+     "label": "Defeat Royal Executioners"
+    },
+    {
+     "type": "find",
+     "target": "the_book",
+     "count": 1,
+     "label": "Find the book of names",
+     "x": 10376,
+     "y": 8504,
+     "title": "The Executioner's Book",
+     "text": [
+      "It is as thick as a loaf, and bound in black. Every page is full of names, in a tidy hand, and behind each name there is a small cross.",
+      "On the last page the hand is no longer tidy. \"Today he gave me my own name to write down,\" it says. \"I asked what I had done. He said: you know all the others.\""
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 36300,
+    "gold": 1720,
+    "items": {
+     "royal_health_potion": 3,
+     "phoenix_feather": 1
+    },
+    "attributes": {
+     "vitality": 3,
+     "magic_defense": 4
+    }
+   },
+   "offer": [
+    "My child. I have something on my mind, and for once it isn't the coffin.",
+    "The first king had an executioner. He wrote down everybody whom he was told to. He was a careful man. That book is the only place in the world where those names still stand.",
+    "Somebody ought to read them aloud, once. I've asked for one evening, and one candle for each. The chandler asked how many. I said: how many do you have? Would you bring me the book?"
+   ],
+   "progress": "The Royal Executioners stand on both sides of the way to the Throne of the Forgotten King, in the south-east of the Crownlands. The book lies near the western one.",
+   "complete": [
+    "Four hundred and twelve. I'll read them tonight, all of them, slowly. The chapel will be as bright as noon. They have carried candles here from the whole city. The jeweller brought gold ones. I sent him back for wax.",
+    "And at the end I'll read one more. The one from the small coffin. I'll say: this one is alive. And then I will sleep, I think."
+   ]
   },
   "k08_the_forgotten_king": {
    "name": "The Forgotten King",
-   "giver": "",
-   "from": "the old stones",
    "category": "Main Story",
    "level": 79,
-   "soon": true,
    "land": "Forgotten Crownlands",
    "requires": [
     "k16_the_first_crown"
    ],
    "summary": "The first crown was taken from its altar and hidden with the king who stole it. He is still wearing it.",
-   "objectives": [],
-   "rewards": {},
-   "more": "He sits below the old castle in the Forgotten Crownlands, where the walls have no writing on them at all. The guardians will walk beside you as far as the door."
+   "more": "He sits below the old castle in the Forgotten Crownlands, where the walls have no writing on them at all. The guardians will walk beside you as far as the door.",
+   "giver": "crown_ghost",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "forgotten_king",
+     "count": 1,
+     "label": "Defeat the Forgotten King"
+    },
+    {
+     "type": "find",
+     "target": "first_crown",
+     "count": 1,
+     "label": "Take up the first crown",
+     "x": 11096,
+     "y": 8472,
+     "title": "The First Crown",
+     "text": [
+      "There is no gold on it. There never was. Five river stones, worn smooth, on a ring of bent willow. It weighs hardly anything.",
+      "Where he sat there is only dust now, and the mark of a hand on the arm of the chair, worn deep into the stone. He had held on very tightly.",
+      "The walls down here have no writing on them. All around you stand the guardians, and not one of them lifts its weapon. They are waiting. They want to see what you do with it."
+     ],
+     "verb": "Take it"
+    }
+   ],
+   "rewards": {
+    "exp": 51480,
+    "gold": 3160,
+    "items": {
+     "king_fragment": 1,
+     "royal_health_potion": 4,
+     "royal_mana_potion": 4
+    },
+    "attributes": {
+     "magic_attack": 15,
+     "attack": 15,
+     "hp": 100
+    }
+   },
+   "offer": [
+    "You have come. I heard your steps, and they weren't a soldier's. The guardians are walking behind you. Did you know that? They have never done that.",
+    "He sits down there. He says his own name, over and over, so that he won't forget it. It has worn off, like a coin. I don't think that he knows any more what it means.",
+    "Go to him. Don't hate him too much. He was only afraid that the year would be over. End it, and take the ring off his head, and bring it up into the light."
+   ],
+   "progress": "The Throne of the Forgotten King lies in the far south-east of the Crownlands, below the Corrupted Castle. Take every potion that you have, and sleep first. He calls the dead to help him.",
+   "complete": [
+    "Let me see it. Oh. There's the chip that I made. I dropped it, you know, on the very first evening. Nobody had noticed.",
+    "It's quiet down there. For the first time. And do you hear? All of the names are coming back. They're falling out of the walls like birds.",
+    "Now take it home. Not to the king. To the people. But the king will be standing in the door, I think. He'll have to be brave for once. So will you."
+   ],
+   "ordered": true
   },
   "k09_the_unwritten_crown": {
    "name": "The Unwritten Crown",
-   "giver": "",
-   "from": "King Edric",
    "category": "Main Story",
    "level": 80,
-   "soon": true,
    "land": "Forgotten Crownlands",
    "requires": [
     "k08_the_forgotten_king"
    ],
-   "summary": "You know who you are now: the heir of Valedorn, and the child in the portrait. Bring the first crown to the king, and stand beside him in the long gallery.",
-   "objectives": [],
-   "rewards": {},
-   "more": "King Edric sends the guards away. With his own hands he turns the painting back to the light: the queen, and in her arms a child in a blanket with a gold thread. He does not ask who you are. Then he opens the doors to everyone you ever helped, farmers and smiths and weavers, and your mother among them, and the crown is in your hands. Wear it, share it, or break it. How the story ends is yours to write.",
    "secret_until": "k06_the_unwritten_name",
-   "hint": "The last page of the story. It waits for you in the castle, in front of a painting."
+   "hint": "The last page of the story. It waits for you in the castle, in front of a painting.",
+   "summary": "You know who you are now: the heir of Valedorn, and the child in the portrait. Bring the first crown to the king, and stand beside him in the long gallery.",
+   "more": "King Edric sends the guards away. With his own hands he turns the painting back to the light: the queen, and in her arms a child in a blanket with a gold thread. He does not ask who you are. Then he opens the doors to everyone you ever helped, farmers and smiths and weavers, and your mother among them, and the crown is in your hands. Wear it, share it, or break it. How the story ends is yours to write.",
+   "giver": "king",
+   "objectives": [
+    {
+     "type": "talk",
+     "target": "guard_captain",
+     "count": 1,
+     "label": "Lay the proof before Captain Strand",
+     "text": [
+      "Let me see. A letter to a bandit. Wax from a troll's bed. The order to the fortress. And his ring, from the table of the Flame Tyrant. Marshal Ashdown has sent over the whole box, with a bow on it.",
+      "Twenty years I have wondered why the watch was called away from Ashbrook, and why the road was shut. It was all one hand.",
+      "I swore my oath to the crown. And there it is. You are carrying it in a bread bag. Give the order, and I'll do the rest."
+     ]
+    },
+    {
+     "type": "talk",
+     "target": "advisor",
+     "count": 1,
+     "label": "Face Lord Cassian Vane",
+     "text": [
+      "Ah. With the captain. And with that in your bag. So the cushion has been found out.",
+      "Do you want to hear that I am sorry? I found a kingdom in ruins, and a king who laughed. I kept it standing. The queen wanted to give things back. Land! Names! Can you imagine? She would have given it all away. I gave her something to help her sleep.",
+      "And the child. I looked for you for twenty years. I would have been quick. And then you walk in through the front door, with mud on your boots, and he writes to you behind my back, with your name spelled right. I knew it then. One never gets rid of a name.",
+      "No, captain, you need not push. I know where the cells are. I had them built."
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 52700,
+    "gold": 3200,
+    "items": {
+     "the_unwritten_crown": 1,
+     "royal_health_potion": 5,
+     "royal_mana_potion": 5
+    },
+    "attributes": {
+     "magic_attack": 20,
+     "attack": 20,
+     "defense": 20,
+     "magic_defense": 20,
+     "hp": 150,
+     "mp": 150
+    }
+   },
+   "offer": [
+    "Leave us, all of you. No. Not you, Cassian. You go with the captain. I think that she has something to show you. Stay here a moment, child of Ashbrook.",
+    "I heard your name from a rider, two winters ago. Somebody had cleared a road. I had not heard that name since I chose it, with her, in this room. I thought: it is only a name. And then I wrote you a letter, and I burned it, and I wrote it again. Eleven times.",
+    "Settle it with him first. It's your right, and it is my shame. And then come back to me, and bring what you've got in that bag. I have to show you something upstairs. I should have turned it around long ago."
+   ],
+   "progress": "Captain Strand and Lord Vane are both in the castle. By day they stand in the Throne Room, or in the court before the castle. Then go back to the king.",
+   "complete": [
+    "Come up with me. Mind the step, it's loose. I haven't been in here for twenty years. There. Help me, it's heavier than it was.",
+    "That is Elowen. And that is you. You had just bitten the painter. I turned her to the wall because I couldn't bear it that she looked at me. They told me that you were both gone, and I believed it. I never asked to see. I was afraid to see. That was my whole crime, and it was enough for all of them.",
+    "I knew it when you stood in the door. You stood just as she did, as if the house owed you an answer. I should have said it at once. I asked you about the pudding instead. Forgive me. I'm your father. I'm out of practice.",
+    "They're all downstairs. The farmers, the miners, the fen people, the whole ash camp. Your mother has come too, she's standing next to Aldwin, and neither of them will let go. Five lands, in my hall. And you have the ring in your hands. I won't tell you what to do with it. Nobody will."
+   ],
+   "ordered": true,
+   "ask": "The doors are open. The whole hall is looking at the ring of river stones in your hands. How does the story end?",
+   "choices": [
+    {
+     "id": "wear",
+     "label": "Wear it",
+     "title": "The Crown Is Worn",
+     "say": [
+      "You put it on. It's too light for a crown, and too heavy for a ring of willow. Then so be it. Kneel? No, stand up! It's we who do that.",
+      "Wear it lightly, she always said. If it ever gets too tight, then take it off for an evening, and come and eat pudding with me."
+     ],
+     "scene": [
+      {
+       "title": "The Heir of Valedorn",
+       "text": "A baker starts it. Then the whole hall goes down on its knees, with a sound like rain. King Edric is the first of them, and he laughs, much too loudly, and his face is wet."
+      },
+      {
+       "title": "What They Tell",
+       "text": "They say that the new ruler never sat still. That the throne was carried into the kitchen, because it was warm there. That every spring somebody rode out alone, with a bucket on the saddle, and asked in every village who needed water."
+      },
+      {
+       "title": "The Written Crown",
+       "text": "In the long gallery there hangs one more painting. The painter complained that the hero would not stop talking to the guards. On the plate below it there is a name. It has been written very large, so that nobody can ever scratch it out."
+      }
+     ]
+    },
+    {
+     "id": "share",
+     "label": "Share it",
+     "title": "The Crown Is Shared",
+     "say": [
+      "You're taking it apart? Those are the five. Oh. Oh, I see. She wanted that. She drew it once, on a napkin. A round table, and nobody at the top.",
+      "Then I'm the last king of Valedorn. Do you know, I've slept badly for twenty years. I think that I'll sleep tonight."
+     ],
+     "scene": [
+      {
+       "title": "Five Stones",
+       "text": "One goes to Oswin, who wipes his hands first. One goes to Torvald, who bites on it. One goes to Old Nan, one to Captain Brandt, and one to Dame Ysolde, who has to sit down. The hall is so quiet that one can hear the candles."
+      },
+      {
+       "title": "What They Tell",
+       "text": "They say that a round table was made for the throne room, out of the old throne. That they quarrelled there for eleven days about the price of cheese, and that it was the best thing that had ever happened to the kingdom."
+      },
+      {
+       "title": "The Shared Crown",
+       "text": "Once a year they lay the five stones together again, and give the ring to whoever has helped the most. That one does the hardest work, and sits on the lowest chair. In the first year they all looked at you. You had already gone out to fetch the wood."
+      }
+     ]
+    },
+    {
+     "id": "break",
+     "label": "Break it",
+     "title": "The Crown Is Broken",
+     "say": [
+      "No! Wait. No. No, do it. If I had been brave enough to do that, she'd be sitting there now, and laughing at me.",
+      "What a small sound. Four hundred years, and it makes such a small sound. Well! There's no king in here any more. Is there still any of that pudding?"
+     ],
+     "scene": [
+      {
+       "title": "A Small Sound",
+       "text": "The willow breaks like a dry twig. Five stones roll over the marble. A child picks one up and asks if it may keep it. Nobody in the whole hall can think of a reason why not."
+      },
+      {
+       "title": "What They Tell",
+       "text": "They say that the gates of Valedorn were taken off, and made into tables. That there was a great deal of confusion at first, and then rather less than before. That a man called Edric sold pies in the market, and laughed too loudly, and gave the wrong change."
+      },
+      {
+       "title": "The Unwritten Crown",
+       "text": "In Ashbrook there is a book. For that year it has only one line: \"Came home in the evening. There was soup.\" The place for the title has been left empty. It is the finest page in the whole book."
+      }
+     ]
+    }
+   ]
   },
   "n01_the_light_in_the_well": {
    "name": "The Light in the Well",

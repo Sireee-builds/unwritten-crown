@@ -15,6 +15,7 @@ var _doors := {}  # of the houses one can visit
 var _parts: Array[Rect2] = []  # where people find their way, and the squares of each
 var _grids := {}
 var foes: KingdomFoes
+var _told_shut := 0
 var _near_trails: Array = [null, null]  # where monsters find their way around the hero: slim ones, broad ones
 var _trail_at := Vector2i.ZERO
 var _held: Array[Texture2D] = []  # so that a tree seen again need not be read again
@@ -82,6 +83,11 @@ func _ready() -> void:
 	TimeManager.period_changed.connect(_on_period)
 	_light_up()
 	_update_area(true)
+	QuestManager.quest_completed.connect(func(_id: StringName) -> void:
+		for n in folk:
+			n.move_house())
+	if not _locked_in().is_empty():
+		_wake_in(_locked_in())
 	if not EventManager.get_flag(&"seen_valedorn"):
 		EventManager.set_flag(&"seen_valedorn")
 		hud.narrate("The Kingdom of Valedorn", [
@@ -128,23 +134,87 @@ func _came_in(key: String) -> void:
 
 ## Whoever is at home takes their place.
 func _receive(key: String) -> void:
-	var before := _hosts.size()
 	var def: Dictionary = CityRooms.ROOMS[key]
 	var corner := rooms.room(key).position
 	var folks: Dictionary = def.get("folk", {})
 	for id: String in folks:
 		var n := citizen(id)
-		if n.def.has("service") or key == "guild" or n.is_in(_door_spot):
+		if _lives_in(n, key) and (n.def.has("service") or key == "guild" or n.is_in(_door_spot)):
 			n.be_there(key, corner + folks[id][0], folks[id][1])
 			_hosts.append(n)
 	var places: Array = def.get("guests", [])
+	var seated := 0
 	for n in folk:
-		if _hosts.size() - before - folks.size() >= places.size():
+		if seated >= places.size():
 			break
 		if n.room == key and n not in _hosts:
-			var at: Array = places[_hosts.size() - before - folks.size()]
+			var at: Array = places[seated]
+			seated += 1
 			n.be_there(key, corner + at[0], at[1])
 			_hosts.append(n)
+
+
+## Some have a place of their own now: a cell, or a table in the tavern.
+func _lives_in(n: Citizen, key: String) -> bool:
+	return n.def.house == key or not CityRooms.ROOMS.has(n.def.house)
+
+
+## The room somebody will be in, once one is inside; "" while they are out and about.
+func room_of(n: Npc) -> String:
+	if n.room == "":
+		return ""
+	for key: String in CityRooms.ROOMS:
+		if CityRooms.ROOMS[key].get("folk", {}).has(n.npc_id) and _lives_in(n, key):
+			return key
+	return n.room if CityRooms.ROOMS.has(n.room) else ""
+
+
+# --- quests that begin somewhere else ----------------------------------------------
+func begin_quest(def: Dictionary) -> void:
+	if not def.has("start_in"):
+		return
+	var late := 22 * 60 - TimeManager.minute_of_day
+	if late > 0:
+		TimeManager.advance(late)
+	_wake_in(def.start_in)
+
+
+func _wake_in(there: Dictionary) -> void:
+	_went_out()
+	indoors = there.room
+	rooms.show_room(there.room)
+	_door_spot = _doors[rooms.building(there.room)]
+	_place_player(rooms.room(there.room).position + Vector2(there.at[0], there.at[1]))
+	_came_in(there.room)
+
+
+## Locked in, until the goal that opens the door is met.
+func _locked_in() -> Dictionary:
+	for id in QuestManager.ids_in_state(QuestManager.State.ACTIVE):
+		var there: Dictionary = QuestManager.definition(id).get("start_in", {})
+		if not there.is_empty() and not QuestManager.is_met(id, int(there.until)):
+			return there
+	return {}
+
+
+func _shut_in() -> bool:
+	if _locked_in().is_empty():
+		return false
+	player.position.y -= 10.0
+	if Time.get_ticks_msec() > _told_shut:
+		_told_shut = Time.get_ticks_msec() + 4000
+		hud.toast("The door is locked. Somebody here may know a way.")
+	return true
+
+
+func pass_to(key: String, fade := true) -> void:
+	if not _shut_in():
+		await super(key, fade)
+
+
+func leave(fade := true) -> void:
+	if not _shut_in():
+		await super(fade)
 
 
 func _went_out() -> void:

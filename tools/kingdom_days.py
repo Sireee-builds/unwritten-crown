@@ -260,7 +260,7 @@ def main():
         elif who in COUNTRY:
             continue
         elif where == "cells":
-            continue  # they come with the castle's rooms
+            out[who] = {"door": doors["castle"], "house": "cells", "day": [["home"]], "part": 0}
         else:
             at = home(DISTRICT[where], who, where == "noble")
             own = [spot(ground, q, who) for q in OWN.get(who, [])]
@@ -290,6 +290,14 @@ def main():
             e["still"] = True
         parts.append(part), lands.append(land)
         out[who] = e
+    # a quest changes where some of them live: [quest, answer or "", what is different from then on]
+    k = "k05_the_cell_below", "k14_the_tyrants_throne", "k09_the_unwritten_crown"
+    table = {"door": doors["tavern"], "house": "tavern", "day": [["home"]], "night": [["home"]], "part": 0}
+    ghost = lands[out["crown_ghost"]["part"]]
+    gate = [spot(ghost, (10950, 7330, R), "prisoner_knight")]
+    out["prisoner_knight"]["after"] = [[k[0], "", table], [k[1], "", {"door": gate[0][:2], "house": "house", "day": gate, "night": gate, "part": out["crown_ghost"]["part"]}], [k[2], "", table]]
+    out["prisoner_thief"]["after"] = [[k[0], "", table]]
+    out["advisor"]["after"] = [[k[2], "", {"house": "cells", "day": [["home"]], "evening": [["home"]]}]]
     missing = [w for w, v in FOLK.items() if w not in out and v["where"] != "cells"]
     if missing:
         raise SystemExit("without a place: %s" % missing)

@@ -49,9 +49,15 @@ func _process(_delta: float) -> void:
 	_night.clear()
 
 
-## Whether this quest is played on the map the hero is on.
-func here(def: Dictionary) -> bool:
-	return ("kingdom" if def.has("land") else "greenfield") == world.map_id()
+## Whether this quest, or one goal of it, is played on the map the hero is on.
+func here(def: Dictionary, goal := {}) -> bool:
+	return QuestManager.map_of(def, goal) == world.map_id()
+
+
+## Where a place to search is: some are in a room of the castle.
+func spot_at(goal: Dictionary, at: Array) -> Vector2:
+	var p := Vector2(at[0], at[1])
+	return p + world.rooms.room(goal.room).position if goal.has("room") else p
 
 
 func _populate(id: StringName, only_night := false) -> void:
@@ -87,24 +93,27 @@ func _beaten(id: StringName, tag: String) -> bool:
 func _refresh_spots() -> void:
 	var wanted := {}
 	for id in QuestManager.ids_in_state(QuestManager.State.ACTIVE):
-		if not here(QuestManager.definition(id)):
-			continue
-		var objectives: Array = QuestManager.definition(id).get("objectives", [])
+		var def := QuestManager.definition(id)
+		var objectives: Array = def.get("objectives", [])
 		for i in objectives.size():
 			var goal: Dictionary = objectives[i]
-			if not goal.type in ["find", "pick"] or QuestManager.is_met(id, i) or (goal.get("night", false) and not _dark):
+			if not goal.type in ["find", "pick", "escort"] or not here(def, goal) or not QuestManager.is_open(id, i) or (goal.get("night", false) and not _dark):
 				continue
 			var at: Array = goal.get("places", [[goal.get("x"), goal.get("y")]])
 			for n in at.size():
 				var key := "%s/%d/%d" % [id, i, n]
 				if not _picked.has(key):
-					wanted[key] = [goal, Vector2(at[n][0], at[n][1])]
+					wanted[key] = [goal, Vector2(goal.path[0][0], goal.path[0][1]) if goal.type == "escort" else spot_at(goal, at[n])]
 	for key: String in _spots.keys():
 		if not wanted.has(key):
 			_spots[key].queue_free()
 			_spots.erase(key)
 	for key: String in wanted:
 		if not _spots.has(key):
+			if wanted[key][0].type == "escort":
+				_spots[key] = Escort.create(world, wanted[key][0])
+				world.entities.add_child(_spots[key])
+				continue
 			var spot := QuestSpot.new()
 			spot.goal = wanted[key][0]
 			spot.position = wanted[key][1]
@@ -120,17 +129,15 @@ func places() -> Array[Vector2]:
 		if QuestManager.is_ready(id):
 			continue
 		var def := QuestManager.definition(id)
-		if not here(def):
-			continue
 		var objectives: Array = def.get("objectives", [])
 		for i in objectives.size():
-			if QuestManager.is_met(id, i):
-				continue
 			var goal: Dictionary = objectives[i]
+			if not QuestManager.is_open(id, i) or not here(def, goal):
+				continue
 			match goal.type:
 				"find":
-					out.append(Vector2(goal.x, goal.y))
-				"pick":
+					out.append(world.door_at("castle") if goal.has("room") else Vector2(goal.x, goal.y))
+				"pick", "escort":
 					for key: String in _spots:
 						if _spots[key].goal == goal:
 							out.append(_spots[key].position)
@@ -193,12 +200,17 @@ class QuestSpot:
 		if goal.type == "pick":
 			_high = -20.0
 			_mark.scale *= 0.6
-			var flower := Sprite2D.new()
-			flower.texture = load("res://assets/environments/greenfield/props/herb.png")
-			flower.offset.y = -flower.texture.get_height() / 2.0 + 8.0
-			flower.modulate = Color(1.1, 1.35, 2.4)
-			Hd.fit(flower)
-			add_child(flower)
+			var picture := str(goal.get("picture", "res://assets/environments/greenfield/props/herb.png"))
+			if picture != "":  # else it is there already, or cannot be seen
+				var flower := Sprite2D.new()
+				flower.texture = load(picture)
+				flower.offset.y = -flower.texture.get_height() / 2.0 + 8.0
+				if not goal.has("picture"):
+					flower.modulate = Color(1.1, 1.35, 2.4)
+				Hd.fit(flower)
+				if goal.has("tall"):  # so many pixels high in the game
+					flower.scale = Vector2.ONE * float(goal.tall) / flower.texture.get_height()
+				add_child(flower)
 			var light := Sprite2D.new()  # a soft shine, drawn over the dark
 			light.texture = GradientTexture2D.new()
 			light.texture.gradient = Gradient.new()
@@ -223,7 +235,7 @@ class QuestSpot:
 		return global_position
 
 	func interact_prompt() -> String:
-		return "Pick" if goal.type == "pick" else "Search"
+		return str(goal.get("verb", "Pick" if goal.type == "pick" else "Search"))
 
 	func can_interact() -> bool:
 		return true
@@ -232,7 +244,7 @@ class QuestSpot:
 		taken.call()
 		if goal.type == "pick":
 			AudioManager.play_sfx(&"gather", 0.1)
-			w.hud.toast("+1 %s" % str(goal.target).capitalize())
+			w.hud.toast("+1 %s" % str(goal.get("what", str(goal.target).capitalize())))
 		else:
 			w.hud.open_find(goal)
 		QuestManager.record(goal.type, goal.target)

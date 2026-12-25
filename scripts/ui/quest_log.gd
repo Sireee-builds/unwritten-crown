@@ -96,7 +96,7 @@ func _rebuild() -> void:
 	var group := ""
 	for id in ids:
 		if tab == 1:
-			var part := "Ready to start" if QuestManager.is_available(id) else "Valedorn: %s" % QuestManager.definition(id).land if QuestManager.definition(id).get("soon", false) else "Later"
+			var part := "Ready to start" if QuestManager.is_available(id) else "Valedorn: %s" % QuestManager.definition(id).land if QuestManager.definition(id).has("land") else "Later"
 			if part != group:
 				group = part
 				var heading := UIBuild.label(part, &"GoldLabel")
@@ -254,11 +254,8 @@ func _detail(box: VBoxContainer, id: StringName) -> void:
 	if hidden:
 		box.add_child(UIBuild.label(QuestManager.missing(id), &"GoldLabel", true))
 		return
-	if def.get("soon", false):
-		box.add_child(UIBuild.label("What waits there", &"GoldLabel"))
-		box.add_child(UIBuild.label(str(def.get("more", "")), &"MutedLabel", true))
-		box.add_child(UIBuild.label(QuestManager.missing(id), &"GoldLabel", true))
-		return
+	if def.has("more") and QuestManager.state(id) == QuestManager.State.INACTIVE:
+		box.add_child(UIBuild.label(str(def.more), &"MutedLabel", true))
 	var todo := _framed(box, "Objectives")
 	var counts := QuestManager.progress(id)
 	var objs: Array = def.get("objectives", [])

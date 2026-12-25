@@ -142,6 +142,23 @@ func toward(key: String, p: Vector2, to: Vector2) -> Vector2:
 	return out if absf(p.x - out.x) <= 14.0 else out - Vector2(0, 28)
 
 
+## Where to walk next from here to a place in any room of the same building, by the stairs too.
+func lead(key: String, p: Vector2, room_key: String, to: Vector2) -> Vector2:
+	if room_key == key or room_key in together(key):
+		return toward(key, p, to)
+	var hall: String = _hall_of.get(key, key)
+	var up: int = plan[hall].get("ways", []).find(_hall_of.get(room_key, room_key))
+	if up < 0:
+		return toward(key, p, Vector2.INF)
+	return toward(key, p, room(hall).position + CityRooms.HALL_WAYS[up].get_center() + Vector2(0, 14))
+
+
+## The room behind the front door of the building this room is in.
+func building(key: String) -> String:
+	key = _hall_of.get(key, key)
+	return building(back(key)) if back(key) != "" else key
+
+
 ## Through a side opening, out of the hallway (`way` 1) or into it (-1): level with it first.
 func _across(p: Vector2, corner: Vector2, i: int, way: float) -> Vector2:
 	var side := -1.0 if i % 2 == 1 else 1.0

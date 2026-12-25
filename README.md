@@ -36,6 +36,11 @@ The first time you open the project, Godot imports the assets, which takes a few
 
 To get a newer phase later, run `git pull` in the project folder.
 
+### New: the quests of Valedorn
+
+- **51 quests from level 30 to 80**, 16 of them one story: who the hero is, who sits in the king's cells and what happened in the winter of the long snow. Three endings.
+- Search rooms, read notes, gather, hunt named monsters, and walk beside a wagon or a traveller who is attacked on the way.
+
 ### New in Phase 5
 
 - **Bag (I):** eight gear slots (spellbook, hood, robe, gloves, boots, ring, necklace, bracelet) in five tiers, from common to legendary. Each piece has a level, and many have a trait. The clothes change with the level and the path, not with the gear. The full list is in `docs/ITEMS.md`, made by `tools/make_items.py`.

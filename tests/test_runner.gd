@@ -65,6 +65,14 @@ func _run() -> void:
 			print("%d passed, %d failed" % [_passed, _failed.size()])
 			get_tree().quit()
 			return
+		if "--kquests" in OS.get_cmdline_user_args():
+			EventManager.set_flag(&"seen_valedorn")
+			get_tree().current_scene.travel("kingdom")
+			await _new_map(get_tree().current_scene.get_instance_id())
+			await _test_kingdom_quests(get_tree().current_scene)
+			print("%d passed, %d failed" % [_passed, _failed.size()])
+			get_tree().quit()
+			return
 		if "--rooms" in OS.get_cmdline_user_args():
 			EventManager.set_flag(&"seen_valedorn")
 			get_tree().current_scene.travel("kingdom")
@@ -858,13 +866,14 @@ func _test_story() -> void:
 	var all := GameData.quests()
 	var givers := {}
 	for n: String in GameData.npcs():
-		for q: String in GameData.npc(n).get("quests", []):
-			givers[q] = n
-	var soon := all.keys().filter(func(q: String) -> bool: return all[q].get("soon", false))
-	check(all.size() - soon.size() >= 35 and soon.size() == 51, "%d quests to play and %d for the kingdom" % [all.size() - soon.size(), soon.size()])
+		for q: String in QuestManager.of_person(n):
+			if all[q].giver == n:
+				givers[q] = n
+	var soon := all.keys().filter(func(q: String) -> bool: return all[q].has("land"))
+	check(all.size() - soon.size() >= 35 and soon.size() == 51, "%d quests in Greenfield and %d in the kingdom" % [all.size() - soon.size(), soon.size()])
 	var short := all.keys().filter(func(q: String) -> bool:
 		var d: Dictionary = all[q]
-		return str(d.get("more", "")) == "" if d.get("soon", false) else d.offer.size() < 3 or d.complete.size() < 2 or str(d.progress) == "")
+		return d.offer.size() < 3 or d.complete.size() < 2 or str(d.progress) == "")
 	check(short.is_empty(), "every quest is told in full %s" % [short])
 	# one unbroken line from the first quest to the last
 	var behind := {}
@@ -878,7 +887,7 @@ func _test_story() -> void:
 	check(behind.has("q001_poor_villagers_task") and loose.is_empty(), "the first quest leads to the last through every main quest (%d) %s" % [behind.size(), loose])
 	var wrong := soon.filter(func(q: String) -> bool: return all[q].requires.is_empty() or all[q].requires.any(func(r: String) -> bool: return not all.has(r) or int(all[r].level) > int(all[q].level)))
 	check(wrong.is_empty(), "every quest of the kingdom follows an earlier one %s" % [wrong])
-	check(all.keys().all(func(q: String) -> bool: return int(all[q].level) <= Progression.MAX_LEVEL) and int(all["k09_the_unwritten_crown"].level) == Progression.MAX_LEVEL and all["k09_the_unwritten_crown"].from == "King Edric", "and the last is for the king, at the highest level")
+	check(all.keys().all(func(q: String) -> bool: return int(all[q].level) <= Progression.MAX_LEVEL) and int(all["k09_the_unwritten_crown"].level) == Progression.MAX_LEVEL and all["k09_the_unwritten_crown"].giver == "king", "and the last is for the king, at the highest level")
 	check(QuestManager.is_secret(&"k09_the_unwritten_crown") and not QuestManager.is_secret(&"k01_the_gates_of_valedorn"), "but how it ends is not told beforehand")
 	var card := QuestCard.card(&"q018_teeth_in_the_dark")
 	check(card.get_child_count() == 2, "an offer shows the goals and the reward")
@@ -888,9 +897,7 @@ func _test_story() -> void:
 	world.hud.close_dialogue()
 	for q: String in all:
 		var def: Dictionary = all[q]
-		if def.get("soon", false):
-			ch.level = Progression.MAX_LEVEL
-			check(not QuestManager.is_available(StringName(q)) and "Valedorn" in QuestManager.missing(StringName(q)), "%s waits for the kingdom" % def.name)
+		if def.has("land"):  # see _test_kingdom_quests
 			continue
 		if givers.get(q, "") != def.giver:
 			check(false, "%s is offered by %s" % [q, def.giver])
@@ -926,7 +933,7 @@ func _test_story() -> void:
 	var done := 0
 	var highest := 0
 	while true:
-		var offers: Array = QuestManager.upcoming().filter(func(q: StringName) -> bool: return QuestManager.is_available(q))
+		var offers: Array = QuestManager.upcoming().filter(func(q: StringName) -> bool: return QuestManager.is_available(q) and not String(q) in soon)
 		if offers.is_empty():
 			if int(ch.level) >= 30:
 				break
@@ -1242,7 +1249,7 @@ func _test_quest_list() -> void:
 	var was: int = GameManager.character.level
 	var quest := &"q002_first_blood"
 	for id: String in GameData.quests():
-		if QuestManager.level_of(StringName(id)) > 5 and not GameData.quest(id).get("soon", false):
+		if QuestManager.level_of(StringName(id)) > 5 and not GameData.quest(id).has("land"):
 			quest = StringName(id)
 	var asks := QuestManager.level_of(quest)
 	var before: Dictionary = QuestManager._states.duplicate()
@@ -1703,7 +1710,7 @@ func _test_voices() -> void:
 			spoken += 1
 			if not AudioManager.play_npc_line("%s_%d" % [id, n + 1]):
 				silent.append("%s %d" % [id, n + 1])
-		for n in GameData.npc(id).get("tales", []).size():
+		for n in GameData.npc(id).get("tales", []).filter(func(t: Array) -> bool: return t.size() < 3 or t[2] != "k09_the_unwritten_crown").size():
 			spoken += 1
 			var clip := "%s_%d" % [id, GameData.npc(id).lines.size() + n + 1]
 			if not AudioManager.play_npc_line(clip):
@@ -2672,7 +2679,7 @@ func _test_foes(world: Node) -> void:
 func _test_folk(world: Node) -> void:
 	var p: Player = world.player
 	var people: Dictionary = GameData.load_json(Citizen.WORDS).npcs
-	var here := people.values().filter(func(d: Dictionary) -> bool: return not d.has("away")).size() - 2  # without the prisoners
+	var here := people.values().filter(func(d: Dictionary) -> bool: return not d.has("away")).size()
 	check(world.folk.size() == here and here > 60, "%d people live in the kingdom" % world.folk.size())
 	var worn := {}  # drawing -> the clothes seen in it
 	for n: Citizen in world.folk:
@@ -3286,6 +3293,237 @@ func _test_test_hero() -> void:
 	check(missing.is_empty(), "and has every item %s" % str(missing))
 	GameManager.character = kept[0]
 	InventoryManager.from_dict(kept[1])
+
+
+## All 51 of them, in their order: whoever gives them can be found, every goal can be
+## reached, and so can whoever takes them back.
+func _test_kingdom_quests(world: Node) -> void:
+	print("The quests of the kingdom")
+	var p: Player = world.player
+	var guide: QuestGuide = world.guide
+	var ch := GameManager.character
+	var kept := {"quests": QuestManager.to_dict(), "time": TimeManager.to_dict(), "hero": ch.duplicate(true), "bag": InventoryManager.to_dict(), "at": p.position}
+	world.foes.set_physics_process(false)
+	for e: Node in get_tree().get_nodes_in_group("enemies"):
+		e.queue_free()
+	QuestManager.reset()
+	var ours: Array = GameData.quests().keys().filter(func(q: String) -> bool: return GameData.quest(q).has("land"))
+	for id: String in GameData.quests():
+		if not id in ours:
+			QuestManager._states[StringName(id)] = QuestManager.State.COMPLETED
+	var played := []
+	var lost := []
+	var reach := func(id: StringName, what: String) -> void:
+		var g := guide.find_goal(id)
+		if g.has("why"):
+			lost.append("%s, %s: %s" % [id, what, g.why])
+			return
+		var from: Vector2 = world.map_position()
+		var way := guide.way(from, g.at)
+		if way.is_empty() and from.distance_to(g.at) > 40.0:
+			lost.append("%s, %s: no way to %s" % [id, what, g.at])
+	while true:
+		ch.level = 80
+		var open: Array = QuestManager.upcoming().filter(func(q: StringName) -> bool: return String(q) in ours and QuestManager.is_available(q))
+		if open.is_empty():
+			break
+		var id: StringName = open[0]
+		var def := QuestManager.definition(id)
+		ch.level = maxi(30, int(def.level) - 4)
+		if not QuestManager.is_available(id):
+			lost.append("%s cannot be taken four levels early" % id)
+		TimeManager.minute_of_day = 10 * 60
+		p.position = world.home_spot
+		await _frames(2)
+		reach.call(id, "the giver")
+		QuestManager.start(id)
+		for i in def.objectives.size():
+			var goal: Dictionary = def.objectives[i]
+			TimeManager.minute_of_day = (21 if goal.get("night", false) else 10) * 60
+			world.quests._dark = goal.get("night", false)
+			world.quests._refresh_spots()
+			await _frames(2)
+			if not QuestManager.is_open(id, i):
+				lost.append("%s: %s is not open in its turn" % [id, goal.label])
+			var g := guide._place_of(goal, def)
+			if g.has("why"):
+				lost.append("%s, %s: %s" % [id, goal.label, g.why])
+			elif guide.way(world.home_spot if not world.village.has_point(g.at) else Vector2(5600, 5168), g.at).is_empty():
+				lost.append("%s, %s: no way there" % [id, goal.label])
+			for n in int(goal.count):
+				QuestManager.record(goal.type, goal.target)
+			if def.get("consume", false) and goal.type == "gather":
+				InventoryManager.add_item(StringName(goal.target), int(goal.count))
+			if not QuestManager.is_met(id, i):
+				lost.append("%s: %s does not count" % [id, goal.label])
+		TimeManager.minute_of_day = 10 * 60
+		await _frames(2)
+		reach.call(id, "whoever takes it back")
+		var answers: Array = def.get("choices", [])
+		if QuestManager.turn_in(id, answers[0].id if not answers.is_empty() else "").is_empty():
+			lost.append("%s cannot be handed in" % id)
+			break
+		played.append(id)
+		await _frames(2)
+	check(played.size() == 51, "all 51 can be played one after the other (%d)" % played.size())
+	check(not played.is_empty() and played[-1] == &"k09_the_unwritten_crown", "and The Unwritten Crown is the last")
+	check(lost.is_empty(), "everybody and everything in them can be reached\n    %s" % "\n    ".join(lost))
+	check(QuestManager.choice(&"k09_the_unwritten_crown") == "wear", "the ending is remembered")
+	var after: Array = QuestManager.to_dict().chosen.keys()
+	check(after.size() == 2, "and saved")
+	check(world.citizen("advisor").def.house == "cells" and world.citizen("prisoner_knight").def.house == "tavern", "Lord Vane sits in the cells, and Ser Aldwin in the tavern")
+	# the end, and what is said afterwards
+	for answer: Dictionary in GameData.quest("k09_the_unwritten_crown").choices:
+		QuestManager._states[&"k09_the_unwritten_crown"] = QuestManager.State.ACTIVE
+		var king: Citizen = world.citizen("king")
+		world.hud.open_npc(king)
+		while not world.hud._dlg_pages.is_empty():
+			world.hud._next_page()
+		check(world.hud._dlg_buttons.size() >= 3 and world.hud._dlg_buttons[0][0] == "Wear it", "the king leaves the choice to the hero")
+		world.hud._answer(&"k09_the_unwritten_crown", king, answer, {})
+		check(world.hud._dialogue.visible, "\"%s\" is answered" % answer.label)
+		world.hud._turn_in(&"k09_the_unwritten_crown", king, answer)
+		check(QuestManager.choice(&"k09_the_unwritten_crown") == answer.id and world.hud._dlg_buttons[0][0] == "Continue", "and the story goes on to its end")
+		world.hud._dlg_buttons[0][1].call()
+		check(world.hud._dlg_all == 3, "in three pages")
+		world.hud.close_dialogue()
+		await _frames(3)
+	await _test_the_cells(world)
+	for id: String in ["f06_sister_marens_road", "k10_the_kings_harvest"]:
+		await _test_escort(world, StringName(id))
+	QuestManager.from_dict(kept.quests)
+	TimeManager.from_dict(kept.time)
+	InventoryManager.from_dict(kept.bag)
+	GameManager.character = kept.hero
+	p.position = kept.at
+	p.revive()
+	world.foes.set_physics_process(true)
+	for n: Citizen in world.folk:  # they live where they did
+		n.def = Citizen.living(n.npc_id, world).def
+	await _frames(5)
+
+
+## The poisoned wine, the cells, the lock, the guards' room and out, all on foot.
+func _test_the_cells(world: Node) -> void:
+	var p: Player = world.player
+	var guide: QuestGuide = world.guide
+	var id := &"k05_the_cell_below"
+	for n: Citizen in world.folk:
+		n.def = Citizen.living(n.npc_id, world).def
+	for q in [&"k05_the_cell_below", &"k14_the_tyrants_throne", &"k09_the_unwritten_crown"]:
+		QuestManager._states.erase(q)
+	for who in ["prisoner_knight", "prisoner_thief", "advisor"]:
+		var n: Citizen = world.citizen(who)
+		n.def = Citizen.living(who, world).def
+		n.home = Vector2(n.def.door[0], n.def.door[1])
+		n.door = n.home
+		n._drift()
+	TimeManager.minute_of_day = 15 * 60
+	p.position = world.door_at("castle") + Vector2(0, 60)
+	world.hud._accept(id)
+	await _frames(5)
+	check(world.indoors == "cells" and VillageGates.night(TimeManager.minute_of_day), "after the wine the hero wakes up in the cells, by night")
+	check(world.hud._dialogue.visible, "with a word about how it came")
+	world.hud.close_dialogue()
+	await _frames(5)
+	var knight: Citizen = world.citizen("prisoner_knight")
+	var thief: Citizen = world.citizen("prisoner_thief")
+	check(knight.visible and thief.visible and world.rooms.room("cells").has_point(knight.position) and world.rooms.room("cells").has_point(thief.position), "Ser Aldwin and Wren sit in the cells")
+	world.leave(false)
+	await _frames(5)
+	check(world.indoors == "cells", "the door is locked")
+	var steps := [["cells", "talk"], ["cells", "talk"], ["barracks", "find"]]
+	for i in steps.size():
+		guide.go(id)
+		for f in 60 * 40:
+			await get_tree().physics_frame
+			if world.hud._dialogue.visible:
+				break
+		check(world.hud._dialogue.visible and world.indoors == steps[i][0], "the hero walks to goal %d of %d by themselves (%s, %s)" % [i + 1, steps.size(), world.indoors, guide.last_stop])
+		if world.hud._dialogue.visible:
+			check(QuestManager.is_met(id, i) or steps[i][1] == "talk", "and it counts")
+		while world.hud._dialogue.visible and not world.hud._dlg_pages.is_empty():
+			world.hud._next_page()
+		if world.hud._dialogue.visible and not world.hud._dlg_buttons.is_empty():
+			world.hud._dlg_buttons[0][1].call()
+		world.hud.close_dialogue()
+		await _frames(20)
+		if not QuestManager.is_met(id, i):
+			check(false, "goal %d is met" % (i + 1))
+			QuestManager.record(steps[i][1], QuestManager.definition(id).objectives[i].target)
+	check(QuestManager.is_ready(id), "and then the way out is free")
+	guide.go(id)
+	for f in 60 * 90:
+		await get_tree().physics_frame
+		if world.hud._dialogue.visible:
+			break
+	if world.indoors == "":
+		print("    %s" % [[guide._way, guide._to, guide._tries, get_tree().get_nodes_in_group("npcs").filter(func(n: Npc) -> bool: return n.position.distance_to(p.position) < 60.0).map(func(n: Npc) -> Array: return [n.npc_id, n.position, n.visible])]])
+	check(world.indoors == "tavern" and world.hud._dialogue.visible, "out of the castle and into the Gilded Goose (%s, %s, %s)" % [world.indoors, p.position, guide.last_stop])
+	world.hud.close_dialogue()
+	guide.stop()
+	if world.indoors != "":
+		world.leave(false)
+	await _frames(10)
+	QuestManager.turn_in(id)
+	await _frames(5)
+	world.enter("tavern", world.door_at("tavern"), false)
+	await _frames(5)
+	check(knight.visible and world.rooms.room("tavern").has_point(knight.position) and thief.visible, "where the two are guests from now on")
+	world.leave(false)
+	await _frames(5)
+
+
+## Along the whole road with a wagon or a person, through every ambush.
+func _test_escort(world: Node, id: StringName) -> void:
+	var p: Player = world.player
+	var def := QuestManager.definition(id)
+	QuestManager._states[id] = QuestManager.State.INACTIVE
+	QuestManager._progress.erase(id)
+	QuestManager.start(id)
+	var i: int = def.objectives.size() - 1
+	for n in i:
+		for c in int(def.objectives[n].count):
+			QuestManager.record(def.objectives[n].type, def.objectives[n].target)
+	TimeManager.minute_of_day = 10 * 60
+	world.quests._refresh_spots()
+	await _frames(3)
+	var all := get_tree().get_nodes_in_group("escorts")
+	check(all.size() == 1, "%s: they wait by the road" % def.name)
+	if all.is_empty():
+		return
+	var e: Escort = all[0]
+	p.position = e.position + Vector2(0, 30)
+	await _frames(3)
+	check(e.can_interact() and world._find_interactable() == e, "and set off when they are asked")
+	e.interact(world)
+	p.position = e.position + Vector2(0, 700)
+	await _frames(40)
+	var stood := e.position
+	await _frames(40)
+	check(e.position == stood, "they wait for a hero who stays behind")
+	var bad := 0
+	var fights := 0
+	for f in 60 * 400:
+		if not is_instance_valid(e) or QuestManager.is_met(id, i):
+			break
+		p._invuln = 99.0
+		p.position = e.position + Vector2(0, 26)
+		bad += int(not world.is_walkable(e.position))
+		if e.fighting():
+			fights += 1
+			await _frames(12)
+			for x: Enemy in e._foes.duplicate():
+				if is_instance_valid(x) and x.is_alive():
+					if x.state in [Enemy.State.IDLE, Enemy.State.PATROL]:
+						bad += 1000
+					x.take_hit(999999, false, p.position)
+		await get_tree().physics_frame
+	check(QuestManager.is_met(id, i), "%s: they arrive" % def.name)
+	check(fights >= def.objectives[i].ambush.size(), "after %d ambushes" % fights)
+	check(bad == 0, "on open ground all the way, and the robbers come for the hero (%d)" % bad)
+	await _frames(5)
+	check(get_tree().get_nodes_in_group("escorts").is_empty(), "and go their own way then")
 
 
 ## "Walk there" for every goal of every quest, from beside the well. `share` of `of`.

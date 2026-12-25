@@ -1,6 +1,6 @@
 # The Kingdom of Valedorn: plan for the next map
 
-Nothing here is built yet. The highest level is 80 now (`LEVEL_80_PLAN.md`). Greenfield carries the hero from level 1 to 30. Valedorn takes over from 30 to 80, on one big map: the city in the middle, a different land on every side.
+The map, its people, shops, monsters and all 51 quests are in the game (`KINGDOM_QUESTS.md`). Still to come: the attacks on the gates, the trader, the visitors, the name in the city and the guild's contracts. The highest level is 80 now (`LEVEL_80_PLAN.md`). Greenfield carries the hero from level 1 to 30. Valedorn takes over from 30 to 80, on one big map: the city in the middle, a different land on every side.
 
 ## The story
 
@@ -10,7 +10,7 @@ Nothing here is built yet. The highest level is 80 now (`LEVEL_80_PLAN.md`). Gre
 | 30 | The east road opens and a letter comes from the king. | The mother says: "Look at the paintings." |
 | 33–45 | The hero makes a name in the city, dines with the king, finds a painting turned to the wall. | The woman in it holds a child, wrapped in the blanket from the box. |
 | 50 | Arrested at night. Escape from the cell before sunrise. | Someone at court knows who the hero is. |
-| 55 | Home again. The mother tells the truth. | **The hero is the lost heir, and the child in the painting.** Mira was the queen's maid. She carried the child out in the winter of the long snow and raised it as her own. |
+| 55 | Home again. The mother tells the truth. | **The hero is the lost heir, and the child in the painting.** Queen Elowen was the mother and King Edric is the father. Mira was the queen's maid. She carried the child out in the winter of the long snow and raised it as her own. The king was told that the child had died. |
 | 60–69 | The lands around the city have to be won over. | A name alone is worth nothing. |
 | 72–75 | The purple gate opens for one family only. The old stones tell of the first crown. | The crown was once given by the people, not inherited. |
 | 79 | The Forgotten King, who took the first crown and still wears it. | |
@@ -143,7 +143,7 @@ The drawings: `docs/samples/kingdom_gate_guards.png`, moving: `docs/samples/king
 
 ## Quests
 
-All 51 quests of the kingdom are already listed in the game under Quests, Upcoming, by land, and open with this map. 16 of them are one line that starts where the village ends, with "A Letter with a Crown" (30): The Gates of Valedorn (30), A Name in the Guild Book (33), The King's Harvest (36), The Captain's Price (39), The King's Table (40), The Long Gallery (45), The Chief under the Ridge (49), The Cell Below (50), The Unwritten Name (55), What the Swamp Kept (59), Five Banners (65), The Tyrant's Throne (69), The Purple Gate (72), The First Crown (75), The Forgotten King (79), The Unwritten Crown (80). The other 35 hang on that line, and 10 quests of the whole kingdom are for the evening. How the last quest ends is hidden in the list until the hero knows who they are. Guild contracts come on top. The full table is in `LEVEL_80_PLAN.md`.
+All 51 quests of the kingdom can be played; `KINGDOM_QUESTS.md` lists what to do in each and what it pays. 16 of them are one line that starts where the village ends, with "A Letter with a Crown" (30): The Gates of Valedorn (30), A Name in the Guild Book (33), The King's Harvest (36), The Captain's Price (39), The King's Table (40), The Long Gallery (45), The Chief under the Ridge (49), The Cell Below (50), The Unwritten Name (55), What the Swamp Kept (59), Five Banners (65), The Tyrant's Throne (69), The Purple Gate (72), The First Crown (75), The Forgotten King (79), The Unwritten Crown (80). The other 35 hang on that line, and 10 quests of the whole kingdom are for the evening. How the last quest ends is hidden in the list until the hero knows who they are. Guild contracts come on top. The full table is in `LEVEL_80_PLAN.md`.
 
 ## Building it, step by step
 
@@ -164,6 +164,6 @@ Each step ends with a version you can play and check. Codex has painted 112 pict
 
 ## To decide before step 1
 
-1. Is the hero's mother the queen's maid, as above, or the queen herself in hiding?
-2. Is King Edric the hero's father, or an uncle who took the throne? The quest texts fit both so far.
+1. Decided: the woman who raised the hero is Mira, the queen's maid.
+2. Decided: King Edric is the hero's father.
 3. Is the city built in the same dark wood and stone as Ashbrook, or in brighter white stone?

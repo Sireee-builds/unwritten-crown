@@ -110,10 +110,14 @@ func dress(spec: Dictionary) -> void:
 	data.title = data.name
 	var grown := float(spec.get("scale", 1.0))
 	for key in ["scale", "tall", "radius"]:
-		data[key] = float(data[key]) * grown
-	data.hp = float(data.hp) * float(spec.get("hp", 1.0))
-	data.attack = float(data.attack) * float(spec.get("attack", 1.0))
-	data.exp = float(data.exp) * float(spec.get("exp", 1.0))
+		if data.has(key):
+			data[key] = float(data[key]) * grown
+	for key in ["hp", "attack", "exp"]:
+		var more := float(spec.get(key, 1.0))
+		if data.get(key) is Array:  # the kingdom's: at their lowest and highest level
+			data[key] = data[key].map(func(n: float) -> float: return n * more)
+		elif data.has(key):
+			data[key] = float(data[key]) * more
 	if spec.has("tint"):
 		tint = Color(spec.tint[0], spec.tint[1], spec.tint[2])
 	pale = float(spec.get("pale", 0.0))
@@ -121,7 +125,7 @@ func dress(spec: Dictionary) -> void:
 		respawns = false
 		data.flag = ""
 		data.loot = []
-		data.fallen = ["%s is slain" % data.name, "Ashbrook will want to hear of this."]
+		data.fallen = ["%s is slain" % data.name, "Ashbrook will want to hear of this." if not data.has("moves") else "The people here will sleep better."]
 
 
 func _ready() -> void:
@@ -222,6 +226,11 @@ func player() -> Node:
 func provoke(by: Node2D) -> void:
 	_rival = by
 	_rival_until = _t + 3.0
+
+
+## Straight for the hero, from however far: an ambush.
+func go_for_the_hero() -> void:
+	_set_state(State.CHASE)
 
 
 ## Whom it is after: the player, or a raised skeleton that struck it or stands much closer.
