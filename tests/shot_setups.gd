@@ -2522,3 +2522,57 @@ func world_k_q2(scene: Node) -> void:
 	king._wait = 0.0
 	for id in ["royal_guard_c", "royal_guard_d"]:
 		scene.citizen(id)._drift()
+
+
+func before_world_k_r1() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 720
+
+
+func world_k_r1(scene: Node) -> void:
+	_kingdom(scene, Vector2(5540, 4960))
+
+
+func before_world_k_r2() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 720
+
+
+func world_k_r2(scene: Node) -> void:
+	_kingdom(scene, Vector2(1200, 1190))
+
+
+func before_world_k_r3() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 720
+
+
+func world_k_r3(scene: Node) -> void:
+	_kingdom(scene, Vector2(9100, 2130))
+
+
+func before_world_k_r4() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 720
+
+
+func world_k_r4(scene: Node) -> void:
+	_kingdom(scene, Vector2(4720, 7600))
+
+
+func before_world_k_r5() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 720
+
+
+func world_k_r5(scene: Node) -> void:
+	_kingdom(scene, Vector2(540, 3880))
+
+
+func before_world_k_r6() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 720
+
+
+func world_k_r6(scene: Node) -> void:
+	_kingdom(scene, Vector2(11070, 7430))

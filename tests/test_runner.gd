@@ -2467,7 +2467,13 @@ func _test_kingdom() -> void:
 func _test_folk(world: Node) -> void:
 	var p: Player = world.player
 	var people: Dictionary = GameData.load_json(Citizen.WORDS).npcs
-	check(world.folk.size() == 111, "%d people live in the kingdom" % world.folk.size())
+	var here := people.values().filter(func(d: Dictionary) -> bool: return not d.has("away")).size() - 2  # without the prisoners
+	check(world.folk.size() == here and here > 60, "%d people live in the kingdom" % world.folk.size())
+	var worn := {}  # drawing -> the clothes seen in it
+	for n: Citizen in world.folk:
+		if not n.def.look.begins_with("gate_guard"):
+			worn[n.def.look] = worn.get(n.def.look, []) + [n.rig._painted.material.get_shader_parameter("colours") if n.rig._painted.material != null else null]
+	check(worn.values().all(func(w: Array) -> bool: return w.size() == 1 or (w.size() == 2 and w[0] != w[1])), "no more than two share a drawing, and those two dress differently")
 	var odd := ""
 	for n: Citizen in world.folk:
 		var face := n.portrait()
@@ -2485,7 +2491,7 @@ func _test_folk(world: Node) -> void:
 	var began := {}
 	for n: Citizen in world.awake:
 		began[n] = n.position
-	check(world.awake.size() > 12 and world.awake.size() < 60, "%d people are about around the market" % world.awake.size())
+	check(world.awake.size() > 8 and world.awake.size() < 60, "%d people are about around the market" % world.awake.size())
 	var closest := INF
 	var pair := ""
 	var talks := 0

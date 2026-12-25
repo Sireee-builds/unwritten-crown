@@ -44,7 +44,7 @@ static func living(id: String, w: Node) -> Citizen:
 
 
 func _dress() -> void:
-	rig.paint_folk(def.look)
+	rig.paint_folk(def.look, npc_id)
 	rig.scale = Vector2.ONE * float(def.get("size", 1.0))
 
 
@@ -62,7 +62,8 @@ func _settle() -> void:
 
 
 func portrait() -> Dictionary:
-	return {"id": def.get("portrait", ""), "face": FACES % def.look, "appearance": {}, "royal": true}
+	var own := FACES % npc_id
+	return {"id": def.get("portrait", ""), "face": own if ResourceLoader.exists(own) else FACES % def.look, "appearance": {}, "royal": true}
 
 
 ## Asked by everyone near, all the time, so it is looked up only now and then.

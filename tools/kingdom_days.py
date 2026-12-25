@@ -26,6 +26,7 @@ from gen_kingdom import HOUSES  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAP = json.load(open(os.path.join(ROOT, "data", "maps", "kingdom.json")))
 FOLK = json.load(open(os.path.join(ROOT, "data", "npcs", "kingdom.json")))["npcs"]
+FOLK = {k: v for k, v in FOLK.items() if not v.get("away")}
 C = 16
 W, H = MAP["size"][0] // C, MAP["size"][1] // C
 SHUT = np.frombuffer(zlib.decompress(open(os.path.join(ROOT, "assets/environments/kingdom/walk.dat"), "rb").read()), np.uint8).reshape(H, W) > 0
@@ -271,6 +272,8 @@ def main():
             out[who].update(size=0.8, day=rng.sample(pool, 12))
     parts, lands = [CITY], [ground]
     for who, (day, house, night) in COUNTRY.items():
+        if who not in FOLK:
+            continue
         spots = [(q[0], q[1]) for q in day + (night or [])] + ([house] if house else [])
         x0, y0, x1, y1 = min(q[0] for q in spots) - 260, min(q[1] for q in spots) - 260, max(q[0] for q in spots) + 260, max(q[1] for q in spots) + 260
         part = [int(x0 // C * C), int(y0 // C * C), int((x1 - x0) // C * C), int((y1 - y0) // C * C)]

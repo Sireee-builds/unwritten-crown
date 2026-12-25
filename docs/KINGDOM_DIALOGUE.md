@@ -1,6 +1,6 @@
 # What the people of the kingdom say
 
-113 people, 340 everyday lines, 161 longer stories that open with your level, and 71 little talks they have with each other. The game reads `data/npcs/kingdom.json`; this page shows the same words. All of it appears in the Tax Collector's frame. The names are suggestions.
+113 people, 340 everyday lines, 161 longer stories that open with your level, and 71 little talks they have with each other. The game reads `data/npcs/kingdom.json`; this page shows the same words. All of it appears in the Tax Collector's frame. The names are suggestions. Some of them are not in the kingdom yet, because they still need a drawing of their own (see `docs/KINGDOM_PLAN.md`).
 
 ## The castle
 

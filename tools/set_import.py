@@ -19,7 +19,7 @@ def main():
     n = 0
     for folder in FOLDERS:
         for path in glob.glob(os.path.join(ROOT, folder, "*map.png.import" if folder.endswith(("greenfield", "kingdom")) else "*.png.import")):
-            if os.path.basename(path)[:-7] in KEEP:
+            if os.path.basename(path)[:-7] in KEEP or path.endswith("_parts.png.import"):
                 continue
             text = open(path).read()
             new = re.sub(r"compress/mode=\d", "compress/mode=1", text)

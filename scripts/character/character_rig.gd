@@ -184,13 +184,25 @@ func paint(sheet: Texture2D) -> void:
 
 ## Shows somebody of the kingdom (tools/pack_people.py): the same rows and columns, but
 ## every picture cut out by itself: [x, y, width, height, left and up from the feet].
-func paint_folk(look: String) -> void:
-	_folk = GameData.load_json("res://data/npcs/kingdom_folk.json")[look].rows
+## `who` has clothes of their own colours, if the drawing is not theirs alone.
+func paint_folk(look: String, who := "") -> void:
+	var book: Dictionary = GameData.load_json("res://data/npcs/kingdom_folk.json")
+	_folk = book[look].rows
 	_painted = Sprite2D.new()
 	_painted.texture = load("res://assets/kingdom_folk/%s.png" % look)
 	_painted.centered = false
 	_painted.region_enabled = true
 	Hd.fit(_painted, FOLK_DOTS)
+	if book.dress.has(who):
+		var colours := PackedColorArray([Color(0, 0, 0, 0)])
+		for c: Array in book.dress[who]:
+			colours.append(Color(c[0], c[1], c[2], c[3]))
+		colours.resize(6)
+		var dyed := ShaderMaterial.new()
+		dyed.shader = load("res://scripts/world/folk.gdshader")
+		dyed.set_shader_parameter("parts", load("res://assets/kingdom_folk/%s_parts.png" % look))
+		dyed.set_shader_parameter("colours", colours)
+		_painted.material = dyed
 	add_child(_painted)
 	_apply()
 
