@@ -6,7 +6,7 @@ Writes the props city_gate, city_tower, city_tower_low (at the west and east
 gates, so that one sees the road and its doors), city_wall_h and city_wall_h2 (repeat
 sideways), city_wall_v (the wall running away from us, repeats downwards) and
 the doors that shut at night (village_gates.gd): city_leaf_l and city_leaf_r for
-the gatehouses, city_leaf_open and city_leaf_shut for the west and east gates.
+the gatehouses, city_leaf_shut for the west and east gates, whose doors slide into the towers.
 Their sizes go to data/maps/kingdom_sizes.json. Then run tools/build_kingdom.py.
 """
 import json
@@ -164,8 +164,6 @@ def main():
     more = np.concatenate([long[:312], long[208:312], long[312:560], long[560:664], long[560:]])
     trim = (more.shape[0] - 1020) // 2
     save(oak(more[trim:trim + 1020]), "city_leaf_shut")
-    leaf = np.array(Image.open(os.path.join(GREEN, "wall_leaf_open.png")).convert("RGBA"))
-    save(oak(leaf), "city_leaf_open")
 
 
 main()

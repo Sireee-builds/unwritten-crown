@@ -2467,6 +2467,7 @@ func _test_city_gates(world: Node) -> void:
 	var p: Player = world.player
 	var gates: VillageGates = world.gates
 	check(gates.gates.size() == 4 and not gates.any_shut(), "the city has four gates, and they stand open at noon")
+	check(gates.doorstops.is_empty() and gates.gates.all(func(g: Dictionary) -> bool: return g.front or g.leaves.is_empty()), "no open door stands in front of a house")
 	var ways := [[Vector2(6480, 3770), Vector2.DOWN], [Vector2(5600, 5600), Vector2.UP], [Vector2(4320, 4800), Vector2.RIGHT], [Vector2(6880, 4800), Vector2.LEFT]]
 	for shut: bool in [false, true]:
 		TimeManager.minute_of_day = (19 if shut else 12) * 60

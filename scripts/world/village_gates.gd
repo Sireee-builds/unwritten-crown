@@ -106,9 +106,11 @@ func _add_side(x: float, y0: float, y1: float) -> void:
 	var inward := 1.0 if x < world.village.get_center().x else -1.0
 	var leaves := []
 	var stops := []
-	for y: float in [y0 + 2.0, y1 - 1.0]:  # standing open against each tower
+	# In Ashbrook they stand open against each tower. In the city, where houses are
+	# close by, they slide into the towers, and nothing of them is seen by day.
+	for y: float in [] if _city else [y0 + 2.0, y1 - 1.0]:
 		var leaf := Sprite2D.new()
-		leaf.texture = load(CITY.root + "city_leaf_open.png" if _city else ROOT + "wall_leaf_open.png")
+		leaf.texture = load(ROOT + "wall_leaf_open.png")
 		leaf.centered = false
 		leaf.offset = Vector2(0, -leaf.texture.get_height())
 		leaf.position = Vector2(x + inward * 16.0, y)

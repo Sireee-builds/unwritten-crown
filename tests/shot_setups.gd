@@ -2388,11 +2388,11 @@ func world_k_g4(scene: Node) -> void:
 
 func before_world_k_g5() -> void:
 	before_world_k_west()
-	TimeManager.minute_of_day = 1330
+	TimeManager.minute_of_day = 720
 
 
 func world_k_g5(scene: Node) -> void:
-	_kingdom(scene, Vector2(4470, 4830))
+	_kingdom(scene, Vector2(6700, 4800))
 
 
 func before_world_k_g6() -> void:

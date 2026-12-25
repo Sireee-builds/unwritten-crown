@@ -90,7 +90,7 @@ The first one opens after the village's last quest, "A Letter with a Crown". Eac
 | 33 | M | **A Name in the Guild Book** | Marshal Bronwen Ashdown | The Adventurers Guild takes anyone who can prove themselves. Take your first contract in the lands around the city. |
 | 34 | S | The Toll That Is Not a Toll | Humphrey Gage | Somebody takes coins on the king's bridge, and it is not the king. Find out who. |
 | 35 | E | He Moved Again | Rolf | There are five scarecrows in the far field. Rolf only put up four. Watch them after dark. |
-| 36 | M | **The King's Harvest** | Captain Roderic Strand | The harvest wagons leave tonight, and the bandits know it. Bring them to the city, past the Toll Master. |
+| 36 | M | **The King's Harvest** | Captain Roderica Strand | The harvest wagons leave tonight, and the bandits know it. Bring them to the city, past the Toll Master. |
 | 37 | S | A Farm without a Farmer | Cuthbert Ember | Cuthbert's farm burned in one night. Look through the ashes for the things that fire cannot eat. |
 | 38 | S | Sister Maren's Road | Sister Maren | Sister Maren walks to the shrine alone every year. This year she should not. |
 | 38 | E | Lantern in the Barn | Avice | A light burns in the empty barn when everyone is asleep. Find out who meets there. |

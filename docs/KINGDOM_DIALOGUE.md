@@ -27,7 +27,7 @@
 - *Level 53, after "The Cell Below":* You are up early. And your sleeves are dusty. The cells are so badly swept. Not that you would know.
 - *Level 65:* Twenty years I have kept this kingdom standing. Not him. Me. Ask yourself what happens to a roof when somebody noble pulls out the ugly beam.
 
-**Captain Roderic Strand**, Captain of the Guard
+**Captain Roderica Strand**, Captain of the Guard
 
 - Weapons stay on your back inside these walls. That is the only warning you get.
 - Four gates, sixty men, one of me. Do the sums, then ask me why I am short with people.
@@ -136,7 +136,7 @@
 - *Level 45:* One of the castle maids sits in that corner every evening and drinks nothing. She is waiting for the right person to ask her what is wrong.
 - *Level 60:* Somebody sang a song in here last night, about a child and the snow. I have not heard it for twenty years. The whole room knew the words, and nobody would say where from.
 
-**Isaura Fenwick**, Alchemist
+**Isidor Fenwick**, Alchemist
 
 - If it smokes, don't drink it. If it glows, sip.
 - Red mends, blue wakes the magic, green is soup. That one is my lunch.
@@ -154,7 +154,7 @@
 - *Level 43:* Good ore comes from Ironridge, or it used to. The mine is empty and the carts come back light. Somebody up there is making armour, and it isn't for us.
 - *Level 63:* Bring me anything black and warm out of the ash hills. There is a steel that only wakes up in that kind of fire. My grandfather made one blade of it, and it outlived him.
 
-**Seraphine Duvall**, Robe Maker
+**Serafin Duvall**, Robe Maker
 
 - Arms up. Turn round. Oh dear. Never mind, that is why I am here.
 - Magic sits in the hem. Everybody always looks at the collar.
@@ -163,7 +163,7 @@
 - *Level 48:* The queen wore one of my mother's cloaks. Red wool, with a gold edge. It was never found. I think of it whenever it snows.
 - *Level 60:* Robes for the north have to breathe, and robes for the south have to keep the damp out. People who go to both should buy two. That is not selling. It is weather.
 
-**Cosimo Bellandi**, Jeweller
+**Cosima Bellandi**, Jeweller
 
 - Look with your eyes, please. The hands may come later, with the purse.
 - Every stone has a mood. This one is sulking.
@@ -172,7 +172,7 @@
 - *Level 48:* The stones in the old crown were not cut. They were just river stones, from five different rivers. My teacher called it a child's crown. I thought that he was joking.
 - *Level 68:* Somebody wanted to sell me a purple crystal from the Crownlands. It was warm, and it hummed. I put it in a box, and then I put the box in the well.
 
-**Ottoline Quill**, Keeper of Spellbooks
+**Ottomar Quill**, Keeper of Spellbooks
 
 - Shh. The ones on the top shelf are sleeping.
 - Clean hands? Show me. The backs, too.
@@ -352,7 +352,7 @@
 **Barnaby Stitch**, Tailor
 
 - Hold still. You have the shoulders of a door.
-- I sew for people who can't afford Seraphine. That is everybody.
+- I sew for people who can't afford Serafin. That is everybody.
 - Pins. Watch out for the pins. I've lost about forty.
 - *Level 33:* I can tell from a coat where a person comes from. Yours says Ashbrook, honest wool, and one patch that was done with a great deal of love.
 
@@ -864,9 +864,9 @@
 
 - King Edric and Hadrian: Hadrian, isn't it? / Yes, Your Majesty. / I'm practising.
 - King Edric and Wilmot: They are late this year. / They're waiting for you, Sire. / Then I had better come more often.
-- Lord Cassian Vane and Captain Roderic Strand: Your men are asking questions. / They're guards. It's what they do.
+- Lord Cassian Vane and Captain Roderica Strand: Your men are asking questions. / They're guards. It's what they do.
 - Lord Cassian Vane and Bertram Oakes: More wine for my table. / It's not yet noon, my lord. / Then hurry.
-- Captain Roderic Strand and Sergeant Dunstan: Anything to report? / One cat. Up a tree. / Good. Keep it that way.
+- Captain Roderica Strand and Sergeant Dunstan: Anything to report? / One cat. Up a tree. / Good. Keep it that way.
 - Elsbeth and Bertram Oakes: Is there any soup left? / For you? Always.
 - Elsbeth and Lucan: You're standing on my clean floor. / I'm guarding it. / Guard it from over there.
 - Isolde and Berengar: What's for supper? / Porridge. / Again? / Still.
@@ -875,12 +875,12 @@
 - Marshal Bronwen Ashdown and Maud Tolliver: Put it on the guild's bill. / The guild's bill has its own chair.
 - Marshal Bronwen Ashdown and Felix Arden: Can you fight? / I can read very fast. / Come back on Monday.
 - Maud Tolliver and Lark Merriweather: Not the soup song. / It's by request! / Whose? / Mine.
-- Isaura Fenwick and Doctor Emeric Lowe: Your cure works. It's blue, though. / He is blue. / It will pass.
+- Isidor Fenwick and Doctor Emeric Lowe: Your cure works. It's blue, though. / He is blue. / It will pass.
 - Halvard Stonehand and Rafe Mortar: How long will that chisel hold? / Longer than you will.
-- Seraphine Duvall and Lady Honoria Vance: A little tighter at the waist? / You would have to stop breathing. / For how long?
-- Seraphine Duvall and Barnaby Stitch: You hemmed that with a fork. / I hemmed it with love. / And a fork.
-- Cosimo Bellandi and Sir Eustace Pell: This is a button. / It's a very old button.
-- Ottoline Quill and Felix Arden: Did you wash your hands? / Yes, Miss Quill. / Which century?
+- Serafin Duvall and Lady Honoria Vance: A little tighter at the waist? / You would have to stop breathing. / For how long?
+- Serafin Duvall and Barnaby Stitch: You hemmed that with a fork. / I hemmed it with love. / And a fork.
+- Cosima Bellandi and Sir Eustace Pell: This is a button. / It's a very old button.
+- Ottomar Quill and Felix Arden: Did you wash your hands? / Yes, Miss Quill. / Which century?
 - Jory Pennywhistle and Yusra: From the southern sea, you say? / I counted the waves. / I counted your change.
 - Tobin and Alaric: Wheat's high this year. / You say that each day. / It's higher each day.
 - Perrin and Osmund: Is it six yet? / No. / Is it now?
