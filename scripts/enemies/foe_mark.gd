@@ -55,7 +55,11 @@ func _strike() -> void:
 			Fx.strip(layer, "judgment", position + Vector2(0, -reach * 1.05), reach * 2.1, 0.0, false, Color.WHITE, 12.0)
 		_:
 			Fx.strip(layer, lands.fx, position, reach * 2.3, 0.0, false, Color.WHITE, 13.0)
-	AudioManager.play_sfx(&"slam", 0.15)
+	var key: String = Blows.HEARD.get(lands.fx, "")
+	if key == "":
+		AudioManager.play_sfx(&"slam", 0.15)
+	else:
+		AudioManager.play_take(key, 1.0, &"slam")
 	for who: Node2D in ([_hero] if is_instance_valid(_hero) and _hero.is_alive() else []) + get_tree().get_nodes_in_group("skeletons"):
 		var off := who.global_position - global_position
 		if Vector2(off.x, off.y / 0.75).length() < reach + 4.0:

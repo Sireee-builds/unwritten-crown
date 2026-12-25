@@ -16,9 +16,11 @@ extends Npc
 const DAYS := "res://data/npcs/kingdom_days.json"
 const WORDS := "res://data/npcs/kingdom.json"
 const TALK := "res://data/npcs/kingdom_talk.json"
+const SPOKEN := "res://data/npcs/kingdom_spoken.json"
 const FACES := "res://assets/kingdom_folk/faces/%s.png"
 const BOWS := ["Your Majesty.", "Long live the king!", "Sire.", "Good health, Your Majesty."]
-const THANKS := ["Good day to you.", "Stand easy.", "How is the family?", "Carry on, carry on."]
+const THANKS := ["Stand easy. I am only out for a walk.", "Good day to you. How is the family?", "Carry on, carry on."]
+const SAME_AGAIN := 25000  # so long until one hears the same recording again, in ms
 const WAYS := {"up": Vector2.UP, "down": Vector2.DOWN, "left": Vector2.LEFT, "right": Vector2.RIGHT}
 const BESIDE := 36.0  # how far from the king his guards walk
 
@@ -40,6 +42,8 @@ var _mark_until := 0
 
 static var _told: Array = []  # the last chats that were heard, so that none comes back soon
 static var _hero_spoken_to := 0
+static var _was_heard := {}  # when each recording was last played
+static var _alarm := -90000
 
 
 static func living(id: String, w: Node) -> Citizen:
@@ -396,6 +400,48 @@ func _pick_chat(friend: Npc) -> Array:
 	return lines
 
 
+## What is recorded for this person: {words: clip}. Those with lines of their own have
+## their own voice, and leave the lines of the street to the others.
+func recorded(only_talk := false) -> Dictionary:
+	var all := GameData.load_json(SPOKEN)
+	var clips: Dictionary = all.lines
+	var own := clips.keys().filter(func(c: String) -> bool: return clips[c].by.any(func(b: String) -> bool: return npc_id.begins_with(b)))
+	if own.is_empty():
+		var kind := "woman" if all.women.any(func(look: String) -> bool: return str(def.look).begins_with(look)) else "man"
+		own = clips.keys().filter(func(c: String) -> bool: return kind in clips[c].by)
+	var out := {}
+	for c: String in own:
+		if not only_talk or clips[c].get("talk", false):
+			out[clips[c].words] = c
+	return out
+
+
+## Says it, and aloud when it is recorded for this person and the hero is near.
+func say(line: String, seconds: float) -> void:
+	var clip: String = recorded().get(line, "")
+	var now := Time.get_ticks_msec()
+	if clip != "" and (world.indoors == "" or _hosted) and now - int(_was_heard.get(clip, -SAME_AGAIN)) >= SAME_AGAIN:
+		var time := AudioManager.say_aloud(clip, position.distance_to(world.player.position), false, HEARD + 40.0, true)
+		if time > 0.0:
+			_was_heard[clip] = now
+			seconds = maxf(seconds, time + 0.4)
+	super(line, seconds)
+
+
+## One of these, rather one that can be heard. `words` finds the line in an entry.
+func _pick(from: Array, words := func(e: Variant) -> String: return str(e)) -> Variant:
+	var known := recorded()
+	var now := Time.get_ticks_msec()
+	var loud := from.filter(func(e: Variant) -> bool: return known.has(words.call(e)) and now - int(_was_heard.get(known[words.call(e)], -SAME_AGAIN)) >= SAME_AGAIN)
+	if not loud.is_empty() and _rng.randf() < 0.55:
+		from = loud
+	return from[_rng.randi() % from.size()]
+
+
+func _keeps_watch() -> bool:
+	return "_guard_" in npc_id and npc_id.get_slice("_", 0) in ["west", "north", "east", "south"] or npc_id.begins_with("patrol_")
+
+
 ## Now and then a word that is not a conversation.
 func _have_a_word(delta: float) -> void:
 	_word_in -= delta
@@ -406,6 +452,10 @@ func _have_a_word(delta: float) -> void:
 	if position.distance_to(hero.position) > HEARD + 60.0 or _drowned_out():
 		return
 	var now := Time.get_ticks_msec()
+	if _keeps_watch() and now - _alarm > 90000 and get_tree().get_nodes_in_group("enemies").any(func(e: Enemy) -> bool: return e.is_alive() and e.position.distance_to(position) < 210.0):
+		_alarm = now
+		say(_pick(GameData.load_json(TALK).guards.danger), 2.6)
+		return
 	if now - _hero_spoken_to > 25000 and position.distance_to(hero.position) < 70.0 and not _met.has("hero") and _rng.randf() < 0.3:
 		var level := int(GameManager.character.level)
 		var known: Array = GameData.load_json(TALK).hero.filter(func(h: Array) -> bool: return level >= h[0] and (level < 30 or h[0] >= 30))
@@ -413,7 +463,10 @@ func _have_a_word(delta: float) -> void:
 		_hero_spoken_to = now
 		if _path.is_empty():
 			rig.face(hero.position - position)
-		say(known[_rng.randi() % known.size()][1], 3.2)
+		if _keeps_watch():
+			say(_pick(GameData.load_json(TALK).guards[_hour()]), 3.2)
+		else:
+			say(_pick(known, func(h: Array) -> String: return h[1])[1], 3.2)
 		return
 	for n: Citizen in _others_near(66.0):
 		if n._with != null or n._bubble_for > 0.0 or now - int(_met.get(n.npc_id, -200000)) < 120000 or (_path.is_empty() and n._path.is_empty()) or n.npc_id == "king":
@@ -421,7 +474,7 @@ func _have_a_word(delta: float) -> void:
 		_met[n.npc_id] = now
 		n._met[npc_id] = now
 		var pairs: Array = GameData.load_json(TALK).greet[_hour()]
-		var pair: Array = pairs[_rng.randi() % pairs.size()]
+		var pair: Array = _pick(pairs, func(p: Array) -> String: return p[0])
 		say(pair[0], 1.8)
 		n._answer(pair[1], self)
 		if _path.is_empty():
@@ -430,7 +483,7 @@ func _have_a_word(delta: float) -> void:
 	var calls: Array = GameData.load_json(TALK).calls.get(npc_id, [])
 	if _path.is_empty() and not calls.is_empty() and _rng.randf() < 0.09:
 		var bard := npc_id == "city_bard"
-		say(calls[_rng.randi() % calls.size()], 5.0 if bard else 2.8)
+		say(_pick(calls), 5.0 if bard else 2.8)
 		if bard:
 			rig.do_habit()
 			for n: Citizen in _others_near(130.0):
@@ -462,6 +515,12 @@ func _escort() -> void:
 		pace = PACE
 		return
 	_wait = 4.0
+	_word_in -= get_physics_process_delta_time()
+	if _word_in <= 0.0:
+		_word_in = _rng.randf_range(9.0, 18.0)
+		var words: Array = GameData.load_json(TALK).escort.get(npc_id, [])
+		if not words.is_empty() and leader.position.distance_to(world.player.position) < 120.0 and not _drowned_out():
+			say(_pick(words), 2.8)
 	var spot := leader.position + Vector2(BESIDE * _side, 0.0)
 	if not world.is_walkable(spot):
 		spot = leader.position + Vector2(0.0, BESIDE * _side)
@@ -486,9 +545,9 @@ func _be_greeted(delta: float) -> void:
 	for n: Citizen in world.awake:
 		if n != self and n.leader == null and n.room == "" and n._path.is_empty() and n._with == null and n._bubble_for <= 0.0 and n.position.distance_to(position) < 84.0:
 			n.rig.face(position - n.position)
-			n.say(BOWS[_rng.randi() % BOWS.size()], 2.4)
+			n.say(n._pick(BOWS), 2.4)
 			n._wait = maxf(n._wait, 3.0)
 			_greet_in = 6.0
 			if _rng.randf() < 0.5:
-				create_tween().tween_callback(say.bind(THANKS[_rng.randi() % THANKS.size()], 2.4)).set_delay(2.0)
+				create_tween().tween_callback(say.bind(_pick(THANKS), 2.6)).set_delay(2.0)
 			return

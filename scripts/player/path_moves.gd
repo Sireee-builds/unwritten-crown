@@ -141,7 +141,7 @@ static func _chain(p: Player, pw: float) -> void:
 	while next != null and struck.size() < 4 + int(Progression.modifier("lightning_jumps")) + (2 if Progression.is_awake("chain_lightning") else 0):
 		struck.append(next)
 		next = SkillMoves.nearest(p, struck.back().global_position, 130.0, struck)
-	AudioManager.play_sfx(&"ice")
+	AudioManager.play_take("lightning", 1.0, &"ice")
 	GreatFx.glow(p.world, hand, Color(0.5, 0.7, 1.0), 1.4, 0.9, 0.04, 0.6)
 	var links := struck.size()
 	for i in links:
@@ -165,7 +165,7 @@ static func _chain(p: Player, pw: float) -> void:
 					p.deal(e, 0.9 * pw, {"stun": 0.3, "knockback": 70.0})
 		if not struck.is_empty():
 			SkillMoves.shake(p, 0.5)
-			AudioManager.play_sfx(&"ice", 0.1))
+			AudioManager.play_take("lightning", 1.25, &"ice"))
 
 
 static func _shock(p: Player, at: Vector2, count: int) -> void:
@@ -194,10 +194,10 @@ static func _freeze(p: Player, pw: float) -> void:
 	GreatFx.flash(p, Color(0.88, 0.96, 1.0), 0.32, 0.22)
 	GreatFx.glow(p.world, at, Color(0.5, 0.78, 1.0), 2.8, 0.9, 0.05, FROZEN)
 	SkillMoves.shake(p, 0.6)
-	AudioManager.play_sfx(&"ice")
+	AudioManager.play_take("ice_shatter", 1.15, &"ice")
 	SkillMoves.later(p, FROZEN + 0.1, func() -> void:
 		SkillMoves.shake(p, 0.45)
-		AudioManager.play_sfx(&"ice", 0.2))
+		AudioManager.play_take("ice_shatter", 0.95, &"ice"))
 
 
 static func _surge(p: Player) -> void:
@@ -271,7 +271,7 @@ static func _spear(p: Player, pw: float) -> void:
 				small.pierce = true
 				small.max_range = 320.0
 		GreatFx.glow(p.world, p.global_position, Color(0.7, 0.45, 1.0), 1.0, 0.8, 0.03, 0.4)
-		AudioManager.play_sfx(&"bow")
+		AudioManager.play_take("bone_snap", 1.0, &"bow")
 		AudioManager.play_swing())
 
 
@@ -311,6 +311,7 @@ static func _explode(p: Player, at: Vector2, pw: float, again: int) -> void:
 	GreatFx.glow(p.world, at, Color(0.74, 0.47, 1.0), 2.0, 1.2, 0.03, 0.7)
 	SkillMoves.shake(p, 0.7)
 	AudioManager.play_sfx(&"slam", 0.1)
+	AudioManager.play_take("bone_snap", 0.85)
 	for e: Enemy in SkillMoves.around(p, at, 66.0):
 		p.deal(e, 2.2 * pw, {"knockback": 130.0, "stun": 0.4})
 		if again > 0 and not e.is_alive():

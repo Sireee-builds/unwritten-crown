@@ -433,7 +433,7 @@ def art_list():
           "The owner has picked the designs. Every animation of every monster (standing, walking, each attack, dying, a boss's roar and rage) and its price: `docs/KINGDOM_MONSTERS.md`. \"At most\" leaves room for drawing one in four again.", "",
           "### Everything PixelLab makes", "", "| What | Credits |", "|---|---|", "| Monsters and bosses | %d |" % mobs]
     o += ["| %s | %d |" % (r[0], r[2]) for r in rest] + ["| **All together** | **about %d, at most %d** |" % (round(credits, -1), round(credits * SPARE, -1)), "",
-          "You get samples and an exact number before each part. Sound is separate (VARCO credits): about 500 for monster voices and about 600 for six pieces of music.", ""]
+          "You get samples and an exact number before each part. Sound is separate (VARCO credits): about 600 for six pieces of music (the monster voices are made, see SOUND_PLAN.md).", ""]
     o += ["## The size", "", "About **ten times** Greenfield: each land is about two Greenfields, and the city is as big as one. Walking straight across takes about 4 minutes. Signposts take you between places you have already visited, and each land is its own download, fetched when you first walk there.", "",
           "## Monsters", "", "| Land | Level | Mini-boss | Boss |", "|---|---|---|---|"]
     for l in LANDS:

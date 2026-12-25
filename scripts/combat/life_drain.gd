@@ -34,7 +34,7 @@ static func cast(p: Player, power: float) -> void:
 	p._fx_parent().add_child(d)
 	p.rig.hold("life_drain")
 	GreatFx.dim(p, Color(0.04, 0.0, 0.03, 0.24), 0.3, LASTS - 0.3, 0.4)
-	AudioManager.play_sfx(&"cast")
+	AudioManager.play_take("soul_drain", 1.0, &"cast")
 
 
 func _ready() -> void:

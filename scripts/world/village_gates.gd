@@ -193,11 +193,13 @@ func _process(_delta: float) -> void:
 		_minute = now
 		if not closing(was) and closing(now):
 			last_call.emit()
-			if not night(now):
+			if not night(now) and not _city:
 				_call("closing")
 			if not night(now):
 				world.hud.toast(CITY.soon if _city else "The village gates close in an hour, at 6 PM.", Palette.GOLD)
 		if not night(was) and night(now):
+			if _city:
+				_call("closing")
 			world.hud.toast(CITY.shut if _city else "Evening. The village gates are shut. Sleep in your bed at home until morning.", Palette.GOLD)
 		elif night(was) and not night(now):
 			world.hud.toast(CITY.open if _city else "Morning. The village gates are open.", Palette.GOLD)
@@ -217,7 +219,7 @@ func _process(_delta: float) -> void:
 func _call(line: String) -> void:
 	var p: Vector2 = world.player.position
 	if world.indoors == "" or line == "open":
-		AudioManager.say_aloud("gate_" + line, p.distance_to(p.clamp(world.village.position, world.village.end)), false, 700.0)
+		AudioManager.say_aloud(("val_gates_" if _city else "gate_") + line, p.distance_to(p.clamp(world.village.position, world.village.end)), false, 700.0)
 
 
 func _set_shut(g: Dictionary, shut: bool, seen: bool) -> void:

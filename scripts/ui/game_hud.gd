@@ -1056,6 +1056,10 @@ func open_npc(npc: Npc) -> void:
 	var lines: Array = npc.def.get("lines", ["..."])
 	var n := randi() % lines.size()
 	var hello := {"words": lines[n], "voice": "%s_%d" % [npc.npc_id, n + 1]}
+	var aloud := npc.recorded(true)
+	if not aloud.is_empty() and randf() < 0.65:  # the kingdom's people have a few that can be heard
+		var words: String = aloud.keys().pick_random()
+		hello = {"words": words, "voice": aloud[words]}
 	var asked := QuestManager.wanted("talk", npc.npc_id)
 	if not asked.is_empty():  # somebody sent the hero to hear this
 		_show_dialogue(npc.display_name(), title, asked.text, [["Thank you", close_dialogue]], portrait)

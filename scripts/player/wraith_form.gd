@@ -50,7 +50,7 @@ func _smoke() -> void:
 	s.ring(_p.global_position, 8.0, 210.0, PathMoves.SOUL, 1.6, 0.4).spray(at, 60, 95.0, DARK + [PathMoves.VIOLET, PathMoves.SOUL], 0.9, 16.0, 0.0, 1.6, 1.0)
 	GreatFx.glow(_p.world, _p.global_position, Color(0.6, 1.0, 0.6), 1.4, 1.0, 0.04, 0.5)
 	SkillMoves.shake(_p, 0.35)
-	AudioManager.play_sfx(&"dodge")
+	AudioManager.play_take("ghost_whisper", 1.0, &"dodge")
 
 
 func _process(delta: float) -> void:

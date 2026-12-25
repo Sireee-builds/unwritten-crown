@@ -127,6 +127,30 @@ func tick(delta: float) -> void:
 
 
 # --- the three parts of a move ------------------------------------------------------
+## What is heard when an effect strikes or flies: a sound of AudioManager.FOE_SOUNDS.
+const HEARD := {"sweep": "heavy_axe", "axe": "heavy_axe", "quake": "stone_slam", "rock": "stone_slam", "shock": "stone_slam",
+	"burst": "fire_breath", "wing": "fire_breath", "wave": "fire_breath", "fireslash": "fire_breath", "trail": "fire_breath",
+	"spit": "acid_spit", "poison": "acid_spit", "dark": "dark_spell", "shaman": "dark_spell", "curse": "dark_spell",
+	"hands": "dark_spell", "portal": "dark_spell", "shadow": "dark_spell", "wraith": "dark_spell", "shadowcut": "dark_spell",
+	"seal": "dark_spell", "judgment": "dark_spell", "greenfire": "dark_spell", "violetfire": "dark_spell",
+	"lava": "lava_blast", "meteor": "lava_blast"}
+
+
+## A blow of fist or weapon on the ground sounds of who strikes it.
+func _sound(fx: String, instead: StringName) -> void:
+	var key: String = HEARD.get(fx, "")
+	if fx == "blow":
+		key = {"stone": "stone_slam", "troll": "stone_slam", "men": "heavy_axe"}.get(foe.data.voice, "")
+	elif fx == "shock" and foe.data.voice != "stone":
+		key = "dark_spell"
+	elif fx == "trail" and now.kind == "slam":
+		key = "lava_blast"
+	if key == "":
+		AudioManager.play_sfx(instead, 0.15)
+	else:
+		AudioManager.play_take(key, 0.88 if foe is GreatFoe else 1.0, instead)
+
+
 func windup() -> float:
 	return float(now.get("windup", 0.5)) * hurry
 
@@ -183,8 +207,9 @@ func land(p: Node) -> void:
 				var to: Vector2 = p.global_position if p != null else at + dir * 100.0
 				var straight := (to + Vector2(0, -16) - from).normalized() if now.kind == "shot" else dir
 				foe.get_parent().add_child(FoeShot.create(foe, now, from, straight.rotated(turn)))
-			AudioManager.play_sfx(&"swing", 0.2)
+			_sound(now.fx, &"swing")
 		"field":
+			_sound(now.fx, &"cast")
 			var spot := _spot()
 			if now.has("there") and p != null:
 				spot = p.global_position
@@ -208,6 +233,7 @@ func land(p: Node) -> void:
 		"dodge":
 			Fx.strip(_layer(), "smoke", at + Vector2(0, -10), 44.0)
 		"rage":
+			_sound(now.fx, &"fire")
 			Fx.flames(foe.get_parent(), now.fx, at, foe.tall() * 0.85, 1.1)
 			if foe.world != null:
 				foe.world.shake(0.7)
@@ -305,6 +331,8 @@ func _cut(p: Node) -> void:
 	var size := float(now.get("size", 1.0))
 	var chest := at + Vector2(0, -minf(foe.tall() * 0.4, 34.0))
 	AudioManager.play_sfx(&"swing", 0.2)
+	if HEARD.has(now.fx):
+		_sound(now.fx, &"swing")
 	match now.fx:
 		"bite":
 			Fx.strip(_layer(), "bite", chest + dir * reach * 0.75, 40.0, 0.0, false, LIT, 24.0)
@@ -352,14 +380,14 @@ func _boom(fx: String, at: Vector2, reach: float) -> void:
 	var lift := Vector2(0, -foe.tall() * 0.35) if fx == "sweep" else Vector2.ZERO
 	if fx == "trail":
 		Fx.flames(foe.get_parent(), fx, at, reach)
-		AudioManager.play_sfx(&"slam", 0.1)
+		_sound(fx, &"slam")
 		if foe.world != null:
 			foe.world.shake(0.6)
 		return
 	var s := Fx.strip(_layer(), fx, at + lift, reach * 2.3, 0.0, _left() and fx == "sweep", _tint(), 15.0)
 	if not fx in ["sweep", "burst"]:
 		_lay(s)
-	AudioManager.play_sfx(&"slam", 0.1)
+	_sound(fx, &"slam")
 	if foe.world != null:
 		foe.world.shake(0.3 if reach < 60.0 else 0.6)
 
@@ -380,6 +408,8 @@ func _ground(spec: Dictionary, at: Vector2, delay: float) -> void:
 
 func _call() -> void:
 	foe.cry("call", 0.9)
+	if HEARD.has(now.fx):
+		_sound(now.fx, &"cast")
 	if now.fx != now.at:
 		_lay(Fx.strip(_layer(), now.fx, foe.global_position, 150.0, 0.0, false, LIT, 10.0))
 	if foe.world == null:

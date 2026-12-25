@@ -682,6 +682,11 @@ func speak(line: String) -> float:
 	return time
 
 
+## What can be heard of this person besides their `lines`: {words: clip}.
+func recorded(_only_talk := false) -> Dictionary:
+	return {}
+
+
 func say(line: String, seconds: float) -> void:
 	(_bubble.get_child(0) as Label).text = line
 	_bubble.size = Vector2.ZERO

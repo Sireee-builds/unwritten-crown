@@ -1,5 +1,5 @@
 {
- "_comment": "Small talk of Valedorn, besides the chats of its own two people in kingdom.json. chats: by turns, the one who walked over begins; when: day, evening or night; land: city or country. stalls: what is said and handed over at a stall or shop door, the customer begins. calls: what somebody says aloud to nobody in particular. greet: in passing, and the answer. hero: to the hero, from this level on.",
+ "_comment": "Small talk of Valedorn, besides the chats of its own two people in kingdom.json. chats: by turns, the one who walked over begins; when: day, evening or night; land: city or country. stalls: what is said and handed over at a stall or shop door, the customer begins. calls: what somebody says aloud to nobody in particular. greet: in passing, and the answer. hero: to the hero, from this level on. guards: those of the gates and the watch to the hero; danger: with a monster close by. escort: the two beside the king. What is recorded stands in kingdom_spoken.json, word for word.",
  "chats": [
   {"lines": ["Did you sleep?", "Badly. The cat did, though."]},
   {"lines": ["You look tired.", "It's my face. It came like this."]},
@@ -111,9 +111,9 @@
    {"item": "iron_scrap", "lines": ["It melted.", "The sword?", "The scabbard. The sword is over there. And there."]}]
  },
  "calls": {
-  "market_baker": ["Fresh bread!", "Rolls, still warm!", "Honey cake! Nearly the last one!"],
-  "market_fish": ["Fish! Fresh fish!", "It winked at me!", "Two for one, before noon!"],
-  "market_butcher": ["Sausages!", "Ham, ribs, regrets!", "Finest cuts in the city!"],
+  "market_baker": ["Fresh bread! Rolls, still warm!", "Honey cake! Nearly the last one!"],
+  "market_fish": ["Fish! Fresh fish! It winked at me!", "Two for one, before noon!"],
+  "market_butcher": ["Sausages! Finest cuts in the city!", "Ham, ribs, regrets!"],
   "market_flowers": ["Flowers! Roses and lilies!", "Say it with daisies!", "Violets, one copper!"],
   "market_toys": ["Dragons, knights and ducks!", "Every knight comes with a horse. Nearly every."],
   "trader": ["From the far south! And the near south!", "Look with your eyes, buy with your purse!"],
@@ -133,13 +133,23 @@
   "crown_ghost": ["Is it still snowing?", "He said that he would be back by evening."]
  },
  "greet": {
-  "day": [["Good to see you!", "And you."], ["Good day.", "And to you."], ["Hello, hello!", "Oh, hello!"], ["How's the knee?", "Attached."], ["All well?", "All well."], ["After you.", "No, after you."], ["Still in a hurry?", "Always!"]],
+  "day": [["Good to see you!", "And you."], ["Good day to you.", "And to you."], ["Lovely weather. For Valedorn.", "Enjoy it before noon."], ["Did you see the king? He waved at me!", "He waves at the pigeons, too."], ["Hello, hello!", "Oh, hello!"], ["How's the knee?", "Attached."], ["All well?", "All well."], ["After you.", "No, after you."], ["Still in a hurry?", "Always!"]],
   "evening": [["Good evening.", "Evening."], ["Off home?", "At last."], ["Sleep well.", "And you."], ["See you at the Goose?", "Save me a seat."]],
   "night": [["All quiet?", "All quiet."], ["Careful in the dark.", "Always."]]
  },
+ "guards": {
+  "day": ["Halt! State your business.", "Move along. Keep the road clear.", "The gates close at six. Do not be late.", "Welcome to Valedorn. Behave."],
+  "evening": ["Move along. Keep the road clear.", "Off the street soon, please.", "Lantern low, eyes open."],
+  "night": ["Quiet night. I do not trust it.", "You should be in bed. So should I."],
+  "danger": ["Monsters at the gate! To arms!", "Behind me! Now!"]
+ },
+ "escort": {
+  "royal_guard_c": ["Not a step closer.", "You may speak to him. Slowly."],
+  "royal_guard_d": ["Make way for the king!", "Eyes open. The king is walking."]
+ },
  "hero": [
   [1, "Good day, stranger."], [1, "Mind the carts."], [1, "New here? You're holding the map upside down."], [1, "Lovely staff. Is it heavy?"],
-  [30, "You're the one from Ashbrook, aren't you?"], [30, "My girl wants to be a mage now. Thank you for that."], [30, "They say you beat a warlord. You look so tidy."],
+  [30, "Look, that is the one from Ashbrook!"], [30, "You're the one from Ashbrook, aren't you?"], [30, "My girl wants to be a mage now. Thank you for that."], [30, "They say you beat a warlord. You look so tidy."],
   [40, "It's safer on the road since you came."], [45, "Look, it's the Archmage! Don't look. Look!"], [55, "You were in the fen? And came out again?"], [65, "If you go to the ruins, come back. We've got used to you."]
  ]
 }

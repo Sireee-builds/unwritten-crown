@@ -127,6 +127,7 @@ func _come_up() -> void:
 	circle.scale *= 1.25 if kind == "colossus" else 0.9
 	GreatFx.glow(world, position, Color(0.7, 0.4, 1.0), 1.4, 0.8, 0.4, 0.8)
 	AudioManager.play_sfx(&"slam", 0.15)
+	AudioManager.play_take("bone_snap", 0.7)
 
 
 func _dig() -> void:
@@ -370,6 +371,7 @@ func _throw_soul() -> void:
 	hero._fx_parent().add_child(ball)
 	GreatFx.glow(world, from, Color(0.6, 1.0, 0.6), 0.8, 0.8, 0.03, 0.3)
 	AudioManager.play_sfx(&"cast", 0.2)
+	AudioManager.play_take("ghost_whisper", 1.35)
 
 
 ## The giant brings both fists down.
@@ -384,6 +386,7 @@ func _pound() -> void:
 	GreatFx.glow(world, at, Color(0.74, 0.5, 1.0), 1.6, 1.0, 0.03, 0.5)
 	SkillMoves.shake(hero, 0.55)
 	AudioManager.play_sfx(&"slam", 0.1)
+	AudioManager.play_take("bone_snap", 0.7)
 
 
 ## What is nearest to it among all that is close to the hero.

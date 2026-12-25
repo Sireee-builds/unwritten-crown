@@ -147,7 +147,7 @@ def main(src, only):
              "attack_range": max(v["range"][1] for v in m["moves"]), "windup": 0.5, "cooldown": m.get("cooldown", 1.2),
              "voice": m["voice"][0], "voice_pitch": m["voice"][1], "loot": [{"item": K.DROPS[title], "chance": 1 if kind in ("elite", "boss") else 0.4}],
              "exp": 0, "gold": [0, 0], "moves": m["moves"]}
-        for key in ("tint", "ends", "minion", "stages", "keeps", "pace", "trail"):
+        for key in ("tint", "ends", "minion", "stages", "keeps", "pace", "trail", "roar"):
             if key in m:
                 e[key] = m[key]
         if kind in ("elite", "boss"):

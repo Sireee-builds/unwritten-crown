@@ -62,7 +62,7 @@ func _physics_process(delta: float) -> void:
 			velocity = velocity.move_toward(Vector2.ZERO, 400 * delta)
 			if alive and dist < float(data.detect):
 				engaged = true
-				cry("call", 0.92)
+				_roar(1.0)
 				_facing = signf(to_player.x) if to_player.x != 0.0 else 1.0
 				_cooldown = 1.0
 				_roaring = data.clips.roar.size() * 0.09 if data.clips.has("roar") else 0.0
@@ -144,7 +144,7 @@ func _check_rage() -> void:
 		enraged = true
 		blows.hurry = 0.85 if blows.stage == 1 else 0.75
 		_stages_due += 1
-		cry("call", 0.8)
+		_roar(0.9)
 		if world != null:
 			world.hud.toast("%s is enraged!" % data.title, Palette.EMBER.lightened(0.3))
 
@@ -162,3 +162,11 @@ func _die() -> void:
 	hide_away(false)
 	blows.send_helpers_away()
 	super()
+
+
+## At the beginning of the fight, when it is enraged and when it falls. The greatest have a roar of their own.
+func _roar(pitch: float) -> void:
+	if data.has("roar"):
+		AudioManager.play_take(data.roar, pitch, &"shockwave")
+	else:
+		cry("call", 0.92 * pitch)

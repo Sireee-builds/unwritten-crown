@@ -48,6 +48,7 @@ func _ready() -> void:
 	GreatFx.glow(_p.world, position, Color(0.6, 0.4, 1.0), 3.0, 0.9, 0.5, STANDS + 0.6)
 	GreatFx.glow(_p.world, position + Vector2(0, -20), Color(0.55, 1.0, 0.6), 1.7, 0.9, 1.2, STANDS)
 	AudioManager.play_sfx(&"slam")
+	AudioManager.play_take("ghost_whisper", 0.75)
 	var hero := _p
 	var power := _power
 	var at := position

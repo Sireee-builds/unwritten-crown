@@ -1,6 +1,6 @@
-# Sounds and voices still to be made
+# The sounds and voices of Valedorn
 
-Written by `tools/sound_plan.py`. Nothing here has been made or paid for. VARCO's prices: a sound costs 50 credits and comes in up to 5 versions to pick from; speech costs 5 credits for every 50 letters.
+Written by `tools/sound_plan.py`. All of it has been made, for 1,505 credits, with no retakes. The clips are cut by `tools/process_valedorn.py`; the lines stand in `data/npcs/kingdom_spoken.json`. VARCO's prices: a sound costs 50 credits and comes in up to 5 versions to pick from; speech costs 5 credits for every 50 letters.
 
 | Part | Credits |
 |---|---|
@@ -10,7 +10,7 @@ Written by `tools/sound_plan.py`. Nothing here has been made or paid for. VARCO'
 | Your skills | 400 |
 | Spoken lines: king, guards, citizens (49 lines) | 255 |
 | **Everything** | **1505** |
-| Kept for retakes | 95 |
+| Kept for retakes, not used | 95 |
 | **Never more than** | **1600** |
 
 ## Monster voices: 450 credits

@@ -27,6 +27,8 @@ var _on := 0.0
 var _wide := 2.0 if Progression.is_awake("arcane_beam") else 1.0
 var _lens: Array[Sprite2D] = []
 var _sparks: Sparks
+var _hum: AudioStreamPlayer
+var _tune: AudioStream
 
 
 static func cast(p: Player, power: float) -> void:
@@ -80,7 +82,8 @@ func _process(delta: float) -> void:
 		GreatFx.put(get_parent(), "nova", position)
 		GreatFx.glow(_p.world, position + _way * 70.0, Color(0.5, 0.65, 1.0), 2.6, 1.0, 0.08, LASTS)
 		SkillMoves.shake(_p, 0.6)
-		AudioManager.play_sfx(&"fire")
+		_hum = AudioManager.play_take("beam", 1.0, &"fire")
+		_tune = _hum.stream if _hum != null else null
 	_on = clampf((_t - OPENS) / 0.12, 0.0, 1.0) * ends
 	if _on > 0.0:
 		SkillMoves.shake(_p, delta * 2.6)
@@ -105,6 +108,7 @@ func _burn() -> void:
 
 func _stop() -> void:
 	_sparks.stays = false
+	AudioManager.hush(_hum, _tune)
 	if is_instance_valid(_p):
 		_p.rig.let_go()
 	queue_free()

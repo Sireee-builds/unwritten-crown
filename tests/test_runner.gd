@@ -2550,6 +2550,20 @@ func _test_foes(world: Node) -> void:
 				bad += "%s drops %s " % [d.id, l.item]
 		if d.has("pattern") and not ResourceLoader.exists("res://assets/foes/faces/%s.png" % d.id):
 			bad += d.id + " has no face "
+	var mute := ""
+	for d: Dictionary in kinds:
+		for kind: String in ["call", "hurt"]:
+			var key := "%s_%s" % [d.voice, kind]
+			if not AudioManager.CREATURES.has(key) and not AudioManager.FOE_SOUNDS.has(key):
+				mute += d.id + " "
+		if d.voice in ["goblin", "beast"]:
+			mute += d.id + " borrows its voice "
+	for sounds: Dictionary in [AudioManager.FOE_SOUNDS, AudioManager.SKILL_SOUNDS]:
+		for key: String in sounds:
+			for n: int in sounds[key]:
+				if not ResourceLoader.exists(AudioManager.take_path(key, n + 1)):
+					mute += "%s %d is missing " % [key, n + 1]
+	check(mute == "", "they have voices of their own, and every sound is there " + mute)
 	check(kinds.size() == 34 and bad == "", "%d kinds of monsters with all their pictures %s" % [kinds.size(), bad])
 	var homes := {}
 	for z: Dictionary in world.map.enemy_zones:
@@ -2620,6 +2634,11 @@ func _test_foes(world: Node) -> void:
 	p.position = open + Vector2(150, 0)
 	await _frames(150)
 	check(king.engaged and king.state != Enemy.State.IDLE, "a boss sees the hero and begins")
+	var wraith: Enemy = world.spawn_enemy("swamp_wraith", 58, open + Vector2(-60, 0), Rect2(open - Vector2(100, 100), Vector2(200, 200)))
+	wraith.process_mode = Node.PROCESS_MODE_ALWAYS
+	await _frames(20)
+	check(AudioManager.heard.has("king_roar") and AudioManager.heard.has("banshee_roar"), "each of the two great ones with a roar of its own")
+	wraith.queue_free()
 	king.take_hit(int(king.max_hp * 0.4), false, p.position)
 	for i in 400:
 		await get_tree().physics_frame
@@ -2679,6 +2698,8 @@ func _test_foes(world: Node) -> void:
 	var by_night: bool = field.slots.any(func(s: Dictionary) -> bool: return s.foe != null)
 	TimeManager.minute_of_day = 7 * 60
 	await _frames(100)
+	var unheard: Array = AudioManager.FOE_SOUNDS.keys().filter(func(k: String) -> bool: return not k.ends_with("_call") and not k.ends_with("_hurt") and not AudioManager.heard.has(k))
+	check(unheard.is_empty(), "every attack and roar of theirs was heard %s" % [unheard])
 	check(not by_day and by_night and field.slots.all(func(s: Dictionary) -> bool: return s.foe == null), "scarecrows walk only by night")
 	TimeManager.minute_of_day = 11 * 60
 	ch.clear()
@@ -2707,6 +2728,28 @@ func _test_folk(world: Node) -> void:
 		if n.room == "" and not world.is_walkable(n.position):
 			odd += n.npc_id + " stands in something "
 	check(odd == "", "each has a face, words and ground under their feet " + odd)
+	# what is recorded: the file, somebody to say it, and a place where it is said
+	var clips: Dictionary = GameData.load_json(Citizen.SPOKEN).lines
+	var talk := JSON.stringify(GameData.load_json(Citizen.TALK)) + JSON.stringify(Citizen.BOWS + Citizen.THANKS)
+	var silent := ""
+	for c: String in clips:
+		if AudioManager.say_aloud(c) < 0.5:
+			silent += c + " has no recording "
+		if c.begins_with("val_gates_"):
+			continue
+		if not world.folk.any(func(n: Citizen) -> bool: return n.recorded().has(clips[c].words)):
+			silent += c + " has no speaker "
+		if not clips[c].get("talk", false) and not JSON.stringify(clips[c].words) in talk:
+			silent += c + " is never said "
+	check(clips.size() == 49 and silent == "", "%d lines are spoken in the kingdom %s" % [clips.size(), silent])
+	var of := func(id: String) -> Citizen: return world.folk.filter(func(n: Citizen) -> bool: return n.npc_id == id)[0]
+	check(of.call("king").recorded(true).size() == 4 and of.call("west_guard_a").recorded().has("Halt! State your business.") and of.call("north_guard_a").recorded().has("Welcome to Valedorn. Behave.")
+		and not of.call("master_smith").recorded().has("Good evening.") and of.call("city_midwife").recorded().has("Hello, hello!") and not of.call("city_bard").recorded().has("Hello, hello!"), "everyone speaks with a voice that suits them")
+	var crier: Citizen = of.call("market_baker")
+	world._place_player(crier.position + Vector2(20, 40))
+	Citizen._was_heard.clear()
+	crier.say("Fresh bread! Rolls, still warm!", 1.0)
+	check(crier._bubble_for > 3.0 and Citizen._was_heard.has("val_baker"), "the baker is heard, and the words stay as long as the voice")
 	# by day in the market: nobody walks through anybody, and nobody stands still for ever
 	TimeManager.minute_of_day = 12 * 60
 	world._place_player(Vector2(5600, 4870))
@@ -3701,6 +3744,9 @@ func _test_path_skills() -> void:
 			PathMoves.use(p, "arcane_surge")
 			check(p.buffs.arcane_surge == 12.0, "Arcane Surge lasts 12 seconds")
 			p.buffs.erase("arcane_surge")
+
+	var quiet: Array = AudioManager.SKILL_SOUNDS.keys().filter(func(k: String) -> bool: return not AudioManager.heard.has(k))
+	check(quiet.is_empty(), "all the new sounds of the skills were heard %s" % [quiet])
 
 	# clothes earned before the highest level was 80 stay in the wardrobe
 	GameManager.character = CharacterFactory.create("Test", GameData.hero_look("girl"), "mage", ["agile", "brave"])

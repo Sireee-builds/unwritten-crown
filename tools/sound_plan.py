@@ -1,4 +1,4 @@
-"""Writes docs/SOUND_PLAN.md: the sounds and spoken lines still to be made, with their
+"""Writes docs/SOUND_PLAN.md: the sounds and spoken lines of Valedorn, with their
 price in VARCO credits (a sound 50 with up to 5 versions, speech 5 for every 50 letters).
 
     python3 tools/sound_plan.py
@@ -66,10 +66,10 @@ def main():
             rows.append("| %s | %s | %s | %d |\n" % (who if i == 0 else "", voice if i == 0 else "", line, cost))
     section("Spoken lines: king, guards, citizens (%d lines)" % count, rows, "| Who | Voice | Line | Credits |", total)
     whole = sum(c for _t, c in parts)
-    top = ["# Sounds and voices still to be made\n\nWritten by `tools/sound_plan.py`. Nothing here has been made or paid for. VARCO's prices: a sound costs 50 credits and comes in up to 5 versions to pick from; speech costs 5 credits for every 50 letters.\n\n| Part | Credits |\n|---|---|\n"]
+    top = ["# The sounds and voices of Valedorn\n\nWritten by `tools/sound_plan.py`. All of it has been made, for 1,505 credits, with no retakes. The clips are cut by `tools/process_valedorn.py`; the lines stand in `data/npcs/kingdom_spoken.json`. VARCO's prices: a sound costs 50 credits and comes in up to 5 versions to pick from; speech costs 5 credits for every 50 letters.\n\n| Part | Credits |\n|---|---|\n"]
     top += ["| %s | %d |\n" % p for p in parts]
     assert whole <= MOST
-    top.append("| **Everything** | **%d** |\n| Kept for retakes | %d |\n| **Never more than** | **%d** |\n" % (whole, MOST - whole, MOST))
+    top.append("| **Everything** | **%d** |\n| Kept for retakes, not used | %d |\n| **Never more than** | **%d** |\n" % (whole, MOST - whole, MOST))
     out.append("\n## Left out to save credits\n\n| Left out | Heard instead |\n|---|---|\n")
     out.extend("| %s | %s |\n" % w for w in WITHOUT)
     with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "SOUND_PLAN.md"), "w") as f:

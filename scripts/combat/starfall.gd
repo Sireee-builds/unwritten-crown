@@ -61,6 +61,7 @@ func _ready() -> void:
 	GreatFx.dim(p, Color(0.0, 0.01, 0.06, 0.5), 0.5, SHUTS - 0.5, 0.7)
 	GreatFx.glow(p.world, gate, Color(0.6, 0.62, 1.0), 2.6, 0.9, OPENS, SHUTS)
 	AudioManager.play_sfx(&"cast")
+	AudioManager.play_take("crystal", 0.7)
 
 
 func _process(delta: float) -> void:
@@ -241,7 +242,7 @@ class FallingStar extends Node2D:
 			s.spray(to + Vector2(0, -8), 34, 120.0, [GOLD, BLUE, Color.WHITE, Color(0.25, 0.22, 0.27)], 0.9, 80.0, 260.0)
 			SkillMoves.hit_around(p, to, 56.0, SMALL_BLOW * power, {"knockback": 60.0, "burn": 2, "stun": 0.25})
 			SkillMoves.shake(p, 0.4)
-			AudioManager.play_sfx(&"ice", 0.15)
+			AudioManager.play_take("crystal", 1.0, &"ice")
 			return
 		hit.scale *= 1.9
 		hit.offset.y = -14.0
@@ -260,5 +261,5 @@ class FallingStar extends Node2D:
 		GreatFx.glow(p.world, to, Color(0.45, 0.52, 1.0), 2.0, 0.9, 0.4, 3.0)
 		SkillMoves.shake(p, 1.0)
 		AudioManager.play_sfx(&"slam")
-		AudioManager.play_sfx(&"fire")
-		AudioManager.play_sfx(&"ice")
+		AudioManager.play_take("star_blast", 1.0, &"fire")
+		AudioManager.play_take("crystal", 0.8, &"ice")

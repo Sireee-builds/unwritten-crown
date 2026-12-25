@@ -4,7 +4,7 @@ extends Node
 const BUS_MASTER := &"Master"
 const BUS_MUSIC := &"Music"
 const BUS_SFX := &"SFX"
-const SFX_POOL_SIZE := 12
+const SFX_POOL_SIZE := 20
 const BUS_VOICE := &"Voice"
 ## Sword swings take turns (never the same one twice running).
 const SWINGS := [
@@ -54,6 +54,15 @@ const SFX := {
 ## How many takes there are of each creature sound.
 const CREATURES := {"beast_call": 5, "beast_hurt": 3, "wolf_call": 5, "wolf_hurt": 4,
 	"slime_call": 3, "slime_hurt": 4, "goblin_call": 4, "goblin_hurt": 4}
+## The same for what is only fetched when it is needed (tools/process_valedorn.py):
+## the voices and attacks of the kingdom's monsters, and the skills of a grown mage.
+const FOE_SOUNDS := {"men_call": 6, "men_hurt": 4, "orc_call": 4, "orc_hurt": 3, "troll_call": 4, "troll_hurt": 3,
+	"undead_call": 5, "undead_hurt": 3, "demon_call": 4, "demon_hurt": 3, "spirit_call": 4, "spirit_hurt": 3,
+	"crow_call": 4, "crow_hurt": 3, "crawler_call": 4, "crawler_hurt": 3, "stone_call": 4, "stone_hurt": 3,
+	"banshee_roar": 3, "king_roar": 3, "fire_breath": 4, "stone_slam": 3, "acid_spit": 3, "heavy_axe": 4, "dark_spell": 4, "lava_blast": 4}
+const SKILL_SOUNDS := {"lightning": 3, "ice_shatter": 4, "crystal": 4, "star_blast": 3, "beam": 2, "soul_drain": 3, "bone_snap": 5, "ghost_whisper": 3}
+## These go on for a while: one at a time.
+const LONG_BREATHS := ["ghost_whisper", "banshee_roar", "king_roar"]
 ## The background tunes the player picks from in the settings.
 const THEMES := ["res://assets/audio/music/theme_1.ogg", "res://assets/audio/music/theme_2.ogg"]
 
@@ -71,6 +80,8 @@ var _duck := 0.0
 var _page: JavaScriptObject
 var _page_volume := -1.0
 var _creature_quiet: Dictionary = {}  # when each creature sound may play again
+var _hold_music := true  # whether the music makes room for the one who speaks out in the world
+var heard: Dictionary = {}  # how often each take sound was asked for (the tests look at it)
 
 
 func _ready() -> void:
@@ -178,7 +189,7 @@ func play_sfx(id: StringName, pitch_variance := 0.0) -> void:
 ## recordings at their own pitch, and a pack does not all cry out at once.
 func play_creature(voice: String, kind: String, pitch := 1.0) -> bool:
 	var key := voice + "_" + kind
-	var count: int = CREATURES.get(key, 0)
+	var count: int = CREATURES.get(key, FOE_SOUNDS.get(key, 0))
 	if count == 0:
 		push_warning("Unknown creature sound: %s" % key)
 		return false
@@ -186,16 +197,59 @@ func play_creature(voice: String, kind: String, pitch := 1.0) -> bool:
 	if now < int(_creature_quiet.get(key, 0)):
 		return false
 	_creature_quiet[key] = now + (350 if kind == "call" else 130)
-	var path := "res://assets/audio/sfx/creatures/%s_%d.wav" % [key, _variant(key, count) + 1]
+	var path := take_path(key, _variant(key, count) + 1)
 	if DisplayServer.get_name() == "headless":
 		return ResourceLoader.exists(path)
+	return _play_take(path, pitch) != null
+
+
+func take_path(key: String, n: int) -> String:
+	return "res://assets/%s/%s_%d.wav" % ["foes/sounds" if FOE_SOUNDS.has(key) else "audio/sfx/skills" if SKILL_SOUNDS.has(key) else "audio/sfx/creatures", key, n]
+
+
+## One of the takes of a FOE_SOUNDS or SKILL_SOUNDS sound, never the same twice
+## running. Many at one moment sound as one. `instead` is heard while the takes are
+## still on their way over the net. Returns the player, to be able to `hush` it.
+func play_take(key: String, pitch := 1.0, instead := &"") -> AudioStreamPlayer:
+	var count: int = FOE_SOUNDS.get(key, SKILL_SOUNDS.get(key, 0))
+	if count == 0:
+		push_warning("Unknown sound: %s" % key)
+		return null
+	var now := Time.get_ticks_msec()
+	if now < int(_creature_quiet.get(key, 0)):
+		return null
+	_creature_quiet[key] = now + (1500 if key in LONG_BREATHS else 90)
+	heard[key] = int(heard.get(key, 0)) + 1
+	if DisplayServer.get_name() == "headless":
+		return null
+	var player := _play_take(take_path(key, _variant(key, count) + 1), pitch)
+	if player == null and instead != &"":
+		play_sfx(instead, 0.1)
+	return player
+
+
+func _play_take(path: String, pitch: float) -> AudioStreamPlayer:
 	if not _voice_cache.has(path):
+		if not ResourceLoader.exists(path):
+			return null
 		_voice_cache[path] = load(path)
 	var player := _free_sfx_player()
 	player.stream = _voice_cache[path]
 	player.pitch_scale = pitch * randf_range(0.95, 1.05)
 	player.play()
-	return true
+	return player
+
+
+## Fades out a sound that has nothing to belong to any more.
+func hush(player: AudioStreamPlayer, stream: AudioStream) -> void:
+	if player == null or player.stream != stream or not player.playing:
+		return
+	var t := create_tween()
+	t.tween_property(player, "volume_db", -40.0, 0.2)
+	t.tween_callback(func() -> void:
+		if player.stream == stream:
+			player.stop()
+		player.volume_db = 0.0)
 
 
 ## Picks one of `count` takes, never the one picked last time for `key`.
@@ -238,7 +292,7 @@ func play_voice(voice: String, line: String, kind := "ability") -> bool:
 
 
 func _npc_path(clip: String) -> String:
-	return "res://assets/audio/voice/npc/%s.ogg" % clip
+	return "res://assets/%s/%s.ogg" % ["kingdom_folk/voice" if clip.begins_with("val_") else "audio/voice/npc", clip]
 
 
 ## A line in a conversation: "mother_3", "tax_captain_halt".
@@ -247,8 +301,9 @@ func play_npc_line(clip: String) -> bool:
 
 
 ## Someone out in the world speaks, more quietly from further off. Nobody
-## talks over another unless `now`. Returns how long the line takes, or 0.
-func say_aloud(clip: String, distance := 0.0, now := false, reach := 420.0) -> float:
+## talks over another unless `now`. Returns how long the line takes, or 0. The
+## music steps back for it, but not for a mere word in the street.
+func say_aloud(clip: String, distance := 0.0, now := false, reach := 420.0, small := false) -> float:
 	if not ResourceLoader.exists(_npc_path(clip)):
 		push_warning("No recording: %s" % clip)
 		return 0.0
@@ -259,6 +314,7 @@ func say_aloud(clip: String, distance := 0.0, now := false, reach := 420.0) -> f
 		_others.stream = stream
 		_others.volume_db = linear_to_db(lerpf(1.0, 0.25, clampf(distance / reach, 0.0, 1.0)))
 		_others.play()
+		_hold_music = not small
 	return stream.get_length()
 
 
@@ -305,7 +361,7 @@ func _process(delta: float) -> void:
 	if _page != null:
 		_tell_page()
 	# Duck the music under speech (not the player's slider: added on top of it).
-	var speaking := _voice != null and ((_voice.playing and _voice_priority >= 2) or _others.playing)
+	var speaking := _voice != null and ((_voice.playing and _voice_priority >= 2) or (_others.playing and _hold_music))
 	var target := DUCK_DB if speaking else 0.0
 	if _duck != target:
 		_apply_duck(move_toward(_duck, target, delta * 30.0))
