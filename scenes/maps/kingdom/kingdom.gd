@@ -122,6 +122,13 @@ func _build_interiors() -> void:
 
 
 func _came_in(key: String) -> void:
+	for k: String in rooms.together(key):
+		_receive(k)
+
+
+## Whoever is at home takes their place.
+func _receive(key: String) -> void:
+	var before := _hosts.size()
 	var def: Dictionary = CityRooms.ROOMS[key]
 	var corner := rooms.room(key).position
 	var folks: Dictionary = def.get("folk", {})
@@ -132,10 +139,10 @@ func _came_in(key: String) -> void:
 			_hosts.append(n)
 	var places: Array = def.get("guests", [])
 	for n in folk:
-		if _hosts.size() - folks.size() >= places.size():
+		if _hosts.size() - before - folks.size() >= places.size():
 			break
 		if n.room == key and n not in _hosts:
-			var at: Array = places[_hosts.size() - folks.size()]
+			var at: Array = places[_hosts.size() - before - folks.size()]
 			n.be_there(key, corner + at[0], at[1])
 			_hosts.append(n)
 

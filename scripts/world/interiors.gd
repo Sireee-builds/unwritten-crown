@@ -7,6 +7,7 @@ extends Node2D
 const ART := "res://assets/codex/"
 const SIZE := Vector2(448, 288)
 const FLOOR_TOP := 108.0  # where the back wall meets the floor
+const CASTLE := "res://assets/environments/kingdom/props/%s.png"
 const ORIGIN := Vector2(0, -1200)
 const SPACING := 800.0
 const FLAT := ["rug_red", "rug_green", "pelt_rug"]
@@ -65,17 +66,90 @@ var world: Node
 var plan := ROOMS
 var _built := {}  # room key -> Rect2
 var _floors := {}  # room key -> the Sprite2D of its painting
+var _hall_of := {}  # room key -> the hallway it stands against (CityRooms.JOIN)
 var _lights: Array[PointLight2D] = []
 
 
 func build(w: Node, which := ROOMS) -> void:
 	world = w
 	plan = which
-	var index := 0
-	for key in plan:
-		var at := ORIGIN + Vector2(index * SPACING, 0)
-		_build_room(key, Rect2(at, plan[key].get("size", SIZE)))
-		index += 1
+	var at := ORIGIN
+	for key: String in plan:
+		if _built.has(key):
+			continue
+		var ways: Array = plan[key].get("ways", [])
+		if not ways.is_empty():
+			at.x += SPACING
+		_built[key] = Rect2(at, plan[key].get("size", SIZE))
+		for i in mini(ways.size(), CityRooms.JOIN.size()):
+			_built[ways[i]] = Rect2(at + CityRooms.JOIN[i], SIZE)
+			_hall_of[ways[i]] = key
+		at.x += SPACING * (2 if not ways.is_empty() else 1)
+	for key: String in plan:
+		_build_room(key, _built[key])
+
+
+## All that lies open to one another with this room: a hallway and the rooms along it.
+func together(key: String) -> Array:
+	var hall: String = _hall_of.get(key, key)
+	return [hall] + plan[hall].get("ways", []).slice(0, CityRooms.JOIN.size()) if plan.has(hall) else []
+
+
+## Whether one simply walks from one room into the other.
+func joined(one: String, other: String) -> bool:
+	return one != other and together(one).has(other)
+
+
+## Whether the door at the far end of the hallway is between them.
+func through_door(one: String, other: String) -> bool:
+	return joined(one, other) and together(one)[1] in [one, other]
+
+
+## What the camera shows of a room: all of it, and of a hallway what is around the hero.
+func frame(key: String) -> Rect2:
+	var r := room(key).grow(20.0)
+	if plan[key].has("ways"):
+		r = r.grow_side(SIDE_TOP, 30.0)
+	var half := Vector2(320, 180).max(r.size / 2.0) if r.size.y > 360.0 else Vector2(320, 180)
+	return Rect2(r.get_center() - half, half * 2.0)
+
+
+## Where to walk next to get from `p` to a place in one of the rooms of this floor;
+## to the way out for Vector2.INF.
+func toward(key: String, p: Vector2, to: Vector2) -> Vector2:
+	var hall: String = _hall_of.get(key, key)
+	var corner := room(hall).position
+	var goal := ""
+	for k: String in together(key):
+		if to != Vector2.INF and room(k).has_point(to):
+			goal = k
+	if goal == key:
+		return to
+	if key != hall:
+		var i: int = plan[hall].ways.find(key)
+		if i == 0:
+			var mat := room(key).position + Vector2(SIZE.x / 2.0, SIZE.y - 24.0)
+			return mat if absf(p.x - mat.x) > 14.0 else mat + Vector2(0, 28)
+		return _across(p, corner, i, -1.0)
+	if goal != "":
+		var i: int = plan[hall].ways.find(goal)
+		if i == 0:
+			var step := corner + Vector2(CityRooms.HALL.x / 2.0, 134.0)
+			return step if absf(p.x - step.x) > 8.0 else step - Vector2(0, 40)
+		return _across(p, corner, i, 1.0)
+	var size := room(key).size
+	var out := room(key).position + Vector2(size.x / 2.0, size.y + 4.0)
+	return out if absf(p.x - out.x) <= 14.0 else out - Vector2(0, 28)
+
+
+## Through a side opening, out of the hallway (`way` 1) or into it (-1): level with it first.
+func _across(p: Vector2, corner: Vector2, i: int, way: float) -> Vector2:
+	var side := -1.0 if i % 2 == 1 else 1.0
+	var gap: Vector2 = CityRooms.OPENINGS[(i - 1) / 2]
+	var middle := corner + Vector2(0.0 if side < 0.0 else CityRooms.HALL.x, (gap.x + gap.y) / 2.0)
+	if absf(p.y - middle.y) > 5.0 and (p.x - middle.x) * side * way < -14.0:
+		return middle - Vector2(side * way * 34.0, 0)
+	return middle + Vector2(side * way * 30.0, 0)
 
 
 func room(key: String) -> Rect2:
@@ -104,10 +178,16 @@ func at_exit(key: String, p: Vector2) -> bool:
 
 ## Where the player is walking to from here: another room, "out", or "" while they stay.
 func way_on(key: String, p: Vector2) -> String:
+	if _hall_of.has(key) and not through_door(key, _hall_of[key]):
+		return _hall_of[key] if room(_hall_of[key]).grow(-4.0).has_point(p) else ""
 	if at_exit(key, p):
 		return plan[key].get("back", "out")
 	var ways: Array = plan[key].get("ways", [])
 	for i in ways.size():
+		if i in range(1, CityRooms.JOIN.size()):
+			if room(ways[i]).grow(-4.0).has_point(p):
+				return ways[i]
+			continue
 		if CityRooms.HALL_WAYS[i].has_point(p - room(key).position):
 			return ways[i]
 	return ""
@@ -122,15 +202,19 @@ func picture(key: String) -> String:
 	return plan[key].get("picture", "room_" + plan[key].art)
 
 
-## Keeps the painting of the room the player is in, and only that one: together
-## they take more memory than a phone likes to give.
+## Keeps the paintings that can be seen from the room the player is in, and only
+## those: together they take more memory than a phone likes to give.
 func show_room(key: String) -> void:
+	var seen := together(key)
 	for k: String in _floors:
-		_floors[k].texture = load(ART + "interiors/%s.png" % picture(k)) if k == key else null
+		var had: bool = _floors[k].texture != null
+		_floors[k].texture = load(ART + "interiors/%s.png" % picture(k)) if k in seen else null
+		if had != (_floors[k].texture != null):
+			for patch in _floors[k].get_children():
+				patch.queue_redraw()
 
 
 func _build_room(key: String, rect: Rect2) -> void:
-	_built[key] = rect
 	var def: Dictionary = plan[key]
 	var size := rect.size
 	var top := float(def.get("top", FLOOR_TOP))
@@ -154,13 +238,22 @@ func _build_room(key: String, rect: Rect2) -> void:
 	add_child(walls)
 	var gap := 30.0
 	var sides := [Rect2(0, -32, size.x, top + 32), Rect2(-32, 0, 40, size.y), Rect2(size.x - 8, 0, 40, size.y)]
+	sides += [Rect2(0, size.y - 8, size.x / 2.0 - gap, 40), Rect2(size.x / 2.0 + gap, size.y - 8, size.x / 2.0 - gap, 40),
+			Rect2(size.x / 2.0 - gap, size.y + 6, gap * 2.0, 24)]
+	var at_side: int = plan[_hall_of[key]].ways.find(key) if _hall_of.has(key) else 0
 	if def.has("ways"):  # with openings
-		sides = [Rect2(0, -32, 26, top + 32), Rect2(70, -32, 48, top + 32), Rect2(202, -32, 48, top + 32), Rect2(294, -32, 26, top + 32), Rect2(0, -32, size.x, 92)]
-		for x: float in [-32.0, size.x - 13.0]:
-			sides.append_array([Rect2(x, 0, 45, 262), Rect2(x, 293, 45, 170), Rect2(x, 494, 45, size.y - 494)])
-		sides.append_array([Rect2(-40, 240, 24, 280), Rect2(size.x + 16, 240, 24, 280)])
-	for r in sides + [Rect2(0, size.y - 8, size.x / 2.0 - gap, 40), Rect2(size.x / 2.0 + gap, size.y - 8, size.x / 2.0 - gap, 40),
-			Rect2(size.x / 2.0 - gap, size.y + 6, gap * 2.0, 24)]:
+		sides = sides.slice(3) + [Rect2(0, 8, 26, top - 8), Rect2(70, 8, 48, top - 8), Rect2(202, 8, 48, top - 8), Rect2(294, 8, 26, top - 8), Rect2(0, 8, size.x, 52)]
+		for x: float in [0.0, size.x - 13.0]:
+			sides.append_array(_beside(Rect2(x, 0, 13, size.y), CityRooms.OPENINGS))
+		_furnish_hall(key, rect.position)
+	elif at_side > 0:  # against a hallway: open to it, and without a door of its own
+		var y: float = CityRooms.JOIN[at_side].y
+		var opening: Vector2 = CityRooms.OPENINGS[(at_side - 1) / 2] - Vector2(y, y)
+		var left := at_side % 2 == 1  # of the hallway
+		sides = [Rect2(0, -4, size.x, top + 4), Rect2(0, size.y - 8, size.x, 12), Rect2(-32 if left else size.x - 8, 0, 40, size.y)]
+		sides.append_array(_beside(Rect2(size.x - 8 if left else 0.0, 0, 8, size.y), [opening]))
+		_shut(floor_art)
+	for r: Rect2 in sides:
 		_solid(walls, Rect2(rect.position + r.position, r.size))
 
 	for item in def["items"]:
@@ -206,6 +299,58 @@ func _build_room(key: String, rect: Rect2) -> void:
 		light.position = rect.position + def.hearth
 		add_child(light)
 		_lights.append(light)
+
+
+## A wall with gaps in it, each from y to y.
+func _beside(wall: Rect2, gaps: Array) -> Array:
+	var out := []
+	var y := 0.0
+	for g: Vector2 in gaps:
+		out.append(Rect2(wall.position.x, y, wall.size.x, g.x - y))
+		y = g.y
+	out.append(Rect2(wall.position.x, y, wall.size.x, wall.size.y - y))
+	return out
+
+
+## The doors at the far end of a hallway, the room one sees through the middle one,
+## and the carpets that run through its sides.
+func _furnish_hall(key: String, corner: Vector2) -> void:
+	var kind := "_upper" if key == "upstairs" else ""
+	_lay("castle_view" + kind, corner + Vector2(130, 37.5))
+	for d: Array in [["castle_door" + kind, 116.0, 40.0, 160.0], ["castle_stair_door", 27.5, 51.0, 49.0], ["castle_stair_door", 249.5, 51.0, 271.0]]:
+		add_child(CastleDoor.create(world, load(CASTLE % d[0]), corner + Vector2(d[1], d[2]), corner + Vector2(d[3], 116)))
+	for gap: Vector2 in CityRooms.OPENINGS:
+		var y := (gap.x + gap.y) / 2.0 - 18.75
+		_lay("castle_way" + kind, corner + Vector2(-29, y))
+		_lay("castle_way" + kind, corner + Vector2(CityRooms.HALL.x - 15.0, y)).flip_h = true
+
+
+func _lay(picture_name: String, at: Vector2) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = load(CASTLE % picture_name)
+	s.centered = false
+	s.position = at
+	s.z_index = -10
+	Hd.fit(s)
+	add_child(s)
+	return s
+
+
+## Closes the painted gap in the bottom wall with the wall and floor beside it.
+func _shut(floor_art: Sprite2D) -> void:
+	var patch := FloorPatch.new()
+	patch.of = floor_art
+	patch.show_behind_parent = false
+	floor_art.add_child(patch)
+
+
+class FloorPatch extends Node2D:
+	const GAP := Rect2(808, 1100, 180, 52)
+	var of: Sprite2D
+
+	func _draw() -> void:
+		if of.texture != null:
+			draw_texture_rect_region(of.texture, GAP, Rect2(GAP.position + Vector2(GAP.size.x + 12, 0), GAP.size))
 
 
 func _solid(body: StaticBody2D, r: Rect2) -> void:

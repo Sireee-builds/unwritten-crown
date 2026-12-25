@@ -2961,3 +2961,66 @@ func before_world_k_hall() -> void:
 func world_k_hall(scene: Node) -> void:
 	await _in_the_city(scene, "castle", Vector2(5592, 4224))
 	scene._place_player(scene.rooms.room("castle").position + Vector2(160, 200))
+
+
+func before_world_k_hall2() -> void:
+	before_world_k_r_castle()
+
+
+func world_k_hall2(scene: Node) -> void:
+	await _in_the_city(scene, "castle", Vector2(5592, 4224))
+	scene._place_player(scene.rooms.room("castle").position + Vector2(160, 300))
+
+
+func before_world_k_hall3() -> void:
+	before_world_k_r_castle()
+
+
+func world_k_hall3(scene: Node) -> void:
+	await _in_the_city(scene, "castle", Vector2(5592, 4224))
+	scene._place_player(scene.rooms.room("castle").position + Vector2(160, 470))
+
+
+func before_world_k_door() -> void:
+	before_world_k_r_castle()
+
+
+func world_k_door(scene: Node) -> void:
+	await _in_the_city(scene, "castle", Vector2(5592, 4224))
+	scene._place_player(scene.rooms.room("castle").position + Vector2(60, 150))
+
+
+func before_world_k_war2() -> void:
+	before_world_k_r_castle()
+
+
+func world_k_war2(scene: Node) -> void:
+	await _in_the_city(scene, "war", Vector2(5592, 4224))
+	scene._place_player(scene.rooms.room("war").position + Vector2(380, 250))
+
+
+func before_world_k_treasury2() -> void:
+	before_world_k_r_castle()
+
+
+func world_k_treasury2(scene: Node) -> void:
+	await _in_the_city(scene, "treasury", Vector2(5592, 4224))
+	scene._place_player(scene.rooms.room("treasury").position + Vector2(70, 170))
+
+
+func before_world_k_hall4() -> void:
+	before_world_k_r_castle()
+
+
+func world_k_hall4(scene: Node) -> void:
+	await _in_the_city(scene, "upstairs", Vector2(5592, 4224))
+	scene._place_player(scene.rooms.room("upstairs").position + Vector2(160, 300))
+
+
+func before_world_k_hall5() -> void:
+	before_world_k_r_castle()
+
+
+func world_k_hall5(scene: Node) -> void:
+	await _in_the_city(scene, "upstairs", Vector2(5592, 4224))
+	scene._place_player(scene.rooms.room("upstairs").position + Vector2(160, 150))

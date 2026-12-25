@@ -126,6 +126,10 @@ func be_there(key: String, at: Vector2, facing: String) -> void:
 	rig.face(WAYS[facing])
 
 
+func _in_sight() -> bool:
+	return _hosted or super()
+
+
 func be_gone() -> void:
 	_hosted = false
 	visible = false

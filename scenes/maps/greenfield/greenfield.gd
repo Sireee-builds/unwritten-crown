@@ -58,6 +58,7 @@ var rooms: Interiors
 var indoors := ""  # the room the player is in, "" outside
 var _door_spot := Vector2.ZERO  # where they came in from
 var _moving := false
+var _gliding: Tween  # the camera, from one room to the next
 var _asked := true  # at the end of the road; not again before the hero has gone from there
 
 var _blocked := PackedByteArray()
@@ -477,6 +478,9 @@ func enter(key: String, from: Vector2, fade := true) -> void:
 func pass_to(key: String, fade := true) -> void:
 	if _moving or indoors == "":
 		return
+	if rooms.joined(indoors, key):
+		await _walk_on(key)
+		return
 	await _step(fade, func() -> void:
 		var from := indoors
 		_went_out()
@@ -484,6 +488,39 @@ func pass_to(key: String, fade := true) -> void:
 		rooms.show_room(key)
 		_place_player(rooms.entrance(key, from))
 		_came_in(key))
+
+
+## Into the room next to this one, which was in sight already: only the camera moves over.
+func _walk_on(key: String) -> void:
+	var from := indoors
+	indoors = key
+	_glide(rooms.frame(key))
+	_update_area(false)
+	if not rooms.through_door(from, key):
+		return
+	_moving = true  # under the wall between them
+	player.velocity = Vector2.ZERO
+	player.visible = false
+	var t := create_tween()
+	t.tween_property(player, "position", rooms.entrance(key, from), 0.4)
+	await t.finished
+	player.visible = true
+	_moving = false
+
+
+func _glide(box: Rect2) -> void:
+	if _gliding != null:
+		_gliding.kill()
+	var from := Rect2(camera.limit_left, camera.limit_top, camera.limit_right - camera.limit_left, camera.limit_bottom - camera.limit_top)
+	_gliding = create_tween()
+	_gliding.tween_method(_keep_camera_in, from, box, 0.6).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+
+
+func _keep_camera_in(box: Rect2) -> void:
+	camera.limit_left = int(box.position.x)
+	camera.limit_top = int(box.position.y)
+	camera.limit_right = int(box.end.x)
+	camera.limit_bottom = int(box.end.y)
 
 
 ## For whoever is to be there (the kingdom).
@@ -519,16 +556,9 @@ func _step(fade: bool, move: Callable) -> void:
 func _place_player(at: Vector2) -> void:
 	player.position = at
 	player.velocity = Vector2.ZERO
-	var view := Vector2(320, 180)
-	var box := Rect2(Vector2.ZERO, size)
-	if indoors != "":
-		var r := rooms.room(indoors).grow(20.0)
-		view = view.max(r.size / 2.0) if r.size.y > 360.0 else view
-		box = Rect2(r.get_center() - view, view * 2.0)
-	camera.limit_left = int(box.position.x)
-	camera.limit_top = int(box.position.y)
-	camera.limit_right = int(box.end.x)
-	camera.limit_bottom = int(box.end.y)
+	if _gliding != null:
+		_gliding.kill()
+	_keep_camera_in(Rect2(Vector2.ZERO, size) if indoors == "" else rooms.frame(indoors))
 	camera.position = at + Vector2(0, -16)
 	camera.reset_smoothing()
 	_particles.visible = indoors == ""

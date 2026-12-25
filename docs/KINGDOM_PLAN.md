@@ -58,6 +58,7 @@ Eight doors open in the city: the Great Forge, Fenwick's Potions, Duvall's Robes
 - The keeper is behind the counter whenever the hero comes in, and goes back to their own day afterwards.
 - Plain pieces are bought, better ones are made from what the monsters drop: three sets around the hero's level. The forge has all eight kinds and improves them; robes, jewels and books are also sold by their own shops. What Ashbrook sells too costs half as much again.
 - At the Goose one eats and can sleep for 40 gold.
+- **The rooms of a castle floor lie open to each other**: from the hallway one sees into the rooms on both sides and walks in without the screen going dark; the camera glides over. The throne room and both stairs are behind doors that open when the hero comes near (`tools/make_castle_doors.py`, `scripts/world/castle_door.gd`).
 - The castle has thirteen rooms: a long hallway leads to the throne room, war room, guards' room, chapel, treasury and cells; the stairs go up to a second hallway with the king's chamber, dining hall, gallery, library and council chamber. The king and his people are inside only while they are not out in the city.
 - Ordinary houses cannot be entered.
 

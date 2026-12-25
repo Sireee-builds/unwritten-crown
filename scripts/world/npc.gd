@@ -195,6 +195,11 @@ func interact(w: Node) -> void:
 	w.hud.open_npc(self)
 
 
+## Indoors: whether the hero is in the same room of the same house.
+func _in_sight() -> bool:
+	return world.indoors == room and world.map_position().distance_to(inside) < 2.0
+
+
 ## Where they are on the map: at their door while they are indoors.
 func map_position() -> Vector2:
 	return inside if room != "" else position
@@ -203,7 +208,7 @@ func map_position() -> Vector2:
 func _physics_process(delta: float) -> void:
 	var p: Player = world.player if world != null else null
 	if room != "":  # two houses can share a room, so only guests of this one see them
-		visible = p != null and world.indoors == room and world.map_position().distance_to(inside) < 2.0
+		visible = p != null and _in_sight()
 	var seen: bool = world == null or (visible and world.near(position))
 	rig.set_process(seen)
 	var gap := position.distance_to(p.position) if p != null and visible else INF

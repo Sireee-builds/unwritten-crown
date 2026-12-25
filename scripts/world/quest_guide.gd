@@ -154,6 +154,10 @@ func _indoors(p: Player, delta: float) -> void:
 		if p.position.distance_to(at) < world.INTERACT_RANGE - 4.0:
 			_arrive()
 			return
+	elif world.rooms.together(world.indoors).size() > 1:  # in the castle: through its rooms
+		var there: bool = who != null and world.rooms.together(world.indoors).any(func(k: String) -> bool: return world.rooms.room(k).has_point(who.position))
+		_step_to(p, world.rooms.toward(world.indoors, p.position, who.position if there else Vector2.INF), delta, true)
+		return
 	elif absf(p.position.x - at.x) > 14.0:
 		at.y = room.position.y + room.size.y - 24.0  # first level with the doormat
 	_step_to(p, at, delta, who != null)

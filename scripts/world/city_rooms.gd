@@ -5,11 +5,16 @@ extends RefCounted
 ##   size, top    a room that is larger than the others, and where its back wall ends
 ##   ways         other rooms one walks on to: where the opening is, and where one stands
 ##                on coming back out of it
+##                The first five stand right against it (JOIN), so one sees into them and
+##                walks over; behind the last two are stairs
 ##   back         the room that the door in the bottom wall leads to, instead of outside
 ##   folk         who is there when the hero comes in, if they are at home: [place, facing]
 ##   guests       places for whoever is visiting
 
 const HALL := Vector2(320, 640)
+## Where the first five rooms stand, seen from the corner of the hallway: ahead, and two on each side.
+const JOIN := [Vector2(-64, -288), Vector2(-448, 27), Vector2(320, 27), Vector2(-448, 315), Vector2(320, 315)]
+const OPENINGS := [Vector2(262, 293), Vector2(463, 494)]  # in both side walls, from y to y
 const HALL_WAYS := [Rect2(118, 60, 84, 54), Rect2(-20, 262, 34, 31), Rect2(306, 262, 34, 31), Rect2(-20, 463, 34, 31), Rect2(306, 463, 34, 31), Rect2(26, 60, 44, 54), Rect2(250, 60, 44, 54)]
 const HALL_BACK := [Vector2(160, 142), Vector2(44, 282), Vector2(276, 282), Vector2(44, 484), Vector2(276, 484), Vector2(48, 142), Vector2(272, 142)]
 
@@ -55,23 +60,23 @@ const ROOMS := {
 	"war": {"title": "The War Room", "art": "war", "hearth": Vector2.ZERO, "back": "castle", "items": [
 		["war_table", 224, 210], ["chair", 130, 206], ["chair", 318, 206], ["weapon_rack", 44, 160], ["weapon_rack", 404, 160], ["candle_stand", 106, 144], ["candle_stand", 342, 144]]},
 	"barracks": {"title": "The Guards' Room", "art": "barracks", "hearth": Vector2(224, 90), "back": "castle", "items": [
-		["bunk_bed", 40, 190], ["bunk_bed", 40, 272], ["bunk_bed", 408, 190], ["bunk_bed", 408, 272], ["table", 224, 210], ["stool", 176, 214], ["stool", 272, 214], ["weapon_rack", 116, 152], ["armor_stand", 330, 150]]},
+		["bunk_bed", 40, 190], ["bunk_bed", 40, 272], ["bunk_bed", 104, 190], ["bunk_bed", 408, 272], ["table", 224, 210], ["stool", 176, 214], ["stool", 272, 214], ["weapon_rack", 288, 152], ["armor_stand", 342, 150]]},
 	"chapel": {"title": "The Royal Chapel", "art": "chapel", "hearth": Vector2.ZERO, "back": "castle", "items": [
-		["chapel_altar", 224, 158], ["chapel_bench", 104, 204], ["chapel_bench", 344, 204], ["chapel_bench", 104, 246], ["chapel_bench", 344, 246], ["candle_stand", 154, 146], ["candle_stand", 294, 146]],
+		["chapel_altar", 224, 158], ["chapel_bench", 104, 194], ["chapel_bench", 344, 194], ["chapel_bench", 104, 234], ["chapel_bench", 344, 234], ["candle_stand", 154, 146], ["candle_stand", 294, 146]],
 		"folk": {"castle_priest": [Vector2(224, 178), "down"]}},
 	"treasury": {"title": "The Treasury", "art": "treasury", "hearth": Vector2.ZERO, "back": "castle", "items": [
-		["crown_stand", 224, 192], ["gold_pile", 66, 160], ["gold_pile", 382, 160], ["gold_pile", 60, 250], ["gold_pile", 388, 250], ["jewel_case", 130, 150], ["jewel_case", 318, 150]]},
+		["crown_stand", 224, 192], ["gold_pile", 128, 276], ["gold_pile", 382, 160], ["gold_pile", 56, 236], ["gold_pile", 388, 250], ["jewel_case", 130, 150], ["jewel_case", 318, 150]]},
 	"dining": {"title": "The Dining Hall", "art": "dining", "hearth": Vector2(224, 84), "fire": ["log_fire", 224, 92, 1.7], "back": "upstairs", "items": [
-		["royal_table", 224, 212], ["elder_chair", 118, 210], ["elder_chair", 330, 210], ["cupboard", 40, 140], ["cupboard", 408, 140], ["plant_pot", 30, 264], ["plant_pot", 418, 264]],
+		["royal_table", 224, 212], ["elder_chair", 118, 210], ["elder_chair", 330, 210], ["cupboard", 40, 140], ["cupboard", 408, 140], ["plant_pot", 30, 264], ["plant_pot", 424, 216]],
 		"folk": {"castle_cook": [Vector2(280, 156), "down"]}},
 	"gallery": {"title": "The Long Gallery", "art": "gallery", "hearth": Vector2.ZERO, "back": "upstairs", "items": [
-		["painting_king", 139, 78, "wall"], ["painting_turned", 310, 78, "wall"], ["armor_stand", 60, 150], ["armor_stand", 388, 150], ["crown_stand", 90, 236], ["chair", 366, 236], ["plant_pot", 30, 270], ["plant_pot", 418, 270]]},
+		["painting_king", 139, 78, "wall"], ["painting_turned", 310, 78, "wall"], ["armor_stand", 60, 150], ["armor_stand", 388, 150], ["crown_stand", 90, 236], ["chair", 366, 236], ["plant_pot", 26, 214], ["plant_pot", 418, 270]]},
 	"royal_bed": {"title": "The King's Chamber", "art": "royal_bed", "hearth": Vector2(224, 100), "fire": ["log_fire", 224, 105, 0.9], "back": "upstairs", "items": [
 		["royal_bed", 74, 214], ["wardrobe", 408, 146], ["map_table", 366, 232], ["chair", 312, 236], ["rug_red", 74, 268], ["candle_stand", 140, 142], ["bookshelf", 340, 136]]},
 	"library": {"title": "The Royal Library", "art": "books", "hearth": Vector2.ZERO, "back": "upstairs", "items": [
-		["long_table", 100, 212], ["long_table", 348, 212], ["chair", 100, 168], ["chair", 348, 168], ["book_stand", 224, 156], ["bookshelf", 36, 276], ["bookshelf", 412, 276], ["candle_stand", 160, 134], ["candle_stand", 288, 134]]},
+		["long_table", 100, 212], ["long_table", 322, 264], ["chair", 100, 168], ["chair", 322, 222], ["book_stand", 224, 156], ["bookshelf", 36, 276], ["bookshelf", 414, 276], ["candle_stand", 160, 134], ["candle_stand", 288, 134]]},
 	"council": {"title": "The Council Chamber", "art": "hall", "hearth": Vector2.ZERO, "back": "upstairs", "items": [
-		["elder_chair", 224, 140], ["long_table", 104, 208], ["long_table", 344, 208], ["chair", 86, 164], ["chair", 126, 164], ["chair", 322, 164], ["chair", 362, 164], ["candle_stand", 168, 136], ["candle_stand", 280, 136], ["map_table", 60, 272]]},
+		["elder_chair", 224, 140], ["long_table", 110, 264], ["long_table", 344, 208], ["chair", 90, 220], ["chair", 130, 220], ["chair", 322, 164], ["chair", 362, 164], ["candle_stand", 168, 136], ["candle_stand", 280, 136], ["map_table", 372, 276]]},
 	"cells": {"title": "The Castle Cells", "art": "cells", "hearth": Vector2.ZERO, "back": "castle", "items": [
 		["cell_bars", 68, 176], ["cell_bars", 380, 176], ["straw_bed", 62, 138], ["straw_bed", 386, 138], ["bucket", 104, 140], ["table", 352, 254], ["stool", 302, 258]]},
 }

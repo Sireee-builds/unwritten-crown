@@ -2881,35 +2881,99 @@ func _test_city_rooms(world: Node) -> void:
 		await get_tree().process_frame
 	p.test_input = Vector2.ZERO
 	check(world.indoors == "throne", "it leads straight to the throne room")
+	while world._gliding.is_running():
+		await get_tree().process_frame
+	check(Rect2(world.camera.limit_left, world.camera.limit_top, 640, 360) == world.rooms.frame("throne"), "and the picture has moved over to it")
 	var seen := {"castle": true, "throne": true}
-	for hall in ["castle", "upstairs"]:
+	for hall: String in ["castle", "upstairs"]:
 		var ways: Array = CityRooms.ROOMS[hall].ways
+		var corner: Vector2 = world.rooms.room(hall).position
+		world.indoors = ""
+		await world.enter(hall, gate, false)
+		var floors: Array = world.rooms.together(hall)
+		check(floors.size() == 6 and floors.all(func(k: String) -> bool: return world.rooms._floors[k].texture != null), "the %s and its five rooms are in sight together" % hall)
+		check(floors.all(func(a: String) -> bool: return floors.all(func(b: String) -> bool: return a == b or not world.rooms.room(a).intersects(world.rooms.room(b)))), "and none lies on another")
 		for i in ways.size():
+			p.position = corner + CityRooms.HALL_BACK[i]
 			world.indoors = hall
 			world.rooms.show_room(hall)
-			p.position = world.rooms.room(hall).position + CityRooms.HALL_BACK[i]
-			var way: Vector2 = [Vector2.UP, Vector2.LEFT, Vector2.RIGHT, Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.UP][i]
-			p.test_input = way
-			var limit := Time.get_ticks_msec() + 4000
+			await get_tree().physics_frame
+			p.test_input = [Vector2.UP, Vector2.LEFT, Vector2.RIGHT, Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.UP][i]
+			var faded := false
+			var limit := Time.get_ticks_msec() + 5000
 			while (world.indoors == hall or world._moving) and Time.get_ticks_msec() < limit:
-				if world._moving:  # as for a real player, whose keys do nothing while it fades
+				if world._moving:  # as for a real player, whose keys do nothing then
 					p.test_input = Vector2.ZERO
+				faded = faded or SceneManager.is_dark()
 				await get_tree().process_frame
-			p.test_input = Vector2.ZERO
 			check(world.indoors == ways[i], "from the %s into the %s" % [hall, ways[i]])
+			check(faded == (i > 4), "%s" % ("down or up the stairs" if i > 4 else "without the screen going dark"))
 			seen[world.indoors] = true
-			if world.indoors in ["castle", "upstairs"]:
+			if i > 4:
+				if ways[i] != hall and not world.rooms.together(ways[i]).has("castle"):
+					world.indoors = ""
+					await world.enter(hall, gate, false)
 				continue
-			p.test_input = Vector2.DOWN
-			var inside: String = world.indoors
-			limit = Time.get_ticks_msec() + 4000
-			while (world.indoors == inside or world._moving) and Time.get_ticks_msec() < limit:
-				if world._moving:  # as for a real player, whose keys do nothing while it fades
+			# well into the room, and out again the way one came
+			limit = Time.get_ticks_msec() + 5000
+			var middle: Vector2 = world.rooms.room(ways[i]).get_center()
+			if i > 0:
+				while absf(p.position.x - middle.x) > 170.0 and Time.get_ticks_msec() < limit:
+					await get_tree().process_frame
+				check(absf(p.position.x - middle.x) <= 170.0, "nothing stands in the way there (at %s)" % (p.position - world.rooms.room(ways[i]).position))
+			p.test_input = [Vector2.DOWN, Vector2.RIGHT, Vector2.LEFT, Vector2.RIGHT, Vector2.LEFT][i]
+			while (world.indoors != hall or world._moving) and Time.get_ticks_msec() < limit:
+				if world._moving:
 					p.test_input = Vector2.ZERO
 				await get_tree().process_frame
 			p.test_input = Vector2.ZERO
-			check(world.indoors == hall and p.position.distance_to(world.rooms.room(hall).position + CityRooms.HALL_BACK[i]) < 30.0, "and back out of it (in %s at %s)" % [world.indoors, p.position - world.rooms.room(hall).position])
-	check(seen.size() == 13, "all thirteen rooms of the castle can be reached")
+			check(world.indoors == hall and world.rooms.room(hall).has_point(p.position), "and back out of it (in %s at %s)" % [world.indoors, p.position - corner])
+	check(seen.size() == 13, "all thirteen rooms of the castle can be reached (%s)" % [seen.keys()])
+	# the guide knows the way out of each, and to each
+	var lost := []
+	for hall: String in ["castle", "upstairs"]:
+		for from: String in world.rooms.together(hall):
+			for to: String in world.rooms.together(hall) + [""]:
+				if from == to:
+					continue
+				world.indoors = from
+				world._moving = false
+				p.position = world.rooms.entrance(from) if from in [hall, world.rooms.together(hall)[1]] else world.rooms.room(from).position + Vector2(224, 270)
+				var target: Vector2 = Vector2.INF if to == "" else world.rooms.room(to).position + (Vector2(160, 400) if to == hall else Vector2(224, 270))
+				var hops := 0
+				while hops < 60:
+					hops += 1
+					var next: Vector2 = world.rooms.toward(world.indoors, p.position, target)
+					if to != "" and next.distance_to(target) < 1.0:
+						break
+					p.position = next
+					var on: String = world.rooms.way_on(world.indoors, p.position)
+					if on == "":
+						continue
+					if to == "" and not world.rooms.joined(world.indoors, on):
+						hops += 100
+					elif world.rooms.through_door(world.indoors, on):
+						p.position = world.rooms.entrance(on, world.indoors)
+						world.indoors = on
+					else:
+						world.indoors = on
+				if hops >= 60 and hops < 100 or (to != "" and world.indoors != to):
+					lost.append("%s>%s ends in %s" % [from, to, world.indoors])
+	check(lost.is_empty(), "and the guide finds its way between all of them %s" % [lost])
+	# the doors
+	world.indoors = ""
+	await world.enter("castle", gate, false)
+	var leaves: Array = world.rooms.get_children().filter(func(n: Node) -> bool: return n is CastleDoor and world.rooms.room("castle").has_point(n.foot))
+	check(leaves.size() == 3, "three doors at the end of the hallway")
+	for door: CastleDoor in leaves:
+		check(door.frame == 0, "shut while nobody is near")
+		p.position = door.foot + Vector2(0, 40)
+		for f in 40:
+			await get_tree().process_frame
+		check(door.frame == CastleDoor.FRAMES - 1 and leaves.filter(func(d: CastleDoor) -> bool: return d.frame > 0).size() == 1, "open for the hero, and only that one")
+		p.position = world.rooms.entrance("castle")
+		for f in 40:
+			await get_tree().process_frame
 	world.indoors = "castle"
 	await world.leave(false)
 	p.use_test_input = false
