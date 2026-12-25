@@ -129,7 +129,7 @@ func _fact(what: String) -> int:
 		"path":
 			return int(not Progression.specialization().is_empty())
 		"ultimate":
-			return int(not Progression.ultimate().is_empty())
+			return int(Progression.knows(str(Progression.ultimate().get("id", ""))))
 		"gold":
 			return InventoryManager.gold
 		"worn":

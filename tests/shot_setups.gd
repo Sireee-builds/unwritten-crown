@@ -3168,11 +3168,11 @@ func world_k_said(scene: Node) -> void:
 		["The Scorchlands", "", "scorchlands", "kingdom/crest_scorchlands"], ["Forgotten Crownlands", "", "crownlands", "kingdom/crest_crownlands"],
 		["Valedorn calls you: Friend of the Crown", "A gift from the city is in your bag  ·  +4500 gold  ·  the city's shops ask 10% less", "valedorn", "kingdom/rep_4_friend"],
 		["The Mountain Is Quieter", "Achievement  ·  Defeat the Ironhide Troll Chief  ·  +1,000 gold", "achievement", "item:troll_treads"],
-		["Level 57", "", "level", ""], ["Knives without Hands", "New quest  ·  press J for details", "quest", ""], ["Quest complete", "The Long Way to the Watchtower at the Edge of the World", "done", ""],
+		["Level 57", "", "level", ""], ["Knives without Hands", "New quest  ·  press J for details", "quest", ""], ["Quest complete", "A Poor Villager's Son", "done", ""],
 		["The north gate is under attack!", "The guards need help. It is marked on the map.", "alarm", ""]]
 	for i in rows.size():
 		var a := Announcement.create(rows[i][0], rows[i][1], rows[i][2], BookPage.picture(rows[i][3]) if rows[i][3] != "" else null, 620.0)
-		a.position = Vector2(320 + 640 * (i % 2) - a.size.x / 2.0, 6 + 118 * (i / 2))
+		a.position = Vector2(320 + 640 * (i % 2) - a.size.x / 2.0, 2 + 112 * (i / 2))
 		page.add_child(a)
 
 

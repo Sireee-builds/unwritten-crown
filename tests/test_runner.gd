@@ -2715,6 +2715,7 @@ func _test_achievements() -> void:
 	for a: Dictionary in list:
 		keys.append_array(a.get("of", []) + ([a.count] if a.has("count") else []))
 	check(keys.all(func(k: String) -> bool: return not k.begins_with("kill:") or foes.has(k.trim_prefix("kill:"))), "every monster they name exists")
+	check(list.filter(func(a: Dictionary) -> bool: return Progression.level() == 1 and am._reach(a) >= int(a.need)).is_empty(), "a new hero has earned nothing yet %s" % [list.filter(func(a: Dictionary) -> bool: return am._reach(a) >= int(a.need)).map(func(a: Dictionary) -> String: return a.id)])
 	# somebody who has played before
 	GameManager.character.erase("deeds")
 	QuestManager._states[&"q002_first_blood"] = QuestManager.State.COMPLETED

@@ -82,7 +82,7 @@ func _rebuild() -> void:
 
 func _show_tab(i: int) -> void:
 	tab = i
-	_rebuild()
+	_rebuild.call_deferred()  # the button that was pressed is still at work
 
 
 func _button(text: String, key: String, action: Callable, width := 120.0) -> Button:
