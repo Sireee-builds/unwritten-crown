@@ -16,7 +16,7 @@ The second set of 7 (a star rushing down, ice shattering, a dragon's roar, power
 
 ## Pictures for Codex
 
-- [ ] 32 pictures: the loading picture of the city, the three endings, the portraits of the eight adventurers and the hero's own house. The full list and the prompt: `CODEX_ASSETS_PROMPT_8.md`. Waiting for Codex's limit to reset.
+- [ ] 60 pictures: the portals, the hero's own house, the festivals, medals and season signs, the loading picture of the city, the three endings and the portraits of the eight adventurers. The full list and the prompt: `CODEX_ASSETS_PROMPT_8.md`. Waiting for Codex's limit to reset.
 
 ## The Adventurers Guild
 
