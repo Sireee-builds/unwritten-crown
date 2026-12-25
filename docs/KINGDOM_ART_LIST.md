@@ -11,21 +11,22 @@ Written by `tools/kingdom_list.py`. The story and the quests are in `docs/KINGDO
 | Codex | Props for the five lands | 36 |
 | Codex | Pathways and grounds, for the city and the lands | 9 |
 | Codex | City buildings | 15 |
-| Codex | Street props | 8 |
+| Codex | Street props | 5 |
 | Codex | Treasure chests: six kinds, each closed and open | 12 |
 | Codex | Rooms you can enter | 13 |
 | Codex | Furniture | 21 |
-| Codex | Portraits, with the Goblin Lord and the Tax Collector | 13 |
+| Codex | Portraits, with the Goblin Lord and the Tax Collector | 15 |
 | Codex | Things to gather, each full and taken | 10 |
 | Codex | Monster drops and other items | 45 |
 | Codex | Crests, status marks and badges | 18 |
-| **Codex** | **All together: 112 painted, 88 to go** | **200** |
+| **Codex** | **All together: 112 painted, 87 to go** | **199** |
 | PixelLab | Monsters, with 4 mini-bosses and 5 bosses | 34 |
 | PixelLab | People who walk and talk | 17 |
-| PixelLab | Props that move, and the trader's horse | 8 |
+| PixelLab | Prisoners in their cells | 2 |
+| PixelLab | Props that move, with the trader's wagon and horse | 9 |
 | PixelLab | Attack effects, for all monsters | 40 |
 | PixelLab | Map, boss bar and story pictures | 6 |
-| **PixelLab** | **All together** | **105** |
+| **PixelLab** | **All together** | **108** |
 
 ## PixelLab credits
 
@@ -48,10 +49,11 @@ Greenfield's monsters cost 4 to 7 credits each. These are counted at 9 because t
 |---|---|
 | Monsters and bosses | 425 |
 | People who walk and talk | 289 |
-| Props that move, and the trader's horse | 32 |
+| Prisoners in their cells | 16 |
+| Props that move, with the trader's wagon and horse | 40 |
 | Attack effects, for all monsters | 80 |
 | Map, boss bar and story pictures | 12 |
-| **All together** | **about 840, at most 1050** |
+| **All together** | **about 860, at most 1080** |
 
 You get samples and an exact number before each part. Sound is separate (VARCO credits): about 500 for monster voices and about 600 for six pieces of music.
 
@@ -163,7 +165,7 @@ White ruins, broken statues and purple light. Lies south-east, opened by the sto
 | FC-M5 | Royal Executioner | 49–50 | Slow, strong | 2,540–2,590 | 105–107 | Huge axe |
 | FC-M6 | **The Forgotten King** | 50 | BOSS | 31,830 | 178 | Royal execution, shockwave, calls shadows, King's Judgment, three stages |
 
-## Painted by Codex: 200
+## Painted by Codex: 199
 
 What the pictures still to paint show is in `docs/CODEX_ASSETS_PROMPT_7.md`. ✓ = painted; they are on the branch `codex-assets-batch6`. A number that is missing moves in the game, so PixelLab makes it.
 
@@ -262,7 +264,7 @@ What the pictures still to paint show is in `docs/CODEX_ASSETS_PROMPT_7.md`. ✓
 | CB-14 | House, straw roof ✓ |
 | CB-15 | Small house ✓ |
 
-### Street props: 8
+### Street props: 5
 
 | No. | What |
 |---|---|
@@ -271,9 +273,6 @@ What the pictures still to paint show is in `docs/CODEX_ASSETS_PROMPT_7.md`. ✓
 | CS-05 | Castle steps ✓ |
 | CS-06 | Market stall 1 ✓ |
 | CS-07 | Market stall 2 ✓ |
-| CS-08 | Trader's wagon, travelling |
-| CS-09 | Trader's wagon, open for trade |
-| CS-10 | Wagon wheel |
 
 ### Treasure chests, one kind for each region: 12
 
@@ -336,7 +335,7 @@ What the pictures still to paint show is in `docs/CODEX_ASSETS_PROMPT_7.md`. ✓
 | FU-20 | Heap of gold |
 | FU-21 | Crown on a stand |
 
-### Portraits: 13
+### Portraits: 15
 
 | No. | What |
 |---|---|
@@ -353,6 +352,8 @@ What the pictures still to paint show is in `docs/CODEX_ASSETS_PROMPT_7.md`. ✓
 | PO-11 | Master smith ✓ |
 | PO-12 | Tavern keeper ✓ |
 | PO-13 | Travelling trader |
+| PO-14 | Prisoner 1: the old knight |
+| PO-15 | Prisoner 2: the young thief |
 
 ### Things to gather, each full and taken: 10
 
@@ -444,7 +445,7 @@ What the pictures still to paint show is in `docs/CODEX_ASSETS_PROMPT_7.md`. ✓
 
 ## Made with PixelLab, besides the monsters
 
-### Props that move: 8
+### Props that move: 9
 
 | No. | What | How it moves |
 |---|---|---|
@@ -455,13 +456,14 @@ What the pictures still to paint show is in `docs/CODEX_ASSETS_PROMPT_7.md`. ✓
 | MV-05 | Royal banner on a pole | dark red with the gold tree; waves in the wind |
 | MV-06 | Bandits' banner | torn black cloth with two daggers; waves in the wind |
 | MV-07 | Orc war banner | torn dark red cloth with a tusked skull; waves in the wind |
-| MV-08 | The trader's horse | a strong brown draught horse in harness, from the side: walks, and stands breathing and shaking its head |
+| MV-08 | The trader's wagon | a covered wagon from the side, full of goods: rolls with turning wheels and swinging pots and lantern, stands, and its side folds up into a shop |
+| MV-09 | The trader's horse | a strong brown draught horse in harness, from the side: pulls the wagon at a walk, and stands breathing and shaking its head |
 
 The two that are drawn cost 13 credits, tries included; their frames are in `hero_source/kingdom_moving/`.
 
-The game moves these by itself, for no credits: the wheels of the trader's wagon, the lava, the watermill's wheel, the forge's fire and smoke, and everything that glows (crystals, rune circle, thrones, windows).
+The game moves these by itself, for no credits: the lava, the watermill's wheel, the forge's fire and smoke, and everything that glows (crystals, rune circle, thrones, windows).
 
-### People who walk and talk: 17
+### People who walk and talk: 17, and 2 prisoners
 
 Each is drawn like the villagers in Ashbrook: standing and breathing, walking in every direction, and one habit of their own. In the game they get the same behaviour too: a round of places to go, their own house, they stop and talk with each other, shop, go indoors and go home at night. The plan for their days is in `docs/KINGDOM_PLAN.md`.
 
@@ -484,6 +486,10 @@ Each is drawn like the villagers in Ashbrook: standing and breathing, walking in
 | PE-15 | Old city man | leans on a stick and coughs |
 | PE-16 | Market woman | calls out and waves |
 | PE-17 | Travelling trader | polishes a small lamp and holds it up |
+| PE-18 | Prisoner 1: the old knight | sits, stands up when you come, holds the bars and talks |
+| PE-19 | Prisoner 2: the young thief | leans on the wall, plays with a bent hairpin, picks a lock |
+
+The two prisoners stay in their cells, so they are drawn from the front only and do not walk.
 
 The castle guards, the trader's two bodyguards and the city watch use the royal soldiers we already have (standing, walking, fighting), so they cost nothing.
 

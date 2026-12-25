@@ -152,9 +152,6 @@ CODEX = [
         ("stone_steps*", (144, 64), "Castle steps", "broad pale stone steps leading up to the castle door, a low wall on each side"),
         ("market_stall_1*", (120, 100), "Market stall 1", "a rich city market stall with a new design, not a copy of `stall_red.png`: carved dark wood posts, a dark red and gold cloth roof with a scalloped edge, neat trays of fruit, bread and cheese, a brass scale"),
         ("market_stall_2*", (120, 100), "Market stall 2", "a foreign trader's stall with a new design, not a copy of `stall_slate.png`: a deep blue and silver cloth roof, folded silks, spice bowls, small carpets, hanging brass lamps"),
-        ("trader_wagon", (152, 104), "Trader's wagon, travelling", "the travelling trader's covered wagon seen **from the side, driving to the right**: a sturdy wooden wagon, patched cream and dark green cloth roof on hoops, crates, barrels and rolled carpets tied on, pots and a lantern hanging from the side, a driver's bench at the right end and two wooden shafts reaching to the right for the horse. **Without wheels**: leave the two places for them empty and transparent, both axles visible. No horse, no people"),
-        ("trader_wagon_open", (152, 104), "Trader's wagon, open for trade", "**the same wagon standing as a shop**, exactly the same size and place in the picture, also without wheels: its side flap is folded up as a small roof, behind it shelves with bottles, cloth, jewellery and blades, a carpet hanging from the counter. No horse, no people"),
-        ("wagon_wheel", (36, 36), "Wagon wheel", "one wheel for that wagon, seen exactly from the side: a perfect circle in the middle of the picture, eight wooden spokes, iron rim. The game puts it on the wagon twice and turns it"),
     ]),
     ("CH", "Treasure chests, one kind for each region", "props", [
         ("chest_fields*", (36, 34), "Royal Fields: chest, closed", "a sturdy farm chest of honey-coloured oak with iron bands, a carved wheat sheaf on the lock plate, a bit of straw caught in the hinges. Closed"),
@@ -222,6 +219,8 @@ CODEX = [
         ("master_smith*", None, "Master smith", "a huge bald man: soot on his face, thick black beard in two braids, leather apron, the great forge glowing behind him"),
         ("tavern_keeper*", None, "Tavern keeper", "a round, laughing woman of about fifty: rosy cheeks, brown curls under a cloth, rolled-up sleeves, the warm tavern behind her"),
         ("trader", None, "Travelling trader", "a broad, friendly man of about fifty with a curly dark beard and laughing eyes, a wide dark green hat with a feather, a mustard yellow coat with many pockets, a scarf, one gold earring. Behind him the shelves of his wagon and a lantern"),
+        ("prisoner_knight", None, "Prisoner 1: the old knight", "a gaunt old man of about seventy who has been locked up for almost twenty years: long tangled white beard and hair, tired but proud and kind eyes, an old scar over one eyebrow, a torn grey prison shirt with the faded gold tree of the royal guard still on a rag over his shoulder, an iron ring with a chain around his neck. Behind him the dark cell wall and a little light from a small barred window"),
+        ("prisoner_thief", None, "Prisoner 2: the young thief", "a clever young woman of about twenty-five: short messy black hair, sharp green eyes, a crooked half smile, a bruise on one cheek, a dirty dark hood and a torn leather vest, turning a bent hairpin like a lock pick between her fingers. Behind her rusty cell bars and warm torch light"),
     ]),
     ("GA", "Things to gather, each full and taken", "props", [
         ("swamp_flower", (28, 28), "Swamp flower", "a swamp flower with three large pale violet petals, a white middle and dark green leaves in a bit of moss. Like `herb.png` and `ore_iron.png` in the props folder"),
@@ -362,7 +361,10 @@ MOVING = [("demon_portal", "Demon portal", "the red fire turns inside the ring. 
           ("royal_banner", "Royal banner on a pole", "dark red with the gold tree; waves in the wind"),
           ("bandit_banner", "Bandits' banner", "torn black cloth with two daggers; waves in the wind"),
           ("orc_banner", "Orc war banner", "torn dark red cloth with a tusked skull; waves in the wind"),
-          ("trader_horse", "The trader's horse", "a strong brown draught horse in harness, from the side: walks, and stands breathing and shaking its head")]
+          ("trader_wagon", "The trader's wagon", "a covered wagon from the side, full of goods: rolls with turning wheels and swinging pots and lantern, stands, and its side folds up into a shop"),
+          ("trader_horse", "The trader's horse", "a strong brown draught horse in harness, from the side: pulls the wagon at a walk, and stands breathing and shaking its head")]
+# Seen only in their cells, from the front: no walking, so they cost about half.
+PRISONERS = [("Prisoner 1: the old knight", "sits, stands up when you come, holds the bars and talks"), ("Prisoner 2: the young thief", "leans on the wall, plays with a bent hairpin, picks a lock")]
 SPARE = 1.25  # room for pictures that have to be drawn again
 
 
@@ -397,7 +399,7 @@ def art_list():
     beasts = [m for l in LANDS for m in l[6]]
     elites, bosses = (sum(m[3] == k for m in beasts) for k in ("elite", "boss"))
     mobs = sum(KIND[m[3]][2] for m in beasts)
-    rest = [("People who walk and talk", len(PEOPLE), 17 * len(PEOPLE)), ("Props that move, and the trader's horse", len(MOVING), 4 * len(MOVING)), ("Attack effects, for all monsters", len(FX), 2 * len(FX)),
+    rest = [("People who walk and talk", len(PEOPLE), 17 * len(PEOPLE)), ("Prisoners in their cells", len(PRISONERS), 8 * len(PRISONERS)), ("Props that move, with the trader's wagon and horse", len(MOVING), 4 * len(MOVING) + 4), ("Attack effects, for all monsters", len(FX), 2 * len(FX)),
             ("Map, boss bar and story pictures", len(UI), 2 * len(UI))]
     lab = len(beasts) + sum(r[1] for r in rest)
     credits = mobs + sum(r[2] for r in rest)
@@ -445,11 +447,13 @@ def art_list():
     o += ["", "## Made with PixelLab, besides the monsters"]
     o += ["", "### Props that move: %d" % len(MOVING), "", "| No. | What | How it moves |", "|---|---|---|"]
     o += ["| MV-%02d | %s | %s |" % (i + 1, m[1], m[2]) for i, m in enumerate(MOVING)]
-    o += ["", "The two that are drawn cost 13 credits, tries included; their frames are in `hero_source/kingdom_moving/`.", "", "The game moves these by itself, for no credits: the wheels of the trader's wagon, the lava, the watermill's wheel, the forge's fire and smoke, and everything that glows (crystals, rune circle, thrones, windows)."]
-    o += ["", "### People who walk and talk: %d" % len(PEOPLE), "",
+    o += ["", "The two that are drawn cost 13 credits, tries included; their frames are in `hero_source/kingdom_moving/`.", "", "The game moves these by itself, for no credits: the lava, the watermill's wheel, the forge's fire and smoke, and everything that glows (crystals, rune circle, thrones, windows)."]
+    o += ["", "### People who walk and talk: %d, and %d prisoners" % (len(PEOPLE), len(PRISONERS)), "",
           "Each is drawn like the villagers in Ashbrook: standing and breathing, walking in every direction, and one habit of their own. In the game they get the same behaviour too: a round of places to go, their own house, they stop and talk with each other, shop, go indoors and go home at night. The plan for their days is in `docs/KINGDOM_PLAN.md`.", "",
           "| No. | Who | Own habit |", "|---|---|---|"]
     o += ["| PE-%02d | %s | %s |" % (i + 1, *p) for i, p in enumerate(PEOPLE)]
+    o += ["| PE-%02d | %s | %s |" % (len(PEOPLE) + i + 1, *p) for i, p in enumerate(PRISONERS)]
+    o += ["", "The two prisoners stay in their cells, so they are drawn from the front only and do not walk."]
     o += ["", "The castle guards, the trader's two bodyguards and the city watch use the royal soldiers we already have (standing, walking, fighting), so they cost nothing."]
     o += ["", "### Every monster's attacks and drop", "", "Each attack has its effect in the list below. The monsters' own movements for them (swing, bite, throw, cast) are drawn with the monster. Where one effect serves several monsters, the game changes its colour and size: green in Shadowfen, fire in Ashenfall, purple in the Crownlands.", "",
           "| No. | Monster | Attacks → effect | Drops |", "|---|---|---|---|"]
@@ -480,7 +484,7 @@ def codex_prompt():
     todo = painted - len(done)
     o = ["# Codex art request 7: monster drops, castle rooms, crests and more", "",
          "You are painting art for **The Unwritten Crown**, a 2D dark fantasy action RPG made in Godot. Your %d pictures for the Kingdom of Valedorn (request 6) are finished: thank you, do not paint or change them again. This file lists **%d new images** for the same kingdom." % (len(done), todo), "",
-         "No monsters, no walking people, no attack effects and nothing that moves: those are made elsewhere.", "",
+         "No monsters, no walking people, no attack effects and nothing that moves (the trader's wagon too): those are made elsewhere.", "",
          "## What to do", "",
          "1. Paint all %d images below, one section after the other, in the same style as your finished ones." % todo,
          "2. After each section, make its preview sheet and push (rule 11). Do not wait for an answer: go on with the next section until everything is done.",
@@ -496,7 +500,7 @@ def codex_prompt():
          "   - crests and badges: `assets/codex/emblems/`; the royal gold tree: `hero_source/kingdom_walls/p_gate.png`",
          "   - how the castle hangs together: `docs/samples/castle_layout.png`; the exact plan of its hallway: `docs/samples/castle_hall_plan.png`",
          "5. **Style:** detailed, grounded medieval dark fantasy pixel art. Hard pixel edges, clean dark outline, no blur, no soft glow around the object. Light comes from the upper left.",
-         "6. **View:** props and furniture as before: seen from the front and slightly above, standing upright. The wagon is the only one seen from the side.",
+         "6. **View:** props and furniture as before: seen from the front and slightly above, standing upright.",
          "7. **Size:** paint props and furniture at **4 times** the in-game size listed, keeping the exact width-to-height ratio. For scale: the hero is about 48 pixels tall in the game. The other sections say their final size.",
          "8. **Everything except rooms and portraits:** transparent background, one object per image, nothing cut off at the edges. Props and furniture stand on the bottom edge. No ground, no grass patch and no shadow under them: the game adds those.",
          "9. **No words, letters, numbers, watermark, frame or border** on any image.",

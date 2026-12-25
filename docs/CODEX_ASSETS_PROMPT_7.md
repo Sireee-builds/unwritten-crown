@@ -1,12 +1,12 @@
 # Codex art request 7: monster drops, castle rooms, crests and more
 
-You are painting art for **The Unwritten Crown**, a 2D dark fantasy action RPG made in Godot. Your 112 pictures for the Kingdom of Valedorn (request 6) are finished: thank you, do not paint or change them again. This file lists **88 new images** for the same kingdom.
+You are painting art for **The Unwritten Crown**, a 2D dark fantasy action RPG made in Godot. Your 112 pictures for the Kingdom of Valedorn (request 6) are finished: thank you, do not paint or change them again. This file lists **87 new images** for the same kingdom.
 
-No monsters, no walking people, no attack effects and nothing that moves: those are made elsewhere.
+No monsters, no walking people, no attack effects and nothing that moves (the trader's wagon too): those are made elsewhere.
 
 ## What to do
 
-1. Paint all 88 images below, one section after the other, in the same style as your finished ones.
+1. Paint all 87 images below, one section after the other, in the same style as your finished ones.
 2. After each section, make its preview sheet and push (rule 11). Do not wait for an answer: go on with the next section until everything is done.
 3. If a file from the list is already in `codex_assets/batch6/`, keep it and go on with the next one.
 
@@ -22,22 +22,14 @@ No monsters, no walking people, no attack effects and nothing that moves: those 
    - crests and badges: `assets/codex/emblems/`; the royal gold tree: `hero_source/kingdom_walls/p_gate.png`
    - how the castle hangs together: `docs/samples/castle_layout.png`; the exact plan of its hallway: `docs/samples/castle_hall_plan.png`
 5. **Style:** detailed, grounded medieval dark fantasy pixel art. Hard pixel edges, clean dark outline, no blur, no soft glow around the object. Light comes from the upper left.
-6. **View:** props and furniture as before: seen from the front and slightly above, standing upright. The wagon is the only one seen from the side.
+6. **View:** props and furniture as before: seen from the front and slightly above, standing upright.
 7. **Size:** paint props and furniture at **4 times** the in-game size listed, keeping the exact width-to-height ratio. For scale: the hero is about 48 pixels tall in the game. The other sections say their final size.
 8. **Everything except rooms and portraits:** transparent background, one object per image, nothing cut off at the edges. Props and furniture stand on the bottom edge. No ground, no grass patch and no shadow under them: the game adds those.
 9. **No words, letters, numbers, watermark, frame or border** on any image.
 10. **Preview:** `codex_assets/batch6/preview_7_<section>.png`, for example `preview_7_drops.png`: a sheet of all new images of the section. Report any file you could not make.
 11. **Put it on GitHub after every section:** commit only `codex_assets/batch6/` and push the branch `codex-assets-batch6` to `origin`. Commit the same way as before (the owner's GitHub account, **Sireee-builds**), with no other author and no "Co-authored-by" line. Do not push to `main`, do not merge into `main` and do not open a pull request. When all sections are pushed, tell the owner.
 
-## 1. Street props, 3 images: `batch6/props/`
-
-| No. | File | In-game size | Draws |
-|---|---|---|---|
-| CS-08 | `trader_wagon.png` | 152×104 | the travelling trader's covered wagon seen **from the side, driving to the right**: a sturdy wooden wagon, patched cream and dark green cloth roof on hoops, crates, barrels and rolled carpets tied on, pots and a lantern hanging from the side, a driver's bench at the right end and two wooden shafts reaching to the right for the horse. **Without wheels**: leave the two places for them empty and transparent, both axles visible. No horse, no people |
-| CS-09 | `trader_wagon_open.png` | 152×104 | **the same wagon standing as a shop**, exactly the same size and place in the picture, also without wheels: its side flap is folded up as a small roof, behind it shelves with bottles, cloth, jewellery and blades, a carpet hanging from the counter. No horse, no people |
-| CS-10 | `wagon_wheel.png` | 36×36 | one wheel for that wagon, seen exactly from the side: a perfect circle in the middle of the picture, eight wooden spokes, iron rim. The game puts it on the wagon twice and turns it |
-
-## 2. Rooms you can enter, 5 images: `batch6/interiors/`
+## 1. Rooms you can enter, 5 images: `batch6/interiors/`
 
 Final size **1792×1152**, except the hallway (not times 4). The four rooms have **exactly the same layout as your `room_throne.png`**: same wall height, same outer wall, same gap for the door in the middle of the bottom edge. Empty rooms: no furniture and no people, except what is part of the wall or floor. The game adds the rest.
 
@@ -49,7 +41,7 @@ Final size **1792×1152**, except the hallway (not times 4). The four rooms have
 | RM-12 | `room_chapel.png` | pale marble floor with a long white and gold carpet, a tall round stained glass window with a golden crown and a tree in the middle of the back wall, coloured light falling on the floor, rows of candles in wall niches, slim marble pillars |
 | RM-13 | `room_treasury.png` | dark square stone tiles, no windows, thick stone walls with iron bars and heavy riveted steel plates, deep wall shelves full of gold cups, coins and small boxes, two burning torches, a gold tree set into the middle of the floor |
 
-## 3. Furniture, 6 images: `batch6/furniture/`
+## 2. Furniture, 6 images: `batch6/furniture/`
 
 | No. | File | In-game size | Draws |
 |---|---|---|---|
@@ -60,15 +52,17 @@ Final size **1792×1152**, except the hallway (not times 4). The four rooms have
 | FU-20 | `gold_pile.png` | 72×48 | a heap of gold coins, cups, jewels and a small open chest |
 | FU-21 | `crown_stand.png` | 36×68 | an old golden crown on a red cushion under a glass cover, on a carved stone foot |
 
-## 4. Portraits, 1 image: `batch6/portraits/`
+## 3. Portraits, 3 images: `batch6/portraits/`
 
 Final size 1024×1024 (not times 4). Head and shoulders, the face large and in the middle with all headgear inside the picture, a dark, quiet background, like your other portraits.
 
 | No. | File | Draws |
 |---|---|---|
 | PO-13 | `trader.png` | a broad, friendly man of about fifty with a curly dark beard and laughing eyes, a wide dark green hat with a feather, a mustard yellow coat with many pockets, a scarf, one gold earring. Behind him the shelves of his wagon and a lantern |
+| PO-14 | `prisoner_knight.png` | a gaunt old man of about seventy who has been locked up for almost twenty years: long tangled white beard and hair, tired but proud and kind eyes, an old scar over one eyebrow, a torn grey prison shirt with the faded gold tree of the royal guard still on a rag over his shoulder, an iron ring with a chain around his neck. Behind him the dark cell wall and a little light from a small barred window |
+| PO-15 | `prisoner_thief.png` | a clever young woman of about twenty-five: short messy black hair, sharp green eyes, a crooked half smile, a bruise on one cheek, a dirty dark hood and a torn leather vest, turning a bent hairpin like a lock pick between her fingers. Behind her rusty cell bars and warm torch light |
 
-## 5. Things to gather, each full and taken, 10 images: `batch6/props/`
+## 4. Things to gather, each full and taken, 10 images: `batch6/props/`
 
 | No. | File | In-game size | Draws |
 |---|---|---|---|
@@ -83,7 +77,7 @@ Final size 1024×1024 (not times 4). Head and shoulders, the face large and in t
 | GA-09 | `relic_pile.png` | 44×34 | a small heap of old white marble pieces, a cracked golden cup, a broken mask and an old coin. Like `herb.png` and `ore_iron.png` in the props folder |
 | GA-10 | `relic_pile_empty.png` | 44×34 | **the same picture after the hero took it**: the same heap searched through: only marble pieces are left. Exactly the same size and place |
 
-## 6. Monster drops and other items, 45 images: `batch6/icons/`
+## 5. Monster drops and other items, 45 images: `batch6/icons/`
 
 Final size **256×256** (not times 4), transparent. One item filling about 85% of the picture, seen slightly from above, turned a little like the items in `assets/codex/icons/`, with a strong clear outline: in the bag it is shown small, so its shape must be easy to recognise. Items that look alike must differ clearly in shape and colour.
 
@@ -135,7 +129,7 @@ Final size **256×256** (not times 4), transparent. One item filling about 85% o
 | LO-44 | `guild_badge.png` | a bronze badge with a crossed sword and staff |
 | LO-45 | `queens_portrait.png` | a tiny painted portrait of a young queen in an oval golden locket |
 
-## 7. Crests, status marks and badges, 18 images: `batch6/menu/`
+## 6. Crests, status marks and badges, 18 images: `batch6/menu/`
 
 Final size **256×256** (not times 4), transparent, the object in the middle and filling about 90%. **Crests** are all the same shield shape with a dark iron and gold rim, so that they are clearly one set. **Status marks** are shown only about 20 pixels large beside a health bar: one bold simple shape, few colours, thick dark outline, no shield. **City badges** are one set and **guild badges** another: inside a set keep the same size and place, and make every rank clearly richer than the one before.
 
