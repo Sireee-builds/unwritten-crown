@@ -1,9 +1,9 @@
 """A sample of the kingdom as ONE map: the city in the middle, the five lands around it
 and growing into each other. Only pictures, nothing of it is in the game.
 
-    python3 tools/kingdom_one_map.py [map | close | moving]
+    python3 tools/kingdom_one_map.py [map | close | stairs | moving]
 
-Writes docs/samples/kingdom_one_map.jpg (all of it), kingdom_one_map_close.jpg (eight
+Writes docs/samples/kingdom_one_map.jpg (all of it), kingdom_stairs.jpg, kingdom_one_map_close.jpg (eight
 places up close) and kingdom_moving.gif and .webp (fire and water as they move). Every thing is drawn at the size it
 has in the game, so one unit here is one pixel of the game's world.
 """
@@ -153,8 +153,9 @@ def raise_mountain():
                 stairs = stairs + [(x, y)]
         sd = d + wild * tame
         for x, y in stairs:
-            m = (np.abs(X - x) < 60) & (np.abs(Y - y + high) < 130)
-            sd[m] = (y - high - Y)[m]
+            level = np.clip((150 - np.abs(X - x)) / 95, 0, 1) * np.clip((190 - np.abs(Y - y + high)) / 70, 0, 1)
+            level = level * level * (3 - 2 * level)  # level at the stairs, and gently back into the wild edge
+            sd = sd * (1 - level) + (y - high - Y) * level
         top = sd > 0
         rows = np.arange(X.shape[0])[:, None]
         last = np.maximum.accumulate(np.where(top, rows, -9999), axis=0)
@@ -229,6 +230,48 @@ def cliff_rock(zoom, k, cache={}):
         raw = cache["raw"]
         cache[(zoom, k)] = np.asarray(Image.fromarray(raw).resize((round(raw.shape[1] / 4 * zoom * k), max(2, round(raw.shape[0] / 4 * zoom * k))), Image.LANCZOS), np.float32)
     return cache[(zoom, k)]
+
+
+def carved(zoom, k, x, high, cache={}):
+    """The rock wall round the stairs at x, with the steps cut into it: the painted steps, joined to the
+    wall's own stone along the cracks where the two look most alike. Also says where the steps are."""
+    if (zoom, k, x) not in cache:
+        t = cliff_rock(zoom, k)
+        im = Image.open(os.path.join(ROOT, "assets", "environments", "kingdom", "props", "cliff_stairs.png")).convert("RGB")
+        im = im.crop((14, 6, im.width - 14, im.height - 16))
+        g = zoom * 1.5 / 4  # the steps have the same size on every wall
+        a = np.asarray(im.resize((round(im.width * g), round(252 * zoom) + 1), Image.LANCZOS), np.float32)
+        rows = round(high * zoom) + 1
+        n = max(1, round(13 * g))  # no dark line above the topmost step: it goes over into the ground
+        a[:n, round(166 * g):round(260 * g)] = a[n:2 * n, round(166 * g):round(260 * g)][::-1]
+        full, a = a.shape[0], a[max(0, a.shape[0] - rows):]
+        rows, w = a.shape[0], a.shape[1]
+        x0 = round(x * zoom) - round(210 * g)
+        wall = t[np.minimum(np.arange(rows), t.shape[0] - 1)][:, (x0 + np.arange(w)) % t.shape[1]]
+        f = (np.arange(rows) + full - rows) / full
+        left, right = (171 - 62 * f) * g, (255 + 43 * f) * g  # the painted steps
+        cost = np.sqrt(((a - wall) ** 2).sum(2)) + a.mean(2) * 0.25
+        C = np.arange(w)[None, :]
+        own = np.ones((rows, w), bool)
+        for far, bad in (((left[:, None] - C), C > left[:, None] - 5 * g), ((C - right[:, None]), C < right[:, None] + 5 * g)):
+            way = np.where(bad, 1e6, cost + np.maximum(far, 0) / g * 0.35)
+            way[:, 0] += 60
+            way[:, -1] += 60
+            for y in range(1, rows):
+                up = way[y - 1]
+                way[y] += np.minimum(up, np.minimum(np.r_[1e18, up[:-1]], np.r_[up[1:], 1e18]))
+            cut = int(way[-1].argmin())
+            for y in range(rows - 1, -1, -1):
+                if bad[-1, -1]:
+                    own[y, :cut] = False
+                else:
+                    own[y, cut + 1:] = False
+                if y:
+                    lo = max(0, cut - 1)
+                    cut = lo + int(way[y - 1][lo:cut + 2].argmin())
+        steps = np.clip(np.minimum(C - left[:, None], right[:, None] - C) / g / 6, 0, 1)
+        cache[(zoom, k, x)] = (x0, np.where(own[..., None], a, wall), steps)
+    return cache[(zoom, k, x)]
 
 
 def fields_list():
@@ -426,11 +469,44 @@ def ground(args):
                 t = cliff_rock(zoom, size)
                 deep_in = np.minimum(face[m] * zoom, t.shape[0] - 1)
                 out[m] = t[deep_in.astype(int), PI[m] % t.shape[1]]
-        frost = np.clip((np.where(wall, level, 0) - 0.5) * 0.5, 0, 1) * (face < 13 + fine * 7) * wall
+        steps, mouth, foot = np.zeros(X.shape), np.zeros(X.shape), np.zeros(X.shape)
+        sunk = np.zeros(X.shape, bool)
+        for _poly, height, stairs in MESAS:
+            for x, y in stairs:
+                if x + 170 < X.min() or x - 170 > X.max() or y + 130 < Y.min() or y - height - 90 > Y.max():
+                    continue
+                x0, tile, tread = carved(zoom, 1.5 if height > 200 else 1.0, x, height)
+                c, d = PI - x0, (face * zoom).astype(int)
+                m = wall & (c >= 0) & (c < tile.shape[1]) & (np.abs(Y - y + height / 2) < height / 2 + 30)
+                m &= d < tile.shape[0] + 2
+                d = np.minimum(d, tile.shape[0] - 1)
+                out[m] = tile[d[m], c[m]]
+                steps[m] = tread[d[m], c[m]]
+                # one more step, broken and half sunk into the ground
+                one = round(29 * 1.5 / 4 * zoom)
+                rough = vnoise(X, Y, 6, 512)
+                down = np.floor((Y - y) * zoom).astype(int)
+                deep_ = 1.05 - (Y - y) * zoom / one + (vnoise(X, Y * 0.2, 13, 513) - 0.6) * 1.3 - np.clip(np.abs(X - x) - 30, 0, 99) / 9
+                m = ~wall & (face < 0) & (down >= 0) & (down < one) & (np.abs(X - x) < 42) & (deep_ > 0) & (c >= 0) & (c < tile.shape[1])
+                if m.any():
+                    step = tile[tile.shape[0] - one + down[m], c[m]]
+                    a = np.clip(deep_[m] * 5, 0, 1)[:, None]
+                    out[m] = out[m] * (1 - a) + step * a
+                    light[m], sunk = light[m] * (1 - a[:, 0]) + 0.92 * a[:, 0], sunk | m
+                if _poly in (MESAS[2][0], MESAS[3][0]):  # snow lies on the steps, less where people walk
+                    lie = np.clip((out.mean(2) - 100) / 24, 0, 1) * ((steps > 0) | m) * np.clip((np.abs(X - x) - 6 + (rough - 0.5) * 26) / 7, 0, 1) * 0.62
+                    out = out * (1 - lie[..., None]) + np.array((206, 216, 230)) * lie[..., None]
+                # the last step goes over into the ground above, the first one into the ground below
+                q = np.hypot((X - x) / (1 if height > 200 else 1.12), np.maximum(y - height - Y, 0) * 0.8) + fine * 5
+                mouth = np.maximum(mouth, np.clip((26 - q) / 7, 0, 1) * (np.abs(Y - y + height) < 60) * ~wall)
+                q = np.hypot((X - x) / 1.25, np.maximum(Y - y, 0) * 1.1) + fine * 9 + (patch - 0.5) * 34
+                foot = np.maximum(foot, np.clip((44 - q) / 26, 0, 1) * (Y > y - 6) * (Y < y + 100) * ~wall)
+        frost = np.clip((np.where(wall, level, 0) - 0.5) * 0.5, 0, 1) * (face < 10 + fine * 7 + (vnoise(X, Y, 11, 514) - 0.5) * 16 - 7 * steps) * wall
         out = np.where((frost > 0.3)[..., None], out * 0.35 + np.array((206, 216, 230)) * 0.65, out)
         low = np.clip(face / tall, 0, 1)
         light = np.where(wall, (1.16 - 0.42 * low ** 1.3) * (1 - 0.2 * np.tanh(turn)) * (0.92 + broad * 0.16), light)
-        rock = (side > -34 - patch * 30) & ~wall & (Y > -60) & ~wet
+        light = light * (1 + 0.16 * steps)
+        rock = (side > -34 - patch * 30) & ~wall & (Y > -60) & ~wet & (foot < 0.1) & ~sunk
         t = cliff_rock(zoom, 1.0)
         out[rock] = t[(PJ[rock] % (t.shape[0] - 40)) + 30 if t.shape[0] > 80 else PJ[rock] % t.shape[0], PI[rock] % t.shape[1]]
         light = np.where(rock, np.clip(1.02 + side / 90, 0.45, 1), light)
@@ -438,6 +514,13 @@ def ground(args):
         lay(lip, "stone")
         out[lip] = (out[lip] * 0.8 + 34) * np.array((1.1, 1.04, 1.0))
         light = np.where(lip, 1.62 - np.clip(near, 0, 9) * 0.05, light)
+        for amount in (mouth, foot):  # stone worn by many feet
+            m = (amount > 0.02) & ~sunk
+            if m.any():
+                under, lit = out[m].copy(), light[m].copy()
+                lay(m, "stone")
+                out[m] = under + (out[m] * 1.06 - under) * amount[m][:, None]
+                light[m] = lit + (1.22 - lit) * amount[m]
         ground_ = ~wall & ~rock & ~lip
         light = np.where(ground_ & (side > -90) & (side < 0), light * (0.62 + 0.38 * np.clip(-side / 90, 0, 1)), light)
         glow = np.where(wall | rock | lip, 0, glow)
@@ -610,9 +693,10 @@ def cliffs(t, rng):
     """The stairs up the mountain, and what has fallen from its walls."""
     for n, (sd, edge, high) in enumerate(MOUNTAIN):
         for x, y in MESAS[n][2]:
-            if high > 200:  # two flights
-                t.put("cliff_stairs", x, y, keep=False)
-            t.put("cliff_stairs", x, y - high + 168, keep=False)
+            for side in (-1, 1):  # fallen stone at both sides of the first step
+                t.put("rock_small", x + side * rng.uniform(58, 66), y + rng.uniform(2, 8), flip=side > 0, k=rng.uniform(0.7, 0.9), keep=False)
+                t.put("tuft", x + side * rng.uniform(44, 52), y + rng.uniform(4, 10), keep=False)
+                t.put("rock_small", x + side * rng.uniform(52, 62), y - high - rng.uniform(4, 9), flip=side < 0, k=0.55, keep=False)
             t.block(x, y - 80, 70), t.block(x, y - high + 60, 60)
         x = 7300
         while x < MW - 10:
@@ -1037,6 +1121,7 @@ SPOTS = [("Toll Bridge", 3450, WAY - 130), ("Golden Acres", 520, 2620), ("Three 
          ("Corrupted Castle", 10250, 5310), ("Ancient Battlefield", 8180, 5260), ("Abyssal Dungeon", 8130, 6680), ("Throne of the Forgotten King", 10280, 6680), ("Rocky Pass", 7580, 3480), ("To Ashbrook", 330, 3850)]
 # (what, middle, how large): 2 is the size on the screen while playing
 CLOSE = [("The Orc Camp: each orc has its own part", 10250, 3810, 0.6), ("The Abandoned Mine under its rock face", 8400, 2140, 1.0), ("While playing in the Orc Camp: the next orc is across", 0, 0, 2.0), ("From the city you climb Ironridge by its stairs", 7520, 3880, 1.0), ("Ironridge: the land lies on top of the rock", 8900, 4760, 0.8), ("Water falls from the peak", 10600, 2720, 1.0), ("Ashenfall burns", 4830, 1010, 1.0), ("While playing: a farm in the Royal Fields", 2290, 3040, 2.0)]
+STAIRS = [("From the city gate up to Ironridge", 7580, 3660, 1.25), ("While playing: at the foot of the stairs", 7580, 3730, 2.0), ("From the Forgotten Crownlands", 8900, 4850, 1.25), ("Higher up, in the snow", 9400, 670, 1.25)]
 # the same places as they move
 MOVING = [("The lava burns", 4830, 960), ("The river flows", 3440, WAY - 30), ("Waterfalls on Ironridge", 10640, 2760), ("Fire in Ashenfall", 6800, 800)]
 
@@ -1085,12 +1170,12 @@ def main():
             pal = film[0].quantize(255, method=Image.Quantize.MEDIANCUT)
             film = [f.quantize(palette=pal, dither=Image.Dither.NONE) for f in film]
             film[0].save(os.path.join(OUT, "kingdom_moving.gif"), save_all=True, append_images=film[1:], duration=80, loop=0, optimize=False)
-        if want in ("all", "close"):
+        for want, shots, file in [q for q in (("close", CLOSE, "kingdom_one_map_close"), ("stairs", STAIRS, "kingdom_stairs")) if want in ("all", q[0])]:
             w, h = 1280, 800
-            sheet = Image.new("RGB", (w * 2 + 60, (h + 80) * -(-len(CLOSE) // 2) + 20), (18, 17, 22))
+            sheet = Image.new("RGB", (w * 2 + 60, (h + 80) * -(-len(shots) // 2) + 20), (18, 17, 22))
             d = ImageDraw.Draw(sheet)
             orcs = [b for b in beasts if "%orc_" in b[3]]
-            for i, (words, x, y, z) in enumerate(CLOSE):
+            for i, (words, x, y, z) in enumerate(shots):
                 extra = list(beasts)
                 if x == 0:  # beside an orc, with the next one just in sight
                     pairs = [(abs(abs(a[2] - b[2]) - 430) + abs(a[1] - b[1]) * 0.5, a, b) for a in orcs for b in orcs if a is not b and abs(a[1] - b[1]) < 230]
@@ -1098,10 +1183,12 @@ def main():
                     x, y = (a[2] + b[2]) / 2 - (24 if b[2] > a[2] else -24), (a[1] + b[1]) / 2 - 20
                     s = 1 if b[2] > a[2] else -1
                     extra.append((0, a[1] + 8, a[2] - 62 * s, "@hero:0", (1, 1, 1), s < 0, 1.0))
+                if want == "stairs":  # the hero on the steps, for the size
+                    extra.append((0, y + (40 if z > 1.5 else 70), x + 6, "@hero:0", (1, 1, 1), False, 1.0))
                 px, py = 20 + i % 2 * (w + 20), 80 + i // 2 * (h + 80)
                 sheet.paste(draw(t, x - w / z / 2, y - h / z / 2, w, h, z, pool, extra), (px, py))
                 write(d, px + w / 2, py - 34, words, 38, stroke=0)
-            sheet.save(os.path.join(OUT, "kingdom_one_map_close.jpg"), quality=91, subsampling=0)
+            sheet.save(os.path.join(OUT, file + ".jpg"), quality=91, subsampling=0)
 
 
 if __name__ == "__main__":
