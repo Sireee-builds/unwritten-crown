@@ -87,6 +87,26 @@ Everyone in the city behaves like the people of Ashbrook: a round of places to g
 - **The king leaves his castle.** Once a day he walks from the throne room through the hallway to the castle garden and the market square, with two guards beside him. People step aside and bow, and he says a few words to some of them. Then he goes back. On story days he stays where the story needs him.
 - **Visitors in Ashbrook.** Some days two or three city people come down the king's road in the morning, look around, buy at the shop, talk with the villagers and leave before the gates close.
 
+## Attacks on the gates
+
+The city has a gate on each side, and each side looks toward one land. From time to time that land's monsters attack its gate. Whoever helps the guards is rewarded.
+
+| Gate | Monsters from | Its guard | Weapon |
+|---|---|---|---|
+| West | Royal Fields | young, blond beard, kettle hat, wheat gold and green | spear and round shield |
+| North | Ashenfall | tall woman, soot-black plate with glowing edges | tower shield and axe |
+| East | Ironridge | broad, long brown beard, wolf fur, blue-grey plate | two-handed axe |
+| South | Shadowfen | hooded woman, silver hair, green cloak and lantern | crossbow |
+
+The drawings: `docs/samples/kingdom_gate_guards.png`. Four guards of the same kind stand at each gate; at quiet times they stand watch, walk along the wall and talk.
+
+- **When:** at random, about every 15 to 25 minutes of play, on one random side. Never during a story scene, a boss fight or inside a building, and only from lands the hero is already strong enough for. The first one comes at the west gate, soon after the hero reaches the city.
+- **Warning:** a horn sounds, the message "The north gate is under attack!" appears, and the gate is marked on the map. There are two minutes to get there.
+- **The fight:** three waves; from the second visit on, sometimes a mini-boss leads the last one. The guards fight beside the hero, each with their own weapon.
+- **Guards do not die for good.** A beaten guard kneels down and gets up again after the fight.
+- **Reward for helping:** gold, experience and a better name in the city, more for every guard still standing. A chest with a potion, a drop of that land or, seldom, a piece of equipment. Every fifth defence of the same gate brings a special gift from its guards.
+- **If nobody helps,** the guards win on their own after a while. Nothing is lost, but there is no reward.
+
 ## The travelling trader
 
 - Every few days a trader comes down the king's road to Ashbrook with his **horse and wagon**, a **royal soldier in front and one behind** as bodyguards. The two fight any beast that attacks on the way.
@@ -117,13 +137,13 @@ Each step ends with a version you can play and check. Codex has painted 112 pict
 | 1. Samples | Codex's 15 samples and the designs of all 34 monsters (**drawn**; their 73 credits are part of the lands below) | |
 | 2. Trader and visitors | The trader with his wagon, horse and two bodyguards in Ashbrook, two or three visitors from the city | 80 |
 | 3. Royal Fields | The first big land, seven monsters with its boss, their effects and drops, quests from 30 | 110 |
-| 4. The city, outside | Streets, castle front, market, houses, fountain, banners, new people walking about, the map | 75 |
+| 4. The city, outside | The four gates with their guards and the attacks on them, streets, castle front, market, houses, fountain, banners, new people walking about, the map | 155 |
 | 5. Inside | The castle's ten rooms and its guards, the king and his walk, the two prisoners, shops, guild, tavern | 185 |
 | 6. Ironridge | One land, seven monsters with its boss | 110 |
 | 7. Shadowfen and the escape | One land, seven monsters with its boss, the truth | 105 |
 | 8. Ashenfall | One land, seven monsters with its boss, the portal and the cauldron | 115 |
 | 9. The Forgotten Crownlands and the ending | One land, six monsters with the last boss, the three endings | 110 |
-| **All together** | | **about 890, at most 1120** |
+| **All together** | | **about 970, at most 1220** |
 
 ## To decide before step 1
 

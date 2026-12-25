@@ -23,10 +23,11 @@ Written by `tools/kingdom_list.py`. The story and the quests are in `docs/KINGDO
 | PixelLab | Monsters, with 4 mini-bosses and 5 bosses | 34 |
 | PixelLab | People who walk and talk | 17 |
 | PixelLab | Prisoners in their cells | 2 |
+| PixelLab | Guards of the four gates, who walk and fight | 4 |
 | PixelLab | Props that move, with the trader's wagon and horse | 9 |
 | PixelLab | Attack effects, for all monsters | 41 |
 | PixelLab | Map, boss bar and story pictures | 6 |
-| **PixelLab** | **All together** | **109** |
+| **PixelLab** | **All together** | **113** |
 
 ## PixelLab credits
 
@@ -50,10 +51,11 @@ The owner has picked the designs. Every animation of every monster (standing, wa
 | Monsters and bosses | 454 |
 | People who walk and talk | 289 |
 | Prisoners in their cells | 16 |
+| Guards of the four gates, who walk and fight | 80 |
 | Props that move, with the trader's wagon and horse | 40 |
 | Attack effects, for all monsters | 82 |
 | Map, boss bar and story pictures | 12 |
-| **All together** | **about 890, at most 1120** |
+| **All together** | **about 970, at most 1220** |
 
 You get samples and an exact number before each part. Sound is separate (VARCO credits): about 500 for monster voices and about 600 for six pieces of music.
 
@@ -463,7 +465,7 @@ All nine are drawn and move; their frames are in `hero_source/kingdom_moving/`, 
 
 The game moves these by itself, for no credits: the lava, the watermill's wheel, the forge's fire and smoke, and everything that glows (crystals, rune circle, thrones, windows).
 
-### People who walk and talk: 17, and 2 prisoners
+### People who walk and talk: 17, 2 prisoners and 4 gate guards
 
 Each is drawn like the villagers in Ashbrook: standing and breathing, walking in every direction, and one habit of their own. In the game they get the same behaviour too: a round of places to go, their own house, they stop and talk with each other, shop, go indoors and go home at night. The plan for their days is in `docs/KINGDOM_PLAN.md`.
 
@@ -488,6 +490,10 @@ Each is drawn like the villagers in Ashbrook: standing and breathing, walking in
 | PE-17 | Travelling trader | polishes a small lamp and holds it up |
 | PE-18 | Prisoner 1: the old knight | sits, stands up when you come, holds the bars and talks |
 | PE-19 | Prisoner 2: the young thief | leans on the wall, plays with a bent hairpin, picks a lock |
+| PE-20 | Guard of the west gate | spear and round shield, kettle hat, wheat gold and green. **Designed** ✓ |
+| PE-21 | Guard of the north gate | tower shield and axe, soot-black plate with glowing edges. **Designed** ✓ |
+| PE-22 | Guard of the east gate | two-handed axe, wolf fur, long braided beard. **Designed** ✓ |
+| PE-23 | Guard of the south gate | crossbow, green hood and lantern. **Designed** ✓ |
 
 The two prisoners stay in their cells, so they are drawn from the front only and do not walk.
 

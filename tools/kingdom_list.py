@@ -304,6 +304,9 @@ CODEX = [
 ]
 
 # Everything here behaves like the villagers in Ashbrook. Name, own habit (12 pictures, played now and then).
+# One for each side of the city. They walk, fight and kneel down when beaten.
+GUARDS = [("Guard of the west gate", "spear and round shield, kettle hat, wheat gold and green. **Designed** ✓"), ("Guard of the north gate", "tower shield and axe, soot-black plate with glowing edges. **Designed** ✓"),
+          ("Guard of the east gate", "two-handed axe, wolf fur, long braided beard. **Designed** ✓"), ("Guard of the south gate", "crossbow, green hood and lantern. **Designed** ✓")]
 PEOPLE = [("The King", "straightens his cloak and looks over his people"), ("Royal Advisor", "reads a small scroll"), ("Captain of the Guard", "rests a hand on the sword and looks around"), ("Guild Master", "crosses arms and nods"),
           ("Robe maker", "measures with a tape"), ("Jeweller", "holds a gem to the light"), ("Potion seller", "shakes a bottle"), ("Spellbook keeper", "turns a page"), ("Master smith", "wipes the forehead, hammer in hand"),
           ("Tavern keeper", "wipes a mug"), ("Noble man", "takes off his hat and bows"), ("Noble woman", "opens a fan"), ("City man", "eats an apple"), ("City woman", "sorts a shopping basket"), ("Old city man", "leans on a stick and coughs"),
@@ -402,7 +405,7 @@ def art_list():
     from kingdom_moves import costs  # it needs this file first
     credit = costs()
     mobs = sum(sum(c) for c in credit.values())
-    rest = [("People who walk and talk", len(PEOPLE), 17 * len(PEOPLE)), ("Prisoners in their cells", len(PRISONERS), 8 * len(PRISONERS)), ("Props that move, with the trader's wagon and horse", len(MOVING), 4 * len(MOVING) + 4), ("Attack effects, for all monsters", len(FX), 2 * len(FX)),
+    rest = [("People who walk and talk", len(PEOPLE), 17 * len(PEOPLE)), ("Prisoners in their cells", len(PRISONERS), 8 * len(PRISONERS)), ("Guards of the four gates, who walk and fight", len(GUARDS), 20 * len(GUARDS)), ("Props that move, with the trader's wagon and horse", len(MOVING), 4 * len(MOVING) + 4), ("Attack effects, for all monsters", len(FX), 2 * len(FX)),
             ("Map, boss bar and story pictures", len(UI), 2 * len(UI))]
     lab = len(beasts) + sum(r[1] for r in rest)
     credits = mobs + sum(r[2] for r in rest)
@@ -452,11 +455,12 @@ def art_list():
     o += ["", "### Props that move: %d" % len(MOVING), "", "| No. | What | How it moves |", "|---|---|---|"]
     o += ["| MV-%02d | %s | %s |" % (i + 1, m[1], m[2]) for i, m in enumerate(MOVING)]
     o += ["", "All nine are drawn and move; their frames are in `hero_source/kingdom_moving/`, a moving preview is `docs/samples/kingdom_props.gif`.", "", "The game moves these by itself, for no credits: the lava, the watermill's wheel, the forge's fire and smoke, and everything that glows (crystals, rune circle, thrones, windows)."]
-    o += ["", "### People who walk and talk: %d, and %d prisoners" % (len(PEOPLE), len(PRISONERS)), "",
+    o += ["", "### People who walk and talk: %d, %d prisoners and %d gate guards" % (len(PEOPLE), len(PRISONERS), len(GUARDS)), "",
           "Each is drawn like the villagers in Ashbrook: standing and breathing, walking in every direction, and one habit of their own. In the game they get the same behaviour too: a round of places to go, their own house, they stop and talk with each other, shop, go indoors and go home at night. The plan for their days is in `docs/KINGDOM_PLAN.md`.", "",
           "| No. | Who | Own habit |", "|---|---|---|"]
     o += ["| PE-%02d | %s | %s |" % (i + 1, *p) for i, p in enumerate(PEOPLE)]
     o += ["| PE-%02d | %s | %s |" % (len(PEOPLE) + i + 1, *p) for i, p in enumerate(PRISONERS)]
+    o += ["| PE-%02d | %s | %s |" % (len(PEOPLE) + len(PRISONERS) + i + 1, *p) for i, p in enumerate(GUARDS)]
     o += ["", "The two prisoners stay in their cells, so they are drawn from the front only and do not walk."]
     o += ["", "The castle guards, the trader's two bodyguards and the city watch use the royal soldiers we already have (standing, walking, fighting), so they cost nothing."]
     o += ["", "### Every monster's attacks and drop", "", "Each attack has its effect in the list below. The monsters' own movements for them (swing, bite, throw, cast) are drawn with the monster. Where one effect serves several monsters, the game changes its colour and size: green in Shadowfen, fire in Ashenfall, purple in the Crownlands.", "",
