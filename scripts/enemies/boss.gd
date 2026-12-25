@@ -347,12 +347,16 @@ func take_hit(amount: int, crit: bool, from_pos: Vector2, _knockback := 0.0, _st
 		state = State.CHASE if kept in [State.IDLE, State.PATROL, State.RETURN] else kept
 		_state_time = time
 		_hit_this_attack = hit
-		if not enraged and hp <= max_hp / 2:
-			enraged = true
-			if not speak("rage", true):
-				cry("call", 0.92)
-			if world != null:
-				world.hud.toast("The %s is enraged!" % data.title, Palette.EMBER.lightened(0.3))
+		_check_rage()
+
+
+func _check_rage() -> void:
+	if not enraged and hp <= max_hp / 2:
+		enraged = true
+		if not speak("rage", true):
+			cry("call", 0.92)
+		if world != null:
+			world.hud.toast("The %s is enraged!" % data.title, Palette.EMBER.lightened(0.3))
 
 
 func _die() -> void:

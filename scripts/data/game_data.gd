@@ -131,6 +131,7 @@ static func random_appearance(rng: RandomNumberGenerator) -> Dictionary:
 # --- world -----------------------------------------------------------------
 
 const ENEMIES_PATH := "res://data/enemies/enemies.json"
+const FOES_PATH := "res://data/enemies/kingdom.json"
 const QUESTS_PATH := "res://data/quests/quests.json"
 const NPCS_PATH := "res://data/npcs/npcs.json"
 const ITEMS_PATH := "res://data/items/items.json"
@@ -143,6 +144,9 @@ static func enemy_table() -> Dictionary:
 
 static func enemy(enemy_id: String) -> Dictionary:
 	for e in enemy_table().get("enemies", []):
+		if e.id == enemy_id:
+			return e
+	for e in load_json(FOES_PATH).get("enemies", []):
 		if e.id == enemy_id:
 			return e
 	return {}

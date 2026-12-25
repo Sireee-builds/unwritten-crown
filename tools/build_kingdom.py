@@ -35,6 +35,7 @@ WEST = 34  # so far from the west edge the hero comes in
 BRIDGES = [(km.away(3450, km.OLD_WAY + 62)), (km.away(3370, 5460 + 62))]
 
 # mode: 0 loose ground, 1 laid stones, 2 laid and never shifted, 3 flowing water, 4 a lake, 5 fire, 6 one plain colour
+UNDERFOOT = ("rock_small", "rock")  # one kept bumping into them; boulders and cliffs stay
 LAYERS = [(n, 0) for n in ("meadow", "grass", "forest", "ash", "cinder", "crust", "pinewood", "stone", "snow", "gravel", "fen", "fenwood", "mud", "fenpath", "pale", "palewood", "paleroad",
                            "road", "ashroad", "earth", "shore", "cave")]
 LAYERS += [(n, 2 if n in gk.WHOLE else 1) for n in ("soil", "wheat", "cobble", "paving", "tiles", "flags", "mossflags", "marble", "paleflags")]
@@ -385,6 +386,7 @@ def write_things(t, index, light, land, stop):
         if layer == 0 and name in STANDING:
             w, h = gk.size_of(name)
             stand(x, y, w * size, h * size, X0 < x < X1 and Y0 - 60 < y < Y1)
+    t.all = [q for q in t.all if q[3] not in UNDERFOOT]
     t.all = [q for q in t.all if not any(abs(q[2] - x) < 150 and -100 < q[1] - y < 46 and q[3] != "stone_bridge" for x, y in BRIDGES)] + grass
     for x, y in BRIDGES:
         t.all.append((-1, y - 62 + 98, x, "toll_bridge", (1, 1, 1), False, 1.0)), t.all.append((0, y - 62 + 43, x, "bridge_rail", (1, 1, 1), False, 1.0))

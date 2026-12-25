@@ -1,6 +1,6 @@
 # The kingdom's monsters: chosen designs, animations and cost
 
-Written by `tools/kingdom_moves.py`. The chosen designs together: `docs/samples/kingdom_monsters_chosen.png`. The 41 effects are drawn (`docs/samples/kingdom_effects.gif`, frames in `hero_source/kingdom_effects/`). Of the animations, the Field Hound, the Bandit, the Bandit Archer and the Bandit Brute are done (`hero_source/kingdom_monsters/moves/`); the rest waits.
+Written by `tools/kingdom_moves.py`. The chosen designs together: `docs/samples/kingdom_monsters_chosen.png`. The 41 effects are drawn (`docs/samples/kingdom_effects.gif`, frames in `hero_source/kingdom_effects/`). All animations are drawn too and in the game (packed by `tools/pack_monsters.py`, which monster does what: `tools/monster_moves.py`, where they live: `tools/kingdom_zones.py`).
 
 ## Cost in PixelLab credits
 

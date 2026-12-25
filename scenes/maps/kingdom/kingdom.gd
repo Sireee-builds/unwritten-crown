@@ -4,6 +4,7 @@ extends "res://scenes/maps/greenfield/greenfield.gd"
 ## times as large, so its ground (KingdomGround) and all that stands on it
 ## (KingdomThings) are only there around the hero. Written by tools/build_kingdom.py.
 
+const REACH := 52  # squares around the hero in which monsters find their way
 const ABOUT := Vector2(560, 360)  # people farther away than this only change their places
 
 var things: KingdomThings
@@ -12,6 +13,9 @@ var awake: Array[Citizen] = []  # those near enough to the hero to be seen or me
 var _doors := {}  # of the houses one can visit
 var _parts: Array[Rect2] = []  # where people find their way, and the squares of each
 var _grids := {}
+var foes: KingdomFoes
+var _near_trails: Array = [null, null]  # where monsters find their way around the hero: slim ones, broad ones
+var _trail_at := Vector2i.ZERO
 var _held: Array[Texture2D] = []  # so that a tree seen again need not be read again
 
 
@@ -23,6 +27,7 @@ func _ready() -> void:
 	Ground.drop()
 	_rng.randomize()
 	map = GameData.world_map("kingdom")
+	map.enemy_zones = GameData.load_json("res://data/maps/kingdom_foes.json").zones
 	size = Vector2(map.size[0], map.size[1])
 	village = Rect2(map.city[0], map.city[1], map.city[2], map.city[3])
 	_safe = village
@@ -67,6 +72,10 @@ func _ready() -> void:
 	add_child(hud)
 	gates.build(self, [])
 	_build_folk()
+	foes = KingdomFoes.new()
+	foes.name = "Foes"
+	foes.world = self
+	add_child(foes)
 	add_child(quests)
 	AudioManager.play_theme()
 	TimeManager.period_changed.connect(_on_period)
@@ -105,6 +114,11 @@ func citizen(id: String) -> Citizen:
 
 func door_at(key: String) -> Vector2:
 	return _doors[key]
+
+
+## Whether these two can walk to each other: everyone finds their way in one piece of the map.
+func same_part(a: Citizen, b: Citizen) -> bool:
+	return a.def.part == b.def.part or _parts[int(a.def.part)].has_point(b.position)
 
 
 ## Runs before any of them moves.
@@ -152,6 +166,55 @@ func _build_collision() -> void:
 		shape.position = r.get_center()
 		body.add_child(shape)
 		add_child(body)
+	var ward := StaticBody2D.new()  # no monster ever comes into the city
+	ward.collision_layer = Combat.LAYER_WARD
+	ward.collision_mask = 0
+	var all := CollisionShape2D.new()
+	var city := RectangleShape2D.new()
+	city.size = village.size
+	all.shape = city
+	all.position = village.get_center()
+	ward.add_child(all)
+	add_child(ward)
+
+
+## Monsters only move near the hero, so only the squares around them are laid out.
+func trail(from: Vector2, to: Vector2, broad: bool) -> PackedVector2Array:
+	_trail_frame = Engine.get_physics_frames()
+	var here := Vector2i(player.position / CELL)
+	if maxi(absi(here.x - _trail_at.x), absi(here.y - _trail_at.y)) > 12:
+		_near_trails = [null, null]
+		_trail_at = here
+	for which in [1, 0] if broad else [0]:
+		if _near_trails[which] == null:
+			_near_trails[which] = _trails_around(which == 1)
+		var grid: AStarGrid2D = _near_trails[which]
+		if not grid.region.has_point(Vector2i(from / CELL)) or not grid.region.has_point(Vector2i(to / CELL)):
+			continue
+		var points: PackedVector2Array = grid.get_point_path(_free_cell(grid, from), _free_cell(grid, to))
+		if not points.is_empty():
+			return points
+	return PackedVector2Array()
+
+
+func _trails_around(broad: bool) -> AStarGrid2D:
+	var grid := AStarGrid2D.new()
+	grid.region = Rect2i(_trail_at - Vector2i(REACH, REACH), Vector2i(REACH, REACH) * 2).intersection(Rect2i(0, 0, _gw, _gh))
+	grid.cell_size = Vector2(CELL, CELL)
+	grid.offset = Vector2(CELL, CELL) / 2.0
+	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	grid.update()
+	for y in range(grid.region.position.y, grid.region.end.y):
+		var row := y * _gw
+		var x := _blocked.find(1, row + grid.region.position.x) - row
+		while x >= 0 and x < grid.region.end.x:
+			if broad:
+				grid.fill_solid_region(Rect2i(x - 1, y - 1, 3, 3).intersection(grid.region))
+			else:
+				grid.set_point_solid(Vector2i(x, y))
+			x = _blocked.find(1, row + x + 1) - row
+	grid.fill_solid_region(Rect2i(Vector2i(village.position / CELL), Vector2i(village.size / CELL)).intersection(grid.region))
+	return grid
 
 
 func way_out() -> Dictionary:

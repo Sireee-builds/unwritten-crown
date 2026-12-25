@@ -8,11 +8,14 @@ extends Npc
 ##                 before it is shut
 ##   patrols       go their rounds in order, by day and by night
 ##   the king      walks to the market and back once a day, with two guards beside him
+## They talk (TALK): they visit each other for a chat, buy something at a stall, greet
+## whom they pass, call out their wares, listen to the bard, and know the hero.
 ## There are more than a hundred, so only those near the hero (kingdom.gd, `awake`) really
 ## walk. The others change their place from time to time, unseen.
 
 const DAYS := "res://data/npcs/kingdom_days.json"
 const WORDS := "res://data/npcs/kingdom.json"
+const TALK := "res://data/npcs/kingdom_talk.json"
 const FACES := "res://assets/kingdom_folk/faces/%s.png"
 const BOWS := ["Your Majesty.", "Long live the king!", "Sire.", "Good health, Your Majesty."]
 const THANKS := ["Good day to you.", "Stand easy.", "How is the family?", "Carry on, carry on."]
@@ -26,8 +29,14 @@ var _nap := 0.0
 var _at := -1  # which place of their round, for those who go in order
 var _plan_in := 0.0
 var _greet_in := 3.0
+var _word_in := 0.0
+var _met := {}  # whom they have greeted, and when
 var _mark := ""
 var _mark_until := 0
+
+
+static var _told: Array = []  # the last chats that were heard, so that none comes back soon
+static var _hero_spoken_to := 0
 
 
 static func living(id: String, w: Node) -> Citizen:
@@ -93,7 +102,7 @@ func _others_near(reach: float) -> Array:
 
 
 func _chats() -> Array:
-	return GameData.load_json(WORDS).chats
+	return GameData.load_json(WORDS).chats + GameData.load_json(TALK).chats
 
 
 func _physics_process(delta: float) -> void:
@@ -116,8 +125,11 @@ func _physics_process(delta: float) -> void:
 	if leader != null:
 		_escort()
 	super(delta)
-	if npc_id == "king" and room == "":
-		_be_greeted(delta)
+	if room == "":
+		if npc_id == "king":
+			_be_greeted(delta)
+		else:
+			_have_a_word(delta)
 
 
 # --- where to -------------------------------------------------------------------
@@ -154,7 +166,7 @@ func _next() -> void:
 	if stops.size() == 1 and _goal == stops[0]:
 		_wait = 5.0
 		return
-	if room == "" and _rng.randf() < 0.45 and _visit_someone():
+	if room == "" and _rng.randf() < 0.6 and _visit_someone():
 		return
 	stops = stops.filter(func(s: Array) -> bool: return s != _goal and not _taken(s))
 	if stops.is_empty():
@@ -173,7 +185,7 @@ func _go_on(stops: Array) -> void:
 
 ## Guards keep to their own gate, and nobody walks out of the city for a chat.
 func _may_visit(n: Npc) -> bool:
-	if def.has("still") or n.def.has("still") or leader != null or n.leader != null or n.def.part != def.part or _on_tour() or n._on_tour():
+	if def.has("still") or n.def.has("still") or leader != null or n.leader != null or not world.same_part(self, n) or _on_tour() or n._on_tour():
 		return false
 	if def.has("guard"):
 		return n.def.where == def.where
@@ -294,6 +306,110 @@ func _drift() -> void:
 	position = Vector2(_goal[0], _goal[1])
 	rig.face({"up": Vector2.UP, "down": Vector2.DOWN, "left": Vector2.LEFT, "right": Vector2.RIGHT}[_goal[2]])
 	_wait = _rng.randf_range(1.0, 7.0 if def.has("guard") else 18.0)
+
+
+# --- what they say --------------------------------------------------------------
+static func _hour() -> String:
+	match TimeManager.period():
+		TimeManager.Period.NIGHT:
+			return "night"
+		TimeManager.Period.EVENING:
+			return "evening"
+	return "day"
+
+
+## A purchase at a stall, a chat of just these two, or small talk that fits the hour and
+## the place, and has not been heard for a while.
+func _pick_chat(friend: Npc) -> Array:
+	var talk := GameData.load_json(TALK)
+	if talk.stalls.has(friend.npc_id) and not def.has("guard") and _rng.randf() < 0.6:
+		var sales: Array = talk.stalls[friend.npc_id]
+		var sale: Dictionary = sales[_rng.randi() % sales.size()]
+		var said := []
+		for i in sale.lines.size():
+			said.append([self if i % 2 == 0 else friend, sale.lines[i], sale.item if i == 1 else ""])
+		return said
+	var own := []
+	var any := []
+	var land := "city" if world.village.has_point(position) else "country"
+	for c: Dictionary in _chats():
+		if c.lines[0] in _told:
+			continue
+		if c.has("who"):
+			if c.who == [npc_id, friend.npc_id]:
+				own.append([c.lines, self, friend])
+			elif c.who == [friend.npc_id, npc_id]:
+				own.append([c.lines, friend, self])
+		elif c.get("when", _hour()) == _hour() and c.get("land", land) == land:
+			any.append([c.lines, self, friend])
+	var from := own if not own.is_empty() and (any.is_empty() or _rng.randf() < 0.6) else any
+	var pick: Array = from[_rng.randi() % from.size()]
+	_told.append(pick[0][0])
+	if _told.size() > 24:
+		_told.pop_front()
+	var lines := []
+	for i in pick[0].size():
+		lines.append([pick[1 + i % 2], pick[0][i], ""])
+	return lines
+
+
+## Now and then a word that is not a conversation.
+func _have_a_word(delta: float) -> void:
+	_word_in -= delta
+	if _word_in > 0.0 or _with != null or _bubble_for > 0.0:
+		return
+	_word_in = _rng.randf_range(0.4, 0.8)
+	var hero: Node2D = world.player
+	if position.distance_to(hero.position) > HEARD + 60.0 or _drowned_out():
+		return
+	var now := Time.get_ticks_msec()
+	if now - _hero_spoken_to > 25000 and position.distance_to(hero.position) < 70.0 and not _met.has("hero") and _rng.randf() < 0.3:
+		var level := int(GameManager.character.level)
+		var known: Array = GameData.load_json(TALK).hero.filter(func(h: Array) -> bool: return level >= h[0] and (level < 30 or h[0] >= 30))
+		_met.hero = true
+		_hero_spoken_to = now
+		if _path.is_empty():
+			rig.face(hero.position - position)
+		say(known[_rng.randi() % known.size()][1], 3.2)
+		return
+	for n: Citizen in _others_near(66.0):
+		if n._with != null or n._bubble_for > 0.0 or now - int(_met.get(n.npc_id, -200000)) < 120000 or (_path.is_empty() and n._path.is_empty()) or n.npc_id == "king":
+			continue
+		_met[n.npc_id] = now
+		n._met[npc_id] = now
+		var pairs: Array = GameData.load_json(TALK).greet[_hour()]
+		var pair: Array = pairs[_rng.randi() % pairs.size()]
+		say(pair[0], 1.8)
+		n._answer(pair[1], self)
+		if _path.is_empty():
+			rig.face(n.position - position)
+		return
+	var calls: Array = GameData.load_json(TALK).calls.get(npc_id, [])
+	if _path.is_empty() and not calls.is_empty() and _rng.randf() < 0.09:
+		var bard := npc_id == "city_bard"
+		say(calls[_rng.randi() % calls.size()], 5.0 if bard else 2.8)
+		if bard:
+			rig.do_habit()
+			for n: Citizen in _others_near(130.0):
+				if n._path.is_empty() and n._with == null:
+					n.rig.face(position - n.position)
+					n._wait = maxf(n._wait, _rng.randf_range(5.0, 9.0))
+
+
+func _answer(line: String, to: Citizen) -> void:
+	_word_in = 3.0
+	var t := create_tween()
+	t.tween_interval(1.1)
+	t.tween_callback(func() -> void:
+		if room == "" and _with == null and is_instance_valid(to):
+			say(line, 1.8)
+			if _path.is_empty():
+				rig.face(to.position - position))
+
+
+## Somebody else is talking close by; two bubbles would cover each other.
+func _drowned_out() -> bool:
+	return _others_near(84.0).any(func(n: Citizen) -> bool: return n._bubble_for > 0.0)
 
 
 # --- the king and his guards ----------------------------------------------------

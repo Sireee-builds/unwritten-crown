@@ -39,6 +39,59 @@ static func anim(parent: Node, kind: String, pos: Vector2, rotation := 0.0, scal
 	return s
 
 
+## The strips painted for the kingdom's monsters: how many drawings each has.
+const STRIPS := {"arrow": 8, "axe": 9, "bite": 8, "blow": 8, "burst": 7, "claw": 5, "curse": 8, "dark": 8, "dust": 6, "ember": 8, "feather": 9, "fireslash": 8, "greenfire": 8,
+	"hands": 9, "heal": 9, "judgment": 9, "knife": 8, "lava": 9, "meteor": 8, "poison": 8, "portal": 9, "quake": 8, "rock": 8, "rush": 5, "seal": 9,
+	"shadow": 9, "shadowcut": 8, "shaman": 8, "shock": 9, "slash": 8, "smoke": 8, "spark": 6, "spit": 8, "straw": 7, "sweep": 9, "thrust": 4, "trail": 8, "violetfire": 8,
+	"warcry": 7, "wave": 9, "wing": 8, "wraith": 8}
+
+
+## A drawing of such a strip, `width` game pixels wide.
+static func still(kind: String, width: float, tint := Color.WHITE) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = load("res://assets/foes/fx/%s.png" % kind)
+	s.hframes = STRIPS[kind]
+	Hd.fit(s, s.texture.get_width() / float(s.hframes) / width)
+	s.modulate = tint
+	return s
+
+
+## A ring of flames that springs up around `at` and runs outwards over the ground. They
+## stand in `parent` like people do, so the far ones are behind whoever is in the middle.
+static func flames(parent: Node, kind: String, at: Vector2, reach: float, seconds := 0.9) -> void:
+	var many := clampi(int(reach / 5.0), 10, 22)
+	for i in many:
+		var way := Vector2.from_angle(TAU * i / many) * Vector2(1.0, 0.72)
+		var wide := reach * 0.62 * randf_range(0.85, 1.15)
+		var s := still(kind, wide)
+		s.offset.y = -s.texture.get_height() * 0.44  # the foot of the flames is where it stands
+		s.flip_h = randf() < 0.5
+		s.position = at + way * reach * 0.35
+		s.modulate.a = 0.0
+		parent.add_child(s)
+		var tw := s.create_tween().set_parallel()
+		tw.tween_property(s, "position", at + way * reach, seconds * 0.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		tw.tween_property(s, "modulate:a", 1.0, 0.08)
+		tw.tween_method(func(t: float) -> void: s.frame = (int(t * 15.0) + i * 3) % s.hframes, 0.0, seconds, seconds)
+		tw.tween_property(s, "modulate:a", 0.0, seconds * 0.35).set_delay(seconds * 0.65)
+		tw.chain().tween_callback(s.queue_free)
+
+
+## Plays a strip once.
+static func strip(parent: Node, kind: String, pos: Vector2, width: float, rotation := 0.0, flip := false, tint := Color.WHITE, fps := 16.0) -> Sprite2D:
+	var s := still(kind, width, tint)
+	s.position = pos
+	s.rotation = rotation
+	s.flip_h = flip
+	s.z_index = 5
+	parent.add_child(s)
+	var tw := s.create_tween()
+	tw.tween_property(s, "frame", s.hframes - 1, s.hframes / fps).from(0)
+	tw.tween_property(s, "modulate:a", 0.0, 0.1)
+	tw.tween_callback(s.queue_free)
+	return s
+
+
 static func ring(parent: Node, pos: Vector2, gold := true, grow := 2.2, time := 0.5) -> void:
 	var s := Sprite2D.new()
 	s.texture = load("res://assets/fx/ring_gold.png" if gold else "res://assets/fx/ring_arcane.png")

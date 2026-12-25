@@ -2576,3 +2576,100 @@ func before_world_k_r6() -> void:
 
 func world_k_r6(scene: Node) -> void:
 	_kingdom(scene, Vector2(11070, 7430))
+
+
+## The kingdom's monsters where they live.
+const LAIRS := {"hounds": Vector2(1200, 4470), "camp": Vector2(1450, 8480), "ridge": Vector2(11100, 4560), "troll": Vector2(11180, 480), "wraith": Vector2(6420, 8800),
+	"lava": Vector2(5460, 520), "crown": Vector2(11060, 8600), "straw": Vector2(1300, 1800), "slimes": Vector2(5850, 2420)}
+
+
+func _lair(scene: Node, at: String) -> void:
+	_kingdom(scene, LAIRS[at])
+	GameManager.character.level = 80
+	scene.player.revive()
+	scene.player.ch().hp = 90000
+	for i in 60:
+		scene.foes._look = 0.0
+		scene.foes.look()
+	for z in scene.foes.zones:
+		if z.great and z.rect.grow(260.0).has_point(LAIRS[at]):
+			scene.spawn_enemy(z.enemy, int(z.level[1]), LAIRS[at] + Vector2(130, -10), z.rect)
+	for e: Enemy in scene.get_tree().get_nodes_in_group("enemies"):
+		if e.global_position.distance_to(scene.player.global_position) > 230.0:
+			e.global_position = scene.player.global_position + (e.global_position - scene.player.global_position).limit_length(230.0)
+		if e is Boss:
+			e.global_position = scene.player.global_position + Vector2(120, -10)
+			e.engaged = true
+
+
+func before_world_k_l_hounds() -> void:
+	before_world_k_west()
+
+
+func world_k_l_hounds(scene: Node) -> void:
+	_lair(scene, "hounds")
+
+
+func before_world_k_l_camp() -> void:
+	before_world_k_west()
+
+
+func world_k_l_camp(scene: Node) -> void:
+	_lair(scene, "camp")
+
+
+func before_world_k_l_ridge() -> void:
+	before_world_k_west()
+
+
+func world_k_l_ridge(scene: Node) -> void:
+	_lair(scene, "ridge")
+
+
+func before_world_k_l_troll() -> void:
+	before_world_k_west()
+
+
+func world_k_l_troll(scene: Node) -> void:
+	_lair(scene, "troll")
+
+
+func before_world_k_l_wraith() -> void:
+	before_world_k_west()
+
+
+func world_k_l_wraith(scene: Node) -> void:
+	_lair(scene, "wraith")
+
+
+func before_world_k_l_lava() -> void:
+	before_world_k_west()
+
+
+func world_k_l_lava(scene: Node) -> void:
+	_lair(scene, "lava")
+
+
+func before_world_k_l_crown() -> void:
+	before_world_k_west()
+
+
+func world_k_l_crown(scene: Node) -> void:
+	_lair(scene, "crown")
+
+
+func before_world_k_l_straw() -> void:
+	before_world_k_west()
+	TimeManager.minute_of_day = 22 * 60
+
+
+func world_k_l_straw(scene: Node) -> void:
+	_lair(scene, "straw")
+
+
+func before_world_k_l_slimes() -> void:
+	before_world_k_west()
+
+
+func world_k_l_slimes(scene: Node) -> void:
+	_lair(scene, "slimes")

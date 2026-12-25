@@ -1,0 +1,145 @@
+{
+ "_comment": "Small talk of Valedorn, besides the chats of its own two people in kingdom.json. chats: by turns, the one who walked over begins; when: day, evening or night; land: city or country. stalls: what is said and handed over at a stall or shop door, the customer begins. calls: what somebody says aloud to nobody in particular. greet: in passing, and the answer. hero: to the hero, from this level on.",
+ "chats": [
+  {"lines": ["Did you sleep?", "Badly. The cat did, though."]},
+  {"lines": ["You look tired.", "It's my face. It came like this."]},
+  {"lines": ["How are the little ones?", "Louder.", "And taller?", "Mostly louder."]},
+  {"lines": ["I've lost my key again.", "It's in your hand.", "So it is."]},
+  {"lines": ["My roof leaks.", "Only when it rains?", "So far."]},
+  {"lines": ["You still owe me for the barrel.", "What barrel?", "Exactly. It's gone."]},
+  {"lines": ["Is that a new coat?", "It's the old one, washed.", "Then it's new to me."]},
+  {"lines": ["I'm thinking of getting a goose.", "Nobody gets a goose. A goose gets you."]},
+  {"lines": ["My sister is marrying a miner.", "Which one?", "The clean one."]},
+  {"lines": ["Bread, onions, thread. What was the fourth?", "Onions?", "No, that was the second."]},
+  {"lines": ["You walk fast for your age.", "I walk fast because of my age."]},
+  {"lines": ["Someone moved the bench.", "Which way?", "Away from me."]},
+  {"lines": ["He plays chess against himself.", "Does he win?", "He says it's close."]},
+  {"lines": ["I dreamt of the sea.", "Have you ever seen it?", "Only then."]},
+  {"lines": ["Come for supper on Friday.", "What is there?", "Company.", "And to eat?"]},
+  {"lines": ["You've got flour on your nose.", "I don't bake.", "Then I'd worry."]},
+  {"lines": ["I said I was sorry.", "You said it to my hat."]},
+  {"lines": ["What do you make of the new guard?", "Tall.", "Anything else?", "Very tall."]},
+  {"lines": ["Mind the step.", "What step?", "That one."]},
+  {"lines": ["A letter came from my son.", "What does he write?", "That he needs money. Beautifully."]},
+  {"lines": ["They fought a troll up on the ridge.", "Who won?", "The ones who told me."]},
+  {"lines": ["The hounds were near the road again.", "How near?", "I ran the last mile."]},
+  {"lines": ["My cousin saw a light in the fen.", "And?", "He doesn't go to the fen now."]},
+  {"lines": ["The scarecrow has moved.", "The wind.", "It's got my hat on."], "land": "country"},
+  {"lines": ["Would you walk to the ruins?", "For how much?", "For nothing.", "Then I'd like to stay here."]},
+  {"lines": ["The mage from Ashbrook killed a warlord.", "Alone?", "So they say.", "Then I'll be polite."]},
+  {"lines": ["Is it true about the old queen?", "I sell candles. I know nothing."], "land": "city"},
+  {"lines": ["The king looked sad today.", "He looks at the paintings too much."], "land": "city"},
+  {"lines": ["They're turning the long gallery to the wall.", "All of it?", "One picture."], "land": "city"},
+  {"lines": ["What's the news?", "The same as yesterday, only shorter."]},
+  {"lines": ["The fountain is cold today.", "It's a fountain.", "Colder, then."], "land": "city"},
+  {"lines": ["I waited at the west gate for an hour.", "For whom?", "I've forgotten."], "land": "city"},
+  {"lines": ["Your cart is blocking my door.", "Your door is behind my cart."], "land": "city"},
+  {"lines": ["What does the crier say?", "That it's noon.", "It's nearly three."], "land": "city", "when": "day"},
+  {"lines": ["Fine morning.", "It's long past noon.", "It was a fine morning, then."], "when": "day"},
+  {"lines": ["You're up early.", "I'm up late. I haven't been to bed."], "when": "day"},
+  {"lines": ["Are you done for today?", "I was done at noon. I just kept working."], "when": "evening"},
+  {"lines": ["Look at that sky.", "Red. That means wind.", "Last time it meant Tuesday."], "when": "evening"},
+  {"lines": ["Walk me home?", "You live right there.", "It's a dark three steps."], "when": "evening"},
+  {"lines": ["One cup at the Goose?", "It was never one cup.", "One each."], "when": "evening", "land": "city"},
+  {"lines": ["Lamps are lit early.", "Wick is afraid of the dark.", "A lamplighter?", "Why do you think he does it?"], "when": "evening", "land": "city"},
+  {"lines": ["Quiet night.", "Don't say that.", "Why?", "Now it won't be."], "when": "night"},
+  {"lines": ["Who goes there?", "You know me.", "I know. I like asking."], "when": "night"},
+  {"lines": ["Can't sleep?", "The moon is too loud."], "when": "night"},
+  {"lines": ["Will it rain on the hay?", "It always rains on the hay."], "land": "country"},
+  {"lines": ["The red hen is gone.", "Fox?", "Walked. She took her things."], "land": "country"},
+  {"lines": ["Going to the city?", "On market day.", "Bring me something.", "What?", "Something."], "land": "country"},
+  {"lines": ["Your fence is in my field.", "Your field is under my fence."], "land": "country"},
+  {"who": ["oreham_old", "oreham_woman"], "lines": ["The mountain spoke last night.", "That was you, snoring.", "Then I said something wise."]},
+  {"who": ["fields_wife", "fields_farmer"], "lines": ["Take your boots off.", "I'm outside, Marian.", "I'm asking early."]},
+  {"who": ["fields_wife", "fields_farmer"], "lines": ["You talk to those cows more than to me.", "They answer.", "So will I. Tonight."]},
+  {"who": ["millbrook_woman", "millbrook_old"], "lines": ["Did you eat today?", "I ate yesterday.", "Sit. I'll bring a bowl."]},
+  {"who": ["ore_miner", "mine_foreman"], "lines": ["The rope is new?", "Newer.", "Newer than what?"]},
+  {"who": ["bridge_guard_a", "toll_keeper"], "lines": ["Many carts today?", "Eleven, and one duck.", "Did it pay?", "It swam."]},
+  {"who": ["toll_keeper", "bridge_guard_b"], "lines": ["Thirty years on this bridge.", "And never across?", "What's over there?"]},
+  {"who": ["castle_cook", "castle_maid"], "lines": ["Has he eaten?", "Two spoons.", "It was a small spoon?", "It was a small spoon."]},
+  {"who": ["castle_cook", "market_butcher"], "lines": ["Six geese for the king's table.", "He asked for six?", "The advisor did. The king asked for toast."]},
+  {"who": ["city_astronomer", "city_scribe"], "lines": ["Write this down: it moved.", "What did?", "All of it."]},
+  {"who": ["city_astronomer", "spellbook_keeper"], "lines": ["This page is missing.", "That book has always been missing it.", "How odd to miss something always."]},
+  {"who": ["city_scribe", "market_flowers"], "lines": ["A rose, please.", "For a letter?", "Instead of one."]},
+  {"who": ["city_scribe", "market_fish"], "lines": ["Could you wrap it in something else?", "It's paper.", "It's my paper."]},
+  {"who": ["market_fish", "market_butcher"], "lines": ["Mine swam this morning.", "Mine walked.", "Mine smells better.", "Nobody believes that, Dorrit."]},
+  {"who": ["market_flowers", "city_bard"], "lines": ["Sing something for the roses.", "Do they like it?", "They open. Or they flee."]},
+  {"who": ["city_midwife", "market_baker"], "lines": ["I brought you into this street.", "I know, Goody.", "You were late then, too."]},
+  {"who": ["city_midwife", "tavern_keeper"], "lines": ["It's a girl. Both well.", "Then the first round is mine.", "It was always yours, Maud."]},
+  {"who": ["market_baker", "market_toys"], "lines": ["You haven't eaten, Fennimore.", "I had a wooden apple.", "Here. This one's real."]},
+  {"who": ["fields_trader_woman", "market_baker"], "lines": ["Four dozen eggs.", "Any broken?", "Three dozen eggs."]}
+ ],
+ "stalls": {
+  "market_baker": [
+   {"item": "bread", "lines": ["Two loaves, please.", "Mind, they're hot.", "That's why I came."]},
+   {"item": "honey_cake", "lines": ["Is that honey cake?", "The last one.", "You said that yesterday."]},
+   {"item": "harvest_pie", "lines": ["Something for the whole family?", "This one feeds six. Or one of my sons."]}],
+  "market_fish": [
+   {"item": "fen_soup", "lines": ["Is it fresh?", "It was rude to me this morning.", "I'll take it."]},
+   {"item": "fen_soup", "lines": ["What do I do with the head?", "Soup. And don't look at it."]}],
+  "market_butcher": [
+   {"item": "meat_pie", "lines": ["What's in the pie?", "Meat.", "Which meat?", "Good meat."]},
+   {"item": "royal_roast", "lines": ["The big one, please.", "Visitors?", "Just me. It was a hard week."]}],
+  "market_flowers": [
+   {"item": "swamp_flower", "lines": ["Something for my wife.", "What did you do?", "Something with more petals, then."]},
+   {"item": "medicinal_herb", "lines": ["Do these smell?", "Only if you're nice to them."]}],
+  "market_toys": [
+   {"item": "wood", "lines": ["Do you have a dragon?", "Small, large or cross?", "Cross, please."]},
+   {"item": "lucky_coin", "lines": ["My girl lost her knight.", "He's back from the war. Here. No charge."]}],
+  "trader": [
+   {"item": "moonstone", "lines": ["Where is this from?", "Far.", "How far?", "Two silver further."]},
+   {"item": "scroll_of_return", "lines": ["Does it work?", "Everyone I sold one to is gone."]}],
+  "potion_seller": [
+   {"item": "health_potion", "lines": ["Something for a cough?", "Drink half. If you glow, stop."]},
+   {"item": "mana_potion", "lines": ["Is it meant to be blue?", "It's meant to be quiet. Shake it less."]}],
+  "master_smith": [
+   {"item": "iron_scrap", "lines": ["Can you mend this?", "I can mend the half you brought."]},
+   {"item": "hammer_head", "lines": ["Is my hammer done?", "Since Monday. It missed you."]}],
+  "jeweller": [
+   {"item": "silver_band", "lines": ["A ring, but not too dear.", "Dear to you, or to her?"]}],
+  "robe_maker": [
+   {"item": "linen_hood", "lines": ["Is my hood ready?", "It has been ready. You were not."]}],
+  "fields_trader_woman": [
+   {"item": "apple", "lines": ["Are these sweet?", "Sweeter than me.", "I'll take six."]}],
+  "fields_miller_wife": [
+   {"item": "bread", "lines": ["Smells good, Greta.", "Aldous can't hear, but he can smell. Take one."]}],
+  "millbrook_woman": [
+   {"item": "hunters_stew", "lines": ["Is there any stew?", "There's always stew. It's the same stew."]}],
+  "oreham_smith": [
+   {"item": "iron_scrap", "lines": ["My pick is bent.", "Your pick is a hook now. Here's another."]}],
+  "ash_smith": [
+   {"item": "iron_scrap", "lines": ["It melted.", "The sword?", "The scabbard. The sword is over there. And there."]}]
+ },
+ "calls": {
+  "market_baker": ["Fresh bread!", "Rolls, still warm!", "Honey cake! Nearly the last one!"],
+  "market_fish": ["Fish! Fresh fish!", "It winked at me!", "Two for one, before noon!"],
+  "market_butcher": ["Sausages!", "Ham, ribs, regrets!", "Finest cuts in the city!"],
+  "market_flowers": ["Flowers! Roses and lilies!", "Say it with daisies!", "Violets, one copper!"],
+  "market_toys": ["Dragons, knights and ducks!", "Every knight comes with a horse. Nearly every."],
+  "trader": ["From the far south! And the near south!", "Look with your eyes, buy with your purse!"],
+  "city_bard": ["Oh, the king had a cook, and the cook had a cat...", "And she walked out of the gate with the snow in her hair...", "Three brave men went up the hill. Two came down...", "La la la, I've lost the words, tra la, they'll turn up..."],
+  "city_astronomer": ["There. No. There.", "Four hundred years, and it's late."],
+  "city_scribe": ["Letters! Contracts! Apologies!", "Poems at double price!"],
+  "city_midwife": ["Watch your feet, I'm needed somewhere."],
+  "castle_cook": ["Where are my onions?", "Who took the good spoon?"],
+  "fields_farmer": ["Come on, old girl.", "Rain. Please. A little."],
+  "fields_miller": ["WHAT?", "Did someone say something?"],
+  "fen_fisher": ["Bite. Go on.", "That's the third boot."],
+  "toll_keeper": ["One copper! Ducks go free!"],
+  "oreham_old": ["In my day the snow was deeper.", "Hm. Eighty-one was worse."],
+  "oreham_woman": ["Close that door!"],
+  "ore_miner": ["Oh, my back."],
+  "millbrook_woman": ["Soup's hot!", "Coming! Coming!"],
+  "crown_ghost": ["Is it still snowing?", "He said that he would be back by evening."]
+ },
+ "greet": {
+  "day": [["Good to see you!", "And you."], ["Good day.", "And to you."], ["Hello, hello!", "Oh, hello!"], ["How's the knee?", "Attached."], ["All well?", "All well."], ["After you.", "No, after you."], ["Still in a hurry?", "Always!"]],
+  "evening": [["Good evening.", "Evening."], ["Off home?", "At last."], ["Sleep well.", "And you."], ["See you at the Goose?", "Save me a seat."]],
+  "night": [["All quiet?", "All quiet."], ["Careful in the dark.", "Always."]]
+ },
+ "hero": [
+  [1, "Good day, stranger."], [1, "Mind the carts."], [1, "New here? You're holding the map upside down."], [1, "Lovely staff. Is it heavy?"],
+  [30, "You're the one from Ashbrook, aren't you?"], [30, "My girl wants to be a mage now. Thank you for that."], [30, "They say you beat a warlord. You look so tidy."],
+  [40, "It's safer on the road since you came."], [45, "Look, it's the Archmage! Don't look. Look!"], [55, "You were in the fen? And came out again?"], [65, "If you go to the ruins, come back. We've got used to you."]
+ ]
+}

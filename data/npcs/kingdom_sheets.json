@@ -43,6 +43,50 @@
    ]
   }
  },
+ "city_man_c": {
+  "frame": [
+   118,
+   211
+  ],
+  "foot": 204,
+  "tall": 198,
+  "clips": {
+   "stand": [
+    0,
+    8
+   ],
+   "walk": [
+    8,
+    8
+   ],
+   "own": [
+    16,
+    12
+   ]
+  }
+ },
+ "city_man_d": {
+  "frame": [
+   122,
+   216
+  ],
+  "foot": 205,
+  "tall": 187,
+  "clips": {
+   "stand": [
+    0,
+    8
+   ],
+   "walk": [
+    8,
+    8
+   ],
+   "own": [
+    16,
+    12
+   ]
+  }
+ },
  "city_woman": {
   "frame": [
    100,
@@ -50,6 +94,50 @@
   ],
   "foot": 198,
   "tall": 196,
+  "clips": {
+   "stand": [
+    0,
+    8
+   ],
+   "walk": [
+    8,
+    8
+   ],
+   "own": [
+    16,
+    12
+   ]
+  }
+ },
+ "city_woman_c": {
+  "frame": [
+   138,
+   201
+  ],
+  "foot": 195,
+  "tall": 192,
+  "clips": {
+   "stand": [
+    0,
+    8
+   ],
+   "walk": [
+    8,
+    8
+   ],
+   "own": [
+    16,
+    12
+   ]
+  }
+ },
+ "city_woman_d": {
+  "frame": [
+   106,
+   197
+  ],
+  "foot": 190,
+  "tall": 187,
   "clips": {
    "stand": [
     0,
@@ -279,6 +367,50 @@
    ]
   }
  },
+ "market_woman_c": {
+  "frame": [
+   106,
+   203
+  ],
+  "foot": 195,
+  "tall": 192,
+  "clips": {
+   "stand": [
+    0,
+    8
+   ],
+   "walk": [
+    8,
+    8
+   ],
+   "own": [
+    16,
+    12
+   ]
+  }
+ },
+ "market_woman_d": {
+  "frame": [
+   106,
+   206
+  ],
+  "foot": 201,
+  "tall": 199,
+  "clips": {
+   "stand": [
+    0,
+    8
+   ],
+   "walk": [
+    8,
+    8
+   ],
+   "own": [
+    16,
+    12
+   ]
+  }
+ },
  "master_smith": {
   "frame": [
    144,
@@ -352,6 +484,50 @@
   ],
   "foot": 197,
   "tall": 192,
+  "clips": {
+   "stand": [
+    0,
+    8
+   ],
+   "walk": [
+    8,
+    8
+   ],
+   "own": [
+    16,
+    12
+   ]
+  }
+ },
+ "old_man_c": {
+  "frame": [
+   92,
+   206
+  ],
+  "foot": 199,
+  "tall": 194,
+  "clips": {
+   "stand": [
+    0,
+    8
+   ],
+   "walk": [
+    8,
+    8
+   ],
+   "own": [
+    16,
+    12
+   ]
+  }
+ },
+ "old_man_d": {
+  "frame": [
+   148,
+   213
+  ],
+  "foot": 207,
+  "tall": 199,
   "clips": {
    "stand": [
     0,

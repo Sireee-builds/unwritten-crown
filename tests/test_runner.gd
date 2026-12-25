@@ -48,6 +48,14 @@ func _run() -> void:
 			print("%d passed, %d failed" % [_passed, _failed.size()])
 			get_tree().quit()
 			return
+		if "--foes" in OS.get_cmdline_user_args():
+			EventManager.set_flag(&"seen_valedorn")
+			get_tree().current_scene.travel("kingdom")
+			await _new_map(get_tree().current_scene.get_instance_id())
+			await _test_foes(get_tree().current_scene)
+			print("%d passed, %d failed" % [_passed, _failed.size()])
+			get_tree().quit()
+			return
 		if "--kingdom" in OS.get_cmdline_user_args():
 			await _test_kingdom()
 			print("%d passed, %d failed" % [_passed, _failed.size()])
@@ -2394,7 +2402,8 @@ func _test_kingdom() -> void:
 	world.hud.close_dialogue()
 	await _frames(10)
 	check(not world.hud.is_modal() and EventManager.get_flag(&"seen_valedorn"), "and only the first time")
-	check(get_tree().get_nodes_in_group("enemies").is_empty(), "no monsters live there yet")
+	await _frames(60)
+	check(get_tree().get_nodes_in_group("enemies").all(func(e: Enemy) -> bool: return e.global_position.distance_to(world.player.global_position) > KingdomFoes.UNSEEN), "no monster waits where the road comes in")
 	var p: Player = world.player
 	check(world.is_walkable(world.home_spot), "the place one wakes up in is free")
 	var shut := ""
@@ -2458,6 +2467,7 @@ func _test_kingdom() -> void:
 	check(low < 4770.0 and p.position.y > 4695.0, "and does not fall into the water (%d to %d)" % [int(p.position.y), int(low)])
 	await _test_city_gates(world)
 	await _test_folk(world)
+	await _test_foes(world)
 	world.save_to(1)
 	check(GameManager.character.map == "kingdom" and SceneManager.world_path() == SceneManager.MAPS.kingdom, "a saved hero wakes up in the kingdom")
 	world.hud.toggle_map()
@@ -2500,6 +2510,167 @@ func _test_kingdom() -> void:
 	world.player.position = world.home_spot
 
 
+## The monsters of the kingdom: all of them, each move they know, and how they live.
+func _test_foes(world: Node) -> void:
+	print("The monsters of the kingdom")
+	TimeManager.minute_of_day = 11 * 60
+	var p: Player = world.player
+	var ch := GameManager.character
+	var kept: Dictionary = ch.duplicate(true)
+	var kinds: Array = GameData.load_json(GameData.FOES_PATH).enemies
+	var bad := ""
+	for d: Dictionary in kinds:
+		var sheet: Texture2D = load(d.sheet)
+		for clip: String in d.clips:
+			for f: Array in d.clips[clip]:
+				if f[0] < 0 or f[1] < 0 or f[0] + f[2] > sheet.get_width() or f[1] + f[3] > sheet.get_height():
+					bad += "%s/%s " % [d.id, clip]
+		for m: Dictionary in d.moves:
+			if not d.clips.has(m.clip) or not Fx.STRIPS.has(m.fx) or not ResourceLoader.exists("res://assets/foes/fx/%s.png" % m.fx):
+				bad += "%s:%s " % [d.id, m.clip]
+		for l: Dictionary in d.loot:
+			if GameData.item(l.item).is_empty():
+				bad += "%s drops %s " % [d.id, l.item]
+		if d.has("pattern") and not ResourceLoader.exists("res://assets/foes/faces/%s.png" % d.id):
+			bad += d.id + " has no face "
+	check(kinds.size() == 34 and bad == "", "%d kinds of monsters with all their pictures %s" % [kinds.size(), bad])
+	var homes := {}
+	for z: Dictionary in world.map.enemy_zones:
+		homes[z.enemy] = true
+	check(homes.size() == kinds.size(), "each of them lives somewhere")
+	# every move of every one of them, with the hero in reach
+	world.foes.process_mode = Node.PROCESS_MODE_DISABLED
+	var open := Vector2(1500, 4800)
+	world._place_player(open + Vector2(60, 0))
+	await _frames(30)
+	var stuck := ""
+	var silent := ""
+	var no_gain := ""
+	for d: Dictionary in kinds:
+		for i in d.moves.size():
+			for e in get_tree().get_nodes_in_group("enemies"):
+				e.free()
+			var m: Dictionary = d.moves[i]
+			var far := clampf(float(m.range[1]) * 0.6, 24.0, 110.0)
+			p.position = open + Vector2(far, 0)
+			p.velocity = Vector2.ZERO
+			p.revive()
+			p._since_hurt = 99.0
+			p._invuln = 0.0
+			var e: Enemy = world.spawn_enemy(d.id, int(d.level[0]), open, Rect2(open - Vector2(200, 200), Vector2(400, 400)))
+			if e is Boss:
+				e.engaged = true
+			e.blows.stage = 2
+			e.blows.use(i)
+			e._attack_dir = Vector2.RIGHT
+			e._set_state(Enemy.State.WINDUP)
+			e.blows.begin()
+			var over := false
+			var hit := false
+			for k in 420:
+				await get_tree().physics_frame
+				if m.kind in ["shot", "wave"] or k < 5:
+					p.position = open + Vector2(far, 0)
+				hit = hit or p._since_hurt < 0.1
+				ch.hp = 1e6
+				over = over or e.state == Enemy.State.CHASE
+				if over and (hit or float(m.power) == 0.0):
+					break
+			if not over:
+				stuck += "%s:%s " % [d.id, m.clip]
+			if not hit and float(m.power) > 0.0 and not m.kind in ["heal", "guard"]:
+				silent += "%s:%s " % [d.id, m.clip]
+			if m.kind == "call" and e.blows.helpers() != int(m.count):
+				silent += "%s calls nobody " % d.id
+			if e.gone:
+				stuck += "%s stays away " % d.id
+			if i == d.moves.size() - 1:
+				var had: float = ch.exp + ch.level * 1e9
+				e.guarded = 0.0
+				e.take_hit(10000000, false, e.position + Vector2(20, 0))
+				await _frames(3)
+				if e.is_alive() or ch.exp + ch.level * 1e9 <= had:
+					no_gain += d.id + " "
+	for e in get_tree().get_nodes_in_group("enemies"):
+		e.free()
+	check(stuck == "", "every move comes to an end " + stuck)
+	check(silent == "", "and every blow can land " + silent)
+	check(no_gain == "", "each falls and teaches something " + no_gain)
+	# a great one falls into a rage, and recovers when it is left alone
+	p.revive()
+	ch.hp = 1e6
+	var king: Enemy = world.spawn_enemy("forgotten_king", 80, open, Rect2(open - Vector2(100, 100), Vector2(200, 200)))
+	p.position = open + Vector2(150, 0)
+	await _frames(150)
+	check(king.engaged and king.state != Enemy.State.IDLE, "a boss sees the hero and begins")
+	king.take_hit(int(king.max_hp * 0.4), false, p.position)
+	for i in 400:
+		await get_tree().physics_frame
+		ch.hp = 1e6
+	king.take_hit(maxi(1, king.hp - int(king.max_hp * 0.3)), false, p.position)
+	await _frames(5)
+	check(king.blows.stage == 2 and king.enraged, "and gets angrier twice")
+	for i in 300:
+		await get_tree().physics_frame
+		ch.hp = 1e6
+	p.position = open + Vector2(1100, 0)
+	await _frames(20)
+	check(not king.engaged and king.hp == king.max_hp and king.blows.stage == 0 and king.blows.helpers() == 0, "left alone, it recovers")
+	for e in get_tree().get_nodes_in_group("enemies"):
+		e.free()
+	# their places: they wake, are beaten, come back, and are empty when one is far away
+	world.foes.process_mode = Node.PROCESS_MODE_INHERIT
+	var zone: Dictionary = world.foes.zones.filter(func(z: Dictionary) -> bool: return z.enemy == "bandit")[0]
+	world._place_player(zone.rect.position + Vector2(-150, -190))
+	p.revive()
+	ch.hp = 1e6
+	await _frames(400)
+	var alive: Array = zone.slots.filter(func(s: Dictionary) -> bool: return s.foe != null and is_instance_valid(s.foe) and s.foe.is_alive())
+	check(alive.size() == zone.slots.size() and alive.all(func(s: Dictionary) -> bool: return zone.rect.grow(260).has_point(s.foe.position)), "bandits wait where they live (%d)" % alive.size())
+	if not alive.is_empty():
+		alive[0].foe.take_hit(10000000, false, p.position)
+		await _frames(30)
+		var back: float = alive[0].at - world.foes._time
+		check(alive[0].foe == null and back > 50.0, "a beaten one is gone for a while (%.0f s)" % back)
+		alive[0].at = 0.0
+		await _frames(60)
+		check(alive[0].foe != null, "and then another comes")
+	# nobody follows into the city
+	p.revive()
+	ch.hp = 1e6
+	var gate := Vector2(world.village.position.x, (world.map.gates.side[0][1] + world.map.gates.side[0][2]) / 2.0)
+	var dog: Enemy = world.spawn_enemy("field_hound", 30, gate + Vector2(-150, 0), Rect2(gate - Vector2(400, 200), Vector2(300, 400)))
+	world._place_player(world.home_spot)
+	dog._set_state(Enemy.State.CHASE)
+	dog._since_hurt = 0.0
+	var inside := false
+	for i in 400:
+		await get_tree().physics_frame
+		inside = inside or world.village.grow(-20).has_point(dog.position)
+	check(not inside, "no monster comes into the city")
+	dog.free()
+	world._place_player(Vector2(5600, 4870))
+	await _frames(60)
+	check(world.foes.zones.all(func(z: Dictionary) -> bool: return not z.awake or KingdomFoes._away(z.rect, p.position) < KingdomFoes.SLEEPS), "the places far away are empty")
+	# scarecrows come down only at night
+	var field: Dictionary = world.foes.zones.filter(func(z: Dictionary) -> bool: return z.night)[0]
+	world._place_player(field.rect.get_center() + Vector2(0, field.rect.size.y / 2 + 420))
+	await _frames(120)
+	var by_day: bool = field.slots.any(func(s: Dictionary) -> bool: return s.foe != null)
+	TimeManager.minute_of_day = 23 * 60
+	await _frames(200)
+	var by_night: bool = field.slots.any(func(s: Dictionary) -> bool: return s.foe != null)
+	TimeManager.minute_of_day = 7 * 60
+	await _frames(100)
+	check(not by_day and by_night and field.slots.all(func(s: Dictionary) -> bool: return s.foe == null), "scarecrows walk only by night")
+	TimeManager.minute_of_day = 11 * 60
+	ch.clear()
+	ch.merge(kept)
+	p.revive()
+	world._place_player(world.home_spot)
+	await _frames(10)
+
+
 ## Everyone of the kingdom: a place, something to say, and a day like people have.
 func _test_folk(world: Node) -> void:
 	var p: Player = world.player
@@ -2532,6 +2703,8 @@ func _test_folk(world: Node) -> void:
 	var closest := INF
 	var pair := ""
 	var talks := 0
+	var heard := {}  # every line, and how often it was begun
+	var last := {}
 	var spent := Time.get_ticks_usec()
 	for i in 1800:
 		await get_tree().physics_frame
@@ -2540,6 +2713,10 @@ func _test_folk(world: Node) -> void:
 		var out: Array = world.awake.filter(func(n: Citizen) -> bool: return n.room == "" and n._awake)
 		for a in out.size():
 			talks += int(out[a]._bubble_for > 0.0)
+			var line: String = (out[a]._bubble.get_child(0) as Label).text if out[a]._bubble_for > 0.0 else ""
+			if line != "" and last.get(out[a], "") != line:
+				heard[line] = heard.get(line, 0) + 1
+			last[out[a]] = line
 			for b in range(a + 1, out.size()):
 				var gap: float = out[a].position.distance_to(out[b].position)
 				if gap < closest:
@@ -2549,6 +2726,36 @@ func _test_folk(world: Node) -> void:
 	check(closest > 8.0, "nobody walks through anybody (%.0f, %s)" % [closest, pair])
 	check(began.keys().filter(func(n: Citizen) -> bool: return n.position.distance_to(began[n]) > 20.0).size() > began.size() / 2, "most of them have gone somewhere")
 	check(talks > 0, "and they talk with each other (%d; a step takes %d us)" % [talks, spent])
+	var book: Dictionary = GameData.load_json(Citizen.TALK)
+	var called := 0
+	for who: String in book.calls:
+		called += int(book.calls[who].any(func(l: String) -> bool: return heard.has(l)))
+	var greeted: int = book.greet.day.filter(func(g: Array) -> bool: return heard.has(g[0])).size()
+	check(heard.size() >= 14 and called >= 1, "%d different things are said in half a minute: %d call out, %d greetings" % [heard.size(), called, greeted])
+	var passing := 0  # two who meet on their way
+	for i in 60:
+		var out: Array = world.awake.filter(func(n: Citizen) -> bool: return n.room == "" and n.npc_id != "king")
+		for n: Citizen in out:
+			n._met.erase("hero")
+			passing += int(n._bubble_for > 0.0 and book.greet.day.any(func(g: Array) -> bool: return (n._bubble.get_child(0) as Label).text in g))
+		if passing > 0:
+			break
+		await _frames(20)
+	check(passing > 0, "and they greet each other in passing")
+	var icons := ""
+	for who: String in book.stalls:
+		for sale: Dictionary in book.stalls[who]:
+			if Art.item_icon(sale.item) == null or sale.lines.size() < 2:
+				icons += who + ":" + sale.item + " "
+	var strangers: Array = (book.stalls.keys() + book.calls.keys()).filter(func(id: String) -> bool: return world.citizen(id) == null)
+	check(icons == "" and strangers.is_empty(), "what is sold at the stalls can be shown, by people who are there " + icons + str(strangers))
+	var baker: Citizen = world.citizen("market_baker")
+	var buyer: Citizen = world.citizen("city_scribe")
+	var bought := false
+	for i in 40:
+		bought = bought or buyer._pick_chat(baker).any(func(l: Array) -> bool: return l[2] != "")
+	check(bought, "one buys at the baker's stall")
+	check(world.same_part(world.citizen("fields_farmer"), world.citizen("fields_wife")) and not world.same_part(world.citizen("fields_farmer"), baker), "country neighbours can visit each other")
 	# the guards of the four gates: about by day, each on their own ground, inside at night
 	var gates := {"west gate": [Vector2(4100, 4960), Rect2(4080, 4620, 520, 340)], "east gate": [Vector2(7100, 4960), Rect2(6600, 4620, 520, 340)],
 		"north gate": [Vector2(6700, 3420), Rect2(6280, 3420, 400, 620)], "south gate": [Vector2(5800, 5860), Rect2(5420, 5140, 360, 640)]}
@@ -3348,7 +3555,7 @@ func _test_begin_and_continue() -> void:
 	check(not world.hud._dialogue.visible, "a returning player is welcomed, not re-told the intro")
 	check(QuestManager.progress(&"q003_tusks_in_the_turnips") == progress, "quest progress survives saving")
 	check(Progression.specialization().get("id", "") == "ranger" and Progression.tree_rank("quick_shot") == 2
-		and Progression.tree_rank("health_1") == 1 and Looks.current().id == "wayfarer", "the path, the tree and the look survive saving")
+		and Progression.tree_rank("health_1") == 1 and Looks.current().id == "wayfarer", "the path, the tree and the look survive saving (%s %d %d %s, level %d)" % [Progression.specialization().get("id", ""), Progression.tree_rank("quick_shot"), Progression.tree_rank("health_1"), Looks.current().id, GameManager.character.level])
 	check(Equipment.item_in("hood") == "leather_cap" and Equipment.upgrade_level("worn_primer") == 1, "worn gear and improvements survive saving")
 	check(EventManager.get_flag(Boss.FLAG) and not get_tree().get_nodes_in_group("boss").any(func(b): return b.id == "ancient_beast"), "the slain beast stays slain")
 	check(QuestManager.state(&"q001_poor_villagers_task") == QuestManager.State.COMPLETED, "finished quests stay finished")

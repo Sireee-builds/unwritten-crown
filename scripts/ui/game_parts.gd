@@ -3,12 +3,13 @@ extends Object
 ## On the web the game comes in three downloads: the title and the making of a hero
 ## first; then the world, while the player is busy with those; and last, during the
 ## game, the clothes of grown heroes, which only heroes near level 20 wait for, and
-## the kingdom of Valedorn, for whoever travels there
+## the kingdom of Valedorn, for whoever travels there, with its monsters after it
 ## (tools/pack_vercel.py, web/parts.js). Everywhere else all is there from the start.
 
 const WORLD := ["restOfGame", "/world.pck"]
 const GROWN := ["grownLooks", "/grown.pck"]
 const KINGDOM := ["kingdom", "/kingdom.pck"]
+const FOES := ["kingdomFoes", "/foes.pck"]
 const NEARLY_GROWN := 18  # from this level on nobody enters the world without them
 
 static var _there := {}
@@ -36,10 +37,19 @@ static func fetch_kingdom() -> void:
 
 
 static func grown_there() -> bool:
-	if _has(GROWN):
+	return _come_later(GROWN)
+
+
+## The kingdom opens without its monsters; they wake when their pictures have come.
+static func foes_there() -> bool:
+	return _come_later(FOES)
+
+
+static func _come_later(lot: Array) -> bool:
+	if _has(lot):
 		return true
-	if _page(GROWN).failed:
-		_page(GROWN).start()
+	if _page(lot).failed:
+		_page(lot).start()
 	return false
 
 

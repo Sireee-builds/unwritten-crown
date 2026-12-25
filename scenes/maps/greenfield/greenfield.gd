@@ -602,7 +602,12 @@ func _build_enemies() -> void:
 
 ## `special` dresses it as a stronger one of its kind (see Enemy.dress).
 func spawn_enemy(id: String, level: int, at: Vector2, area: Rect2, special := {}) -> Enemy:
-	var e: Enemy = Boss.new() if GameData.enemy(id).has("pattern") else Enemy.new()
+	var kind := GameData.enemy(id)
+	var e: Enemy
+	if kind.has("moves"):  # those of the kingdom
+		e = GreatFoe.new() if kind.has("pattern") else Foe.new()
+	else:
+		e = Boss.new() if kind.has("pattern") else Enemy.new()
 	e.setup(id, level, at, area)
 	if not special.is_empty():
 		e.dress(special)
@@ -926,8 +931,7 @@ func _exit_tree() -> void:
 func on_enemy_killed(e: Enemy) -> void:
 	if not e.by_player:
 		return
-	var table := GameData.enemy_table()
-	var exp := int(round(float(e.data.exp) * (1.0 + float(table.exp_per_level) * (e.level - 1)) * (1.0 + Progression.modifier("exp_gain"))))
+	var exp := int(round(e.exp_worth() * (1.0 + Progression.modifier("exp_gain"))))
 	var gold := Progression.gold_with_bonus(_rng.randi_range(int(e.data.gold[0]), int(e.data.gold[1])))
 	InventoryManager.add_gold(gold)
 	var loot: Array = []

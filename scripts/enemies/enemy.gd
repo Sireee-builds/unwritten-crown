@@ -79,6 +79,10 @@ var _look_in := 0.0  # seconds until it looks again whether the way is open
 var _is_open := true
 var _held := 0.0  # seconds it has been trying to move without getting anywhere
 var _moved := 0.0  # how fast it really goes
+var helper := false  # called by a great one
+var guarded := 0.0  # seconds it still holds up its shield
+var gone := false  # vanished in smoke
+var _walked := 0.0
 var _rival: Node2D
 var _rival_until := 0.0
 
@@ -123,11 +127,8 @@ func dress(spec: Dictionary) -> void:
 func _ready() -> void:
 	_rng.randomize()
 	add_to_group("enemies")
-	var table := GameData.enemy_table()
-	max_hp = int(round(float(data.hp) * (1.0 + float(table.hp_per_level) * (level - 1))))
+	_measure()
 	hp = max_hp
-	attack = float(data.attack) * (1.0 + float(table.attack_per_level) * (level - 1))
-	defense = float(data.defense) + (level - 1)
 	radius = float(data.radius)
 	collision_layer = Combat.LAYER_ENEMY
 	collision_mask = Combat.LAYER_WORLD | Combat.LAYER_WATER | Combat.LAYER_WARD
@@ -142,10 +143,8 @@ func _ready() -> void:
 	add_child(_shadow)
 	_sprite = Sprite2D.new()
 	_sprite.texture = load(data.sheet)
-	_sprite.hframes = 8
-	_sprite.vframes = data.clips.size()
 	_sprite.centered = false
-	_sprite.offset = Vector2(-float(data.frame[0]) / 2.0, -float(data.foot))
+	_lay_out()
 	_size = float(data.scale)
 	Hd.fit(_sprite, 1.0 / _size)
 	if pale > 0.0:
@@ -155,6 +154,26 @@ func _ready() -> void:
 	add_child(_sprite)
 	_build_bar(tall())
 	_wait = _rng.randf_range(0.2, 2.0)
+
+
+## Its strength at its level.
+func _measure() -> void:
+	var table := GameData.enemy_table()
+	max_hp = int(round(float(data.hp) * (1.0 + float(table.hp_per_level) * (level - 1))))
+	attack = float(data.attack) * (1.0 + float(table.attack_per_level) * (level - 1))
+	defense = float(data.defense) + (level - 1)
+
+
+## What one learns from beating it.
+func exp_worth() -> float:
+	return float(data.exp) * (1.0 + float(GameData.enemy_table().exp_per_level) * (level - 1))
+
+
+## How the drawings lie on its sheet: eight in a row, a row for each clip.
+func _lay_out() -> void:
+	_sprite.hframes = 8
+	_sprite.vframes = data.clips.size()
+	_sprite.offset = Vector2(-float(data.frame[0]) / 2.0, -float(data.foot))
 
 
 func _build_bar(h: float) -> void:
@@ -246,6 +265,18 @@ func spend_body() -> void:
 	_lies = 0.0
 
 
+## Into the smoke, and out of it.
+func hide_away(yes: bool) -> void:
+	gone = yes
+	_sprite.visible = not yes
+	_shadow.visible = not yes
+
+
+## Standing around, whatever its drawings are called.
+func stand() -> void:
+	_show("idle", int(_t / 0.16) % 8)
+
+
 func _set_state(s: State) -> void:
 	state = s
 	_state_time = 0.0
@@ -298,46 +329,28 @@ func _physics_process(delta: float) -> void:
 		State.CHASE:
 			if p == null or not p.is_alive() or home.distance_to(global_position) > float(data.leash) or _player_safe() or _player_hidden():
 				_set_state(State.RETURN)
-			elif data.behaviour == "sling" and dist < float(data.attack_range) * 0.45 and _cooldown > 0.0:
+			elif _backs_off(dist):
 				velocity = _free_way(-to_player.normalized()) * float(data.chase_speed) * speed_mult  # back away
-			elif dist < float(data.attack_range) and _cooldown <= 0.0 and _can_strike(dist, p.global_position):
+			elif dist < float(data.attack_range) and _cooldown <= 0.0 and _can_strike(dist, p.global_position) and _pick_blow(dist):
 				_attack_dir = to_player.normalized()
 				velocity = Vector2.ZERO
-				_clip = "sweep" if data.clips.has("sweep") and _rng.randf() < 0.5 else "attack"
 				_set_state(State.WINDUP)
-				cry("call")
+				_draw_back()
 			else:
 				var keep := 0.0 if dist > float(data.attack_range) * 0.6 or not _is_open else 1.0
 				velocity = _way_to(p.global_position) * float(data.chase_speed) * speed_mult * (1.0 - keep * 0.8)
 		State.WINDUP:
 			velocity = Vector2.ZERO
-			if data.behaviour != "charge" and p != null:
+			if _follows_with_its_eyes() and p != null and p.is_alive():
 				_attack_dir = to_player.normalized()  # slimes and wolves keep tracking until they commit
-			if _state_time >= float(data.windup):
+			if _state_time >= _windup_time():
 				_set_state(State.ATTACK)
-				AudioManager.play_sfx(&"swing" if data.behaviour != "charge" else &"dodge", 0.2)
+				_let_go(p)
 		State.ATTACK:
-			var spd: float = {"hop": 190.0, "charge": 300.0, "lunge": 330.0, "sling": 0.0, "slash": 200.0, "slam": 0.0}[data.behaviour]
-			var dur := _attack_time()
-			velocity = _attack_dir * spd
-			if data.behaviour == "sling":
-				if not _hit_this_attack and p != null:
-					_hit_this_attack = true
-					var from := global_position + Vector2(0, -20)
-					get_parent().add_child(EnemyShot.create(from, p.global_position + Vector2(0, -16) - from, might(), p))
-			elif data.behaviour == "slam":
-				if not _hit_this_attack:
-					_hit_this_attack = true
-					_impact(global_position, radius + 34.0)
-			elif not _hit_this_attack and p != null and p.is_alive() and dist < radius + (18.0 if data.behaviour == "slash" else 10.0):
-				_hit_this_attack = true
-				p.take_damage(might(), global_position)
-			if _state_time >= dur or (data.behaviour == "charge" and get_slide_collision_count() > 0 and _state_time > 0.1):
-				_cooldown = float(data.cooldown)
-				_set_state(State.RECOVER)
+			_carry_out(delta, p, dist)
 		State.RECOVER:
 			velocity = velocity.move_toward(Vector2.ZERO, 900 * delta)
-			if _state_time > 0.55:
+			if _state_time > _rest_time():
 				_set_state(State.CHASE)
 		State.RETURN:
 			var back := home - global_position
@@ -355,6 +368,60 @@ func _physics_process(delta: float) -> void:
 	elif state == State.WINDUP or state == State.ATTACK:
 		_facing = signf(_attack_dir.x) if absf(_attack_dir.x) > 0.05 else _facing
 	_animate()
+
+
+## Casters step back from whoever comes too close.
+func _backs_off(dist: float) -> bool:
+	return data.behaviour == "sling" and dist < float(data.attack_range) * 0.45 and _cooldown > 0.0
+
+
+## Decides how to strike; false when nothing fits.
+func _pick_blow(_dist: float) -> bool:
+	_clip = "sweep" if data.clips.has("sweep") and _rng.randf() < 0.5 else "attack"
+	return true
+
+
+func _draw_back() -> void:
+	cry("call")
+
+
+## Slimes and wolves keep tracking until they commit.
+func _follows_with_its_eyes() -> bool:
+	return data.behaviour != "charge"
+
+
+func _windup_time() -> float:
+	return float(data.windup)
+
+
+func _let_go(_p: Node) -> void:
+	AudioManager.play_sfx(&"swing" if data.behaviour != "charge" else &"dodge", 0.2)
+
+
+func _rest_time() -> float:
+	return 0.55
+
+
+## The blow itself, for as long as it takes.
+func _carry_out(_delta: float, p: Node, dist: float) -> void:
+	var spd: float = {"hop": 190.0, "charge": 300.0, "lunge": 330.0, "sling": 0.0, "slash": 200.0, "slam": 0.0}[data.behaviour]
+	var dur := _attack_time()
+	velocity = _attack_dir * spd
+	if data.behaviour == "sling":
+		if not _hit_this_attack and p != null:
+			_hit_this_attack = true
+			var from := global_position + Vector2(0, -20)
+			get_parent().add_child(EnemyShot.create(from, p.global_position + Vector2(0, -16) - from, might(), p))
+	elif data.behaviour == "slam":
+		if not _hit_this_attack:
+			_hit_this_attack = true
+			_impact(global_position, radius + 34.0)
+	elif not _hit_this_attack and p != null and p.is_alive() and dist < radius + (18.0 if data.behaviour == "slash" else 10.0):
+		_hit_this_attack = true
+		p.take_damage(might(), global_position)
+	if _state_time >= dur or (data.behaviour == "charge" and get_slide_collision_count() > 0 and _state_time > 0.1):
+		_cooldown = float(data.cooldown)
+		_set_state(State.RECOVER)
 
 
 ## Speaks in this creature's own voice.

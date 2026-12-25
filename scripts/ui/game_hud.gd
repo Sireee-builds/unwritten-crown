@@ -1643,7 +1643,8 @@ func _refresh_boss() -> void:
 	if _boss_box.visible:
 		_boss_name.text = boss.data.title
 		if _boss_face != null:
-			_boss_face.texture = Art.codex("portraits/%s.png" % boss.data.portrait)
+			var face: String = boss.data.portrait
+			_boss_face.texture = load("res://assets/foes/faces/%s.png" % face.trim_prefix("foe_")) if face.begins_with("foe_") else Art.codex("portraits/%s.png" % face)
 		_boss_bar.max_value = boss.max_hp
 		_boss_bar.value = boss.hp
 
