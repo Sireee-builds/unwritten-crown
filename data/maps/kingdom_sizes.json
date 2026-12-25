@@ -1,0 +1,438 @@
+{
+"ash_root": {
+"h": 28.0,
+"w": 32.0
+},
+"ash_root_empty": {
+"h": 28.0,
+"w": 32.0
+},
+"bandit_banner": {
+"h": 55.0,
+"strip": [
+8,
+1,
+8,
+7
+],
+"w": 32.0
+},
+"brazier": {
+"h": 47.0,
+"strip": [
+8,
+1,
+8,
+9
+],
+"w": 32.0
+},
+"broken_catapult": {
+"h": 92.0,
+"w": 120.0
+},
+"broken_king_statue": {
+"h": 144.0,
+"w": 96.0
+},
+"castle_front": {
+"h": 288.0,
+"w": 384.0
+},
+"castle_wing": {
+"h": 208.0,
+"w": 240.0
+},
+"cemetery_gate": {
+"h": 128.0,
+"w": 136.0
+},
+"chest_ash": {
+"h": 34.0,
+"w": 36.0
+},
+"chest_ash_open": {
+"h": 34.0,
+"w": 36.0
+},
+"chest_city": {
+"h": 34.0,
+"w": 36.0
+},
+"chest_city_open": {
+"h": 34.0,
+"w": 36.0
+},
+"chest_crown": {
+"h": 34.0,
+"w": 36.0
+},
+"chest_crown_open": {
+"h": 34.0,
+"w": 36.0
+},
+"chest_fields": {
+"h": 34.0,
+"w": 36.0
+},
+"chest_fields_open": {
+"h": 34.0,
+"w": 36.0
+},
+"chest_mountain": {
+"h": 34.0,
+"w": 36.0
+},
+"chest_mountain_open": {
+"h": 34.0,
+"w": 36.0
+},
+"chest_swamp": {
+"h": 34.0,
+"w": 36.0
+},
+"chest_swamp_open": {
+"h": 34.0,
+"w": 36.0
+},
+"city_forge": {
+"h": 152.0,
+"w": 184.0
+},
+"city_gate": {
+"h": 187.5,
+"w": 217.5
+},
+"city_house_blue": {
+"h": 156.0,
+"w": 112.0
+},
+"city_house_red": {
+"h": 152.0,
+"w": 128.0
+},
+"city_tower": {
+"h": 187.5,
+"w": 58.1
+},
+"city_wall_h": {
+"h": 80.0,
+"w": 236.2
+},
+"city_wall_v": {
+"h": 69.4,
+"w": 62.5
+},
+"cliff_corner": {
+"h": 168.0,
+"w": 104.0
+},
+"cliff_stairs": {
+"h": 168.0,
+"w": 112.0
+},
+"cliff_wall": {
+"h": 168.0,
+"w": 192.0
+},
+"corrupted_castle": {
+"h": 288.0,
+"w": 360.0
+},
+"crypt": {
+"h": 132.0,
+"w": 136.0
+},
+"crystal_node": {
+"h": 40.0,
+"w": 40.0
+},
+"crystal_node_empty": {
+"h": 40.0,
+"w": 40.0
+},
+"crystals": {
+"h": 80.0,
+"w": 72.0
+},
+"demon_portal": {
+"h": 156.0,
+"strip": [
+7,
+5,
+35,
+12
+],
+"w": 132.0
+},
+"dungeon_door": {
+"h": 104.0,
+"w": 80.0
+},
+"fire_cauldron": {
+"h": 129.25,
+"strip": [
+4,
+4,
+16,
+10
+],
+"w": 121.5
+},
+"flame_throne": {
+"h": 152.0,
+"w": 120.0
+},
+"forgotten_throne": {
+"h": 168.0,
+"w": 120.0
+},
+"fountain": {
+"h": 64.0,
+"strip": [
+8,
+1,
+8,
+8
+],
+"w": 64.0
+},
+"giant_ribcage": {
+"h": 112.0,
+"w": 176.0
+},
+"guild_hall": {
+"h": 172.0,
+"w": 208.0
+},
+"hedge": {
+"h": 40.0,
+"w": 80.0
+},
+"hooded_statue": {
+"h": 112.0,
+"w": 56.0
+},
+"iron_fence": {
+"h": 52.0,
+"w": 96.0
+},
+"jeweller": {
+"h": 144.0,
+"w": 140.0
+},
+"king_statue": {
+"h": 136.0,
+"w": 72.0
+},
+"mansion": {
+"h": 184.0,
+"w": 224.0
+},
+"marble_stairs": {
+"h": 88.0,
+"w": 176.0
+},
+"market_stall_1": {
+"h": 100.0,
+"w": 120.0
+},
+"market_stall_2": {
+"h": 100.0,
+"w": 120.0
+},
+"mine_cart": {
+"h": 48.0,
+"w": 56.0
+},
+"mine_entrance": {
+"h": 132.0,
+"w": 168.0
+},
+"orc_banner": {
+"h": 63.0,
+"strip": [
+8,
+1,
+8,
+7
+],
+"w": 34.0
+},
+"orc_totem": {
+"h": 116.0,
+"w": 48.0
+},
+"ore_mythril": {
+"h": 34.0,
+"w": 40.0
+},
+"ore_mythril_empty": {
+"h": 34.0,
+"w": 40.0
+},
+"potion_shop": {
+"h": 148.0,
+"w": 140.0
+},
+"rail_bend": {
+"h": 64.0,
+"w": 64.0
+},
+"rail_straight": {
+"h": 40.0,
+"w": 64.0
+},
+"red_barn": {
+"h": 144.0,
+"w": 168.0
+},
+"relic_pile": {
+"h": 34.0,
+"w": 44.0
+},
+"relic_pile_empty": {
+"h": 34.0,
+"w": 44.0
+},
+"robe_maker": {
+"h": 144.0,
+"w": 148.0
+},
+"rock_spire": {
+"h": 176.0,
+"w": 96.0
+},
+"royal_banner": {
+"h": 64.0,
+"strip": [
+8,
+1,
+8,
+7
+],
+"w": 32.0
+},
+"rune_circle": {
+"h": 120.0,
+"w": 192.0
+},
+"sarcophagus": {
+"h": 64.0,
+"w": 96.0
+},
+"snow_pine": {
+"h": 136.0,
+"w": 80.0
+},
+"snow_rocks": {
+"h": 64.0,
+"w": 88.0
+},
+"spellbook_shop": {
+"h": 156.0,
+"w": 144.0
+},
+"stalagmites": {
+"h": 80.0,
+"w": 88.0
+},
+"stone_bridge": {
+"h": 104.0,
+"w": 256.0
+},
+"stone_hand": {
+"h": 120.0,
+"w": 112.0
+},
+"stone_steps": {
+"h": 64.0,
+"w": 144.0
+},
+"swamp_flower": {
+"h": 28.0,
+"w": 28.0
+},
+"swamp_flower_empty": {
+"h": 28.0,
+"w": 28.0
+},
+"swamp_tree": {
+"h": 196.0,
+"w": 160.0
+},
+"tavern": {
+"h": 156.0,
+"w": 176.0
+},
+"temple_front": {
+"h": 196.0,
+"w": 232.0
+},
+"toll_gate": {
+"h": 112.0,
+"w": 176.0
+},
+"town_house_red": {
+"h": 140.0,
+"w": 124.0
+},
+"town_house_small": {
+"h": 120.0,
+"w": 104.0
+},
+"town_house_straw": {
+"h": 136.0,
+"w": 128.0
+},
+"trader_horse_stands": {
+"h": 64.0,
+"strip": [
+8,
+1,
+8,
+6
+],
+"w": 64.0
+},
+"trader_horse_walks": {
+"h": 64.0,
+"strip": [
+8,
+1,
+8,
+9
+],
+"w": 64.0
+},
+"trader_wagon_rolls": {
+"h": 60.0,
+"strip": [
+8,
+1,
+8,
+9
+],
+"w": 64.0
+},
+"trader_wagon_shop": {
+"h": 46.0,
+"w": 64.0
+},
+"trader_wagon_stands": {
+"h": 46.0,
+"w": 64.0
+},
+"watermill": {
+"h": 168.0,
+"w": 168.0
+},
+"weapon_heap": {
+"h": 56.0,
+"w": 80.0
+},
+"witch_hut": {
+"h": 156.0,
+"w": 152.0
+}
+}

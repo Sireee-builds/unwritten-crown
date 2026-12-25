@@ -21,7 +21,7 @@ Clues already in the game: the red cloth in the cart, the nameless grave, the ca
 
 ## The map
 
-About ten times the size of Greenfield: the city alone is as big as Greenfield, and each of the five lands is about twice as big. Its west edge joins the east edge of Greenfield: the king's road runs from Ashbrook's east gate to the border, and the tax collectors walk it. Each land is its own download, fetched when the hero first walks there. A sample of the layout: `docs/samples/kingdom_big_layout.png` (drawn by `tools/kingdom_sample.py`; not in the game).
+About ten times the size of Greenfield: the city alone is as big as Greenfield, and each of the five lands is about twice as big. Its west edge joins the east edge of Greenfield: the king's road runs from Ashbrook's east gate to the border, and the tax collectors walk it. The hero walks from one land into the next without a loading screen; on the web the far lands are fetched in the background. **It is one single map: the city in the middle, and the lands touch and grow into each other.** The newest sample: `docs/samples/kingdom_one_map.jpg`, up close in `kingdom_one_map_close.jpg` (drawn by `tools/kingdom_one_map.py`). An older sample of the layout: `docs/samples/kingdom_big_layout.png` (drawn by `tools/kingdom_sample.py`; not in the game).
 
 ```
                  ASHENFALL (42-46)
@@ -51,7 +51,7 @@ There are monsters for every level from 30 to 50. A land keeps its level; it doe
 
 ## The city
 
-Stone walls and gates like Ashbrook's, only much larger. They stay open at night, because a city has a watch.
+Stone walls and gates like Ashbrook's, only much larger. They close in the evening and open in the morning, like Ashbrook's.
 
 | Place | You can go inside | What it is for |
 |---|---|---|
