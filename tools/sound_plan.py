@@ -7,23 +7,25 @@ import math
 import os
 
 CALLS = [
-    ("Bandits and fallen knights", "Bandits, archer, captain, toll master, ashen bandit, corrupted knight, champion, executioner", ["rough war shouts of a man", "grunts of pain of a man"]),
-    ("Orcs", "Orc fighter, orc shaman, Ironridge captain", ["deep orc war cries", "orc grunts of pain"]),
-    ("Trolls", "Mountain troll, troll chief, abyssal beast", ["huge troll bellow", "troll groaning in pain"]),
-    ("The undead", "Skeleton warrior, undead knight, infernal knight", ["hollow growl with rattling bones", "bones cracking and falling"]),
-    ("Demons", "Flame demon, Flame Tyrant", ["burning demon snarl", "demon screech of pain"]),
+    ("Bandits and fallen knights", "Bandits, archer, captain, toll master, ashen bandit, corrupted knight, champion, executioner", ["rough war shouts of a man"]),
+    ("Orcs", "Orc fighter, orc shaman, Ironridge captain", ["deep orc war cries"]),
+    ("Trolls", "Mountain troll, troll chief, abyssal beast", ["huge troll bellow"]),
+    ("The undead", "Skeleton warrior, undead knight, infernal knight", ["hollow growl with rattling bones"]),
+    ("Demons", "Flame demon, Flame Tyrant", ["burning demon snarl"]),
     ("Spirits", "Swamp wraith, shadow assassin, Forgotten King", ["cold ghostly wail and whisper"]),
     ("Crow and scarecrow", "Cursed crow, cursed scarecrow", ["harsh crow caws and dry straw rustling"]),
     ("Crawlers", "Rock beetle, swamp leech", ["clicking beetle and wet slither"]),
     ("Living stone", "Lava golem, ancient guardian, cursed guardian", ["grinding stone giant waking"]),
 ]
-ROARS = [("Troll Chief", "his roar when he charges"), ("Swamp Wraith", "her scream when she rises"), ("Flame Tyrant", "his roar of fire"), ("Forgotten King", "the voice of an old throne room")]
+ROARS = [("Swamp Wraith", "her scream when she rises"), ("Forgotten King", "the voice of an old throne room")]
 BLOWS = [("Fire breath", "Fire wolf, demon, Flame Tyrant"), ("Stone slam", "Golem, trolls, guardians"), ("Poison spit", "Leech, wraith, shaman"), ("Heavy axe and iron", "Brute, orcs, executioner"),
          ("Dark magic", "Shaman, assassin, corrupted knight"), ("Lava bursting from the ground", "Lava golem, Flame Tyrant")]
 SKILLS_1 = [("Lightning crack", "Chain Lightning"), ("Ice forming and breaking", "Frozen Ring"), ("Crystal star hitting the ground", "Starfall, Astral Sage"), ("Huge star blast", "the last star of Starfall"),
             ("Humming beam", "Arcane Beam"), ("Draining life", "Life Drain"), ("Bones cracking", "Bone Spear, Corpse Explosion, the bone giant"), ("Ghostly whisper", "Wraith Form, Curse of Decay, Soul Sovereign, the liches")]
-SKILLS_2 = [("A star rushing down", "Starfall"), ("Ice shattering", "Frozen Ring"), ("Dragon-fire roar", "Wall of Fire"), ("Power-up", "Arcane Surge"), ("Deep growl", "Curse of Decay"), ("Soul explosion", "Corpse Explosion"),
-            ("Stone gate rising", "Army of the Dead")]
+# Left out to stay below MOST, and what is heard in their place.
+WITHOUT = [("Cries of pain of men, orcs, trolls, the undead and demons", "other versions of the same voice, pitched higher or cut short"), ("Roars of the Troll Chief and the Flame Tyrant", "the troll and demon voices, slower and deeper"),
+           ("A second layer for seven skills", "their first sound alone, or the sound they have now")]
+MOST = 1600
 VOICES = [
     ("King Edric", "Henry, firm and calm", ["Stand easy. I am only out for a walk.", "So. You are the one Ashbrook sent me.", "A crown is heavy. Nobody tells you how it hums at night.", "Good day to you. How is the family?",
                                             "Bring me the truth, even if it is ugly.", "Go well, child of Ashbrook. The gates are open to you."]),
@@ -55,8 +57,7 @@ def main():
     section("Monster voices", ["| %s | %s | %s | %d |\n" % (a, b, "; ".join(c), len(c) * SOUND) for a, b, c in CALLS], "| Voice | Who | Sounds (up to 5 versions each) | Credits |", n * SOUND)
     section("Boss roars", ["| %s | %s | %d |\n" % (a, b, SOUND) for a, b in ROARS], "| Boss | Sound | Credits |", len(ROARS) * SOUND)
     section("Monster attacks", ["| %s | %s | %d |\n" % (a, b, SOUND) for a, b in BLOWS], "| Sound | Used by | Credits |", len(BLOWS) * SOUND)
-    section("Your skills, most needed", ["| %s | %s | %d |\n" % (a, b, SOUND) for a, b in SKILLS_1], "| Sound | Used by | Credits |", len(SKILLS_1) * SOUND)
-    section("Your skills, extra layer", ["| %s | %s | %d |\n" % (a, b, SOUND) for a, b in SKILLS_2], "| Sound | Used by | Credits |", len(SKILLS_2) * SOUND)
+    section("Your skills", ["| %s | %s | %d |\n" % (a, b, SOUND) for a, b in SKILLS_1], "| Sound | Used by | Credits |", len(SKILLS_1) * SOUND)
     rows, total, count = [], 0, 0
     for who, voice, lines in VOICES:
         for i, line in enumerate(lines):
@@ -67,7 +68,10 @@ def main():
     whole = sum(c for _t, c in parts)
     top = ["# Sounds and voices still to be made\n\nWritten by `tools/sound_plan.py`. Nothing here has been made or paid for. VARCO's prices: a sound costs 50 credits and comes in up to 5 versions to pick from; speech costs 5 credits for every 50 letters.\n\n| Part | Credits |\n|---|---|\n"]
     top += ["| %s | %d |\n" % p for p in parts]
-    top.append("| **Everything** | **%d** |\n| With a tenth to spare for retakes | %d |\n" % (whole, math.ceil(whole * 1.1 / 10) * 10))
+    assert whole <= MOST
+    top.append("| **Everything** | **%d** |\n| Kept for retakes | %d |\n| **Never more than** | **%d** |\n" % (whole, MOST - whole, MOST))
+    out.append("\n## Left out to save credits\n\n| Left out | Heard instead |\n|---|---|\n")
+    out.extend("| %s | %s |\n" % w for w in WITHOUT)
     with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "SOUND_PLAN.md"), "w") as f:
         f.write("".join(top + out))
     print(parts, whole)

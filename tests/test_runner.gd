@@ -1632,6 +1632,9 @@ func _test_houses() -> void:
 		check(world.indoors == key and world.rooms.room(key).has_point(p.position), "going into the %s" % key)
 		check(world.rooms._floors.values().filter(func(f: Sprite2D) -> bool: return f.texture != null).size() == 1, "only the %s's painting is in memory" % key)
 		check(world.map_position() == door.position, "the maps keep showing the doorstep")
+		await get_tree().process_frame
+		await get_tree().process_frame
+		check(not world.hud._status_panel.visible and not world.hud._tracker.get_parent().visible and not world.hud._tracker_head.visible and world.hud._minimap_box.is_visible_in_tree(), "the hero's panel and the quests are put away indoors")
 		p.use_test_input = true
 		p.test_input = Vector2.DOWN
 		var until := Time.get_ticks_msec() + 4000  # the fades take real time
@@ -1639,6 +1642,9 @@ func _test_houses() -> void:
 			await get_tree().process_frame
 		p.test_input = Vector2.ZERO
 		check(world.indoors == "" and p.position.distance_to(door.position) < 40.0, "and walking out of the %s again" % key)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		check(world.hud._status_panel.visible and world.hud._tracker.get_parent().visible == not world.hud._quests_on_screen().is_empty(), "with the panels back on screen")
 	p.use_test_input = false
 	p.position = world.home_spot
 
@@ -2869,6 +2875,9 @@ func _test_city_rooms(world: Node) -> void:
 			await get_tree().process_frame
 		p.test_input = Vector2.ZERO
 		check(world.indoors == "" and p.position.distance_to(door.position) < 40.0, "and walking out of the %s again" % key)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		check(world.hud._status_panel.visible and world.hud._tracker.get_parent().visible == not world.hud._quests_on_screen().is_empty(), "with the panels back on screen")
 		check(world._hosts.is_empty() and world.folk.all(func(n: Citizen) -> bool: return not n._hosted), "and those inside go about their day")
 	# the castle: up the long hallway, and through every opening
 	var gate: Vector2 = world.door_at("castle")

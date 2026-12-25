@@ -78,6 +78,7 @@ var _buttons: BoxContainer
 var _touch: TouchControls
 var tutorial: Tutorial  # the first lesson, null when nobody is learning
 var _status_panel: PanelContainer
+var _inside := false  # the hero is in a house
 var _tracker_head: TextureRect
 var _menu: CenterContainer
 var _menu_box: VBoxContainer
@@ -175,9 +176,18 @@ func _set_paused() -> void:
 	_show_tracker()
 
 
-## The quests on screen make room for a window.
+## In a house or a room the hero's own panel and the quests are put away, and the
+## buttons take the free corner.
+func _show_indoors(inside: bool) -> void:
+	_inside = inside
+	_status_panel.visible = not inside
+	_place_buttons()
+	_show_tracker()
+
+
+## The quests on screen make room for a window, and are not shown indoors.
 func _show_tracker() -> void:
-	var there := not _quests_on_screen().is_empty() and not (_journal.visible or _map.visible or _character.visible or _bag.visible or _shop.visible)
+	var there := not _inside and not _quests_on_screen().is_empty() and not (_journal.visible or _map.visible or _character.visible or _bag.visible or _shop.visible)
 	_tracker.get_parent().visible = there
 	_tracker_head.visible = there
 
@@ -934,6 +944,8 @@ func _on_level_up(level: int) -> void:
 
 
 func _process(delta: float) -> void:
+	if _inside != (world.indoors != ""):
+		_show_indoors(not _inside)
 	_caption_for -= delta
 	if _caption_for <= 0.0:
 		_caption.visible = false
@@ -1287,6 +1299,8 @@ func _place_buttons() -> void:
 	var under := _status_panel.position + Vector2(0, _status_panel.size.y + 8)
 	_buttons.vertical = not InputManager.touch
 	_buttons.position = _status_panel.position + Vector2(_status_panel.size.x + 10, 0) if InputManager.touch else under
+	if _inside:
+		_buttons.position = _status_panel.position
 	if InputManager.touch:
 		_toasts.offset_top = under.y
 	_buttons.add_theme_constant_override("separation", 6 if InputManager.touch else 4)

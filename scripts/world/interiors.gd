@@ -316,13 +316,13 @@ func _beside(wall: Rect2, gaps: Array) -> Array:
 ## and the carpets that run through its sides.
 func _furnish_hall(key: String, corner: Vector2) -> void:
 	var kind := "_upper" if key == "upstairs" else ""
-	_lay("castle_view" + kind, corner + Vector2(130, 37.5))
-	for d: Array in [["castle_door" + kind, 116.0, 40.0, 160.0], ["castle_stair_door", 27.5, 51.0, 49.0], ["castle_stair_door", 249.5, 51.0, 271.0]]:
+	_lay("castle_view" + kind, corner + Vector2(114, 40))
+	for d: Array in [["castle_door" + kind, 114.0, 40.0, 160.0], ["castle_stair_door" + kind, 27.0, 51.0, 49.0], ["castle_stair_door" + kind, 249.5, 51.0, 271.0]]:
 		add_child(CastleDoor.create(world, load(CASTLE % d[0]), corner + Vector2(d[1], d[2]), corner + Vector2(d[3], 116)))
 	for gap: Vector2 in CityRooms.OPENINGS:
-		var y := (gap.x + gap.y) / 2.0 - 18.75
+		var y := (gap.x + gap.y) / 2.0 - 18.5  # the picture is one piece with the carpet painted in the hallway
 		_lay("castle_way" + kind, corner + Vector2(-29, y))
-		_lay("castle_way" + kind, corner + Vector2(CityRooms.HALL.x - 15.0, y)).flip_h = true
+		_lay("castle_way" + kind, corner + Vector2(CityRooms.HALL.x - 21.0, y)).flip_h = true
 
 
 func _lay(picture_name: String, at: Vector2) -> Sprite2D:

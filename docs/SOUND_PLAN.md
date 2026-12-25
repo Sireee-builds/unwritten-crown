@@ -4,36 +4,34 @@ Written by `tools/sound_plan.py`. Nothing here has been made or paid for. VARCO'
 
 | Part | Credits |
 |---|---|
-| Monster voices | 700 |
-| Boss roars | 200 |
+| Monster voices | 450 |
+| Boss roars | 100 |
 | Monster attacks | 300 |
-| Your skills, most needed | 400 |
-| Your skills, extra layer | 350 |
+| Your skills | 400 |
 | Spoken lines: king, guards, citizens (49 lines) | 255 |
-| **Everything** | **2205** |
-| With a tenth to spare for retakes | 2430 |
+| **Everything** | **1505** |
+| Kept for retakes | 95 |
+| **Never more than** | **1600** |
 
-## Monster voices: 700 credits
+## Monster voices: 450 credits
 
 | Voice | Who | Sounds (up to 5 versions each) | Credits |
 |---|---|---|---|
-| Bandits and fallen knights | Bandits, archer, captain, toll master, ashen bandit, corrupted knight, champion, executioner | rough war shouts of a man; grunts of pain of a man | 100 |
-| Orcs | Orc fighter, orc shaman, Ironridge captain | deep orc war cries; orc grunts of pain | 100 |
-| Trolls | Mountain troll, troll chief, abyssal beast | huge troll bellow; troll groaning in pain | 100 |
-| The undead | Skeleton warrior, undead knight, infernal knight | hollow growl with rattling bones; bones cracking and falling | 100 |
-| Demons | Flame demon, Flame Tyrant | burning demon snarl; demon screech of pain | 100 |
+| Bandits and fallen knights | Bandits, archer, captain, toll master, ashen bandit, corrupted knight, champion, executioner | rough war shouts of a man | 50 |
+| Orcs | Orc fighter, orc shaman, Ironridge captain | deep orc war cries | 50 |
+| Trolls | Mountain troll, troll chief, abyssal beast | huge troll bellow | 50 |
+| The undead | Skeleton warrior, undead knight, infernal knight | hollow growl with rattling bones | 50 |
+| Demons | Flame demon, Flame Tyrant | burning demon snarl | 50 |
 | Spirits | Swamp wraith, shadow assassin, Forgotten King | cold ghostly wail and whisper | 50 |
 | Crow and scarecrow | Cursed crow, cursed scarecrow | harsh crow caws and dry straw rustling | 50 |
 | Crawlers | Rock beetle, swamp leech | clicking beetle and wet slither | 50 |
 | Living stone | Lava golem, ancient guardian, cursed guardian | grinding stone giant waking | 50 |
 
-## Boss roars: 200 credits
+## Boss roars: 100 credits
 
 | Boss | Sound | Credits |
 |---|---|---|
-| Troll Chief | his roar when he charges | 50 |
 | Swamp Wraith | her scream when she rises | 50 |
-| Flame Tyrant | his roar of fire | 50 |
 | Forgotten King | the voice of an old throne room | 50 |
 
 ## Monster attacks: 300 credits
@@ -47,7 +45,7 @@ Written by `tools/sound_plan.py`. Nothing here has been made or paid for. VARCO'
 | Dark magic | Shaman, assassin, corrupted knight | 50 |
 | Lava bursting from the ground | Lava golem, Flame Tyrant | 50 |
 
-## Your skills, most needed: 400 credits
+## Your skills: 400 credits
 
 | Sound | Used by | Credits |
 |---|---|---|
@@ -59,18 +57,6 @@ Written by `tools/sound_plan.py`. Nothing here has been made or paid for. VARCO'
 | Draining life | Life Drain | 50 |
 | Bones cracking | Bone Spear, Corpse Explosion, the bone giant | 50 |
 | Ghostly whisper | Wraith Form, Curse of Decay, Soul Sovereign, the liches | 50 |
-
-## Your skills, extra layer: 350 credits
-
-| Sound | Used by | Credits |
-|---|---|---|
-| A star rushing down | Starfall | 50 |
-| Ice shattering | Frozen Ring | 50 |
-| Dragon-fire roar | Wall of Fire | 50 |
-| Power-up | Arcane Surge | 50 |
-| Deep growl | Curse of Decay | 50 |
-| Soul explosion | Corpse Explosion | 50 |
-| Stone gate rising | Army of the Dead | 50 |
 
 ## Spoken lines: king, guards, citizens (49 lines): 255 credits
 
@@ -125,3 +111,11 @@ Written by `tools/sound_plan.py`. Nothing here has been made or paid for. VARCO'
 |  |  | Careful in the dark. | 5 |
 |  |  | Lovely weather. For Valedorn. | 5 |
 |  |  | Long live the king! | 5 |
+
+## Left out to save credits
+
+| Left out | Heard instead |
+|---|---|
+| Cries of pain of men, orcs, trolls, the undead and demons | other versions of the same voice, pitched higher or cut short |
+| Roars of the Troll Chief and the Flame Tyrant | the troll and demon voices, slower and deeper |
+| A second layer for seven skills | their first sound alone, or the sound they have now |
