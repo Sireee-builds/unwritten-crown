@@ -103,6 +103,13 @@ func _run() -> void:
 			await _test_guests()
 			_sum_up()
 			return
+		if "--guild" in OS.get_cmdline_user_args():
+			EventManager.set_flag(&"seen_valedorn")
+			get_tree().current_scene.travel("kingdom")
+			await _new_map(get_tree().current_scene.get_instance_id())
+			await _test_guild_quests(get_tree().current_scene)
+			_sum_up()
+			return
 		if "--gates" in OS.get_cmdline_user_args():
 			EventManager.set_flag(&"seen_valedorn")
 			get_tree().current_scene.travel("kingdom")
@@ -2924,6 +2931,114 @@ func _test_banners() -> void:
 	check(Announcement.EDGE.keys().all(func(k: String) -> bool: return ResourceLoader.exists("res://assets/ui/banners/%s.png" % k)), "each land and each kind has its own")
 
 
+func _test_guild_quests(world: Node) -> void:
+	print("The 84 quests of the guild")
+	var ch := GameManager.character
+	QuestManager.reset()
+	ch.erase("guild_rank")
+	ch.level = 45
+	QuestManager._states[Contracts.OPENS] = QuestManager.State.COMPLETED
+	GuildRank.look()
+	var all := []
+	for rank: String in Contracts.RANKS:
+		var of := Contracts.all_of(rank)
+		check(of.size() == 12, "rank %s has twelve" % rank)
+		all.append_array(of)
+	var pictures := {}
+	var bad := []
+	for id: String in all:
+		var def := QuestManager.definition(StringName(id))
+		pictures[def.icon] = true
+		if def.name == "" or def.offer.is_empty() or def.complete.is_empty() or not Contracts.KINDS.has(def.kind) or def.rewards.items.keys().any(func(i: String) -> bool: return GameData.item(i).is_empty()):
+			bad.append(id)
+	check(all.size() == 84 and pictures.size() == 84 and bad.is_empty(), "84 in all, each with a picture of its own %s" % [bad])
+	var sheet: Texture2D = load(Contracts.ICONS)
+	check(sheet.get_size() == Vector2(12, 8) * Contracts.ICON, "and the pictures lie where they are looked for")
+	# the board
+	TimeManager.from_dict({"day": 30, "minute": 8 * 60})
+	check(Contracts.is_due(), "in the morning there are new ones")
+	Contracts.renew()
+	check(QuestManager.contracts.size() == 21 and not Contracts.is_due(), "three for each rank")
+	TimeManager.from_dict({"day": 30, "minute": 12 * 60 + 5})
+	Contracts.renew()
+	check(QuestManager.contracts.size() == 28, "and a fourth at noon")
+	var seen := {}
+	for day in [30, 31, 32]:
+		for id: String in Contracts.of_day("C", day):
+			seen[id] = true
+	check(seen.size() == 12 and Contracts.of_day("C", 33) != Contracts.of_day("C", 30), "in three days all twelve have hung there, and then again in another order")
+	var can := QuestManager.open_contracts().filter(func(q: StringName) -> bool: return QuestManager.is_available(q)).map(func(q: StringName) -> String: return QuestManager.definition(q).rank)
+	check("F" in can and "D" in can and not "C" in can and not "S" in can, "an Iron member of level 45 may take %s" % [can])
+	var c: StringName = StringName(Contracts.today("C")[0])
+	check(QuestManager.missing(c).begins_with("Only for Bronze"), "rank C is for Bronze members")
+	ch.guild_rank = 2
+	check(QuestManager.missing(c).begins_with("This is far above you") or QuestManager.level_of(c) - 45 < QuestManager.TOO_HIGH, "and none is taken five levels too early")
+	# every kind of them can be done
+	world.hud._news.clear()
+	ch.guild_rank = 4
+	ch.level = 80
+	var stuck := []
+	for id: String in all:
+		var q := StringName(id)
+		QuestManager.contracts[id] = {}
+		var def := QuestManager.definition(q)
+		if not QuestManager.is_available(q) or not QuestManager.start(q):
+			stuck.append(id + " is not to be had")
+			continue
+		var own := get_tree().get_nodes_in_group("enemies").filter(func(e: Enemy) -> bool: return e.tag == id)
+		var needs := 0
+		for o: Dictionary in def.objectives:
+			needs += int(o.count) if o.target == id and o.type == "kill" else 0
+		if own.size() != needs or own.any(func(e: Enemy) -> bool: return e.respawns):
+			stuck.append("%s: %d creatures for %d" % [id, own.size(), needs])
+		var way: Dictionary = world.guide.find_goal(q)
+		if way.has("why"):
+			stuck.append("%s: %s" % [id, way.why])
+		if world.quests.places().is_empty() and def.kind != "deliver" and def.kind != "gather":
+			stuck.append(id + ": not on the map")
+		for o: Dictionary in def.objectives:
+			QuestManager.record(o.type, o.target, int(o.count))
+		if not QuestManager.is_ready(q) or QuestManager.turn_in(q).is_empty():
+			stuck.append(id + " is never done")
+	check(stuck.is_empty(), "all 84 can be taken, found and handed in %s" % [stuck.slice(0, 5)])
+	await _frames(70)
+	check(get_tree().get_nodes_in_group("enemies").all(func(e: Enemy) -> bool: return not e.tag.begins_with("guild_")), "and what came with them is gone afterwards")
+	# again another day
+	var id: String = Contracts.of_day("F", 40)[0]
+	TimeManager.from_dict({"day": 40, "minute": 9 * 60})
+	Contracts.renew()
+	check(QuestManager.is_available(StringName(id)), "one that was done can be taken again when it comes back")
+	QuestManager.start(StringName(id))
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(QuestManager.to_dict()))
+	QuestManager.from_dict(saved)
+	TimeManager.day += 1
+	Contracts.renew()
+	check(QuestManager.state(StringName(id)) == QuestManager.State.ACTIVE and QuestManager.contracts.has(id), "one under way is saved, and stays the next day")
+	check(QuestManager.of_person("guild_quests").has(id), "Elspeth takes it back")
+	# somebody else was quicker
+	var free := Contracts.left_for_others("E")
+	Contracts.take(free[0], "halla")
+	check(QuestManager.missing(StringName(free[0])) == "Halla has taken this one." and not StringName(free[0]) in QuestManager.open_contracts(), "what a member of the guild took cannot be had")
+	check(free.size() == 3 and Contracts.left_for_others("E").is_empty(), "but two of each rank stay")
+	# the window
+	world.hud.open_board()
+	check(world.hud.is_modal() and world.hud._guild.visible, "the board can be read")
+	for rank: String in Contracts.RANKS:
+		world.hud._guild.rank = rank
+		world.hud._guild.rebuild()
+		await _frames(1)
+	var take: Button = world.hud._guild.find_child("Take", true, false)
+	check(take != null, "and a quest can be taken there")
+	var chosen: StringName = world.hud._guild.selected
+	take.pressed.emit()
+	check(QuestManager.state(chosen) == QuestManager.State.ACTIVE, "so it is")
+	world.hud.close_board()
+	check(not world.hud.is_modal(), "then it closes")
+	QuestManager.contracts["contract_1_1"] = {"name": "Contract: Bandits", "contract": true, "level": 32, "giver": "guild_master", "objectives": [{"type": "kill", "target": "bandit", "count": 1, "label": "x"}], "rewards": {"exp": 1, "gold": 1, "items": {}}}
+	QuestManager._states[&"contract_1_1"] = QuestManager.State.ACTIVE
+	check(QuestManager.of_person("guild_master").has("contract_1_1"), "a contract from an older save is still taken back by the Marshal")
+
+
 func _test_guild_rank() -> void:
 	print("Guild rank")
 	var am := AchievementManager
@@ -2938,13 +3053,15 @@ func _test_guild_rank() -> void:
 	GuildRank.look()
 	check(GuildRank.title() == "Iron" and is_equal_approx(Equipment.stat("hp"), bare * 1.02), "the guild book makes them Iron, and a little stronger")
 	Contracts.renew()
-	var one: StringName = QuestManager.open_contracts()[0]
+	var one: StringName = QuestManager.open_contracts().filter(func(q: StringName) -> bool: return QuestManager.is_available(q))[0]
 	var pay: int = QuestManager.definition(one).rewards.gold
+	am.note("contract", 3)
+	var had := GuildRank.points()
 	QuestManager.start(one)
 	for o: Dictionary in QuestManager.definition(one).objectives:
-		QuestManager.record("kill", o.target, int(o.count))
+		QuestManager.record(o.type, o.target, int(o.count))
 	QuestManager.turn_in(one)
-	check(GuildRank.points() in [GuildRank.CONTRACT, GuildRank.CONTRACT + GuildRank.GREAT] and pay > 0, "a contract gives points")
+	check(had == 3 * GuildRank.CONTRACT and GuildRank.points() == had + int(QuestManager.definition(one).points) and pay > 0, "a quest gives its points, and the contracts from before still count")
 	am.note("contract", 10)
 	GuildRank.look()
 	check(GuildRank.title() == "Bronze", "a hundred points make Bronze")
@@ -3893,50 +4010,6 @@ func _test_name_and_contracts(world: Node) -> void:
 	check(GameData.load_json(Citizen.TALK).names.size() == Renown.NAMES.size(), "the city has words for every name")
 	for step: Array in Renown.NAMES:
 		check(step[3].keys().all(func(i: String) -> bool: return not GameData.item(i).is_empty()), "%s: gifts that exist" % step[0])
-	# the contracts
-	var bad := []
-	var seen := {}
-	for level in range(33, 81):
-		for day in 4:
-			ch.level = level
-			TimeManager.day += 1
-			if not Contracts.is_due():
-				bad.append("not due on day %d" % TimeManager.day)
-			Contracts.renew()
-			var kinds := {}
-			for id: String in QuestManager.contracts:
-				var def: Dictionary = QuestManager.contracts[id]
-				var goal: Dictionary = def.objectives[0]
-				kinds[goal.target] = true
-				seen[goal.target] = true
-				if not QuestManager.is_available(StringName(id)) or absi(int(def.level) - level) > 14 or def.rewards.items.keys().any(func(i: String) -> bool: return GameData.item(i).is_empty()):
-					bad.append([level, id, def.level])
-			if QuestManager.contracts.size() != 3 or kinds.size() != 3:
-				bad.append([level, kinds.keys()])
-	check(bad.is_empty(), "three fitting contracts a day from level 33 to 80 %s" % [bad.slice(0, 4)])
-	check(seen.size() > 22, "in time nearly every kind of monster (%d)" % seen.size())
-	var ids := QuestManager.open_contracts()
-	check(QuestManager.of_person("guild_master").has(String(ids[0])) and not ids[0] in QuestManager.upcoming(), "the guild master has them")
-	QuestManager.start(ids[0])
-	var target: String = QuestManager.definition(ids[0]).objectives[0].target
-	QuestManager.record("kill", target)
-	var saved: Dictionary = JSON.parse_string(JSON.stringify(QuestManager.to_dict()))
-	QuestManager.from_dict(saved)
-	check(QuestManager.contracts.size() == 3 and QuestManager.progress(ids[0]) == [1], "they are in the saved game")
-	TimeManager.day += 1
-	Contracts.renew()
-	check(QuestManager.state(ids[0]) == QuestManager.State.ACTIVE and QuestManager.contracts.size() == 4, "one under way stays the next day")
-	check(not world.quests.places().is_empty() and not world.guide.find_goal(ids[0]).has("why"), "the maps and the guide know where to go")
-	QuestManager.record("kill", target, 99)
-	var before := Renown.points()
-	var got := QuestManager.turn_in(ids[0])
-	check(got.get("gold", 0) > 0 and Renown.points() == before + Renown.CONTRACT, "it pays, and the city hears of it")
-	world.hud.open_board()
-	check(world.hud.is_modal(), "the board can be read")
-	world.hud._take_contracts()
-	check(QuestManager.open_contracts().is_empty(), "and all of them taken at once")
-	await _frames(2)
-	check(not world.hud.is_modal(), "then it closes")
 	var dice := RandomNumberGenerator.new()
 	var without := range(30, 81).filter(func(l: int) -> bool: return Loot.piece(l, dice) == "")
 	check(without.is_empty(), "there is a piece to wear for every level %s" % [without])

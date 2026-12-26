@@ -78,6 +78,7 @@ var _journal: QuestLog
 var _map: WorldMap
 var _portals: PortalWindow
 var _contest: ContestWindow
+var _guild: GuildBoard
 var _buttons: BoxContainer
 var _touch: TouchControls
 var tutorial: Tutorial  # the first lesson, null when nobody is learning
@@ -132,6 +133,16 @@ func _ready() -> void:
 	_contest.visible = false
 	_contest.closed.connect(close_contest)
 	_root.add_child(_contest)
+	_guild = GuildBoard.new()
+	_guild.visible = false
+	_guild.closed.connect(close_board)
+	_guild.taken.connect(_take_from_board)
+	_guild.walk_wanted.connect(func(id: StringName) -> void:
+		close_board()
+		QuestManager.set_tracked(id, true)
+		_refresh_tracker()
+		world.guide.go(id))
+	_root.add_child(_guild)
 	_build_menu()
 	_character = CharacterPanel.new()
 	_character.world = world
@@ -185,7 +196,7 @@ func _ready() -> void:
 
 
 func is_modal() -> bool:
-	return _dialogue.visible or _journal.visible or _map.visible or _menu.visible or _character.visible or _bag.visible or _shop.visible or _portals.visible or _contest.visible
+	return _dialogue.visible or _journal.visible or _map.visible or _menu.visible or _character.visible or _bag.visible or _shop.visible or _portals.visible or _contest.visible or _guild.visible
 
 
 func _set_paused() -> void:
@@ -220,7 +231,7 @@ func _show_parts() -> void:
 
 ## The quests on screen make room for a window, and are not shown indoors.
 func _show_tracker() -> void:
-	var there := playing == "" and not _inside and not _quests_on_screen().is_empty() and not (_journal.visible or _map.visible or _character.visible or _bag.visible or _shop.visible or _portals.visible or _contest.visible)
+	var there := playing == "" and not _inside and not _quests_on_screen().is_empty() and not (_journal.visible or _map.visible or _character.visible or _bag.visible or _shop.visible or _portals.visible or _contest.visible or _guild.visible)
 	_tracker.get_parent().visible = there
 	_tracker_head.visible = there
 
@@ -1103,6 +1114,8 @@ func open_npc(npc: Npc) -> void:
 	# (those turned down wait behind the others), the lowest level first
 	var rank := func(q: StringName) -> int: return -2 if QuestManager.is_ready(q) else _refused.find(q) if QuestManager.is_available(q) else 999
 	order = order.filter(func(q: StringName) -> bool: return QuestManager.state(q) != QuestManager.State.INACTIVE or QuestManager.definition(q).giver == npc.npc_id)
+	# what hangs on the guild's board is read there; at the table it is only handed in
+	order = order.filter(func(q: StringName) -> bool: return not QuestManager.contracts.has(String(q)) or QuestManager.is_ready(q))
 	order.sort_custom(func(a: StringName, b: StringName) -> bool: return [rank.call(a), int(QuestManager.contracts.has(String(a))), QuestManager.level_of(a), String(a)] < [rank.call(b), int(QuestManager.contracts.has(String(b))), QuestManager.level_of(b), String(b)])
 	for id: StringName in order:
 		var def := QuestManager.definition(id)
@@ -1211,6 +1224,8 @@ func _service(npc: Npc) -> Array:
 	var out := [] if contest == "" else [["The contest", open_contest.bind(contest)]]
 	if kind == "":
 		return out
+	if kind == "guild_quests":
+		return out + [["See the quests", open_board]]
 	return out + [["Open the forge" if kind in ["smith", "forge"] else "Trade", open_shop.bind(kind, npc.display_name())]]
 
 
@@ -1318,29 +1333,31 @@ func open_rest() -> void:
 		[["Sleep", _rest], ["Not now", close_dialogue]])
 
 
-## The guild's board: what there is to hunt today.
+## The guild's board: the quests of today, of every rank.
 func open_board() -> void:
-	var open := QuestManager.open_contracts()
+	close_dialogue()
 	GuildRank.look(self)
 	if not Contracts.are_open():
-		_show_dialogue("The contract board", "", ["Hunting contracts, one new sheet over the other. Only those whose name stands in the guild book may take one. Talk to the guild master."], [["Step back", close_dialogue]])
+		_show_dialogue("The guild board", "", ["Sheets in seven colours, one over the other. Only those whose name stands in the guild book may take one. Talk to the guild master."], [["Step back", close_dialogue]])
 		return
-	if open.is_empty():
-		_show_dialogue("The contract board", "", ["Nothing but nails and an old shopping list. You have taken everything there was. New contracts are pinned up every morning.", GuildRank.words()], [["Step back", close_dialogue]])
-		return
-	var pages: Array = ["%s for somebody of your level today. Each is for one hunt, and the guild master pays when it is done." % ("One contract is left" if open.size() == 1 else "%d contracts hang here" % open.size()), GuildRank.words()]
-	for id in open:
-		pages.append(_quest_page("On the board", id))
-	_show_dialogue("The contract board", "", pages, [["Take them all" if open.size() > 1 else "Take it", _take_contracts], ["Not now", close_dialogue]])
+	if Contracts.is_due():
+		Contracts.renew()
+	_guild.open()
+	AudioManager.play_sfx(&"ui_confirm")
+	_set_paused()
 
 
-func _take_contracts() -> void:
-	var taken := QuestManager.open_contracts()
-	for id in taken:
-		QuestManager.start(id)
+func close_board() -> void:
+	_guild.visible = false
+	AudioManager.play_sfx(&"ui_back")
+	_set_paused()
+	_refresh_tracker()
+
+
+func _take_from_board(id: StringName) -> void:
+	QuestManager.start(id)
 	AudioManager.play_sfx(&"quest_accept")
-	close_dialogue()
-	show_area("%d contracts taken" % taken.size() if taken.size() > 1 else str(QuestManager.definition(taken[0]).name), "New quest" + _press("journal", "  ·  press %s for details"), "quest")
+	_guild.rebuild()
 
 
 ## A room at the Gilded Goose.
@@ -1941,6 +1958,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			close_portal()
 		elif _contest.visible:
 			close_contest()
+		elif _guild.visible:
+			close_board()
 		elif _character.visible:
 			toggle_character()
 		elif _journal.visible:
@@ -1966,7 +1985,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()  # nothing to choose: the same key does it
 			if _dlg_buttons[0].size() < 3:  # but nobody starts a fight by leafing through
 				_dlg_buttons[0][1].call()
-	elif _menu.visible or _shop.visible or _portals.visible or _contest.visible:
+	elif _menu.visible or _shop.visible or _portals.visible or _contest.visible or _guild.visible:
 		return
 	elif event.is_action_pressed("inventory") and not _dialogue.visible and not _journal.visible and not _map.visible and not _character.visible:
 		get_viewport().set_input_as_handled()

@@ -126,7 +126,7 @@ func _draw_map() -> void:
 		if not n.on_map(true):
 			continue
 		var at: Vector2 = n.map_position() * k
-		var service := str(n.def.get("service", ""))
+		var service := str(n.def.get("service", "")) if not n.def.has("desk") else ""  # the guild's two sell nothing
 		if service != "":
 			_marker(_view, "smith" if service in ["smith", "forge"] else "shop", at)
 		var m: String = n.marker()

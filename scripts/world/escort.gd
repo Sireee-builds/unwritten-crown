@@ -54,10 +54,11 @@ func _ready() -> void:
 		_wagon.face(_path[1].x - _path[0].x)
 	else:
 		_who = world.citizen(goal.who)
-		_who.step_aside(true)
+		if _who != null:  # some are only ever met on such a road
+			_who.step_aside(true)
 		_rig = CharacterRig.new()
 		add_child(_rig)
-		_rig.paint_folk(_who.def.look, goal.who)
+		_rig.paint_folk(GameData.npc(goal.who).look, goal.who)
 		var shadow := Fx.shadow(1.0)
 		shadow.show_behind_parent = true
 		add_child(shadow)

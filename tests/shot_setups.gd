@@ -3102,7 +3102,20 @@ func before_world_k_board() -> void:
 func world_k_board(scene: Node) -> void:
 	await scene.enter("guild", scene.door_at("guild"), false)
 	scene.hud.open_board()
-	scene.hud._next_page()
+
+
+func before_world_k_board_f() -> void:
+	before_world_k_board()
+
+
+func world_k_board_f(scene: Node) -> void:
+	await scene.enter("guild", scene.door_at("guild"), false)
+	Contracts.renew()
+	Contracts.take(Contracts.today("F")[1], "halla")
+	QuestManager._states[StringName(Contracts.today("F")[2])] = QuestManager.State.COMPLETED
+	scene.hud.open_board()
+	scene.hud._guild.rank = "F"
+	scene.hud._guild.rebuild()
 
 
 func before_world_k_guild() -> void:

@@ -18,7 +18,7 @@ var _tracked: Array[StringName] = []
 var _of_person := {}
 var _chosen: Dictionary = {}  # quest_id -> the answer given at its end
 var _progress: Dictionary = {}  # quest_id -> Array[int], one count per objective
-var contracts: Dictionary = {}  # the guild's, of today or under way (Contracts): id -> definition
+var contracts: Dictionary = {}  # the guild's, of today or under way (Contracts)
 var contract_day := 0
 
 
@@ -31,7 +31,11 @@ func state(quest_id: StringName) -> State:
 
 
 func definition(quest_id: StringName) -> Dictionary:
-	return contracts.get(String(quest_id), GameData.quest(String(quest_id)))
+	var kept: Dictionary = contracts.get(String(quest_id), {})
+	if kept.has("objectives"):  # a trial
+		return kept
+	var def := GameData.quest(String(quest_id))
+	return def if not def.is_empty() else Contracts.sheet(String(quest_id))
 
 
 ## Inactive, every prerequisite quest completed and not too far above the hero.
@@ -50,6 +54,10 @@ func missing(quest_id: StringName) -> String:
 	for req in def.get("requires", []):
 		if state(StringName(req)) != State.COMPLETED:
 			return "Finish \"%s\" first." % definition(StringName(req)).get("name", req)
+	if Contracts.taken_by(String(quest_id)) != "":
+		return "%s has taken this one." % GuildLife.name_of(Contracts.taken_by(String(quest_id)))
+	if int(def.get("needs", 0)) > GuildRank.rank():
+		return "Only for %s members of the guild and above." % GuildRank.RANKS[int(def.needs)][0]
 	if level_of(quest_id) - int(GameManager.character.get("level", 1)) >= TOO_HIGH:
 		return "This is far above you. Reach level %d first." % (level_of(quest_id) - TOO_HIGH + 1)
 	return ""
@@ -74,7 +82,7 @@ func of_person(npc_id: String) -> Array:
 			for who: String in [str(definition(StringName(id)).get("giver", "")), ender(StringName(id))]:
 				if who != "" and not id in _of_person.get(who, []):
 					_of_person[who] = _of_person.get(who, []) + [id]
-	return _of_person.get(npc_id, []) + (contracts.keys() if npc_id == Contracts.MASTER else [])
+	return _of_person.get(npc_id, []) + contracts.keys().filter(func(id: String) -> bool: return definition(StringName(id)).get("giver", "") == npc_id)
 
 
 ## The map a person lives on, and the one a goal is met on.
@@ -108,7 +116,7 @@ func choice(quest_id: StringName) -> String:
 func open_contracts() -> Array[StringName]:
 	var out: Array[StringName] = []
 	for id: String in contracts:
-		if state(StringName(id)) == State.INACTIVE:
+		if state(StringName(id)) == State.INACTIVE and Contracts.taken_by(id) == "":
 			out.append(StringName(id))
 	return out
 
@@ -271,8 +279,8 @@ func turn_in(quest_id: StringName, answer := "") -> Dictionary:
 			GameManager.character.guild_trial = int(def.trial)
 		else:
 			AchievementManager.note("contract")
-			if def.get("great", false):
-				AchievementManager.note("contract_great")
+			AchievementManager.note("contract_ranked")
+			AchievementManager.note("contract_points", int(def.get("points", GuildRank.CONTRACT)))
 	return {"exp": exp, "gold": gold, "items": r.get("items", {})}
 
 

@@ -1,0 +1,5120 @@
+{
+ "_comment": "Written by tools/guild_quests.py.",
+ "quests": {
+  "guild_f_hunt_1": {
+   "name": "Dogs Without a Door",
+   "category": "Guild",
+   "contract": true,
+   "rank": "F",
+   "needs": 1,
+   "points": 5,
+   "kind": "hunt",
+   "icon": [
+    0,
+    0
+   ],
+   "level": 30,
+   "land": "Royal Fields",
+   "giver": "guild_quests",
+   "from": "Oswin Barley",
+   "summary": "They ate the scarecrow. Not the straw. The trousers. Eight hounds fewer, please, before they learn about mine.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "field_hound",
+     "count": 8,
+     "label": "Drive off Field Hounds"
+    }
+   ],
+   "rewards": {
+    "exp": 800,
+    "gold": 360,
+    "items": {
+     "supreme_mana_potion": 1
+    }
+   },
+   "offer": [
+    "They ate the scarecrow. Not the straw. The trousers. Eight hounds fewer, please, before they learn about mine."
+   ],
+   "progress": "They live in Royal Fields. The place is marked on your map.",
+   "complete": [
+    "Eight! Oswin sent a thank-you note. It has a bite in it."
+   ]
+  },
+  "guild_f_hunt_2": {
+   "name": "Boots on the King's Road",
+   "category": "Guild",
+   "contract": true,
+   "rank": "F",
+   "needs": 1,
+   "points": 5,
+   "kind": "hunt",
+   "icon": [
+    1,
+    0
+   ],
+   "level": 32,
+   "land": "Royal Fields",
+   "giver": "guild_quests",
+   "from": "The Carters of Valedorn",
+   "summary": "They stop the carts and take the boots. Always the boots. Eleven of us walk home barefoot. Please help.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "bandit",
+     "count": 7,
+     "label": "Defeat Bandits"
+    }
+   ],
+   "rewards": {
+    "exp": 890,
+    "gold": 380,
+    "items": {
+     "supreme_health_potion": 1
+    }
+   },
+   "offer": [
+    "They stop the carts and take the boots. Always the boots. Eleven of us walk home barefoot. Please help."
+   ],
+   "progress": "They live in Royal Fields. The place is marked on your map.",
+   "complete": [
+    "The road is quiet, and somebody found a hill of boots. Everyone is looking for their left one."
+   ]
+  },
+  "guild_f_great": {
+   "name": "Old Milk-Eye",
+   "category": "Guild",
+   "contract": true,
+   "rank": "F",
+   "needs": 1,
+   "points": 7,
+   "kind": "great",
+   "icon": [
+    2,
+    0
+   ],
+   "level": 35,
+   "land": "Royal Fields",
+   "giver": "guild_quests",
+   "from": "Marian Barley",
+   "summary": "One of the hounds is as big as a calf, and blind on one side. It waits by the south field. Come from its left, my husband says. He ran before he could try it.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "guild_f_great",
+     "count": 1,
+     "label": "Defeat Old Milk-Eye"
+    }
+   ],
+   "rewards": {
+    "exp": 1560,
+    "gold": 590,
+    "items": {
+     "supreme_health_potion": 2,
+     "supreme_mana_potion": 1
+    }
+   },
+   "offer": [
+    "One of the hounds is as big as a calf, and blind on one side. It waits by the south field. Come from its left, my husband says. He ran before he could try it."
+   ],
+   "progress": "It was last seen in Royal Fields. The place is marked on your map. Take potions with you.",
+   "complete": [
+    "You beat Milk-Eye? I have to sit down. I drew it on the sheet, and even my drawing frightened me."
+   ],
+   "spawns": [
+    {
+     "enemy": "field_hound",
+     "name": "Old Milk-Eye",
+     "level": [
+      35,
+      35
+     ],
+     "rect": [
+      1300,
+      5120,
+      420,
+      300
+     ],
+     "count": 1,
+     "scale": 1.7,
+     "hp": 3.0,
+     "attack": 1.25,
+     "exp": 3.0,
+     "unique": true,
+     "tag": "guild_f_great"
+    }
+   ],
+   "great": true
+  },
+  "guild_f_gather_1": {
+   "name": "Teeth for the Teacher",
+   "category": "Guild",
+   "contract": true,
+   "rank": "F",
+   "needs": 1,
+   "points": 5,
+   "kind": "gather",
+   "icon": [
+    3,
+    0
+   ],
+   "level": 31,
+   "land": "Royal Fields",
+   "giver": "guild_quests",
+   "from": "Miss Adeline Prewitt",
+   "summary": "My class does not believe that hounds have forty-two teeth. I need five to show them. Real ones, please. They can tell.",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "hound_fang",
+     "count": 5,
+     "label": "Bring Hound Fangs"
+    }
+   ],
+   "rewards": {
+    "exp": 840,
+    "gold": 370,
+    "items": {
+     "supreme_health_potion": 1
+    }
+   },
+   "offer": [
+    "My class does not believe that hounds have forty-two teeth. I need five to show them. Real ones, please. They can tell."
+   ],
+   "progress": "Look for them in Royal Fields. The place is marked on your map.",
+   "complete": [
+    "Five fangs, and all clean. The class has decided to be afraid of dogs now. It's a success, I think."
+   ],
+   "consume": true
+  },
+  "guild_f_gather_2": {
+   "name": "Whose Purse Is This?",
+   "category": "Guild",
+   "contract": true,
+   "rank": "F",
+   "needs": 1,
+   "points": 5,
+   "kind": "gather",
+   "icon": [
+    4,
+    0
+   ],
+   "level": 33,
+   "land": "Royal Fields",
+   "giver": "guild_quests",
+   "from": "Humphrey Gage",
+   "summary": "I know every purse that crosses my bridge. Bring me five back from the bandits, and I'll carry them home myself.",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "bandit_purse",
+     "count": 5,
+     "label": "Bring Bandit Purses"
+    }
+   ],
+   "rewards": {
+    "exp": 940,
+    "gold": 400,
+    "items": {
+     "supreme_mana_potion": 1
+    }
+   },
+   "offer": [
+    "I know every purse that crosses my bridge. Bring me five back from the bandits, and I'll carry them home myself."
+   ],
+   "progress": "Look for them in Royal Fields. The place is marked on your map.",
+   "complete": [
+    "He knew all five owners. By the knots! Isn't that lovely?"
+   ],
+   "consume": true
+  },
+  "guild_f_deliver_1": {
+   "name": "Mind the Corners",
+   "category": "Guild",
+   "contract": true,
+   "rank": "F",
+   "needs": 1,
+   "points": 5,
+   "kind": "deliver",
+   "icon": [
+    5,
+    0
+   ],
+   "level": 30,
+   "land": "Royal Fields",
+   "giver": "guild_quests",
+   "from": "Hester Crumb",
+   "summary": "This goes to Greta Grist, out at the mills. Don't shake it. Don't warm it. Don't let it hear loud words.",
+   "objectives": [
+    {
+     "type": "talk",
+     "target": "fields_miller_wife",
+     "count": 1,
+     "label": "Bring the parcel to Greta Grist",
+     "text": [
+      "Oh, from Hester! Put it down, gently, gently. It's her sourdough. It is older than I am.",
+      "Tell nobody that I hugged a parcel."
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 800,
+    "gold": 360,
+    "items": {
+     "supreme_health_potion": 1
+    }
+   },
+   "offer": [
+    "This goes to Greta Grist, out at the mills. Don't shake it. Don't warm it. Don't let it hear loud words."
+   ],
+   "progress": "They live in Royal Fields. The way is marked on your map.",
+   "complete": [
+    "Greta wrote already: it's alive, and it has doubled. I hope we are both talking about bread."
+   ]
+  },
+  "guild_f_deliver_2": {
+   "name": "For the Burnt Farm",
+   "category": "Guild",
+   "contract": true,
+   "rank": "F",
+   "needs": 1,
+   "points": 5,
+   "kind": "deliver",
+   "icon": [
+    6,
+    0
+   ],
+   "level": 34,
+   "land": "Royal Fields",
+   "giver": "guild_quests",
+   "from": "Doctor Emeric Lowe",
+   "summary": "Four bottles, for a man who will say that he doesn't need them. Leave them anyway. Look at his hands, and you'll know why.",
+   "objectives": [
+    {
+     "type": "talk",
+     "target": "burnt_farmer",
+     "count": 1,
+     "label": "Bring the medicine to Cuthbert Ember",
+     "text": [
+      "For my hands? I never asked anybody for that. Somebody must have seen them.",
+      "The green one at night. The red one when I'm angry. I'll need a lot of the red one."
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 990,
+    "gold": 410,
+    "items": {
+     "supreme_mana_potion": 1
+    }
+   },
+   "offer": [
+    "Four bottles, for a man who will say that he doesn't need them. Leave them anyway. Look at his hands, and you'll know why."
+   ],
+   "progress": "They live in Royal Fields. The way is marked on your map.",
+   "complete": [
+    "The doctor asked if he took them. I said that you don't look like someone who takes no for an answer."
+   ]
+  },
+  "guild_f_lost": {
+   "name": "Lady Buttons Is Missing",
+   "category": "Guild",
+   "contract": true,
+   "rank": "F",
+   "needs": 1,
+   "points": 5,
+   "kind": "lost",
+   "icon": [
+    7,
+    0
+   ],
+   "level": 31,
+   "land": "Royal Fields",
+   "giver": "guild_quests",
+   "from": "Joan Harper",
+   "summary": "My youngest lost her doll on the king's road. One arm is in a bandage. She has not slept since, so neither have we. None of the seven of us.",
+   "objectives": [
+    {
+     "type": "pick",
+     "count": 1,
+     "what": "Lady Buttons",
+     "label": "Find Lady Buttons beside the road",
+     "places": [
+      [
+       2248,
+       4664
+      ]
+     ],
+     "verb": "Pick up",
+     "tall": 22,
+     "target": "guild_f_lost",
+     "icon": [
+      7,
+      0
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 840,
+    "gold": 370,
+    "items": {
+     "supreme_health_potion": 1
+    }
+   },
+   "offer": [
+    "My youngest lost her doll on the king's road. One arm is in a bandage. She has not slept since, so neither have we. None of the seven of us."
+   ],
+   "progress": "It must lie somewhere in Royal Fields. The place is marked on your map.",
+   "complete": [
+    "Lady Buttons is home! They are having a party for her. You are invited, but you must bring your own cup. A small one."
+   ]
+  },
+  "guild_f_patrol": {
+   "name": "Three Mills and a Fence",
+   "category": "Guild",
+   "contract": true,
+   "rank": "F",
+   "needs": 1,
+   "points": 5,
+   "kind": "patrol",
+   "icon": [
+    8,
+    0
+   ],
+   "level": 32,
+   "land": "Royal Fields",
+   "giver": "guild_quests",
+   "from": "Rolf the Watchman",
+   "summary": "I can't be at both ends of the wheat at once. I have tried. Walk past the mills and the farm, and be seen. That is all. Be seen.",
+   "objectives": [
+    {
+     "type": "visit",
+     "target": "Three Mills",
+     "count": 1,
+     "label": "Look around: Three Mills"
+    },
+    {
+     "type": "visit",
+     "target": "Golden Acres",
+     "count": 1,
+     "label": "Look around: Golden Acres"
+    }
+   ],
+   "rewards": {
+    "exp": 890,
+    "gold": 380,
+    "items": {
+     "supreme_mana_potion": 1
+    }
+   },
+   "offer": [
+    "I can't be at both ends of the wheat at once. I have tried. Walk past the mills and the farm, and be seen. That is all. Be seen."
+   ],
+   "progress": "The places are marked on your map. Walk there, look around, come back.",
+   "complete": [
+    "Rolf says he saw somebody tall at both places. I told him that was you. He is much calmer now."
+   ]
+  },
+  "guild_f_rescue": {
+   "name": "The Park Keeper in the Thorns",
+   "category": "Guild",
+   "contract": true,
+   "rank": "F",
+   "needs": 1,
+   "points": 7,
+   "kind": "rescue",
+   "icon": [
+    9,
+    0
+   ],
+   "level": 33,
+   "land": "Royal Fields",
+   "giver": "guild_quests",
+   "from": "Tamsin's Neighbour",
+   "summary": "Our park keeper went out for a rare seed and didn't come home. Somebody heard a voice in a thorn bush, west of the road. It said please.",
+   "objectives": [
+    {
+     "type": "escort",
+     "count": 1,
+     "label": "Bring Tamsin Reed to Golden Acres",
+     "who": "city_gardener",
+     "start": "Oh, thank the roots. I came for one seed. One!",
+     "wait": "Please don't leave me with the thorns again!",
+     "says": [
+      "I hid in the bush for a day. We are friends now, the bush and I.",
+      "That one is a rare thistle. No. No, I will not stop. Walk on."
+     ],
+     "ambush": [
+      {
+       "at": 0.45,
+       "foes": [
+        [
+         "field_hound",
+         32,
+         3
+        ]
+       ],
+       "say": "They are back! The hounds are back!"
+      }
+     ],
+     "target": "guild_f_rescue",
+     "path": [
+      [
+       1496,
+       3752
+      ],
+      [
+       1144,
+       3688
+      ],
+      [
+       1080,
+       3560
+      ],
+      [
+       1048,
+       3448
+      ],
+      [
+       1096,
+       3432
+      ],
+      [
+       1112,
+       3416
+      ],
+      [
+       1112,
+       3368
+      ],
+      [
+       1096,
+       3336
+      ],
+      [
+       792,
+       3112
+      ],
+      [
+       552,
+       3112
+      ]
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 1410,
+    "gold": 550,
+    "items": {
+     "supreme_health_potion": 2,
+     "supreme_mana_potion": 1
+    }
+   },
+   "offer": [
+    "Our park keeper went out for a rare seed and didn't come home. Somebody heard a voice in a thorn bush, west of the road. It said please."
+   ],
+   "progress": "Somebody is waiting for you in Royal Fields. Stay close to them on the way, they stop when you stay behind.",
+   "complete": [
+    "Tamsin is back, with leaves in her hair and the seed in her fist. She named it after you. It's a thistle."
+   ]
+  },
+  "guild_f_camp": {
+   "name": "Soup and Stolen Flour",
+   "category": "Guild",
+   "contract": true,
+   "rank": "F",
+   "needs": 1,
+   "points": 7,
+   "kind": "camp",
+   "icon": [
+    10,
+    0
+   ],
+   "level": 34,
+   "land": "Royal Fields",
+   "giver": "guild_quests",
+   "from": "Aldous Grist",
+   "summary": "They have put up tents behind my field. They cook soup with my flour in it. I can smell that they do it wrong.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "guild_f_camp",
+     "count": 8,
+     "label": "Clear the bandits' camp"
+    }
+   ],
+   "rewards": {
+    "exp": 1490,
+    "gold": 570,
+    "items": {
+     "supreme_health_potion": 2,
+     "supreme_mana_potion": 1
+    }
+   },
+   "offer": [
+    "They have put up tents behind my field. They cook soup with my flour in it. I can smell that they do it wrong."
+   ],
+   "progress": "The camp is in Royal Fields. The place is marked on your map.",
+   "complete": [
+    "The camp is gone, and Aldous has his flour back. He says that the soup was not even that bad."
+   ],
+   "spawns": [
+    {
+     "enemy": "bandit",
+     "level": [
+      33,
+      34
+     ],
+     "rect": [
+      1200,
+      3080,
+      620,
+      380
+     ],
+     "count": 5,
+     "tag": "guild_f_camp"
+    },
+    {
+     "enemy": "bandit_archer",
+     "level": [
+      34,
+      35
+     ],
+     "rect": [
+      1200,
+      3080,
+      620,
+      380
+     ],
+     "count": 3,
+     "tag": "guild_f_camp"
+    }
+   ]
+  },
+  "guild_f_defend": {
+   "name": "Hold the South Fence",
+   "category": "Guild",
+   "contract": true,
+   "rank": "F",
+   "needs": 1,
+   "points": 7,
+   "kind": "defend",
+   "icon": [
+    11,
+    0
+   ],
+   "level": 36,
+   "land": "Royal Fields",
+   "giver": "guild_quests",
+   "from": "Oswin Barley",
+   "summary": "They come out of the wheat all together, right up to the fence. I have a pitchfork, and one good knee. Could you be the other knee?",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "guild_f_defend",
+     "count": 9,
+     "label": "Drive the pack away from the farm"
+    }
+   ],
+   "rewards": {
+    "exp": 1640,
+    "gold": 600,
+    "items": {
+     "supreme_health_potion": 2,
+     "supreme_mana_potion": 1
+    }
+   },
+   "offer": [
+    "They come out of the wheat all together, right up to the fence. I have a pitchfork, and one good knee. Could you be the other knee?"
+   ],
+   "progress": "They come through Royal Fields. The place is marked on your map.",
+   "complete": [
+    "The fence stands! Oswin carved a little line in it for each hound. He ran out of fence."
+   ],
+   "spawns": [
+    {
+     "enemy": "field_hound",
+     "level": [
+      33,
+      34
+     ],
+     "rect": [
+      300,
+      3260,
+      620,
+      300
+     ],
+     "count": 7,
+     "tag": "guild_f_defend"
+    },
+    {
+     "enemy": "bandit_brute",
+     "level": [
+      35,
+      36
+     ],
+     "rect": [
+      300,
+      3260,
+      620,
+      300
+     ],
+     "count": 2,
+     "tag": "guild_f_defend"
+    }
+   ]
+  },
+  "guild_e_hunt_1": {
+   "name": "Arrows from the Hedge",
+   "category": "Guild",
+   "contract": true,
+   "rank": "E",
+   "needs": 1,
+   "points": 7,
+   "kind": "hunt",
+   "icon": [
+    0,
+    1
+   ],
+   "level": 37,
+   "land": "Royal Fields",
+   "giver": "guild_quests",
+   "from": "The Bridge Guards",
+   "summary": "Wat has an arrow in his hat. Giles has an arrow in his lunch. We would like to stop before it gets to the parts in between.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "bandit_archer",
+     "count": 8,
+     "label": "Defeat Bandit Archers"
+    }
+   ],
+   "rewards": {
+    "exp": 1150,
+    "gold": 520,
+    "items": {
+     "supreme_mana_potion": 1
+    }
+   },
+   "offer": [
+    "Wat has an arrow in his hat. Giles has an arrow in his lunch. We would like to stop before it gets to the parts in between."
+   ],
+   "progress": "They live in Royal Fields. The place is marked on your map.",
+   "complete": [
+    "Wat kept the hat as it is. He says that it's lighter now, and lets the air in."
+   ]
+  },
+  "guild_e_hunt_2": {
+   "name": "Big Men, Small Words",
+   "category": "Guild",
+   "contract": true,
+   "rank": "E",
+   "needs": 1,
+   "points": 7,
+   "kind": "hunt",
+   "icon": [
+    1,
+    1
+   ],
+   "level": 39,
+   "land": "Royal Fields",
+   "giver": "guild_quests",
+   "from": "Barnabus Bell",
+   "summary": "They told me to stop shouting the news. Me! They used only one word, and a hammer. Six of them. I counted from under the cart.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "bandit_brute",
+     "count": 6,
+     "label": "Defeat Bandit Brutes"
+    }
+   ],
+   "rewards": {
+    "exp": 1260,
+    "gold": 550,
+    "items": {
+     "supreme_health_potion": 1
+    }
+   },
+   "offer": [
+    "They told me to stop shouting the news. Me! They used only one word, and a hammer. Six of them. I counted from under the cart."
+   ],
+   "progress": "They live in Royal Fields. The place is marked on your map.",
+   "complete": [
+    "Barnabus is already shouting it in the square. He says that he helped. He held the cart."
+   ]
+  },
+  "guild_e_great": {
+   "name": "The Anvil",
+   "category": "Guild",
+   "contract": true,
+   "rank": "E",
+   "needs": 1,
+   "points": 10,
+   "kind": "great",
+   "icon": [
+    2,
+    1
+   ],
+   "level": 42,
+   "land": "Ironridge",
+   "giver": "guild_quests",
+   "from": "Dougal Pickering",
+   "summary": "We thought that it was a rock. We had lunch on it for two weeks. Then it walked away with the bread. It sits below the pass now. We call it the Anvil.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "guild_e_great",
+     "count": 1,
+     "label": "Defeat the Anvil"
+    }
+   ],
+   "rewards": {
+    "exp": 2160,
+    "gold": 820,
+    "items": {
+     "supreme_health_potion": 2,
+     "supreme_mana_potion": 1
+    }
+   },
+   "offer": [
+    "We thought that it was a rock. We had lunch on it for two weeks. Then it walked away with the bread. It sits below the pass now. We call it the Anvil."
+   ],
+   "progress": "It was last seen in Ironridge. The place is marked on your map. Take potions with you.",
+   "complete": [
+    "Did you see the bread? No? Well. The miners will be glad all the same. They want to have lunch sitting on something that stays."
+   ],
+   "spawns": [
+    {
+     "enemy": "rock_beetle",
+     "name": "The Anvil",
+     "level": [
+      42,
+      42
+     ],
+     "rect": [
+      8000,
+      3350,
+      400,
+      340
+     ],
+     "count": 1,
+     "scale": 1.7,
+     "hp": 3.0,
+     "attack": 1.25,
+     "exp": 3.0,
+     "unique": true,
+     "tag": "guild_e_great"
+    }
+   ],
+   "great": true
+  },
+  "guild_e_gather_1": {
+   "name": "Crooked Points",
+   "category": "Guild",
+   "contract": true,
+   "rank": "E",
+   "needs": 1,
+   "points": 7,
+   "kind": "gather",
+   "icon": [
+    3,
+    1
+   ],
+   "level": 37,
+   "land": "Royal Fields",
+   "giver": "guild_quests",
+   "from": "Marshal Bronwen Ashdown",
+   "summary": "Bring me five of their arrowheads. I collect them. When the forge marks change, I know that somebody new is paying the bandits.",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "bent_arrowheads",
+     "count": 5,
+     "label": "Bring Bent Arrowheads"
+    }
+   ],
+   "rewards": {
+    "exp": 1150,
+    "gold": 520,
+    "items": {
+     "supreme_health_potion": 1
+    }
+   },
+   "offer": [
+    "Bring me five of their arrowheads. I collect them. When the forge marks change, I know that somebody new is paying the bandits."
+   ],
+   "progress": "Look for them in Royal Fields. The place is marked on your map.",
+   "complete": [
+    "The Marshal looked at them for a long time and said \"hm\". That is a good hm. I know her hms."
+   ],
+   "consume": true
+  },
+  "guild_e_gather_2": {
+   "name": "Soup Bowls that Don't Break",
+   "category": "Guild",
+   "contract": true,
+   "rank": "E",
+   "needs": 1,
+   "points": 7,
+   "kind": "gather",
+   "icon": [
+    4,
+    1
+   ],
+   "level": 40,
+   "land": "Ironridge",
+   "giver": "guild_quests",
+   "from": "Maud Tolliver",
+   "summary": "My guests throw bowls. Beetle shells don't break when they are thrown. I tried it with one, against a guest. Four more, please.",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "beetle_shell",
+     "count": 4,
+     "label": "Bring Beetle Shells"
+    }
+   ],
+   "rewards": {
+    "exp": 1320,
+    "gold": 560,
+    "items": {
+     "supreme_mana_potion": 1
+    }
+   },
+   "offer": [
+    "My guests throw bowls. Beetle shells don't break when they are thrown. I tried it with one, against a guest. Four more, please."
+   ],
+   "progress": "Look for them in Ironridge. The place is marked on your map.",
+   "complete": [
+    "Maud says that the soup stays hot in them for an hour. And that the wall now has a dent."
+   ],
+   "consume": true
+  },
+  "guild_e_deliver_1": {
+   "name": "Three Bottles, Not Two",
+   "category": "Guild",
+   "contract": true,
+   "rank": "E",
+   "needs": 1,
+   "points": 7,
+   "kind": "deliver",
+   "icon": [
+    5,
+    1
+   ],
+   "level": 38,
+   "land": "Royal Fields",
+   "giver": "guild_quests",
+   "from": "The Gilded Goose",
+   "summary": "Three bottles for Avice in Millbrook. She will count. The last three messengers said that one was broken. All three smelled of it.",
+   "objectives": [
+    {
+     "type": "talk",
+     "target": "millbrook_woman",
+     "count": 1,
+     "label": "Bring the wine to Avice in Millbrook",
+     "text": [
+      "One, two, three. All three! Do you know how long it's been since somebody brought all three?",
+      "The last one said that the third was broken. He was singing when he said it."
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 1200,
+    "gold": 530,
+    "items": {
+     "supreme_health_potion": 1
+    }
+   },
+   "offer": [
+    "Three bottles for Avice in Millbrook. She will count. The last three messengers said that one was broken. All three smelled of it."
+   ],
+   "progress": "They live in Royal Fields. The way is marked on your map.",
+   "complete": [
+    "Three bottles came, three were counted. I'm so proud. Isn't that a sad thing to be proud of?"
+   ]
+  },
+  "guild_e_deliver_2": {
+   "name": "Letters He Never Sent",
+   "category": "Guild",
+   "contract": true,
+   "rank": "E",
+   "needs": 1,
+   "points": 7,
+   "kind": "deliver",
+   "icon": [
+    6,
+    1
+   ],
+   "level": 41,
+   "land": "Royal Fields",
+   "giver": "guild_quests",
+   "from": "Grandmother Odile",
+   "summary": "He threw them off his bridge, forty years ago. I was standing further down with a net. Give them back to him. It's time.",
+   "objectives": [
+    {
+     "type": "talk",
+     "target": "toll_keeper",
+     "count": 1,
+     "label": "Bring the letters to Humphrey Gage",
+     "text": [
+      "That's my own writing. I threw these in the river. Forty years ago. How did she...",
+      "She fished them out? All of them? And she waited until now to tell me. Could you mind the bridge? Only for an hour. I have to go and see somebody."
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 1380,
+    "gold": 570,
+    "items": {
+     "supreme_mana_potion": 1
+    }
+   },
+   "offer": [
+    "He threw them off his bridge, forty years ago. I was standing further down with a net. Give them back to him. It's time."
+   ],
+   "progress": "They live in Royal Fields. The way is marked on your map.",
+   "complete": [
+    "The bridge was without a keeper for a whole hour. The first time in thirty years! I cried a little on the sheet, sorry."
+   ]
+  },
+  "guild_e_lost": {
+   "name": "Dapple Fell off the Cart",
+   "category": "Guild",
+   "contract": true,
+   "rank": "E",
+   "needs": 1,
+   "points": 7,
+   "kind": "lost",
+   "icon": [
+    7,
+    1
+   ],
+   "level": 37,
+   "land": "Royal Fields",
+   "giver": "guild_quests",
+   "from": "Old Fennimore",
+   "summary": "A small horse with a red saddle. I made it for a boy, thirty years ago. He is a grandfather now, and he lost it on the way north, and he came to me crying.",
+   "objectives": [
+    {
+     "type": "pick",
+     "count": 1,
+     "what": "Dapple",
+     "label": "Find the wooden horse in the northern fields",
+     "places": [
+      [
+       2696,
+       2744
+      ]
+     ],
+     "verb": "Pick up",
+     "tall": 22,
+     "target": "guild_e_lost",
+     "icon": [
+      7,
+      1
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 1150,
+    "gold": 520,
+    "items": {
+     "supreme_health_potion": 1
+    }
+   },
+   "offer": [
+    "A small horse with a red saddle. I made it for a boy, thirty years ago. He is a grandfather now, and he lost it on the way north, and he came to me crying."
+   ],
+   "progress": "It must lie somewhere in Royal Fields. The place is marked on your map.",
+   "complete": [
+    "Old Fennimore gave Dapple a new coat of paint and didn't take a coin. He pretends that something got in his eye."
+   ]
+  },
+  "guild_e_patrol": {
+   "name": "From the Bridge to the Pass",
+   "category": "Guild",
+   "contract": true,
+   "rank": "E",
+   "needs": 1,
+   "points": 7,
+   "kind": "patrol",
+   "icon": [
+    8,
+    1
+   ],
+   "level": 40,
+   "land": "Royal Fields",
+   "giver": "guild_quests",
+   "from": "Sergeant Dunstan",
+   "summary": "Bridge, burnt farm, pass. My people used to walk it, and then one of them met a beetle. Now they all have a cough. Would you?",
+   "objectives": [
+    {
+     "type": "visit",
+     "target": "Toll Bridge",
+     "count": 1,
+     "label": "Look around: Toll Bridge"
+    },
+    {
+     "type": "visit",
+     "target": "The Burnt Farm",
+     "count": 1,
+     "label": "Look around: the Burnt Farm"
+    },
+    {
+     "type": "visit",
+     "target": "Rocky Pass",
+     "count": 1,
+     "label": "Look around: Rocky Pass"
+    }
+   ],
+   "rewards": {
+    "exp": 1320,
+    "gold": 560,
+    "items": {
+     "supreme_mana_potion": 1
+    }
+   },
+   "offer": [
+    "Bridge, burnt farm, pass. My people used to walk it, and then one of them met a beetle. Now they all have a cough. Would you?"
+   ],
+   "progress": "The places are marked on your map. Walk there, look around, come back.",
+   "complete": [
+    "All three? The coughing at the Watch stopped the moment I told them. A miracle!"
+   ]
+  },
+  "guild_e_rescue": {
+   "name": "The Teacher's Lesson",
+   "category": "Guild",
+   "contract": true,
+   "rank": "E",
+   "needs": 1,
+   "points": 10,
+   "kind": "rescue",
+   "icon": [
+    9,
+    1
+   ],
+   "level": 42,
+   "land": "Royal Fields",
+   "giver": "guild_quests",
+   "from": "The Children of Valedorn",
+   "summary": "Our teacher is gone. Bandits have her, in the north. We have put our money together. It is four coppers and a button. She is very strict, but we want her back.",
+   "objectives": [
+    {
+     "type": "escort",
+     "count": 1,
+     "label": "Bring Miss Prewitt back to the king's road",
+     "who": "city_teacher",
+     "start": "I told them that I would show them real tracks. I did not mean to be at the end of them.",
+     "wait": "Children who fall behind stay behind! That goes for you too!",
+     "says": [
+      "Bandits cannot spell ransom. I corrected the letter for them.",
+      "Stand up straight when you fight, dear."
+     ],
+     "ambush": [
+      {
+       "at": 0.35,
+       "foes": [
+        [
+         "bandit",
+         35,
+         2
+        ],
+        [
+         "bandit_archer",
+         38,
+         2
+        ]
+       ],
+       "say": "They want their pupil back. I mean me."
+      },
+      {
+       "at": 0.7,
+       "foes": [
+        [
+         "bandit_brute",
+         40,
+         2
+        ]
+       ],
+       "say": "Those two never did their homework!"
+      }
+     ],
+     "target": "guild_e_rescue",
+     "path": [
+      [
+       2744,
+       2648
+      ],
+      [
+       2936,
+       2856
+      ],
+      [
+       2952,
+       3032
+      ],
+      [
+       3016,
+       3064
+      ],
+      [
+       3032,
+       3080
+      ],
+      [
+       3048,
+       3208
+      ],
+      [
+       3032,
+       3224
+      ],
+      [
+       3016,
+       3224
+      ],
+      [
+       3016,
+       3240
+      ],
+      [
+       3016,
+       3256
+      ],
+      [
+       3000,
+       3272
+      ],
+      [
+       3000,
+       3288
+      ],
+      [
+       3000,
+       3304
+      ],
+      [
+       3016,
+       3320
+      ],
+      [
+       3032,
+       3336
+      ],
+      [
+       3048,
+       3352
+      ],
+      [
+       3064,
+       3368
+      ],
+      [
+       3080,
+       3384
+      ],
+      [
+       3096,
+       3400
+      ],
+      [
+       3080,
+       3944
+      ],
+      [
+       3144,
+       4104
+      ],
+      [
+       3016,
+       4216
+      ],
+      [
+       3000,
+       4232
+      ],
+      [
+       3000,
+       4264
+      ],
+      [
+       3048,
+       4392
+      ],
+      [
+       3096,
+       4424
+      ],
+      [
+       3112,
+       4424
+      ],
+      [
+       3240,
+       4664
+      ],
+      [
+       3240,
+       4712
+      ],
+      [
+       3288,
+       4744
+      ],
+      [
+       3304,
+       4744
+      ]
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 2160,
+    "gold": 820,
+    "items": {
+     "supreme_health_potion": 2,
+     "supreme_mana_potion": 1
+    }
+   },
+   "offer": [
+    "Our teacher is gone. Bandits have her, in the north. We have put our money together. It is four coppers and a button. She is very strict, but we want her back."
+   ],
+   "progress": "Somebody is waiting for you in Royal Fields. Stay close to them on the way, they stop when you stay behind.",
+   "complete": [
+    "She is back, and there is homework again. The children asked if you could take her out there on Mondays."
+   ]
+  },
+  "guild_e_camp": {
+   "name": "The Fort with the Bad Door",
+   "category": "Guild",
+   "contract": true,
+   "rank": "E",
+   "needs": 1,
+   "points": 10,
+   "kind": "camp",
+   "icon": [
+    10,
+    1
+   ],
+   "level": 41,
+   "land": "Royal Fields",
+   "giver": "guild_quests",
+   "from": "Rafe Mortar",
+   "summary": "They have built a fort in the west. I looked at it from far off. The door is on the wrong way round. It hurts me. Please end it.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "guild_e_camp",
+     "count": 9,
+     "label": "Clear the brutes' fort"
+    }
+   ],
+   "rewards": {
+    "exp": 2070,
+    "gold": 800,
+    "items": {
+     "supreme_health_potion": 2,
+     "supreme_mana_potion": 1
+    }
+   },
+   "offer": [
+    "They have built a fort in the west. I looked at it from far off. The door is on the wrong way round. It hurts me. Please end it."
+   ],
+   "progress": "The camp is in Royal Fields. The place is marked on your map.",
+   "complete": [
+    "Rafe walked out there to see it empty. He came back happy and carrying the door."
+   ],
+   "spawns": [
+    {
+     "enemy": "bandit_brute",
+     "level": [
+      39,
+      40
+     ],
+     "rect": [
+      2000,
+      6420,
+      560,
+      400
+     ],
+     "count": 5,
+     "tag": "guild_e_camp"
+    },
+    {
+     "enemy": "bandit_archer",
+     "level": [
+      38,
+      39
+     ],
+     "rect": [
+      2000,
+      6420,
+      560,
+      400
+     ],
+     "count": 4,
+     "tag": "guild_e_camp"
+    }
+   ]
+  },
+  "guild_e_defend": {
+   "name": "Behind the Wagon",
+   "category": "Guild",
+   "contract": true,
+   "rank": "E",
+   "needs": 1,
+   "points": 10,
+   "kind": "defend",
+   "icon": [
+    11,
+    1
+   ],
+   "level": 43,
+   "land": "Royal Fields",
+   "giver": "guild_quests",
+   "from": "Ned Barrow",
+   "summary": "My wagon broke a wheel in the hills. They sit around it like crows and wait until I go home. I'm not going home. Come quickly, I'm out of cheese.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "guild_e_defend",
+     "count": 9,
+     "label": "Defend the wagon's road"
+    }
+   ],
+   "rewards": {
+    "exp": 2250,
+    "gold": 840,
+    "items": {
+     "supreme_health_potion": 2,
+     "supreme_mana_potion": 1
+    }
+   },
+   "offer": [
+    "My wagon broke a wheel in the hills. They sit around it like crows and wait until I go home. I'm not going home. Come quickly, I'm out of cheese."
+   ],
+   "progress": "They come through Royal Fields. The place is marked on your map.",
+   "complete": [
+    "Ned drove in an hour ago, with two new arrows in the roof and a very loud song."
+   ],
+   "spawns": [
+    {
+     "enemy": "bandit",
+     "level": [
+      35,
+      36
+     ],
+     "rect": [
+      2250,
+      3080,
+      520,
+      380
+     ],
+     "count": 4,
+     "tag": "guild_e_defend"
+    },
+    {
+     "enemy": "bandit_archer",
+     "level": [
+      38,
+      39
+     ],
+     "rect": [
+      2250,
+      3080,
+      520,
+      380
+     ],
+     "count": 3,
+     "tag": "guild_e_defend"
+    },
+    {
+     "enemy": "bandit_brute",
+     "level": [
+      40,
+      41
+     ],
+     "rect": [
+      2250,
+      3080,
+      520,
+      380
+     ],
+     "count": 2,
+     "tag": "guild_e_defend"
+    }
+   ]
+  },
+  "guild_d_hunt_1": {
+   "name": "They Sing at the Mine",
+   "category": "Guild",
+   "contract": true,
+   "rank": "D",
+   "needs": 1,
+   "points": 10,
+   "kind": "hunt",
+   "icon": [
+    0,
+    2
+   ],
+   "level": 44,
+   "land": "Ironridge",
+   "giver": "guild_quests",
+   "from": "Hilde of Oreham",
+   "summary": "Every night they sit above the houses and sing. It is even beautiful. But then in the morning a goat is missing. Nine fewer, and I'll sing myself.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "mountain_wolf",
+     "count": 9,
+     "label": "Defeat Mountain Wolves"
+    }
+   ],
+   "rewards": {
+    "exp": 1560,
+    "gold": 750,
+    "items": {
+     "supreme_mana_potion": 1
+    }
+   },
+   "offer": [
+    "Every night they sit above the houses and sing. It is even beautiful. But then in the morning a goat is missing. Nine fewer, and I'll sing myself."
+   ],
+   "progress": "They live in Ironridge. The place is marked on your map.",
+   "complete": [
+    "It's quiet in Oreham. Hilde sings now. The note asks whether the wolves could come back."
+   ]
+  },
+  "guild_d_hunt_2": {
+   "name": "Green Neighbours",
+   "category": "Guild",
+   "contract": true,
+   "rank": "D",
+   "needs": 1,
+   "points": 10,
+   "kind": "hunt",
+   "icon": [
+    1,
+    2
+   ],
+   "level": 46,
+   "land": "Ironridge",
+   "giver": "guild_quests",
+   "from": "The Guards of the Rocky Pass",
+   "summary": "They have moved closer again. Skarde told them to go away. They told Skarde what they'd do with him. He is a big man, and he is still pale.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "orc_fighter",
+     "count": 8,
+     "label": "Defeat Orc Fighters"
+    }
+   ],
+   "rewards": {
+    "exp": 1690,
+    "gold": 780,
+    "items": {
+     "supreme_health_potion": 1
+    }
+   },
+   "offer": [
+    "They have moved closer again. Skarde told them to go away. They told Skarde what they'd do with him. He is a big man, and he is still pale."
+   ],
+   "progress": "They live in Ironridge. The place is marked on your map.",
+   "complete": [
+    "Skarde has some colour again. Ivar says that it's sunburn, but he's only jealous."
+   ]
+  },
+  "guild_d_great": {
+   "name": "Mossbeard",
+   "category": "Guild",
+   "contract": true,
+   "rank": "D",
+   "needs": 1,
+   "points": 14,
+   "kind": "great",
+   "icon": [
+    2,
+    2
+   ],
+   "level": 49,
+   "land": "Ironridge",
+   "giver": "guild_quests",
+   "from": "Eirik Frost",
+   "summary": "I have hunted in the snow for forty years. This troll hunts me. It has moss in its hair, and it has learned my whistle. Do not whistle up there.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "guild_d_great",
+     "count": 1,
+     "label": "Defeat Mossbeard"
+    }
+   ],
+   "rewards": {
+    "exp": 2850,
+    "gold": 1170,
+    "items": {
+     "supreme_health_potion": 2,
+     "supreme_mana_potion": 1
+    }
+   },
+   "offer": [
+    "I have hunted in the snow for forty years. This troll hunts me. It has moss in its hair, and it has learned my whistle. Do not whistle up there."
+   ],
+   "progress": "It was last seen in Ironridge. The place is marked on your map. Take potions with you.",
+   "complete": [
+    "Eirik asked whether it whistled. I didn't want to know the answer, so I haven't asked you."
+   ],
+   "spawns": [
+    {
+     "enemy": "mountain_troll",
+     "name": "Mossbeard",
+     "level": [
+      49,
+      49
+     ],
+     "rect": [
+      10350,
+      2060,
+      440,
+      320
+     ],
+     "count": 1,
+     "scale": 1.4,
+     "hp": 3.0,
+     "attack": 1.25,
+     "exp": 3.0,
+     "unique": true,
+     "tag": "guild_d_great"
+    }
+   ],
+   "great": true
+  },
+  "guild_d_gather_1": {
+   "name": "A Coat for Pip",
+   "category": "Guild",
+   "contract": true,
+   "rank": "D",
+   "needs": 1,
+   "points": 10,
+   "kind": "gather",
+   "icon": [
+    3,
+    2
+   ],
+   "level": 44,
+   "land": "Ironridge",
+   "giver": "guild_quests",
+   "from": "Annis the Weaver",
+   "summary": "Pip runs errands all winter in a shirt. Pip says that shirts are faster. Bring me five pelts, and I'll make something faster than cold.",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "thick_pelt",
+     "count": 5,
+     "label": "Bring Thick Pelts"
+    }
+   ],
+   "rewards": {
+    "exp": 1560,
+    "gold": 750,
+    "items": {
+     "supreme_health_potion": 1
+    }
+   },
+   "offer": [
+    "Pip runs errands all winter in a shirt. Pip says that shirts are faster. Bring me five pelts, and I'll make something faster than cold."
+   ],
+   "progress": "Look for them in Ironridge. The place is marked on your map.",
+   "complete": [
+    "The coat is done. It's much too big. Pip turned round in it twice, and the coat stayed where it was."
+   ],
+   "consume": true
+  },
+  "guild_d_gather_2": {
+   "name": "One Tooth for Each",
+   "category": "Guild",
+   "contract": true,
+   "rank": "D",
+   "needs": 1,
+   "points": 10,
+   "kind": "gather",
+   "icon": [
+    4,
+    2
+   ],
+   "level": 46,
+   "land": "Ironridge",
+   "giver": "guild_quests",
+   "from": "Gareth Pike",
+   "summary": "There were six of us at the Rocky Pass. I am the last. We promised each other an orc's tooth, for luck. I'm late with it. Six, please.",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "orc_tooth",
+     "count": 6,
+     "label": "Bring Orc Teeth"
+    }
+   ],
+   "rewards": {
+    "exp": 1690,
+    "gold": 780,
+    "items": {
+     "supreme_mana_potion": 1
+    }
+   },
+   "offer": [
+    "There were six of us at the Rocky Pass. I am the last. We promised each other an orc's tooth, for luck. I'm late with it. Six, please."
+   ],
+   "progress": "Look for them in Ironridge. The place is marked on your map.",
+   "complete": [
+    "He put five on the graves this morning. He kept the last one in his hand all the way home."
+   ],
+   "consume": true
+  },
+  "guild_d_deliver_1": {
+   "name": "Don't Look at the Blade",
+   "category": "Guild",
+   "contract": true,
+   "rank": "D",
+   "needs": 1,
+   "points": 10,
+   "kind": "deliver",
+   "icon": [
+    5,
+    2
+   ],
+   "level": 45,
+   "land": "Ironridge",
+   "giver": "guild_quests",
+   "from": "The Great Forge",
+   "summary": "A sword for the smith of Oreham, wrapped up. Master Halvard says: do not open it, do not ask, and do not laugh.",
+   "objectives": [
+    {
+     "type": "talk",
+     "target": "oreham_smith",
+     "count": 1,
+     "label": "Bring the sword to Ingrid Cole",
+     "text": [
+      "You didn't look? Good. Halvard always writes that nobody may look. He's ashamed of it, that's all.",
+      "It's his first sword. The one from when he was twelve. It is terrible. I'm to hang it over my forge, and I will. It's the best thing he ever sent me."
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 1630,
+    "gold": 760,
+    "items": {
+     "supreme_health_potion": 1
+    }
+   },
+   "offer": [
+    "A sword for the smith of Oreham, wrapped up. Master Halvard says: do not open it, do not ask, and do not laugh."
+   ],
+   "progress": "They live in Ironridge. The way is marked on your map.",
+   "complete": [
+    "I asked Master Halvard what it was. He went red, down to the beard."
+   ]
+  },
+  "guild_d_deliver_2": {
+   "name": "A Pinch of Home",
+   "category": "Guild",
+   "contract": true,
+   "rank": "D",
+   "needs": 1,
+   "points": 10,
+   "kind": "deliver",
+   "icon": [
+    6,
+    2
+   ],
+   "level": 47,
+   "land": "Ironridge",
+   "giver": "guild_quests",
+   "from": "Yusra the Cloth Merchant",
+   "summary": "Six spices, one box. The woman in Oreham told me about a dish that nobody up there can cook. Now somebody can. Keep the lid shut, or you'll sneeze as far as the pass.",
+   "objectives": [
+    {
+     "type": "talk",
+     "target": "oreham_woman",
+     "count": 1,
+     "label": "Bring the spices to Hilde",
+     "text": [
+      "Is that saffron? In Oreham? We have salt. On holidays we have more salt.",
+      "She remembered. I told her once, at the market, what my grandmother's kitchen smelled like. Only once."
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 1760,
+    "gold": 800,
+    "items": {
+     "supreme_mana_potion": 1
+    }
+   },
+   "offer": [
+    "Six spices, one box. The woman in Oreham told me about a dish that nobody up there can cook. Now somebody can. Keep the lid shut, or you'll sneeze as far as the pass."
+   ],
+   "progress": "They live in Ironridge. The way is marked on your map.",
+   "complete": [
+    "The whole street in Oreham smelled of it. They sent a bowl for you. I'm sorry, I tried it. I'm sorry, it's empty."
+   ]
+  },
+  "guild_d_lost": {
+   "name": "For Bravery, in the Snow",
+   "category": "Guild",
+   "contract": true,
+   "rank": "D",
+   "needs": 1,
+   "points": 10,
+   "kind": "lost",
+   "icon": [
+    7,
+    2
+   ],
+   "level": 45,
+   "land": "Ironridge",
+   "giver": "guild_quests",
+   "from": "Grandfather Torvald",
+   "summary": "I threw it away in the snow, when I was young and angry. I am neither now. It's a silver star on a blue ribbon. I should like to be buried with it. There's no hurry!",
+   "objectives": [
+    {
+     "type": "pick",
+     "count": 1,
+     "what": "The Silver Star",
+     "label": "Find the medal in the snow below Frostpeak",
+     "places": [
+      [
+       9544,
+       1176
+      ]
+     ],
+     "verb": "Pick up",
+     "tall": 22,
+     "target": "guild_d_lost",
+     "icon": [
+      7,
+      2
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 1630,
+    "gold": 760,
+    "items": {
+     "supreme_health_potion": 1
+    }
+   },
+   "offer": [
+    "I threw it away in the snow, when I was young and angry. I am neither now. It's a silver star on a blue ribbon. I should like to be buried with it. There's no hurry!"
+   ],
+   "progress": "It must lie somewhere in Ironridge. The place is marked on your map.",
+   "complete": [
+    "Grandfather Torvald wears it to breakfast. He says that he's not dying any more, he's too busy showing it round."
+   ]
+  },
+  "guild_d_patrol": {
+   "name": "Count the Lanterns",
+   "category": "Guild",
+   "contract": true,
+   "rank": "D",
+   "needs": 1,
+   "points": 10,
+   "kind": "patrol",
+   "icon": [
+    8,
+    2
+   ],
+   "level": 46,
+   "land": "Ironridge",
+   "giver": "guild_quests",
+   "from": "Dougal Pickering",
+   "summary": "There should be one lantern at the mine, one below the peak, and none at the cavern. Go and count them. If there is one at the cavern, then don't knock.",
+   "objectives": [
+    {
+     "type": "visit",
+     "target": "Abandoned Mine",
+     "count": 1,
+     "label": "Look around: Abandoned Mine"
+    },
+    {
+     "type": "visit",
+     "target": "Frostpeak",
+     "count": 1,
+     "label": "Look around: Frostpeak"
+    },
+    {
+     "type": "visit",
+     "target": "Ironridge Cavern",
+     "count": 1,
+     "label": "Look around: Ironridge Cavern"
+    }
+   ],
+   "rewards": {
+    "exp": 1690,
+    "gold": 780,
+    "items": {
+     "supreme_mana_potion": 1
+    }
+   },
+   "offer": [
+    "There should be one lantern at the mine, one below the peak, and none at the cavern. Go and count them. If there is one at the cavern, then don't knock."
+   ],
+   "progress": "The places are marked on your map. Walk there, look around, come back.",
+   "complete": [
+    "One, one and none? Dougal let out a breath that he must have held since Tuesday."
+   ]
+  },
+  "guild_d_rescue": {
+   "name": "Under the Falling Rocks",
+   "category": "Guild",
+   "contract": true,
+   "rank": "D",
+   "needs": 1,
+   "points": 14,
+   "kind": "rescue",
+   "icon": [
+    9,
+    2
+   ],
+   "level": 48,
+   "land": "Ironridge",
+   "giver": "guild_quests",
+   "from": "The Miners of Oreham",
+   "summary": "The mountain came down on Davin Cutter. We hear him knocking. It is always the same knock: soup, soup, soup. Get him out, we'll have it warm.",
+   "objectives": [
+    {
+     "type": "escort",
+     "count": 1,
+     "label": "Bring Davin Cutter back to Oreham",
+     "who": "ore_miner",
+     "start": "I can walk. I can't feel which leg, but I can walk.",
+     "wait": "Slower! One of my legs is only pretending!",
+     "says": [
+      "I ate my candle. On the second day. Don't tell the foreman, they are counted.",
+      "Hilde will be angry. I can hardly wait."
+     ],
+     "ambush": [
+      {
+       "at": 0.3,
+       "foes": [
+        [
+         "mountain_wolf",
+         45,
+         3
+        ]
+       ],
+       "say": "They have been waiting for me to come out!"
+      },
+      {
+       "at": 0.7,
+       "foes": [
+        [
+         "orc_fighter",
+         47,
+         2
+        ]
+       ],
+       "say": "Orcs! Between us and the soup!"
+      }
+     ],
+     "target": "guild_d_rescue",
+     "path": [
+      [
+       9688,
+       2632
+      ],
+      [
+       9688,
+       2616
+      ],
+      [
+       9512,
+       2440
+      ],
+      [
+       9432,
+       2440
+      ],
+      [
+       9352,
+       2472
+      ],
+      [
+       9320,
+       2504
+      ],
+      [
+       9304,
+       2504
+      ],
+      [
+       9288,
+       2504
+      ],
+      [
+       9272,
+       2488
+      ],
+      [
+       9272,
+       2472
+      ],
+      [
+       9256,
+       2456
+      ],
+      [
+       9000,
+       2328
+      ]
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 2740,
+    "gold": 1140,
+    "items": {
+     "supreme_health_potion": 2,
+     "supreme_mana_potion": 1
+    }
+   },
+   "offer": [
+    "The mountain came down on Davin Cutter. We hear him knocking. It is always the same knock: soup, soup, soup. Get him out, we'll have it warm."
+   ],
+   "progress": "Somebody is waiting for you in Ironridge. Stay close to them on the way, they stop when you stay behind.",
+   "complete": [
+    "Three bowls, and then he slept, sitting up. The miners put a blanket on him and went back to work very quietly."
+   ]
+  },
+  "guild_d_camp": {
+   "name": "Red Banner on the Ridge",
+   "category": "Guild",
+   "contract": true,
+   "rank": "D",
+   "needs": 1,
+   "points": 14,
+   "kind": "camp",
+   "icon": [
+    10,
+    2
+   ],
+   "level": 47,
+   "land": "Ironridge",
+   "giver": "guild_quests",
+   "from": "Captain Roderica Strand",
+   "summary": "A new red banner, a drum, and ten orcs who think that it is their ridge. I am not allowed to send my guards. I am allowed to walk past your board.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "guild_d_camp",
+     "count": 10,
+     "label": "Clear the orcs' war camp"
+    }
+   ],
+   "rewards": {
+    "exp": 2640,
+    "gold": 1120,
+    "items": {
+     "supreme_health_potion": 2,
+     "supreme_mana_potion": 1
+    }
+   },
+   "offer": [
+    "A new red banner, a drum, and ten orcs who think that it is their ridge. I am not allowed to send my guards. I am allowed to walk past your board."
+   ],
+   "progress": "The camp is in Ironridge. The place is marked on your map.",
+   "complete": [
+    "The Captain walked past the board again, and didn't stop, and smiled at the floor. That's a medal, coming from her."
+   ],
+   "spawns": [
+    {
+     "enemy": "orc_fighter",
+     "level": [
+      46,
+      47
+     ],
+     "rect": [
+      10650,
+      3100,
+      520,
+      380
+     ],
+     "count": 7,
+     "tag": "guild_d_camp"
+    },
+    {
+     "enemy": "orc_shaman",
+     "level": [
+      47,
+      48
+     ],
+     "rect": [
+      10650,
+      3100,
+      520,
+      380
+     ],
+     "count": 3,
+     "tag": "guild_d_camp"
+    }
+   ]
+  },
+  "guild_d_defend": {
+   "name": "When the Bell Rings in Oreham",
+   "category": "Guild",
+   "contract": true,
+   "rank": "D",
+   "needs": 1,
+   "points": 14,
+   "kind": "defend",
+   "icon": [
+    11,
+    2
+   ],
+   "level": 50,
+   "land": "Ironridge",
+   "giver": "guild_quests",
+   "from": "Ingrid Cole",
+   "summary": "We rang the bell, and nobody came, because nobody heard it. So I send a sheet. They come down on us from the ridge. I have forty horseshoes, and I throw well.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "guild_d_defend",
+     "count": 10,
+     "label": "Drive them back from Oreham"
+    }
+   ],
+   "rewards": {
+    "exp": 2950,
+    "gold": 1190,
+    "items": {
+     "grand_health_potion": 2,
+     "grand_mana_potion": 1
+    }
+   },
+   "offer": [
+    "We rang the bell, and nobody came, because nobody heard it. So I send a sheet. They come down on us from the ridge. I have forty horseshoes, and I throw well."
+   ],
+   "progress": "They come through Ironridge. The place is marked on your map.",
+   "complete": [
+    "Oreham stands. Ingrid needs new horseshoes. Thirty-one of them hit, she says."
+   ],
+   "spawns": [
+    {
+     "enemy": "mountain_wolf",
+     "level": [
+      45,
+      46
+     ],
+     "rect": [
+      9100,
+      2560,
+      520,
+      340
+     ],
+     "count": 5,
+     "tag": "guild_d_defend"
+    },
+    {
+     "enemy": "orc_fighter",
+     "level": [
+      47,
+      48
+     ],
+     "rect": [
+      9100,
+      2560,
+      520,
+      340
+     ],
+     "count": 4,
+     "tag": "guild_d_defend"
+    },
+    {
+     "enemy": "mountain_troll",
+     "level": [
+      48,
+      49
+     ],
+     "rect": [
+      9100,
+      2560,
+      520,
+      340
+     ],
+     "count": 1,
+     "tag": "guild_d_defend"
+    }
+   ]
+  },
+  "guild_c_hunt_1": {
+   "name": "Things in the Water",
+   "category": "Guild",
+   "contract": true,
+   "rank": "C",
+   "needs": 2,
+   "points": 13,
+   "kind": "hunt",
+   "icon": [
+    0,
+    3
+   ],
+   "level": 51,
+   "land": "Shadowfen",
+   "giver": "guild_quests",
+   "from": "Mungo the Fisherman",
+   "summary": "I pull up the net, and there are no fish. There are leeches, and they are full of fish. It's cheating. Ten fewer would be fair.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "swamp_leech",
+     "count": 10,
+     "label": "Defeat Swamp Leeches"
+    }
+   ],
+   "rewards": {
+    "exp": 2040,
+    "gold": 1020,
+    "items": {
+     "grand_mana_potion": 1
+    }
+   },
+   "offer": [
+    "I pull up the net, and there are no fish. There are leeches, and they are full of fish. It's cheating. Ten fewer would be fair."
+   ],
+   "progress": "They live in Shadowfen. The place is marked on your map.",
+   "complete": [
+    "Mungo caught two fish and a boot today. He's framed the boot."
+   ]
+  },
+  "guild_c_hunt_2": {
+   "name": "They Were Told to Rest",
+   "category": "Guild",
+   "contract": true,
+   "rank": "C",
+   "needs": 2,
+   "points": 13,
+   "kind": "hunt",
+   "icon": [
+    1,
+    3
+   ],
+   "level": 54,
+   "land": "Shadowfen",
+   "giver": "guild_quests",
+   "from": "Mortimer Sedge",
+   "summary": "I bury them properly. With a word, and with a flower. And at night they get up and walk about in it. I take that rather personally.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "skeleton_warrior",
+     "count": 9,
+     "label": "Defeat Skeleton Warriors"
+    }
+   ],
+   "rewards": {
+    "exp": 2260,
+    "gold": 1080,
+    "items": {
+     "grand_health_potion": 1
+    }
+   },
+   "offer": [
+    "I bury them properly. With a word, and with a flower. And at night they get up and walk about in it. I take that rather personally."
+   ],
+   "progress": "They live in Shadowfen. The place is marked on your map.",
+   "complete": [
+    "He put them back, all nine. He gave each a second flower. He says that it was perhaps his fault, the first ones were yellow."
+   ]
+  },
+  "guild_c_great": {
+   "name": "The Thief of Silver",
+   "category": "Guild",
+   "contract": true,
+   "rank": "C",
+   "needs": 2,
+   "points": 18,
+   "kind": "great",
+   "icon": [
+    2,
+    3
+   ],
+   "level": 55,
+   "land": "Shadowfen",
+   "giver": "guild_quests",
+   "from": "Rosalind Ferrow",
+   "summary": "A crow took my necklace. Not a crow. THE crow. It is as big as a pony. It looked at me first, to see whether I was looking. South of the cemetery, they say.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "guild_c_great",
+     "count": 1,
+     "label": "Defeat the Silver Thief"
+    }
+   ],
+   "rewards": {
+    "exp": 3510,
+    "gold": 1540,
+    "items": {
+     "grand_health_potion": 2,
+     "grand_mana_potion": 1
+    }
+   },
+   "offer": [
+    "A crow took my necklace. Not a crow. THE crow. It is as big as a pony. It looked at me first, to see whether I was looking. South of the cemetery, they say."
+   ],
+   "progress": "It was last seen in Shadowfen. The place is marked on your map. Take potions with you.",
+   "complete": [
+    "Rosalind has her chain back. She's a little hurt that the crow had nicer ones."
+   ],
+   "spawns": [
+    {
+     "enemy": "cursed_crow",
+     "name": "The Silver Thief",
+     "level": [
+      55,
+      55
+     ],
+     "rect": [
+      4900,
+      7780,
+      400,
+      260
+     ],
+     "count": 1,
+     "scale": 1.8,
+     "hp": 3.0,
+     "attack": 1.25,
+     "exp": 3.0,
+     "unique": true,
+     "tag": "guild_c_great"
+    }
+   ],
+   "great": true
+  },
+  "guild_c_gather_1": {
+   "name": "Doctor's Orders",
+   "category": "Guild",
+   "contract": true,
+   "rank": "C",
+   "needs": 2,
+   "points": 13,
+   "kind": "gather",
+   "icon": [
+    3,
+    3
+   ],
+   "level": 51,
+   "land": "Shadowfen",
+   "giver": "guild_quests",
+   "from": "Doctor Emeric Lowe",
+   "summary": "It thins the blood, it eases the heart, and it smells like a wet cellar. Five flasks. I'll tell the patients that it is mint.",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "leech_extract",
+     "count": 5,
+     "label": "Bring Leech Extract"
+    }
+   ],
+   "rewards": {
+    "exp": 2040,
+    "gold": 1020,
+    "items": {
+     "grand_health_potion": 1
+    }
+   },
+   "offer": [
+    "It thins the blood, it eases the heart, and it smells like a wet cellar. Five flasks. I'll tell the patients that it is mint."
+   ],
+   "progress": "Look for them in Shadowfen. The place is marked on your map.",
+   "complete": [
+    "The doctor's first patient said, \"That's not mint.\" But he said it standing up. He hasn't stood up since spring!"
+   ],
+   "consume": true
+  },
+  "guild_c_gather_2": {
+   "name": "Ink for the Unsaid",
+   "category": "Guild",
+   "contract": true,
+   "rank": "C",
+   "needs": 2,
+   "points": 13,
+   "kind": "gather",
+   "icon": [
+    4,
+    3
+   ],
+   "level": 53,
+   "land": "Shadowfen",
+   "giver": "guild_quests",
+   "from": "Tobias Inkwell",
+   "summary": "A pen from an ordinary goose writes ordinary things. I want five dark feathers. I'm working on a poem. No, you may not hear it. All right, one verse. No.",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "dark_feather",
+     "count": 5,
+     "label": "Bring Dark Feathers"
+    }
+   ],
+   "rewards": {
+    "exp": 2190,
+    "gold": 1060,
+    "items": {
+     "grand_mana_potion": 1
+    }
+   },
+   "offer": [
+    "A pen from an ordinary goose writes ordinary things. I want five dark feathers. I'm working on a poem. No, you may not hear it. All right, one verse. No."
+   ],
+   "progress": "Look for them in Shadowfen. The place is marked on your map.",
+   "complete": [
+    "I've read the poem. It's about a feather. It's really good, and I'm not to tell anyone that I cried."
+   ],
+   "consume": true
+  },
+  "guild_c_deliver_1": {
+   "name": "Light for the Nameless",
+   "category": "Guild",
+   "contract": true,
+   "rank": "C",
+   "needs": 2,
+   "points": 13,
+   "kind": "deliver",
+   "icon": [
+    5,
+    3
+   ],
+   "level": 52,
+   "land": "Shadowfen",
+   "giver": "guild_quests",
+   "from": "Father Anselm",
+   "summary": "Five candles for the cemetery in the marsh. The graves there have no names, but I've prayed for them every night by number. Now I should like them to have a light.",
+   "objectives": [
+    {
+     "type": "talk",
+     "target": "fen_gravekeeper",
+     "count": 1,
+     "label": "Bring the candles to Mortimer Sedge",
+     "text": [
+      "Blessed ones? From the castle's own chapel? For mine?",
+      "Nobody has ever sent anything for them. Not one candle, in thirty years. Would you stay for the first? You needn't say anything. One doesn't."
+     ]
+    },
+    {
+     "type": "kill",
+     "target": "skeleton_warrior",
+     "count": 3,
+     "label": "Defeat Skeleton Warriors on the way"
+    }
+   ],
+   "rewards": {
+    "exp": 2110,
+    "gold": 1040,
+    "items": {
+     "grand_health_potion": 1
+    }
+   },
+   "offer": [
+    "Five candles for the cemetery in the marsh. The graves there have no names, but I've prayed for them every night by number. Now I should like them to have a light."
+   ],
+   "progress": "They live in Shadowfen. The way is marked on your map.",
+   "complete": [
+    "Father Anselm asked whether they burned straight. I said yes. You'd have told me if they hadn't, wouldn't you?"
+   ]
+  },
+  "guild_c_deliver_2": {
+   "name": "Still Swimming",
+   "category": "Guild",
+   "contract": true,
+   "rank": "C",
+   "needs": 2,
+   "points": 13,
+   "kind": "deliver",
+   "icon": [
+    6,
+    3
+   ],
+   "level": 53,
+   "land": "Shadowfen",
+   "giver": "guild_quests",
+   "from": "Dorrit the Fish Seller",
+   "summary": "Two fish for the witch in the marsh, and they must arrive alive. Change the water! And don't give them names, that only makes it hard.",
+   "objectives": [
+    {
+     "type": "talk",
+     "target": "fen_witch",
+     "count": 1,
+     "label": "Bring the fish to Old Nan Tarn",
+     "text": [
+      "Fresh ones. Alive! That girl listens. Everyone else brings me fish that have given up.",
+      "I don't eat them, child. I talk to them. Well. I eat some of them."
+     ]
+    },
+    {
+     "type": "kill",
+     "target": "swamp_leech",
+     "count": 3,
+     "label": "Defeat Swamp Leeches on the way"
+    }
+   ],
+   "rewards": {
+    "exp": 2190,
+    "gold": 1060,
+    "items": {
+     "grand_mana_potion": 1
+    }
+   },
+   "offer": [
+    "Two fish for the witch in the marsh, and they must arrive alive. Change the water! And don't give them names, that only makes it hard."
+   ],
+   "progress": "They live in Shadowfen. The way is marked on your map.",
+   "complete": [
+    "Did you give them names? You did. Oh dear. Do you want to tell me?"
+   ]
+  },
+  "guild_c_lost": {
+   "name": "It Slipped off Her Finger",
+   "category": "Guild",
+   "contract": true,
+   "rank": "C",
+   "needs": 2,
+   "points": 13,
+   "kind": "lost",
+   "icon": [
+    7,
+    3
+   ],
+   "level": 54,
+   "land": "Shadowfen",
+   "giver": "guild_quests",
+   "from": "Philippa Marsh",
+   "summary": "I was washing his grave when it slipped off my finger. Gold, with a small red stone. I'm not sad. I'd only like to have both of my hands again.",
+   "objectives": [
+    {
+     "type": "pick",
+     "count": 1,
+     "what": "The Wedding Ring",
+     "label": "Find the ring between the lily pads",
+     "places": [
+      [
+       5480,
+       7176
+      ]
+     ],
+     "verb": "Pick up",
+     "tall": 22,
+     "target": "guild_c_lost",
+     "icon": [
+      7,
+      3
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 2260,
+    "gold": 1080,
+    "items": {
+     "grand_health_potion": 1
+    }
+   },
+   "offer": [
+    "I was washing his grave when it slipped off my finger. Gold, with a small red stone. I'm not sad. I'd only like to have both of my hands again."
+   ],
+   "progress": "It must lie somewhere in Shadowfen. The place is marked on your map.",
+   "complete": [
+    "She held it for a while, and then she put it on. \"There you are,\" she said. I think that she wasn't talking to the ring."
+   ]
+  },
+  "guild_c_patrol": {
+   "name": "Follow the Green Lights",
+   "category": "Guild",
+   "contract": true,
+   "rank": "C",
+   "needs": 2,
+   "points": 13,
+   "kind": "patrol",
+   "icon": [
+    8,
+    3
+   ],
+   "level": 53,
+   "land": "Shadowfen",
+   "giver": "guild_quests",
+   "from": "The Fen Watch",
+   "summary": "We hang a green lantern wherever the ground will hold you. Walk from one to the next and see that they burn. Where one is out, don't step there. Obviously.",
+   "objectives": [
+    {
+     "type": "visit",
+     "target": "Poisoned Marsh",
+     "count": 1,
+     "label": "Look around: Poisoned Marsh"
+    },
+    {
+     "type": "visit",
+     "target": "Forgotten Cemetery",
+     "count": 1,
+     "label": "Look around: Forgotten Cemetery"
+    },
+    {
+     "type": "visit",
+     "target": "Ruined Temple",
+     "count": 1,
+     "label": "Look around: Ruined Temple"
+    }
+   ],
+   "rewards": {
+    "exp": 2190,
+    "gold": 1060,
+    "items": {
+     "grand_mana_potion": 1
+    }
+   },
+   "offer": [
+    "We hang a green lantern wherever the ground will hold you. Walk from one to the next and see that they burn. Where one is out, don't step there. Obviously."
+   ],
+   "progress": "The places are marked on your map. Walk there, look around, come back.",
+   "complete": [
+    "All lights are on, and your boots are wet up to the knee. So you did step where one was out."
+   ]
+  },
+  "guild_c_rescue": {
+   "name": "One Hand, One White Cloth",
+   "category": "Guild",
+   "contract": true,
+   "rank": "C",
+   "needs": 2,
+   "points": 18,
+   "kind": "rescue",
+   "icon": [
+    9,
+    3
+   ],
+   "level": 55,
+   "land": "Shadowfen",
+   "giver": "guild_quests",
+   "from": "Nell Suds",
+   "summary": "Silas went for herbs, by boat. The washing on my line is his, and it's been dry for three days. He never leaves it that long. Somebody saw a white cloth waving, far out.",
+   "objectives": [
+    {
+     "type": "escort",
+     "count": 1,
+     "label": "Bring Silas Moor out of the marsh",
+     "who": "city_apothecary",
+     "start": "I had a boat. The marsh has one now.",
+     "wait": "If you go ahead, I'll sink. I'm very good at it.",
+     "says": [
+      "This herb heals fever. This one causes it. Or was it the other one?",
+      "Don't touch the pretty ones. Never touch the pretty ones."
+     ],
+     "ambush": [
+      {
+       "at": 0.3,
+       "foes": [
+        [
+         "swamp_leech",
+         53,
+         3
+        ]
+       ],
+       "say": "Something has my boot. It isn't you, is it?"
+      },
+      {
+       "at": 0.65,
+       "foes": [
+        [
+         "cursed_crow",
+         55,
+         2
+        ],
+        [
+         "skeleton_warrior",
+         55,
+         1
+        ]
+       ],
+       "say": "They have smelled the herbs. Or me."
+      }
+     ],
+     "target": "guild_c_rescue",
+     "path": [
+      [
+       5496,
+       7464
+      ],
+      [
+       5320,
+       7464
+      ],
+      [
+       5256,
+       7352
+      ],
+      [
+       5208,
+       7080
+      ],
+      [
+       5128,
+       6920
+      ],
+      [
+       5128,
+       6904
+      ],
+      [
+       5144,
+       6888
+      ],
+      [
+       5160,
+       6872
+      ],
+      [
+       5384,
+       6680
+      ],
+      [
+       5400,
+       6664
+      ],
+      [
+       5432,
+       6600
+      ],
+      [
+       5496,
+       6424
+      ],
+      [
+       5512,
+       6408
+      ],
+      [
+       5544,
+       6408
+      ],
+      [
+       5560,
+       6392
+      ],
+      [
+       5576,
+       6264
+      ],
+      [
+       5576,
+       6248
+      ],
+      [
+       5624,
+       6088
+      ],
+      [
+       5624,
+       6056
+      ],
+      [
+       5592,
+       6008
+      ]
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 3510,
+    "gold": 1540,
+    "items": {
+     "grand_health_potion": 2,
+     "grand_mana_potion": 1
+    }
+   },
+   "offer": [
+    "Silas went for herbs, by boat. The washing on my line is his, and it's been dry for three days. He never leaves it that long. Somebody saw a white cloth waving, far out."
+   ],
+   "progress": "Somebody is waiting for you in Shadowfen. Stay close to them on the way, they stop when you stay behind.",
+   "complete": [
+    "Silas is home. He brought you a herb. Please don't eat it, he isn't sure."
+   ]
+  },
+  "guild_c_camp": {
+   "name": "Candles on the Wrong Grave",
+   "category": "Guild",
+   "contract": true,
+   "rank": "C",
+   "needs": 2,
+   "points": 18,
+   "kind": "camp",
+   "icon": [
+    10,
+    3
+   ],
+   "level": 56,
+   "land": "Shadowfen",
+   "giver": "guild_quests",
+   "from": "Mortimer Sedge",
+   "summary": "Somebody lights violet candles down there, and calls them up. By their names! I don't know their names. I would like to know how he does. But first, end it.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "guild_c_camp",
+     "count": 10,
+     "label": "End the gathering at the graves"
+    }
+   ],
+   "rewards": {
+    "exp": 3630,
+    "gold": 1570,
+    "items": {
+     "grand_health_potion": 2,
+     "grand_mana_potion": 1
+    }
+   },
+   "offer": [
+    "Somebody lights violet candles down there, and calls them up. By their names! I don't know their names. I would like to know how he does. But first, end it."
+   ],
+   "progress": "The camp is in Shadowfen. The place is marked on your map.",
+   "complete": [
+    "It's dark down there again. Mortimer found a list, half burnt. He's cutting names into the stones now. Real ones."
+   ],
+   "spawns": [
+    {
+     "enemy": "skeleton_warrior",
+     "level": [
+      55,
+      56
+     ],
+     "rect": [
+      4560,
+      7880,
+      460,
+      290
+     ],
+     "count": 7,
+     "tag": "guild_c_camp"
+    },
+    {
+     "enemy": "undead_knight",
+     "level": [
+      56,
+      57
+     ],
+     "rect": [
+      4560,
+      7880,
+      460,
+      290
+     ],
+     "count": 3,
+     "tag": "guild_c_camp"
+    }
+   ]
+  },
+  "guild_c_defend": {
+   "name": "Keep the Gate Shut",
+   "category": "Guild",
+   "contract": true,
+   "rank": "C",
+   "needs": 2,
+   "points": 18,
+   "kind": "defend",
+   "icon": [
+    11,
+    3
+   ],
+   "level": 57,
+   "land": "Shadowfen",
+   "giver": "guild_quests",
+   "from": "Ceridwen of the Fen Watch",
+   "summary": "The dead push from inside. I push from outside. It has been a long night, and there are more of them than of me. Come and push.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "guild_c_defend",
+     "count": 11,
+     "label": "Hold the cemetery gate"
+    }
+   ],
+   "rewards": {
+    "exp": 3750,
+    "gold": 1600,
+    "items": {
+     "grand_health_potion": 2,
+     "grand_mana_potion": 1
+    }
+   },
+   "offer": [
+    "The dead push from inside. I push from outside. It has been a long night, and there are more of them than of me. Come and push."
+   ],
+   "progress": "They come through Shadowfen. The place is marked on your map.",
+   "complete": [
+    "Ceridwen slept for two days. The gate is shut. Someone has hung a sign on it: \"Please.\""
+   ],
+   "spawns": [
+    {
+     "enemy": "skeleton_warrior",
+     "level": [
+      56,
+      57
+     ],
+     "rect": [
+      4480,
+      7480,
+      460,
+      300
+     ],
+     "count": 8,
+     "tag": "guild_c_defend"
+    },
+    {
+     "enemy": "undead_knight",
+     "level": [
+      57,
+      58
+     ],
+     "rect": [
+      4480,
+      7480,
+      460,
+      300
+     ],
+     "count": 3,
+     "tag": "guild_c_defend"
+    }
+   ]
+  },
+  "guild_b_hunt_1": {
+   "name": "Blue Fire in the Helmet",
+   "category": "Guild",
+   "contract": true,
+   "rank": "B",
+   "needs": 3,
+   "points": 17,
+   "kind": "hunt",
+   "icon": [
+    0,
+    4
+   ],
+   "level": 58,
+   "land": "Shadowfen",
+   "giver": "guild_quests",
+   "from": "Sir Eustace Pell",
+   "summary": "I wished to buy a helmet. It was still in use. The gentleman inside was not alive, and he was not willing to sell. There are at least eight of them.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "undead_knight",
+     "count": 8,
+     "label": "Defeat Undead Knights"
+    }
+   ],
+   "rewards": {
+    "exp": 2580,
+    "gold": 1390,
+    "items": {
+     "grand_mana_potion": 1
+    }
+   },
+   "offer": [
+    "I wished to buy a helmet. It was still in use. The gentleman inside was not alive, and he was not willing to sell. There are at least eight of them."
+   ],
+   "progress": "They live in Shadowfen. The place is marked on your map.",
+   "complete": [
+    "Sir Eustace asked for a helmet all the same. An empty one, he said. He said it three times."
+   ]
+  },
+  "guild_b_hunt_2": {
+   "name": "Something Is Burning",
+   "category": "Guild",
+   "contract": true,
+   "rank": "B",
+   "needs": 3,
+   "points": 17,
+   "kind": "hunt",
+   "icon": [
+    1,
+    4
+   ],
+   "level": 62,
+   "land": "The Scorchlands",
+   "giver": "guild_quests",
+   "from": "Corwin Slag",
+   "summary": "They sleep in my forge. It is warm there, I understand that. But when I come in the morning, they do not want to get up, and they are on fire.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "fire_wolf",
+     "count": 9,
+     "label": "Defeat Fire Wolves"
+    }
+   ],
+   "rewards": {
+    "exp": 2920,
+    "gold": 1490,
+    "items": {
+     "grand_health_potion": 1
+    }
+   },
+   "offer": [
+    "They sleep in my forge. It is warm there, I understand that. But when I come in the morning, they do not want to get up, and they are on fire."
+   ],
+   "progress": "They live in the Scorchlands. The place is marked on your map.",
+   "complete": [
+    "Corwin has his forge back. One of them left him a burnt slipper as a present. It was his slipper."
+   ]
+  },
+  "guild_b_great": {
+   "name": "The One That Swallowed the Armoury",
+   "category": "Guild",
+   "contract": true,
+   "rank": "B",
+   "needs": 3,
+   "points": 24,
+   "kind": "great",
+   "icon": [
+    2,
+    4
+   ],
+   "level": 63,
+   "land": "The Scorchlands",
+   "giver": "guild_quests",
+   "from": "Captain Brandt",
+   "summary": "It came into the camp and ate our weapons. Eleven swords, two spears and the cook's good pan. One can see them in there. Get them out. The cook is unbearable.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "guild_b_great",
+     "count": 1,
+     "label": "Defeat the Glutton"
+    }
+   ],
+   "rewards": {
+    "exp": 4510,
+    "gold": 2120,
+    "items": {
+     "grand_health_potion": 2,
+     "grand_mana_potion": 1
+    }
+   },
+   "offer": [
+    "It came into the camp and ate our weapons. Eleven swords, two spears and the cook's good pan. One can see them in there. Get them out. The cook is unbearable."
+   ],
+   "progress": "It was last seen in the Scorchlands. The place is marked on your map. Take potions with you.",
+   "complete": [
+    "Eleven swords, two spears, no pan. Captain Brandt says that he won't tell the cook. You may, if you're so brave."
+   ],
+   "spawns": [
+    {
+     "enemy": "ember_slime",
+     "name": "The Glutton",
+     "level": [
+      63,
+      63
+     ],
+     "rect": [
+      4500,
+      2400,
+      440,
+      300
+     ],
+     "count": 1,
+     "scale": 2.0,
+     "hp": 3.0,
+     "attack": 1.25,
+     "exp": 3.0,
+     "unique": true,
+     "tag": "guild_b_great"
+    }
+   ],
+   "great": true
+  },
+  "guild_b_gather_1": {
+   "name": "Night in a Bottle",
+   "category": "Guild",
+   "contract": true,
+   "rank": "B",
+   "needs": 3,
+   "points": 17,
+   "kind": "gather",
+   "icon": [
+    3,
+    4
+   ],
+   "level": 59,
+   "land": "Shadowfen",
+   "giver": "guild_quests",
+   "from": "Professor Ignatia Voss",
+   "summary": "The city is too bright for my stars. If I had five flasks of real darkness, I could paint the walls of my tower with it. The lamplighter is not to know.",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "shadow_essence",
+     "count": 5,
+     "label": "Bring Shadow Essence"
+    }
+   ],
+   "rewards": {
+    "exp": 2660,
+    "gold": 1420,
+    "items": {
+     "grand_health_potion": 1
+    }
+   },
+   "offer": [
+    "The city is too bright for my stars. If I had five flasks of real darkness, I could paint the walls of my tower with it. The lamplighter is not to know."
+   ],
+   "progress": "Look for them in Shadowfen. The place is marked on your map.",
+   "complete": [
+    "She sees eleven new stars. The lamplighter found the tower by walking into it."
+   ],
+   "consume": true
+  },
+  "guild_b_gather_2": {
+   "name": "Coals That Never Go Out",
+   "category": "Guild",
+   "contract": true,
+   "rank": "B",
+   "needs": 3,
+   "points": 17,
+   "kind": "gather",
+   "icon": [
+    4,
+    4
+   ],
+   "level": 61,
+   "land": "The Scorchlands",
+   "giver": "guild_quests",
+   "from": "Goody Marrable",
+   "summary": "Babies come at night, in winter, in houses without wood. One ember core under the bed keeps a room warm for a year. Five cores, five houses.",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "ember_core",
+     "count": 5,
+     "label": "Bring Ember Cores"
+    }
+   ],
+   "rewards": {
+    "exp": 2830,
+    "gold": 1460,
+    "items": {
+     "grand_mana_potion": 1
+    }
+   },
+   "offer": [
+    "Babies come at night, in winter, in houses without wood. One ember core under the bed keeps a room warm for a year. Five cores, five houses."
+   ],
+   "progress": "Look for them in the Scorchlands. The place is marked on your map.",
+   "complete": [
+    "Goody Marrable was here. The first room is warm. It's a girl! They've asked how your name is spelled."
+   ],
+   "consume": true
+  },
+  "guild_b_deliver_1": {
+   "name": "It Stings, Tell Him That",
+   "category": "Guild",
+   "contract": true,
+   "rank": "B",
+   "needs": 3,
+   "points": 17,
+   "kind": "deliver",
+   "icon": [
+    5,
+    4
+   ],
+   "level": 60,
+   "land": "The Scorchlands",
+   "giver": "guild_quests",
+   "from": "Silas Moor",
+   "summary": "For the smith in the Ash Camp. He will say that he doesn't need it. It stings. Tell him before. Or after, that's funnier.",
+   "objectives": [
+    {
+     "type": "talk",
+     "target": "ash_smith",
+     "count": 1,
+     "label": "Bring the burn salve to Corwin Slag",
+     "text": [
+      "I'm a smith. I don't need salve. Ow. Fine. Put it there.",
+      "Ow! Did he tell you that it stings? He did. And you didn't say anything. I like you."
+     ]
+    },
+    {
+     "type": "kill",
+     "target": "fire_wolf",
+     "count": 3,
+     "label": "Defeat Fire Wolves on the way"
+    }
+   ],
+   "rewards": {
+    "exp": 2750,
+    "gold": 1440,
+    "items": {
+     "grand_health_potion": 1
+    }
+   },
+   "offer": [
+    "For the smith in the Ash Camp. He will say that he doesn't need it. It stings. Tell him before. Or after, that's funnier."
+   ],
+   "progress": "They live in the Scorchlands. The way is marked on your map.",
+   "complete": [
+    "Silas asked whether you told him before or after. He laughed for so long that he had to sit down."
+   ]
+  },
+  "guild_b_deliver_2": {
+   "name": "Worth More than Gold",
+   "category": "Guild",
+   "contract": true,
+   "rank": "B",
+   "needs": 3,
+   "points": 17,
+   "kind": "deliver",
+   "icon": [
+    6,
+    4
+   ],
+   "level": 61,
+   "land": "The Scorchlands",
+   "giver": "guild_quests",
+   "from": "Hamo Staves",
+   "summary": "My tightest barrel, with cold water in it. The camp in the ash drinks what drips from a cloth. Don't drink any on the way. You'll want to.",
+   "objectives": [
+    {
+     "type": "talk",
+     "target": "ash_captain",
+     "count": 1,
+     "label": "Bring the water to Captain Brandt",
+     "text": [
+      "Is that from the king's spring? Cold? Everyone, line up. One cup each. The youngest first.",
+      "No, I'll drink last. Did you see their faces? I would pay you in gold, but you've just made gold look silly."
+     ]
+    },
+    {
+     "type": "kill",
+     "target": "ember_slime",
+     "count": 3,
+     "label": "Defeat Ember Slimes on the way"
+    }
+   ],
+   "rewards": {
+    "exp": 2830,
+    "gold": 1460,
+    "items": {
+     "grand_mana_potion": 1
+    }
+   },
+   "offer": [
+    "My tightest barrel, with cold water in it. The camp in the ash drinks what drips from a cloth. Don't drink any on the way. You'll want to."
+   ],
+   "progress": "They live in the Scorchlands. The way is marked on your map.",
+   "complete": [
+    "Hamo is already building the next barrel. Bigger. He says you have strong shoulders."
+   ]
+  },
+  "guild_b_lost": {
+   "name": "Still Dancing",
+   "category": "Guild",
+   "contract": true,
+   "rank": "B",
+   "needs": 3,
+   "points": 17,
+   "kind": "lost",
+   "icon": [
+    7,
+    4
+   ],
+   "level": 60,
+   "land": "The Scorchlands",
+   "giver": "guild_quests",
+   "from": "Lark Merriweather",
+   "summary": "I wrote my first song to it. My mother left it behind when they fled from the fire. A small dancer, all gold. If it still plays, please don't tell me the tune. I want to know whether I still know it.",
+   "objectives": [
+    {
+     "type": "pick",
+     "count": 1,
+     "what": "The Music Box",
+     "label": "Find the music box in the ash",
+     "places": [
+      [
+       6120,
+       2024
+      ]
+     ],
+     "verb": "Pick up",
+     "tall": 22,
+     "target": "guild_b_lost",
+     "icon": [
+      7,
+      4
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 2750,
+    "gold": 1440,
+    "items": {
+     "grand_health_potion": 1
+    }
+   },
+   "offer": [
+    "I wrote my first song to it. My mother left it behind when they fled from the fire. A small dancer, all gold. If it still plays, please don't tell me the tune. I want to know whether I still know it."
+   ],
+   "progress": "It must lie somewhere in the Scorchlands. The place is marked on your map.",
+   "complete": [
+    "Lark opened it, and sang along, and got every note. Nobody in the Goose ordered anything for a quarter of an hour."
+   ]
+  },
+  "guild_b_patrol": {
+   "name": "The Walls That Fell Last",
+   "category": "Guild",
+   "contract": true,
+   "rank": "B",
+   "needs": 3,
+   "points": 17,
+   "kind": "patrol",
+   "icon": [
+    8,
+    4
+   ],
+   "level": 59,
+   "land": "The Scorchlands",
+   "giver": "guild_quests",
+   "from": "Hervor of the Ash Camp",
+   "summary": "If the fires at the fortress, the battlefield and the caverns burn red, then all is well. If they burn white, then run. If they burn black, you needn't run.",
+   "objectives": [
+    {
+     "type": "visit",
+     "target": "Ruined Fortress",
+     "count": 1,
+     "label": "Look around: Ruined Fortress"
+    },
+    {
+     "type": "visit",
+     "target": "Demon Battlefield",
+     "count": 1,
+     "label": "Look around: Demon Battlefield"
+    },
+    {
+     "type": "visit",
+     "target": "Fire Caverns",
+     "count": 1,
+     "label": "Look around: Fire Caverns"
+    }
+   ],
+   "rewards": {
+    "exp": 2660,
+    "gold": 1420,
+    "items": {
+     "grand_mana_potion": 1
+    }
+   },
+   "offer": [
+    "If the fires at the fortress, the battlefield and the caverns burn red, then all is well. If they burn white, then run. If they burn black, you needn't run."
+   ],
+   "progress": "The places are marked on your map. Walk there, look around, come back.",
+   "complete": [
+    "Red, red, red. I've never been so happy about a fire."
+   ]
+  },
+  "guild_b_rescue": {
+   "name": "He Followed a Falling Star",
+   "category": "Guild",
+   "contract": true,
+   "rank": "B",
+   "needs": 3,
+   "points": 24,
+   "kind": "rescue",
+   "icon": [
+    9,
+    4
+   ],
+   "level": 63,
+   "land": "The Scorchlands",
+   "giver": "guild_quests",
+   "from": "Professor Ignatia Voss",
+   "summary": "I told my student that a star had fallen into the Scorchlands. I meant that as a remark. He took it as homework. He left with my telescope, my cloak and a net, and said that he'd be back for supper. It was yesterday's supper.",
+   "objectives": [
+    {
+     "type": "escort",
+     "count": 1,
+     "label": "Bring Felix Arden to the Ash Camp",
+     "who": "city_student",
+     "start": "It landed right there! Did you see it? Why are you holding a sword?",
+     "wait": "I walk with my head up, so you must look at the ground for both of us!",
+     "says": [
+      "A star, and it was still warm. I burnt nine fingers. I have a tenth.",
+      "By day the sky is only waiting."
+     ],
+     "ambush": [
+      {
+       "at": 0.3,
+       "foes": [
+        [
+         "ashen_bandit",
+         63,
+         3
+        ]
+       ],
+       "say": "Those gentlemen also want the star."
+      },
+      {
+       "at": 0.7,
+       "foes": [
+        [
+         "fire_wolf",
+         64,
+         3
+        ]
+       ],
+       "say": "How fascinating. They burn from the inside."
+      }
+     ],
+     "target": "guild_b_rescue",
+     "path": [
+      [
+       7304,
+       2248
+      ],
+      [
+       7080,
+       2392
+      ],
+      [
+       6920,
+       2456
+      ],
+      [
+       6920,
+       2440
+      ],
+      [
+       6904,
+       2424
+      ],
+      [
+       6424,
+       2472
+      ],
+      [
+       6312,
+       2568
+      ],
+      [
+       6296,
+       2648
+      ]
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 4510,
+    "gold": 2120,
+    "items": {
+     "grand_health_potion": 2,
+     "grand_mana_potion": 1
+    }
+   },
+   "offer": [
+    "I told my student that a star had fallen into the Scorchlands. I meant that as a remark. He took it as homework. He left with my telescope, my cloak and a net, and said that he'd be back for supper. It was yesterday's supper."
+   ],
+   "progress": "Somebody is waiting for you in the Scorchlands. Stay close to them on the way, they stop when you stay behind.",
+   "complete": [
+    "Felix is back, with a warm stone and half a cloak. The Professor has let him pass his exam. He doesn't know which one."
+   ]
+  },
+  "guild_b_camp": {
+   "name": "Masks in the Smoke",
+   "category": "Guild",
+   "contract": true,
+   "rank": "B",
+   "needs": 3,
+   "points": 24,
+   "kind": "camp",
+   "icon": [
+    10,
+    4
+   ],
+   "level": 64,
+   "land": "The Scorchlands",
+   "giver": "guild_quests",
+   "from": "Dagna of the Ash Camp",
+   "summary": "They wear masks of ash, and take from people who have only ash left. I used to know one of them. Leave the masks lying there. I'd rather not know which one.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "guild_b_camp",
+     "count": 11,
+     "label": "Clear the ashen bandits' camp"
+    }
+   ],
+   "rewards": {
+    "exp": 4640,
+    "gold": 2150,
+    "items": {
+     "grand_health_potion": 2,
+     "grand_mana_potion": 1
+    }
+   },
+   "offer": [
+    "They wear masks of ash, and take from people who have only ash left. I used to know one of them. Leave the masks lying there. I'd rather not know which one."
+   ],
+   "progress": "The camp is in the Scorchlands. The place is marked on your map.",
+   "complete": [
+    "Dagna went out there alone, afterwards. She came back without her knife, and stood up straighter."
+   ],
+   "spawns": [
+    {
+     "enemy": "ashen_bandit",
+     "level": [
+      63,
+      64
+     ],
+     "rect": [
+      7080,
+      2090,
+      460,
+      320
+     ],
+     "count": 8,
+     "tag": "guild_b_camp"
+    },
+    {
+     "enemy": "fire_wolf",
+     "level": [
+      63,
+      64
+     ],
+     "rect": [
+      7080,
+      2090,
+      460,
+      320
+     ],
+     "count": 3,
+     "tag": "guild_b_camp"
+    }
+   ]
+  },
+  "guild_b_defend": {
+   "name": "The Last Cool Place",
+   "category": "Guild",
+   "contract": true,
+   "rank": "B",
+   "needs": 3,
+   "points": 24,
+   "kind": "defend",
+   "icon": [
+    11,
+    4
+   ],
+   "level": 64,
+   "land": "The Scorchlands",
+   "giver": "guild_quests",
+   "from": "Captain Brandt",
+   "summary": "Behind this line there are nineteen people, a well that is nearly dry, and a dog. In front of it is everything else. Hold it for one hour. The dog's name is Captain too.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "guild_b_defend",
+     "count": 12,
+     "label": "Hold the line before the camp"
+    }
+   ],
+   "rewards": {
+    "exp": 4640,
+    "gold": 2150,
+    "items": {
+     "grand_health_potion": 2,
+     "grand_mana_potion": 1
+    }
+   },
+   "offer": [
+    "Behind this line there are nineteen people, a well that is nearly dry, and a dog. In front of it is everything else. Hold it for one hour. The dog's name is Captain too."
+   ],
+   "progress": "They come through the Scorchlands. The place is marked on your map.",
+   "complete": [
+    "Nineteen people, one well, one dog. He signed the sheet, and there's a paw print next to it!"
+   ],
+   "spawns": [
+    {
+     "enemy": "ember_slime",
+     "level": [
+      62,
+      63
+     ],
+     "rect": [
+      6000,
+      2100,
+      520,
+      300
+     ],
+     "count": 5,
+     "tag": "guild_b_defend"
+    },
+    {
+     "enemy": "fire_wolf",
+     "level": [
+      63,
+      64
+     ],
+     "rect": [
+      6000,
+      2100,
+      520,
+      300
+     ],
+     "count": 5,
+     "tag": "guild_b_defend"
+    },
+    {
+     "enemy": "ashen_bandit",
+     "level": [
+      64,
+      65
+     ],
+     "rect": [
+      6000,
+      2100,
+      520,
+      300
+     ],
+     "count": 2,
+     "tag": "guild_b_defend"
+    }
+   ]
+  },
+  "guild_a_hunt_1": {
+   "name": "The Hills Have Got Up",
+   "category": "Guild",
+   "contract": true,
+   "rank": "A",
+   "needs": 3,
+   "points": 22,
+   "kind": "hunt",
+   "icon": [
+    0,
+    5
+   ],
+   "level": 66,
+   "land": "The Scorchlands",
+   "giver": "guild_quests",
+   "from": "Halvard Stonehand",
+   "summary": "I went to fetch good stone, and the good stone went to fetch me. Seven of them stand on the best quarry in the kingdom. I'm not asking for the stone. All right, I am.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "lava_golem",
+     "count": 7,
+     "label": "Defeat Lava Golems"
+    }
+   ],
+   "rewards": {
+    "exp": 3270,
+    "gold": 1980,
+    "items": {
+     "grand_mana_potion": 1
+    }
+   },
+   "offer": [
+    "I went to fetch good stone, and the good stone went to fetch me. Seven of them stand on the best quarry in the kingdom. I'm not asking for the stone. All right, I am."
+   ],
+   "progress": "They live in the Scorchlands. The place is marked on your map.",
+   "complete": [
+    "Master Halvard went out with a cart. He came back with a cart full, and singing, in a voice like the quarry."
+   ]
+  },
+  "guild_a_hunt_2": {
+   "name": "Knights of the Wrong King",
+   "category": "Guild",
+   "contract": true,
+   "rank": "A",
+   "needs": 3,
+   "points": 22,
+   "kind": "hunt",
+   "icon": [
+    1,
+    5
+   ],
+   "level": 69,
+   "land": "The Scorchlands",
+   "giver": "guild_quests",
+   "from": "Ser Hadrian of the Royal Guard",
+   "summary": "They wear our old armour. It hung in our hall, under our names. Whoever took it down knew the way in. Beat seven of them. I will count the empty hooks.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "infernal_knight",
+     "count": 7,
+     "label": "Defeat Infernal Knights"
+    }
+   ],
+   "rewards": {
+    "exp": 3550,
+    "gold": 2070,
+    "items": {
+     "royal_health_potion": 1
+    }
+   },
+   "offer": [
+    "They wear our old armour. It hung in our hall, under our names. Whoever took it down knew the way in. Beat seven of them. I will count the empty hooks."
+   ],
+   "progress": "They live in the Scorchlands. The place is marked on your map.",
+   "complete": [
+    "Hadrian counted the hooks. He didn't tell me the number. He asked that you be told: thank you, for seven."
+   ]
+  },
+  "guild_a_great": {
+   "name": "The Mountain That Walks",
+   "category": "Guild",
+   "contract": true,
+   "rank": "A",
+   "needs": 3,
+   "points": 31,
+   "kind": "great",
+   "icon": [
+    2,
+    5
+   ],
+   "level": 70,
+   "land": "The Scorchlands",
+   "giver": "guild_quests",
+   "from": "Hester Crumb",
+   "summary": "My oven has not needed wood for a week. The ground is warm! I was so happy. Then the Professor told me why. It's coming this way. Please, before it is at the bakery.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "guild_a_great",
+     "count": 1,
+     "label": "Defeat the Walking Mountain"
+    }
+   ],
+   "rewards": {
+    "exp": 5480,
+    "gold": 2940,
+    "items": {
+     "royal_health_potion": 2,
+     "royal_mana_potion": 1
+    }
+   },
+   "offer": [
+    "My oven has not needed wood for a week. The ground is warm! I was so happy. Then the Professor told me why. It's coming this way. Please, before it is at the bakery."
+   ],
+   "progress": "It was last seen in the Scorchlands. The place is marked on your map. Take potions with you.",
+   "complete": [
+    "The ground is cold again. Hester has to buy wood, and she complained about it here for an hour, and then she kissed the board."
+   ],
+   "spawns": [
+    {
+     "enemy": "lava_golem",
+     "name": "The Walking Mountain",
+     "level": [
+      70,
+      70
+     ],
+     "rect": [
+      5120,
+      1200,
+      440,
+      340
+     ],
+     "count": 1,
+     "scale": 1.6,
+     "hp": 3.0,
+     "attack": 1.25,
+     "exp": 3.0,
+     "unique": true,
+     "tag": "guild_a_great"
+    }
+   ],
+   "great": true
+  },
+  "guild_a_gather_1": {
+   "name": "Warm Stones for Cold Beds",
+   "category": "Guild",
+   "contract": true,
+   "rank": "A",
+   "needs": 3,
+   "points": 22,
+   "kind": "gather",
+   "icon": [
+    3,
+    5
+   ],
+   "level": 66,
+   "land": "The Scorchlands",
+   "giver": "guild_quests",
+   "from": "Joan Harper",
+   "summary": "Five children, two beds and one winter. One stone in each bed, and one for the neighbour. She thinks that we don't hear her cough.",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "lava_stone",
+     "count": 6,
+     "label": "Bring Lava Stones"
+    }
+   ],
+   "rewards": {
+    "exp": 3270,
+    "gold": 1980,
+    "items": {
+     "grand_health_potion": 1
+    }
+   },
+   "offer": [
+    "Five children, two beds and one winter. One stone in each bed, and one for the neighbour. She thinks that we don't hear her cough."
+   ],
+   "progress": "Look for them in the Scorchlands. The place is marked on your map.",
+   "complete": [
+    "The neighbour has stopped coughing. She sent a cake over. Joan's five say that there was no cake, and have crumbs everywhere."
+   ],
+   "consume": true
+  },
+  "guild_a_gather_2": {
+   "name": "Pieces of Before",
+   "category": "Guild",
+   "contract": true,
+   "rank": "A",
+   "needs": 3,
+   "points": 22,
+   "kind": "gather",
+   "icon": [
+    4,
+    5
+   ],
+   "level": 70,
+   "land": "The Forgotten Crownlands",
+   "giver": "guild_quests",
+   "from": "Dame Ysolde Marchmain",
+   "summary": "Each shard was a wall once, and each wall a word. I have eleven words. With five more I may have a sentence. I'm eighty-one. I should like to read one sentence.",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "ancient_shard",
+     "count": 5,
+     "label": "Bring Ancient Shards"
+    }
+   ],
+   "rewards": {
+    "exp": 3650,
+    "gold": 2100,
+    "items": {
+     "royal_mana_potion": 1
+    }
+   },
+   "offer": [
+    "Each shard was a wall once, and each wall a word. I have eleven words. With five more I may have a sentence. I'm eighty-one. I should like to read one sentence."
+   ],
+   "progress": "Look for them in the Forgotten Crownlands. The place is marked on your map.",
+   "complete": [
+    "She has it. It says: \"Leave the door open, she may come back.\" She has read it to me four times."
+   ],
+   "consume": true
+  },
+  "guild_a_deliver_1": {
+   "name": "Handle It Like an Answer",
+   "category": "Guild",
+   "contract": true,
+   "rank": "A",
+   "needs": 3,
+   "points": 22,
+   "kind": "deliver",
+   "icon": [
+    5,
+    5
+   ],
+   "level": 71,
+   "land": "The Forgotten Crownlands",
+   "giver": "guild_quests",
+   "from": "Ottomar Quill",
+   "summary": "I took it for a shelf. It held nine books for twenty years. Then the ninth book fell down, and I saw the writing. It belongs to Dame Ysolde. Tell her that I'm sorry about the coffee.",
+   "objectives": [
+    {
+     "type": "talk",
+     "target": "crown_scholar",
+     "count": 1,
+     "label": "Bring the tablet to Dame Ysolde",
+     "text": [
+      "Where did he get this? No. Don't tell me. Hold the lamp. Higher. It's the other half!",
+      "I've had the first half for thirty years. I use it as a doorstop. Oh, I could scream. I think that I will. Cover your ears."
+     ]
+    },
+    {
+     "type": "kill",
+     "target": "corrupted_knight",
+     "count": 3,
+     "label": "Defeat Corrupted Knights on the way"
+    }
+   ],
+   "rewards": {
+    "exp": 3750,
+    "gold": 2130,
+    "items": {
+     "royal_health_potion": 1
+    }
+   },
+   "offer": [
+    "I took it for a shelf. It held nine books for twenty years. Then the ninth book fell down, and I saw the writing. It belongs to Dame Ysolde. Tell her that I'm sorry about the coffee."
+   ],
+   "progress": "They live in the Forgotten Crownlands. The way is marked on your map.",
+   "complete": [
+    "Dame Ysolde wrote back, a single word, six times underlined. Ottomar won't show it to anybody."
+   ]
+  },
+  "guild_a_deliver_2": {
+   "name": "Orders for the Last Sentry",
+   "category": "Guild",
+   "contract": true,
+   "rank": "A",
+   "needs": 3,
+   "points": 22,
+   "kind": "deliver",
+   "icon": [
+    6,
+    5
+   ],
+   "level": 72,
+   "land": "The Forgotten Crownlands",
+   "giver": "guild_quests",
+   "from": "King Edric",
+   "summary": "It has the king's own seal. It's for a guard at a gate that no longer has a kingdom behind it. Nobody ever told him that he could go home.",
+   "objectives": [
+    {
+     "type": "talk",
+     "target": "crown_guard",
+     "count": 1,
+     "label": "Bring the king's scroll to the Last Sentry",
+     "text": [
+      "The seal is right. Forty years I've waited for the relief. Read it to me, please. My eyes, you understand.",
+      "\"You are relieved.\" Is that all? He signed it by himself. Then... no. Tell the king: thank you. I'll stay until morning. Somebody has to hand over the watch."
+     ]
+    },
+    {
+     "type": "kill",
+     "target": "ancient_guardian",
+     "count": 2,
+     "label": "Defeat Ancient Guardians on the way"
+    }
+   ],
+   "rewards": {
+    "exp": 3850,
+    "gold": 2160,
+    "items": {
+     "royal_mana_potion": 1
+    }
+   },
+   "offer": [
+    "It has the king's own seal. It's for a guard at a gate that no longer has a kingdom behind it. Nobody ever told him that he could go home."
+   ],
+   "progress": "They live in the Forgotten Crownlands. The way is marked on your map.",
+   "complete": [
+    "I had to look away when I read your report. Forty years! And he stays until morning."
+   ]
+  },
+  "guild_a_lost": {
+   "name": "The Chapel's Cup",
+   "category": "Guild",
+   "contract": true,
+   "rank": "A",
+   "needs": 3,
+   "points": 22,
+   "kind": "lost",
+   "icon": [
+    7,
+    5
+   ],
+   "level": 68,
+   "land": "The Scorchlands",
+   "giver": "guild_quests",
+   "from": "Father Anselm",
+   "summary": "They took it during a prayer. I had my eyes closed. I heard everything, and I finished the prayer, because one does. Gold and blue, with one dent. The dent was me.",
+   "objectives": [
+    {
+     "type": "pick",
+     "count": 1,
+     "what": "The Chalice",
+     "label": "Find the chalice in the black ash",
+     "places": [
+      [
+       5448,
+       904
+      ]
+     ],
+     "verb": "Pick up",
+     "tall": 22,
+     "target": "guild_a_lost",
+     "icon": [
+      7,
+      5
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 3460,
+    "gold": 2040,
+    "items": {
+     "royal_health_potion": 1
+    }
+   },
+   "offer": [
+    "They took it during a prayer. I had my eyes closed. I heard everything, and I finished the prayer, because one does. Gold and blue, with one dent. The dent was me."
+   ],
+   "progress": "It must lie somewhere in the Scorchlands. The place is marked on your map.",
+   "complete": [
+    "It's back on the altar, dent and all. Father Anselm prays with one eye open now."
+   ]
+  },
+  "guild_a_patrol": {
+   "name": "Where Both Armies Lie",
+   "category": "Guild",
+   "contract": true,
+   "rank": "A",
+   "needs": 3,
+   "points": 22,
+   "kind": "patrol",
+   "icon": [
+    8,
+    5
+   ],
+   "level": 70,
+   "land": "The Forgotten Crownlands",
+   "giver": "guild_quests",
+   "from": "Captain Roderica Strand",
+   "summary": "Two battlefields and a castle. I want to know whether anything moves there which has no business moving. Write it down. If you can't write it down, come back and look at me.",
+   "objectives": [
+    {
+     "type": "visit",
+     "target": "Ancient Battlefield",
+     "count": 1,
+     "label": "Look around: Ancient Battlefield"
+    },
+    {
+     "type": "visit",
+     "target": "Demon Battlefield",
+     "count": 1,
+     "label": "Look around: Demon Battlefield"
+    },
+    {
+     "type": "visit",
+     "target": "Corrupted Castle",
+     "count": 1,
+     "label": "Look around: Corrupted Castle"
+    }
+   ],
+   "rewards": {
+    "exp": 3650,
+    "gold": 2100,
+    "items": {
+     "royal_mana_potion": 1
+    }
+   },
+   "offer": [
+    "Two battlefields and a castle. I want to know whether anything moves there which has no business moving. Write it down. If you can't write it down, come back and look at me."
+   ],
+   "progress": "The places are marked on your map. Walk there, look around, come back.",
+   "complete": [
+    "The Captain read your report twice, and then she doubled the guard on the walls. She said that it was well written."
+   ]
+  },
+  "guild_a_rescue": {
+   "name": "One Glove in the Fire",
+   "category": "Guild",
+   "contract": true,
+   "rank": "A",
+   "needs": 3,
+   "points": 31,
+   "kind": "rescue",
+   "icon": [
+    9,
+    5
+   ],
+   "level": 69,
+   "land": "The Scorchlands",
+   "giver": "guild_quests",
+   "from": "Maud Tolliver",
+   "summary": "Old Gareth paid all of his debts at the Goose last night. Every copper. Then he walked north. I don't want the money. I want him at his table, complaining about the soup.",
+   "objectives": [
+    {
+     "type": "escort",
+     "count": 1,
+     "label": "Bring Gareth Pike out of the fire",
+     "who": "home_soldier",
+     "start": "I came for my captain's medallion. I have it. I just can't get up with it.",
+     "wait": "Not so fast! I've only the one good knee, and it's the other one!",
+     "says": [
+      "He'd have done it for me. He'd have complained more.",
+      "I was faster forty years ago. Everything was. The sun, too."
+     ],
+     "ambush": [
+      {
+       "at": 0.25,
+       "foes": [
+        [
+         "infernal_knight",
+         69,
+         2
+        ]
+       ],
+       "say": "Old armour, bad manners. Watch the left one!"
+      },
+      {
+       "at": 0.65,
+       "foes": [
+        [
+         "lava_golem",
+         68,
+         1
+        ],
+        [
+         "ashen_bandit",
+         67,
+         3
+        ]
+       ],
+       "say": "More of them! Leave one for me. A small one."
+      }
+     ],
+     "target": "guild_a_rescue",
+     "path": [
+      [
+       6104,
+       904
+      ],
+      [
+       6104,
+       952
+      ],
+      [
+       6120,
+       968
+      ],
+      [
+       6120,
+       1208
+      ],
+      [
+       6024,
+       1304
+      ],
+      [
+       6040,
+       1496
+      ],
+      [
+       6056,
+       1512
+      ],
+      [
+       6152,
+       1512
+      ],
+      [
+       6120,
+       1656
+      ],
+      [
+       6120,
+       1672
+      ],
+      [
+       6104,
+       1688
+      ],
+      [
+       6104,
+       1704
+      ],
+      [
+       6088,
+       1720
+      ],
+      [
+       6104,
+       1736
+      ],
+      [
+       6120,
+       1736
+      ],
+      [
+       6136,
+       1752
+      ],
+      [
+       6136,
+       1768
+      ],
+      [
+       6152,
+       1784
+      ],
+      [
+       6184,
+       1816
+      ],
+      [
+       6184,
+       1832
+      ],
+      [
+       6184,
+       1848
+      ],
+      [
+       6184,
+       1864
+      ],
+      [
+       6200,
+       1880
+      ],
+      [
+       6200,
+       1912
+      ],
+      [
+       6200,
+       1928
+      ],
+      [
+       6184,
+       1944
+      ],
+      [
+       6104,
+       2040
+      ],
+      [
+       6088,
+       2040
+      ],
+      [
+       6072,
+       2056
+      ],
+      [
+       6056,
+       2056
+      ],
+      [
+       6072,
+       2104
+      ],
+      [
+       6120,
+       2152
+      ],
+      [
+       6168,
+       2152
+      ],
+      [
+       6216,
+       2248
+      ],
+      [
+       6216,
+       2280
+      ],
+      [
+       6200,
+       2280
+      ],
+      [
+       6184,
+       2280
+      ],
+      [
+       6168,
+       2296
+      ],
+      [
+       6152,
+       2552
+      ]
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 5330,
+    "gold": 2900,
+    "items": {
+     "royal_health_potion": 2,
+     "royal_mana_potion": 1
+    }
+   },
+   "offer": [
+    "Old Gareth paid all of his debts at the Goose last night. Every copper. Then he walked north. I don't want the money. I want him at his table, complaining about the soup."
+   ],
+   "progress": "Somebody is waiting for you in the Scorchlands. Stay close to them on the way, they stop when you stay behind.",
+   "complete": [
+    "Gareth is at his table. The soup is too salty, he says. Maud has never been so happy about anything."
+   ]
+  },
+  "guild_a_camp": {
+   "name": "Three Candles, One Skull",
+   "category": "Guild",
+   "contract": true,
+   "rank": "A",
+   "needs": 3,
+   "points": 31,
+   "kind": "camp",
+   "icon": [
+    10,
+    5
+   ],
+   "level": 71,
+   "land": "The Scorchlands",
+   "giver": "guild_quests",
+   "from": "The Grey Wanderer",
+   "summary": "They have drawn a circle, and lit three candles. When the third has burned down, something will answer. The second is low. I'd go myself, but it knows me.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "guild_a_camp",
+     "count": 11,
+     "label": "Break up the summoning"
+    }
+   ],
+   "rewards": {
+    "exp": 5620,
+    "gold": 2980,
+    "items": {
+     "royal_health_potion": 2,
+     "royal_mana_potion": 1
+    }
+   },
+   "offer": [
+    "They have drawn a circle, and lit three candles. When the third has burned down, something will answer. The second is low. I'd go myself, but it knows me."
+   ],
+   "progress": "The camp is in the Scorchlands. The place is marked on your map.",
+   "complete": [
+    "There was a feather lying on your sheet this morning. Grey. I didn't put it there. I think it means thank you."
+   ],
+   "spawns": [
+    {
+     "enemy": "infernal_knight",
+     "level": [
+      69,
+      70
+     ],
+     "rect": [
+      5230,
+      680,
+      460,
+      320
+     ],
+     "count": 7,
+     "tag": "guild_a_camp"
+    },
+    {
+     "enemy": "lava_golem",
+     "level": [
+      69,
+      70
+     ],
+     "rect": [
+      5230,
+      680,
+      460,
+      320
+     ],
+     "count": 4,
+     "tag": "guild_a_camp"
+    }
+   ]
+  },
+  "guild_a_defend": {
+   "name": "The Blue Flame",
+   "category": "Guild",
+   "contract": true,
+   "rank": "A",
+   "needs": 3,
+   "points": 31,
+   "kind": "defend",
+   "icon": [
+    11,
+    5
+   ],
+   "level": 72,
+   "land": "The Forgotten Crownlands",
+   "giver": "guild_quests",
+   "from": "A Pale Voice",
+   "summary": "This sheet was wet, and nobody brought it. It says: they come for the flame tonight. I have no hands any more to shield it. You have two.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "guild_a_defend",
+     "count": 11,
+     "label": "Guard the old altar"
+    }
+   ],
+   "rewards": {
+    "exp": 5770,
+    "gold": 3020,
+    "items": {
+     "royal_health_potion": 2,
+     "royal_mana_potion": 1
+    }
+   },
+   "offer": [
+    "This sheet was wet, and nobody brought it. It says: they come for the flame tonight. I have no hands any more to shield it. You have two."
+   ],
+   "progress": "They come through the Forgotten Crownlands. The place is marked on your map.",
+   "complete": [
+    "I don't know whom to send the bill to. But there's gold on my desk, very old, and it's cold as snow. So. Here is your pay."
+   ],
+   "spawns": [
+    {
+     "enemy": "corrupted_knight",
+     "level": [
+      72,
+      73
+     ],
+     "rect": [
+      9760,
+      7400,
+      480,
+      320
+     ],
+     "count": 8,
+     "tag": "guild_a_defend"
+    },
+    {
+     "enemy": "ancient_guardian",
+     "level": [
+      72,
+      73
+     ],
+     "rect": [
+      9760,
+      7400,
+      480,
+      320
+     ],
+     "count": 3,
+     "tag": "guild_a_defend"
+    }
+   ]
+  },
+  "guild_s_hunt_1": {
+   "name": "It Has Too Many Eyes",
+   "category": "Guild",
+   "contract": true,
+   "rank": "S",
+   "needs": 4,
+   "points": 30,
+   "kind": "hunt",
+   "icon": [
+    0,
+    6
+   ],
+   "level": 74,
+   "land": "The Forgotten Crownlands",
+   "giver": "guild_quests",
+   "from": "The Last Sentry",
+   "summary": "I've counted the eyes from up here. Eight beasts, sixty-one eyes. One of them winked. I don't like it when it winks.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "abyssal_beast",
+     "count": 8,
+     "label": "Defeat Abyssal Beasts"
+    }
+   ],
+   "rewards": {
+    "exp": 4050,
+    "gold": 2960,
+    "items": {
+     "royal_mana_potion": 1
+    }
+   },
+   "offer": [
+    "I've counted the eyes from up here. Eight beasts, sixty-one eyes. One of them winked. I don't like it when it winks."
+   ],
+   "progress": "They live in the Forgotten Crownlands. The place is marked on your map.",
+   "complete": [
+    "The Last Sentry counts again. No eyes. He says that the night has become almost boring, and that it's wonderful."
+   ]
+  },
+  "guild_s_hunt_2": {
+   "name": "The Hoods Without Faces",
+   "category": "Guild",
+   "contract": true,
+   "rank": "S",
+   "needs": 4,
+   "points": 30,
+   "kind": "hunt",
+   "icon": [
+    1,
+    6
+   ],
+   "level": 79,
+   "land": "The Forgotten Crownlands",
+   "giver": "guild_quests",
+   "from": "King Edric",
+   "summary": "They still carry out the sentences of a king who has been dead for three hundred years. Some of the names on their list are living people. Mine is among them. So is yours.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "royal_executioner",
+     "count": 8,
+     "label": "Defeat Royal Executioners"
+    }
+   ],
+   "rewards": {
+    "exp": 4580,
+    "gold": 3160,
+    "items": {
+     "royal_health_potion": 1
+    }
+   },
+   "offer": [
+    "They still carry out the sentences of a king who has been dead for three hundred years. Some of the names on their list are living people. Mine is among them. So is yours."
+   ],
+   "progress": "They live in the Forgotten Crownlands. The place is marked on your map.",
+   "complete": [
+    "The king was here himself, without his crown, and burnt the list in my fireplace. He said nothing. He put another log on."
+   ]
+  },
+  "guild_s_great": {
+   "name": "The Beast Beneath the Crown",
+   "category": "Guild",
+   "contract": true,
+   "rank": "S",
+   "needs": 4,
+   "points": 42,
+   "kind": "great",
+   "icon": [
+    2,
+    6
+   ],
+   "level": 80,
+   "land": "The Forgotten Crownlands",
+   "giver": "guild_quests",
+   "from": "Marshal Bronwen Ashdown",
+   "summary": "In thirty years I've pinned up only three sheets with this name on it. The others came back empty. The sheets, I mean. Nightmaw. If you don't want to, then nobody will say a word. I least of all.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "guild_s_great",
+     "count": 1,
+     "label": "Defeat Nightmaw"
+    }
+   ],
+   "rewards": {
+    "exp": 7030,
+    "gold": 4480,
+    "items": {
+     "royal_health_potion": 2,
+     "royal_mana_potion": 1
+    }
+   },
+   "offer": [
+    "In thirty years I've pinned up only three sheets with this name on it. The others came back empty. The sheets, I mean. Nightmaw. If you don't want to, then nobody will say a word. I least of all."
+   ],
+   "progress": "It was last seen in the Forgotten Crownlands. The place is marked on your map. Take potions with you.",
+   "complete": [
+    "The Marshal has taken the old three sheets out of her drawer, and laid yours on top. Then she closed the drawer, and went out for a walk."
+   ],
+   "spawns": [
+    {
+     "enemy": "abyssal_beast",
+     "name": "Nightmaw",
+     "level": [
+      80,
+      80
+     ],
+     "rect": [
+      9660,
+      8800,
+      440,
+      300
+     ],
+     "count": 1,
+     "scale": 1.8,
+     "hp": 3.0,
+     "attack": 1.25,
+     "exp": 3.0,
+     "unique": true,
+     "tint": [
+      0.75,
+      0.6,
+      1.0
+     ],
+     "tag": "guild_s_great"
+    }
+   ],
+   "great": true
+  },
+  "guild_s_gather_1": {
+   "name": "A Cloak for the Dark",
+   "category": "Guild",
+   "contract": true,
+   "rank": "S",
+   "needs": 4,
+   "points": 30,
+   "kind": "gather",
+   "icon": [
+    3,
+    6
+   ],
+   "level": 75,
+   "land": "The Forgotten Crownlands",
+   "giver": "guild_quests",
+   "from": "Serafin Duvall",
+   "summary": "It drinks the light, and moves by itself. It has never been cut to a sleeve! Five hides. If one of them bites, bring that one first.",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "abyssal_hide",
+     "count": 5,
+     "label": "Bring Abyssal Hides"
+    }
+   ],
+   "rewards": {
+    "exp": 4150,
+    "gold": 3000,
+    "items": {
+     "royal_health_potion": 1
+    }
+   },
+   "offer": [
+    "It drinks the light, and moves by itself. It has never been cut to a sleeve! Five hides. If one of them bites, bring that one first."
+   ],
+   "progress": "Look for them in the Forgotten Crownlands. The place is marked on your map.",
+   "complete": [
+    "Serafin has finished it. The cloak has left the shop twice on its own. He's thrilled."
+   ],
+   "consume": true
+  },
+  "guild_s_gather_2": {
+   "name": "What Champions Leave Behind",
+   "category": "Guild",
+   "contract": true,
+   "rank": "S",
+   "needs": 4,
+   "points": 30,
+   "kind": "gather",
+   "icon": [
+    4,
+    6
+   ],
+   "level": 77,
+   "land": "The Forgotten Crownlands",
+   "giver": "guild_quests",
+   "from": "Ser Isolde of the Royal Guard",
+   "summary": "Each of them was the best that there was, and each went alone. Bring back something of five of them. We'll hang it in the hall. And under it, we'll write that nobody should go alone.",
+   "objectives": [
+    {
+     "type": "gather",
+     "target": "champions_relic",
+     "count": 5,
+     "label": "Bring Champion's Relics"
+    }
+   ],
+   "rewards": {
+    "exp": 4360,
+    "gold": 3080,
+    "items": {
+     "royal_mana_potion": 1
+    }
+   },
+   "offer": [
+    "Each of them was the best that there was, and each went alone. Bring back something of five of them. We'll hang it in the hall. And under it, we'll write that nobody should go alone."
+   ],
+   "progress": "Look for them in the Forgotten Crownlands. The place is marked on your map.",
+   "complete": [
+    "They hang in the hall now. Isolde asked me what your place should look like. I said: empty, for a very long time."
+   ],
+   "consume": true
+  },
+  "guild_s_deliver_1": {
+   "name": "Do Not Listen to It",
+   "category": "Guild",
+   "contract": true,
+   "rank": "S",
+   "needs": 4,
+   "points": 30,
+   "kind": "deliver",
+   "icon": [
+    5,
+    6
+   ],
+   "level": 76,
+   "land": "The Forgotten Crownlands",
+   "giver": "guild_quests",
+   "from": "The Royal Vault",
+   "summary": "It must go back to where it was stolen. The chains stay on. It will talk to you. It'll know your name. Do not answer, not even politely.",
+   "objectives": [
+    {
+     "type": "talk",
+     "target": "crown_ghost",
+     "count": 1,
+     "label": "Bring the idol to the Pale Voice",
+     "text": [
+      "So it's back. I had it carried away, when I still had a voice that people obeyed.",
+      "It has spoken to you, on the way. I see it. What it promised was a lie. The best one I've ever heard, but a lie. Put it down here. There. Now it's quiet."
+     ]
+    },
+    {
+     "type": "kill",
+     "target": "fallen_champion",
+     "count": 3,
+     "label": "Defeat Fallen Champions on the way"
+    }
+   ],
+   "rewards": {
+    "exp": 4260,
+    "gold": 3040,
+    "items": {
+     "royal_health_potion": 1
+    }
+   },
+   "offer": [
+    "It must go back to where it was stolen. The chains stay on. It will talk to you. It'll know your name. Do not answer, not even politely."
+   ],
+   "progress": "They live in the Forgotten Crownlands. The way is marked on your map.",
+   "complete": [
+    "You're back. Did it talk? No, don't tell me. It talked to me too, through the box. Only one night. I've put the kettle on."
+   ]
+  },
+  "guild_s_deliver_2": {
+   "name": "Something Inside Is Knocking",
+   "category": "Guild",
+   "contract": true,
+   "rank": "S",
+   "needs": 4,
+   "points": 30,
+   "kind": "deliver",
+   "icon": [
+    6,
+    6
+   ],
+   "level": 78,
+   "land": "The Scorchlands",
+   "giver": "guild_quests",
+   "from": "The Great Forge",
+   "summary": "It lay under our big furnace. We thought that it was a coal. Then it knocked. Take it to the Grey Wanderer, he'll know. Keep it warm. And hurry, it's knocking faster.",
+   "objectives": [
+    {
+     "type": "talk",
+     "target": "ash_wanderer",
+     "count": 1,
+     "label": "Bring the egg to the Grey Wanderer",
+     "text": [
+      "Ah. It's warm. And it knocks. You know what this is, and you carried it anyway, and carefully.",
+      "The last one hatched among people who were afraid. This one will hatch among ashes, with an old fool singing to it. We shall see. We shall see."
+     ]
+    },
+    {
+     "type": "kill",
+     "target": "abyssal_beast",
+     "count": 2,
+     "label": "Defeat Abyssal Beasts, they can smell it"
+    }
+   ],
+   "rewards": {
+    "exp": 4470,
+    "gold": 3120,
+    "items": {
+     "royal_mana_potion": 1
+    }
+   },
+   "offer": [
+    "It lay under our big furnace. We thought that it was a coal. Then it knocked. Take it to the Grey Wanderer, he'll know. Keep it warm. And hurry, it's knocking faster."
+   ],
+   "progress": "They live in the Scorchlands. The way is marked on your map.",
+   "complete": [
+    "A letter from the Grey Wanderer. There's a very small burnt footprint on it. Look! Look how small!"
+   ]
+  },
+  "guild_s_lost": {
+   "name": "The Sword of the First Hero",
+   "category": "Guild",
+   "contract": true,
+   "rank": "S",
+   "needs": 4,
+   "points": 30,
+   "kind": "lost",
+   "icon": [
+    7,
+    6
+   ],
+   "level": 77,
+   "land": "The Forgotten Crownlands",
+   "giver": "guild_quests",
+   "from": "Sir Eustace Pell",
+   "summary": "Everybody has pulled at it. Kings have. I have, and I had to lie down afterwards for a week. It isn't about strength, the old book says. It's about whether one gives it back.",
+   "objectives": [
+    {
+     "type": "pick",
+     "count": 1,
+     "what": "The Winged Sword",
+     "label": "Draw the winged sword out of the stone",
+     "places": [
+      [
+       10456,
+       7864
+      ]
+     ],
+     "verb": "Pick up",
+     "tall": 22,
+     "target": "guild_s_lost",
+     "icon": [
+      7,
+      6
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 4360,
+    "gold": 3080,
+    "items": {
+     "royal_health_potion": 1
+    }
+   },
+   "offer": [
+    "Everybody has pulled at it. Kings have. I have, and I had to lie down afterwards for a week. It isn't about strength, the old book says. It's about whether one gives it back."
+   ],
+   "progress": "It must lie somewhere in the Forgotten Crownlands. The place is marked on your map.",
+   "complete": [
+    "And you gave it back. You could have kept it. Sir Eustace says that he knew it all along. He has lost his bet, he bet against you."
+   ]
+  },
+  "guild_s_patrol": {
+   "name": "The Edge of the Map",
+   "category": "Guild",
+   "contract": true,
+   "rank": "S",
+   "needs": 4,
+   "points": 30,
+   "kind": "patrol",
+   "icon": [
+    8,
+    6
+   ],
+   "level": 75,
+   "land": "The Forgotten Crownlands",
+   "giver": "guild_quests",
+   "from": "Barnabus Bell",
+   "summary": "The people ask me what lies at the end of the world. I've always shouted: nothing! Now they ask me how I know. Would you go and look? I'll shout whatever you tell me.",
+   "objectives": [
+    {
+     "type": "visit",
+     "target": "Abyssal Dungeon",
+     "count": 1,
+     "label": "Look around: Abyssal Dungeon"
+    },
+    {
+     "type": "visit",
+     "target": "Corrupted Castle",
+     "count": 1,
+     "label": "Look around: Corrupted Castle"
+    },
+    {
+     "type": "visit",
+     "target": "Throne of the Forgotten King",
+     "count": 1,
+     "label": "Look around: Throne of the Forgotten King"
+    }
+   ],
+   "rewards": {
+    "exp": 4150,
+    "gold": 3000,
+    "items": {
+     "royal_mana_potion": 1
+    }
+   },
+   "offer": [
+    "The people ask me what lies at the end of the world. I've always shouted: nothing! Now they ask me how I know. Would you go and look? I'll shout whatever you tell me."
+   ],
+   "progress": "The places are marked on your map. Walk there, look around, come back.",
+   "complete": [
+    "Barnabus shouted it this morning. \"There is something, and somebody is looking after it!\" Then he pointed at our door."
+   ]
+  },
+  "guild_s_rescue": {
+   "name": "The Collector Collected",
+   "category": "Guild",
+   "contract": true,
+   "rank": "S",
+   "needs": 4,
+   "points": 42,
+   "kind": "rescue",
+   "icon": [
+    9,
+    6
+   ],
+   "level": 78,
+   "land": "The Forgotten Crownlands",
+   "giver": "guild_quests",
+   "from": "The Vance Family",
+   "summary": "Sir Eustace went to buy a painting from the Corrupted Castle. The seller was a skeleton. The ransom letter calls him \"one nobleman, some damage\". Please bring him home.",
+   "objectives": [
+    {
+     "type": "escort",
+     "count": 1,
+     "label": "Bring Sir Eustace Pell to the Old Gate",
+     "who": "noble_collector",
+     "start": "They wanted me for their collection! I ask you. As a minor piece!",
+     "wait": "I'm walking backwards, so as not to miss anything! Wait!",
+     "says": [
+      "That column is priceless. So am I. Left or right?",
+      "I didn't scream. That was an opening remark."
+     ],
+     "ambush": [
+      {
+       "at": 0.35,
+       "foes": [
+        [
+         "corrupted_knight",
+         75,
+         3
+        ]
+       ],
+       "say": "Those are the ones who put a label on me!"
+      },
+      {
+       "at": 0.7,
+       "foes": [
+        [
+         "fallen_champion",
+         78,
+         2
+        ]
+       ],
+       "say": "Mind the armour, it's original!"
+      }
+     ],
+     "target": "guild_s_rescue",
+     "path": [
+      [
+       11256,
+       7752
+      ],
+      [
+       11208,
+       7752
+      ],
+      [
+       11192,
+       7736
+      ],
+      [
+       11176,
+       7736
+      ],
+      [
+       11160,
+       7736
+      ],
+      [
+       11144,
+       7736
+      ],
+      [
+       11128,
+       7720
+      ],
+      [
+       11016,
+       7560
+      ],
+      [
+       10904,
+       7448
+      ],
+      [
+       10936,
+       7352
+      ],
+      [
+       10952,
+       7336
+      ]
+     ]
+    }
+   ],
+   "rewards": {
+    "exp": 6700,
+    "gold": 4370,
+    "items": {
+     "royal_health_potion": 2,
+     "royal_mana_potion": 1
+    }
+   },
+   "offer": [
+    "Sir Eustace went to buy a painting from the Corrupted Castle. The seller was a skeleton. The ransom letter calls him \"one nobleman, some damage\". Please bring him home."
+   ],
+   "progress": "Somebody is waiting for you in the Forgotten Crownlands. Stay close to them on the way, they stop when you stay behind.",
+   "complete": [
+    "Sir Eustace kept the label. It says \"one nobleman, some damage\". He wears it on his good coat."
+   ]
+  },
+  "guild_s_camp": {
+   "name": "The Tear in the Air",
+   "category": "Guild",
+   "contract": true,
+   "rank": "S",
+   "needs": 4,
+   "points": 42,
+   "kind": "camp",
+   "icon": [
+    10,
+    6
+   ],
+   "level": 79,
+   "land": "The Forgotten Crownlands",
+   "giver": "guild_quests",
+   "from": "Professor Ignatia Voss",
+   "summary": "There's a tear in the sky, south of the dungeon. It's the size of a door, and somebody's using it. I can calculate how to close it. I can't calculate how to do it alive. That is your part.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "guild_s_camp",
+     "count": 12,
+     "label": "Drive them back into the rift"
+    }
+   ],
+   "rewards": {
+    "exp": 6860,
+    "gold": 4420,
+    "items": {
+     "royal_health_potion": 2,
+     "royal_mana_potion": 1
+    }
+   },
+   "offer": [
+    "There's a tear in the sky, south of the dungeon. It's the size of a door, and somebody's using it. I can calculate how to close it. I can't calculate how to do it alive. That is your part."
+   ],
+   "progress": "The camp is in the Forgotten Crownlands. The place is marked on your map.",
+   "complete": [
+    "It's shut. The Professor looked for the seam all night. She says that you can only see it if you know that something was there."
+   ],
+   "spawns": [
+    {
+     "enemy": "abyssal_beast",
+     "level": [
+      77,
+      78
+     ],
+     "rect": [
+      8680,
+      8380,
+      480,
+      300
+     ],
+     "count": 8,
+     "tag": "guild_s_camp"
+    },
+    {
+     "enemy": "fallen_champion",
+     "level": [
+      78,
+      79
+     ],
+     "rect": [
+      8680,
+      8380,
+      480,
+      300
+     ],
+     "count": 4,
+     "tag": "guild_s_camp"
+    }
+   ]
+  },
+  "guild_s_defend": {
+   "name": "The Gate of Light",
+   "category": "Guild",
+   "contract": true,
+   "rank": "S",
+   "needs": 4,
+   "points": 42,
+   "kind": "defend",
+   "icon": [
+    11,
+    6
+   ],
+   "level": 80,
+   "land": "The Forgotten Crownlands",
+   "giver": "guild_quests",
+   "from": "Everybody in Valedorn",
+   "summary": "This sheet has no client. It has signatures. Hundreds. The baker, the guards, the children, the king. It says only: they are coming, and we would like to still be here tomorrow.",
+   "objectives": [
+    {
+     "type": "kill",
+     "target": "guild_s_defend",
+     "count": 12,
+     "label": "Hold the gate of light"
+    }
+   ],
+   "rewards": {
+    "exp": 7030,
+    "gold": 4480,
+    "items": {
+     "royal_health_potion": 2,
+     "royal_mana_potion": 1
+    }
+   },
+   "offer": [
+    "This sheet has no client. It has signatures. Hundreds. The baker, the guards, the children, the king. It says only: they are coming, and we would like to still be here tomorrow."
+   ],
+   "progress": "They come through the Forgotten Crownlands. The place is marked on your map.",
+   "complete": [
+    "It's tomorrow. The baker is baking. Somebody is singing in the street, and it's awful. Thank you. Thank you!"
+   ],
+   "spawns": [
+    {
+     "enemy": "fallen_champion",
+     "level": [
+      79,
+      80
+     ],
+     "rect": [
+      10220,
+      7730,
+      440,
+      300
+     ],
+     "count": 6,
+     "tag": "guild_s_defend"
+    },
+    {
+     "enemy": "royal_executioner",
+     "level": [
+      79,
+      80
+     ],
+     "rect": [
+      10220,
+      7730,
+      440,
+      300
+     ],
+     "count": 4,
+     "tag": "guild_s_defend"
+    },
+    {
+     "enemy": "abyssal_beast",
+     "level": [
+      78,
+      79
+     ],
+     "rect": [
+      10220,
+      7730,
+      440,
+      300
+     ],
+     "count": 2,
+     "tag": "guild_s_defend"
+    }
+   ]
+  }
+ }
+}

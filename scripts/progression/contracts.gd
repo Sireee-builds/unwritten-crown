@@ -1,68 +1,132 @@
 class_name Contracts
 extends RefCounted
-## The hunting contracts of the Adventurers Guild: three new ones each day, for the
-## hero's level. They are quests like the others, but written by dice and kept in the
-## saved game (QuestManager.contracts). One already taken stays until it is done.
+## The board of the Adventurers Guild: quests of seven ranks, F (the easiest) to S, written
+## by tools/guild_quests.py. Three new sheets for each rank hang there every morning and a
+## fourth at noon; within three days each of a rank's twelve has had its turn, and then they
+## come again. The board of today and the quests under way are kept in the saved game
+## (QuestManager.contracts: quest -> {"by": the guild member who took it}).
+## The trial for a rank hangs beside them, written here.
 
 const OPENS := &"k02_a_name_in_the_guild_book"
-const MASTER := "guild_master"
-const A_DAY := 3
-const MANY := {"light": Vector2i(8, 12), "normal": Vector2i(6, 9), "strong": Vector2i(4, 6), "caster": Vector2i(5, 7), "elite": Vector2i(1, 1)}
-const ASKED := [
-	"%s again. The people out there have stopped going to their own fields. See to it.",
-	"Somebody has pinned three complaints about %s to my door. Three! With a knife. Make them stop.",
-	"The merchants pay well to get rid of the %s. I take a tenth for the ale.",
-	"This one is simple. %s, far too many of them. Come back in one piece.",
-	"Two of ours went out for the %s and came back without their boots. Your turn.",
-]
-const ASKED_GREAT := [
-	"This is not one for beginners. %s has been seen again. Take potions. Then take more potions.",
-	"Big game today: %s. If you hear it before you see it, you are standing too close.",
-]
-const DONE := [
-	"Good, clean work. I have put a tick in the book. The tick at least stays where I write it.",
-	"All of them? I had a bet that you would forget to count. Here is your pay.",
-	"The road is quieter already. Here. And eat something, you look like a candle.",
-	"Done before supper. The others will hate you. Well earned.",
-]
+const MASTER := "guild_quests"  # Elspeth Marlow, for quests and ranks
+const RANKS := ["F", "E", "D", "C", "B", "A", "S"]
+const LEVELS := {"F": [30, 36], "E": [37, 43], "D": [44, 50], "C": [51, 57], "B": [58, 64], "A": [65, 72], "S": [73, 80]}
+const COLORS := {"F": Color("a9a79f"), "E": Color("9fc08a"), "D": Color("6fb7c9"), "C": Color("7f9be8"), "B": Color("b58be6"), "A": Color("e6a14f"), "S": Color("e8665c")}
+const KINDS := {"hunt": "Hunt", "great": "Great hunt", "gather": "Gather", "deliver": "Deliver", "lost": "Lost item", "patrol": "Patrol", "rescue": "Rescue", "camp": "Clear a camp", "defend": "Defend"}
+const MARKS := ["open", "taken", "done", "trial"]  # the last row of the picture
+const PATH := "res://data/quests/guild_quests.json"
+const ICONS := "res://assets/ui/guild/quests.png"
+const ICON := 96.0
+const NOON := 12 * 60
+const FREE := 2  # of each rank are always left for the hero
+
+static var _sheets := {}
+static var _paid_for := -1  # the hero's rank they were written for
 
 
 static func are_open() -> bool:
 	return QuestManager.state(OPENS) == QuestManager.State.COMPLETED
 
 
+## The board changes twice a day.
+static func _turn() -> int:
+	return TimeManager.day * 2 + int(TimeManager.minute_of_day >= NOON)
+
+
 static func is_due() -> bool:
-	return are_open() and (QuestManager.contract_day != TimeManager.day or GuildRank.trial() > 0 and not QuestManager.contracts.has(_trial_id()))
+	return are_open() and (QuestManager.contract_day != _turn() or GuildRank.trial() > 0 and not QuestManager.contracts.has(_trial_id()))
 
 
-## New ones for today. Those under way stay.
+## The sheets of today. Those under way stay, whatever day it is.
 static func renew() -> void:
 	if GuildRank.trial() > 0 and not QuestManager.contracts.has(_trial_id()):
 		QuestManager.contracts[_trial_id()] = _write_trial(GuildRank.trial())
-	if QuestManager.contract_day == TimeManager.day:
+	if QuestManager.contract_day == _turn():
 		return
-	QuestManager.drop_contracts()
-	QuestManager.contract_day = TimeManager.day
+	if QuestManager.contract_day / 2 != TimeManager.day:
+		QuestManager.drop_contracts()
+	QuestManager.contract_day = _turn()
+	for rank: String in RANKS:
+		for id in today(rank):
+			if not QuestManager.contracts.has(id):
+				QuestManager.contracts[id] = {}
+
+
+## What hangs on the board for a rank now.
+static func today(rank: String) -> Array:
+	return of_day(rank, TimeManager.day).slice(0, 4 if TimeManager.minute_of_day >= NOON else 3)
+
+
+static func of_day(rank: String, day: int) -> Array:
+	var all := all_of(rank)
 	var dice := RandomNumberGenerator.new()
-	dice.seed = hash("contracts %d %s" % [TimeManager.day, GameManager.character.get("name", "")])
-	var taken := QuestManager.contracts.values().map(func(d: Dictionary) -> String: return d.objectives[0].target)
-	var level := Progression.level()
-	var usual := _who(level, taken, false)
-	for i in A_DAY:
-		var great := _who(level, taken, true) if i == A_DAY - 1 and dice.randf() < 0.4 else []
-		var from := great if not great.is_empty() else usual
-		if from.is_empty():
-			return
-		var id: String = from[dice.randi() % from.size()]
-		usual.erase(id)
-		QuestManager.contracts["contract_%d_%d" % [TimeManager.day, i + 1]] = _write(id, level, dice)
+	dice.seed = hash("board %s %d %s" % [rank, day / 3, GameManager.character.get("name", "")])
+	for i in range(all.size() - 1, 0, -1):
+		var k := dice.randi_range(0, i)
+		var kept: String = all[i]
+		all[i] = all[k]
+		all[k] = kept
+	return all.slice(day % 3 * 4, day % 3 * 4 + 4)
 
 
+static func all_of(rank: String) -> Array:
+	var book: Dictionary = GameData.load_json(PATH).quests
+	return book.keys().filter(func(id: String) -> bool: return book[id].rank == rank)
+
+
+## A quest of the guild as a definition like all others, with today's pay.
+static func sheet(id: String) -> Dictionary:
+	if GuildRank.rank() != _paid_for:
+		_paid_for = GuildRank.rank()
+		_sheets.clear()
+	if not _sheets.has(id):
+		var def: Dictionary = GameData.load_json(PATH).quests.get(id, {}).duplicate(true)
+		if not def.is_empty():
+			def.rewards.gold = roundi(float(def.rewards.gold) * (1.0 + GuildRank.PAY * maxi(0, GuildRank.rank() - 1)))
+		_sheets[id] = def
+	return _sheets[id]
+
+
+# --- the others in the guild ------------------------------------------------------
+## Who has taken it from the board, "" for nobody (or the hero).
+static func taken_by(id: String) -> String:
+	return str(QuestManager.contracts.get(id, {}).get("by", ""))
+
+
+## What somebody of the guild may take: enough always stays for the hero.
+static func left_for_others(rank: String) -> Array:
+	var free := today(rank).filter(func(id: String) -> bool: return QuestManager.state(StringName(id)) == QuestManager.State.INACTIVE and QuestManager.contracts.has(id) and taken_by(id) == "")
+	return free if free.size() > FREE else []
+
+
+static func take(id: String, who: String) -> void:
+	QuestManager.contracts[id] = {"by": who}
+
+
+# --- pictures ---------------------------------------------------------------------
+static func picture(at: Array) -> AtlasTexture:
+	var t := AtlasTexture.new()
+	t.atlas = load(ICONS)
+	t.region = Rect2(float(at[0]) * ICON, float(at[1]) * ICON, ICON, ICON)
+	t.filter_clip = true
+	return t
+
+
+static func icon(id: StringName) -> Texture2D:
+	var def := QuestManager.definition(id)
+	return picture(def.icon) if def.has("icon") else mark("trial")
+
+
+static func mark(which: String) -> Texture2D:
+	return picture([MARKS.find(which), RANKS.size()])
+
+
+# --- the trials -------------------------------------------------------------------
 static func _trial_id() -> String:
 	return "trial_%s" % str(GuildRank.RANKS[GuildRank.trial()][0]).to_lower()
 
 
-## The trial for a rank: one or two great ones near the hero's level, alone.
+## One or two great ones near the hero's level, alone.
 static func _write_trial(to: int) -> Dictionary:
 	var level := Progression.level()
 	var great := []
@@ -78,44 +142,6 @@ static func _write_trial(to: int) -> Dictionary:
 		"summary": "Whoever wants to be %s in the Adventurers Guild shows that they can stand alone. This sheet stays on the board until it is done." % rank,
 		"objectives": great.map(func(id: String) -> Dictionary: return {"type": "kill", "target": id, "count": 1, "label": "Defeat %s" % str(GameData.enemy(id).name).replace("The ", "the ")}),
 		"rewards": {"exp": int(Progression.exp_to_next(level) * 0.25 * great.size()), "gold": level * 40 * great.size(), "items": {GateAttack.potion("health"): 3, GateAttack.potion("mana"): 3}},
-		"offer": ["You want %s? Then it is %s, and nobody goes with you. I will know. I always know." % [rank.to_lower(), names]],
+		"offer": ["So you want to be %s. Then it's %s, and nobody goes with you. The Marshal always knows if somebody did. I don't know how. She just does." % [rank.to_lower(), names]],
 		"progress": "The place is marked on your map. Take your time. The badge does not rust.",
-		"complete": ["Alone, then. I believe you, because the one who followed you says so too. Give me your badge. No, the old one. Here is the %s one." % rank.to_lower()]}
-
-
-## Whose hunting suits this level: the nearest six kinds.
-static func _who(level: int, taken: Array, great: bool) -> Array:
-	var out := []
-	for z: Dictionary in GameData.load_json("res://data/maps/kingdom_foes.json").zones:
-		var kind := GameData.enemy(z.enemy)
-		if z.enemy in out or z.enemy in taken or z.get("night", false) or kind.kind == "boss" or (kind.kind == "elite") != great:
-			continue
-		if int(kind.level[0]) <= level + (0 if great else 3) and (not great or int(kind.level[0]) >= level - 12):
-			out.append(z.enemy)
-	var off := func(id: String) -> int:
-		var l: Array = GameData.enemy(id).level
-		return maxi(0, maxi(int(l[0]) - level, level - int(l[1])))
-	out.sort_custom(func(a: String, b: String) -> bool: return [off.call(a), a] < [off.call(b), b])
-	return out.slice(0, 6)
-
-
-static func plural(name: String) -> String:
-	return name.trim_suffix("f") + "ves" if name.ends_with("olf") else name + "es" if name.ends_with("ch") else name + "s"
-
-
-static func _write(id: String, hero: int, dice: RandomNumberGenerator) -> Dictionary:
-	var kind := GameData.enemy(id)
-	var great: bool = kind.kind == "elite"
-	var level := clampi(hero, int(kind.level[0]), int(kind.level[1]))
-	var span: Vector2i = MANY[kind.kind]
-	var count := dice.randi_range(span.x, span.y)
-	var who: String = kind.name if great else plural(kind.name)
-	var said: String = (ASKED_GREAT if great else ASKED)[dice.randi() % (ASKED_GREAT if great else ASKED).size()] % who
-	var land: String = kind.land
-	return {"name": "Contract: %s" % who, "category": "Guild", "contract": true, "great": great, "level": level, "land": land, "giver": MASTER,
-		"summary": "A hunting contract of the Adventurers Guild. Tomorrow another one hangs in its place, but once you take it, it is yours until it is done.",
-		"objectives": [{"type": "kill", "target": id, "count": count, "label": "Defeat %s" % who}],
-		"rewards": {"exp": int(Progression.exp_to_next(level) * (0.22 if great else 0.15)), "gold": roundi(level * (30 if great else 18) * (1.0 + GuildRank.PAY * maxi(0, GuildRank.rank() - 1))),
-			"items": {GateAttack.potion("health" if dice.randf() < 0.5 else "mana"): 2 if great else 1}},
-		"offer": [said], "progress": "They live in %s. The place is marked on your map." % land.replace("The ", "the ") if not great else "It was last seen in %s. The place is marked on your map." % land.replace("The ", "the "),
-		"complete": [DONE[dice.randi() % DONE.size()]]}
+		"complete": ["Alone! The Marshal has nodded. She doesn't nod often. Give me your badge, please. No, the old one. Here is the %s one. I've polished it. Twice." % rank.to_lower()]}

@@ -45,7 +45,7 @@ func _in_tab(which: int) -> Array[StringName]:
 		0:
 			return QuestManager.ids_in_state(QuestManager.State.ACTIVE)
 		1:
-			return QuestManager.open_contracts() + QuestManager.upcoming()
+			return QuestManager.open_contracts().filter(func(id: StringName) -> bool: return QuestManager.is_available(id)) + QuestManager.upcoming()
 	return QuestManager.ids_in_state(QuestManager.State.COMPLETED)
 
 
@@ -96,7 +96,7 @@ func _rebuild() -> void:
 	var group := ""
 	for id in ids:
 		if tab == 1:
-			var part := "The guild's contracts" if QuestManager.contracts.has(String(id)) else "Ready to start" if QuestManager.is_available(id) else "Valedorn: %s" % QuestManager.definition(id).land if QuestManager.definition(id).has("land") else "Later"
+			var part := "On the guild's board" if QuestManager.contracts.has(String(id)) else "Ready to start" if QuestManager.is_available(id) else "Valedorn: %s" % QuestManager.definition(id).land if QuestManager.definition(id).has("land") else "Later"
 			if part != group:
 				group = part
 				var heading := UIBuild.label(part, &"GoldLabel")
@@ -169,6 +169,8 @@ func _words(box: VBoxContainer, id: StringName, giver: String) -> void:
 	if QuestManager.state(id) == QuestManager.State.ACTIVE and not QuestManager.is_ready(id):
 		box.add_child(UIBuild.label("Where to go", &"GoldLabel"))
 		said = [def.get("progress", "")]
+	elif def.has("rank") and QuestManager.state(id) != QuestManager.State.COMPLETED:
+		return  # the sheet says it all
 	elif not said.is_empty():
 		box.add_child(UIBuild.label("What %s said" % giver if QuestManager.state(id) != QuestManager.State.INACTIVE else "Word from %s" % giver, &"GoldLabel"))
 		said = said.slice(0, 1)
@@ -239,7 +241,7 @@ func _detail(box: VBoxContainer, id: StringName) -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 14)
 	box.add_child(head)
-	var face := _face_of(str(def.get("giver", "")))
+	var face: Control = GuildBoard._picture(Contracts.icon(id), 84) if def.has("contract") else _face_of(str(def.get("giver", "")))
 	if face != null:
 		head.add_child(face)
 	var names := VBoxContainer.new()
@@ -248,7 +250,7 @@ func _detail(box: VBoxContainer, id: StringName) -> void:
 	names.add_theme_constant_override("separation", 0)
 	head.add_child(names)
 	names.add_child(UIBuild.label(str(def.get("name", id)), &"HeadingLabel", true))
-	names.add_child(UIBuild.label("%s quest  ·  level %d  ·  from %s" % [def.get("category", ""), QuestManager.level_of(id), from], &"MutedLabel"))
+	names.add_child(UIBuild.label("%s quest%s  ·  level %d  ·  from %s" % [def.get("category", ""), "  ·  rank %s" % def.rank if def.has("rank") else "", QuestManager.level_of(id), from], &"MutedLabel"))
 	var hidden := QuestManager.is_secret(id)
 	box.add_child(UIBuild.label(str(def.hint if hidden else def.get("summary", "")), &"", true))
 	if hidden:
@@ -289,7 +291,7 @@ func _detail(box: VBoxContainer, id: StringName) -> void:
 	_words(box, id, giver)
 	if QuestManager.state(id) == QuestManager.State.INACTIVE:
 		var need := QuestManager.missing(id)
-		box.add_child(UIBuild.label(need if need != "" else "Speak with %s to take it on." % giver, &"GoldLabel", true))
+		box.add_child(UIBuild.label(need if need != "" else "Take it from the board in the guild, or speak with %s." % giver if def.has("contract") else "Speak with %s to take it on." % giver, &"GoldLabel", true))
 		if need == "":
 			_foot.add_child(_walk_button(id))
 		return

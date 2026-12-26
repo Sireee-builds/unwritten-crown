@@ -267,8 +267,11 @@ func same_part(a: Citizen, b: Citizen) -> bool:
 func _physics_process(delta: float) -> void:
 	_see_folk()
 	if Contracts.is_due():
+		var trial := GuildRank.trial() > 0 and not QuestManager.contracts.has(Contracts._trial_id())
+		var morning: bool = QuestManager.contract_day / 2 != TimeManager.day
 		Contracts.renew()
-		hud.show_area("The Adventurers Guild", "New contracts hang on its board." if GuildRank.trial() == 0 else "The trial for %s hangs on its board." % GuildRank.RANKS[GuildRank.trial()][0], "valedorn")
+		if trial or morning:
+			hud.show_area("The Adventurers Guild", "New quests hang on its board." if not trial else "The trial for %s hangs on its board." % GuildRank.RANKS[GuildRank.trial()][0], "valedorn")
 	super(delta)
 
 

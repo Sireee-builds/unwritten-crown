@@ -10,6 +10,7 @@ var _spots := {}  # "quest/objective/place" -> QuestSpot
 var _picked := {}  # the keys of the places emptied this night
 var _night := []  # what goes away at dawn
 var _dark := false
+var _own := {}  # a quest of the guild -> the creatures that came with it
 var _open: Array[StringName] = []  # quests on offer, to tell of the new ones
 
 
@@ -19,7 +20,11 @@ func _ready() -> void:
 		_populate(id)
 		_refresh_spots())
 	QuestManager.quest_progressed.connect(func(_id: StringName) -> void: _refresh_spots())
-	QuestManager.quest_completed.connect(func(_id: StringName) -> void:
+	QuestManager.quest_completed.connect(func(id: StringName) -> void:
+		for e: Variant in _own.get(id, []):
+			if is_instance_valid(e) and e.is_alive():
+				e.fade()
+		_own.erase(id)
 		_refresh_spots()
 		_tell.call_deferred())
 	GameManager.leveled_up.connect(func(_level: int) -> void: _tell.call_deferred())
@@ -27,6 +32,9 @@ func _ready() -> void:
 	# in the order of the story, so that the latest to take a place keeps it
 	for id: String in GameData.quests():
 		if QuestManager.state(StringName(id)) in [QuestManager.State.ACTIVE, QuestManager.State.COMPLETED]:
+			_populate(StringName(id))
+	for id: String in QuestManager.contracts:
+		if QuestManager.state(StringName(id)) == QuestManager.State.ACTIVE:
 			_populate(StringName(id))
 	_refresh_spots()
 	_open = _offers()
@@ -64,6 +72,9 @@ func _populate(id: StringName, only_night := false) -> void:
 	var def := QuestManager.definition(id)
 	if not here(def):
 		return
+	if def.has("contract"):
+		_send_out(id, def)
+		return
 	for s: Dictionary in def.get("spawns", []):
 		var by_night: bool = s.get("night", false)
 		if (by_night and not _dark) or (only_night and not by_night):
@@ -80,6 +91,22 @@ func _populate(id: StringName, only_night := false) -> void:
 			var e: Enemy = world.spawn_enemy(s.enemy, lvl, world.random_point_in(rect), rect, s)
 			if by_night:
 				_night.append(e)
+
+
+## The creatures of a guild quest come once, as many as are still to be beaten.
+func _send_out(id: StringName, def: Dictionary) -> void:
+	var left := 0
+	for i in def.objectives.size():
+		if str(def.objectives[i].target) == String(id):
+			left = int(def.objectives[i].count) - int(QuestManager.progress(id)[i])
+	_own[id] = []
+	for s: Dictionary in def.get("spawns", []):
+		var rect := _rect(s.rect)
+		for i in mini(int(s.count), left):
+			var e: Enemy = world.spawn_enemy(s.enemy, randi_range(int(s.level[0]), int(s.level[1])), world.random_point_in(rect), rect, s)
+			e.respawns = false
+			_own[id].append(e)
+			left -= 1
 
 
 func _beaten(id: StringName, tag: String) -> bool:
@@ -201,7 +228,14 @@ class QuestSpot:
 			_high = -20.0
 			_mark.scale *= 0.6
 			var picture := str(goal.get("picture", "res://assets/environments/greenfield/props/herb.png"))
-			if picture != "":  # else it is there already, or cannot be seen
+			if goal.has("icon"):  # what somebody has lost
+				var thing := Sprite2D.new()
+				thing.texture = Contracts.picture(goal.icon)
+				thing.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+				thing.scale = Vector2.ONE * float(goal.tall) / Contracts.ICON
+				thing.position.y = -float(goal.tall) * 0.35
+				add_child(thing)
+			elif picture != "":  # else it is there already, or cannot be seen
 				var flower := Sprite2D.new()
 				flower.texture = load(picture)
 				flower.offset.y = -flower.texture.get_height() / 2.0 + 8.0

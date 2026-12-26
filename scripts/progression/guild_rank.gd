@@ -8,8 +8,8 @@ extends RefCounted
 ## The name, the points, and what is added to health, mana, attack and defence.
 const RANKS := [["", 0, 0.0], ["Iron", 0, 0.02], ["Bronze", 100, 0.04], ["Silver", 300, 0.07], ["Gold", 700, 0.10]]
 const BADGES := ["", "guild_1_iron", "guild_2_bronze", "guild_3_silver", "guild_4_gold"]
-const CONTRACT := 10
-const GREAT := 15  # more, if it was a great one
+const CONTRACT := 10  # those from before there were ranks of quests; now each has its own
+const GREAT := 15
 const GATE := 15
 const ALL_STANDING := 10  # more, if no guard fell
 const PAY := 0.1  # more gold for a contract, for each rank above iron
@@ -19,7 +19,7 @@ const STRONGER := ["hp", "mp", "attack", "magic_attack", "defense", "magic_defen
 
 static func points() -> int:
 	var am := AchievementManager
-	return am.counted("contract") * CONTRACT + am.counted("contract_great") * GREAT + am.counted("gate") * GATE + am.counted("gate_all") * ALL_STANDING
+	return (am.counted("contract") - am.counted("contract_ranked")) * CONTRACT + am.counted("contract_points") + am.counted("contract_great") * GREAT + am.counted("gate") * GATE + am.counted("gate_all") * ALL_STANDING
 
 
 static func rank() -> int:
