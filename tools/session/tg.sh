@@ -1,0 +1,2 @@
+cd /home/user/unwritten-crown; S=${S:-/tmp/uc}; G=$S/godot/Godot_v4.4.1-stable_linux.x86_64
+rm -rf $S/tn_$1; (XDG_DATA_HOME=$S/tn_$1 timeout ${T:-57} $G --headless --fixed-fps 60 --path . res://tests/test_runner.tscn -- --new --$1 2>&1 | grep -v "^WARNING: ObjectDB\|resources still in use" > $S/tg_$1.txt); grep -iE "error|fail|passed|   at:" -A1 $S/tg_$1.txt | sort | uniq -c | sort -rn | head -${2:-20}

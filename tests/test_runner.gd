@@ -3093,6 +3093,196 @@ func _test_guild_people(world: Node) -> void:
 		g._drop(id)
 		await _frames(30)
 	GuildLife.book().with = {}
+	await _test_guild_hiring(world)
+	await _test_guild_parties(world)
+
+
+func _geared(level: int) -> void:
+	while Progression.level() < level:
+		Progression.grant_exp(Progression.exp_to_next(Progression.level()))
+	for id: String in GameData.item_ids():
+		if GameData.item(id).get("type", "") == "gear":
+			InventoryManager.add_item(StringName(id))
+	TestHero.take_path("archmage")
+
+
+func _test_guild_hiring(world: Node) -> void:
+	print("Hiring")
+	var g: GuildLife = world.guild
+	var ch := GameManager.character
+	ch.erase("guild")
+	_geared(50)
+	g.parties.clear()
+	QuestManager.reset()
+	GuildRank.look()
+	ch.level = 49
+	check(GuildLife.price("garrick") == 3900 and GuildLife.price("edda") == 2100, "before level 50 the first price")
+	ch.level = 50
+	check(GuildLife.price("garrick") == 6500, "from 50 on the second")
+	ch.level = 70
+	check(GuildLife.price("garrick") == 10400 and GuildLife.price("halla") == 6000, "and from 70 on the last")
+	ch.level = 50
+	InventoryManager.gold = 6000
+	check(not g.hire("garrick") and g.refusal("garrick") == "You need 500 more gold." and InventoryManager.gold == 6000, "nobody comes for too little gold")
+	InventoryManager.gold = 30000
+	check(g.hire("garrick") and InventoryManager.gold == 23500 and "garrick" in GuildLife.hired(), "for enough they do")
+	check(g.hire("liora") and not g.hire("torren") and GuildLife.hired().size() == 2, "two, and no third")
+	# the page
+	world.hud.open_hiring()
+	check(world.hud.is_modal() and world.hud._hiring.find_child("Home", true, false) != null, "Ravenna's page shows who is with the hero")
+	for id: String in GuildLife.people():
+		world.hud._hiring.selected = id
+		world.hud._hiring.rebuild()
+		await get_tree().process_frame
+	check((world.hud._hiring.find_child("Recruit", true, false) as Button).disabled, "and lets nobody hire a third")
+	world.hud.close_hiring()
+	# they come along
+	g.look()
+	await _frames(20)
+	check(g.bodies.has("garrick") and g.bodies.has("liora") and g.bodies.garrick.task == Adventurer.Task.WITH, "both stand beside the hero")
+	check(world.hud._mates.any() and world.hud._mates._cards.size() == 2, "their portraits are on the screen")
+	var worst := 0.0
+	var goal: Vector2 = world.player.position + Vector2(-700, 0)
+	var way: Array = world.guide.way(world.player.position, goal)
+	for e: Node in get_tree().get_nodes_in_group("enemies"):
+		e.queue_free()
+	for step: Vector2 in way:
+		while world.player.position.distance_to(step) > 6.0:
+			world.player.position = world.player.position.move_toward(step, world.player.speed() / 60.0)
+			world.player._heading = (step - world.player.position).normalized()
+			await get_tree().physics_frame
+			for id in ["garrick", "liora"]:
+				worst = maxf(worst, g.bodies[id].position.distance_to(world.player.position))
+	await _frames(60)
+	check(worst < 180.0 and g.bodies.garrick.position.distance_to(world.player.position) < 70.0, "they keep up with the hero (at most %d behind)" % worst)
+	await world.enter("tavern", world.door_at("tavern"), false)
+	await _frames(20)
+	check(g.bodies.garrick.position.distance_to(world.player.position) < 60.0, "and follow into a house")
+	await world.leave(false)
+	await _frames(20)
+	check(g.bodies.liora.position.distance_to(world.player.position) < 70.0, "and out again")
+	# a real fight
+	for pair: Array in [[4, ["garrick", "liora"], 50], [30, ["torren", "corvin"], 50], [53, ["nyra", "halla"], 57], [80, ["kestrel", "edda"], 72]]:
+		await _fight_beside(world, pair[0], pair[1], pair[2])
+	# beaten
+	ch.guild = {"with": {"garrick": 1.0, "liora": 1.0}, "rest": {}}
+	g.look()
+	await _frames(5)
+	var a: Adventurer = g.bodies.garrick
+	a.max_hp = 100
+	a.hp = 1
+	a.take_damage(500.0, a.position + Vector2(9, 0))
+	check(not a.is_alive() and a.fig.clip == "kneel", "whoever is beaten kneels")
+	a.get_up(0.5)
+	check(a.is_alive(), "Liora can help them up")
+	a.hp = 1
+	a.take_damage(500.0, a.position + Vector2(9, 0))
+	g.bodies.liora.rests = {"second_breath": 1e9, "ultimate": 1e9}
+	await _frames(int(Adventurer.KNEELS * 60) + 10)
+	check(GuildLife.hired() == ["liora"] and GuildLife.recovers_in("garrick") > 1400 and g.refusal("garrick").begins_with("Hurt"), "without help they go home and rest for a day")
+	var kept: Dictionary = JSON.parse_string(JSON.stringify(ch.guild))
+	check(kept.with.has("liora") and kept.rest.has("garrick"), "which is kept in the save")
+	TimeManager.from_dict({"day": TimeManager.day + 2, "minute": 600})
+	check(GuildLife.recovers_in("garrick") == 0, "after that they are well again")
+	g.dismiss("liora")
+	await _frames(70)
+	check(GuildLife.hired().is_empty() and not g.bodies.has("liora") and not world.hud._mates.any(), "one can also send them home")
+
+
+## A pair and the hero (who only stands there) in the middle of monsters for up to a minute.
+func _fight_beside(world: Node, zone: int, who: Array, level: int) -> void:
+	var g: GuildLife = world.guild
+	var ch := GameManager.character
+	_geared(level)
+	ch.guild = {"with": {who[0]: 1.0, who[1]: 1.0}, "rest": {}}
+	var z: Dictionary = world.map.enemy_zones[zone]
+	var field := Rect2(z.rect[0], z.rect[1], z.rect[2], z.rect[3]).get_center()
+	world._place_player(field)
+	for id: String in g.bodies.keys():
+		g._drop(id)
+	await _frames(60)
+	for a: Adventurer in g.bodies.values():
+		a.come_along()
+	var foes := get_tree().get_nodes_in_group("enemies").filter(func(e: Enemy) -> bool: return e.is_alive() and e.position.distance_to(field) < 420.0)
+	for e: Enemy in foes:
+		e.go_for_the_hero()
+	var many := foes.size()
+	var used := {}
+	var time := 0
+	while time < 3600 and foes.any(func(e: Variant) -> bool: return is_instance_valid(e) and e.is_alive()) and not GuildLife.hired().is_empty():
+		world.player.heal(99999)
+		for a: Adventurer in g.bodies.values():
+			if a.acting != "" and a.fig.ticks() == 1:
+				used[a.who + ":" + a.acting] = int(used.get(a.who + ":" + a.acting, 0)) + (1 if a.get_meta("seen", -1) != a.next_skill or a.acting == "attack" else 0)
+				a.set_meta("seen", a.next_skill)
+		await get_tree().physics_frame
+		time += 1
+	var left := foes.filter(func(e: Variant) -> bool: return is_instance_valid(e) and e.is_alive()).size()
+	check(many > 0 and left < many, "%s and %s at level %d against %d %s: %d left after %.0f s, health %s" % [who[0], who[1], level, many, z.enemy, left, time / 60.0, who.map(func(i: String) -> int: return int(g.share_of(i) * 100) if i in GuildLife.hired() else -1)])
+	print("      ", used)
+
+
+## Those whom nobody has hired: in the hall, through the city, to a hunt and home again.
+func _test_guild_parties(world: Node) -> void:
+	print("The guild goes about its business")
+	var g: GuildLife = world.guild
+	var ch := GameManager.character
+	ch.erase("guild")
+	g.parties.clear()
+	QuestManager.reset()
+	QuestManager._states[Contracts.OPENS] = QuestManager.State.COMPLETED
+	TimeManager.from_dict({"day": 50, "minute": 9 * 60})
+	Contracts.renew()
+	await world.enter("guild", world.door_at("guild"), false)
+	await _frames(20)
+	check(g.bodies.size() >= 6 and g.bodies.values().all(func(a: Adventurer) -> bool: return a.task == Adventurer.Task.HALL and world.rooms.room("guild").has_point(a.position)), "%d of them stand in the hall" % g.bodies.size())
+	for id: String in g._spot_in:
+		g._spot_in[id] = 0.0
+	await _frames(30)
+	check(g.bodies.values().any(func(a: Adventurer) -> bool: return not a.path.is_empty()), "and walk about in it")
+	g._set_out()
+	check(g.parties.size() == 1 and g.parties[0].plan == "go", "a party sets out")
+	var p: Dictionary = g.parties[0]
+	check(p.quest != "" and Contracts.taken_by(p.quest) == p.who[0], "with a sheet from the board, which nobody else can take now")
+	g.look()
+	await _frames(240)
+	check(p.who.all(func(id: String) -> bool: return not g.bodies.has(id) or g.bodies[id].task != Adventurer.Task.HALL or not g.bodies[id].path.is_empty()), "they walk out of the door")
+	await world.leave(false)
+	await _frames(30)
+	g.parties.clear()
+	for id: String in g.bodies.keys():
+		g._drop(id)
+	# one party before the hero's eyes
+	p = g._party_of(["halla", "corvin", "torren"], "go", GameData.load_json(GuildLife.WAYS).ways["44"].map(func(at: Array) -> Vector2: return Vector2(at[0], at[1])))
+	p.level = 50
+	p.left = 20.0
+	await _frames(240)
+	check(p.who.all(func(id: String) -> bool: return g.bodies.has(id) and g.bodies[id].velocity.length() > 5.0) and p.pos.distance_to(g.door()) > 100.0, "three walk through the city, one behind the other")
+	# at their hunting ground
+	p.pos = p.way[-1]
+	p.at = p.way.size()
+	world._place_player(p.pos + Vector2(60, 40))
+	for id: String in g.bodies.keys():
+		g._drop(id)
+	await _frames(30)
+	check(p.plan == "hunt" and p.who.all(func(id: String) -> bool: return g.bodies.has(id)), "they come to where they hunt")
+	var hurt := false
+	var foes := get_tree().get_nodes_in_group("enemies").filter(func(e: Enemy) -> bool: return e.is_alive() and e.position.distance_to(p.pos) < 400.0)
+	var exp := int(ch.exp)
+	for i in 1500:
+		world.player.heal(99999)
+		await get_tree().physics_frame
+		hurt = hurt or foes.any(func(e: Variant) -> bool: return not is_instance_valid(e) or e.hp < e.max_hp)
+	check(hurt, "and fight there without the hero (%d monsters, %d left)" % [foes.size(), foes.filter(func(e: Variant) -> bool: return is_instance_valid(e) and e.is_alive()).size()])
+	p.left = 0.0
+	world._place_player(world.door_at("tavern") + Vector2(0, 30))
+	for id: String in g.bodies.keys():
+		g._drop(id)
+	await _frames(20)
+	check(p.plan == "home", "then they turn back")
+	p.at = p.way.size()
+	await _frames(5)
+	check(not p in g.parties and "halla" in g.at_home(), "and are at the guild again")
 
 
 ## Finding a way across the whole kingdom takes a while, so the adventurers' are kept in a file.

@@ -14,10 +14,10 @@ The second set of 7 (a star rushing down, ice shattering, a dragon's roar, power
 
 Made with VARCO Sound (200 credits, which is the price of one piece of music), in two versions, cut to go round without a gap: `docs/samples/music/festival_1.ogg` and `festival_2.ogg`. The owner keeps both: they take turns, so that each festival has the other song than the one before it. In the game since the contests.
 
-## The guild's adventurers: to be generated soon
+## The guild's adventurers: voices and sounds
 
-- [ ] 80 lines for battle, in their eight voices: 245 VARCO credits.
-- [ ] Four sounds for the ultimates of Liora, Kestrel, Torren and Edda: 200 VARCO credits.
+- [x] 80 lines for battle and 24 for the two attendants: recorded (380 VARCO credits).
+- [x] Six sounds for the ultimates of Liora, Kestrel, Torren and Edda: made (200 VARCO credits).
 
 Everything is written down in `docs/GUILD_WORDS.md`.
 
