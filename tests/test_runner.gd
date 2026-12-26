@@ -933,8 +933,9 @@ func _test_story() -> void:
 	check(card.get_child_count() == 2, "an offer shows the goals and the reward")
 	card.free()
 	world.hud.open_npc(get_tree().get_nodes_in_group("npcs").filter(func(n: Npc) -> bool: return n.npc_id == "mother")[0])
-	check(world.hud._dlg_all == 5, "a new quest is a greeting, three pages of story and a card")
+	check(world.hud._dlg_all == 4, "a new quest is three pages of story and a card")
 	world.hud.close_dialogue()
+	_test_words(world)
 	for q: String in all:
 		var def: Dictionary = all[q]
 		if def.has("land"):  # see _test_kingdom_quests
@@ -3355,6 +3356,34 @@ func _cost_of_folk(world: Node) -> void:
 		var spent := Time.get_ticks_usec()
 		await _frames(400)
 		print("  cost, %s: %d us" % [what, (Time.get_ticks_usec() - spent) / 400])
+
+
+## A person says one thing, and another the next time.
+func _test_words(world: Node) -> void:
+	var all := get_tree().get_nodes_in_group("npcs")
+	var who: Npc = all.filter(func(n: Npc) -> bool: return n.quests().all(func(q: String) -> bool: return QuestManager.state(StringName(q)) == QuestManager.State.INACTIVE and not QuestManager.is_available(StringName(q))) and n.def.get("lines", []).size() > 1 and QuestManager.wanted("talk", n.npc_id).is_empty())[0]
+	GameManager.character.erase("heard")
+	var words: Array = world.hud._all_words(who)
+	var said := []
+	for i in words.size() + 1:
+		world.hud.open_npc(who)
+		check(world.hud._dlg_all == 1, "%s says one thing at a time" % who.npc_id)
+		said.append(world.hud._dialogue._words.text)
+		world.hud.close_dialogue()
+	check(range(words.size()).all(func(i: int) -> bool: return said[i] == words[i].words), "and something else each time, in order")
+	check(said[-1] != said[-2] and said[-1] == words[0].words, "until all is said (%d), then from the start" % words.size())
+	var giver: Npc = all.filter(func(n: Npc) -> bool: return n.npc_id == "mother")[0]
+	var first := &"q001_poor_villagers_task"
+	if QuestManager.is_available(first):
+		var before := QuestManager.to_dict()
+		QuestManager.start(first)
+		world.hud.open_npc(giver)
+		check(world.hud._dlg_all == 2, "one who gave a quest speaks of it first")
+		world.hud.close_dialogue()
+		world.hud.open_npc(giver)
+		check(world.hud._dlg_all == 1, "and of something else the next time")
+		world.hud.close_dialogue()
+		QuestManager.from_dict(before)
 
 
 ## The four gates of Valedorn: open by day, shut from six to six.

@@ -300,7 +300,7 @@ func _detail(box: VBoxContainer, id: StringName) -> void:
 		box.add_child(UIBuild.label("Ready: return to %s to claim your reward." % giver, &"GoldLabel"))
 	var tracked := id in QuestManager.tracked()
 	_foot.add_child(_walk_button(id))
-	var track := UIBuild.plain_button("Hide from screen" if tracked else "Show on screen", Palette.SILVER, "", 15)
+	var track := UIBuild.plate_button("Hide from screen" if tracked else "Show on screen")
 	track.pressed.connect(func() -> void:
 		QuestManager.set_tracked(id, not tracked)
 		changed.emit()
@@ -309,7 +309,7 @@ func _detail(box: VBoxContainer, id: StringName) -> void:
 
 
 func _walk_button(id: StringName) -> Button:
-	var b := UIBuild.plain_button("Walk there", Palette.GOLD, "", 15)
+	var b := UIBuild.plate_button("Walk there")
 	b.pressed.connect(func() -> void: walk_wanted.emit(id))
 	return b
 

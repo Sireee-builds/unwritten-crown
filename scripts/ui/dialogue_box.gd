@@ -27,7 +27,6 @@ var _trade: Label
 var _words: Label
 var _card: MarginContainer  # the goals and rewards of a quest, under the words
 var _choices: HBoxContainer
-var _dots: Dots
 var _painting: TextureRect  # behind a story page that has one
 var _middle: CenterContainer
 var _story: PanelContainer
@@ -36,34 +35,12 @@ var _story_head: Label
 var _story_words: Label
 var _story_keys: GridContainer
 var _story_choices: HBoxContainer
-var _story_dots: Dots
 var _close: Button
 var _typing: Tween
 var _open: Tween
 var _page: VBoxContainer  # everything on a story page, inside the panel
 var _turning: Tween
 var _busy := false  # a page is fading out, or the panel is leaving
-
-
-## Small marks for the pages of a longer speech.
-class Dots:
-	extends Control
-	var count := 1
-	var now := 0
-
-	func set_pages(n: int, i: int) -> void:
-		count = n
-		now = i
-		visible = n > 1
-		custom_minimum_size = Vector2(n * 16.0, 14.0)
-		queue_redraw()
-
-	func _draw() -> void:
-		for i in count:
-			var c := Vector2(8.0 + i * 16.0, size.y / 2.0)
-			var s := 5.0 if i == now else 3.4
-			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -s), c + Vector2(s, 0), c + Vector2(0, s), c + Vector2(-s, 0)]),
-				Palette.GOLD if i <= now else Color(Palette.ASHEN, 0.9))
 
 
 ## A gold line that fades at its ends, with a diamond on it.
@@ -156,9 +133,6 @@ func _build_talk() -> void:
 	box.add_child(_card)
 	var foot := HBoxContainer.new()
 	box.add_child(foot)
-	_dots = Dots.new()
-	_dots.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	foot.add_child(_dots)
 	_choices = _choice_row()
 	_choices.alignment = BoxContainer.ALIGNMENT_END
 	_choices.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -228,9 +202,6 @@ func _build_story() -> void:
 	_story_keys.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_story_keys.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_CENTER
 	box.add_child(_story_keys)
-	_story_dots = Dots.new()
-	_story_dots.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	box.add_child(_story_dots)
 	_story_choices = _choice_row()
 	_story_choices.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_child(_story_choices)
@@ -282,7 +253,6 @@ func show_talk(who: String, trade: String, words: String, page: int, pages: int,
 	if card != null:
 		_card.add_child(card)
 	_talk.offset_top = -256.0 if kings else -246.0
-	_dots.set_pages(pages, page)
 	_fill_choices(_choices, choices)
 	_begin(_words, words)
 	if fresh:
@@ -337,7 +307,6 @@ func _fill_story(kicker: String, heading: String, words: String, page: int, page
 		c.queue_free()
 	for k in keys:
 		_story_keys.add_child(_key_row(k[0], k[1]))
-	_story_dots.set_pages(pages, page)
 	_fill_choices(_story_choices, choices)
 
 

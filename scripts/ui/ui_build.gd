@@ -47,50 +47,63 @@ static func button(text: String, min_width := 160.0, main := false) -> Button:
 
 
 ## A small button with nothing but a thin line around it. `key` stands beside the
-## words in a ring.
-static func plain_button(text: String, colour := Palette.GOLD, key := "", size := 13) -> Button:
+## A small plate in the manner of the quest tab: its iron rim, its banner's cloth.
+## `key` stands on a round stud beside the words.
+static func plate_button(text: String, key := "", lit := false) -> Button:
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	for state in ["normal", "hover", "pressed"]:
-		var face := StyleBoxFlat.new()
-		face.bg_color = Color(colour, {"normal": 0.08, "hover": 0.2, "pressed": 0.3}[state])
-		face.border_color = Color(colour, 0.6 if state == "normal" else 0.95)
-		face.set_border_width_all(1)
-		face.set_corner_radius_all(size)
-		b.add_theme_stylebox_override(state, face)
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		b.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	AudioManager.wire_button(b)
+	var plate := NinePatchRect.new()  # painted at twice the size, for sharp screens
+	plate.texture = Art.codex("hud/walk_button.png")
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		plate.set_patch_margin(side, 15)
+	plate.scale = Vector2(0.5, 0.5)
+	plate.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(plate)
+	b.resized.connect(func() -> void: plate.size = b.size * 2.0)
+	var plain := Color(1.2, 1.1, 1.0) if lit else Color.WHITE
+	plate.modulate = plain
+	b.mouse_entered.connect(func() -> void: plate.modulate = plain * Color(1.3, 1.25, 1.2))
+	b.mouse_exited.connect(func() -> void: plate.modulate = plain)
+	b.button_down.connect(func() -> void: plate.modulate = plain * Color(0.8, 0.8, 0.8))
+	b.button_up.connect(func() -> void: plate.modulate = plain)
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 7)
+	row.add_theme_constant_override("separation", 6)
 	row.set_anchors_preset(Control.PRESET_FULL_RECT)
 	b.add_child(row)
 	var words := label(text)
-	words.add_theme_font_size_override("font_size", size)
-	words.add_theme_color_override("font_color", colour.lightened(0.2))
+	words.add_theme_font_size_override("font_size", 13)
+	words.add_theme_color_override("font_color", Color(0.98, 0.88, 0.66))
+	words.add_theme_color_override("font_outline_color", Color(0.09, 0.03, 0.03, 0.8))
+	words.add_theme_constant_override("outline_size", 3)
 	row.add_child(words)
 	if key != "":
-		var ring := PanelContainer.new()
-		ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		ring.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		ring.custom_minimum_size = Vector2(18, 18)
-		var line := StyleBoxFlat.new()
-		line.draw_center = false
-		line.border_color = colour
-		line.set_border_width_all(1)
-		line.set_corner_radius_all(9)
-		line.corner_detail = 12
-		ring.add_theme_stylebox_override("panel", line)
+		var stud := TextureRect.new()
+		stud.texture = Art.codex("hud/walk_key.png")
+		stud.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		stud.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		stud.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		stud.custom_minimum_size = Vector2(22, 22)
+		stud.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		stud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(stud)
 		var letter := label(key)
+		letter.set_anchors_preset(Control.PRESET_FULL_RECT)
 		letter.add_theme_font_size_override("font_size", 11)
-		letter.add_theme_color_override("font_color", colour.lightened(0.2))
+		letter.add_theme_color_override("font_color", Color.WHITE)
+		letter.add_theme_color_override("font_outline_color", Color(0.12, 0.02, 0.02))
+		letter.add_theme_constant_override("outline_size", 3)
 		letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		letter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		ring.add_child(letter)
-		row.add_child(ring)
-	var wide := words.get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + (25.0 if key != "" else 0.0)
-	b.custom_minimum_size = Vector2(wide + size * 2.0 + 6.0, 30 if InputManager.touch else size * 2 - 1)
+		stud.add_child(letter)
+	var wide := words.get_theme_font("font").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + (28.0 if key != "" else 0.0)
+	b.custom_minimum_size = Vector2(wide + 34.0, 30 if InputManager.touch else 28)
 	return b
 
 

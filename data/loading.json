@@ -500,6 +500,8 @@
 "res://assets/kingdom_folk/pell.png",
 "res://assets/kingdom_folk/tansy.png",
 "res://assets/kingdom_folk/brannoc.png",
-"res://assets/codex/hud/fold.png"
+"res://assets/codex/hud/fold.png",
+"res://assets/codex/hud/walk_button.png",
+"res://assets/codex/hud/walk_key.png"
 ]
 }

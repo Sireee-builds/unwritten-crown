@@ -42,6 +42,7 @@ var _clock: Label
 var _area_label: Label
 var _minimap: Control
 var _dots := {}  # map badges by name
+var _reminded := {}  # who spoke last of which quest under way
 var _mini_tex: Texture2D
 var _mini_scale := 4.0  # world px per minimap px
 var _tracker: VBoxContainer
@@ -578,8 +579,7 @@ func _quest_block(id: StringName) -> VBoxContainer:
 ## The small button at the foot of a quest: walk there, or stop on the way.
 func _go_button(id: StringName, first: bool) -> Button:
 	var on_the_way: bool = world.guide.quest == id
-	var b := UIBuild.plain_button("Stop" if on_the_way else "Walk there", Palette.EMBER.lightened(0.25) if on_the_way else Palette.GOLD,
-		_key(&"walk_to_quest") if first and not InputManager.touch else "")
+	var b := UIBuild.plate_button("Stop" if on_the_way else "Walk there", _key(&"walk_to_quest") if first and not InputManager.touch else "", on_the_way)
 	b.name = "Go"
 	b.pressed.connect(_walk_pressed.bind(id))
 	return b
@@ -1062,14 +1062,6 @@ func _put_away(parts: Array) -> void:
 func open_npc(npc: Npc) -> void:
 	var portrait := npc.portrait()
 	var title := str(npc.def.get("title", ""))
-	# Quest text has no recordings yet, so a spoken everyday line comes first.
-	var lines: Array = npc.def.get("lines", ["..."])
-	var n := randi() % lines.size()
-	var hello := {"words": lines[n], "voice": "%s_%d" % [npc.npc_id, n + 1]}
-	var aloud := npc.recorded(true)
-	if not aloud.is_empty() and randf() < 0.65:  # the kingdom's people have a few that can be heard
-		var words: String = aloud.keys().pick_random()
-		hello = {"words": words, "voice": aloud[words]}
 	var asked := QuestManager.wanted("talk", npc.npc_id)
 	if not asked.is_empty():  # somebody sent the hero to hear this
 		_show_dialogue(npc.display_name(), title, asked.text, [["Thank you", close_dialogue]], portrait)
@@ -1089,13 +1081,15 @@ func open_npc(npc: Npc) -> void:
 				([["Hand in quest", _turn_in.bind(id, npc)]] if answers.is_empty() else answers) + _service(npc), portrait)
 			return
 		if QuestManager.is_available(id) and def.giver == npc.npc_id:
-			_show_dialogue(npc.display_name(), title, [hello] + def.get("offer", []) + [_quest_page("New quest", id)],
+			_show_dialogue(npc.display_name(), title, def.get("offer", []) + [_quest_page("New quest", id)],
 				[["Accept", _accept.bind(id)]] + _service(npc) + [["Not now", _refuse.bind(id)]], portrait)
 			return
-		if QuestManager.state(id) == QuestManager.State.ACTIVE:
-			_show_dialogue(npc.display_name(), title, [hello, str(def.get("progress", "")), _quest_page("Under way", id)], _service(npc) + [["Farewell", close_dialogue]], portrait)
+		if QuestManager.state(id) == QuestManager.State.ACTIVE and _reminded.get(npc.npc_id, "") != String(id):
+			_reminded[npc.npc_id] = String(id)  # the next time they talk of something else
+			_show_dialogue(npc.display_name(), title, [str(def.get("progress", "")), _quest_page("Under way", id)], _service(npc) + [["Farewell", close_dialogue]], portrait)
 			return
-	_show_dialogue(npc.display_name(), title, [hello] + _tale(npc), _service(npc) + [["Farewell", close_dialogue]], portrait)
+	_reminded.erase(npc.npc_id)
+	_show_dialogue(npc.display_name(), title, [_next_words(npc)], _service(npc) + [["Farewell", close_dialogue]], portrait)
 
 
 ## At the end of some quests the hero decides. The answer comes first, then the reward.
@@ -1109,16 +1103,47 @@ func _quest_page(kicker: String, id: StringName) -> Dictionary:
 	return {"words": "%s: %s  (level %d)" % [kicker, def.name, QuestManager.level_of(id)], "quest": id}
 
 
-## Something longer a villager has on their mind, newer things as the story goes on.
-func _tale(npc: Npc) -> Array:
+## One thing a person says, and another the next time they are spoken to. When all
+## has been heard, it begins again. What was heard is kept with the hero.
+func _next_words(npc: Npc) -> Dictionary:
+	var all := _all_words(npc)
+	var kept: Dictionary = GameManager.character.get_or_add("heard", {})
+	var heard: Array = kept.get(npc.npc_id, [])
+	var fresh := all.filter(func(w: Dictionary) -> bool: return not heard.has(w.id))
+	if fresh.is_empty():
+		fresh = all.filter(func(w: Dictionary) -> bool: return heard.is_empty() or w.id != heard.back())
+		heard = []
+	var now: Dictionary = fresh[0] if not fresh.is_empty() else all[0]
+	heard.append(now.id)
+	kept[npc.npc_id] = heard
+	return now
+
+
+## All a person has to say at this point of the story, in order: a greeting, the
+## newest of the longer things on their mind, and the rest of their small talk.
+func _all_words(npc: Npc) -> Array:
+	var lines: Array = npc.def.get("lines", ["..."])
+	var small := []
+	for i in lines.size():
+		small.append({"id": "l%d" % i, "words": lines[i], "voice": "%s_%d" % [npc.npc_id, i + 1]})
+	var aloud := npc.recorded(true)  # the kingdom's people have a few that can be heard
+	for words: String in aloud:
+		var same := small.filter(func(w: Dictionary) -> bool: return w.words == words)
+		if same.is_empty():
+			small.append({"id": "r" + str(aloud[words]), "words": words, "voice": aloud[words]})
+		else:
+			same[0].voice = aloud[words]
 	var level := Progression.level()
-	var known: Array = npc.def.get("tales", []).filter(func(t: Array) -> bool: return int(t[0]) <= level and (t.size() < 3 or QuestManager.state(StringName(t[2])) == QuestManager.State.COMPLETED) and (t.size() < 4 or QuestManager.choice(StringName(t[2])) == t[3]))
-	if known.is_empty():
-		return []
-	var tale: Array = known[randi_range(maxi(0, known.size() - 3), known.size() - 1)]
-	if tale.size() > 2 and tale[2] == "k09_the_unwritten_crown":  # these are only written
-		return [tale[1]]
-	return [{"words": tale[1], "voice": "%s_%d" % [npc.npc_id, npc.def.lines.size() + npc.def.tales.find(tale) + 1]}]
+	var tales: Array = npc.def.get("tales", [])
+	var known: Array = tales.filter(func(t: Array) -> bool: return int(t[0]) <= level and (t.size() < 3 or QuestManager.state(StringName(t[2])) == QuestManager.State.COMPLETED) and (t.size() < 4 or QuestManager.choice(StringName(t[2])) == t[3]))
+	var long := []
+	for tale: Array in known.slice(-3):
+		var at := tales.find(tale)
+		var one := {"id": "t%d" % at, "words": tale[1]}
+		if tale.size() < 3 or tale[2] != "k09_the_unwritten_crown":  # these are only written
+			one.voice = "%s_%d" % [npc.npc_id, lines.size() + at + 1]
+		long.push_front(one)
+	return [small[0]] + long + small.slice(1)
 
 
 ## What a searched place tells.
