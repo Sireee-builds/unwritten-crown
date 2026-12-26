@@ -108,7 +108,15 @@ func _run() -> void:
 			get_tree().current_scene.travel("kingdom")
 			await _new_map(get_tree().current_scene.get_instance_id())
 			await _test_guild_quests(get_tree().current_scene)
+			await _test_guild_people(get_tree().current_scene)
 			_sum_up()
+			return
+		if "--write-guild-ways" in OS.get_cmdline_user_args():
+			EventManager.set_flag(&"seen_valedorn")
+			get_tree().current_scene.travel("kingdom")
+			await _new_map(get_tree().current_scene.get_instance_id())
+			_write_guild_ways(get_tree().current_scene)
+			get_tree().quit()
 			return
 		if "--gates" in OS.get_cmdline_user_args():
 			EventManager.set_flag(&"seen_valedorn")
@@ -3037,6 +3045,78 @@ func _test_guild_quests(world: Node) -> void:
 	QuestManager.contracts["contract_1_1"] = {"name": "Contract: Bandits", "contract": true, "level": 32, "giver": "guild_master", "objectives": [{"type": "kill", "target": "bandit", "count": 1, "label": "x"}], "rewards": {"exp": 1, "gold": 1, "items": {}}}
 	QuestManager._states[&"contract_1_1"] = QuestManager.State.ACTIVE
 	check(QuestManager.of_person("guild_master").has("contract_1_1"), "a contract from an older save is still taken back by the Marshal")
+
+
+func _test_guild_people(world: Node) -> void:
+	print("The guild's adventurers")
+	var g: GuildLife = world.guild
+	world.hud.close_dialogue()
+	GameManager.character.level = 47
+	g.parties.clear()
+	for id: String in GuildLife.people():
+		check(ResourceLoader.exists(GuildArt.SHEET % id) and GuildLife.trade(id).skills.keys() == GuildLife.people()[id].skills.keys(), "%s is drawn, and their skills have words" % id)
+	# every blow and skill once, against monsters that are really there
+	var zone: Dictionary = world.map.enemy_zones[4]
+	var field := Rect2(zone.rect[0], zone.rect[1], zone.rect[2], zone.rect[3]).get_center()
+	world._place_player(field)
+	await _frames(40)
+	var foe: Enemy = null
+	for e: Enemy in get_tree().get_nodes_in_group("enemies"):
+		if e.is_alive() and (foe == null or e.position.distance_to(field) < foe.position.distance_to(field)):
+			foe = e
+	check(foe != null, "there is somebody to fight")
+	for id: String in GuildLife.people():
+		var a := g._bring(id, foe.position + Vector2(-40, 0), Adventurer.Task.WITH)
+		GuildLife.book().with = {id: 1.0}
+		for what: String in ["attack"] + GuildLife.trade(id).skills.keys() + ["ultimate"]:
+			world.player.heal(99999)
+			foe.max_hp = 900000
+			foe.hp = 900000
+			foe._stun = 9.0
+			a.position = foe.position + Vector2(-minf(Adventurer.CLOSE[id], 60.0), 0)
+			a.acting = ""
+			a._plans.clear()
+			a.foe = foe
+			a.hp = a.max_hp / 2
+			var helps: bool = what in ["mend", "circle_of_light", "second_breath", "war_cry", "smoke", "shield_wall", "challenge", "brave_brew"] or (what == "ultimate" and id in ["liora", "torren"])
+			a.begin(what, a if helps else foe)
+			var time := 0
+			await _frames(1)
+			while (a.acting == what or time < 90) and time < 400:
+				foe._stun = 9.0
+				a._rest = 5.0
+				a.max_hp = 99999
+				a.hp = 50000
+				await get_tree().physics_frame
+				time += 1
+			check(time < 400 and (helps or foe.hp < 900000), "%s: %s (%.1f s, %d)" % [id, what, time / 60.0, 900000 - foe.hp])
+		g._drop(id)
+		await _frames(30)
+	GuildLife.book().with = {}
+
+
+## Finding a way across the whole kingdom takes a while, so the adventurers' are kept in a file.
+## To be written anew when the map or the monsters' places change:  -- --new --write-guild-ways
+func _write_guild_ways(world: Node) -> void:
+	var ways := {}
+	for i in world.map.enemy_zones.size():
+		var z: Dictionary = world.map.enemy_zones[i]
+		if z.get("night", false) or GameData.enemy(z.enemy).kind in ["elite", "boss"]:
+			continue
+		var rect := Rect2(z.rect[0], z.rect[1], z.rect[2], z.rect[3])
+		var to := rect.get_center()
+		for turn in 60:
+			if world.is_walkable(to):
+				break
+			to = world.random_point_in(rect)
+		var way: Array = world.guide.way(world.guild.door(), to)
+		if way.is_empty() or way[-1].distance_to(to) > 12.0:
+			print("no way to %d (%s)" % [i, z.enemy])
+			continue
+		ways[str(i)] = ([world.guild.door()] + way).map(func(p: Vector2) -> Array: return [roundi(p.x), roundi(p.y)])
+	var file := FileAccess.open(GuildLife.WAYS, FileAccess.WRITE)
+	file.store_string(JSON.stringify({"_comment": "From the guild's door to each hunting ground (numbers as in kingdom_foes.json). Written by tests/test_runner.gd -- --new --write-guild-ways", "ways": ways}))
+	print("%d ways" % ways.size())
 
 
 func _test_guild_rank() -> void:

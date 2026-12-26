@@ -1,0 +1,31 @@
+{
+ "_comment": "What the two attendants of the guild say aloud (assets/kingdom_folk/voice/val_elspeth_1.ogg and so on, in this order; tools/process_guild.py). Voices of VARCO Sound: Mia and Ruby.",
+ "elspeth": [
+  "Welcome to the guild! Quests are on the board, ranks are with me.",
+  "Good morning! Fresh sheets, the ink is still wet.",
+  "Oh, you're back! And in one piece. I'll write that down.",
+  "This one is yours, then. Please read the small print.",
+  "Somebody was faster, I'm afraid. That sheet is taken.",
+  "All done? Wonderful. Here is your pay, please count it.",
+  "That is a lot of blood. None of it yours, I hope?",
+  "You have enough points! Shall we talk about your rank?",
+  "Congratulations! I sewed the new badge myself.",
+  "Not yet, I'm sorry. A few more quests and it's yours.",
+  "The others went out at dawn. Halla ran. Halla always runs.",
+  "Come home safe. I mean it."
+ ],
+ "ravenna": [
+  "Swords, spells, or somebody to carry you home?",
+  "My people are the best. That is why they cost so much.",
+  "Look all you like. Looking is free.",
+  "Good choice. Bring them back in one piece.",
+  "Two is the limit. More than that, and it's a war.",
+  "That purse is too light. Come back when it rattles.",
+  "They're out hunting. Try again this evening.",
+  "So, they fell. They will live. Your gold will not.",
+  "Resting. Even heroes need a bed and a hot soup.",
+  "Done with them already? They speak well of you.",
+  "Garrick snores. I don't give money back for that.",
+  "Off you go, then. Make me proud, and make me rich."
+ ]
+}

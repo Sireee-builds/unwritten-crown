@@ -91,7 +91,7 @@ def sounds(raw):
                 print("%-16s %d  %.2f s  peak %.2f" % (group, n, s, peak))
 
 
-def lines(raw):
+def lines(raw):  # val_fish has since been raised (rubberband pitch 1.15), so that her voice is not Ravenna Pryce's
     made = {}
     for file_id, what in json.load(open(os.path.join(raw, "index.json"))).items():
         made[(what["text"], what["voice"])] = file_id

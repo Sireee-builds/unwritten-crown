@@ -4,12 +4,14 @@ extends Object
 ## first; then the world, while the player is busy with those; and last, during the
 ## game, the clothes of grown heroes, which only heroes near level 20 wait for, and
 ## the kingdom of Valedorn, for whoever travels there, with its monsters after it
+## and then the adventurers of the guild
 ## (tools/pack_vercel.py, web/parts.js). Everywhere else all is there from the start.
 
 const WORLD := ["restOfGame", "/world.pck"]
 const GROWN := ["grownLooks", "/grown.pck"]
 const KINGDOM := ["kingdom", "/kingdom.pck"]
 const FOES := ["kingdomFoes", "/foes.pck"]
+const GUILD := ["kingdomGuild", "/guild.pck"]
 const NEARLY_GROWN := 18  # from this level on nobody enters the world without them
 
 static var _there := {}
@@ -48,6 +50,14 @@ static func kingdom_there() -> bool:
 ## The kingdom opens without its monsters; they wake when their pictures have come.
 static func foes_there() -> bool:
 	return _come_later(FOES)
+
+
+## The eight adventurers come last. In Ashbrook only somebody who has hired one asks for them.
+static func guild_there() -> bool:
+	var page := _page(GUILD)
+	if page != null and not page.busy and not page.ready and not page.failed and not page.outdated:
+		page.start()
+	return _come_later(GUILD)
 
 
 static func _come_later(lot: Array) -> bool:

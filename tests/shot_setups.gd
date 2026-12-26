@@ -3904,3 +3904,39 @@ func before_world_k_c_rules() -> void:
 
 func world_k_c_rules(scene: Node) -> void:
 	await _contest_at(scene, "lantern", "rules")
+
+
+func before_world_k_hired() -> void:
+	before_world_k_board()
+	GameManager.character.guild = {"with": {"garrick": 1.0, "liora": 0.7}, "rest": {}}
+
+
+## The hero and two hired adventurers among monsters.
+func world_k_hired(scene: Node) -> void:
+	_kingdom(scene, Vector2(2500, 4215))
+	await scene.get_tree().create_timer(3.5).timeout
+
+
+func before_world_k_party() -> void:
+	before_world_k_board()
+
+
+## A party of the guild on its way through the city.
+func world_k_party(scene: Node) -> void:
+	_kingdom(scene, scene.door_at("guild") + Vector2(0, 60))
+	var g: GuildLife = scene.guild
+	g.parties.clear()
+	g._party_of(["halla", "corvin", "torren"], "go", [scene.door_at("guild") + Vector2(-90, 40), scene.door_at("guild") + Vector2(400, 40)])
+	await scene.get_tree().create_timer(1.5).timeout
+
+
+func before_world_k_hiring() -> void:
+	before_world_k_hired()
+
+
+func world_k_hiring(scene: Node) -> void:
+	await scene.enter("guild", scene.door_at("guild"), false)
+	InventoryManager.gold = 3700
+	scene.hud.open_hiring()
+	scene.hud._hiring.selected = "torren"
+	scene.hud._hiring.rebuild()

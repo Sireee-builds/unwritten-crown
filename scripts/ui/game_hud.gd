@@ -79,6 +79,8 @@ var _map: WorldMap
 var _portals: PortalWindow
 var _contest: ContestWindow
 var _guild: GuildBoard
+var _hiring: GuildHiring
+var _mates: CompanionCards  # whom the hero has hired
 var _buttons: BoxContainer
 var _touch: TouchControls
 var tutorial: Tutorial  # the first lesson, null when nobody is learning
@@ -143,6 +145,12 @@ func _ready() -> void:
 		_refresh_tracker()
 		world.guide.go(id))
 	_root.add_child(_guild)
+	_hiring = GuildHiring.new()
+	_hiring.world = world
+	_hiring.visible = false
+	_hiring.closed.connect(close_hiring)
+	_hiring.changed.connect(_refresh_status)
+	_root.add_child(_hiring)
 	_build_menu()
 	_character = CharacterPanel.new()
 	_character.world = world
@@ -161,6 +169,10 @@ func _ready() -> void:
 	_shop.closed.connect(close_shop)
 	_build_menu_buttons()
 	_root.move_child(_buttons, _journal.get_index())  # windows draw over the buttons
+	_mates = CompanionCards.new()
+	_mates.world = world
+	_root.add_child(_mates)
+	_root.move_child(_mates, _buttons.get_index())
 	_build_boss_bar()
 	_build_death()
 	_touch = TouchControls.new()
@@ -196,7 +208,7 @@ func _ready() -> void:
 
 
 func is_modal() -> bool:
-	return _dialogue.visible or _journal.visible or _map.visible or _menu.visible or _character.visible or _bag.visible or _shop.visible or _portals.visible or _contest.visible or _guild.visible
+	return _dialogue.visible or _journal.visible or _map.visible or _menu.visible or _character.visible or _bag.visible or _shop.visible or _portals.visible or _contest.visible or _guild.visible or _hiring.visible
 
 
 func _set_paused() -> void:
@@ -231,7 +243,8 @@ func _show_parts() -> void:
 
 ## The quests on screen make room for a window, and are not shown indoors.
 func _show_tracker() -> void:
-	var there := playing == "" and not _inside and not _quests_on_screen().is_empty() and not (_journal.visible or _map.visible or _character.visible or _bag.visible or _shop.visible or _portals.visible or _contest.visible or _guild.visible)
+	var there := playing == "" and not _inside and not _quests_on_screen().is_empty() and not (_journal.visible or _map.visible or _character.visible or _bag.visible or _shop.visible or _portals.visible or _contest.visible or _guild.visible or _hiring.visible)
+	_mates.visible = playing == "" and not (_guild.visible or _hiring.visible or _shop.visible or _contest.visible or _portals.visible)
 	_tracker.get_parent().visible = there
 	_tracker_head.visible = there
 
@@ -1225,7 +1238,9 @@ func _service(npc: Npc) -> Array:
 	if kind == "":
 		return out
 	if kind == "guild_quests":
-		return out + [["See the quests", open_board]]
+		return out + [["See the quests", open_board], ["About my rank", _about_my_rank.bind(npc)]]
+	if kind == "guild_hiring":
+		return out + [["See the adventurers", open_hiring]]
 	return out + [["Open the forge" if kind in ["smith", "forge"] else "Trade", open_shop.bind(kind, npc.display_name())]]
 
 
@@ -1354,7 +1369,37 @@ func close_board() -> void:
 	_refresh_tracker()
 
 
+## Where the hero stands in the guild, from Elspeth's book.
+func _about_my_rank(npc: Npc) -> void:
+	GuildRank.look(self)
+	var line := 8 if GuildRank.trial() > 0 else 10
+	if not Contracts.are_open():
+		_show_dialogue(npc.display_name(), str(npc.def.title), ["Your name isn't in my book yet. The guild master writes it in, over there on the carpet. Then come back to me."], [["Farewell", close_dialogue]], npc.portrait())
+		return
+	var words: String = GameData.load_json("res://data/npcs/guild_desk.json").elspeth[line - 1]
+	_show_dialogue(npc.display_name(), str(npc.def.title), [{"words": words + "\n\nYou are %s. %s" % [GuildRank.title(), GuildRank.words()], "voice": "val_elspeth_%d" % line}], [["Farewell", close_dialogue]], npc.portrait())
+
+
+## Ravenna's page. She knows only those whose pictures have come (GameParts.guild_there).
+func open_hiring() -> void:
+	close_dialogue()
+	if not GuildArt.is_there():
+		_show_dialogue("Ravenna Pryce", "Recruiting", ["They are still putting their boots on. Give them a minute, then ask me again."], [["Step back", close_dialogue]])
+		return
+	_hiring.open()
+	AudioManager.play_sfx(&"ui_confirm")
+	_set_paused()
+
+
+func close_hiring() -> void:
+	_hiring.visible = false
+	_hiring.farewell()
+	AudioManager.play_sfx(&"ui_back")
+	_set_paused()
+
+
 func _take_from_board(id: StringName) -> void:
+	AudioManager.play_npc_line("val_elspeth_4")
 	QuestManager.start(id)
 	AudioManager.play_sfx(&"quest_accept")
 	_guild.rebuild()
@@ -1531,9 +1576,28 @@ func _place_buttons() -> void:
 	_buttons.position = _status_panel.position + Vector2(_status_panel.size.x + 10, 0) if InputManager.touch else under
 	if _inside:
 		_buttons.position = _status_panel.position
-	if InputManager.touch:
-		_toasts.offset_top = under.y
+	place_companions()
 	_buttons.add_theme_constant_override("separation", 6 if InputManager.touch else 4)
+
+
+## The hired ones stand in the lower left corner, or for fingers under the character
+## panel, where no thumb rests. The small notes make room for them.
+func place_companions() -> void:
+	if _mates == null or _toasts == null:
+		return
+	var tall := _mates.get_combined_minimum_size().y if _mates.any() else 0.0
+	if InputManager.touch:
+		var y := _buttons.position.y + TOUCH_MENU_SLOT.y + 8 if _inside else _status_panel.position.y + _status_panel.size.y + 6
+		_mates.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		_mates.position = Vector2(_status_panel.position.x, y)
+		_toasts.offset_top = y + (tall + 6 if tall > 0.0 else 2.0)
+	else:
+		_mates.anchor_top = 1.0
+		_mates.anchor_bottom = 1.0
+		_mates.offset_left = 16
+		_mates.offset_top = -tall - 14
+		_mates.offset_bottom = -14
+		_toasts.offset_bottom = -20 - (tall + 6 if tall > 0.0 else 0.0)
 
 
 ## Hides the row of buttons, or brings it back. The first one, with the arrow, stays;
@@ -1582,6 +1646,7 @@ func _fit_touch() -> void:
 	_toasts.offset_bottom = 356 if fingers else -20
 	_toasts.alignment = BoxContainer.ALIGNMENT_BEGIN if fingers else BoxContainer.ALIGNMENT_END
 	_boss_box.offset_top = 86 if fingers else 18
+	place_companions()
 	_refresh_tracker()
 	_refresh_status()
 
@@ -1985,7 +2050,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()  # nothing to choose: the same key does it
 			if _dlg_buttons[0].size() < 3:  # but nobody starts a fight by leafing through
 				_dlg_buttons[0][1].call()
-	elif _menu.visible or _shop.visible or _portals.visible or _contest.visible or _guild.visible:
+	elif _menu.visible or _shop.visible or _portals.visible or _contest.visible or _guild.visible or _hiring.visible:
 		return
 	elif event.is_action_pressed("inventory") and not _dialogue.visible and not _journal.visible and not _map.visible and not _character.visible:
 		get_viewport().set_input_as_handled()

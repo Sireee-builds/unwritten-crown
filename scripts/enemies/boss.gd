@@ -18,7 +18,14 @@ const CRASH_AT := 0.4  # the hammer lands this long after the run
 
 var enraged := false
 var move := ""
-var engaged := false
+const HARDER := 0.35  # more health for everybody the hero has brought along
+
+var engaged := false:
+	set(on):
+		if on != engaged:
+			_brace(GuildLife.hired().size() if on else 0)
+		engaged = on
+var _alone := 0  # its health against the hero alone
 
 var _next := 0
 var _wave := -1.0
@@ -370,3 +377,12 @@ func _die() -> void:
 		if is_instance_valid(m) and m.is_alive():
 			m.queue_free()
 	super._die()
+
+
+## Against more of them it has more health. `with` are those beside the hero.
+func _brace(with: int) -> void:
+	if _alone == 0:
+		_alone = max_hp
+	var part := float(hp) / max_hp
+	max_hp = int(_alone * (1.0 + HARDER * with))
+	hp = int(ceil(max_hp * part)) if hp > 0 else hp

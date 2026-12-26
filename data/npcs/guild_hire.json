@@ -1,0 +1,221 @@
+{
+ "_comment": "What the adventurers of the guild cost and can do. Health, attack and defence are shares of the hero's own, in percent. The price goes up when the hero reaches level 50, and again at 70.",
+ "people": {
+  "garrick": {
+   "rank": "Gold",
+   "role": "Swordsman",
+   "hp": 120,
+   "attack": 100,
+   "defence": 110,
+   "price": [
+    3900,
+    6500,
+    10400
+   ],
+   "text": "He stands in front and keeps standing there. Good against many at once.",
+   "skills": {
+    "cleave": [
+     "Cleave",
+     "A wide swing that hits everything around him"
+    ],
+    "war_cry": [
+     "War Cry",
+     "Monsters turn to him, and his friends strike harder"
+    ],
+    "ground_breaker": [
+     "Ground Breaker",
+     "Three cracks run through the ground and stun whoever stands on them"
+    ]
+   }
+  },
+  "liora": {
+   "rank": "Gold",
+   "role": "Healer",
+   "hp": 90,
+   "attack": 60,
+   "defence": 80,
+   "price": [
+    3900,
+    6500,
+    10400
+   ],
+   "text": "The only one who heals. With her the fallen get up again.",
+   "skills": {
+    "mend": [
+     "Mend",
+     "Closes the wounds of the one who needs it most"
+    ],
+    "circle_of_light": [
+     "Circle of Light",
+     "Heals everyone who stands in it, bit by bit"
+    ],
+    "second_breath": [
+     "Second Breath",
+     "Gets a fallen companion back on their feet"
+    ]
+   }
+  },
+  "torren": {
+   "rank": "Gold",
+   "role": "Shield Bearer",
+   "hp": 150,
+   "attack": 60,
+   "defence": 150,
+   "price": [
+    3600,
+    6000,
+    9600
+   ],
+   "text": "Takes the blows that were meant for you. Hits softly, falls almost never.",
+   "skills": {
+    "shield_wall": [
+     "Shield Wall",
+     "Whoever stands with him takes far less harm for a while"
+    ],
+    "challenge": [
+     "Challenge",
+     "Monsters leave the others alone and come to him"
+    ],
+    "shield_bash": [
+     "Shield Bash",
+     "Stops a monster in the middle of its blow"
+    ]
+   }
+  },
+  "nyra": {
+   "rank": "Silver",
+   "role": "Rogue",
+   "hp": 80,
+   "attack": 120,
+   "defence": 70,
+   "price": [
+    3000,
+    5000,
+    8000
+   ],
+   "text": "Hits harder than anybody else in the guild. One strong monster is her kind of evening.",
+   "skills": {
+    "shadow_step": [
+     "Shadow Step",
+     "Vanishes and strikes from behind"
+    ],
+    "poisoned_blades": [
+     "Poisoned Blades",
+     "A poison that goes on hurting"
+    ],
+    "smoke": [
+     "Smoke",
+     "Hides everyone who stands in it from half of all blows"
+    ]
+   }
+  },
+  "corvin": {
+   "rank": "Silver",
+   "role": "Storm Mage",
+   "hp": 75,
+   "attack": 115,
+   "defence": 65,
+   "price": [
+    3000,
+    5000,
+    8000
+   ],
+   "text": "Lightning for whole packs. Better keep monsters away from him.",
+   "skills": {
+    "chain_spark": [
+     "Chain Spark",
+     "Lightning that jumps from one monster to the next"
+    ],
+    "storm_cloud": [
+     "Storm Cloud",
+     "A cloud that strikes three times on the same place"
+    ],
+    "gust": [
+     "Gust",
+     "A wind that throws monsters back"
+    ]
+   }
+  },
+  "kestrel": {
+   "rank": "Silver",
+   "role": "Archer",
+   "hp": 80,
+   "attack": 105,
+   "defence": 70,
+   "price": [
+    2700,
+    4500,
+    7200
+   ],
+   "text": "Shoots from far behind and keeps monsters off the others.",
+   "skills": {
+    "split_arrow": [
+     "Split Arrow",
+     "One shot becomes three"
+    ],
+    "pinning_shot": [
+     "Pinning Shot",
+     "Nails a monster to the spot"
+    ],
+    "arrow_rain": [
+     "Arrow Rain",
+     "Arrows fall on a whole pack"
+    ]
+   }
+  },
+  "halla": {
+   "rank": "Bronze",
+   "role": "Spear Fighter",
+   "hp": 95,
+   "attack": 95,
+   "defence": 85,
+   "price": [
+    2250,
+    3750,
+    6000
+   ],
+   "text": "First in, and always in the middle of it. Good at everything.",
+   "skills": {
+    "whirl": [
+     "Whirl",
+     "Turns with her spear and hits all around her"
+    ],
+    "leap": [
+     "Leap",
+     "Jumps into the fight and stuns whoever stands there"
+    ],
+    "flurry": [
+     "Flurry",
+     "Five thrusts, faster than one can count"
+    ]
+   }
+  },
+  "edda": {
+   "rank": "Bronze",
+   "role": "Alchemist",
+   "hp": 80,
+   "attack": 85,
+   "defence": 75,
+   "price": [
+    2100,
+    3500,
+    5600
+   ],
+   "text": "Fire, frost, and a drink that makes everybody braver. The cheapest, and never dull.",
+   "skills": {
+    "fire_bottle": [
+     "Fire Bottle",
+     "Burns a group of monsters"
+    ],
+    "frost_bottle": [
+     "Frost Bottle",
+     "Freezes them where they stand"
+    ],
+    "brave_brew": [
+     "Brave Brew",
+     "Everybody strikes harder for a while"
+    ]
+   }
+  }
+ }
+}

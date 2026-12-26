@@ -224,9 +224,11 @@ func player() -> Node:
 
 
 ## A raised skeleton struck it: for a while it wants nothing but that skeleton.
-func provoke(by: Node2D) -> void:
+func provoke(by: Node2D, seconds := 3.0) -> void:
+	if _rival != by and _t < _rival_until and seconds <= 3.0 and is_instance_valid(_rival) and _rival is Adventurer:
+		return  # somebody holds its attention
 	_rival = by
-	_rival_until = _t + 3.0
+	_rival_until = _t + seconds
 
 
 ## Straight for the hero, from however far: an ambush.

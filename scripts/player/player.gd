@@ -735,7 +735,7 @@ func deal(e: Node, mult: float, opts := {}) -> int:
 		mult *= 1.0 + Progression.modifier("damage_vs_stronger")
 	if hp() < max_hp() * 0.3:
 		mult *= 1.0 + Progression.modifier("low_hp_damage")
-	mult *= 1.0 + Progression.modifier("damage_bonus")
+	mult *= 1.0 + Progression.modifier("damage_bonus") + GuildLife.cheer("hero")
 	crit_rate += Progression.modifier("crit_bonus")
 	var crit_damage := float(a.get("crit_damage", 1.5)) + Progression.modifier("crit_damage_bonus")
 	var r := Combat.roll(atk, mult, float(e.defense), crit_rate, crit_damage, _rng)
@@ -784,7 +784,7 @@ func take_damage(attack: float, from_pos: Vector2, spell := false) -> int:
 	var guard := Progression.modifier("damage_reduction")
 	if hp() < max_hp() * 0.3:
 		guard += Progression.modifier("low_hp_guard")
-	amount = maxi(1, int(round(amount * (1.0 - minf(0.6, guard)))))
+	amount = maxi(1, int(round(amount * (1.0 - minf(0.6, guard)) * (1.0 - GuildLife.shelter(global_position)))))
 	if buffs.has("dawn"):
 		var taken := mini(int(_shell), amount - 1)
 		_shell -= taken

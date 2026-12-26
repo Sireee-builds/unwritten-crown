@@ -87,6 +87,7 @@ func _ready() -> void:
 	attack.world = self
 	add_child(attack)
 	add_child(quests)
+	_build_guild()
 	AudioManager.play_theme()
 	TimeManager.period_changed.connect(_on_period)
 	Festival.look(self, true)

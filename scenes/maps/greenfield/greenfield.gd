@@ -44,6 +44,7 @@ var trader: TradeWagon
 var visitors: Visitors
 var quests: QuestWorld
 var festival: Festival  # on the square now
+var guild: GuildLife
 var contest: Contest  # the hero takes part in
 var guide: QuestGuide  # walks the hero to a quest
 var gates: VillageGates  # the doors in the wall, shut at night
@@ -146,6 +147,7 @@ func _ready() -> void:
 	quests.name = "Quests"
 	quests.world = self
 	add_child(quests)
+	_build_guild()
 	AudioManager.play_theme()
 	TimeManager.period_changed.connect(_on_period)
 	Festival.look(self, true)
@@ -717,6 +719,14 @@ func _build_people() -> void:
 		entities.add_child(node)
 
 
+## The adventurers of the guild: in Ashbrook only those whom the hero has hired.
+func _build_guild() -> void:
+	guild = GuildLife.new()
+	guild.name = "GuildLife"
+	guild.world = self
+	add_child(guild)
+
+
 func _build_enemies() -> void:
 	for z in map.enemy_zones:
 		var flag: String = GameData.enemy(z.enemy).get("flag", "")
@@ -906,7 +916,7 @@ func _physics_process(_delta: float) -> void:
 	if player == null:
 		return
 	_was[player] = player.position
-	for group in ["enemies", "npcs", "skeletons"]:
+	for group in ["enemies", "npcs", "skeletons", "adventurers"]:
 		for n in get_tree().get_nodes_in_group(group):
 			if near(n.position):
 				_was[n] = n.position

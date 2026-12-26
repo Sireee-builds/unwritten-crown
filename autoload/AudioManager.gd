@@ -259,6 +259,29 @@ func _play_take(path: String, pitch: float) -> AudioStreamPlayer:
 	return player
 
 
+const GUILD_ONES := ["wind_shot", "dawnlight", "falcon_cry", "falcon_dive", "lion_dome", "barrel_fuse", "barrel_bang"]  # sounds of the guild with one take
+
+
+## The adventurers of the guild: their weapons ("dagger" has four takes) and their
+## cries ("garrick_cry" has two, "garrick_hurt" one).
+func play_guild(what: String, pitch := 1.0) -> void:
+	var now := Time.get_ticks_msec()
+	if now < int(_creature_quiet.get("guild_" + what, 0)):
+		return
+	_creature_quiet["guild_" + what] = now + 60
+	heard[what] = int(heard.get(what, 0)) + 1
+	if DisplayServer.get_name() == "headless":
+		return
+	var path := "res://assets/audio/guild/%s" % what
+	if what.ends_with("_cry"):
+		path += "_%d.ogg" % (_variant(what, 2) + 1)
+	elif what.ends_with("_hurt"):
+		path += ".ogg"
+	else:
+		path += ".wav" if what in GUILD_ONES else "_%d.wav" % (_variant(what, 4) + 1)
+	_play_take(path, pitch)
+
+
 ## Fades out a sound that has nothing to belong to any more.
 func hush(player: AudioStreamPlayer, stream: AudioStream) -> void:
 	if player == null or player.stream != stream or not player.playing:
@@ -340,6 +363,8 @@ func play_voice(voice: String, line: String, kind := "ability") -> bool:
 
 
 func _npc_path(clip: String) -> String:
+	if clip.begins_with("guild_"):
+		return "res://assets/audio/guild/%s.ogg" % clip.trim_prefix("guild_")
 	return "res://assets/%s/%s.ogg" % ["kingdom_folk/voice" if clip.begins_with("val_") else "audio/voice/npc", clip]
 
 
