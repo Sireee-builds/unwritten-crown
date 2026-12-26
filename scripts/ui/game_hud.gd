@@ -1206,8 +1206,9 @@ func _all_words(npc: Npc) -> Array:
 	for tale: Array in known.slice(-3):
 		var at := tales.find(tale)
 		var one := {"id": "t%d" % at, "words": tale[1]}
-		if tale.size() < 3 or tale[2] != "k09_the_unwritten_crown":  # these are only written
-			one.voice = "%s_%d" % [npc.npc_id, lines.size() + at + 1]
+		var clip := "%s_%d" % [npc.npc_id, lines.size() + at + 1]
+		if AudioManager.is_recorded(clip):
+			one.voice = clip
 		long.push_front(one)
 	return [small[0]] + long + small.slice(1)
 

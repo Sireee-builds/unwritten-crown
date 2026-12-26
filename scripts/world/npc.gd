@@ -11,6 +11,8 @@ const INTERACT_RANGE := 34.0
 const PACE := 34.0
 const STEP_OUT := Vector2(0, 8)  # from the door to the ground in front of it
 const CHATS := "res://data/npcs/chats.json"
+const GREETED_FROM := 72.0  # how close the hero passes by to be greeted
+const GREET_AGAIN := 90000  # msec before the same person greets again
 const HEARD := 170.0  # how close the player must be to read what is said
 const PATIENCE := 8.0  # then they walk on, around the player
 const SPACE := 28.0  # the room people leave each other
@@ -44,6 +46,10 @@ var _script: Array = []  # what is left to say: [who, line, item]
 var _say_in := 0.0
 var _bubble: PanelContainer
 var _bubble_for := 0.0
+var _greeted := -GREET_AGAIN
+var _next_hello := 0
+var _passing := false  # the hero is close, and has not been away since
+static var _last_hello := -60000
 var _wait := 0.0
 var _habit_in := 3.0  # seconds until they do their own little habit
 var _fade: Tween
@@ -228,6 +234,8 @@ func _physics_process(delta: float) -> void:
 			_marker.add_theme_color_override("font_color", Palette.MUTED_TEXT if m == "..." else Palette.GOLD)
 		if m != "":
 			_marker.position.y = -76 + sin(Time.get_ticks_msec() / 250.0) * 1.5
+		if def.has("hellos"):
+			_greet(gap)
 		_bubble_for -= delta
 		_bubble.visible = _bubble_for > 0.0 and gap < HEARD
 		if _bubble.visible:
@@ -755,6 +763,26 @@ func _part() -> void:
 		friend._with = null
 		friend._script = []
 		friend._wait = _rng.randf_range(4.0, 10.0)
+
+
+## A short hello as the hero walks by. It belongs to no conversation, and stops when one opens.
+func _greet(gap: float) -> void:
+	if gap > GREETED_FROM:
+		_passing = _passing and gap < GREETED_FROM * 1.6
+		return
+	var now := Time.get_ticks_msec()
+	if _passing or _with != null or _bubble_for > 0.0 or now - _greeted < GREET_AGAIN or now - _last_hello < 9000 \
+			or world.hud.is_modal() or SceneManager.is_dark() or not AudioManager.is_quiet():
+		return
+	_passing = true
+	_greeted = now
+	_last_hello = now
+	var n := _next_hello % (def.hellos as Array).size()
+	_next_hello = n + 1
+	if _path.is_empty():
+		rig.face(world.player.position - position)
+	var time := AudioManager.say_aloud("%s_hello_%d" % [npc_id, n + 1], gap, false, HEARD, true)
+	say(def.hellos[n], maxf(1.8, time + 0.4))
 
 
 ## Says a line of spoken.json aloud. Returns how long it takes.

@@ -88,7 +88,7 @@ def main(raw):
             s = finish(trim(read(os.path.join(src, f)), 0.03), 0.89,
                        os.path.join(ROOT, "assets", "audio", "voice", voice, f))
             print(voice, f, round(s, 2))
-    for i in range(1, 5):
+    for i in range(1, 5) if os.path.isdir(os.path.join(raw, "sfx")) else ():
         s = finish(whoosh(read(os.path.join(raw, "sfx", "sword_%d.wav" % i))), 0.6,
                    os.path.join(ROOT, "assets", "audio", "sfx", "swing_%d.wav" % i))
         print("swing", i, round(s, 2))

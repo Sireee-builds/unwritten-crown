@@ -141,3 +141,46 @@ Voice: Grace, warm and soft. Recorded in one take; the words are those on the sc
 - "Well done.": 5 credits (`lesson_well`)
 
 If a text on the screen changes, its line must be recorded again.
+
+## December 2026: 73 lines, 405 credits
+
+The voices, found by comparing every recording: the hero is **Ryan** (boy) and **Diana** (girl). Raw takes: `hero_source/voices_2026_12/`.
+
+**The hero, both voices** (`assets/audio/voice/{m,f}/`)
+
+- `blink`: Now you see me!
+- `meteor`: Fall from the sky!
+- `chain_lightning`: Lightning, strike them all!
+- `frozen_ring`: Freeze where you stand!
+- `arcane_surge`: I feel the power rising!
+- `wall_of_fire`: Burn, wall of fire!
+- `arcane_beam`: Light, cut through them!
+- `starfall`: Stars, fall for me!
+- `raise_skeleton`: Rise, and fight for me!
+- `life_drain`: Your life is mine!
+- `bone_spear`: Bones, pierce them!
+- `curse_of_decay`: Wither and fall!
+- `corpse_explosion`: Even the dead will burst!
+- `wraith_form`: You cannot touch me!
+- `army_of_the_dead`: Army of the dead, arise!
+- `astral_sage`: The stars are with me!
+- `soul_sovereign`: Your soul belongs to me!
+- `attack4`: Not so fast!
+- `attack5`: Get back!
+- `attack6`: Here I come!
+- `attack7`: Is that all you have?
+- `attack8`: Stay down!
+
+**Hellos in passing** (`<who>_hello_1` to `3`, words in `data/npcs/npcs.json`)
+
+- Mira (Grace): Hello, my love. / Did you eat today? / Be careful out there, love.
+- Bram (Jack): Hello there. Quiet day, so far. / Good hunting to you. Keep your eyes open. / Hm. You again. Good.
+- Elder Osric (Henry): Ah, hello, young one. / It is good to see you. / Walk gently today.
+- Hale (Lily): Hello! Good to see you! / Fine day for turnips! / Hello there! Mind the cabbages!
+- Wenna (Clara): Hello, dear. / Lovely to see you. / Watch that hem of yours!
+- Corin (Tom): Hey there, friend. / Any news from the road? / Well met, well met!
+- Pell (Zoe): Hi! Over here! / Hello! Hello! Guess what I made today! / Can you show me some magic?
+- Tansy (Diana): Hello! Fresh bread today! / Come in, come in! / Back already? Good.
+- Brannoc (Victor): Hm. Hello. / Mind the sparks. / Need something fixed?
+
+**The last tales** (after The Unwritten Crown): `mother_8` (Grace) and `elder_8` (Henry), words in `npcs.json`.

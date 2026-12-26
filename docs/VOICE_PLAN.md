@@ -1,27 +1,25 @@
 # Plan 1: voices (VARCO Sound)
 
-Nothing on this list is made or paid for yet. A spoken line costs 5 credits for every started 50 letters; a sound costs 50 and comes in up to 5 versions. The account holds **420 credits**. All figures are estimates; a line that has to be made again costs its price again.
+A spoken line costs 5 credits for every started 50 letters; a sound costs 50 and comes in up to 5 versions. The account holds **15 credits**. All figures are estimates; a line that has to be made again costs its price again.
 
-## A. The hero's skills and attacks
+## Done: 405 credits
 
-Recorded today: Firebolt, Ice Shard, Mana Shield, three attack shouts, hurt, dodge, defeat, level up. Every other skill shares "Take this!".
+| What | Credits |
+|---|---|
+| The hero's skills and attacks, boy and girl: 15 skills, Astral Sage and Soul Sovereign, five more attack shouts (44 lines) | 220 |
+| Three short greetings for each of the 9 villagers of Ashbrook (27 lines) | 135 |
+| The long tales of Mira and Elder Osric about the new crown | 40 |
+| Two lines made again (Bram, Corin) | 10 |
 
-| What | Lines (boy and girl) | Credits |
-|---|---|---|
-| A shout for each of 15 skills: Blink, Meteor, Chain Lightning, Frozen Ring, Arcane Surge, Wall of Fire, Arcane Beam, Starfall, Raise Skeleton, Life Drain, Bone Spear, Curse of Decay, Corpse Explosion, Wraith Form, Army of the Dead | 30 | 150 |
-| The two transformations: Astral Sage, Soul Sovereign | 4 | 20 |
-| Five more attack shouts, so that they repeat less | 10 | 50 |
-| **Together** | **44** | **220** |
+Everything below is **not made and not approved**.
 
-## B. Voices around you while you walk
+## A. Voices around you while you walk
 
 Only heard, never part of a conversation window.
 
 | What | Credits |
 |---|---|
 | Murmuring without words: a man, a woman, a crowd, laughing (4 sounds) | 200 |
-| Three short greetings for each of the 9 villagers of Ashbrook ("Hello!", "Morning!") | 135 |
-| **Small package** | **335** |
 
 These talks are already written and shown in bubbles, but silent. They can be added in any order:
 
@@ -39,7 +37,7 @@ These talks are already written and shown in bubbles, but silent. They can be ad
 | Guards | 20 |
 | **All of them** | **3,460** |
 
-## C. Conversations and quests
+## B. Conversations and quests
 
 | What | Credits |
 |---|---|
@@ -50,13 +48,12 @@ These talks are already written and shown in bubbles, but silent. They can be ad
 | Side and night quests in Valedorn (40) | 4,080 |
 | Guild quests (84) | 3,355 |
 | One greeting for each of 115 citizens when you talk to them | 855 |
-| Two long tales of Mira and Elder Osric | 40 |
 
 The citizens have more to say than one greeting: all their own lines would be 2,600 (this includes the greeting), and their long tales 3,115.
 
 ## Suggested order
 
-1. **A + B small package: 555 credits** (135 more than the account holds now).
+1. The murmuring without words: 200.
 2. The main story in both maps: 2,280.
 3. The talks in the streets: 3,460.
 4. Everything else only if you want it.

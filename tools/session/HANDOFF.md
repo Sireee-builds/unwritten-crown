@@ -26,8 +26,8 @@ Live: https://unwrittencrown.sirebuilds.com (main) and https://unwrittencrown-te
 
 ## Credits
 
-- **VARCO Sound:** 595 approved for the guild's voices, 580 used. 15 are left for retakes, nothing else is approved. All raw takes: `hero_source/guild/takes/`. The main quest voices (about 1,160) are NOT approved.
-- **PixelLab:** 95 plus another 100 were approved; the balance must not go below 1,140. It was 1,193. The key is a network secret of the cloud environment `unwritten-crown`; `tools/session/pixellab.py` needs no key there. Never write the key down anywhere.
+- **VARCO Sound:** 15 credits are left, nothing else is approved. What is made and what stays planned: `docs/VOICE_PLAN.md`; which voice belongs to whom: the end of `docs/VOICE_LINES.md`.
+- **PixelLab:** 95 plus another 100 were approved; the balance must not go below 1,140. It is 1,184. The 28 more people are NOT approved (`docs/PIXELLAB_PLAN.md`). The key is a network secret of the cloud environment `unwritten-crown`; `tools/session/pixellab.py` needs no key there. Never write the key down anywhere.
 - Vercel: also a network secret of that environment; `tools/deploy_vercel.py` works without a token there.
 
 ## Done
@@ -50,7 +50,7 @@ Live: https://unwrittencrown.sirebuilds.com (main) and https://unwrittencrown-te
 
 ## Later, or waiting for the owner
 
-- Main quest voices, 28 more people, a festival stall; look at the "Festival prizes" page of the collection book.
+- Main quest voices and 28 more people (both only on the plans); look at the "Festival prizes" page of the collection book.
 - Remind the owner to renew the PixelLab key when the art is finished, because it was once pasted in a chat.
 
 ## Working on this machine
@@ -69,4 +69,4 @@ timeout 600 $G --headless --path . --import       # first import of everything: 
 - `python3 tools/deploy_vercel.py build/vercel unwrittencrown` and `… build/vercel_test unwrittencrown-test`, last line READY; then compare the md5 of the live `/` with each build's `index.html`.
 - `echo "message" > $S/msg.txt; bash commit.sh` commits as the owner's account and pushes to `main`; refuses if it finds a key.
 - After new art: `python3 tools/set_import.py`, then import again.
-- **New menus** (title, credits, Create Your Character, settings, pause menu, story window, tree buttons from PixelLab): approved by the owner. The plans `docs/VOICE_PLAN.md` and `docs/PIXELLAB_PLAN.md` are sent; nothing on them is approved yet.
+- **New menus** (title, credits, Create Your Character, settings, pause menu, story window, tree buttons from PixelLab): approved by the owner. The plans `docs/VOICE_PLAN.md` and `docs/PIXELLAB_PLAN.md` are sent; of them the hero's shouts, the villagers' hellos, two tales, everything that moves (`still_life.gd`) and the prize stall are done; the rest is not approved.

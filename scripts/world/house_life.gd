@@ -25,6 +25,7 @@ static func bring(house: Sprite2D, name: String, begin: int, glow: Texture2D) ->
 		var life := ForgeLife.new()
 		life.glow = glow
 		house.add_child(life)
+	StillLife.bring(house, name, begin, glow)
 
 
 ## A point of the picture, for something that hangs on it.

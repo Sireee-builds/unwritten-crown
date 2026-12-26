@@ -274,7 +274,7 @@ func _place(p: Array) -> void:
 	if p[0] == "straw_king":
 		statue = s
 	var high: float = s.texture.get_height() / Hd.PX * float(p[3])
-	if p[0] in ["tree", "straw_king", "stall", "arch"]:
+	if p[0] in ["tree", "straw_king", "stall", "arch", "prize_stall"]:
 		var wide: float = _wide(s) / Hd.PX * float(p[3])
 		world.cover(s, Rect2(s.position + Vector2(-wide * 0.4, 12 - high), Vector2(wide * 0.8, high - 20)))
 	if float(p[5]) == 0.0:
@@ -285,6 +285,7 @@ func _place(p: Array) -> void:
 		shade.position = s.position + Vector2(3, -2)
 		shade.z_index = -7
 		add_child(shade)
+	StillLife.bring(s, p[0], int(p[1]), world.glow_texture())
 	match str(p[0]):
 		"maypole":
 			var cloth := Sprite2D.new()
@@ -300,11 +301,31 @@ func _place(p: Array) -> void:
 			_lamp(s.position + Vector2(14 if s.flip_h else -14, -36), 0.95, 0.75 if spec.air == "snow" else 1.0)
 		"tree":
 			_lamp(s.position + Vector2(0, -60), 1.7, 0.45)
+		"prize_stall":
+			_prizes(s)
+			var look := RoomSpot.create("prizes", s.position + Vector2(0, 8), spec.name)
+			world.entities.add_child.call_deferred(look)
+			_things.append(look)
+			_lamp(s.position + Vector2(0, -44), 0.9, 0.45 if spec.air == "snow" else 0.8)
 		"stall", "table":
 			var taste := RoomSpot.create("feast", s.position + Vector2(0, 8), spec.name)
 			world.entities.add_child.call_deferred(taste)
 			_things.append(taste)
 			_lamp(s.position + Vector2(0, -30), 0.8, 0.45 if spec.air == "snow" else 0.8)
+
+
+## On the stall lies what can be won today, and on its shelves what the other festivals give.
+func _prizes(stall: Sprite2D) -> void:
+	var others := Contests.all().keys().filter(func(id: String) -> bool: return id != spec.id)
+	for i in others.size() + 1:
+		var today := i == others.size()
+		var one := Sprite2D.new()
+		one.texture = Contests.picture(Contests.spec(spec.id if today else others[i]).prize.id)
+		one.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		one.scale = Vector2.ONE * (0.42 if today else 0.25)
+		var at := Vector2(252, 268) if today else Vector2(172 + i * 80, 163) if i < 3 else Vector2(152 + (i - 3) * 200, 219)
+		one.position = stall.offset + at - Vector2(stall.texture.get_size()) / 2.0
+		stall.add_child(one)
 
 
 static func _wide(s: Sprite2D) -> float:

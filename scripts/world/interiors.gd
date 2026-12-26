@@ -38,7 +38,7 @@ const ROOMS := {
 	"forge": {"title": "The smithy", "art": "forge", "hearth": Vector2(148, 86), "fire": ["forge_fire", 144, 93, 2.0], "items": [
 		["workbench", 340, 158], ["quench_tub", 214, 146], ["weapon_rack", 410, 236], ["armor_stand", 34, 190],
 		["armor_stand", 34, 250], ["sacks", 408, 274], ["bucket", 90, 134]]},
-	"house_stone": {"title": "A stone cottage", "art": "house_stone", "hearth": Vector2(224, 80), "items": [
+	"house_stone": {"title": "A stone cottage", "art": "house_stone", "hearth": Vector2(224, 80), "fire": ["log_fire", 225, 86, 1.0], "items": [
 		["rug_red", 224, 214], ["bed", 46, 190], ["table", 344, 214], ["chair", 400, 222], ["loom", 370, 138],
 		["cupboard", 134, 130], ["bucket", 290, 130], ["plant_pot", 34, 262]]},
 	"house_tile": {"title": "A tiled cottage", "art": "house_tile", "hearth": Vector2.ZERO, "items": [
@@ -253,6 +253,7 @@ func show_room(key: String) -> void:
 		if had != (_floors[k].texture != null):
 			for patch in _floors[k].get_children():
 				patch.queue_redraw()
+		_floors[k].visible = k in seen
 
 
 func _build_room(key: String, rect: Rect2) -> void:
@@ -273,6 +274,7 @@ func _build_room(key: String, rect: Rect2) -> void:
 	floor_art.z_index = -11
 	Hd.fit(floor_art)
 	add_child(floor_art)
+	StillLife.paint(floor_art, picture(key), world.glow_texture())
 
 	var walls := StaticBody2D.new()
 	walls.collision_layer = Combat.LAYER_WORLD
@@ -318,6 +320,7 @@ func _build_room(key: String, rect: Rect2) -> void:
 			shadow.show_behind_parent = true
 			s.add_child(shadow)
 			world.entities.add_child(s)
+		StillLife.bring(s, name, int(base.x), world.glow_texture())
 		if not name in PASSABLE and not hangs:
 			_solid(walls, Rect2(base + Vector2(-w / 2.0 + 3, -minf(h, 22.0)), Vector2(w - 6, minf(h, 22.0) - 3)))
 

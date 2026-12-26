@@ -172,7 +172,11 @@ func say(line: String, kind := "ability") -> bool:
 ## Attack shouts are occasional, so they stay a pleasure to hear.
 func _shout() -> void:
 	if cooldown_left("_shout") <= 0.0 and randf() < 0.55:
-		if say("attack", "attack"):
+		var line := "attack"
+		for power: String in ["astral_sage", "soul_sovereign"]:  # what the hero's light has become
+			if randf() < 0.2 and Progression.knows(power):
+				line = power
+		if say(line, "attack"):
 			cooldowns["_shout"] = 1.4
 
 
@@ -509,8 +513,10 @@ func use_ability(index: int, dir: Vector2) -> bool:
 	PathMoves.mix(self, a.id)
 	_power = _might(a.id)
 	Progression.record_use(a.id)
-	# skills learned later share the "Take this!" shout
-	say(a.id if a.get("starting", false) else "attack3")
+	if a.id != "blink":
+		say(a.id)
+	elif cooldown_left("_blink_said") <= 0.0 and say("blink"):  # used all the time, so not said each time
+		cooldowns["_blink_said"] = 8.0
 	if rig.is_caster() and wait > 0.0:
 		_power = 1.0
 		SkillMoves.later(self, wait, _release.bind(a, rig.skill_shown()))

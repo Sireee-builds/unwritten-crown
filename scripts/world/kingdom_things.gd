@@ -116,6 +116,10 @@ func _make(key: Vector2i) -> void:
 		if size.y > 50.0 and int(t[6]) >= 0 and name != "bridge_rail":
 			world.cover(s, Rect2(s.position - Vector2(size.x / 2.0, size.y - 2.0), size).grow(-4))
 		HouseLife.bring(s, name, nodes.size() + key.x * 3 + key.y, world.glow_texture())
+		if name == "campfire":  # those of Greenfield: Ambience
+			var fire := HouseLife.strip(s, "fire_campfire", 4, Vector2.ZERO, 9.0, nodes.size())
+			fire.offset = Vector2(0, -28) * Hd.PX
+			fire.material = FlameRow.bright()
 		if name == "great_forge":  # the beacon on its tower
 			lights.append(world._add_lamp(s.position + Vector2(80, -146), 1.0, 0.85))
 		if LIGHTS.has(name):

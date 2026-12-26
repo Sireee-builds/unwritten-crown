@@ -23,7 +23,8 @@
     "q001_poor_villagers_task",
     "q024_the_box_by_the_river"
    ],
-   "lines": [
+   "hellos": ["Hello, my love.", "Did you eat today?", "Be careful out there, love."],
+      "lines": [
     "Mind the road, love. The wolves have been bold this year.",
     "Your father would have been proud of you, you know.",
     "There is bread in the basket if you need it."
@@ -67,7 +68,8 @@
     "q023_the_fallen_watch",
     "q026_the_red_warband"
    ],
-   "lines": [
+   "hellos": ["Hello there. Quiet day, so far.", "Good hunting to you. Keep your eyes open.", "Hm. You again. Good."],
+      "lines": [
     "Slimes are slow. Wolves are not. Learn the difference before it learns you.",
     "Watch a beast before it strikes. It always tells you first.",
     "The grasslands north of here are where you learn. The forest is where you are tested."
@@ -108,7 +110,8 @@
     "q028_the_pale_beast",
     "q030_a_letter_with_a_crown"
    ],
-   "lines": [
+   "hellos": ["Ah, hello, young one.", "It is good to see you.", "Walk gently today."],
+      "lines": [
     "Ashbrook has stood two hundred years. It will stand two hundred more, if its children are brave.",
     "The old ruins in the forest belonged to a people the crown forgot.",
     "Goblins to the east, and older things beyond them. Be sure of yourself before you go."
@@ -147,7 +150,8 @@
     "q014_lights_at_the_mill",
     "q020_the_ploughbreaker"
    ],
-   "lines": [
+   "hellos": ["Hello! Good to see you!", "Fine day for turnips!", "Hello there! Mind the cabbages!"],
+      "lines": [
     "Wheat's coming in well, if the boars leave any of it.",
     "Carts to the capital have stopped since the rockfall."
    ],
@@ -185,7 +189,8 @@
     "n02_moonpetals",
     "q011_wool_and_wolves"
    ],
-   "lines": [
+   "hellos": ["Hello, dear.", "Lovely to see you.", "Watch that hem of yours!"],
+      "lines": [
     "Fine wool needs patience. So does everything worth having.",
     "Tansy's shop is south of the square. She drives a hard bargain."
    ],
@@ -224,7 +229,8 @@
     "q027_no_more_tithe",
     "q029_open_the_west_road"
    ],
-   "lines": [
+   "hellos": ["Hey there, friend.", "Any news from the road?", "Well met, well met!"],
+      "lines": [
     "Road's blocked by a rockfall. Until it is cleared, Ashbrook is the edge of the world.",
     "Bram says the wolves have a den up north-east. I say stay out of it."
    ],
@@ -262,7 +268,8 @@
     "n01_the_light_in_the_well",
     "q010_slime_for_the_quench"
    ],
-   "lines": [
+   "hellos": ["Hi! Over here!", "Hello! Hello! Guess what I made today!", "Can you show me some magic?"],
+      "lines": [
     "Master Brannoc lets me work the bellows now. Only the bellows.",
     "Slime gel makes a decent quench, if you can stand the smell."
    ],
@@ -300,7 +307,8 @@
     "outfit": "farmhand"
    },
    "class": "",
-   "lines": [
+   "hellos": ["Hello! Fresh bread today!", "Come in, come in!", "Back already? Good."],
+      "lines": [
     "Bread's fresh, potions are bitter, prices are fair.",
     "Back in one piece? Then you can afford to stock up."
    ],
@@ -337,7 +345,8 @@
     "outfit": "laborer"
    },
    "class": "",
-   "lines": [
+   "hellos": ["Hm. Hello.", "Mind the sparks.", "Need something fixed?"],
+      "lines": [
     "Good steel is patient work. So is earning it.",
     "Gold and ore, and I'll make that gear of yours bite harder."
    ],

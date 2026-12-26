@@ -4066,3 +4066,95 @@ func creation_words(scene: Node) -> void:
 			c.position = e.position
 			c.global_position = e.position
 			Input.parse_input_event(c)
+
+
+## What moves (StillLife), one place after the other.
+func _still(scene: Node, at: Vector2, hour := 12) -> void:
+	TimeManager.minute_of_day = hour * 60
+	scene._light_up()
+	_stand_at(scene, at)
+	scene.camera.position = at
+	scene.camera.reset_smoothing()
+	scene.hud.visible = false
+
+
+func before_world_l_mill() -> void:
+	before_world_village()
+
+
+func world_l_mill(scene: Node) -> void:
+	_still(scene, Vector2(85.0, 120.5) * 32.0)
+
+
+func before_world_l_camp() -> void:
+	before_world_village()
+
+
+func world_l_camp(scene: Node) -> void:
+	_still(scene, Vector2(6048, 1080), 21)
+
+
+func before_world_k_l_mill() -> void:
+	before_world_k_west()
+
+
+func world_k_l_mill(scene: Node) -> void:
+	_still(scene, Vector2(3196, 2470))
+
+
+func before_world_k_l_throne() -> void:
+	before_world_k_west()
+
+
+func world_k_l_throne(scene: Node) -> void:
+	_still(scene, Vector2(5500, 380))
+
+
+func before_world_k_l_crystals() -> void:
+	before_world_k_west()
+
+
+func world_k_l_crystals(scene: Node) -> void:
+	_still(scene, Vector2(10985, 300))
+
+
+func before_world_k_l_runes() -> void:
+	before_world_k_west()
+
+
+func world_k_l_runes(scene: Node) -> void:
+	_still(scene, Vector2(6500, 8700), 21)
+
+
+func before_world_k_l_totems() -> void:
+	before_world_k_west()
+
+
+func world_k_l_totems(scene: Node) -> void:
+	_still(scene, Vector2(11070, 4960), 21)
+
+
+func before_world_k_l_fire() -> void:
+	before_world_k_west()
+
+
+func world_k_l_fire(scene: Node) -> void:
+	_still(scene, Vector2(10630, 4340), 21)
+
+
+func before_world_k_l_stall() -> void:
+	before_world_f_ball()
+
+
+func world_k_l_stall(scene: Node) -> void:
+	Festival.dress(scene, "ball")
+	_still(scene, Vector2(5480, 4850))
+
+
+func before_world_l_stall() -> void:
+	_before_festival(780)
+
+
+func world_l_stall(scene: Node) -> void:
+	Festival.dress(scene, "harvest")
+	_still(scene, Vector2(1980, 1960))

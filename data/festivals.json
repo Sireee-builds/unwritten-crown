@@ -16,8 +16,8 @@
    "about": "The maypole stands, and every door has flowers on it. There is honey cake on the table. Who can hold a ribbon can dance.", "place": "greenfield",
    "song": 1,
    "air": "petals",
-   "pieces": [["maypole", 1786, 1996, 1.0, 0, 0], ["arch", 1773, 2076, 1.0, 0, 0], ["arch", 1583, 1868, 1.0, 0, 0], ["flags", 1794, 1812, 1.1, 0, 62], ["table", 1630, 1912, 1.0, 0, 0]],
-   "solid": [[1780, 1988, 12, 8], [1594, 1898, 72, 14]],
+   "pieces": [["maypole", 1786, 1996, 1.0, 0, 0], ["arch", 1773, 2076, 1.0, 0, 0], ["arch", 1583, 1868, 1.0, 0, 0], ["flags", 1794, 1812, 1.1, 0, 62], ["table", 1630, 1912, 1.0, 0, 0], ["prize_stall", 2030, 1985, 0.92, 0, 0]],
+   "solid": [[1780, 1988, 12, 8], [1594, 1898, 72, 14], [1986, 1969, 88, 16]],
    "couples": [["corin_tansy", 1716, 1946], ["hale_pell", 1852, 1946], ["bram_wenna", 1786, 2046]],
    "solos": []
   },
@@ -28,8 +28,8 @@
    "about": "The barns are full, and the Straw King sits on his throne until the feast is over. Eat! What is left has to be carried home.", "place": "greenfield",
    "song": 2,
    "air": "leaves",
-   "pieces": [["straw_king", 1786, 2004, 0.95, 0, 0], ["table", 1630, 1912, 1.0, 0, 0], ["table", 1640, 1956, 1.0, 1, 0], ["pumpkins", 1874, 2012, 0.85, 0, 0], ["pumpkins", 1700, 2014, 0.7, 1, 0], ["pumpkins", 1984, 1916, 0.8, 0, 0], ["tub", 1940, 1908, 0.8, 0, 0], ["flags", 1794, 1812, 1.1, 0, 62]],
-   "solid": [[1776, 1994, 20, 10], [1594, 1898, 72, 14], [1604, 1942, 72, 14], [1856, 2002, 36, 10], [1686, 2004, 28, 10], [1924, 1896, 32, 12], [1968, 1906, 32, 10]],
+   "pieces": [["straw_king", 1786, 2004, 0.95, 0, 0], ["table", 1630, 1912, 1.0, 0, 0], ["prize_stall", 2030, 1985, 0.92, 0, 0], ["table", 1640, 1956, 1.0, 1, 0], ["pumpkins", 1874, 2012, 0.85, 0, 0], ["pumpkins", 1700, 2014, 0.7, 1, 0], ["pumpkins", 1984, 1916, 0.8, 0, 0], ["tub", 1940, 1908, 0.8, 0, 0], ["flags", 1794, 1812, 1.1, 0, 62]],
+   "solid": [[1776, 1994, 20, 10], [1594, 1898, 72, 14], [1986, 1969, 88, 16], [1604, 1942, 72, 14], [1856, 2002, 36, 10], [1686, 2004, 28, 10], [1924, 1896, 32, 12], [1968, 1906, 32, 10]],
    "couples": [["corin_tansy", 1716, 1950], ["hale_pell", 1852, 1950], ["bram_wenna", 1786, 2050]],
    "solos": []
   },
@@ -39,8 +39,8 @@
    "about": "The bakers have swept the square, and the whole city has polished its shoes. Nobody asks who you are. They only ask whether you dance.", "place": "kingdom",
    "song": 1,
    "air": "petals",
-   "pieces": [["arch", 5600, 4822, 1.0, 0, 0], ["arch", 5600, 5312, 1.0, 0, 0], ["table", 5462, 4836, 1.0, 0, 0], ["table", 5738, 4836, 1.0, 1, 0]],
-   "solid": [[5426, 4822, 72, 14], [5702, 4822, 72, 14]],
+   "pieces": [["arch", 5600, 4822, 1.0, 0, 0], ["arch", 5600, 5312, 1.0, 0, 0], ["prize_stall", 5462, 4840, 0.92, 0, 0], ["table", 5738, 4836, 1.0, 1, 0]],
+   "solid": [[5418, 4824, 88, 16], [5702, 4822, 72, 14]],
    "couples": [["robe_honoria", 5480, 5150], ["potion_ignatia", 5720, 5150], ["smith_tavern", 5600, 4950]],
    "solos": [["market_baker", "green", 5486, 5250], ["market_butcher", "smith", 5714, 5250], ["city_scribe", "coat", 5552, 5196], ["market_flowers", "blonde", 5652, 5196]]
   },
@@ -51,8 +51,8 @@
    "song": 2,
    "air": "fireworks",
    "fire": [5600, 5222],
-   "pieces": [["bonfire", 5600, 5226, 1.35, 0, 0], ["table", 5462, 4836, 1.0, 0, 0], ["table", 5738, 4836, 1.0, 1, 0], ["lantern", 5516, 5232, 1.0, 1, 0], ["lantern", 5684, 5232, 1.0, 0, 0]],
-   "solid": [[5566, 5204, 68, 22], [5426, 4822, 72, 14], [5702, 4822, 72, 14]],
+   "pieces": [["bonfire", 5600, 5226, 1.35, 0, 0], ["prize_stall", 5462, 4840, 0.92, 0, 0], ["table", 5738, 4836, 1.0, 1, 0], ["lantern", 5516, 5232, 1.0, 1, 0], ["lantern", 5684, 5232, 1.0, 0, 0]],
+   "solid": [[5566, 5204, 68, 22], [5418, 4824, 88, 16], [5702, 4822, 72, 14]],
    "couples": [["robe_honoria", 5480, 5150], ["potion_ignatia", 5720, 5150], ["smith_tavern", 5600, 4950]],
    "solos": [["market_baker", "green", 5486, 5260], ["market_butcher", "smith", 5714, 5260], ["city_scribe", "coat", 5470, 4985], ["market_flowers", "blonde", 5730, 4985]]
   },
@@ -62,8 +62,8 @@
    "about": "The first carts have come in from the orchards. The tub is full, the water is cold, and hands stay behind the back.", "place": "kingdom",
    "song": 1,
    "air": "leaves",
-   "pieces": [["tub", 5600, 5222, 0.95, 0, 0], ["pumpkins", 5520, 5228, 0.8, 1, 0], ["pumpkins", 5682, 5228, 0.85, 0, 0], ["table", 5462, 4836, 1.0, 0, 0], ["table", 5738, 4836, 1.0, 1, 0]],
-   "solid": [[5580, 5206, 40, 14], [5506, 5218, 28, 10], [5666, 5218, 34, 10], [5426, 4822, 72, 14], [5702, 4822, 72, 14]],
+   "pieces": [["tub", 5600, 5222, 0.95, 0, 0], ["pumpkins", 5520, 5228, 0.8, 1, 0], ["pumpkins", 5682, 5228, 0.85, 0, 0], ["prize_stall", 5462, 4840, 0.92, 0, 0], ["table", 5738, 4836, 1.0, 1, 0]],
+   "solid": [[5580, 5206, 40, 14], [5506, 5218, 28, 10], [5666, 5218, 34, 10], [5418, 4824, 88, 16], [5702, 4822, 72, 14]],
    "couples": [["robe_honoria", 5480, 5150], ["potion_ignatia", 5720, 5150], ["smith_tavern", 5600, 4950]],
    "solos": [["market_baker", "green", 5486, 5260], ["market_butcher", "smith", 5714, 5260], ["city_scribe", "coat", 5600, 5220, 56, 28, 0.0], ["market_flowers", "blonde", 5600, 5220, 56, 28, 0.5]]
   },
@@ -73,8 +73,8 @@
    "about": "The first snow has come. In every window there is a light, and on the square a tree, so that nobody has to walk home in the dark.", "place": "kingdom",
    "song": 2,
    "air": "snow",
-   "pieces": [["tree", 5600, 5226, 1.0, 0, 0], ["snowman", 5690, 5250, 0.8, 0, 0], ["lantern", 5516, 5232, 1.0, 1, 0], ["lantern", 5500, 4900, 1.0, 1, 0], ["lantern", 5700, 4900, 1.0, 0, 0], ["table", 5462, 4836, 1.0, 0, 0], ["stall", 5738, 4844, 0.9, 1, 0]],
-   "solid": [[5588, 5214, 24, 12], [5676, 5240, 28, 10], [5512, 5226, 8, 6], [5496, 4894, 8, 6], [5696, 4894, 8, 6], [5426, 4822, 72, 14], [5702, 4828, 72, 16]],
+   "pieces": [["tree", 5600, 5226, 1.0, 0, 0], ["snowman", 5690, 5250, 0.8, 0, 0], ["lantern", 5516, 5232, 1.0, 1, 0], ["lantern", 5500, 4900, 1.0, 1, 0], ["lantern", 5700, 4900, 1.0, 0, 0], ["prize_stall", 5462, 4840, 0.92, 0, 0], ["stall", 5738, 4844, 0.9, 1, 0]],
+   "solid": [[5588, 5214, 24, 12], [5676, 5240, 28, 10], [5512, 5226, 8, 6], [5496, 4894, 8, 6], [5696, 4894, 8, 6], [5418, 4824, 88, 16], [5702, 4828, 72, 16]],
    "couples": [["robe_honoria", 5480, 5150], ["potion_ignatia", 5720, 5150], ["smith_tavern", 5600, 4950]],
    "solos": [["market_baker", "green", 5486, 5262], ["market_butcher", "smith", 5714, 5262], ["city_scribe", "coat", 5470, 4985], ["market_flowers", "blonde", 5730, 4985]]
   }

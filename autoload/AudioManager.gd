@@ -346,7 +346,7 @@ func play_swing() -> void:
 func voice_path(voice: String, line: String) -> String:
 	var file := line
 	if line == "attack":
-		file = "attack%d" % (_variant("attack", 3) + 1)
+		file = "attack%d" % (_variant("attack", 8) + 1)
 	elif line == "hurt":
 		file = "hurt%d" % (_variant("hurt", 2) + 1)
 	return "res://assets/audio/voice/%s/%s.wav" % [voice, file]
@@ -367,6 +367,10 @@ func _npc_path(clip: String) -> String:
 	if clip.begins_with("guild_"):
 		return "res://assets/audio/guild/%s.ogg" % clip.trim_prefix("guild_")
 	return "res://assets/%s/%s.ogg" % ["kingdom_folk/voice" if clip.begins_with("val_") else "audio/voice/npc", clip]
+
+
+func is_recorded(clip: String) -> bool:
+	return ResourceLoader.exists(_npc_path(clip))
 
 
 ## A line in a conversation: "mother_3", "tax_captain_halt".

@@ -1789,11 +1789,14 @@ func _test_voices() -> void:
 			spoken += 1
 			if not AudioManager.play_npc_line("%s_%d" % [id, n + 1]):
 				silent.append("%s %d" % [id, n + 1])
-		for n in GameData.npc(id).get("tales", []).filter(func(t: Array) -> bool: return t.size() < 3 or t[2] != "k09_the_unwritten_crown").size():
+		for n in GameData.npc(id).get("tales", []).size():
 			spoken += 1
 			var clip := "%s_%d" % [id, GameData.npc(id).lines.size() + n + 1]
 			if not AudioManager.play_npc_line(clip):
 				silent.append(clip)
+		for n in GameData.npc(id).hellos.size():  # called out in passing
+			if GameData.npc(id).hellos.size() != 3 or not AudioManager.is_recorded("%s_hello_%d" % [id, n + 1]):
+				silent.append("%s hello %d" % [id, n + 1])
 	var loud: Dictionary = GameData.load_json("res://data/npcs/spoken.json")
 	var said := 0
 	for who: String in loud:
@@ -1809,7 +1812,35 @@ func _test_voices() -> void:
 	check(lord.speak("rage", true) and "angry" in world.hud._caption.get_child(0).text, "the Goblin Lord's words are heard and can be read")
 	world.hud._caption_for = 0.0
 	world.player.position = stood
-	check(spoken == 57 and silent.is_empty(), "every line of the villagers is spoken (%d) %s" % [spoken, silent])
+	check(spoken == 59 and silent.is_empty(), "every line of the villagers is spoken (%d) %s" % [spoken, silent])
+	var mother: Npc = get_tree().get_nodes_in_group("npcs").filter(func(n: Node) -> bool: return n is Npc and n.npc_id == "mother")[0]
+	stood = world.player.position
+	world.player.position = mother.position + Vector2(0, 50)
+	Npc._last_hello = -60000
+	mother._greeted = -Npc.GREET_AGAIN
+	mother._passing = false
+	mother._next_hello = 0
+	mother._bubble_for = 0.0
+	AudioManager.hush_street()
+	mother._greet(50.0)
+	check(mother._bubble.get_child(0).text == mother.def.hellos[0], "Mira says hello when the hero walks by (%s)" % mother._bubble.get_child(0).text)
+	mother._bubble_for = 0.0
+	mother._bubble.get_child(0).text = ""
+	mother._greet(50.0)
+	check(mother._bubble.get_child(0).text == "", "but not again at once")
+	AudioManager.hush_street()
+	world.player.position = stood
+	var turning: Array = world.find_children("Turning", "Sprite2D", true, false)
+	check(turning.size() == 1, "the windmill has sails of their own")
+	var was: float = turning[0].rotation
+	await get_tree().create_timer(0.5).timeout
+	check(turning[0].rotation > was, "and they turn")
+	for picture: String in StillLife.WALL_FLAMES.keys() + StillLife.CLOTHS.keys() + StillLife.GLOWS.keys():
+		if not ResourceLoader.exists("res://assets/codex/interiors/%s.png" % picture):
+			check(false, "no painting " + picture)
+	for name: String in StillLife.FLAMES:
+		for f: Array in StillLife.FLAMES[name]:
+			check(ResourceLoader.exists("res://assets/fx/%s.png" % f[0]), "%s of %s is there" % [f[0], name])
 	for i in AudioManager.THEMES.size():
 		SettingsManager.set_value("audio", "theme", i + 1)
 		check(AudioManager.current_music() == AudioManager.THEMES[i] and load(AudioManager.THEMES[i]).loop, "theme %d plays when picked, and loops" % (i + 1))
@@ -1842,11 +1873,13 @@ func _test_voices() -> void:
 	for c in GameData.classes():
 		for a in c.abilities:
 			lines.append(a.id)
+	lines += range(4, 9).map(func(n: int) -> String: return "attack%d" % n)
+	lines += Progression.nodes().keys().filter(func(id: String) -> bool: return Progression.node(id).kind in ["skill", "ultimate"] or id in ["astral_sage", "soul_sovereign"]).filter(func(id: String) -> bool: return not id in lines)
 	for v in ["m", "f"]:
 		for line in lines:
 			if not ResourceLoader.exists("res://assets/audio/voice/%s/%s.wav" % [v, line]):
 				missing.append(v + "/" + line)
-	check(lines.size() == 11 and missing.is_empty(), "both voices have all their lines %s" % [missing])
+	check(lines.size() == 33 and missing.is_empty(), "both voices have all their lines %s" % [missing])
 	var mute: Array = []
 	for e in GameData.enemy_table().enemies:
 		for kind in ["call", "hurt"]:

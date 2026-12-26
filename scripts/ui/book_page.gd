@@ -13,6 +13,11 @@ var _rows: VBoxContainer
 var _tabs := {}
 
 
+## Which group shows first when the page is opened next.
+static func turn_to(page: String, to: String) -> void:
+	_chosen[page] = to
+
+
 # --- what each of them says about itself
 
 func title() -> String:

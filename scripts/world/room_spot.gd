@@ -45,7 +45,7 @@ func interact_position() -> Vector2:
 
 
 func interact_prompt() -> String:
-	return {"rest": "Sleep", "inn": "A bed", "board": "Read", "smith": "Forge", "forge": "Forge", "feast": "Taste", "own_bed": "Sleep", "trunk": "Open", "desk": "Sit down", "trophies": "Look"}.get(kind, "Trade")
+	return {"rest": "Sleep", "inn": "A bed", "board": "Read", "smith": "Forge", "forge": "Forge", "feast": "Taste", "prizes": "Look at the prizes", "own_bed": "Sleep", "trunk": "Open", "desk": "Sit down", "trophies": "Look"}.get(kind, "Trade")
 
 
 func can_interact() -> bool:
@@ -61,6 +61,9 @@ func interact(w: Node) -> void:
 		w.hud.open_desk()
 	elif kind == "trophies":
 		w.hud.open_trophies()
+	elif kind == "prizes":
+		BookPage.turn_to("Collection", "prizes")
+		w.hud.toggle_character(3)
 	elif kind == "inn":
 		w.hud.open_inn()
 	elif kind == "board":
