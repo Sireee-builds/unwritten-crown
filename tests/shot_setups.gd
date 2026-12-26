@@ -3410,3 +3410,61 @@ func world_asleep(scene: Node) -> void:
 	_at_portal(scene, "ashbrook", Vector2.ZERO)
 	scene.hud._news.clear()
 	scene.hud.visible = true
+
+
+## The festivals, dressed up and with guests from the city.
+func _before_festival(minute: int) -> void:
+	before_world_village()
+	Visitors.enabled = false
+	AchievementManager.enabled = false
+	TimeManager.minute_of_day = minute
+
+
+func _festival(scene: Node, id: String) -> void:
+	var feast := Festival.dress(scene, id)
+	if id == "summer":
+		scene.get_tree().create_timer(1.9).timeout.connect(func() -> void:
+			feast._burst(Vector2(250, 190), 0.12)
+			feast._burst(Vector2(620, 120), 0.0)
+			feast._burst(Vector2(1010, 170), 0.35))
+	var spots := [Vector2(1742, 1990), Vector2(1830, 1984), Vector2(1756, 2030), Vector2(1822, 2032), Vector2(1912, 1938), Vector2(1690, 1902)]
+	for i in Visitors.POOL.size():
+		var g := Guest.invite(Visitors.POOL[i], spots[i], scene)
+		scene.entities.add_child(g)
+		g.set_physics_process(false)
+	scene.player.position = Vector2(1838, 1906)
+	scene.player.rig.face(Vector2.LEFT)
+	scene.camera.reset_smoothing()
+	scene.hud.visible = false
+
+
+func before_world_f_spring() -> void:
+	_before_festival(11 * 60)
+
+
+func world_f_spring(scene: Node) -> void:
+	_festival(scene, "spring")
+
+
+func before_world_f_summer() -> void:
+	_before_festival(22 * 60 + 20)
+
+
+func world_f_summer(scene: Node) -> void:
+	_festival(scene, "summer")
+
+
+func before_world_f_autumn() -> void:
+	_before_festival(16 * 60 + 30)
+
+
+func world_f_autumn(scene: Node) -> void:
+	_festival(scene, "autumn")
+
+
+func before_world_f_winter() -> void:
+	_before_festival(21 * 60 + 20)
+
+
+func world_f_winter(scene: Node) -> void:
+	_festival(scene, "winter")

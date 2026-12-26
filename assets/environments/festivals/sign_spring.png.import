@@ -2,26 +2,26 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://yxg1wevk4hpn"
-path="res://.godot/imported/hometown-dawn.png-d509638b79ef716715d385567e59691d.ctex"
+uid="uid://csnpbmv2rmnfy"
+path="res://.godot/imported/sign_spring.png-8a5f15af9f9a0bf8ce43e0eb6fc72f24.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/samples/phase-2/hometown-dawn.png"
-dest_files=["res://.godot/imported/hometown-dawn.png-d509638b79ef716715d385567e59691d.ctex"]
+source_file="res://assets/environments/festivals/sign_spring.png"
+dest_files=["res://.godot/imported/sign_spring.png-8a5f15af9f9a0bf8ce43e0eb6fc72f24.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.9
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

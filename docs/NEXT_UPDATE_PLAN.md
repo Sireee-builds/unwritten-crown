@@ -1,6 +1,6 @@
 # Next update: seven new things
 
-Asked for by the owner. **Built: autosave, fast travel, guild rank, achievements, collection book with its two icons, the new announcements, the new wheat, birds, and a new set of map signs.** The festivals wait for a new estimate, the house waits for Codex.
+Asked for by the owner. **Built: autosave, fast travel, guild rank, achievements, collection book with its two icons, the new announcements, the new wheat, birds, and a new set of map signs.** The festivals are being made, the house waits for Codex.
 
 PixelLab credits spent: 7 on the portal and the two icons, 19 on the map signs (18 pictures, one of them drawn twice; up to 22 were approved).
 
@@ -13,14 +13,14 @@ PixelLab credits spent: 7 on the portal and the two icons, 19 on the map signs (
 | Autosave | 0 | 0 | |
 | Fast travel: the portals | 3 spent | 0 | |
 | Your guild rank | 0 | 0 | |
-| Achievements | 0 | 0 | 57 pictures: 8 medals and 49 icons |
+| Achievements | 0 | 0 | 62 pictures: 8 medals and 54 icons |
 | Collection book: icons for Greenfield and Trophies | 4 spent | 0 | 1 picture |
-| Festivals and seasonal events | later: a new estimate, with the decorations | 200, spent: the song is made | none |
+| Festivals and seasonal events | **approved: up to 46**, 20 spent on the decorations and season signs | 200, spent: the song is made | 21 pictures |
 | Your own house | 0 | 0 | 20 pictures |
 | New announcements, one design for each land and each kind | 0 | 0 | |
 | Birds, wheat | 0 | 0 | |
 | New map signs | 19 spent | 0 | |
-| **All together, without the festivals** | **26 spent** | **50 spent** (the portals' whoosh) | **78 pictures** (`CODEX_ASSETS_PROMPT_8.md`, sections 1 to 3) |
+| **All together, without the festivals** | **26 spent** | **50 spent** (the portals' whoosh) | **104 pictures** (`CODEX_ASSETS_PROMPT_8.md`, sections 1 to 3 and 9) |
 
 ## 1. Autosave
 
@@ -50,7 +50,7 @@ Iron, Bronze, Silver, Gold as in `GUILD_PLAN.md`, with the four badges already p
 
 ## 4. Achievements
 
-A new tab in the character window, with a picture, what to do, how far you are and a small reward. Codex paints eight medals, one for each kind, and an icon for each achievement. 49: the important ones, and nine secrets that stay hidden until they are earned (`ACHIEVEMENTS.md`).
+A new tab in the character window, with a picture, what to do, how far you are and a small reward. Codex paints eight medals, one for each kind, and an icon for each achievement. 54: the important ones, and nine secrets that stay hidden until they are earned (`ACHIEVEMENTS.md`).
 
 ## 5. Collection book
 
@@ -67,7 +67,11 @@ A season lasts seven days in the game, and its last day is a festival in Ashbroo
 | Autumn | The Harvest Feast | bring food to the long table; hunt the straw king |
 | Winter | The Night of Lanterns | light the lanterns, remember the winter of the long snow |
 
-**Later, and only after the owner has approved it.** Codex does not paint anything for it: some of it has to move, so all of it is made together. It gets its own estimate then: 12 decorations (flower arch, maypole, fire, flags, pumpkins, long table, straw king, apple tub, lanterns, fir tree, snowman, gift stall), four season signs, the maypole's ribbons waving, 4 citizens who dance, and the festival song from VARCO Sound, which is already made (200 credits, `docs/samples/music/`): two versions that take turns, another one at each festival. The fireworks, falling leaves, petals and snow are made in code, for nothing.
+**How long.** A day and a night in the game last about 21 minutes (16 of day, 5 of night). A festival goes on from 8 in the morning until midnight, which is about 15 minutes of play, and comes at the end of every week of the game, about every two and a half hours; sleeping brings it sooner. The same festival returns after four weeks, about ten hours of play. The clock stands still in menus and conversations.
+
+**Achievements.** One for each festival (300 gold), and one for all four (1,500 gold). They are written, but hidden together with everything else until `Festival.OPEN` is true.
+
+**Made so far** (`docs/samples/festival_*.jpg`, `scripts/world/festival.gd`, `data/festivals.json`): the 12 decorations and four season signs by PixelLab for 20 credits; petals, fireworks, leaves, snow in the air and on the ground, and the lights, in code. **Still to come:** the maypole's ribbons waving and four citizens who dance (about 16 credits, at most 26 left of what was approved), the contests, the stall, the fight with the straw king (the Cursed Scarecrow's moves), Valedorn's market, the two songs in turns (`docs/samples/music/`), and Codex's 26 pictures.
 
 ## 7. Your own house
 

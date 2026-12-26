@@ -2,26 +2,26 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ddjej5mm0tl0g"
-path="res://.godot/imported/portraits.png-d6f96bb0d56ba14857cc0ea2037fc134.ctex"
+uid="uid://d2fl4ef7q2tgk"
+path="res://.godot/imported/sign_winter.png-9605951de112601f3d54cf092322619c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/samples/phase-2/portraits.png"
-dest_files=["res://.godot/imported/portraits.png-d6f96bb0d56ba14857cc0ea2037fc134.ctex"]
+source_file="res://assets/environments/festivals/sign_winter.png"
+dest_files=["res://.godot/imported/sign_winter.png-9605951de112601f3d54cf092322619c.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.9
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

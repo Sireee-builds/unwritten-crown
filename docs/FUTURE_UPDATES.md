@@ -20,7 +20,7 @@ Made with VARCO Sound (200 credits, which is the price of one piece of music), i
 
 ## Pictures for Codex
 
-- [ ] 126 pictures: the hero's own house, eight medals, an icon for each of the 49 achievements, the collection book, the loading picture of the city, the three endings, and 44 portraits: the eight adventurers, the nine bosses of the kingdom, the four kinds of gate guard and 23 people who give quests (references in `docs/samples/portraits_8/`). The full list and the prompt: `CODEX_ASSETS_PROMPT_8.md`. Waiting for Codex's limit to reset.
+- [ ] 152 pictures: the hero's own house, eight medals, an icon for each of the 54 achievements, the collection book, the loading picture of the city, the three endings, and 44 portraits: the eight adventurers, the nine bosses of the kingdom, the four kinds of gate guard and 23 people who give quests (references in `docs/samples/portraits_8/`). 21 for the festivals. The full list and the prompt: `CODEX_ASSETS_PROMPT_8.md`. Waiting for Codex's limit to reset.
 
 ## The Adventurers Guild
 

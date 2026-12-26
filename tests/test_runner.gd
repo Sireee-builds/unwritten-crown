@@ -2725,6 +2725,11 @@ func _test_achievements() -> void:
 		keys.append_array(a.get("of", []) + ([a.count] if a.has("count") else []))
 	check(keys.all(func(k: String) -> bool: return not k.begins_with("kill:") or foes.has(k.trim_prefix("kill:"))), "every monster they name exists")
 	check(list.filter(func(a: Dictionary) -> bool: return Progression.level() == 1 and am._reach(a) >= int(a.need)).is_empty(), "a new hero has earned nothing yet %s" % [list.filter(func(a: Dictionary) -> bool: return am._reach(a) >= int(a.need)).map(func(a: Dictionary) -> String: return a.id)])
+	var feasts := [7, 14, 21, 28, 35].map(func(d: int) -> String: return Festival.of_day(d).get("id", ""))
+	check(feasts == ["spring", "summer", "autumn", "winter", "spring"] and [1, 6, 8, 27].all(func(d: int) -> bool: return Festival.of_day(d).is_empty()), "a festival on the last day of every season %s" % [feasts])
+	check(Festival.all().all(func(f: Dictionary) -> bool: return f.pieces.all(func(piece: Array) -> bool: return ResourceLoader.exists(Festival.ART % piece[0]))), "everything on their squares has a picture")
+	var theirs := GameData.load_json(AchievementManager.PATH).achievements.filter(func(a: Dictionary) -> bool: return str(a.id).begins_with("fest_")) as Array
+	check(theirs.size() == 5 and list.any(func(a: Dictionary) -> bool: return a.id == "fest_all") == Festival.OPEN, "five achievements for them, shown once the festivals are open")
 	# somebody who has played before
 	GameManager.character.erase("deeds")
 	QuestManager._states[&"q002_first_blood"] = QuestManager.State.COMPLETED

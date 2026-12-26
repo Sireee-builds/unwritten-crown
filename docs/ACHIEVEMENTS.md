@@ -1,4 +1,4 @@
-# Achievements: 49
+# Achievements: 54
 
 Written by `tools/make_achievements.py`. They stand in the character window (C), in the tab "Achievements". Each pays its gold once, by itself. No credits were used.
 
@@ -56,7 +56,7 @@ Written by `tools/make_achievements.py`. They stand in the character window (C),
 | It Has a Name | Own a legendary piece | 1,500 |
 | People Kneel | Wear a legendary piece in all 8 places | 4,500 |
 
-## The World: 6
+## The World: 11
 
 | Name | What to do | Gold |
 |---|---|---|
@@ -66,6 +66,11 @@ Written by `tools/make_achievements.py`. They stand in the character window (C),
 | Who Let You In? | See every room of the royal castle | 1,500 |
 | The Map Is Finished | Visit all 32 places in the kingdom | 3,800 |
 | They Name Children after You | Be called "Hero of Valedorn" | 3,800 |
+| Eight Ribbons | Be on the square of Ashbrook for the Flower Dance | 300 |
+| Fire on the Square | Be on the square of Ashbrook on Crown Night | 300 |
+| Long Live the Straw King | Be on the square of Ashbrook for the Harvest Feast | 300 |
+| A Light for the Long Snow | Be on the square of Ashbrook on the Night of Lanterns | 300 |
+| Once Around the Sun | Be there for all four festivals | 1,500 |
 
 ## Guild and Gates: 5
 

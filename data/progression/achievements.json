@@ -749,6 +749,61 @@
    "fact": "renown"
   },
   {
+   "id": "fest_spring",
+   "group": "world",
+   "name": "Eight Ribbons",
+   "text": "Be on the square of Ashbrook for the Flower Dance",
+   "gold": 300,
+   "icon": "herb",
+   "need": 1,
+   "count": "fest:spring"
+  },
+  {
+   "id": "fest_summer",
+   "group": "world",
+   "name": "Fire on the Square",
+   "text": "Be on the square of Ashbrook on Crown Night",
+   "gold": 300,
+   "icon": "kit/icons/night",
+   "need": 1,
+   "count": "fest:summer"
+  },
+  {
+   "id": "fest_autumn",
+   "group": "world",
+   "name": "Long Live the Straw King",
+   "text": "Be on the square of Ashbrook for the Harvest Feast",
+   "gold": 300,
+   "icon": "kit/icons/gold",
+   "need": 1,
+   "count": "fest:autumn"
+  },
+  {
+   "id": "fest_winter",
+   "group": "world",
+   "name": "A Light for the Long Snow",
+   "text": "Be on the square of Ashbrook on the Night of Lanterns",
+   "gold": 300,
+   "icon": "kit/icons/night",
+   "need": 1,
+   "count": "fest:winter"
+  },
+  {
+   "id": "fest_all",
+   "group": "world",
+   "name": "Once Around the Sun",
+   "text": "Be there for all four festivals",
+   "gold": 1500,
+   "icon": "kit/markers/goal",
+   "need": 4,
+   "of": [
+    "fest:spring",
+    "fest:summer",
+    "fest:autumn",
+    "fest:winter"
+   ]
+  },
+  {
    "id": "member",
    "group": "guild",
    "name": "Written in the Book",
