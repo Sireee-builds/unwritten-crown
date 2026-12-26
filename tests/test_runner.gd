@@ -3910,7 +3910,11 @@ func _test_gate_attacks(world: Node) -> void:
 					if not near.is_empty():
 						near[0].take_hit(int(near[0].max_hp * 0.2) + 1, false, p.position, 5.0)
 						hurt += 1
+				if frames in [60 * 85, 60 * 110]:
+					print("    SLOW wave ", a.wave, " ", a.foes.filter(func(e: Variant) -> bool: return is_instance_valid(e) and e.is_alive()).map(func(e: Enemy) -> Array: return [e.data.id, e.position.round(), Enemy.State.keys()[e.state], e.hp, e.velocity.round(), "walk", world.is_walkable(e.position), "ground", a.ground().round(), "hero", p.position.round()]))
 				await get_tree().physics_frame
+			if a.step != GateAttack.Step.OVER:
+				print("    still in wave ", a.wave, ": ", a.foes.filter(func(e: Variant) -> bool: return is_instance_valid(e) and e.is_alive()).map(func(e: Enemy) -> Array: return [e.data.id, e.position.round(), Enemy.State.keys()[e.state], e.hp, "ground", a.ground().round(), "hero", p.position.round()]))
 			check(waves.has(3) and a.step == GateAttack.Step.OVER, "three waves, %d seconds, %d came near, %d of the guards knelt" % [frames / 60, came.size(), knelt.size()])
 			check(stuck.is_empty(), "no guard in a wall %s" % [stuck.slice(0, 2)])
 			check(InventoryManager.gold > gold and Renown.points() > named and GateAttack.held(which) == 5, "the city says thank you")
