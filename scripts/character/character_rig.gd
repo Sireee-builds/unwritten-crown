@@ -30,6 +30,7 @@ var _going := Vector2.DOWN
 var _slant := false  # walking at an angle, between the side and the front or back
 var _habit := -1.0  # seconds into the habit, below zero when not doing it
 var _painted: Sprite2D  # a villager or the hero drawn whole, instead of in layers
+var _talks := 0  # pictures of talking with the hands, for those who have them
 var _deed := -1  # the first picture of a blow or of kneeling down, while it lasts
 var _deed_step := 0.1
 var _deed_time := 0.0
@@ -450,6 +451,17 @@ func fight(step: float) -> void:
 	_deed_time = 0.0
 
 
+## Talks with the hands, for the two at the guild's tables: also while a window holds the world still.
+func talk() -> void:
+	if _folk.is_empty() or _folk[0].size() < 40 or _deed >= 0:
+		return
+	facing = Facing.DOWN
+	_going = Vector2.DOWN
+	fight(0.14)
+	_talks = 12
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
 ## Down on one knee, and up again.
 func kneel(yes: bool) -> void:
 	_deed = 36 if yes else -1
@@ -492,9 +504,13 @@ func _process(delta: float) -> void:
 	if _painted != null:
 		if _deed >= 0:
 			_deed_time += delta
-			_frame = _deed + mini(7, int(_deed_time / _deed_step))
-			if _deed == 28 and _deed_time >= _deed_step * 8.0:
+			var many := _talks if _talks > 0 else 8
+			_frame = _deed + mini(many - 1, int(_deed_time / _deed_step))
+			if _deed == 28 and _deed_time >= _deed_step * many:
 				_deed = -1
+				if _talks > 0:
+					_talks = 0
+					process_mode = Node.PROCESS_MODE_INHERIT
 				_frame = 0
 		elif moving:
 			_habit = -1.0

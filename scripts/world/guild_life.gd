@@ -359,7 +359,9 @@ func look() -> void:
 			continue
 		match due[id]:
 			Adventurer.Task.WITH:
-				_bring(id, world.player.position + Vector2(-26 if bodies.is_empty() else 26, -6), due[id]).come_along()
+				var a := _bring(id, world.player.position, due[id])
+				a.place = maxi(0, hired().find(id))  # first which side is theirs, or both appear on the same one
+				a.come_along()
 			Adventurer.Task.HALL:
 				_take_place(id)
 			_:
@@ -608,6 +610,7 @@ func _go_on(p: Dictionary, delta: float) -> void:
 				p.at += 1
 		"hunt":
 			p.left -= delta
+			_seek(p, seen, delta)
 			if seen.is_empty():
 				for id: String in p.who:
 					_shares[id] = maxf(0.05, share_of(id) - delta * _rng.randf_range(0.0, 0.011))
@@ -620,6 +623,20 @@ func _go_on(p: Dictionary, delta: float) -> void:
 				p.plan = "home"
 	if seen.is_empty() and p.plan != "stroll" and TimeManager.minute_of_day > 18 * 60:
 		_come_home(p)  # the night bell: they know somebody at the gate
+
+
+## Nothing left where they stand: on towards the next monster of their hunting ground.
+func _seek(p: Dictionary, seen: Array, delta: float) -> void:
+	var next: Enemy = null
+	for e: Enemy in get_tree().get_nodes_in_group("enemies"):
+		if not seen.is_empty() and e.is_alive() and not e.gone and not Adventurer.is_strong(e) and e.position.distance_to(p.way[-1]) < 480.0 \
+				and (next == null or e.position.distance_to(p.pos) < next.position.distance_to(p.pos)):
+			next = e
+	if next == null or next.position.distance_to(p.pos) < Adventurer.SIGHT * 0.6 or seen[0].position.distance_to(p.pos) > 110.0:
+		return
+	p.pos = p.pos.move_toward(next.position, Adventurer.PACE * 0.8 * delta)
+	for a: Adventurer in seen:
+		a.anchor = p.pos
 
 
 func _turn_back(p: Dictionary) -> void:

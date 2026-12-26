@@ -10,7 +10,8 @@ it sees anything. Here everything travels compressed and in lots:
   2. the world, fetched while the player is busy there (scripts/ui/game_parts.gd);
   3. the clothes of grown heroes (level 20 and on) and the guests from the kingdom, fetched during the game;
   4. the kingdom, when the hero nears the border, and then its monsters;
-  5. the music, which the browser itself unpacks and plays.
+  5. the eight adventurers of the guild, last of all;
+  6. the music, which the browser itself unpacks and plays.
 File names carry a fingerprint of what is inside, so a browser keeps them for good
 and only fetches again what has changed. Needs ffmpeg for the music.
 """
@@ -34,6 +35,7 @@ KINGDOM = re.compile(r"assets/(environments/kingdom|kingdom_folk)/")
 VILLAGE = {"assets/kingdom_folk/%s.png" % who["look"] for who in json.load(open(os.path.join(HERE, "data", "npcs", "npcs.json")))["npcs"].values() if "look" in who}
 # the Straw King fights in Ashbrook, long before anybody has seen the kingdom
 FOES = re.compile(r"assets/foes/(?!straw_king\.png|fx/(slash|straw|feather|dust|spark|smoke)\.png|sounds/crow_)")
+GUILD = re.compile(r"assets/(guild|audio/guild)/")
 WORLD_PART = 8 * 1024 * 1024  # each is unpacked by itself, so a lost one is cheap to fetch again
 
 
@@ -106,14 +108,14 @@ def of_the_city():
 
 
 def split(data):
-    """Five packs: all that is small or needed before the world, the rest, the clothes of grown heroes, the kingdom, and its monsters."""
+    """Six packs: all that is small or needed before the world, the rest, the clothes of grown heroes, the kingdom, its monsters, and the adventurers of the guild."""
     menu = set(json.load(open(os.path.join(HERE, "data", "loading.json")))["menu"])
     files, head = read_pck(data)
     city, village = rooms("city_rooms.gd") | of_the_city(), rooms("interiors.gd")
     lost = (city | village) - {f[0].replace("res://", "")[:-7] for f in files}
     assert len(city) > 50 and not lost, "left out by exclude_filter in export_presets.cfg: %s" % sorted(lost)
     city |= festivals("kingdom") - festivals("greenfield")
-    first, grown, kingdom, foes = set(), set(), set(), set()
+    first, grown, kingdom, foes, guild = set(), set(), set(), set(), set()
     for path, body, _ in files:
         if path.endswith(".import") and path[:-7].replace("res://", "") in {m[6:] for m in menu}:
             first |= set(re.findall(r"res://(\.godot/imported/[^\"\]]+)", body.decode()))
@@ -123,18 +125,20 @@ def split(data):
             kingdom |= set(re.findall(r"res://(\.godot/imported/[^\"\]]+)", body.decode()))
         elif path.endswith(".import") and FOES.match(path.replace("res://", "")):
             foes |= set(re.findall(r"res://(\.godot/imported/[^\"\]]+)", body.decode()))
-    one, two, three, four, five = [], [], [], [], []
+        elif path.endswith(".import") and GUILD.match(path.replace("res://", "")):
+            guild |= set(re.findall(r"res://(\.godot/imported/[^\"\]]+)", body.decode()))
+    one, two, three, four, five, six = [], [], [], [], [], []
     for f in files:
         name = f[0].replace("res://", "")
         if name.endswith(".oggvorbisstr") and re.search("theme_|festival_", name):
             continue  # the page plays these
         assert not name.startswith("build/"), name
         late = name.endswith(".dat") or (name.startswith(".godot/imported/") and name not in first)
-        (five if name in foes else four if name in kingdom or (late and KINGDOM.match(name)) or name == "data/maps/kingdom.json" else three if name in grown else two if late else one).append(f)
-    assert len(first) > 80 and len(two) > 300 and len(three) >= 12 and len(four) > 300 and len(five) > 80, (len(first), len(two), len(three), len(four), len(five))
+        (six if name in guild else five if name in foes else four if name in kingdom or (late and KINGDOM.match(name)) or name == "data/maps/kingdom.json" else three if name in grown else two if late else one).append(f)
+    assert len(first) > 80 and len(two) > 300 and len(three) >= 12 and len(four) > 300 and len(five) > 80 and len(six) > 150, (len(first), len(two), len(three), len(four), len(five), len(six))
     here = "".join(f[0] for f in two)
     assert VILLAGE and all("/%s-" % os.path.basename(p) in here for p in VILLAGE | festivals("greenfield")), "Ashbrook would open without its people"
-    return tuple(write_pck(lot, head) for lot in (one, two, three, four, five))
+    return tuple(write_pck(lot, head) for lot in (one, two, three, four, five, six))
 
 
 def song(path):
@@ -156,15 +160,15 @@ def main(src, out):
         to = "data/%s.%s" % (hashlib.sha256(data).hexdigest()[:20], kind)
         open(os.path.join(out, to), "wb").write(data)
         return to
-    first, world, grown, kingdom, foes = split(open(os.path.join(src, "index.pck"), "rb").read())
-    for name, data in (("first.pck", first), ("world.pck", world), ("grown.pck", grown), ("kingdom.pck", kingdom), ("foes.pck", foes)):  # to try them out: see tests/menu_tour.gd
+    first, world, grown, kingdom, foes, guild = split(open(os.path.join(src, "index.pck"), "rb").read())
+    for name, data in (("first.pck", first), ("world.pck", world), ("grown.pck", grown), ("kingdom.pck", kingdom), ("foes.pck", foes), ("guild.pck", guild)):  # to try them out: see tests/menu_tour.gd
         open(os.path.join(os.path.dirname(out.rstrip("/")), name), "wb").write(data)
     plan = {"first": {}, "world": {"size": len(world), "parts": []}, "grown": {"size": len(grown), "parts": []},
-            "kingdom": {"size": len(kingdom), "parts": []}, "foes": {"size": len(foes), "parts": []}, "music": {}}
+            "kingdom": {"size": len(kingdom), "parts": []}, "foes": {"size": len(foes), "parts": []}, "guild": {"size": len(guild), "parts": []}, "music": {}}
     for name, data in (("index.wasm", open(os.path.join(src, "index.wasm"), "rb").read()), ("index.pck", first)):
         tight = gzip.compress(data, 9, mtime=0)
         plan["first"][name] = {"file": put(tight, "bin"), "size": len(tight)}
-    for lot, data, at in [(lot, data, at) for lot, data in (("world", world), ("grown", grown), ("kingdom", kingdom), ("foes", foes)) for at in range(0, len(data), WORLD_PART)]:
+    for lot, data, at in [(lot, data, at) for lot, data in (("world", world), ("grown", grown), ("kingdom", kingdom), ("foes", foes), ("guild", guild)) for at in range(0, len(data), WORLD_PART)]:
         tight = gzip.compress(data[at:at + WORLD_PART], 9, mtime=0)
         plan[lot]["parts"].append({"file": put(tight, "bin"), "size": len(tight), "at": at})
     for n in ("theme_1", "theme_2", "festival_1", "festival_2"):
@@ -194,8 +198,8 @@ def main(src, out):
                    {"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]}]},
               open(os.path.join(out, "vercel.json"), "w"), indent=2)
     total = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(out) for f in fs)
-    print("%.1f MB in %s: %.1f to the title, then %.1f for the world, %.1f for grown heroes, %.1f for the kingdom and %.1f for its monsters" % (total / 1e6, out,
-          sum(f["size"] for f in plan["first"].values()) / 1e6, *(sum(p["size"] for p in plan[lot]["parts"]) / 1e6 for lot in ("world", "grown", "kingdom", "foes"))))
+    print("%.1f MB in %s: %.1f to the title, then %.1f for the world, %.1f for grown heroes, %.1f for the kingdom, %.1f for its monsters and %.1f for the guild" % (total / 1e6, out,
+          sum(f["size"] for f in plan["first"].values()) / 1e6, *(sum(p["size"] for p in plan[lot]["parts"]) / 1e6 for lot in ("world", "grown", "kingdom", "foes", "guild"))))
 
 
 main(*sys.argv[1:3])

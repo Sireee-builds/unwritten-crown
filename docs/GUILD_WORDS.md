@@ -2,7 +2,7 @@
 
 Written by `tools/guild_words.py`. The clips are cut by `tools/process_guild.py` into `hero_source/guild/sounds`.
 
-## Recorded, for 375 VARCO credits
+## Recorded first, for 375 VARCO credits
 
 | Part | How much |
 |---|---|
@@ -10,7 +10,7 @@ Written by `tools/guild_words.py`. The clips are cut by `tools/process_guild.py`
 | Cries in battle, by the same voices | 24: two for blows and one of pain for each |
 | Sounds of weapons and skills | 3 sounds, 4 versions of each |
 
-## To be generated soon: 445 VARCO credits
+## Recorded after that: 445 VARCO credits (with the 24 lines of the two attendants 580)
 
 | Part | How much | Credits |
 |---|---|---|
@@ -24,10 +24,10 @@ Speech costs 5 credits for every 50 letters, a short line as much as a long one.
 | Daggers: quick cuts | Nyra, and her ultimate Thousand Cuts |
 | A blow on a great shield | Torren |
 | A bottle breaks and bursts | Edda, fire and frost |
-| A warm choir as the sun rises (soon) | Liora, Dawnlight |
-| A giant falcon cries and dives (soon) | Kestrel, The Great Hunt |
-| A golden dome closes with a lion's roar (soon) | Torren, Lion's Bastion |
-| A barrel hisses, a huge bang, then crackling colours (soon) | Edda, The Big One |
+| A warm choir as the sun rises | Liora, Dawnlight |
+| A giant falcon cries and dives | Kestrel, The Great Hunt |
+| A golden dome closes with a lion's roar | Torren, Lion's Bastion |
+| A barrel hisses, a huge bang, then crackling colours | Edda, The Big One |
 
 Taken from the game as it is, for nothing:
 

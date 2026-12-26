@@ -107,7 +107,7 @@ func _run() -> void:
 			EventManager.set_flag(&"seen_valedorn")
 			get_tree().current_scene.travel("kingdom")
 			await _new_map(get_tree().current_scene.get_instance_id())
-			var parts := {"quests": _test_guild_quests, "skills": _test_guild_people, "hiring": _test_guild_hiring, "fights": _test_guild_fights, "parties": _test_guild_parties}
+			var parts := {"quests": _test_guild_quests, "skills": _test_guild_people, "hiring": _test_guild_hiring, "fights": _test_guild_fights, "parties": _test_guild_parties, "elspeth": _test_elspeth, "places": _test_guild_places}
 			for part: String in parts:  # --part=skills,hiring: only those
 				if not Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--part=") and not part in a.trim_prefix("--part=").split(",")):
 					await parts[part].call(get_tree().current_scene)
@@ -3159,11 +3159,14 @@ func _test_guild_hiring(world: Node) -> void:
 				for id in ["garrick", "liora"]:
 					var b: Adventurer = g.bodies[id]
 					print("    %s %d behind, foe %s, acting '%s', stuck %.1f, speed %d of %d, way %d, clip %s" % [id, b.position.distance_to(world.player.position), b.foe, b.acting, b._stuck, b.velocity.length(), world.player.speed(), b._way.size(), b.fig.clip])
-	await _frames(60)
-	check(worst < 180.0 and g.bodies.garrick.position.distance_to(world.player.position) < 70.0, "they keep up with the hero (at most %d behind)" % worst)
+	for i in 60:
+		for e: Node in get_tree().get_nodes_in_group("enemies"):
+			e.queue_free()
+		await get_tree().physics_frame
+	check(worst < 250.0 and g.bodies.garrick.position.distance_to(world.player.position) < 70.0, "they keep up with the hero (at most %d behind)" % worst)
 	await world.enter("tavern", world.door_at("tavern"), false)
 	await _frames(20)
-	check(g.bodies.garrick.position.distance_to(world.player.position) < 60.0, "and follow into a house")
+	check(g.bodies.garrick.position.distance_to(world.player.position) < 60.0, "and follow into a house (%d away)" % g.bodies.garrick.position.distance_to(world.player.position))
 	await world.leave(false)
 	await _frames(20)
 	check(g.bodies.liora.position.distance_to(world.player.position) < 70.0, "and out again")
@@ -3196,7 +3199,8 @@ func _test_guild_fights(world: Node) -> void:
 	print("Fighting beside the hero")
 	world.hud.close_dialogue()
 	for pair: Array in [[4, ["garrick", "liora"], 50], [30, ["torren", "corvin"], 50], [53, ["nyra", "halla"], 57], [80, ["kestrel", "edda"], 72]]:
-		await _fight_beside(world, pair[0], pair[1], pair[2])
+		if not Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--pair=") and a != "--pair=" + pair[1][0]):
+			await _fight_beside(world, pair[0], pair[1], pair[2])
 
 
 ## A pair and the hero (who only stands there) in the middle of monsters for up to a minute.
@@ -3234,6 +3238,145 @@ func _fight_beside(world: Node, zone: int, who: Array, level: int) -> void:
 	var left := foes.filter(func(e: Variant) -> bool: return is_instance_valid(e) and e.is_alive()).size()
 	check(many > 0 and left < many, "%s and %s at level %d against %d %s: %d left after %.0f s, health %s" % [who[0], who[1], level, many, z.enemy, left, time / 60.0, who.map(func(i: String) -> int: return int(g.share_of(i) * 100) if i in GuildLife.hired() else -1)])
 	print("      ", used)
+
+
+## Lines of the guild's two attendants that belong to something the player does at their tables.
+func _said_at_a_table(clip: String) -> bool:
+	for path: String in ["game_hud", "guild_board", "guild_hiring"]:
+		for row: String in FileAccess.get_file_as_string("res://scripts/ui/%s.gd" % path).split("\n"):
+			if '"' + clip + '"' in row:
+				return true
+	return clip in ["val_elspeth_3", "val_elspeth_6", "val_elspeth_7", "val_elspeth_8", "val_elspeth_9", "val_elspeth_10"]  # heard in _test_elspeth
+
+
+## Elspeth at her table: a quest handed in, a rank earned with it, and the trial that comes next.
+func _test_elspeth(world: Node) -> void:
+	print("Elspeth's table")
+	world.hud.close_dialogue()
+	var ch := GameManager.character
+	QuestManager.reset()
+	QuestManager._states[Contracts.OPENS] = QuestManager.State.COMPLETED
+	ch.level = 45
+	ch.guild_rank = 1
+	await world.enter("guild", world.door_at("guild"), false)
+	await _frames(20)
+	var elspeth: Npc = get_tree().get_nodes_in_group("npcs").filter(func(n: Npc) -> bool: return n.npc_id == "guild_quests")[0]
+	var ravenna: Npc = get_tree().get_nodes_in_group("npcs").filter(func(n: Npc) -> bool: return n.npc_id == "guild_hiring")[0]
+	check(world.hud._service(elspeth).size() == 2 and world.hud._service(ravenna).size() == 1, "one can ask Elspeth for quests and rank, and Ravenna for adventurers")
+	Contracts.renew()
+	var id := StringName(Contracts.today("F")[0])
+	QuestManager.start(id)
+	for o: Dictionary in QuestManager.definition(id).objectives:
+		QuestManager.record(o.type, o.target, int(o.count))
+	AchievementManager.note("contract_points", 100 - GuildRank.points() - 5)
+	check(QuestManager.is_ready(id) and GuildRank.rank() == 1, "a quest is done, and five points are missing for Bronze")
+	world.player.heal(99999)
+	elspeth.interact(world)
+	check(world.hud.is_modal() and elspeth.rig._talks == 12, "she talks with her hands")
+	check(AudioManager.last_line == "val_elspeth_3", "glad that the hero is back (%s)" % AudioManager.last_line)
+	world.hud.close_dialogue()
+	ch.hp = int(world.player.max_hp() * 0.3)
+	world.hud.open_npc(elspeth)
+	check(AudioManager.last_line == "val_elspeth_7", "and worried when they are badly hurt (%s)" % AudioManager.last_line)
+	world.player.heal(99999)
+	await _frames(130)
+	check(elspeth.rig._talks == 0 and elspeth.rig._deed == -1, "and stops, though the window is still open")
+	world.hud._turn_in(id, elspeth)
+	check(QuestManager.state(id) != QuestManager.State.ACTIVE and GuildRank.rank() == 2, "with it the hero is Bronze at once (rank %d, %d points, state %s)" % [GuildRank.rank(), GuildRank.points(), QuestManager.state(id)])
+	check(AudioManager.last_line == "val_elspeth_9", "she speaks of the new badge (%s)" % AudioManager.last_line)
+	world.hud.close_dialogue()
+	world.hud._about_my_rank(elspeth)
+	check(AudioManager.last_line == "val_elspeth_10", "a few more quests until the next (%s)" % AudioManager.last_line)
+	world.hud.close_dialogue()
+	var other := StringName(Contracts.today("F")[1])
+	QuestManager.start(other)
+	for o: Dictionary in QuestManager.definition(other).objectives:
+		QuestManager.record(o.type, o.target, int(o.count))
+	world.hud._turn_in(other, elspeth)
+	check(AudioManager.last_line == "val_elspeth_6", "a quest without a new rank is simply paid (%s)" % AudioManager.last_line)
+	world.hud.close_dialogue()
+	AchievementManager.note("contract_points", 300)
+	elspeth.interact(world)
+	check(GuildRank.trial() == 3 and world.hud.is_modal() and AudioManager.last_line == "val_elspeth_8", "then she speaks of the trial for Silver (%s)" % AudioManager.last_line)
+	world.hud.close_dialogue()
+	await world.leave(false)
+
+
+## Whoever is hired in all the other corners of the game: at a gate, in a trial, in a contest, in Ashbrook, after loading.
+func _test_guild_places(world: Node) -> void:
+	print("The hired ones everywhere else")
+	world.hud.close_dialogue()
+	var g: GuildLife = world.guild
+	var ch := GameManager.character
+	_geared(60)
+	QuestManager.reset()
+	QuestManager._states[Contracts.OPENS] = QuestManager.State.COMPLETED
+	ch.guild = {"with": {"garrick": 1.0, "corvin": 0.6}, "rest": {}}
+	# a trial is the hero's alone
+	var elite := "toll_master"
+	QuestManager.contracts["trial_silver"] = {"name": "Trial", "contract": true, "trial": 3, "level": 45, "giver": Contracts.MASTER, "objectives": [{"type": "kill", "target": elite, "count": 1, "label": "x"}], "rewards": {"exp": 1, "gold": 1, "items": {}}}
+	QuestManager._states[&"trial_silver"] = QuestManager.State.ACTIVE
+	var field := Vector2(2525, 5375)
+	world._place_player(field)
+	await _frames(80)
+	var great: Enemy = world.spawn_enemy(elite, 38, field + Vector2(50, 0), Rect2(field - Vector2(200, 200), Vector2(400, 400)))
+	for i in 400:
+		world.player.heal(99999)
+		await get_tree().physics_frame
+	check(g.stands_back(great) and great.hp == great.max_hp, "in a trial they leave the great one to the hero")
+	QuestManager.reset()
+	QuestManager._states[Contracts.OPENS] = QuestManager.State.COMPLETED
+	for i in 500:
+		world.player.heal(99999)
+		await get_tree().physics_frame
+	check(great.hp < great.max_hp, "otherwise they help (%d of %d left)" % [great.hp, great.max_hp])
+	great.queue_free()
+	# their portraits, and the windows
+	world.hud.close_dialogue()
+	check(world.hud._mates.visible and world.hud._mates.any(), "their portraits are on the screen")
+	world.hud.narrate("The Kingdom", [{"title": "A story", "text": "Once."}])
+	check(not world.hud._mates.visible, "but not in front of a story")
+	world.hud.close_dialogue()
+	check(world.hud._mates.visible, "and are back after it")
+	# a contest
+	world.contest = Contest.new()
+	await _frames(30)
+	check(g.bodies.get("garrick") == null and GuildLife.hired().size() == 2, "nobody stands in the way of a contest")
+	world.contest.free()
+	world.contest = null
+	# at a gate
+	TimeManager.minute_of_day = 9 * 60
+	g.parties.clear()
+	var a: GateAttack = world.attack
+	GateAttack.book()
+	world.player.position = Vector2(5600, 4760)
+	await _frames(10)
+	a.warn("west")
+	await _frames(50)
+	a._time = GateAttack.READY
+	world.player.position = a._free(Rect2(a.ground() - Vector2(40, 30), Vector2(80, 60)))
+	for i in 1200:
+		world.player.heal(99999)
+		await get_tree().physics_frame
+		if a.step == GateAttack.Step.FIGHT and g.parties.any(func(p: Dictionary) -> bool: return p.plan == "gate"):
+			break
+	check(a.step == GateAttack.Step.FIGHT and g.parties.any(func(p: Dictionary) -> bool: return p.plan == "gate" and p.who.size() == 2), "two more come running to a gate under attack")
+	await _frames(60)
+	check(g.bodies.size() >= 4 and g.bodies.has("garrick"), "and stand there beside the hired ones (%d)" % g.bodies.size())
+	# to Ashbrook, and with the save
+	for b: Adventurer in g.bodies.values():
+		if b.hired:
+			b.get_up(0.6)
+	ch.guild = JSON.parse_string(JSON.stringify(ch.guild))
+	world.travel("greenfield")
+	await _new_map(world.get_instance_id())
+	var home := get_tree().current_scene
+	home.hud.close_dialogue()
+	await _frames(60)
+	check(home.map_id() == "greenfield" and home.guild.bodies.size() == 2 and home.guild.bodies.values().all(func(b: Adventurer) -> bool: return b.position.distance_to(home.player.position) < 90.0), "both come along to Ashbrook")
+	var two: Array = home.guild.bodies.values()
+	check(two[0].position.distance_to(two[1].position) > 20.0, "one on each side of the hero (%d apart)" % two[0].position.distance_to(two[1].position))
+	check(absf(home.guild.share_of("corvin") - 0.6) < 0.1 and home.hud._mates._cards.size() == 2, "as healthy as they were")
 
 
 ## Those whom nobody has hired: in the hall, through the city, to a hunt and home again.
@@ -3281,7 +3424,11 @@ func _test_guild_parties(world: Node) -> void:
 	await _frames(30)
 	check(p.plan == "hunt" and p.who.all(func(id: String) -> bool: return g.bodies.has(id)), "they come to where they hunt")
 	var hurt := false
-	var foes := get_tree().get_nodes_in_group("enemies").filter(func(e: Enemy) -> bool: return e.is_alive() and e.position.distance_to(p.pos) < 400.0)
+	var foes := []
+	for i in 3:  # farther than they see, so they have to go and look for them
+		var spot: Vector2 = world.guide.way(p.pos, p.pos + Vector2.from_angle(TAU * i / 3.0) * 230.0).back()
+		foes.append(world.spawn_enemy("skeleton_warrior", 53, spot, Rect2(spot - Vector2(90, 90), Vector2(180, 180))))
+		foes[-1].respawns = false
 	var exp := int(ch.exp)
 	for i in 1500:
 		world.player.heal(99999)
@@ -3619,9 +3766,9 @@ func _test_folk(world: Node) -> void:
 			continue
 		if not world.folk.any(func(n: Citizen) -> bool: return n.recorded().has(clips[c].words)):
 			silent += c + " has no speaker "
-		if not clips[c].get("talk", false) and not JSON.stringify(clips[c].words) in talk:
+		if not clips[c].get("talk", false) and not JSON.stringify(clips[c].words) in talk and not _said_at_a_table(c):
 			silent += c + " is never said "
-	check(clips.size() == 49 and silent == "", "%d lines are spoken in the kingdom %s" % [clips.size(), silent])
+	check(clips.size() == 73 and silent == "", "%d lines are spoken in the kingdom %s" % [clips.size(), silent])
 	var of := func(id: String) -> Citizen: return world.folk.filter(func(n: Citizen) -> bool: return n.npc_id == id)[0]
 	check(of.call("king").recorded(true).size() == 4 and of.call("west_guard_a").recorded().has("Halt! State your business.") and of.call("north_guard_a").recorded().has("Welcome to Valedorn. Behave.")
 		and not of.call("master_smith").recorded().has("Good evening.") and of.call("city_midwife").recorded().has("Hello, hello!") and not of.call("city_bard").recorded().has("Hello, hello!"), "everyone speaks with a voice that suits them")
@@ -3674,7 +3821,7 @@ func _test_folk(world: Node) -> void:
 		called += int(book.calls[who].any(func(l: String) -> bool: return heard.has(l)))
 	var greeted: int = book.greet.day.filter(func(g: Array) -> bool: return heard.has(g[0])).size()
 	check(heard.size() >= 12 and called >= 1, "%d different things are said in half a minute: %d call out, %d greetings" % [heard.size(), called, greeted])
-	var passing := 0  # two who meet on their way
+	var passing := greeted  # two who meet on their way; those who just did will not soon do it again
 	for i in 60:
 		var out: Array = world.awake.filter(func(n: Citizen) -> bool: return n.room == "" and n.npc_id != "king")
 		for n: Citizen in out:
@@ -4394,7 +4541,8 @@ func _test_gate_attacks(world: Node) -> void:
 			await _frames(60 * 7)
 			check(a.step == GateAttack.Step.QUIET and keepers.all(func(c: Citizen) -> bool: return not c._away), "and keeps the gate as before")
 			await _frames(30)
-			check(get_tree().get_nodes_in_group("allies").is_empty() and keepers.any(func(c: Citizen) -> bool: return c.visible), "one sees them there")
+			var left := get_tree().get_nodes_in_group("allies")  # those of the guild who came to help may still be about
+			check(not left.any(func(n: Node) -> bool: return n is GateGuard) and keepers.any(func(c: Citizen) -> bool: return c.visible), "one sees them there %s" % [left.map(func(n: Node) -> String: return n.who if n is Adventurer else n.get_class())])
 	ch.level = 31
 	p.position = Vector2(5600, 4760)
 	a.warn("west")

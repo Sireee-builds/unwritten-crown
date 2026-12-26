@@ -106,6 +106,7 @@ const lot = (plan, home, then) => ({
 	},
 });
 window.kingdomFoes = lot(PLAN.foes, '/foes.pck');
+window.kingdomGuild = lot(PLAN.guild, '/guild.pck'); // begun by game_parts.gd when somebody of them is to be seen
 window.kingdom = lot(PLAN.kingdom, '/kingdom.pck', function () { window.kingdomFoes.start(); }); // when the hero nears the border: game_parts.gd
 window.grownLooks = lot(PLAN.grown, '/grown.pck');
 window.restOfGame = lot(PLAN.world, '/world.pck', function () { window.grownLooks.start(); });

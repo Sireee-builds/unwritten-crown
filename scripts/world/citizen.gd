@@ -56,7 +56,8 @@ static func living(id: String, w: Node) -> Citizen:
 	n.def.merge(GameData.load_json(DAYS).people[id])
 	n.def.merge({"house": "house"})
 	n._as_it_is_now()
-	n.def.erase("service")
+	if not n.def.has("desk"):  # the two at the guild's tables keep theirs
+		n.def.erase("service")
 	if Shop.CITY.has(n.def.house):
 		n.def.service = n.def.house
 	if id == "trader":
@@ -147,7 +148,7 @@ func marker() -> String:
 
 
 func on_map(big: bool) -> bool:
-	return def.has("service") or marker() in ["!", "?"] if big else _awake and room == ""
+	return (def.has("service") and not def.has("desk")) or marker() in ["!", "?"] if big else _awake and room == ""
 
 
 func _people() -> Array:
@@ -187,6 +188,12 @@ func be_there(key: String, at: Vector2, facing: String) -> void:
 ## Whoever stands behind a table is spoken to across it.
 func interact_position() -> Vector2:
 	return global_position + (Vector2(0, 36) if _hosted and def.has("desk") else Vector2.ZERO)
+
+
+func interact(w: Node) -> void:
+	super(w)
+	if def.has("desk"):
+		rig.talk()
 
 
 func _in_sight() -> bool:
@@ -516,6 +523,8 @@ func say(line: String, seconds: float) -> void:
 	var now := Time.get_ticks_msec()
 	if clip != "" and (world.indoors == "" or _hosted) and now - int(_was_heard.get(clip, -SAME_AGAIN)) >= SAME_AGAIN:
 		var time := AudioManager.say_aloud(clip, position.distance_to(world.player.position), false, HEARD + 40.0, true)
+		if time > 0.0 and def.has("desk"):
+			rig.talk()
 		if time > 0.0:
 			_was_heard[clip] = now
 			seconds = maxf(seconds, time + 0.4)

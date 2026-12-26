@@ -4,7 +4,7 @@ extends RefCounted
 ## (docs/GUILD_WORDS.md). Times are in ticks of 1/15 of a second, as everything was drawn;
 ## places in the drawings are in dots from the feet, the figure looking to the right.
 
-const POWER := 0.46  # of the hero's own strength, a plain blow
+const POWER := 0.85  # of the hero's own strength, a plain blow
 const SHARE := 0.085  # of a foe's life, for those whom nobody has hired
 const GREAT_REST := 90.0
 const RESTS := {"cleave": 9.0, "war_cry": 22.0, "ground_breaker": 13.0, "shadow_step": 10.0, "poisoned_blades": 11.0, "smoke": 24.0, "mend": 7.0, "circle_of_light": 18.0, "second_breath": 30.0,

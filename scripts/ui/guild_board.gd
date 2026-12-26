@@ -134,6 +134,8 @@ func _card(id: StringName) -> Button:
 		b.add_theme_stylebox_override(state, back)
 	AudioManager.wire_button(b)
 	b.pressed.connect(func() -> void:
+		if id != selected and Contracts.taken_by(String(id)) != "":
+			AudioManager.play_npc_line("val_elspeth_5")
 		selected = id
 		rebuild())
 	var box := VBoxContainer.new()

@@ -3940,3 +3940,28 @@ func world_k_hiring(scene: Node) -> void:
 	scene.hud.open_hiring()
 	scene.hud._hiring.selected = "torren"
 	scene.hud._hiring.rebuild()
+
+
+func before_world_k_elspeth() -> void:
+	before_world_k_board()
+
+
+## Elspeth at her table, talking.
+func world_k_elspeth(scene: Node) -> void:
+	await scene.enter("guild", scene.door_at("guild"), false)
+	scene.player.position = scene.rooms.room("guild").position + Vector2(100, 256)
+	await scene.get_tree().create_timer(1.0).timeout
+	var elspeth: Npc = scene.get_tree().get_nodes_in_group("npcs").filter(func(n: Npc) -> bool: return n.npc_id == "guild_quests")[0]
+	elspeth.interact(scene)
+
+
+func before_world_k_story() -> void:
+	before_world_k_hired()
+
+
+## A page of the story while two are hired: their portraits are put away.
+func world_k_story(scene: Node) -> void:
+	_kingdom(scene, Vector2(2500, 4215))
+	await scene.get_tree().create_timer(2.0).timeout
+	scene.hud.narrate("The Kingdom of Valedorn", [{"title": "Beyond the Watchtowers", "text": "The hills open, and there is more land than you have ever seen."}])
+	await scene.get_tree().create_timer(1.0).timeout

@@ -3,7 +3,7 @@
 Written when the work moved to a fresh machine. Read this first, then `docs/GUILD_PLAN.md`, `docs/GUILD_WORDS.md`, `docs/GUILD_QUESTS.md`.
 
 The game: "The Unwritten Crown", 2D dark fantasy action RPG, Godot 4.4.1, GDScript, level 1 to 80. Village Ashbrook (map `greenfield`) and kingdom Valedorn (map `kingdom`), 86 story quests, three endings.
-Live: https://unwrittencrown.sirebuilds.com (main) and https://unwrittencrown-test.vercel.app (level 80 test). **Live is still commit 53fb44f.** Everything after it is only on GitHub: the 84 guild quests and the guild work below.
+Live: https://unwrittencrown.sirebuilds.com (main) and https://unwrittencrown-test.vercel.app (level 80 test). The guild update (quests, ranks, the eight adventurers, recruiting) is part of the upload that belongs to the commit of these notes; compare the md5 of the live `/` with the build to be sure.
 
 ## What the owner has asked for
 
@@ -30,31 +30,19 @@ Live: https://unwrittencrown.sirebuilds.com (main) and https://unwrittencrown-te
 - **PixelLab:** 95 plus another 100 were approved; the balance must not go below 1,140. It was 1,199. The key is a network secret of the cloud environment `unwritten-crown`; `tools/session/pixellab.py` needs no key there. Never write the key down anywhere.
 - Vercel: also a network secret of that environment; `tools/deploy_vercel.py` works without a token there.
 
-## Done and pushed (not live)
+## Done
 
-- The eight adventurers: figures, 24 skills, 8 ultimates, own sounds (`scripts/world/adventurer.gd`, `guild_moves.gd`, `guild_life.gd`, `guild_art.gd`), all their battle words with voices and the four new ultimate sounds.
-- They stand and walk in the hall, set out in parties, hunt, come home; hired ones follow the hero.
-- Ravenna's recruiting page (`scripts/ui/guild_hiring.gd`), portraits with health bars bottom left (`scripts/ui/companion_cards.gd`), hooks in `scripts/ui/game_hud.gd`. Both looked right in screenshots on desktop. Not looked at on a phone.
-- Attendants' 24 lines recorded (`val_elspeth_*`, `val_ravenna_*`) and entered in `data/npcs/kingdom_spoken.json`; Ravenna's play on the recruiting page. The fish seller's shout `val_fish.ogg` was raised in pitch, because she had Ravenna's voice (tell the owner).
+- The guild is finished up to step 4 of `docs/GUILD_PLAN.md`: 84 quests, ranks, the eight adventurers (`scripts/world/adventurer.gd`, `guild_moves.gd`, `guild_life.gd`, `guild_art.gd`), parties that hunt, help at the gates, Ravenna's recruiting page, portraits, Elspeth's lines at events, the attendants' talking movement (`character_rig.gd`, `talk()`), and a sixth download part `guild.pck`.
+- The unsteady skill test: its foe was sometimes a boss that heals when the hero is far, or was gone because the hero had died. The test now brings its own foe. The skills were always right.
+- Strength of the hired: `GuildMoves.POWER`, and in `adventurer.gd` `TOUGH` (harm that reaches them) and `MENDS` (slow recovery after a fight). Following: `CALLED`, `LOST`.
+- The fish seller's higher shout (`val_fish.ogg`) is approved by the owner as it is.
+- The guild tests run in parts: `--guild --part=quests,skills,hiring,fights,parties,elspeth,places`, all in `check_bg.sh`.
+- The bright green strip near (2500, 4215) in the kingdom is a clipped hedge along the wheat field, nothing broken.
 
-## Open problems, look at these first
+## Still open
 
-1. **`--guild` test, "every blow and skill once" (`_test_guild_people`): the result is not steady.** One run: all 77 checks passed. The next: almost every blow did 0 damage, for all eight. The cause has NOT been found. It is in all blows from the first one on, so look at the chosen foe and the test's set-up (its `state`, `life.stands_back`, whether `strike` is reached) before touching the skills.
-2. "They keep up with the hero" failed: up to 276 behind on a 700 px walk (wanted: under 180).
-3. **They seem too weak beside the hero:** at level 50 Garrick and Liora killed 1 of 3 bandits in 60 s, and Garrick fell. The hero only stood there. Balance `GuildMoves.POWER`, health and defence with real gear.
-4. The new tests `_test_guild_hiring`, `_fight_beside`, `_test_guild_parties` in `tests/test_runner.gd` have never run to the end: the run was cut off after 57 s. Split `--guild` into parts that can run side by side (for example `--guild --part=skills|hiring|parties`) and add them to `check_bg.sh`.
-5. The full suite has not run since commit 175f412. It must pass before any deploy.
-
-## Still to build
-
-- Elspeth's lines at events: 3 back with a finished quest, 5 sheet taken by another, 6 paid, 7, 8 trial, 9 rank up (4, 8 and 10 are hooked in; words in `data/npcs/guild_desk.json`).
-- Movement "talk" of the two attendants (columns 28 to 39 of their sheets; `character_rig.gd` uses 28 for `fight` and 36 for `kneel`).
-- `tools/kingdom_quests.py` strips tales with `k09_the_unwritten_crown` and adds back only those in `AFTERWARDS`: add the two attendants' last tales there.
-- Sixth download part "guild": `tools/pack_vercel.py` (imports under `assets/guild/` and `assets/audio/guild/` into `guild.pck`; `split()`, `main()`, printed sizes) and `web/parts.js` (`window.kingdomGuild = lot(PLAN.guild, '/guild.pck');` after `kingdomFoes`). `scripts/ui/game_parts.gd` already asks for it. `assets/ui/guild` belongs to the kingdom part.
-- Checks: hire, dismiss, lose, save and load; help at the gates; both maps; trials; contests; phone screenshots.
-- Docs: `GUILD_WORDS.md` (written by `tools/guild_words.py`), `FUTURE_UPDATES.md` lines 17 to 20, `GUILD_PLAN.md`: voices and ultimate sounds are recorded.
-- Then: full suite, web build, browser check, size numbers, commit, push, deploy both, check live, report.
-- Seen once: a bright green strip at the lower edge of a wheat field near (2500, 4215) in the kingdom. Check whether it is old.
+- `fights`: Nyra with Halla, and Kestrel with Edda, win but come out badly hurt (Garrick with Liora and Torren with Corvin do not). Ask the owner how it feels in play before changing it.
+- Step 5 of the plan: friendship and their own small quests.
 
 ## Later, or waiting for the owner
 

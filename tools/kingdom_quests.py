@@ -800,6 +800,8 @@ AFTERWARDS = [
     ("prisoner_knight", "", "Mira and I sit here on Thursdays. We talk about the snow, and then we talk about something else. It's getting to be more of the something else."),
     ("prisoner_thief", "", "I've been offered honest work, in the treasury. They want to know how I got in. I said that I'd tell them after the first wages."),
     ("guild_master", "", "I wrote your name in the book again this morning. The ink held. I looked at it until it was dry, and then I looked a while longer."),
+    ("guild_quests", "", "I kept your very first sheet. It has a coffee ring on it, and mud, and your name. The ink has never faded. I look at it when it gets quiet."),
+    ("guild_hiring", "", "I wrote a price next to your name once. For fun. Then I crossed it out. Some people one doesn't hire. One is lucky if they come."),
     ("castle_priest", "", "I dug up the little coffin. There were two bricks and a towel in it. I have planted a pear tree there."),
     ("city_bard", "", "It's finished! It has forty-one verses. I've been asked to sing the short version. There is no short version. That is the whole point."),
     ("crown_guard", "", "Somebody came through the gate yesterday, with a basket. They wanted to have a picnic. I said: pass. I have waited so long to say that."),

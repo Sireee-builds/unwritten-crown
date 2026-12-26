@@ -244,7 +244,7 @@ func _show_parts() -> void:
 ## The quests on screen make room for a window, and are not shown indoors.
 func _show_tracker() -> void:
 	var there := playing == "" and not _inside and not _quests_on_screen().is_empty() and not (_journal.visible or _map.visible or _character.visible or _bag.visible or _shop.visible or _portals.visible or _contest.visible or _guild.visible or _hiring.visible)
-	_mates.visible = playing == "" and not (_guild.visible or _hiring.visible or _shop.visible or _contest.visible or _portals.visible)
+	_mates.visible = playing == "" and not is_modal()  # never in front of a window
 	_tracker.get_parent().visible = there
 	_tracker_head.visible = there
 
@@ -1130,12 +1130,15 @@ func open_npc(npc: Npc) -> void:
 	# what hangs on the guild's board is read there; at the table it is only handed in
 	order = order.filter(func(q: StringName) -> bool: return not QuestManager.contracts.has(String(q)) or QuestManager.is_ready(q))
 	order.sort_custom(func(a: StringName, b: StringName) -> bool: return [rank.call(a), int(QuestManager.contracts.has(String(a))), QuestManager.level_of(a), String(a)] < [rank.call(b), int(QuestManager.contracts.has(String(b))), QuestManager.level_of(b), String(b)])
+	var elspeth: bool = npc.def.get("service", "") == "guild_quests" and Contracts.are_open()
 	for id: StringName in order:
 		var def := QuestManager.definition(id)
 		if QuestManager.is_ready(id) and QuestManager.ender(id) == npc.npc_id:
 			var answers: Array = def.get("choices", []).map(func(c: Dictionary) -> Array: return [c.label, _answer.bind(id, npc, c, portrait)])
 			_show_dialogue(npc.display_name(), title, def.get("complete", ["Thank you."]) + [_quest_page("Quest finished", id) if answers.is_empty() else str(def.ask)],
 				([["Hand in quest", _turn_in.bind(id, npc)]] if answers.is_empty() else answers) + _service(npc), portrait)
+			if elspeth:
+				AudioManager.play_npc_line("val_elspeth_%d" % (7 if world.player.hp() < world.player.max_hp() * 0.5 else 3))
 			return
 		if QuestManager.is_available(id) and def.giver == npc.npc_id:
 			_show_dialogue(npc.display_name(), title, def.get("offer", []) + [_quest_page("New quest", id)],
@@ -1146,6 +1149,9 @@ func open_npc(npc: Npc) -> void:
 			_show_dialogue(npc.display_name(), title, [str(def.get("progress", "")), _quest_page("Under way", id)], _service(npc) + [["Farewell", close_dialogue]], portrait)
 			return
 	_reminded.erase(npc.npc_id)
+	if elspeth and GuildRank.trial() > 0 and QuestManager.state(StringName(Contracts._trial_id())) == QuestManager.State.INACTIVE:
+		_about_my_rank(npc)
+		return
 	_show_dialogue(npc.display_name(), title, [_next_words(npc)], _service(npc) + [["Farewell", close_dialogue]], portrait)
 
 
@@ -1326,6 +1332,10 @@ func _turn_in(id: StringName, npc: Npc, choice := {}) -> void:
 	_show_dialogue(npc.display_name(), str(npc.def.get("title", "")),
 		[{"words": "Quest complete: %s" % def.name, "quest": id, "pay": {"exp": r.exp, "gold": r.gold}}], [["Continue", narrate.bind(scene.title, scene.pages, [["Go on playing", close_dialogue]])] if not scene.is_empty() else ["Farewell", close_dialogue]],
 		{"id": npc.npc_id, "appearance": npc.rig_appearance(), "class": str(npc.def.get("class", ""))})
+	if npc.def.get("service", "") == "guild_quests":
+		var before := GuildRank.rank()
+		GuildRank.look(self)
+		AudioManager.play_npc_line("val_elspeth_%d" % (9 if GuildRank.rank() > before else 6))
 	_refresh_status()
 	_refresh_tracker()
 
@@ -1377,7 +1387,7 @@ func _about_my_rank(npc: Npc) -> void:
 		_show_dialogue(npc.display_name(), str(npc.def.title), ["Your name isn't in my book yet. The guild master writes it in, over there on the carpet. Then come back to me."], [["Farewell", close_dialogue]], npc.portrait())
 		return
 	var words: String = GameData.load_json("res://data/npcs/guild_desk.json").elspeth[line - 1]
-	_show_dialogue(npc.display_name(), str(npc.def.title), [{"words": words + "\n\nYou are %s. %s" % [GuildRank.title(), GuildRank.words()], "voice": "val_elspeth_%d" % line}], [["Farewell", close_dialogue]], npc.portrait())
+	_show_dialogue(npc.display_name(), str(npc.def.title), [{"words": words + "\n\nYou are %s. %s" % [GuildRank.title(), GuildRank.words()], "voice": "val_elspeth_%d" % line}], [["See the quests", open_board], ["Farewell", close_dialogue]], npc.portrait())
 
 
 ## Ravenna's page. She knows only those whose pictures have come (GameParts.guild_there).

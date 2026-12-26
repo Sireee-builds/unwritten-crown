@@ -118,12 +118,12 @@ people = sum(sums.values())
 total = people + 50 * len(SOUNDS + GREAT)
 left = sums["battle"] + 50 * len(GREAT)
 head = ["# The guild's adventurers: words, voices and how they fight", "", "Written by `tools/guild_words.py`. The clips are cut by `tools/process_guild.py` into `hero_source/guild/sounds`.", "",
-        "## Recorded, for 375 VARCO credits", "", "| Part | How much |", "|---|---|",
+        "## Recorded first, for 375 VARCO credits", "", "| Part | How much |", "|---|---|",
         "| Words while walking or standing | %d lines, eight voices |" % count["walk"], "| Cries in battle, by the same voices | %d: two for blows and one of pain for each |" % (8 * CRIES), "| Sounds of weapons and skills | %d sounds, 4 versions of each |" % len(SOUNDS), "",
-        "## To be generated soon: %d VARCO credits" % left, "", "| Part | How much | Credits |", "|---|---|---|",
+        "## Recorded after that: %d VARCO credits (with the 24 lines of the two attendants 580)" % left, "", "| Part | How much | Credits |", "|---|---|---|",
         "| Words in battle | %d lines, written below | %d |" % (count["battle"], sums["battle"]), "| Sounds of the ultimates | %d sounds | %d |" % (len(GREAT), 50 * len(GREAT)), "",
         "Speech costs 5 credits for every 50 letters, a short line as much as a long one. So several lines are spoken in one take and cut apart afterwards.", "",
-        "| New sound | Who uses it |", "|---|---|"] + ["| %s | %s |" % s for s in SOUNDS] + ["| %s (soon) | %s |" % s for s in GREAT] + ["", "Taken from the game as it is, for nothing:", "", "| Who | Sounds |", "|---|---|"] + ["| %s | %s |" % s for s in HAVE] + ["",
+        "| New sound | Who uses it |", "|---|---|"] + ["| %s | %s |" % s for s in SOUNDS] + ["| %s | %s |" % s for s in GREAT] + ["", "Taken from the game as it is, for nothing:", "", "| Who | Sounds |", "|---|---|"] + ["| %s | %s |" % s for s in HAVE] + ["",
         "## How they fight, all of them", "",
         "- **One skill at a time.** After a skill they fight on with the normal attack for a while (3 to 5 seconds), and each skill has its own time to rest.",
         "- **Only when it is worth it.** Two weak wolves get plain blows. Skills are for groups, strong monsters and friends in need.",

@@ -76,6 +76,7 @@ var _music_path := ""
 var _music_tween: Tween
 var _sfx_players: Array[AudioStreamPlayer] = []
 var _voice: AudioStreamPlayer
+var last_line := ""  # what somebody said last in a window
 var _voice_priority := 0
 var _others: AudioStreamPlayer  # soldiers and bosses: the hero's shouts do not cut them off
 var _birds: AudioStreamPlayer  # one bird at a time, softly
@@ -370,6 +371,7 @@ func _npc_path(clip: String) -> String:
 
 ## A line in a conversation: "mother_3", "tax_captain_halt".
 func play_npc_line(clip: String) -> bool:
+	last_line = clip
 	return _speak(_npc_path(clip), VOICE_PRIORITY.talk)
 
 

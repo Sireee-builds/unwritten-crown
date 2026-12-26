@@ -13,6 +13,10 @@ const SIGHT := 175.0  # how far from where they belong they go for a foe
 const LOST := 330.0  # farther behind than this they come up beside the hero again
 const CLOSE := {"garrick": 27.0, "nyra": 21.0, "torren": 25.0, "halla": 38.0, "liora": 125.0, "kestrel": 150.0, "corvin": 135.0, "edda": 112.0}
 const TOO_CLOSE := 52.0  # whoever shoots steps back from a foe as near as this
+const CALLED := 145.0  # farther than this from the hero whom they walk with, they leave a fight and catch up
+const NEAR_AGAIN := 85.0
+const TOUGH := [0.5, 0.65]  # so much of a blow reaches somebody who is hired, who cannot dodge like the hero: in front, at a distance
+const MENDS := 0.02  # of their health in a second, once a fight is over
 const REST := 0.55
 const CALM := Vector2(3.0, 5.0)  # after a skill only plain blows for so long
 const KNEELS := 10.0  # so long there is time to help up whom the hero has hired
@@ -46,6 +50,8 @@ var _roam_in := 0.0
 var _stuck := 0.0
 var _way: PackedVector2Array = []
 var _way_in := 0.0
+var _mending := 0.0
+var _called := false  # the hero has walked on
 var _bar: ColorRect
 var _bubble: PanelContainer
 var _bubble_for := 0.0
@@ -181,7 +187,7 @@ func take_damage(blow: float, from: Vector2, _spell := false) -> int:
 		return 0
 	var sheltered := GuildLife.shelter(global_position)
 	var r := Combat.roll(blow, 1.0, (Equipment.stat("defense") * 0.7 if hired else 0.0) * float(life.trade(who).defence) / 100.0, 0.0, 1.5, _rng)
-	var amount := maxi(1, int(r.amount * (1.0 - sheltered) * (0.55 if life.now < float(rests.get("_guard", 0.0)) else 1.0)))
+	var amount := maxi(1, int(r.amount * (1.0 - sheltered) * (0.55 if life.now < float(rests.get("_guard", 0.0)) else 1.0) * (TOUGH[int(CLOSE[who] > 60.0)] if hired else 1.0)))
 	hp = maxi(0, hp - amount)
 	_show_health()
 	Fx.text(world.fx_layer, global_position + Vector2(0, -52), str(amount), Color("d8c9a0"))
@@ -255,6 +261,14 @@ func _physics_process(delta: float) -> void:
 	if hp <= 0:
 		_kneel(delta)
 		return
+	if hired:
+		var far := position.distance_to(world.player.position)
+		if far > LOST:  # through a door or a portal, or left behind in the middle of a blow
+			come_along()
+			return
+		_called = far > (NEAR_AGAIN if _called else CALLED)
+		if _called and not safe and (acting == "attack" or far > CALLED + 30.0):
+			_stop()
 	if acting != "":
 		velocity = velocity.move_toward(Vector2.ZERO, 600.0 * delta)
 		if not safe:
@@ -267,11 +281,30 @@ func _physics_process(delta: float) -> void:
 	if task == Task.HALL:
 		_in_the_hall(delta)
 		return
-	_look_for_foes(delta)
+	if _called:
+		foe = null
+	else:
+		_look_for_foes(delta)
+	if hired and hp < max_hp and foe == null and life.now - _fought > 5.0:
+		_mending += max_hp * MENDS * delta
+		if _mending >= 1.0:
+			hp = mini(max_hp, hp + int(_mending))
+			_mending = fmod(_mending, 1.0)
+			_show_health()
 	if foe != null:
 		_fight(delta)
 	else:
 		_go_where_they_belong(delta)
+
+
+## Breaks off what is under way.
+func _stop() -> void:
+	acting = ""
+	_plans.clear()
+	safe = false
+	fig.visible = true
+	fig.position.y = 0.0
+	fig.play("stand")
 
 
 func _kneel(delta: float) -> void:
@@ -314,7 +347,7 @@ func _go_where_they_belong(delta: float) -> void:
 			anchor = hero.position - way * 24.0 + way.orthogonal() * (26.0 if place == 0 else -26.0)
 			if far < 46.0 and hero.velocity.length() < 10.0:
 				anchor = position  # close enough: nobody shuffles about behind a hero who stands
-			fast = clampf(40.0 + position.distance_to(anchor) * 2.2, PACE, hero.speed() * 1.35)
+			fast = clampf(40.0 + position.distance_to(anchor) * 2.2, PACE, hero.speed() * (2.0 if _called else 1.5))
 		Task.HUNT:
 			_roam_in -= delta
 			if _roam_in <= 0.0:
@@ -396,6 +429,7 @@ func open_to(to: Vector2) -> bool:
 func come_along() -> void:
 	_stuck = 0.0
 	_way.clear()
+	_stop()
 	var hero: Player = world.player
 	position = SkillMoves.reachable(hero, hero.position + Vector2(-26 if place == 0 else 26, -6), 40.0)
 	velocity = Vector2.ZERO
@@ -478,9 +512,6 @@ func _best_foe() -> Enemy:
 func _fight(delta: float) -> void:
 	var off := foe.global_position - global_position
 	var reach: float = CLOSE[who] + foe.radius
-	if hired and global_position.distance_to(world.player.global_position) > LOST:
-		come_along()
-		return
 	if life.now >= next_skill and _rest <= 0.0:
 		var plan := GuildMoves.choose(self)
 		if not plan.is_empty():

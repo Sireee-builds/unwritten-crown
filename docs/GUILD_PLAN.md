@@ -1,8 +1,10 @@
 # The Adventurers Guild: plan for a future update
 
-**Done:** the portraits, the figures (design A for all eight, Edda in the slim build of the heroes), their movements and the effects of their 24 skills, and step 2 below. The frames are in `hero_source/guild/frames/`, the effects in `hero_source/guild/effects/`. **Not built yet:** steps 3 to 5, planned anew below with the owner's rules. The prices and numbers are first suggestions.
+**Built:** steps 1 to 4 below. The eight live in the hall, take quests, hunt in parties, help at the gates and can be recruited from Ravenna; Elspeth gives the quests and the ranks. The frames are in `hero_source/guild/frames/`, the effects in `hero_source/guild/effects/`, and when each picture of an ultimate shows is in `hero_source/guild/timing.json`. All words are recorded (`docs/GUILD_WORDS.md`).
 
-**Also done:** an ultimate for each of the eight (movements in `hero_source/guild/frames`, effects by `tools/make_guild_ultimates.py` and `tools/polish_guild.py` and `tools/polish_guild_2.py`; when each picture shows is in `hero_source/guild/timing.json`), eight different voices with 48 lines and 24 cries. **Written down:** how they fight (one skill at a time, only when it is worth it) and 80 lines for battle, not recorded yet: `docs/GUILD_WORDS.md`.
+**Added while building:** hired adventurers take only half (fighters in front) or two thirds (the others) of the harm, and slowly recover a few seconds after a fight, 2% of their health each second. Without it they did not last through one fight beside the hero.
+
+**Not built yet:** step 5, friendship and their own small quests.
 
 ## The eight adventurers
 
