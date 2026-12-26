@@ -2,7 +2,7 @@
 
     python3 tools/make_guild_ultimates.py
 
-Writes hero_source/guild/effects/<ultimate>.png. Crownbreaker and Thousand Cuts are made by tools/polish_guild.py."""
+Writes hero_source/guild/effects/<ultimate>.png. The others are made by tools/polish_guild.py and tools/polish_guild_2.py."""
 import os, random
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -56,10 +56,6 @@ def dawnlight():
     save("dawnlight", out)
 
 
-def great_hunt():
-    save("great_hunt", raw("great_hunt")[:5])  # it beats its wings; the game lets it fly
-
-
 def lions_bastion():
     """A dome of golden light, wide enough for four, drawn here; the lion on it comes from the drawing."""
     lion = raw("lions_bastion")[0].crop((92, 58, 164, 142))
@@ -99,52 +95,6 @@ def lions_bastion():
     save("lions_bastion", out)
 
 
-def sun_spear():
-    f = raw("sun_spear")
-    box = f[0].getbbox()
-    f = [x.crop((box[0] - 10, box[1] - 2, box[2] + 10, box[3])) for x in f[:5]]
-    w, h = f[0].size
-    size = (240, 460)
-    cx, foot = 120, 430
-    leap = Image.open(os.path.join(G, "effects", "leap.png")).convert("RGBA")
-    lw = leap.width // 9
-    ring = [leap.crop((i * lw, 0, i * lw + lw, leap.height)) for i in range(9)]
-
-    def beam(k, wide):
-        yy, xx = np.mgrid[0:size[1], 0:size[0]]
-        away = np.abs(xx - cx) / wide
-        a = np.zeros((size[1], size[0], 4))
-        a[..., 0], a[..., 1], a[..., 2] = 255, np.clip(250 - away * 90, 150, 250), np.clip(215 - away * 190, 40, 215)
-        a[..., 3] = 235 * k * np.clip(1.15 - away, 0, 1) ** 1.3 * np.clip(yy / 120, 0, 1) * (yy < foot) * (1 - .25 * np.clip((yy - foot + 60) / 60, 0, 1))
-        return Image.fromarray((a // 12 * 12).astype("uint8"))
-
-    out = [on(size, (f[0], cx - w / 2, foot - h - d)) for d in (260, 130, 0)]
-    for i, (k, wide) in enumerate(((.95, 26), (1, 40), (1, 36), (.9, 30), (.7, 22), (.45, 14), (.2, 8), (0, 4))):
-        o = beam(k, wide)
-        r = ring[min(i, 8)]
-        o = Image.alpha_composite(o, on(size, (r, cx - r.width / 2, foot - r.height * .62), (fade(f[i % 5], 1 if i < 4 else max(0, 1 - (i - 3) * .3)), cx - w / 2, foot - h)))
-        out.append(o)
-    save("sun_spear", out)
-
-
-def eye_of_the_storm():
-    """Corvin's own thunderbolts in a ring, one after the other, under a turning dark sky."""
-    s = Image.open(os.path.join(G, "effects", "storm_cloud.png")).convert("RGBA")
-    w = s.width // 9
-    bolt = [s.crop((i * w, 0, i * w + w, s.height)) for i in range(9)]
-    size, many, out = (620, 400), 8, []
-    order = (0, 5, 2, 7, 4, 1, 6, 3)
-    for t in range(16):
-        things = []
-        for n in range(many):
-            a = 6.2832 * n / many - .35
-            j = t - order[n]
-            if 0 <= j <= 8:
-                things.append((np.sin(a), bolt[j], 310 + np.cos(a) * 205 - w / 2, 305 + np.sin(a) * 78 - s.height))
-        out.append(on(size, *[x[1:] for x in sorted(things, key=lambda x: x[0])]))
-    save("eye_of_the_storm", out)
-
-
 def the_big_one():
     f = raw("the_big_one")
     big = [x.resize((int(x.width * 1.5), int(x.height * 1.5)), Image.NEAREST) for x in f]
@@ -173,5 +123,5 @@ def the_big_one():
 
 
 if __name__ == "__main__":
-    for make in (dawnlight, great_hunt, lions_bastion, sun_spear, eye_of_the_storm, the_big_one):
+    for make in (dawnlight, lions_bastion, the_big_one):
         make()

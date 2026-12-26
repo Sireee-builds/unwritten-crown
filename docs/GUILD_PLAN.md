@@ -2,7 +2,7 @@
 
 **Done:** the portraits, the figures (design A for all eight, Edda in the slim build of the heroes), their movements and the effects of their 24 skills, and step 2 below. The frames are in `hero_source/guild/frames/`, the effects in `hero_source/guild/effects/`. **Not built yet:** steps 3 to 5. The prices and numbers are first suggestions.
 
-**Also done:** an ultimate for each of the eight (movements in `hero_source/guild/frames`, effects by `tools/make_guild_ultimates.py` and `tools/polish_guild.py`; when each picture shows is in `hero_source/guild/timing.json`), eight different voices with 48 lines and 24 cries. **Written down:** how they fight (one skill at a time, only when it is worth it) and 80 lines for battle, not recorded yet: `docs/GUILD_WORDS.md`.
+**Also done:** an ultimate for each of the eight (movements in `hero_source/guild/frames`, effects by `tools/make_guild_ultimates.py` and `tools/polish_guild.py` and `tools/polish_guild_2.py`; when each picture shows is in `hero_source/guild/timing.json`), eight different voices with 48 lines and 24 cries. **Written down:** how they fight (one skill at a time, only when it is worth it) and 80 lines for battle, not recorded yet: `docs/GUILD_WORDS.md`.
 
 ## The eight adventurers
 
