@@ -107,8 +107,10 @@ func _run() -> void:
 			EventManager.set_flag(&"seen_valedorn")
 			get_tree().current_scene.travel("kingdom")
 			await _new_map(get_tree().current_scene.get_instance_id())
-			await _test_guild_quests(get_tree().current_scene)
-			await _test_guild_people(get_tree().current_scene)
+			var parts := {"quests": _test_guild_quests, "skills": _test_guild_people, "hiring": _test_guild_hiring, "fights": _test_guild_fights, "parties": _test_guild_parties}
+			for part: String in parts:  # --part=skills,hiring: only those
+				if not Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--part=") and not part in a.trim_prefix("--part=").split(",")):
+					await parts[part].call(get_tree().current_scene)
 			_sum_up()
 			return
 		if "--write-guild-ways" in OS.get_cmdline_user_args():
@@ -3055,21 +3057,19 @@ func _test_guild_people(world: Node) -> void:
 	g.parties.clear()
 	for id: String in GuildLife.people():
 		check(ResourceLoader.exists(GuildArt.SHEET % id) and GuildLife.trade(id).skills.keys() == GuildLife.people()[id].skills.keys(), "%s is drawn, and their skills have words" % id)
-	# every blow and skill once, against monsters that are really there
+	# every blow and skill once, at one bandit beside the hero. Not whoever happens to be nearest:
+	# a great one heals itself as soon as the hero is far away
 	var zone: Dictionary = world.map.enemy_zones[4]
 	var field := Rect2(zone.rect[0], zone.rect[1], zone.rect[2], zone.rect[3]).get_center()
 	world._place_player(field)
-	await _frames(40)
-	var foe: Enemy = null
-	for e: Enemy in get_tree().get_nodes_in_group("enemies"):
-		if e.is_alive() and (foe == null or e.position.distance_to(field) < foe.position.distance_to(field)):
-			foe = e
-	check(foe != null, "there is somebody to fight")
+	await _frames(5)
+	var foe: Enemy = world.spawn_enemy("bandit", 45, field + Vector2(60, 0), Rect2(field - Vector2(200, 200), Vector2(400, 400)))
+	foe.respawns = false
 	for id: String in GuildLife.people():
 		var a := g._bring(id, foe.position + Vector2(-40, 0), Adventurer.Task.WITH)
 		GuildLife.book().with = {id: 1.0}
 		for what: String in ["attack"] + GuildLife.trade(id).skills.keys() + ["ultimate"]:
-			world.player.heal(99999)
+			foe.position = field + Vector2(60, 0)  # some blows push it far
 			foe.max_hp = 900000
 			foe.hp = 900000
 			foe._stun = 9.0
@@ -3083,6 +3083,7 @@ func _test_guild_people(world: Node) -> void:
 			var time := 0
 			await _frames(1)
 			while (a.acting == what or time < 90) and time < 400:
+				world.player.heal(99999)  # others are about, and nobody may carry the hero home
 				foe._stun = 9.0
 				a._rest = 5.0
 				a.max_hp = 99999
@@ -3093,8 +3094,6 @@ func _test_guild_people(world: Node) -> void:
 		g._drop(id)
 		await _frames(30)
 	GuildLife.book().with = {}
-	await _test_guild_hiring(world)
-	await _test_guild_parties(world)
 
 
 func _geared(level: int) -> void:
@@ -3108,6 +3107,7 @@ func _geared(level: int) -> void:
 
 func _test_guild_hiring(world: Node) -> void:
 	print("Hiring")
+	world.hud.close_dialogue()
 	var g: GuildLife = world.guild
 	var ch := GameManager.character
 	ch.erase("guild")
@@ -3142,6 +3142,8 @@ func _test_guild_hiring(world: Node) -> void:
 	check(g.bodies.has("garrick") and g.bodies.has("liora") and g.bodies.garrick.task == Adventurer.Task.WITH, "both stand beside the hero")
 	check(world.hud._mates.any() and world.hud._mates._cards.size() == 2, "their portraits are on the screen")
 	var worst := 0.0
+	world._place_player(Vector2(2525, 5375))
+	await _frames(30)
 	var goal: Vector2 = world.player.position + Vector2(-700, 0)
 	var way: Array = world.guide.way(world.player.position, goal)
 	for e: Node in get_tree().get_nodes_in_group("enemies"):
@@ -3153,6 +3155,10 @@ func _test_guild_hiring(world: Node) -> void:
 			await get_tree().physics_frame
 			for id in ["garrick", "liora"]:
 				worst = maxf(worst, g.bodies[id].position.distance_to(world.player.position))
+			if "--why" in OS.get_cmdline_user_args() and Engine.get_physics_frames() % 15 == 0:
+				for id in ["garrick", "liora"]:
+					var b: Adventurer = g.bodies[id]
+					print("    %s %d behind, foe %s, acting '%s', stuck %.1f, speed %d of %d, way %d, clip %s" % [id, b.position.distance_to(world.player.position), b.foe, b.acting, b._stuck, b.velocity.length(), world.player.speed(), b._way.size(), b.fig.clip])
 	await _frames(60)
 	check(worst < 180.0 and g.bodies.garrick.position.distance_to(world.player.position) < 70.0, "they keep up with the hero (at most %d behind)" % worst)
 	await world.enter("tavern", world.door_at("tavern"), false)
@@ -3161,9 +3167,6 @@ func _test_guild_hiring(world: Node) -> void:
 	await world.leave(false)
 	await _frames(20)
 	check(g.bodies.liora.position.distance_to(world.player.position) < 70.0, "and out again")
-	# a real fight
-	for pair: Array in [[4, ["garrick", "liora"], 50], [30, ["torren", "corvin"], 50], [53, ["nyra", "halla"], 57], [80, ["kestrel", "edda"], 72]]:
-		await _fight_beside(world, pair[0], pair[1], pair[2])
 	# beaten
 	ch.guild = {"with": {"garrick": 1.0, "liora": 1.0}, "rest": {}}
 	g.look()
@@ -3189,6 +3192,13 @@ func _test_guild_hiring(world: Node) -> void:
 	check(GuildLife.hired().is_empty() and not g.bodies.has("liora") and not world.hud._mates.any(), "one can also send them home")
 
 
+func _test_guild_fights(world: Node) -> void:
+	print("Fighting beside the hero")
+	world.hud.close_dialogue()
+	for pair: Array in [[4, ["garrick", "liora"], 50], [30, ["torren", "corvin"], 50], [53, ["nyra", "halla"], 57], [80, ["kestrel", "edda"], 72]]:
+		await _fight_beside(world, pair[0], pair[1], pair[2])
+
+
 ## A pair and the hero (who only stands there) in the middle of monsters for up to a minute.
 func _fight_beside(world: Node, zone: int, who: Array, level: int) -> void:
 	var g: GuildLife = world.guild
@@ -3203,8 +3213,12 @@ func _fight_beside(world: Node, zone: int, who: Array, level: int) -> void:
 	await _frames(60)
 	for a: Adventurer in g.bodies.values():
 		a.come_along()
-	var foes := get_tree().get_nodes_in_group("enemies").filter(func(e: Enemy) -> bool: return e.is_alive() and e.position.distance_to(field) < 420.0)
+	var foes := []
+	for i in 3:  # those who live there come only out of sight
+		var at := field + Vector2.from_angle(TAU * i / 3.0 + 0.4) * 160.0
+		foes.append(world.spawn_enemy(z.enemy, int(z.level[1]), at if world.is_walkable(at) else field + Vector2(20, 20 * i), Rect2(field - Vector2(300, 300), Vector2(600, 600))))
 	for e: Enemy in foes:
+		e.respawns = false
 		e.go_for_the_hero()
 	var many := foes.size()
 	var used := {}
