@@ -2,6 +2,8 @@
 
 **Done:** the portraits, the figures (design A for all eight, Edda in the slim build of the heroes), their movements and the effects of their 24 skills, and step 2 below. The frames are in `hero_source/guild/frames/`, the effects in `hero_source/guild/effects/`. **Not built yet:** steps 3 to 5. The prices and numbers are first suggestions.
 
+**Also planned:** an ultimate for each of the eight, how they fight (one skill at a time, only when it is worth it), what they say, and eight different voices: `docs/GUILD_WORDS.md`.
+
 ## The eight adventurers
 
 Eight different people, each with their own class, look and skills. They form two teams of four, but they also go out alone or in pairs.

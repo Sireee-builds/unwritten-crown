@@ -1,0 +1,381 @@
+{
+ "_comment": "Written by tools/guild_words.py.",
+ "people": {
+  "garrick": {
+   "name": "Garrick",
+   "voice": "Victor",
+   "ultimate": {
+    "name": "Crownbreaker",
+    "text": "He lifts his sword, a huge sword of light falls from the sky with it and shakes the ground",
+    "when": "four or more monsters around him, or a boss below half its health"
+   },
+   "rules": [
+    [
+     "war_cry",
+     "when a real fight begins (three or more monsters, or a strong one), once, before the others strike"
+    ],
+    [
+     "ground_breaker",
+     "to stop a monster that is just about to hit a friend"
+    ],
+    [
+     "cleave",
+     "only when at least two monsters stand close to him"
+    ]
+   ],
+   "walk": [
+    "I've broken three swords. This one broke me.",
+    "Keep up. The road won't wait.",
+    "My knees say rain. My knees are never wrong.",
+    "Once I guarded a king. I like monsters better.",
+    "You hold yourself well. Eat more.",
+    "Quiet out here. I don't trust quiet."
+   ],
+   "start": [
+    "Behind me! I'll take the first one.",
+    "Come on, then. Who wants to be first?"
+   ],
+   "skills": {
+    "cleave": "Give me room!",
+    "war_cry": "Stand and fight! All of you!",
+    "ground_breaker": "Down you go!"
+   },
+   "shout": "For every crown that fell!",
+   "hurt": "Just a scratch. A deep one.",
+   "kneel": "Go on... I'll catch up.",
+   "won": [
+    "Done. Clean your blades.",
+    "Not bad. Not bad at all."
+   ]
+  },
+  "nyra": {
+   "name": "Nyra",
+   "voice": "Clara",
+   "ultimate": {
+    "name": "Thousand Cuts",
+    "text": "She vanishes, and violet cuts strike one monster from every side at once",
+    "when": "one strong monster with more than half its health"
+   },
+   "rules": [
+    [
+     "smoke",
+     "when a friend is badly hurt or three monsters are on one person"
+    ],
+    [
+     "shadow_step",
+     "to reach an archer or a caster at the back"
+    ],
+    [
+     "poisoned_blades",
+     "on a monster with much health left, never on one that is nearly beaten"
+    ]
+   ],
+   "walk": [
+    "You're loud. Even your boots are loud.",
+    "I counted the exits. I always do.",
+    "If you hear me, I wanted you to.",
+    "People lock the door and leave the window open.",
+    "Garrick snores. The whole forest knows.",
+    "I don't steal any more. Mostly."
+   ],
+   "start": [
+    "They haven't seen me. Good.",
+    "I'll take the one at the back."
+   ],
+   "skills": {
+    "shadow_step": "Look behind you.",
+    "poisoned_blades": "This will sting. For a while.",
+    "smoke": "Now you see us."
+   },
+   "shout": "Too slow. Far too slow.",
+   "hurt": "Lucky hit. Your last one.",
+   "kneel": "Tell nobody you saw this.",
+   "won": [
+    "They never looked up.",
+    "Check their pockets. What? I'm only asking."
+   ]
+  },
+  "liora": {
+   "name": "Liora",
+   "voice": "Emma",
+   "ultimate": {
+    "name": "Dawnlight",
+    "text": "The sun rises over the whole party: all wounds close and the fallen stand up",
+    "when": "two friends down, or the whole party below 40%"
+   },
+   "rules": [
+    [
+     "second_breath",
+     "as soon as a friend is down and no monster stands next to them"
+    ],
+    [
+     "circle_of_light",
+     "when two or more friends are below 60% health"
+    ],
+    [
+     "mend",
+     "for the one who is hurt most, below 65%"
+    ]
+   ],
+   "walk": [
+    "Drink some water. Yes, you.",
+    "The light is lovely this morning, isn't it?",
+    "I know a herb for that. I know a herb for most things.",
+    "Every scar has a story. I prefer the short ones.",
+    "Listen. Even the wind is resting.",
+    "My staff was my mother's. It still scolds me."
+   ],
+   "start": [
+    "Stay where I can see you.",
+    "Careful, everyone. Please."
+   ],
+   "skills": {
+    "mend": "Hold still. There.",
+    "circle_of_light": "Into the light, quickly!",
+    "second_breath": "Not today. Up you get."
+   },
+   "shout": "Let the morning come!",
+   "hurt": "Oh! I'm all right.",
+   "kneel": "I only need... a moment.",
+   "won": [
+    "Is anybody hurt? Be honest.",
+    "Rest now. We earned it."
+   ]
+  },
+  "kestrel": {
+   "name": "Kestrel",
+   "voice": "Ryan",
+   "ultimate": {
+    "name": "The Great Hunt",
+    "text": "A giant falcon of green light dives out of the sky across the whole field",
+    "when": "five or more monsters in the field"
+   },
+   "rules": [
+    [
+     "pinning_shot",
+     "on a monster that runs at Liora, Corvin or Edda, or that wants to flee"
+    ],
+    [
+     "arrow_rain",
+     "when three or more monsters stand together"
+    ],
+    [
+     "split_arrow",
+     "when two or more stand in front of him"
+    ]
+   ],
+   "walk": [
+    "Tracks. Two hours old. Heavy fellow.",
+    "I never miss. I sometimes aim badly.",
+    "See that bird? It has seen us too.",
+    "Cities smell of too many people.",
+    "Walk on the grass. It keeps secrets.",
+    "One day I'll name all my arrows."
+   ],
+   "start": [
+    "I see them. More than I'd like.",
+    "First arrow is mine."
+   ],
+   "skills": {
+    "split_arrow": "Three for the price of one.",
+    "pinning_shot": "You stay right there.",
+    "arrow_rain": "Heads down! It's going to rain."
+   },
+   "shout": "Fly, old friend. Hunt!",
+   "hurt": "Too close. Much too close.",
+   "kneel": "Mind my bow, would you?",
+   "won": [
+    "Help me find my arrows.",
+    "Easy. Don't tell Garrick I said so."
+   ]
+  },
+  "torren": {
+   "name": "Torren",
+   "voice": "David",
+   "ultimate": {
+    "name": "Lion's Bastion",
+    "text": "A golden dome with the lion on it stands over the party: for five seconds nothing gets through",
+    "when": "a boss prepares its heaviest blow, or two friends are below 30%"
+   },
+   "rules": [
+    [
+     "challenge",
+     "when a monster goes for somebody weaker than him"
+    ],
+    [
+     "shield_wall",
+     "when a heavy blow is coming (the red ring on the ground)"
+    ],
+    [
+     "shield_bash",
+     "to break off what a monster is preparing"
+    ]
+   ],
+   "walk": [
+    "A shield is a promise. I keep mine.",
+    "Take your time. We'll all get there.",
+    "I had a small farm once. I miss the goats.",
+    "Stand straight. It scares half of them.",
+    "Halla is late again. Good. She is safe, then.",
+    "The wall holds because every stone does."
+   ],
+   "start": [
+    "Get behind the shield.",
+    "Steady. Let them come to us."
+   ],
+   "skills": {
+    "shield_wall": "They will not pass!",
+    "challenge": "Here! Fight me!",
+    "shield_bash": "Move!"
+   },
+   "shout": "Lion, stand with us!",
+   "hurt": "Still standing.",
+   "kneel": "Hold the line... without me.",
+   "won": [
+    "Everyone here? Good. Then we won.",
+    "Well fought. Now count the bandages."
+   ]
+  },
+  "halla": {
+   "name": "Halla",
+   "voice": "Zoe",
+   "ultimate": {
+    "name": "Sun Spear",
+    "text": "She throws her spear into the sky, and it comes down as a beam of the sun",
+    "when": "a strong monster that is held in place"
+   },
+   "rules": [
+    [
+     "leap",
+     "to begin a fight, or to get to a friend who needs her"
+    ],
+    [
+     "whirl",
+     "when two or more monsters surround her"
+    ],
+    [
+     "flurry",
+     "on a single monster that is pinned, frozen or stunned"
+    ]
+   ],
+   "walk": [
+    "Race you to that tree!",
+    "I dance before breakfast. You should try it.",
+    "My grandmother fought better than this. In sandals.",
+    "Corvin smiled today. I have witnesses.",
+    "Too much road, too little trouble!",
+    "This sash? I won it. Twice."
+   ],
+   "start": [
+    "Finally! I was getting bored!",
+    "Mind your heads!"
+   ],
+   "skills": {
+    "whirl": "Round and round!",
+    "leap": "Look up!",
+    "flurry": "One, two, three, four, five!"
+   },
+   "shout": "Catch the sun!",
+   "hurt": "Ow! Rude!",
+   "kneel": "Don't you dare win without me.",
+   "won": [
+    "Again! Can we go again?",
+    "Did you see that? Tell me you saw that!"
+   ]
+  },
+  "corvin": {
+   "name": "Corvin",
+   "voice": "Eric",
+   "ultimate": {
+    "name": "Eye of the Storm",
+    "text": "The sky goes dark, and a ring of lightning strikes everything around him",
+    "when": "four or more monsters near each other"
+   },
+   "rules": [
+    [
+     "gust",
+     "when a monster gets too close to him"
+    ],
+    [
+     "storm_cloud",
+     "on a place where monsters are held: frozen, pinned or challenged by Torren"
+    ],
+    [
+     "chain_spark",
+     "when two or more stand near each other"
+    ]
+   ],
+   "walk": [
+    "A storm is coming. No, I'm not doing it.",
+    "I prefer books. Books don't bite. Most of them.",
+    "Please don't touch the wand.",
+    "Halla talks. I have learned to nod.",
+    "Count the seconds after the flash. Always.",
+    "The sky remembers more than we do."
+   ],
+   "start": [
+    "Stand back. Further than that.",
+    "Do not touch anything made of iron."
+   ],
+   "skills": {
+    "chain_spark": "From one to the next.",
+    "storm_cloud": "Stay there. Precisely there.",
+    "gust": "Out of my sight."
+   },
+   "shout": "Now you will hear the sky!",
+   "hurt": "That was my good coat.",
+   "kneel": "How... inconvenient.",
+   "won": [
+    "As I calculated. Roughly.",
+    "The air is clean again."
+   ]
+  },
+  "edda": {
+   "name": "Edda",
+   "voice": "Lily",
+   "ultimate": {
+    "name": "The Big One",
+    "text": "She rolls out a barrel that was never meant to be lit. Everybody runs, and the sky turns every colour",
+    "when": "five or more monsters, and no friend stands in the way"
+   },
+   "rules": [
+    [
+     "frost_bottle",
+     "on the fastest monster, or on a group that is still running up"
+    ],
+    [
+     "fire_bottle",
+     "on a group that stands still"
+    ],
+    [
+     "brave_brew",
+     "at the beginning of a hard fight, not for two wolves"
+    ]
+   ],
+   "walk": [
+    "Don't shake my bag. Really. Don't.",
+    "This one is soup. Or that one is.",
+    "My eyebrows grew back! Look!",
+    "Every good recipe starts with a mistake.",
+    "Do you smell burning? Good, so do I.",
+    "Torren carries my crates. He's a treasure."
+   ],
+   "start": [
+    "Oh good, I have something new to test!",
+    "Goggles on, everyone!"
+   ],
+   "skills": {
+    "fire_bottle": "Hot, hot, hot!",
+    "frost_bottle": "Cool down, dears!",
+    "brave_brew": "Drink up! It's mostly safe!"
+   },
+   "shout": "Everybody run! I mean it!",
+   "hurt": "Not the bottles!",
+   "kneel": "I'll just sit here... and mix.",
+   "won": [
+    "Write that down! What did I throw?",
+    "And nobody lost an eyebrow!"
+   ]
+  }
+ }
+}
