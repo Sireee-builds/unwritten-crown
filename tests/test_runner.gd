@@ -3259,12 +3259,12 @@ func _test_bag_slots(world: Node) -> void:
 	ch.erase("bag_slots")
 	check(InventoryManager.open_slots() == 16 and InventoryManager.slot_price() == 10, "sixteen are open, the next costs 10")
 	check(not InventoryManager.buy_slot() and InventoryManager.open_slots() == 16, "not without gold")
-	InventoryManager.add_gold(40110)
+	InventoryManager.add_gold(17790)
 	var prices := []
 	while InventoryManager.slot_price() > 0:
 		prices.append(InventoryManager.slot_price())
 		InventoryManager.buy_slot()
-	check(prices == [10, 20, 40, 80, 160, 320, 640, 1280, 2560, 5000, 5000, 5000, 5000, 5000, 5000, 5000] and InventoryManager.gold == 0 and InventoryManager.open_slots() == 32, "each costs twice the one before, up to 5,000 %s" % [prices])
+	check(prices == [10, 20, 40, 80, 160, 320, 640, 640, 640, 1280, 1280, 1280, 1280, 2560, 2560, 5000] and InventoryManager.gold == 0 and InventoryManager.open_slots() == 32, "the sixteen prices are the ones the owner chose %s" % [prices])
 	ch.bag_slots = 16
 	var ids := GameData.item_ids()
 	for i in 20:

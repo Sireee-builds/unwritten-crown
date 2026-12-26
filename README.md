@@ -36,7 +36,7 @@ The Flower Dance and the Harvest Feast in Ashbrook, and the Blossom Ball, Crown 
 
 ### The bag
 
-Sixteen slots are open from the start. The other sixteen are unlocked with gold: 10 for the first, then twice as much each time (20, 40, 80 …), up to 5,000. Nothing is lost when the bag is full: what does not fit waits behind the locks.
+Sixteen slots are open from the start. The other sixteen are unlocked with gold: from 10 for the first to 5,000 for the last. Nothing is lost when the bag is full: what does not fit waits behind the locks.
 
 ## Controls
 

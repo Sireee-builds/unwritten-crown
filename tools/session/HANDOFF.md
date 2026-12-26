@@ -40,7 +40,7 @@ Live: https://unwrittencrown.sirebuilds.com (main) and https://unwrittencrown-te
 - The bright green strip near (2500, 4215) in the kingdom is a clipped hedge along the wheat field, nothing broken.
 
 - Codex's batch 10 is in the game (`tools/import_codex10.py`): 54 of 70 pictures. The 16 quest things of its section 7 are left out on purpose: the owner wants all quest icons in the one PixelLab style. The big quest board stands behind Elspeth.
-- The bag has 32 slots, 16 are open. The others are bought: 10 gold, then twice as much each time, at most 5,000 (the owner wanted a cap; 40,110 for all) (`InventoryManager`, "the slots of the bag"). What does not fit waits behind the locks and is never lost.
+- The bag has 32 slots, 16 are open. The others are bought: from 10 to 5,000 gold, 17,790 for all, by the list of prices the owner chose (`InventoryManager`, "the slots of the bag"). What does not fit waits behind the locks and is never lost.
 
 ## Still open
 
