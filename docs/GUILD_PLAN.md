@@ -48,11 +48,24 @@ The two are drawn in the style of the citizens, with different faces and differe
 
 ## The quests on the board
 
-- **Many at once:** 10 sheets each morning, 4 new ones at noon. They are repeatable: the same kind comes back on another day with other monsters and numbers.
-- **First come, first served.** When one of the eight takes a sheet, it says "Taken by Halla" and you cannot have it. If they come home beaten, the sheet hangs there again.
-- At least 4 sheets are always left for the player, and what you have taken is yours until it is done.
-- **Kinds, each with its own icon:** hunt, great hunt, gather, deliver, lost item, patrol, rescue, clear a camp, defend the gate, trial.
+- **Every quest has a rank, from F (for beginners) to S (the hardest).** The player can always look through **all sheets of all ranks**, also those that are still too hard: they show what is missing.
+- **84 different quests**, 12 for each rank, each with its own name and its own words. They are repeatable: the same quest comes back on another day.
+- **28 sheets a day:** 21 in the morning (three of each rank) and 7 more at noon (one of each rank).
+- **First come, first served.** When one of the eight takes a sheet, it says "Taken by Halla" and you cannot have it. If they come home beaten, the sheet hangs there again. At least two sheets of every rank are always left for the player.
+- **Kinds, each with its own icon:** hunt, great hunt, gather, deliver, lost item, patrol, rescue, clear a camp, defend, trial.
 - You take them from Elspeth or at the board. Elspeth pays, and raises your rank.
+
+| Quest rank | For level | Where | Rank in the guild it needs | Rank points |
+|---|---|---|---|---|
+| F | 30 to 36 | Royal Fields | Iron | 5 |
+| E | 37 to 43 | Royal Fields, Ironridge | Iron | 7 |
+| D | 44 to 50 | Ironridge | Iron | 10 |
+| C | 51 to 57 | Shadowfen | Bronze | 13 |
+| B | 58 to 64 | Shadowfen, the Scorchlands | Silver | 17 |
+| A | 65 to 72 | the Scorchlands, the Forgotten Crownlands | Silver | 22 |
+| S | 73 to 80 | the Forgotten Crownlands, and the great ones | Gold | 30 |
+
+The rule for all quests holds here too: nothing that is more than 5 levels above the hero.
 
 ## Recruiting them
 
@@ -67,20 +80,20 @@ The two are drawn in the style of the citizens, with different faces and differe
 
 **The recruiting page:** a list of the eight on the left with portrait, class, rank badge and price; on the right the chosen one in full, with health, attack, defense, the three skills, the ultimate, where they are now, and the button with the price.
 
-### Prices and strength (suggestion, to be checked)
+### Prices and strength (approved)
 
-The price grows with the player's level: a price for each level, times the level (at least level 30). Health, attack and defense are in percent of the hero's own.
+The price depends on the level the player **has reached** and goes up only twice, at level 50 and at level 70. Health, attack and defense are in percent of the hero's own.
 
-| Who | Class | Rank | Health | Attack | Defense | Gold for each level | At level 30 | At level 50 | At level 80 |
-|---|---|---|---|---|---|---|---|---|---|
-| Garrick | Warrior | Gold | 120% | 100% | 110% | 130 | 3,900 | 6,500 | 10,400 |
-| Liora | Healer | Gold | 90% | 60% | 80% | 130 | 3,900 | 6,500 | 10,400 |
-| Torren | Shield knight | Gold | 150% | 60% | 150% | 120 | 3,600 | 6,000 | 9,600 |
-| Nyra | Assassin | Silver | 80% | 120% | 70% | 100 | 3,000 | 5,000 | 8,000 |
-| Corvin | Storm caller | Silver | 75% | 115% | 65% | 100 | 3,000 | 5,000 | 8,000 |
-| Kestrel | Archer | Silver | 80% | 105% | 70% | 90 | 2,700 | 4,500 | 7,200 |
-| Halla | Spear dancer | Bronze | 95% | 95% | 85% | 75 | 2,250 | 3,750 | 6,000 |
-| Edda | Alchemist | Bronze | 80% | 85% | 75% | 70 | 2,100 | 3,500 | 5,600 |
+| Who | Class | Rank | Health | Attack | Defense | Until level 49 | From level 50 | From level 70 |
+|---|---|---|---|---|---|---|---|---|
+| Garrick | Warrior | Gold | 120% | 100% | 110% | 3,900 | 6,500 | 10,400 |
+| Liora | Healer | Gold | 90% | 60% | 80% | 3,900 | 6,500 | 10,400 |
+| Torren | Shield knight | Gold | 150% | 60% | 150% | 3,600 | 6,000 | 9,600 |
+| Nyra | Assassin | Silver | 80% | 120% | 70% | 3,000 | 5,000 | 8,000 |
+| Corvin | Storm caller | Silver | 75% | 115% | 65% | 3,000 | 5,000 | 8,000 |
+| Kestrel | Archer | Silver | 80% | 105% | 70% | 2,700 | 4,500 | 7,200 |
+| Halla | Spear dancer | Bronze | 95% | 95% | 85% | 2,250 | 3,750 | 6,000 |
+| Edda | Alchemist | Bronze | 80% | 85% | 75% | 2,100 | 3,500 | 5,600 |
 
 For comparison: all quests of levels 30 to 39 together pay 11,910 gold, those of levels 50 to 59 pay 14,940, and the best staff costs 10,565.
 
