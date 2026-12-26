@@ -1138,7 +1138,12 @@ func _test_story() -> void:
 	for o: Dictionary in QuestManager.definition(&"q015_the_nameless_grave").objectives:
 		QuestManager.record(o.type, o.target, int(o.count))
 	var elder: Npc = get_tree().get_nodes_in_group("npcs").filter(func(n: Node) -> bool: return n.npc_id == "elder")[0]
+	elder.say("Hello, hello!", 3.0)  # called out in passing, as somebody walks up
+	AudioManager._others.stream = load(AudioManager._npc_path("val_street_5"))
+	AudioManager._others.play()
+	var called := not AudioManager.is_quiet()
 	world.hud.open_npc(elder)
+	check(called and AudioManager.is_quiet() and not elder._bubble.visible and elder._bubble_for <= 0.0, "a greeting in passing is not heard over the words of a conversation")
 	world.hud._turn_in(&"q015_the_nameless_grave", elder)
 	check(QuestManager.state(&"q015_the_nameless_grave") == QuestManager.State.COMPLETED, "one quest under way does not block another")
 	world.hud.close_dialogue()

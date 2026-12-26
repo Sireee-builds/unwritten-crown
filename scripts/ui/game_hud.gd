@@ -1081,6 +1081,7 @@ func _start_pages(pages: Array, buttons: Array, show: Callable) -> void:
 	_dlg_all = pages.size()
 	_dlg_buttons = buttons
 	_dlg_show = show
+	AudioManager.hush_street()  # a greeting in passing would be heard over other words
 	_next_page()
 	_set_paused()
 
@@ -1116,6 +1117,7 @@ func _put_away(parts: Array) -> void:
 
 
 func open_npc(npc: Npc) -> void:
+	npc.say("", 0.0)  # what they called out in passing is over
 	var portrait := npc.portrait()
 	var title := str(npc.def.get("title", ""))
 	var asked := QuestManager.wanted("talk", npc.npc_id)

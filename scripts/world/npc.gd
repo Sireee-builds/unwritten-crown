@@ -772,6 +772,7 @@ func recorded(_only_talk := false) -> Dictionary:
 func say(line: String, seconds: float) -> void:
 	(_bubble.get_child(0) as Label).text = line
 	_bubble.size = Vector2.ZERO
+	_bubble.visible = _bubble.visible and seconds > 0.0
 	_bubble_for = seconds
 
 

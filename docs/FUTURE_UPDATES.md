@@ -23,7 +23,7 @@ Everything is written down in `docs/GUILD_WORDS.md`.
 
 ## Voices for the main quests
 
-- [ ] Spoken lines for the main quests: about 1,160 VARCO credits.
+- [ ] Every voice that is still missing, with its price: `VOICE_PLAN.md`. Pictures and movement: `PIXELLAB_PLAN.md`.
 
 ## Pictures for Codex
 

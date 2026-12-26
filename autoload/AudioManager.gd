@@ -402,6 +402,11 @@ func stop_voice() -> void:
 	_voice.stop()
 
 
+## Whoever is calling out in the world falls silent: a window with other words opens.
+func hush_street() -> void:
+	_others.stop()
+
+
 func _speak(path: String, priority: int) -> bool:
 	if not ResourceLoader.exists(path):
 		return false
