@@ -3396,7 +3396,22 @@ func _test_words(world: Node) -> void:
 
 
 ## The four gates of Valedorn: open by day, shut from six to six.
+## The two attendants of the guild are spoken to across their tables.
+func _test_guild_desks(world: Node) -> void:
+	await world.enter("guild", world.door_at("guild"), false)
+	for turn: Array in [["guild_quests", 100.0], ["guild_hiring", 348.0]]:
+		world.player.position = world.rooms.room("guild").position + Vector2(turn[1], 256.0)
+		await get_tree().physics_frame
+		world.player.move_and_collide(Vector2(0, -60))
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		var who: Node = world.current_interactable
+		check(who is Citizen and who.npc_id == turn[0], "%s is spoken to across the table" % turn[0])
+	await world.leave(false)
+
+
 func _test_city_rooms(world: Node) -> void:
+	await _test_guild_desks(world)
 	print("The shops and the castle of Valedorn")
 	var p: Player = world.player
 	var before := p.position

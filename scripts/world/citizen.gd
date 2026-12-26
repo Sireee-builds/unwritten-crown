@@ -184,6 +184,11 @@ func be_there(key: String, at: Vector2, facing: String) -> void:
 	rig.face(WAYS[facing])
 
 
+## Whoever stands behind a table is spoken to across it.
+func interact_position() -> Vector2:
+	return global_position + (Vector2(0, 36) if _hosted and def.has("desk") else Vector2.ZERO)
+
+
 func _in_sight() -> bool:
 	return _hosted or super()
 
@@ -210,7 +215,7 @@ func _physics_process(delta: float) -> void:
 	if _hosted:
 		_wait = 9.0
 		super(delta)
-		if world.player.position.distance_to(position) > INTERACT_RANGE + 6.0:
+		if world.player.position.distance_to(interact_position()) > INTERACT_RANGE + 6.0:
 			rig.face(WAYS[_stand])
 		return
 	if not is_near:
