@@ -36,7 +36,7 @@ var _buyer_in := 8.0
 
 
 static func comes(day: int) -> bool:
-	return day % EVERY == 2
+	return day % EVERY == 2 and Festival.on("greenfield", day).is_empty()
 
 
 ## Whether he is away from the city now.

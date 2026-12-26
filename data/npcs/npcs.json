@@ -3,6 +3,7 @@
  "npcs": {
   "mother": {
    "name": "Mira",
+   "look": "mira",
    "title": "Your mother",
    "appearance": {
     "presentation": "feminine",
@@ -39,6 +40,7 @@
   },
   "hunter": {
    "name": "Bram Holloway",
+   "look": "bram",
    "title": "Village Hunter",
    "appearance": {
     "presentation": "masculine",
@@ -82,6 +84,7 @@
   },
   "elder": {
    "name": "Elder Osric",
+   "look": "osric",
    "title": "Village Elder",
    "appearance": {
     "presentation": "masculine",
@@ -122,6 +125,7 @@
   },
   "farmer": {
    "name": "Hale",
+   "look": "hale",
    "title": "Farmer",
    "appearance": {
     "presentation": "neutral",
@@ -160,6 +164,7 @@
   },
   "villager_1": {
    "name": "Wenna",
+   "look": "wenna",
    "title": "Weaver",
    "appearance": {
     "presentation": "feminine",
@@ -196,6 +201,7 @@
   },
   "villager_2": {
    "name": "Corin",
+   "look": "corin",
    "title": "Carter",
    "appearance": {
     "presentation": "masculine",
@@ -235,6 +241,7 @@
   },
   "villager_3": {
    "name": "Pell",
+   "look": "pell",
    "title": "Apprentice smith",
    "appearance": {
     "presentation": "neutral",
@@ -271,6 +278,7 @@
   },
   "shopkeeper": {
    "name": "Tansy",
+   "look": "tansy",
    "title": "Shopkeeper",
    "service": "shop",
    "tales": [
@@ -307,6 +315,7 @@
   },
   "blacksmith": {
    "name": "Brannoc",
+   "look": "brannoc",
    "title": "Blacksmith",
    "service": "smith",
    "tales": [

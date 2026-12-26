@@ -1,0 +1,204 @@
+{
+ "corin_tansy": {
+  "who": [
+   "villager_2",
+   "shopkeeper"
+  ],
+  "at": [
+   -9.65,
+   4.78
+  ],
+  "cell": [
+   165,
+   183
+  ],
+  "foot": 181.3,
+  "rows": {
+   "take": 0,
+   "flower": 1,
+   "harvest": 2
+  }
+ },
+ "bram_wenna": {
+  "who": [
+   "hunter",
+   "villager_1"
+  ],
+  "at": [
+   -6.01,
+   11.5
+  ],
+  "cell": [
+   162,
+   170
+  ],
+  "foot": 168.4,
+  "rows": {
+   "take": 0,
+   "flower": 1,
+   "harvest": 2
+  }
+ },
+ "hale_pell": {
+  "who": [
+   "farmer",
+   "villager_3"
+  ],
+  "at": [
+   -8.87,
+   3.44
+  ],
+  "cell": [
+   113,
+   162
+  ],
+  "foot": 160.8,
+  "rows": {
+   "take": 0,
+   "flower": 1,
+   "harvest": 2
+  }
+ },
+ "robe_honoria": {
+  "who": [
+   "robe_maker",
+   "home_noble"
+  ],
+  "at": [
+   -10.53,
+   5.18
+  ],
+  "cell": [
+   184,
+   183
+  ],
+  "foot": 180.6,
+  "rows": {
+   "take": 0,
+   "apple": 1,
+   "ball": 2,
+   "crown": 3,
+   "lantern": 4
+  }
+ },
+ "potion_ignatia": {
+  "who": [
+   "potion_seller",
+   "city_astronomer"
+  ],
+  "at": [
+   -7.77,
+   5.64
+  ],
+  "cell": [
+   190,
+   179
+  ],
+  "foot": 176.8,
+  "rows": {
+   "take": 0,
+   "apple": 1,
+   "ball": 2,
+   "crown": 3,
+   "lantern": 4
+  }
+ },
+ "smith_tavern": {
+  "who": [
+   "master_smith",
+   "tavern_keeper"
+  ],
+  "at": [
+   -10.82,
+   10.92
+  ],
+  "cell": [
+   197,
+   184
+  ],
+  "foot": 182.1,
+  "rows": {
+   "take": 0,
+   "apple": 1,
+   "ball": 2,
+   "crown": 3,
+   "lantern": 4
+  }
+ },
+ "solo_green": {
+  "who": [
+   "market_baker"
+  ],
+  "at": [
+   0.0
+  ],
+  "cell": [
+   156,
+   194
+  ],
+  "foot": 192.0,
+  "rows": {
+   "apple": 0,
+   "ball": 1,
+   "crown": 2,
+   "lantern": 3
+  }
+ },
+ "solo_smith": {
+  "who": [
+   "market_butcher"
+  ],
+  "at": [
+   0.0
+  ],
+  "cell": [
+   136,
+   199
+  ],
+  "foot": 198.0,
+  "rows": {
+   "apple": 0,
+   "ball": 1,
+   "crown": 2,
+   "lantern": 3
+  }
+ },
+ "solo_coat": {
+  "who": [
+   "city_scribe"
+  ],
+  "at": [
+   0.0
+  ],
+  "cell": [
+   104,
+   196
+  ],
+  "foot": 195.0,
+  "rows": {
+   "apple": 0,
+   "ball": 1,
+   "crown": 2,
+   "lantern": 3
+  }
+ },
+ "solo_blonde": {
+  "who": [
+   "market_flowers"
+  ],
+  "at": [
+   0.0
+  ],
+  "cell": [
+   142,
+   199
+  ],
+  "foot": 198.0,
+  "rows": {
+   "apple": 0,
+   "ball": 1,
+   "crown": 2,
+   "lantern": 3
+  }
+ }
+}

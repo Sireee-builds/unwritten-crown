@@ -749,58 +749,80 @@
    "fact": "renown"
   },
   {
-   "id": "fest_spring",
+   "id": "fest_flower",
    "group": "world",
    "name": "Eight Ribbons",
-   "text": "Be on the square of Ashbrook for the Flower Dance",
-   "gold": 300,
+   "text": "Be on the square in Ashbrook at the Flower Dance, while they dance",
+   "gold": 450,
    "icon": "herb",
    "need": 1,
-   "count": "fest:spring"
+   "count": "fest:flower"
   },
   {
-   "id": "fest_summer",
-   "group": "world",
-   "name": "Fire on the Square",
-   "text": "Be on the square of Ashbrook on Crown Night",
-   "gold": 300,
-   "icon": "kit/icons/night",
-   "need": 1,
-   "count": "fest:summer"
-  },
-  {
-   "id": "fest_autumn",
+   "id": "fest_harvest",
    "group": "world",
    "name": "Long Live the Straw King",
-   "text": "Be on the square of Ashbrook for the Harvest Feast",
-   "gold": 300,
+   "text": "Be on the square in Ashbrook at the Harvest Feast, while they dance",
+   "gold": 450,
    "icon": "kit/icons/gold",
    "need": 1,
-   "count": "fest:autumn"
+   "count": "fest:harvest"
   },
   {
-   "id": "fest_winter",
+   "id": "fest_ball",
    "group": "world",
-   "name": "A Light for the Long Snow",
-   "text": "Be on the square of Ashbrook on the Night of Lanterns",
-   "gold": 300,
+   "name": "May I Have This Dance",
+   "text": "Be on the square in Valedorn at the Blossom Ball, while they dance",
+   "gold": 450,
+   "icon": "herb",
+   "need": 1,
+   "count": "fest:ball"
+  },
+  {
+   "id": "fest_crown",
+   "group": "world",
+   "name": "Fire on the Square",
+   "text": "Be on the square in Valedorn on Crown Night, while they dance",
+   "gold": 450,
    "icon": "kit/icons/night",
    "need": 1,
-   "count": "fest:winter"
+   "count": "fest:crown"
+  },
+  {
+   "id": "fest_apple",
+   "group": "world",
+   "name": "Hands Behind Your Back",
+   "text": "Be on the square in Valedorn at the Apple Fair, while they dance",
+   "gold": 450,
+   "icon": "kit/icons/gold",
+   "need": 1,
+   "count": "fest:apple"
+  },
+  {
+   "id": "fest_lantern",
+   "group": "world",
+   "name": "A Light for the Long Snow",
+   "text": "Be on the square in Valedorn on the Night of Lanterns, while they dance",
+   "gold": 450,
+   "icon": "kit/icons/night",
+   "need": 1,
+   "count": "fest:lantern"
   },
   {
    "id": "fest_all",
    "group": "world",
    "name": "Once Around the Sun",
-   "text": "Be there for all four festivals",
-   "gold": 1500,
+   "text": "Be there for all six festivals",
+   "gold": 2300,
    "icon": "kit/markers/goal",
-   "need": 4,
+   "need": 6,
    "of": [
-    "fest:spring",
-    "fest:summer",
-    "fest:autumn",
-    "fest:winter"
+    "fest:flower",
+    "fest:harvest",
+    "fest:ball",
+    "fest:crown",
+    "fest:apple",
+    "fest:lantern"
    ]
   },
   {

@@ -58,36 +58,39 @@ The last tab of the character window: 51 monsters by land with picture, a line a
 
 ## 6. Festivals and seasonal events
 
-A season lasts seven days in the game, and its last day is a festival in Ashbrook and in the market of Valedorn, with stalls that sell things only on that day, a small contest and people who dance.
+Six festivals: **two in Ashbrook**, where only the villagers come, and **four on the town square of Valedorn**, where only the city's own people come. Couples dance at every one of them, and nowhere else.
 
-| Season | Festival | To do |
-|---|---|---|
-| Spring | The Flower Dance | collect flowers for the maypole |
-| Summer | Crown Night | a big fire and fireworks after dark |
-| Autumn | The Harvest Feast | bring food to the long table; hunt the straw king |
-| Winter | The Night of Lanterns | light the lanterns, remember the winter of the long snow |
+![The calendar](samples/festival_calendar.png)
 
-**How long.** A day and a night in the game last about 21 minutes (16 of day, 5 of night). A festival goes on from 8 in the morning until midnight, which is about 15 minutes of play, and comes at the end of every week of the game, about every two and a half hours; sleeping brings it sooner. The same festival returns after four weeks, about ten hours of play. The clock stands still in menus and conversations.
+The village and the city do not share a calendar: each has its own festivals, on its own days, and nothing of the one shows in the other.
 
-**Achievements.** One for each festival (300 gold), and one for all four (1,500 gold). They are written, but hidden together with everything else until `Festival.OPEN` is true.
+| Where | Day of the game | Festival | What it is about | The couples' dance |
+|---|---|---|---|---|
+| Ashbrook | 20 to 26 | The Flower Dance | the maypole with its ribbons, petals in the air | hand in hand, turning under each other's arm |
+| Ashbrook | 80 to 86 | The Harvest Feast | the straw king, long tables, pumpkins | arm in arm in a reel, stamping their boots |
+| Valedorn | 35 to 41 | The Blossom Ball | flower arches around the fountain | a slow, elegant ball dance with a bow |
+| Valedorn | 65 to 71 | Crown Night | a big fire, and fireworks after dark | fast spins, clapping over their heads |
+| Valedorn | 95 to 101 | The Apple Fair | a tub of apples, pumpkins, falling leaves | a merry hopping dance, kicking their legs |
+| Valedorn | 125 to 131 | The Night of Lanterns | the lit tree, lanterns, snow | a slow, close waltz |
 
-**Made so far** (`docs/samples/festival_*.jpg`, `scripts/world/festival.gd`, `data/festivals.json`): the 12 decorations and four season signs by PixelLab for 20 credits; petals, fireworks, leaves, snow in the air and on the ground, and the lights, in code. The maypole's ribbons move in code (no credits). Four people of the city dance alone (8 credits) and three pairs of villagers with each other (9 credits): Corin and Tansy, Bram and Wenna, Hale and Pell. 37 of the 46 credits are spent. **Still to come:** the contests, the stall, the fight with the straw king (the Cursed Scarecrow's moves), Valedorn's market, the two songs in turns (`docs/samples/music/`), and Codex's 26 pictures.
+**How often.** In Ashbrook one every 60 days, the first on day 20. In Valedorn one every 30 days, the first on day 35. Then they come again in the same order. Sleeping brings the next one sooner.
 
-**A dance of its own for each festival** (asked for; waits for the owner's yes, nothing of it is drawn):
+**How long.** A festival lasts a week, 7 days of the game. They dance every day from noon until half past eleven at night; in the morning shops and quests are as always. The day before, and on the first and the last day, a line at the top of the screen tells about it.
 
-| Festival | The four who dance alone | The three pairs |
-|---|---|---|
-| The Flower Dance | the Ribbon Dance: each holds a ribbon of the maypole and skips around it | hand in hand in a circle, flowers in their hair |
-| Crown Night | the Fire Leap: high jumps, turns and a tambourine around the fire | fast spins, arms linked, clapping over their heads |
-| The Harvest Feast | the Straw Stomp: the four dances that exist now (kicks, claps, skirts) | arm in arm in a reel, stamping their boots |
-| The Night of Lanterns | the Lantern Waltz: slow steps, a glowing lantern held up | a slow, close waltz with a long turn |
+**The timers.** The character window shows for Ashbrook and for Valedorn which festival is next and in how many days and hours of the game, and while one is on, how long it still lasts.
 
-Three new sets for four people, 2 credits a dance: 24. Three pairs in four dances, 2 credits a dance and 1 for taking hold: 36. **Together about 60, at most 80 credits.**
+**Nobody pops up.** At noon everybody walks to the square from where they are, on their own, and stands around it. A couple walks to its place, they face each other, take hands and only then begin to dance. Between two dances they let go and rest. At night they walk home. Whoever comes from far away walks into the picture from outside. Hale, whose farm lies outside the wall, sleeps at the forge as long as the festival lasts. No visitors and no trader come to Ashbrook then.
+
+**Achievements.** One for each of the six festivals (300 gold), and one for all six (1,500 gold). Hidden together with everything else until `Festival.open` is true.
+
+**PixelLab.** The 80 credits approved for the dances are spent: six couples taking hands (6), their 18 dances (36), three dances each for the four who dance alone (24), and the fast dance of Crown Night drawn a second time, because the first had flames painted over the people (14). From the 46 credits approved before: 39 spent, the last 2 for the new bonfire, whose flames now rise out of the logs.
+
+**Still to come:** the contests, the stall, the fight with the straw king (the Cursed Scarecrow's moves), the two songs in turns (`docs/samples/music/`), and Codex's pictures.
 
 ## 7. The villagers of Ashbrook in the look of the city
 
-The nine villagers (Mira, Bram, Elder Osric, Hale, Wenna, Corin, Pell, Tansy, Brannoc) are drawn smaller and coarser than the people of Valedorn: 2 picture dots for each dot of the game, the city 3.2. They are to be drawn again like the city's people, with the same face, hair and clothes as on their portraits, so that everybody still knows them. Two drawings of each to choose from: 18 credits. Standing, walking and their own habit from every side: about 14 credits each, as for the last people of the city. **Together about 145, at most 180 credits.** Waits for the owner's yes. The pairs dance in the new look, so the villagers come first.
+Approved (at most 180 credits), and the drawings are chosen: Mira B, Bram B, Osric B, Hale B, Wenna A, Corin A, Pell A, Tansy B, Brannoc A. They are drawn from every side and get the same movements as the city's people: standing, walking, and a habit of their own.
 
-## 7. Your own house
+## 8. Your own house
 
 A run-down house in the city to buy with gold and improve twice: a storage trunk, a bed, a work table, a shelf for the boss trophies. Waits for Codex.

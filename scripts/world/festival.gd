@@ -1,29 +1,78 @@
 class_name Festival
 extends Node2D
-## A festival on the square of Ashbrook: what stands there on that day, its lights and
-## what is in the air. The list is data/festivals.json. A season lasts seven days, and
-## its last day is the festival.
+## A festival on the square of Ashbrook or of Valedorn: what stands there on those days, its
+## lights, what is in the air, and who dances. Everything is in data/festivals.json. Ashbrook
+## and Valedorn have a calendar each and know nothing of the other's. The people go there on
+## their own feet when the music begins, and home again when it ends (Npc._next).
 
-const OPEN := false  # until all four are finished: nothing of them shows in the game, not even their achievements
 const DATA := "res://data/festivals.json"
 const ART := "res://assets/environments/festivals/%s.png"
 const BURSTS := [Color(1.0, 0.45, 0.35), Color(1.0, 0.82, 0.4), Color(0.5, 0.78, 1.0), Color(0.75, 0.55, 1.0), Color(0.6, 1.0, 0.6)]
+const UNSEEN := 640.0  # so far from the hero it is put up and taken down
+const FLAMES := 16  # pictures of the bonfire
+const STAY_AWAY := ["guard", "rounds", "follow", "walk", "still", "night"]  # those of Valedorn who have work to do (kingdom_days.json)
+
+static var open := false  # until all of it is finished: nothing shows in the game, not even the achievements
 
 var world: Node
 var spec: Dictionary
+var middle := Vector2.ZERO
+var couples: Array[Couple] = []
 var _things: Array[Node] = []
+var _air: Array[Node] = []
+var _lamps: Array[PointLight2D] = []
+var _solid: StaticBody2D
 var _next_burst := 0.4
 var _sky: CanvasLayer  # the night does not dim the fireworks
+var _comes := {}  # who goes there, as far as asked
+var _danced := false
 
 
 static func all() -> Array:
 	return GameData.load_json(DATA).festivals
 
 
-## The festival held on this day, or {}.
-static func of_day(day: int) -> Dictionary:
-	var week := int(GameData.load_json(DATA).days_in_season)
-	return all()[(day / week - 1) % all().size()] if day % week == 0 else {}
+## The festival held on this day in "greenfield" or in "kingdom", or {}.
+static func of_day(place: String, day: int) -> Dictionary:
+	var book := GameData.load_json(DATA)
+	var plan: Dictionary = book.calendar[place]
+	var since := day - int(plan.first)
+	if since < 0 or since % int(plan.every) >= int(book.lasts):
+		return {}
+	var which: String = plan.order[since / int(plan.every) % plan.order.size()]
+	return all().filter(func(f: Dictionary) -> bool: return f.id == which)[0]
+
+
+## The same, while festivals are open.
+static func on(place: String, day := TimeManager.day) -> Dictionary:
+	return of_day(place, day) if open else {}
+
+
+## What the character window tells of a place: {name, on, words, part (0 to 1 of the wait, or of the festival)}.
+static func timer(place: String) -> Dictionary:
+	var book := GameData.load_json(DATA)
+	var today := TimeManager.day
+	var now := of_day(place, today)
+	var day := today
+	while of_day(place, day).is_empty() == now.is_empty():  # when it changes: it begins, or is over
+		day += 1
+	var left := (day - today) * TimeManager.MINUTES_PER_DAY - TimeManager.minute_of_day
+	var plan: Dictionary = book.calendar[place]
+	var whole := int(book.lasts) if not now.is_empty() else mini(day - 1, int(plan.every) - int(book.lasts))
+	return {"name": (of_day(place, day) if now.is_empty() else now).name, "on": not now.is_empty(), "part": clampf(1.0 - left / float(whole * TimeManager.MINUTES_PER_DAY), 0.0, 1.0),
+		"words": ("Begins in %s" if now.is_empty() else "Now! It lasts another %s") % _span(left)}
+
+
+## In days and hours of the game.
+static func _span(minutes: int) -> String:
+	var days := minutes / TimeManager.MINUTES_PER_DAY
+	var hours := minutes % TimeManager.MINUTES_PER_DAY / 60
+	var parts := []
+	if days > 0:
+		parts.append("%d day%s" % [days, "" if days == 1 else "s"])
+	if hours > 0:
+		parts.append("%d hour%s" % [hours, "" if hours == 1 else "s"])
+	return " ".join(parts) if not parts.is_empty() else "less than an hour"
 
 
 static func dress(w: Node, id: String) -> Festival:
@@ -31,29 +80,69 @@ static func dress(w: Node, id: String) -> Festival:
 	f.name = "Festival"
 	f.world = w
 	f.spec = all().filter(func(s: Dictionary) -> bool: return s.id == id)[0]
+	w.festival = f
 	w.add_child(f)
 	return f
 
 
+## Asked a few times a second: puts up what today brings and takes down what is over, where
+## the hero does not see it happen. Tells what is coming.
+static func look(w: Node, first := false) -> void:
+	if not open:
+		return
+	var today := on(w.map_id())
+	var up: Festival = w.festival
+	if (up.spec.id if up != null else "") != today.get("id", ""):
+		var at := square_of(w.map_id())
+		if first or w.indoors != "" or SceneManager.is_dark() or w.player.position.distance_to(at) > UNSEEN:
+			if up != null:
+				up.queue_free()
+				w.festival = null
+			if not today.is_empty():
+				dress(w, today.id)
+	_tell(w, today)
+
+
+static func square_of(place: String) -> Vector2:
+	var at: Array = GameData.load_json(DATA).middle[place]
+	return Vector2(at[0], at[1])
+
+
+static func _tell(w: Node, today: Dictionary) -> void:
+	if TimeManager.minute_of_day < 8 * 60 or TimeManager.minute_of_day >= 20 * 60 or int(w.get_meta("told_of_feast", 0)) == TimeManager.day:
+		return
+	w.set_meta("told_of_feast", TimeManager.day)
+	var before := on(w.map_id(), TimeManager.day - 1)
+	var after := on(w.map_id(), TimeManager.day + 1)
+	var where := "Ashbrook" if w.map_id() == "greenfield" else "Valedorn"
+	if today.is_empty() and not after.is_empty():
+		w.hud.show_area("Tomorrow: %s" % after.name, "The square of %s is being made ready." % where)
+	elif not today.is_empty() and before.is_empty():
+		w.hud.show_area(today.name, "It has begun. Music and dancing on the square from noon until late.")
+	elif not today.is_empty() and after.is_empty():
+		w.hud.show_area(today.name, "The last day. Tonight they dance once more.")
+
+
 func _ready() -> void:
+	middle = square_of(spec.place)
 	for p: Array in spec.pieces:
 		_place(p)
+	_solid = StaticBody2D.new()
+	_solid.collision_layer = Combat.LAYER_WORLD
+	_solid.collision_mask = 0
+	add_child(_solid)
 	for r: Array in spec.solid:
-		world._add_rect(Combat.LAYER_WORLD, Rect2(r[0], r[1], r[2], r[3]))
-	if spec.has("fire"):
-		var at := Vector2(spec.fire[0], spec.fire[1])
-		var fire := Ambience.loop(world.entities, "beacon_fire", 16, at + Vector2(0, 1), 12.0, 1.9)
-		fire.offset = Vector2(0, -26) * Hd.PX
-		fire.material = _bright()
-		_things.append(fire)
-		world._add_lamp(at + Vector2(0, -40), 2.6, 1.3).color = Color(1.0, 0.62, 0.3)
-	for d: Array in spec.dancers:
-		var ring := Rect2()
-		if d.size() > 3:
-			ring = Rect2(d[1], d[2], d[3], d[4])
-		var dancer := Dancer.invite(world, d[0], Vector2(d[1], d[2]), ring, d[5] if d.size() > 5 else 0.0)
-		world.entities.add_child.call_deferred(dancer)
-		_things.append(dancer)
+		var box := RectangleShape2D.new()
+		box.size = Vector2(r[2], r[3])
+		var shape := CollisionShape2D.new()
+		shape.shape = box
+		shape.position = Vector2(r[0], r[1]) + box.size / 2.0
+		_solid.add_child(shape)
+		world.stand_in_the_way(Rect2(r[0], r[1], r[2], r[3]), true)
+	for c: Array in spec.couples:
+		_invite(Couple.create(self, c[0], spec.id, Vector2(c[1], c[2])))
+	for s: Array in spec.solos:
+		_invite(Couple.create(self, "solo_" + s[1], spec.id, Vector2(s[2], s[3]), Vector2(s[4], s[5]) if s.size() > 4 else Vector2.ZERO, s[6] if s.size() > 4 else 0.0))
 	match str(spec.air):
 		"petals":
 			_litter([Color(0.86, 0.64, 0.72), Color(0.86, 0.82, 0.8)], 3600, 2.3)
@@ -64,11 +153,70 @@ func _ready() -> void:
 		"snow":
 			_drift([Color(1, 1, 1), Color(0.88, 0.94, 1.0)], 190, Vector2(8, 34), 9.0, Vector2(3, 3))
 			_snow_cover()
+	_danced = is_dancing()
+	_house_them.call_deferred(true)
+
+
+func _invite(c: Couple) -> void:
+	world.entities.add_child.call_deferred(c)
+	couples.append(c)
+	_things.append(c)
+
+
+## Who lives outside the wall sleeps in the village as long as it lasts.
+func _house_them(first := false) -> void:
+	var beds: Dictionary = spec.get("beds", {})
+	if beds.is_empty():
+		return
+	var late := first and VillageGates.closing(TimeManager.minute_of_day)
+	for n: Node in get_tree().get_nodes_in_group("npcs"):
+		if n.npc_id in beds and (late or n.room == ""):
+			n.lodge(beds[n.npc_id])
+			if late:
+				n.be_home()
+
+
+func is_dancing() -> bool:
+	var hours: Array = GameData.load_json(DATA).dance
+	return TimeManager.minute_of_day >= int(hours[0]) and TimeManager.minute_of_day < int(hours[1])
+
+
+## Where this one could be now because of the festival. Empty: they live as always.
+## One place alone is theirs to dance.
+func stops(n: Npc) -> Array:
+	if not is_dancing():
+		return []
+	for c in couples:
+		if n.npc_id in c.who:
+			return [c.place_of(n.npc_id)]
+	return GameData.load_json(DATA).stand[spec.place] if comes(n) else []
+
+
+func is_dancer(n: Npc) -> bool:
+	return couples.any(func(c: Couple) -> bool: return n.npc_id in c.who)
+
+
+## Whether this one goes to festivals here: whoever lives in the village or in the city and is not on duty.
+func comes(n: Npc) -> bool:
+	if not _comes.has(n.npc_id):
+		_comes[n.npc_id] = is_dancer(n) or (not n is Guest and not STAY_AWAY.any(func(k: String) -> bool: return n.def.has(k)) \
+			and not n.npc_id in ["prisoner_knight", "prisoner_thief", "guard_captain"] and (spec.place == "greenfield" or world.village.has_point(n.home)))
+	return _comes[n.npc_id]
+
+
+## Places others leave free: where couples dance, and where something stands.
+func holds(spot: Vector2, n: Npc) -> bool:
+	return is_dancing() and (couples.any(func(c: Couple) -> bool: return not n.npc_id in c.who and c.covers(spot)) \
+		or spec.solid.any(func(r: Array) -> bool: return Rect2(r[0], r[1], r[2], r[3]).grow(14.0).has_point(spot)))
 
 
 func _place(p: Array) -> void:
 	var s := Sprite2D.new()
 	s.texture = load(ART % p[0])
+	if p[0] == "bonfire":
+		s.hframes = FLAMES
+		s.material = _bright()
+		_burn(s)
 	Hd.fit(s)
 	s.scale *= float(p[3])
 	s.flip_h = int(p[4]) == 1
@@ -78,13 +226,13 @@ func _place(p: Array) -> void:
 	_things.append(s)
 	var high: float = s.texture.get_height() / Hd.PX * float(p[3])
 	if p[0] in ["tree", "straw_king", "stall", "arch"]:
-		var wide: float = s.texture.get_width() / Hd.PX * float(p[3])
+		var wide: float = _wide(s) / Hd.PX * float(p[3])
 		world.cover(s, Rect2(s.position + Vector2(-wide * 0.4, 12 - high), Vector2(wide * 0.8, high - 20)))
 	if float(p[5]) == 0.0:
 		var shade := Sprite2D.new()
 		shade.texture = world.glow_texture()
 		shade.modulate = Color(0.02, 0.03, 0.02, 0.5)
-		shade.scale = Vector2(s.texture.get_width() / Hd.PX * float(p[3]) / 150.0, 0.13)
+		shade.scale = Vector2(_wide(s) / Hd.PX * float(p[3]) / 150.0, 0.13)
 		shade.position = s.position + Vector2(3, -2)
 		shade.z_index = -7
 		add_child(shade)
@@ -97,12 +245,31 @@ func _place(p: Array) -> void:
 			cloth.material = ShaderMaterial.new()
 			cloth.material.shader = load("res://scripts/world/ribbons.gdshader")
 			s.add_child(cloth)
+		"bonfire":
+			_lamp(s.position + Vector2(0, -34), 2.6, 1.3).color = Color(1.0, 0.62, 0.3)
 		"lantern":
-			world._add_lamp(s.position + Vector2(14 if s.flip_h else -14, -36), 0.95, 0.75 if spec.air == "snow" else 1.0)
+			_lamp(s.position + Vector2(14 if s.flip_h else -14, -36), 0.95, 0.75 if spec.air == "snow" else 1.0)
 		"tree":
-			world._add_lamp(s.position + Vector2(0, -60), 1.7, 0.45)
+			_lamp(s.position + Vector2(0, -60), 1.7, 0.45)
 		"stall", "table":
-			world._add_lamp(s.position + Vector2(0, -30), 0.8, 0.45 if spec.air == "snow" else 0.8)
+			_lamp(s.position + Vector2(0, -30), 0.8, 0.45 if spec.air == "snow" else 0.8)
+
+
+static func _wide(s: Sprite2D) -> float:
+	return s.texture.get_width() / float(s.hframes)
+
+
+## The flames: 16 pictures, the last leads back to the first.
+func _burn(s: Sprite2D) -> void:
+	var t := s.create_tween().set_loops()
+	t.tween_property(s, "frame", FLAMES - 1, (FLAMES - 1) / 11.0).from(0)
+	t.tween_interval(1.0 / 11.0)
+
+
+func _lamp(at: Vector2, reach: float, power: float) -> PointLight2D:
+	var l: PointLight2D = world._add_lamp(at, reach, power)
+	_lamps.append(l)
+	return l
 
 
 static func _bright() -> CanvasItemMaterial:
@@ -143,6 +310,12 @@ func _drift(colours: Array, many: int, speed: Vector2, life: float, size: Vector
 		p.local_coords = false
 		world.camera.add_child(p)
 		_things.append(p)
+		_air.append(p)
+
+
+## As far as petals, leaves and snow lie: the whole village, or the square of the city.
+func _ground() -> Rect2:
+	return world.village if spec.place == "greenfield" else Rect2(middle - Vector2(420, 350), Vector2(840, 700))
 
 
 ## Petals and leaves that have come down already.
@@ -151,7 +324,7 @@ func _litter(colours: Array, many: int, size: float) -> void:
 	floor_.z_index = -8
 	var dice := RandomNumberGenerator.new()
 	dice.seed = 7
-	var area: Rect2 = world.village.grow(-24)
+	var area := _ground().grow(-24)
 	var lie: Array = []
 	for i in many:
 		lie.append([area.position + Vector2(dice.randf(), dice.randf()) * area.size, dice.randf() * TAU, colours[dice.randi() % colours.size()], dice.randf_range(0.7, 1.2)])
@@ -166,7 +339,7 @@ func _litter(colours: Array, many: int, size: float) -> void:
 ## Snow lies on the square and the grass around it, thinner where people walk.
 func _snow_cover() -> void:
 	var r := ColorRect.new()
-	var area: Rect2 = world.village
+	var area := _ground()
 	r.position = area.position
 	r.size = area.size
 	r.z_index = -9
@@ -179,7 +352,21 @@ func _snow_cover() -> void:
 
 
 func _process(delta: float) -> void:
-	if spec.air != "fireworks" or world._dark < 0.35 or world.indoors != "":
+	var near: bool = world.indoors == "" and world.player.position.distance_to(middle) < 1100.0
+	for p in _air:
+		p.visible = near
+	if _danced != is_dancing():  # they set out one after the other, and go home the same way
+		_danced = not _danced
+		for n: Node in get_tree().get_nodes_in_group("npcs"):
+			if comes(n):
+				if _danced:
+					n._wait = minf(n._wait, randf_range(0.5, 14.0))
+				else:
+					get_tree().create_timer(randf_range(0.5, 14.0)).timeout.connect(n._on_period.bind(TimeManager.period()))
+	_house_them()
+	if near and _danced and world.player.position.distance_to(middle) < 300.0 and AchievementManager.counted("fest:" + spec.id) == 0:
+		AchievementManager.note("fest:" + spec.id)
+	if spec.air != "fireworks" or world._dark < 0.35 or not near:
 		return
 	_next_burst -= delta
 	if _next_burst <= 0.0:
@@ -202,9 +389,25 @@ func _burst(at: Vector2, age := 0.0) -> void:
 
 
 func _exit_tree() -> void:
+	if world.is_queued_for_deletion() or not world.is_inside_tree():
+		return
+	for c in couples:
+		if is_instance_valid(c):
+			c.scatter()
+	for r: Array in spec.solid:
+		world.stand_in_the_way(Rect2(r[0], r[1], r[2], r[3]), false)
+	for l in _lamps:
+		world._lights.erase(l)
+		l.queue_free()
+	for key: Vector2i in world._tall:
+		world._tall[key] = world._tall[key].filter(func(entry: Array) -> bool: return not entry[0] in _things)
+	world._faded = world._faded.filter(func(s: Variant) -> bool: return not s in _things)
 	for t in _things:
 		if is_instance_valid(t):
 			t.queue_free()
+	for n: Node in get_tree().get_nodes_in_group("npcs"):
+		if n.npc_id in spec.get("beds", {}):
+			n.leave_lodging()
 
 
 ## One rocket that has burst: sparks fly out, slow down, sink and go out.

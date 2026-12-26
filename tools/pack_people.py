@@ -1,4 +1,4 @@
-"""Packs the people of Valedorn for the game: every picture of a sheet cut to what is
+"""Packs the people of Valedorn and of Ashbrook for the game: every picture of a sheet cut to what is
 painted, laid closely together, at 3.2 pixels for a game pixel. Drawn as they
 come, the sheets would take 400 MB of a phone's memory; like this it is about 100.
 
@@ -30,6 +30,7 @@ SRC, OUT = os.path.join(ROOT, "assets", "kingdom_people"), os.path.join(ROOT, "a
 DOTS, TALL = 3.2, 45.0  # texture pixels for a game pixel; how tall the villagers and the hero are
 WIDE = 1024
 HIGHER = {"king": 1.03, "guard_captain": 1.04, "gate_guard_north": 1.05, "gate_guard_west": 1.05, "gate_guard_east": 1.04, "gate_guard_south": 1.02,
+          "brannoc": 1.05, "bram": 1.03, "corin": 1.02, "osric": 1.0, "tansy": 0.96, "pell": 1.0, "mira": 0.97, "wenna": 0.98, "hale": 0.97,
           "master_smith": 1.05, "old_city_man": 0.97, "old_city_man_b": 0.97, "jeweller": 0.98}
 
 
@@ -66,13 +67,14 @@ def main():
     specs = json.load(open(os.path.join(ROOT, "data", "npcs", "kingdom_sheets.json")))
     os.makedirs(os.path.join(OUT, "faces"), exist_ok=True)
     people = json.load(open(os.path.join(ROOT, "data", "npcs", "kingdom.json")))["npcs"]
+    village = [v["look"] for v in json.load(open(os.path.join(ROOT, "data", "npcs", "npcs.json")))["npcs"].values() if "look" in v]
     worn = [who for who in DRESS if not people[who].get("away")]
     book, dress, dots = {}, {}, 0
     for old in glob.glob(os.path.join(OUT, "**", "*.png"), recursive=True):
         os.remove(old)
     for path in sorted(glob.glob(os.path.join(SRC, "*.png"))):
         look = os.path.basename(path)[:-4]
-        if not any(p["look"] == look and not p.get("away") for p in people.values()):
+        if look not in village and not any(p["look"] == look and not p.get("away") for p in people.values()):
             continue
         spec = specs[look]
         w, h = spec["frame"]
@@ -118,7 +120,8 @@ def main():
         atlas.save(os.path.join(OUT, look + ".png"), optimize=True)
         book[look] = {"rows": [r for r in rows if any(r)], "own": clips["own"][1] if "own" in clips else 0}
         dots += atlas.width * atlas.height
-        face_of(sheet, look, ys, first, w).save(os.path.join(OUT, "faces", look + ".png"), optimize=True)
+        if look not in village:  # they have painted portraits
+            face_of(sheet, look, ys, first, w).save(os.path.join(OUT, "faces", look + ".png"), optimize=True)
         wear = [who for who in worn if people[who]["look"] == look]
         if wear:
             names = list(ZONES[look])

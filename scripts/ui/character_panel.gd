@@ -178,6 +178,9 @@ func _build_character() -> void:
 	right.add_child(_stat("attack", "Critical", "%d%%" % roundi((float(a.crit_rate) + Progression.modifier("crit_bonus")) * 100)))
 	right.add_child(_stat("exp", "Crit hit", "%d%%" % roundi((float(a.crit_damage) + Progression.modifier("crit_damage_bonus")) * 100)))
 
+	if Festival.open:
+		_festivals(columns)
+
 	var all := Looks.wardrobe()
 	var more := all.any(func(l): return not Looks.unlocked(l))
 	var wardrobe := _card(_box, "Look", "Better clothes as you grow" if more else "")
@@ -186,6 +189,19 @@ func _build_character() -> void:
 	wardrobe.add_child(row)
 	for look in all:
 		row.add_child(_look_tile(look))
+
+
+## When the next festival is in the village and in the city, or how long this one lasts.
+func _festivals(columns: Container) -> void:
+	var box := _card(columns, "Festivals", "")
+	box.add_theme_constant_override("separation", 14)
+	(box.get_parent() as Control).size_flags_stretch_ratio = 1.35
+	for place: Array in [["greenfield", "Ashbrook"], ["kingdom", "Valedorn"]]:
+		var t := Festival.timer(place[0])
+		var one := _climb(place[1], t.name, int(t.part * 1000), 1000, t.words, 330)
+		if t.on:
+			(one.get_child(2) as Label).add_theme_color_override("font_color", Palette.GOLD)
+		box.add_child(one)
 
 
 ## The hero in one look. Pressing it changes clothes.

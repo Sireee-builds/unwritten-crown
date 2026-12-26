@@ -213,7 +213,7 @@ func _physics_process(delta: float) -> void:
 		_nap -= delta
 		if _nap <= 0.0:
 			_nap = _rng.randf_range(6.0, 12.0)
-			_drift()
+			_drift(true)
 		return
 	if not _awake:
 		_awake = true
@@ -222,7 +222,7 @@ func _physics_process(delta: float) -> void:
 	if leader != null:
 		_escort()
 	super(delta)
-	if room == "":
+	if room == "" and dances == null:
 		if npc_id == "king":
 			_be_greeted(delta)
 		else:
@@ -253,6 +253,8 @@ func _next() -> void:
 		_at += 1
 		_head_for(def.walk.stops[_at])
 		return
+	if _to_the_festival():
+		return
 	var stops := _stops()
 	if def.has("rounds"):
 		_go_on(stops)
@@ -282,7 +284,7 @@ func _go_on(stops: Array) -> void:
 
 ## Guards keep to their own gate, and nobody walks out of the city for a chat.
 func _may_visit(n: Npc) -> bool:
-	if def.has("still") or n.def.has("still") or leader != null or n.leader != null or not world.same_part(self, n) or _on_tour() or n._on_tour():
+	if not super(n) or def.has("still") or n.def.has("still") or leader != null or n.leader != null or not world.same_part(self, n) or _on_tour() or n._on_tour():
 		return false
 	if def.has("guard"):
 		return n.def.where == def.where
@@ -294,6 +296,8 @@ func _taken(stop: Array, but: Npc = null) -> bool:
 	if stop[0] is String:
 		return false
 	var at := Vector2(stop[0], stop[1])
+	if world.festival != null and world.festival.holds(at, self):
+		return true
 	var room_there := (SPACE + 4.0) * (SPACE + 4.0)
 	for n: Citizen in world.folk:
 		if n == self or n == but:
@@ -356,6 +360,8 @@ func _door_is_busy(last: bool, left: float) -> bool:
 
 
 func _on_period(period: TimeManager.Period) -> void:
+	if not _feast().is_empty():
+		return
 	if period == TimeManager.Period.NIGHT and not def.has("night"):
 		_head_for(["home"])
 	elif room != "" or def.has("guard"):
@@ -376,8 +382,11 @@ func be_home() -> void:
 	visible = _awake and room == ""
 
 
-## Somewhere else, without the walk. Nobody sees it.
-func _drift() -> void:
+## Somewhere else, without the walk. Nobody sees it: `walk_up`, whoever has a place where
+## the hero is now comes there on foot, from out of sight.
+func _drift(walk_up := false) -> void:
+	var from := map_position()
+	var was_in := room != ""
 	_part()
 	_path.clear()
 	_blocked_for = 0.0
@@ -394,7 +403,10 @@ func _drift() -> void:
 		_go_on(stops)
 		_goal = stops[_at]
 	else:
-		var open := stops.filter(func(s: Array) -> bool: return not _taken(s))
+		var feast := _feast()
+		if feast.size() == 1 or feast.any(func(s: Array) -> bool: return not _taken(s)):
+			stops = feast
+		var open := stops.filter(func(s: Array) -> bool: return feast.size() == 1 or not _taken(s))
 		_goal = (stops if open.is_empty() else open)[_rng.randi() % (stops if open.is_empty() else open).size()]
 	if _goal[0] is String:
 		_go_in()
@@ -402,7 +414,24 @@ func _drift() -> void:
 	room = ""
 	position = Vector2(_goal[0], _goal[1])
 	rig.face(WAYS[_goal[2]])
+	if walk_up and world.indoors == "" and world.is_about(position) and world.in_one_part(from, position):
+		_walk_up(from + STEP_OUT if was_in else from)
 	_wait = _rng.randf_range(1.0, 7.0 if def.has("guard") else 18.0)
+
+
+## On the way to `position` from `from`: already as far as the hero does not see them.
+func _walk_up(from: Vector2) -> void:
+	var to := position
+	_path = world.route(from, to)
+	position = from
+	while not _path.is_empty():
+		var next := position.move_toward(_path[0], 16.0)
+		position = next
+		if world.is_about(next):
+			return
+		if position == _path[0]:
+			_path.pop_front()
+	position = to
 
 
 # --- what they say --------------------------------------------------------------
@@ -522,7 +551,7 @@ func _have_a_word(delta: float) -> void:
 		else:
 			say(_pick(known, func(h: Array) -> String: return h[1])[1], 3.2)
 		return
-	for n: Citizen in _others_near(66.0):
+	for n: Citizen in _others_near(80.0):
 		if n._with != null or n._bubble_for > 0.0 or now - int(_met.get(n.npc_id, -200000)) < 120000 or (_path.is_empty() and n._path.is_empty()) or n.npc_id == "king":
 			continue
 		_met[n.npc_id] = now
@@ -535,7 +564,7 @@ func _have_a_word(delta: float) -> void:
 			rig.face(n.position - position)
 		return
 	var calls: Array = GameData.load_json(TALK).calls.get(npc_id, [])
-	if _path.is_empty() and not calls.is_empty() and _rng.randf() < 0.09:
+	if _path.is_empty() and not calls.is_empty() and _rng.randf() < 0.16:
 		var bard := npc_id == "city_bard"
 		say(_pick(calls), 5.0 if bard else 2.8)
 		if bard:

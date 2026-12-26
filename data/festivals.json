@@ -1,22 +1,82 @@
 {
- "_comment": "The four festivals (docs/NEXT_UPDATE_PLAN.md, 6). pieces: [picture in assets/environments/festivals, x, foot y, size, mirrored, how high it hangs]. solid: [x, y, w, h]. dancers: [who, x, foot y] on the spot, or [who, middle x, y, half width, half height, start] round it.",
- "days_in_season": 7,
+ "_comment": "The festivals (docs/NEXT_UPDATE_PLAN.md, 6). Ashbrook and Valedorn each have a calendar: the day the first one begins, how many days from one beginning to the next, and their order. pieces: [picture in assets/environments/festivals, x, foot y, size, mirrored, how high it hangs]. solid: [x, y, w, h]. couples: [who with whom, x, y]. solos: [who, dance, x, y] on the spot, or [who, dance, middle x, y, half width, half height, start] round it. stand: where everybody else stands.",
+ "lasts": 7,
+ "middle": {"greenfield": [1786, 1980], "kingdom": [5600, 5053]},
+ "dance": [720, 1410],
+ "calendar": {"greenfield": {"first": 20, "every": 60, "order": ["flower", "harvest"]}, "kingdom": {"first": 35, "every": 30, "order": ["ball", "crown", "apple", "lantern"]}},
+ "stand": {
+  "greenfield": [[1650, 1970, "right"], [1690, 1870, "down"], [1868, 1906, "down"], [1920, 2000, "left"], [1660, 2030, "right"], [1720, 2080, "up"], [1850, 2090, "up"], [1620, 1940, "right"], [1880, 1870, "down"], [1580, 1980, "right"]],
+  "kingdom": [[5440, 4890, "down"], [5520, 4870, "down"], [5680, 4870, "down"], [5760, 4890, "down"], [5430, 4960, "right"], [5770, 4960, "left"], [5500, 5010, "right"], [5700, 5010, "left"], [5410, 5120, "right"], [5790, 5120, "left"], [5420, 5180, "right"], [5780, 5180, "left"], [5430, 5290, "right"], [5770, 5290, "left"], [5500, 5300, "up"], [5700, 5300, "up"], [5420, 5240, "right"], [5780, 5240, "left"], [5540, 4900, "down"], [5660, 4900, "down"]]
+ },
  "festivals": [
-  {"id": "spring", "name": "The Flower Dance", "season": "Spring", "song": 1, "air": "petals",
-   "pieces": [["maypole", 1786, 1996, 1.0, 0, 0], ["arch", 1773, 2076, 1.0, 0, 0], ["arch", 1583, 1868, 1.0, 0, 0], ["flags", 1794, 1812, 1.1, 0, 62], ["stall", 1938, 1912, 0.95, 1, 0], ["table", 1630, 1912, 1.0, 0, 0]],
-   "dancers": [["pair_a", 1722, 1940], ["pair_b", 1846, 1944], ["pair_c", 1736, 1858], ["coat", 1786, 1996, 56, 24, 0.0], ["blonde", 1786, 1996, 56, 24, 0.5], ["green", 1722, 2030], ["smith", 1846, 2030]],
-   "solid": [[1780, 1988, 12, 8], [1898, 1896, 80, 16], [1594, 1898, 72, 14]]},
-  {"id": "summer", "name": "Crown Night", "season": "Summer", "song": 2, "air": "fireworks", "fire": [1786, 1996],
-   "pieces": [["bonfire", 1786, 2000, 1.35, 0, 0], ["flags", 1794, 1812, 1.1, 0, 62], ["stall", 1938, 1912, 0.95, 1, 0], ["table", 1630, 1912, 1.0, 0, 0], ["lantern", 1700, 2010, 1.0, 1, 0], ["lantern", 1872, 2010, 1.0, 0, 0]],
-   "dancers": [["pair_a", 1722, 1944], ["pair_b", 1850, 1944], ["pair_c", 1736, 1858], ["coat", 1786, 1994, 66, 32, 0.0], ["blonde", 1786, 1994, 66, 32, 0.5], ["green", 1716, 2042], ["smith", 1858, 2042]],
-   "solid": [[1752, 1978, 68, 22], [1898, 1896, 80, 16], [1594, 1898, 72, 14]]},
-  {"id": "autumn", "name": "The Harvest Feast", "season": "Autumn", "song": 1, "air": "leaves",
-   "pieces": [["straw_king", 1786, 2004, 0.95, 0, 0], ["table", 1630, 1912, 1.0, 0, 0], ["table", 1640, 1956, 1.0, 1, 0], ["pumpkins", 1874, 2012, 0.85, 0, 0], ["pumpkins", 1700, 2014, 0.7, 1, 0], ["pumpkins", 1984, 1916, 0.8, 0, 0], ["tub", 1868, 1938, 0.75, 0, 0], ["flags", 1794, 1812, 1.1, 0, 62], ["stall", 1938, 1912, 0.95, 1, 0]],
-   "dancers": [["pair_a", 1702, 1936], ["pair_b", 1842, 1886], ["pair_c", 1736, 1858], ["coat", 1786, 2002, 52, 24, 0.0], ["blonde", 1786, 2002, 52, 24, 0.5], ["green", 1716, 2046], ["smith", 1858, 2046]],
-   "solid": [[1776, 1994, 20, 10], [1594, 1898, 72, 14], [1604, 1942, 72, 14], [1856, 2002, 36, 10], [1686, 2004, 28, 10], [1852, 1926, 32, 12], [1898, 1896, 80, 16], [1968, 1906, 32, 10]]},
-  {"id": "winter", "name": "The Night of Lanterns", "season": "Winter", "song": 2, "air": "snow",
-   "pieces": [["tree", 1786, 2004, 1.0, 0, 0], ["lantern", 1700, 2012, 1.0, 1, 0], ["lantern", 1872, 2012, 1.0, 0, 0], ["lantern", 1652, 1872, 1.0, 1, 0], ["lantern", 1590, 1962, 1.0, 1, 0], ["lantern", 1984, 1966, 1.0, 0, 0], ["snowman", 1902, 1962, 0.8, 0, 0], ["stall", 1938, 1912, 0.95, 1, 0], ["table", 1630, 1912, 1.0, 0, 0], ["flags", 1794, 1812, 1.1, 0, 62]],
-   "dancers": [["pair_a", 1708, 1940], ["pair_b", 1856, 1934], ["pair_c", 1736, 1858], ["coat", 1786, 2000, 62, 28, 0.0], ["blonde", 1786, 2000, 62, 28, 0.5], ["green", 1722, 2046], ["smith", 1850, 2046]],
-   "solid": [[1774, 1992, 24, 12], [1696, 2006, 8, 6], [1868, 2006, 8, 6], [1648, 1866, 8, 6], [1586, 1956, 8, 6], [1980, 1960, 8, 6], [1888, 1952, 28, 10], [1898, 1896, 80, 16], [1594, 1898, 72, 14]]}
+  {
+   "id": "flower",
+   "beds": {"farmer": ["forge", 2128, 1738]},
+   "name": "The Flower Dance",
+   "place": "greenfield",
+   "song": 1,
+   "air": "petals",
+   "pieces": [["maypole", 1786, 1996, 1.0, 0, 0], ["arch", 1773, 2076, 1.0, 0, 0], ["arch", 1583, 1868, 1.0, 0, 0], ["flags", 1794, 1812, 1.1, 0, 62], ["table", 1630, 1912, 1.0, 0, 0]],
+   "solid": [[1780, 1988, 12, 8], [1594, 1898, 72, 14]],
+   "couples": [["corin_tansy", 1716, 1946], ["hale_pell", 1852, 1946], ["bram_wenna", 1786, 2046]],
+   "solos": []
+  },
+  {
+   "id": "harvest",
+   "beds": {"farmer": ["forge", 2128, 1738]},
+   "name": "The Harvest Feast",
+   "place": "greenfield",
+   "song": 2,
+   "air": "leaves",
+   "pieces": [["straw_king", 1786, 2004, 0.95, 0, 0], ["table", 1630, 1912, 1.0, 0, 0], ["table", 1640, 1956, 1.0, 1, 0], ["pumpkins", 1874, 2012, 0.85, 0, 0], ["pumpkins", 1700, 2014, 0.7, 1, 0], ["pumpkins", 1984, 1916, 0.8, 0, 0], ["tub", 1940, 1908, 0.8, 0, 0], ["flags", 1794, 1812, 1.1, 0, 62]],
+   "solid": [[1776, 1994, 20, 10], [1594, 1898, 72, 14], [1604, 1942, 72, 14], [1856, 2002, 36, 10], [1686, 2004, 28, 10], [1924, 1896, 32, 12], [1968, 1906, 32, 10]],
+   "couples": [["corin_tansy", 1716, 1950], ["hale_pell", 1852, 1950], ["bram_wenna", 1786, 2050]],
+   "solos": []
+  },
+  {
+   "id": "ball",
+   "name": "The Blossom Ball",
+   "place": "kingdom",
+   "song": 1,
+   "air": "petals",
+   "pieces": [["arch", 5600, 4822, 1.0, 0, 0], ["arch", 5600, 5312, 1.0, 0, 0], ["table", 5462, 4836, 1.0, 0, 0], ["table", 5738, 4836, 1.0, 1, 0]],
+   "solid": [[5426, 4822, 72, 14], [5702, 4822, 72, 14]],
+   "couples": [["robe_honoria", 5480, 5150], ["potion_ignatia", 5720, 5150], ["smith_tavern", 5600, 4950]],
+   "solos": [["market_baker", "green", 5486, 5250], ["market_butcher", "smith", 5714, 5250], ["city_scribe", "coat", 5552, 5196], ["market_flowers", "blonde", 5652, 5196]]
+  },
+  {
+   "id": "crown",
+   "name": "Crown Night",
+   "place": "kingdom",
+   "song": 2,
+   "air": "fireworks",
+   "fire": [5600, 5222],
+   "pieces": [["bonfire", 5600, 5226, 1.35, 0, 0], ["table", 5462, 4836, 1.0, 0, 0], ["table", 5738, 4836, 1.0, 1, 0], ["lantern", 5516, 5232, 1.0, 1, 0], ["lantern", 5684, 5232, 1.0, 0, 0]],
+   "solid": [[5566, 5204, 68, 22], [5426, 4822, 72, 14], [5702, 4822, 72, 14]],
+   "couples": [["robe_honoria", 5480, 5150], ["potion_ignatia", 5720, 5150], ["smith_tavern", 5600, 4950]],
+   "solos": [["market_baker", "green", 5486, 5260], ["market_butcher", "smith", 5714, 5260], ["city_scribe", "coat", 5470, 4985], ["market_flowers", "blonde", 5730, 4985]]
+  },
+  {
+   "id": "apple",
+   "name": "The Apple Fair",
+   "place": "kingdom",
+   "song": 1,
+   "air": "leaves",
+   "pieces": [["tub", 5600, 5222, 0.95, 0, 0], ["pumpkins", 5520, 5228, 0.8, 1, 0], ["pumpkins", 5682, 5228, 0.85, 0, 0], ["table", 5462, 4836, 1.0, 0, 0], ["table", 5738, 4836, 1.0, 1, 0]],
+   "solid": [[5580, 5206, 40, 14], [5506, 5218, 28, 10], [5666, 5218, 34, 10], [5426, 4822, 72, 14], [5702, 4822, 72, 14]],
+   "couples": [["robe_honoria", 5480, 5150], ["potion_ignatia", 5720, 5150], ["smith_tavern", 5600, 4950]],
+   "solos": [["market_baker", "green", 5486, 5260], ["market_butcher", "smith", 5714, 5260], ["city_scribe", "coat", 5600, 5220, 56, 28, 0.0], ["market_flowers", "blonde", 5600, 5220, 56, 28, 0.5]]
+  },
+  {
+   "id": "lantern",
+   "name": "The Night of Lanterns",
+   "place": "kingdom",
+   "song": 2,
+   "air": "snow",
+   "pieces": [["tree", 5600, 5226, 1.0, 0, 0], ["snowman", 5690, 5250, 0.8, 0, 0], ["lantern", 5516, 5232, 1.0, 1, 0], ["lantern", 5500, 4900, 1.0, 1, 0], ["lantern", 5700, 4900, 1.0, 0, 0], ["table", 5462, 4836, 1.0, 0, 0], ["stall", 5738, 4844, 0.9, 1, 0]],
+   "solid": [[5588, 5214, 24, 12], [5676, 5240, 28, 10], [5512, 5226, 8, 6], [5496, 4894, 8, 6], [5696, 4894, 8, 6], [5426, 4822, 72, 14], [5702, 4828, 72, 16]],
+   "couples": [["robe_honoria", 5480, 5150], ["potion_ignatia", 5720, 5150], ["smith_tavern", 5600, 4950]],
+   "solos": [["market_baker", "green", 5486, 5262], ["market_butcher", "smith", 5714, 5262], ["city_scribe", "coat", 5470, 4985], ["market_flowers", "blonde", 5730, 4985]]
+  }
  ]
 }

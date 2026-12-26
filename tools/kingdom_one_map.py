@@ -55,6 +55,9 @@ WAYS = [(list(p), ends) for p, ends in (
     ([(5500, 5520), (5900, 5500), (6260, 5470)], "b"), ([(6900, 6300), (6950, 6060), (6950, 5820)], "b"), ([(4880, 6620), (4800, 6480), (4760, 6300)], "b"))]
 STREAMS = [list([(10760, 1330), (10700, 1470), (10700, 1660), (10750, 1950), (10650, 2300), (10700, 2560), (10700, 2700)])]  # down the mountain
 FALLS = [(10700, 1646, 34), (10700, 2806, 34)]  # waterfalls: x, foot, half as wide
+SQUARE_N, SQUARE_S = 2610, 3176  # the town square, from the avenue down to the last street
+SQUARE_Y = (SQUARE_N + SQUARE_S) // 2
+STALL_ROWS = (2738, 2872, 3006, 3140)
 STREETS_Y = [1960, 2160, 2370, AVE, 2800, 3000, 3200]
 # Ironridge is a mountain: one plateau on top of the other, each with the outline of its top,
 # how high it stands over the one below, and its stairs (x, where they begin)
@@ -500,8 +503,8 @@ def ground(args):
         for x, a, b, r in ((SOUTH, KY, CY1, 46), (NORTH, CY0 - 40, 3200, 30), (2540, 1960, 3200, 26), (3010, 1960, 3200, 26), (4350, 1960, 3200, 26), (4820, 1960, 3200, 26), (3310, AVE, 3200, 24), (4050, AVE, 3200, 24)):
             st = np.where((Y > a) & (Y < b + 24), np.minimum(st, np.abs(X - x) - r), st)
         lay(inside & (st < fine * 1.5), "paving")
-        plaza = inside & (X > 3330) & (X < 4030) & (Y > 2610) & (Y < 2990)
-        lay(plaza, "cobble")
+        plaza = inside & (X > 3330) & (X < 4030) & (Y > SQUARE_N) & (Y < SQUARE_S)
+        lay(plaza, "tiles"), lay(plaza & (np.hypot(X - SOUTH, (Y - SQUARE_Y) / 0.86) < 212), "paving")
         yard = (X > SOUTH - 330) & (X < SOUTH + 330) & (Y > 2020) & (Y < KY) | (np.abs(X - SOUTH) < 560) & (np.abs(Y - 2090) < 30)
         lay(yard & inside, "tiles")
         lawn = inside & ~plaza & ~yard & (st >= 0)
@@ -703,13 +706,16 @@ def city(t, rng):
         person(t, "gate_guard_west", SOUTH + s * 40, 2096), person(t, "gate_guard_west", SOUTH + s * 70, KY + 60)
     t.put("castle_front", SOUTH, 2050), t.put("stone_steps", SOUTH, 2094)
     person(t, "king", SOUTH, 2190), person(t, "advisor", SOUTH + 34, 2196), person(t, "guard_captain", SOUTH - 34, 2200)
-    # the market
-    t.put("fountain", SOUTH, 2820)
+    # the town square: the fountain in the middle, two rows of market stalls along the sides, the middle free
+    t.put("fountain", SOUTH, SQUARE_Y + 22)
     for s in (-1, 1):
-        for i, x in enumerate((130, 262)):
-            t.put("market_stall_%d" % (1 + i % 2), SOUTH + s * x, 2740, flip=s > 0), t.put("market_stall_%d" % (2 - i % 2), SOUTH + s * x, 2920, flip=s < 0)
-            t.put("crate", SOUTH + s * (x + 62), 2742, keep=False), t.put("barrel", SOUTH + s * (x + 62), 2922, keep=False)
-        t.put("lamp", SOUTH + s * 70, 2650), t.put("lamp", SOUTH + s * 70, 2976), t.put("bench", SOUTH + s * 78, 2850), t.put("royal_banner", SOUTH + s * 330, 2660), t.put("flower_box", SOUTH + s * 60, 2770)
+        for i, y in enumerate(STALL_ROWS):
+            t.put("market_stall_%d" % (1 + (i + (s > 0)) % 2), SOUTH + s * 282, y, flip=s > 0)
+            t.put("crate" if i % 2 else "barrel", SOUTH + s * 343, y + 1, keep=False)
+        for y in (SQUARE_Y - 128, SQUARE_Y + 140):
+            t.put("lamp", SOUTH + s * 178, y), t.put("flower_box", SOUTH + s * 146, y + 2, keep=False)
+        t.put("lamp", SOUTH + s * 70, 2640), t.put("lamp", SOUTH + s * 70, SQUARE_S - 8), t.put("bench", SOUTH + s * 182, SQUARE_Y + 14)
+        t.put("royal_banner", SOUTH + s * 104, 2644), t.put("royal_banner", SOUTH + s * 104, SQUARE_S - 6)
     # the shops look onto the avenue and the square
     front = AVE - 46
     for n, x in (("guild_hall", 3190), ("potion_shop", 3372), ("robe_maker", 3528), ("jeweller", 3850), ("spellbook_shop", 4000), ("tavern", 4172)):
@@ -724,6 +730,8 @@ def city(t, rng):
                (3000, 3040, 3282), (3000, 4084, 4320), (3000, 4384, 4526), (3000, 4596, 4790), (3200, 3040, 3282), (3200, 3340, 3624), (3200, 3740, 4020), (3200, 4084, 4320), (3200, 4384, 4526), (3200, 4596, 4790)]
     for y, a, b in blocks:
         x, foot = a, y - 32
+        # the town square took the place of these houses; the dice still roll for them, so that every other house stays what it was
+        put = (lambda *_a, **_k: None) if y == 3200 and 3330 < a < 4030 else t.put
         rich = y < 2100
         while True:
             if (y, a) == (3200, 3040):
@@ -738,13 +746,13 @@ def city(t, rng):
                 if name == "":
                     break
                 w = gk.size_of(name)[0]
-            t.put(name, x + w / 2, foot, flip=rng.random() < 0.5)
+            put(name, x + w / 2, foot, flip=rng.random() < 0.5)
             x += w
             if b - x > 26:
-                t.put(rng.choice(("lamp", "flower_box", "barrel", "crate", "bush")), x + 10, foot + 2, keep=False)
+                put(rng.choice(("lamp", "flower_box", "barrel", "crate", "bush")), x + 10, foot + 2, keep=False)
             x += rng.choice((14, 22, 30))
         if b - x > 40:
-            t.put(rng.choice(("oak_0", "oak_2", "autumn_oak")), x + (b - x) / 2, foot - 30)
+            put(rng.choice(("oak_0", "oak_2", "autumn_oak")), x + (b - x) / 2, foot - 30)
     # the park, with a pond of its own
     for n, x, y in (("willow", 2610, 2930), ("great_oak", 2900, 2990), ("autumn_oak", 2700, 3140), ("oak_0", 2950, 3140), ("fountain", 2780, 3040), ("bench", 2720, 3060), ("bench", 2840, 3060), ("king_statue", 2780, 2940), ("oak_2", 2600, 3110), ("lamp", 2700, 2990), ("lamp", 2860, 3140)):
         t.put(n, x, y)
@@ -755,7 +763,7 @@ def city(t, rng):
             t.put(rng.choice(("oak_0", "oak_1", "oak_2", "oak_olive", "autumn_oak")), x + rng.uniform(-14, 14), 3300 + rng.uniform(-8, 8), k=0.86, keep=False)
     for y in range(2430, 3380, 150):
         for s in (-1, 1):
-            if not 2600 < y < 3000:
+            if not 2600 < y < SQUARE_S + 20:
                 t.put("lamp", SOUTH + s * 58, y, keep=False)
     for x in list(range(2600, 3300, 170)) + list(range(4100, 4860, 170)):
         t.put("lamp", x, AVE + 54, keep=False)

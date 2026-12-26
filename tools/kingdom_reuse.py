@@ -7,7 +7,7 @@ import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-P, F, R, G, W, S, V = ("assets/environments/greenfield/props/", "assets/codex/furniture/", "assets/codex/interiors/", "assets/codex/ground/", "hero_source/kingdom_walls/", "assets/soldiers/", "assets/villagers/")
+P, F, R, G, W, S, V = ("assets/environments/greenfield/props/", "assets/codex/furniture/", "assets/codex/interiors/", "assets/codex/ground/", "hero_source/kingdom_walls/", "assets/soldiers/", "hero_source/villagers_before/")
 VILLAGER = (144, 122)  # one picture of a villager's sheet
 PLAIN, ASH, SNOW, FEN, PALE = (1, 1, 1), (0.55, 0.48, 0.5), (1.1, 1.13, 1.22), (0.66, 0.85, 0.66), (1.2, 1.14, 1.34)
 

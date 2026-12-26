@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Packs a PixelLab character download into one villager sheet.
 
-  python3 -I tools/villager_sheet.py download.zip assets/villagers/NAME.png [idle/south=idle2]
+  python3 -I tools/villager_sheet.py download.zip hero_source/villagers_before/NAME.png [idle/south=idle2]
 
 Rows: down, up, side, then the slanting walks down-side and up-side (from a
 clip called "slant"). Columns: idle 0-7, walk 8-15, their own habit 16-27

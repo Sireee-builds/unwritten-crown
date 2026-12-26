@@ -43,6 +43,7 @@ var collectors: TaxParty
 var trader: TradeWagon
 var visitors: Visitors
 var quests: QuestWorld
+var festival: Festival  # on the square now
 var guide: QuestGuide  # walks the hero to a quest
 var gates: VillageGates  # the doors in the wall, shut at night
 var village := Rect2()  # inside the wall
@@ -146,6 +147,7 @@ func _ready() -> void:
 	add_child(quests)
 	AudioManager.play_theme()
 	TimeManager.period_changed.connect(_on_period)
+	Festival.look(self, true)
 	_light_up()
 	_update_area(true)
 	if not EventManager.get_flag(&"prologue_intro_seen"):
@@ -870,6 +872,7 @@ func _process(delta: float) -> void:
 	if _area_timer <= 0.0:
 		_area_timer = 0.25
 		_update_area(false)
+		Festival.look(self)
 		_at_the_edge()
 	_fade_timer -= delta
 	if _fade_timer <= 0.0:

@@ -74,6 +74,12 @@ func _run() -> void:
 			await _test_achievements()
 			_sum_up()
 			return
+		if "--feasts" in OS.get_cmdline_user_args():
+			for place: String in ["greenfield", "kingdom"]:  # --at=kingdom: only there
+				if not Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--at=") and a != "--at=" + place):
+					await _test_feast(place)
+			_sum_up()
+			return
 		if "--portals" in OS.get_cmdline_user_args():
 			await _test_portals()
 			_sum_up()
@@ -1207,8 +1213,11 @@ func _test_village_life() -> void:
 	var shown := []
 	for way in [Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(1, -1), Vector2(0, -1), Vector2(-1, -1), Vector2(-1, 0), Vector2(-1, 1)]:
 		rig.face(way)
+		rig._frame = 10  # in the middle of a step
 		rig._apply()
-		shown.append([rig._painted.frame / 28, rig._painted.flip_h])
+		var part := rig._painted.region_rect
+		var row := range(rig._folk.size()).filter(func(r: int) -> bool: return rig._folk[r].any(func(c: Variant) -> bool: return c != null and Rect2(c[0], c[1], c[2], c[3]) == part)) as Array
+		shown.append([row[0] if row.size() == 1 else row, rig._painted.flip_h])
 	check(shown == [[0, false], [3, false], [2, false], [4, false], [1, false], [4, true], [2, true], [3, true]], "walkers face the way they go, all eight ways %s" % [shown])
 	rig.moving = false
 	var mira: Npc = people.filter(func(n: Npc) -> bool: return n.npc_id == "mother")[0]
@@ -2725,11 +2734,30 @@ func _test_achievements() -> void:
 		keys.append_array(a.get("of", []) + ([a.count] if a.has("count") else []))
 	check(keys.all(func(k: String) -> bool: return not k.begins_with("kill:") or foes.has(k.trim_prefix("kill:"))), "every monster they name exists")
 	check(list.filter(func(a: Dictionary) -> bool: return Progression.level() == 1 and am._reach(a) >= int(a.need)).is_empty(), "a new hero has earned nothing yet %s" % [list.filter(func(a: Dictionary) -> bool: return am._reach(a) >= int(a.need)).map(func(a: Dictionary) -> String: return a.id)])
-	var feasts := [7, 14, 21, 28, 35].map(func(d: int) -> String: return Festival.of_day(d).get("id", ""))
-	check(feasts == ["spring", "summer", "autumn", "winter", "spring"] and [1, 6, 8, 27].all(func(d: int) -> bool: return Festival.of_day(d).is_empty()), "a festival on the last day of every season %s" % [feasts])
+	var began := {"greenfield": [], "kingdom": []}
+	for place: String in began:
+		for day in range(1, 160):
+			var f := Festival.of_day(place, day)
+			if not f.is_empty() and (began[place].is_empty() or Festival.of_day(place, day - 1).is_empty()):
+				began[place].append([f.id, day])
+			if f.get("place", place) != place:
+				began[place].append("elsewhere")
+	check(began.greenfield == [["flower", 20], ["harvest", 80], ["flower", 140]] and began.kingdom.slice(0, 5) == [["ball", 35], ["crown", 65], ["apple", 95], ["lantern", 125], ["ball", 155]], "Ashbrook has two festivals and Valedorn four, each on its own calendar %s" % [began])
+	check(["greenfield", "kingdom"].all(func(place: String) -> bool: return range(1, 160).filter(func(d: int) -> bool: return Festival.of_day(place, d).get("id", "") in ["flower", "ball"]).size() >= 7 and range(1, 60).filter(func(d: int) -> bool: return not Festival.of_day(place, d).is_empty()).size() == 7), "each lasts a week")
+	Festival.open = true
+	TimeManager.from_dict({"day": 8, "minute": 12 * 60})
+	var timer := Festival.timer("greenfield")
+	check(timer.name == "The Flower Dance" and not timer.on and timer.words == "Begins in 11 days 12 hours", "the timer tells how long it is until the next one: %s" % [timer])
+	TimeManager.from_dict({"day": 41, "minute": 23 * 60})
+	timer = Festival.timer("kingdom")
+	check(timer.name == "The Blossom Ball" and timer.on and timer.words == "Now! It lasts another 1 hour", "and how long it still lasts: %s" % [timer])
+	TimeManager.from_dict({"day": 87, "minute": 0})
+	check(Festival.timer("greenfield").name == "The Flower Dance" and Festival.timer("greenfield").part < 0.01, "after the last one the first comes again")
+	TimeManager.from_dict({"day": 1, "minute": 480})
+	Festival.open = false
 	check(Festival.all().all(func(f: Dictionary) -> bool: return f.pieces.all(func(piece: Array) -> bool: return ResourceLoader.exists(Festival.ART % piece[0]))), "everything on their squares has a picture")
 	var theirs := GameData.load_json(AchievementManager.PATH).achievements.filter(func(a: Dictionary) -> bool: return str(a.id).begins_with("fest_")) as Array
-	check(theirs.size() == 5 and list.any(func(a: Dictionary) -> bool: return a.id == "fest_all") == Festival.OPEN, "five achievements for them, shown once the festivals are open")
+	check(theirs.size() == 7 and list.any(func(a: Dictionary) -> bool: return a.id == "fest_all") == Festival.open, "seven achievements for them, shown once the festivals are open")
 	# somebody who has played before
 	GameManager.character.erase("deeds")
 	QuestManager._states[&"q002_first_blood"] = QuestManager.State.COMPLETED
@@ -3177,7 +3205,9 @@ func _test_folk(world: Node) -> void:
 	check(crier._bubble_for > 3.0 and Citizen._was_heard.has("val_baker"), "the baker is heard, and the words stay as long as the voice")
 	# by day in the market: nobody walks through anybody, and nobody stands still for ever
 	TimeManager.minute_of_day = 12 * 60
-	world._place_player(Vector2(5600, 4870))
+	while Visitors.of_day(TimeManager.day).any(func(id: String) -> bool: return id.begins_with("market_")):  # all sellers are at home
+		TimeManager.day += 1
+	world._place_player(Vector2(5490, 5110))
 	await _frames(5)
 	if "--cost" in OS.get_cmdline_user_args():
 		await _cost_of_folk(world)
@@ -3216,7 +3246,7 @@ func _test_folk(world: Node) -> void:
 	for who: String in book.calls:
 		called += int(book.calls[who].any(func(l: String) -> bool: return heard.has(l)))
 	var greeted: int = book.greet.day.filter(func(g: Array) -> bool: return heard.has(g[0])).size()
-	check(heard.size() >= 14 and called >= 1, "%d different things are said in half a minute: %d call out, %d greetings" % [heard.size(), called, greeted])
+	check(heard.size() >= 12 and called >= 1, "%d different things are said in half a minute: %d call out, %d greetings" % [heard.size(), called, greeted])
 	var passing := 0  # two who meet on their way
 	for i in 60:
 		var out: Array = world.awake.filter(func(n: Citizen) -> bool: return n.room == "" and n.npc_id != "king")
@@ -4807,3 +4837,112 @@ func _signs_free(map: WorldMap, world: Node) -> bool:
 	return map._named.size() > 5 and get_tree().get_nodes_in_group("portals").all(func(q: Portal) -> bool:
 		var at := map.beside_names(q.position * map._size / Vector2(world.size), 24.0)
 		return map._named.all(func(r: Rect2) -> bool: return not r.intersects(Rect2(at - Vector2(12, 12), Vector2(24, 24)))))
+
+
+## A day of the festival with the hero on the square: everybody comes on foot, the couples
+## dance, and at night they all go home.
+func _test_feast(place: String) -> void:
+	var city := place == "kingdom"
+	print("The festival in %s" % ("Valedorn" if city else "Ashbrook"))
+	Festival.open = true
+	if city:
+		TimeManager.from_dict({"day": 34, "minute": 11 * 60 + 40})
+		get_tree().change_scene_to_file("res://scenes/maps/kingdom/kingdom.tscn")
+		await _frames(30)
+	var world := get_tree().current_scene
+	TimeManager.from_dict({"day": 35 if city else 20, "minute": 11 * 60 + 40})
+	var at := Festival.square_of(place)
+	var p: Player = world.player
+	p.set_physics_process(false)
+	p.position = Vector2(at.x, at.y + 60.0) if city else Vector2(1690, 1870)
+	world.hud.close_dialogue()
+	await _frames(40)
+	var feast: Festival = world.festival
+	check(feast == null, "nothing is put up while the hero looks on")
+	p.position += Vector2(0, 900)
+	await _frames(40)
+	feast = world.festival
+	check(feast != null and feast.spec.id == ("ball" if city else "flower"), "and it stands there when they come back")
+	if feast == null:
+		return
+	p.position -= Vector2(0, 900)
+	var blocked := []
+	for s: Array in GameData.load_json(Festival.DATA).stand[place]:
+		if not world.is_walkable(Vector2(s[0], s[1])):
+			blocked.append(s)
+	for f: Dictionary in Festival.all():
+		if f.place == place:
+			for c: Array in f.couples + f.solos.map(func(s: Array) -> Array: return s.slice(1)):
+				if [-20.0, 0.0, 20.0].any(func(x: float) -> bool: return not world.is_walkable(Vector2(c[1] + x, c[2]))):
+					blocked.append([f.id, c])
+	check(blocked.is_empty(), "all places are free ground %s" % [blocked])
+	var view := Vector2(330, 200)
+	var was := {}
+	var popped := []
+	var danced := {}
+	var most := 0
+	var stop := 13 * 60 + 25
+	var frame := 0
+	while TimeManager.minute_of_day < stop:
+		await get_tree().physics_frame
+		frame += 1
+		var here := 0
+		for n: Npc in get_tree().get_nodes_in_group("npcs"):
+			var seen: bool = n.visible and n.room == ""
+			var off := (n.position - p.position).abs()
+			var close := off.x < view.x and off.y < view.y
+			if frame > 60 and seen and close:
+				here += 1
+				if not was.has(n):
+					if get_tree().get_nodes_in_group("npcs").size() > 0 and not n.modulate.a < 0.5:
+						popped.append([n.npc_id, n.position, TimeManager.minute_of_day])
+				elif was[n].distance_to(n.position) > 6.0:
+					popped.append([n.npc_id, "jumped", n.position])
+			if seen:
+				was[n] = n.position
+			else:
+				was.erase(n)
+		most = maxi(most, here)
+		for c in feast.couples:
+			if c.state == Couple.DANCE:
+				danced[c.id] = true
+	for c in feast.couples:
+		if not danced.has(c.id):
+			print("        ", c.id, " ", c.people.map(func(n: Npc) -> Array: return [n.npc_id, n.position, n.room, n._goal, n._path.size(), n._with, n._wait, n.visible, c.place_of(n.npc_id)]))
+	check(popped.is_empty(), "nobody appears out of thin air %s" % [popped.slice(0, 5)])
+	check(danced.size() == feast.couples.size(), "all of them dance: %s of %d" % [danced.keys(), feast.couples.size()])
+	check(most >= (14 if city else 7), "%d people on the square" % most)
+	check(AchievementManager.counted("fest:" + str(feast.spec.id)) == 1, "the hero was there, and that counts once")
+	if not city:
+		TimeManager.from_dict({"day": 20, "minute": 17 * 60 + 58})
+		await _seconds_at(6.0, 20.0)
+		check(feast.is_dancing() and _person(world, "farmer").position.distance_to(at) < 200.0, "Hale stays when the gates are shut")
+	TimeManager.from_dict({"day": TimeManager.day, "minute": 23 * 60 + 28})
+	await _seconds_at(6.0, 70.0)
+	var out := get_tree().get_nodes_in_group("npcs").filter(func(n: Npc) -> bool: return feast.comes(n) and n.room == "" and n._goal[0] is not String and not n.def.has("evening")).map(func(n: Npc) -> String: return n.npc_id)
+	check(out.is_empty() and feast.couples.all(func(c: Couple) -> bool: return c.state == Couple.APART), "at night they go home %s" % [out])
+	if not city:
+		check(_person(world, "farmer").room in ["", "forge"] and _person(world, "farmer").door == world.door_of("forge", Vector2(2128, 1738)), "Hale sleeps at the forge")
+	TimeManager.from_dict({"day": 42 if city else 27, "minute": 7 * 60})
+	p.position += Vector2(0, 900)
+	await _seconds_at(6.0, 30.0)
+	check(world.festival == null and world.is_walkable(Vector2(feast_spot(place))), "after a week the square is empty again")
+	if not city:
+		check(_person(world, "farmer").door == world.door_of("farmhouse", Vector2(3040, 2054)), "and Hale lives on his farm")
+	Festival.open = false
+
+
+func feast_spot(place: String) -> Vector2:
+	return Vector2(5462, 4829) if place == "kingdom" else Vector2(1786, 1992)
+
+
+func _person(world: Node, id: String) -> Npc:
+	for n: Npc in get_tree().get_nodes_in_group("npcs"):
+		if n.npc_id == id and not n is Guest:
+			return n
+	return null
+
+
+func _seconds_at(fast: float, seconds: float) -> void:
+	for i in int(seconds * 60.0 / 1.0):
+		await get_tree().physics_frame

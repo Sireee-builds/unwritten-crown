@@ -19,8 +19,10 @@ var here: Array[Guest] = []
 var _day := -1
 
 
-## Who is away from the city on this day.
+## Who is away from the city on this day. During a festival, there or here, they stay at home.
 static func of_day(day: int) -> Array:
+	if not Festival.on("greenfield", day).is_empty() or not Festival.on("kingdom", day).is_empty():
+		return []
 	var dice := RandomNumberGenerator.new()
 	dice.seed = hash("visitors %d" % day)
 	var out := []

@@ -102,6 +102,18 @@ func world_character(scene: Node) -> void:
 	scene.hud.toggle_character()
 
 
+## The same in the kingdom, with the timers of the festivals.
+func before_world_k_character() -> void:
+	before_world_character()
+	_kingdom_story(36, ["k10_the_kings_harvest"], [])
+	Festival.open = true
+	TimeManager.day = 37
+
+
+func world_k_character(scene: Node) -> void:
+	scene.hud.toggle_character()
+
+
 func before_world_skills() -> void:
 	before_world_character()
 
@@ -3412,7 +3424,7 @@ func world_asleep(scene: Node) -> void:
 	scene.hud.visible = true
 
 
-## The festivals, dressed up and with guests from the city.
+## The festivals. `minute` is when the picture is taken; everybody walks there by themselves.
 func _before_festival(minute: int) -> void:
 	before_world_village()
 	Visitors.enabled = false
@@ -3420,54 +3432,107 @@ func _before_festival(minute: int) -> void:
 	TimeManager.minute_of_day = minute
 
 
-func _festival(scene: Node, id: String) -> void:
+func _festival(scene: Node, id: String, zoom := 1.0) -> void:
+	seed(5)
 	var feast := Festival.dress(scene, id)
-	for n: Node in scene.get_tree().get_nodes_in_group("npcs"):
-		if n.get("npc_id") in ["villager_1", "villager_2", "villager_3", "hunter", "farmer", "shopkeeper"]:
-			n.visible = false  # they dance
-	if id == "summer":
-		scene.get_tree().create_timer(1.9).timeout.connect(func() -> void:
-			feast._burst(Vector2(250, 190), 0.12)
-			feast._burst(Vector2(620, 120), 0.0)
-			feast._burst(Vector2(1010, 170), 0.35))
-	var spots := [Vector2(1690, 1902), Vector2(1830, 1984), Vector2(1756, 2030), Vector2(1822, 2032), Vector2(1912, 1938), Vector2(1690, 1902)]
-	for i in [0, 4]:  # the others would stand where the dancers are
-		var g := Guest.invite(Visitors.POOL[i], spots[i], scene)
-		scene.entities.add_child(g)
-		g.set_physics_process(false)
-	scene.player.position = Vector2(1884, 1872)
-	scene.player.rig.face(Vector2.DOWN)
+	var at := feast.middle + (Vector2(8, -104) if feast.spec.place == "greenfield" else Vector2(66, 62))
+	_stand_at(scene, at)
+	scene.camera.zoom *= zoom
+	scene.camera.position = at
+	scene.camera.reset_smoothing()
+	scene.hud.visible = false
+	Engine.time_scale = float(OS.get_environment("FAST")) if OS.get_environment("FAST") != "" else 1.0
+	if OS.get_environment("FAST") != "":
+		scene.get_tree().create_timer(float(OS.get_environment("UNTIL"))).timeout.connect(func() -> void: Engine.time_scale = 1.0)
+
+
+func before_world_f_flower() -> void:
+	_before_festival(780)
+
+
+func world_f_flower(scene: Node) -> void:
+	_festival(scene, "flower")
+
+
+func before_world_f_harvest() -> void:
+	_before_festival(990)
+
+
+func world_f_harvest(scene: Node) -> void:
+	_festival(scene, "harvest")
+
+
+func before_world_f_ball() -> void:
+	_kingdom_story(36, ["k10_the_kings_harvest"], [])
+	AchievementManager.enabled = false
+	TimeManager.minute_of_day = 750
+
+
+func world_f_ball(scene: Node) -> void:
+	_festival(scene, "ball", 0.8)
+
+
+func before_world_f_crown() -> void:
+	_kingdom_story(36, ["k10_the_kings_harvest"], [])
+	AchievementManager.enabled = false
+	TimeManager.minute_of_day = 1240
+
+
+func world_f_crown(scene: Node) -> void:
+	_festival(scene, "crown", 0.8)
+
+
+func before_world_f_apple() -> void:
+	_kingdom_story(36, ["k10_the_kings_harvest"], [])
+	AchievementManager.enabled = false
+	TimeManager.minute_of_day = 840
+
+
+func world_f_apple(scene: Node) -> void:
+	_festival(scene, "apple", 0.8)
+
+
+func before_world_f_lantern() -> void:
+	_kingdom_story(36, ["k10_the_kings_harvest"], [])
+	AchievementManager.enabled = false
+	TimeManager.minute_of_day = 1200
+
+
+func world_f_lantern(scene: Node) -> void:
+	_festival(scene, "lantern", 0.8)
+
+
+## The middle of the city from high up.
+func before_world_k_square() -> void:
+	_kingdom_story(36, ["k10_the_kings_harvest"], [])
+
+
+func world_k_square(scene: Node) -> void:
+	_stand_at(scene, Vector2(5600, 5130))
+	scene.camera.zoom = Vector2(0.86, 0.86)
+	scene.camera.position = Vector2(5600, 5050)
 	scene.camera.reset_smoothing()
 	scene.hud.visible = false
 
 
-func before_world_f_spring() -> void:
-	_before_festival(11 * 60)
+## The nine people of Ashbrook in a row on their square, the hero in front of them.
+func before_world_neighbours() -> void:
+	_before_festival(660)
 
 
-func world_f_spring(scene: Node) -> void:
-	_festival(scene, "spring")
-
-
-func before_world_f_summer() -> void:
-	_before_festival(22 * 60 + 20)
-
-
-func world_f_summer(scene: Node) -> void:
-	_festival(scene, "summer")
-
-
-func before_world_f_autumn() -> void:
-	_before_festival(16 * 60 + 30)
-
-
-func world_f_autumn(scene: Node) -> void:
-	_festival(scene, "autumn")
-
-
-func before_world_f_winter() -> void:
-	_before_festival(21 * 60 + 20)
-
-
-func world_f_winter(scene: Node) -> void:
-	_festival(scene, "winter")
+func world_neighbours(scene: Node) -> void:
+	_stand_at(scene, Vector2(1786, 2010))
+	var x := 1646.0
+	for n: Npc in scene.get_tree().get_nodes_in_group("npcs"):
+		n.room = ""
+		n.visible = true
+		n.position = Vector2(x, 1938)
+		n._path.clear()
+		n._wait = 99.0
+		n._marker.modulate.a = 0.0
+		n._name_label.modulate.a = 0.0
+		x += 34.0
+	scene.camera.zoom *= 1.6
+	scene.camera.position = Vector2(1782, 1935)
+	scene.camera.reset_smoothing()
+	scene.hud.visible = false

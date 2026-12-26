@@ -15,7 +15,6 @@ const HEARD := 170.0  # how close the player must be to read what is said
 const PATIENCE := 8.0  # then they walk on, around the player
 const SPACE := 28.0  # the room people leave each other
 const TURNS := [0.0, 0.45, 0.9, 1.35, -0.45, -0.9, -1.35]  # ways past somebody: on the right first
-const PAINTED := "res://assets/villagers/%s.png"
 
 var npc_id := ""
 var def: Dictionary = {}
@@ -24,10 +23,14 @@ var world: Node
 var rig: CharacterRig
 
 var pace := PACE
+var dances: Couple  # who holds them now, at a festival
 var _marker: Label
 var _name_label: Label
 var room := ""  # the kind of house they are inside, "" outdoors
 var door := Vector2.ZERO  # their own front door
+
+var _lodges := []  # the house they sleep in while a festival lasts, else empty
+var _moves_home := false  # after it, once they are out of doors
 
 var inside := Vector2.ZERO  # the door of the house they are in now
 
@@ -91,8 +94,8 @@ func _ready() -> void:
 
 
 func _dress() -> void:
-	if ResourceLoader.exists(PAINTED % npc_id):
-		rig.paint(load(PAINTED % npc_id))
+	if def.has("look"):
+		rig.paint_folk(def.look, npc_id)
 	else:
 		rig.build(rig_appearance(), str(def.get("class", "")))
 
@@ -116,8 +119,8 @@ func _people() -> Array:
 	return get_tree().get_nodes_in_group("npcs")
 
 
-func _may_visit(_n: Npc) -> bool:
-	return true
+func _may_visit(n: Npc) -> bool:
+	return n._feast().size() != 1
 
 
 ## Whether the map shows them: the large one, or the small one in the corner.
@@ -192,6 +195,8 @@ func can_interact() -> bool:
 
 
 func interact(w: Node) -> void:
+	if dances != null:
+		dances.tire()
 	if w.player != null:
 		rig.face(w.player.global_position - global_position)
 		w.player.rig.face(global_position - w.player.global_position)
@@ -226,9 +231,14 @@ func _physics_process(delta: float) -> void:
 		_bubble.visible = _bubble_for > 0.0 and gap < HEARD
 		if _bubble.visible:
 			_bubble.position = Vector2(-_bubble.size.x * 0.25, -54.0 - _bubble.size.y * 0.5)
-		_marker.visible = not _bubble.visible
-		_name_label.visible = gap < 90.0 and _with == null and not _bubble.visible
+		_marker.visible = not _bubble.visible and dances == null
+		_name_label.visible = gap < 90.0 and dances == null and _with == null and not _bubble.visible
 	_heading = Vector2.ZERO
+	if dances != null:
+		return
+	if _moves_home and room == "":
+		_moves_home = false
+		_move_to(GameData.npc(npc_id).house)
 	if gap > INTERACT_RANGE * (3.0 if _stood_by >= PATIENCE else 1.2):  # not before they are well past
 		_stood_by = 0.0
 	if gap < INTERACT_RANGE and (_path.is_empty() or _stood_by < PATIENCE):  # stops to talk
@@ -431,6 +441,8 @@ func _wait_blocked(delta: float) -> void:
 
 
 func _on_period(period: TimeManager.Period) -> void:
+	if not _feast().is_empty():
+		return
 	if period == TimeManager.Period.NIGHT:
 		_head_for(["home"])
 	elif _goal == ["home"]:
@@ -442,6 +454,25 @@ func _on_last_call() -> void:
 	if on_the_wrong_side() or (not _path.is_empty() and _goal[0] is not String and world.gates.parts(door, Vector2(_goal[0], _goal[1]))) \
 			or (_goal[0] is String and _goal[0] == "buy" and world.gates.parts(door, _keeper().door)):
 		_head_for(["home"])
+
+
+## Sleeps in this house for some days: [kind, x, y].
+func lodge(h: Array) -> void:
+	_moves_home = false
+	if _lodges != h:
+		_lodges = h
+		_move_to(h)
+
+
+func leave_lodging() -> void:
+	_lodges = []
+	_moves_home = true
+
+
+func _move_to(h: Array) -> void:
+	def = def.duplicate()
+	def.house = h
+	door = world.door_of(h[0], Vector2(h[1], h[2]))
 
 
 func on_the_wrong_side() -> bool:
@@ -466,6 +497,8 @@ func _can_reach(stop: Array) -> bool:
 
 ## Picks the next stop of the round: not this one, and not where someone else is.
 func _next() -> void:
+	if _to_the_festival():
+		return
 	if TimeManager.period() == TimeManager.Period.NIGHT:
 		if _goal != ["home"]:
 			_head_for(["home"])
@@ -483,9 +516,38 @@ func _next() -> void:
 	_head_for(stops[_rng.randi() % stops.size()])
 
 
+## Where the festival of these days would have them, if there is one.
+func _feast() -> Array:
+	return world.festival.stops(self) if world != null and world.festival != null else []
+
+
+## Sets out for the square, or for another place on it. False: today is a day like others.
+func _to_the_festival() -> bool:
+	var there := _feast()
+	if there.is_empty() or _customer() != null:
+		return false
+	if there.size() == 1:  # their own place, to dance
+		if _goal == there[0] and position.distance_to(Vector2(there[0][0], there[0][1])) < 5.0:
+			_wait = 3.0  # else somebody was in the way: once more
+		else:
+			_head_for(there[0])
+		return true
+	if _goal in there:
+		rig.face(world.festival.middle - position)
+		if room == "" and _rng.randf() < 0.45 and _visit_someone():
+			return true
+	var free: Array = there.filter(func(s: Array) -> bool: return s != _goal and not _taken(s))
+	if free.is_empty():
+		return false
+	_head_for(free[_rng.randi() % free.size()])
+	return true
+
+
 func _taken(stop: Array, but: Npc = null) -> bool:
 	if stop[0] is String:
 		return stop[0] == "buy" and _people().any(func(n: Npc) -> bool: return n._goal == stop)
+	if world.festival != null and world.festival.holds(Vector2(stop[0], stop[1]), self):
+		return true
 	for n in _people():
 		if n != self and n != but and n._goal.size() > 2 and Vector2(n._goal[0], n._goal[1]).distance_to(Vector2(stop[0], stop[1])) < SPACE + 4.0:
 			return true
@@ -534,6 +596,8 @@ func _arrive() -> void:
 		var ways := {"up": Vector2.UP, "down": Vector2.DOWN, "left": Vector2.LEFT, "right": Vector2.RIGHT}
 		rig.face(ways[_goal[2] if room == "" else Interiors.SEATS[room][0]])
 		_wait = _rng.randf_range(9.0, 20.0) if room == "" else _rng.randf_range(18.0, 35.0)
+		if room == "" and _goal in _feast():
+			_wait *= 2.0
 
 
 func _go_in() -> void:
@@ -560,7 +624,7 @@ func _go_out() -> void:
 ## The way from the doormat to their place in the room they are in.
 func _way_in() -> Array[Vector2]:
 	var way: Array[Vector2] = []
-	for v in Interiors.SEATS[room].slice(1) if inside == door else Interiors.COUNTERS[room]:
+	for v in Interiors.SEATS[room].slice(1) if inside == door and _lodges.is_empty() and not _moves_home else Interiors.COUNTERS[room]:
 		way.append(world.rooms.room(room).position + v)
 	return way
 
@@ -681,6 +745,8 @@ func _talk(delta: float) -> bool:
 
 ## Ends a conversation for both.
 func _part() -> void:
+	if dances != null:
+		dances.scatter()
 	var friend := _with
 	_with = null
 	_script = []

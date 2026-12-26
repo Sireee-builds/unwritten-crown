@@ -80,11 +80,11 @@ add("world", "castle", "Who Let You In?", "See every room of the royal castle", 
 add("world", "kingdom", "The Map Is Finished", "Visit all %d places in the kingdom" % len(king), 2500, "kit/markers/goal", len(king), of=king)
 add("world", "renown", "They Name Children after You", "Be called \"Hero of Valedorn\"", 2500, "kingdom/rep_5_hero", 4, fact="renown")
 
-add("world", "fest_spring", "Eight Ribbons", "Be on the square of Ashbrook for the Flower Dance", 200, "herb", count="fest:spring")
-add("world", "fest_summer", "Fire on the Square", "Be on the square of Ashbrook on Crown Night", 200, "kit/icons/night", count="fest:summer")
-add("world", "fest_autumn", "Long Live the Straw King", "Be on the square of Ashbrook for the Harvest Feast", 200, "kit/icons/gold", count="fest:autumn")
-add("world", "fest_winter", "A Light for the Long Snow", "Be on the square of Ashbrook on the Night of Lanterns", 200, "kit/icons/night", count="fest:winter")
-add("world", "fest_all", "Once Around the Sun", "Be there for all four festivals", 1000, "kit/markers/goal", 4, of=["fest:" + f["id"] for f in load("festivals.json")["festivals"]])
+for name, title, where, icon in (("flower", "Eight Ribbons", "in Ashbrook at the Flower Dance", "herb"), ("harvest", "Long Live the Straw King", "in Ashbrook at the Harvest Feast", "kit/icons/gold"),
+                                ("ball", "May I Have This Dance", "in Valedorn at the Blossom Ball", "herb"), ("crown", "Fire on the Square", "in Valedorn on Crown Night", "kit/icons/night"),
+                                ("apple", "Hands Behind Your Back", "in Valedorn at the Apple Fair", "kit/icons/gold"), ("lantern", "A Light for the Long Snow", "in Valedorn on the Night of Lanterns", "kit/icons/night")):
+    add("world", "fest_" + name, title, "Be on the square %s, while they dance" % where, 300, icon, count="fest:" + name)
+add("world", "fest_all", "Once Around the Sun", "Be there for all six festivals", 1500, "kit/markers/goal", 6, of=["fest:" + f["id"] for f in load("festivals.json")["festivals"]])
 
 add("guild", "member", "Written in the Book", "Join the Adventurers Guild", 400, "guild_badge", quests=["k02_a_name_in_the_guild_book"])
 add("guild", "contracts", "Three before Breakfast", "Finish 30 guild contracts", 1500, "kingdom/guild_2_bronze", 30, count="contract")

@@ -27,7 +27,7 @@ import kingdom_one_map as km
 import make_paving
 from gen_world import fbm2, vnoise
 from kingdom_one_map import (AVE, CLEAR, CX0, CX1, CY0, CY1, FALLS, FIELDLIST, GATEWAYS, KX0, KX1, KY, LAKES, LAVA, LAVA_LAKES, MESAS, MH, MW, NORTH, OUTSKIRTS,
-                             PATHS, RIVER, SOUTH, STREAMS, STREETS_Y, SX, SY, TRODDEN, WAY, WORN, X0, X1, Y0, Y1, heights, land_at, near_lines, outside, road_field)
+                             PATHS, RIVER, SOUTH, SQUARE_N, SQUARE_S, SQUARE_Y, STREAMS, STREETS_Y, SX, SY, TRODDEN, WAY, WORN, X0, X1, Y0, Y1, heights, land_at, near_lines, outside, road_field)
 
 OUT = gk.OUT
 STEP, CHUNK, TILE, SQUARE, CELL = 2, 1024, 256, 512, 8
@@ -50,6 +50,25 @@ STANDING = set(gk.HOUSES) | {"temple_front", "crypt", "witch_hut", "corrupted_ca
                              "broken_king_statue", "hooded_statue", "market_stall_1", "market_stall_2", "well", "camp_great_hut", "camp_hut_a", "camp_hut_b", "hut_ruin_0", "hut_ruin_1", "shrine", "ruin_arch",
                              "cemetery_gate", "flame_throne", "forgotten_throne"}
 WATERS = [NUMBER[n] for n in ("deep", "lake", "bog")]
+
+
+def square(X, Y, plaza, lay, light):
+    """The town square: pale slabs with a dark edge, and round the fountain a star in a ring of laid stones."""
+    lay(plaza, "tiles")
+    rim = np.minimum.reduce([X - 3330, 4030 - X, Y - SQUARE_N, SQUARE_S - Y])
+    lay(plaza & (rim < 12), "cobble"), lay(plaza & (rim > 20) & (rim < 24), "cobble")
+    dx, dy = X - SOUTH, (Y - SQUARE_Y) / 0.86  # seen a little from the side
+    far, way = np.hypot(dx, dy), np.arctan2(dy, dx)
+    lay(plaza & (far < 212), "paving")
+    for points, reach, turn in ((4, 178, np.pi / 4), (4, 196, 0)):  # eight points, the four towards the streets longer
+        a = np.abs((way - turn + np.pi / points) % (2 * np.pi / points) - np.pi / points)
+        m = plaza & (far * (np.cos(a) + np.sin(a) * 3.1) < reach)
+        lay(m, "cobble"), lay(plaza & (far * (np.cos(a) + np.sin(a) * 3.1) < reach - 9), "tiles")
+        light[m & ((way - turn + np.pi / points) % (2 * np.pi / points) > np.pi / points)] *= 0.84  # each point has a dark half
+    for a, b in ((82, 90), (196, 201), (206, 213)):
+        lay(plaza & (far > a) & (far < b), "cobble")
+    lay(plaza & (far < 82), "paving")
+    light[plaza & (far < 82)] *= 0.92
 
 
 def ground(args):
@@ -145,8 +164,8 @@ def ground(args):
         for x, a, b, r in ((SOUTH, KY, CY1, 46), (NORTH, CY0 - 40, 3200, 30), (2540, 1960, 3200, 26), (3010, 1960, 3200, 26), (4350, 1960, 3200, 26), (4820, 1960, 3200, 26), (3310, AVE, 3200, 24), (4050, AVE, 3200, 24)):
             st = np.where((Y > a) & (Y < b + 24), np.minimum(st, np.abs(X - x) - r), st)
         lay(inside & (st < fine * 1.5), "paving")
-        plaza = inside & (X > 3330) & (X < 4030) & (Y > 2610) & (Y < 2990)
-        lay(plaza, "cobble")
+        plaza = inside & (X > 3330) & (X < 4030) & (Y > SQUARE_N) & (Y < SQUARE_S)
+        square(X, Y, plaza, lay, light)
         yard = (X > SOUTH - 330) & (X < SOUTH + 330) & (Y > 2020) & (Y < KY) | (np.abs(X - SOUTH) < 560) & (np.abs(Y - 2090) < 30)
         lay(yard & inside, "tiles")
         light[inside & ~plaza & ~yard & (st >= 0)] *= 1.08
@@ -248,6 +267,8 @@ def everything(land, clear):
     t = km.Things()
     t.dx, t.dy = SX, SY
     km.city(t, rng)
+    rng = random.Random(41)
+    rng.getrandbits(32 * 3929)  # so many the city took when the lands were laid out: whatever changes in it, they stay as they are
     t.dx = t.dy = 0
     km.cliffs(t, rng), km.places(t, rng), km.fire_and_water(t, rng)
     for _, y, x, *_r in km.monsters(t, rng, land, clear):
@@ -501,7 +522,7 @@ def write_things(t, index, light, land, stop):
         f.write(zlib.compress(shut.tobytes(), 9))
     sources, looks = save_textures()
     lands = land[32 // STEP::64 // STEP, 32 // STEP::64 // STEP]
-    areas = [{"name": "Valedorn Castle", "rect": [KX0 + SX, Y0, KX1 - KX0, KY - CY0]}, {"name": "Market Square", "rect": [3330 + SX, 2610 + SY, 700, 380]}, {"name": "Valedorn", "rect": [X0, Y0, X1 - X0, Y1 - Y0]}]
+    areas = [{"name": "Valedorn Castle", "rect": [KX0 + SX, Y0, KX1 - KX0, KY - CY0]}, {"name": "Market Square", "rect": [3330 + SX, SQUARE_N + SY, 700, SQUARE_S - SQUARE_N]}, {"name": "Valedorn", "rect": [X0, Y0, X1 - X0, Y1 - Y0]}]
     for name, x, y in km.SPOTS:
         w, h = (900, 520) if name not in ("Bandits' Hold", "Orc Camp") else (1400, 1100)
         areas.append({"name": name, "rect": [round(x - w / 2), round(y + 40), w, h]})

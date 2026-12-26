@@ -89,6 +89,7 @@ func _ready() -> void:
 	add_child(quests)
 	AudioManager.play_theme()
 	TimeManager.period_changed.connect(_on_period)
+	Festival.look(self, true)
 	_light_up()
 	_update_area(true)
 	QuestManager.quest_completed.connect(func(_id: StringName) -> void:
@@ -264,12 +265,21 @@ func attack_at() -> Vector2:
 	return attack.place()
 
 
+## Whether somebody at `at` is near enough to the hero to be drawn, or soon.
+func is_about(at: Vector2) -> bool:
+	var off: Vector2 = (at - player.position).abs()
+	return off.x < ABOUT.x and off.y < ABOUT.y
+
+
+## Whether one can walk from here to there.
+func in_one_part(a: Vector2, b: Vector2) -> bool:
+	return _parts.any(func(p: Rect2) -> bool: return p.has_point(a) and p.has_point(b))
+
+
 func _see_folk() -> void:
 	awake.clear()
-	var here: Vector2 = player.position
 	for n in folk:
-		var off := (n.position - here).abs()
-		n.is_near = indoors == "" and off.x < ABOUT.x and off.y < ABOUT.y
+		n.is_near = indoors == "" and is_about(n.position)
 		if n.is_near:
 			awake.append(n)
 
