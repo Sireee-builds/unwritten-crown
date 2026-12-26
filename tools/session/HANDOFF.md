@@ -26,7 +26,7 @@ Live: https://unwrittencrown.sirebuilds.com (main) and https://unwrittencrown-te
 
 ## Credits
 
-- **VARCO Sound:** 15 credits are left, nothing else is approved. What is made and what stays planned: `docs/VOICE_PLAN.md`; which voice belongs to whom: the end of `docs/VOICE_LINES.md`.
+- **VARCO Sound:** no credits are left, nothing else is approved. What is made and what stays planned: `docs/VOICE_PLAN.md`; which voice belongs to whom: the end of `docs/VOICE_LINES.md`.
 - **PixelLab:** 95 plus another 100 were approved; the balance must not go below 1,140. It is 1,184. The 28 more people are NOT approved (`docs/PIXELLAB_PLAN.md`). The key is a network secret of the cloud environment `unwritten-crown`; `tools/session/pixellab.py` needs no key there. Never write the key down anywhere.
 - Vercel: also a network secret of that environment; `tools/deploy_vercel.py` works without a token there.
 

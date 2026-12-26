@@ -1,15 +1,15 @@
 # Plan 1: voices (VARCO Sound)
 
-A spoken line costs 5 credits for every started 50 letters; a sound costs 50 and comes in up to 5 versions. The account holds **15 credits**. All figures are estimates; a line that has to be made again costs its price again.
+A spoken line costs 5 credits for every started 50 letters; a sound costs 50 and comes in up to 5 versions. The account holds **0 credits**. All figures are estimates; a line that has to be made again costs its price again.
 
-## Done: 405 credits
+## Done: 420 credits
 
 | What | Credits |
 |---|---|
 | The hero's skills and attacks, boy and girl: 15 skills, Astral Sage and Soul Sovereign, five more attack shouts (44 lines) | 220 |
 | Three short greetings for each of the 9 villagers of Ashbrook (27 lines) | 135 |
 | The long tales of Mira and Elder Osric about the new crown | 40 |
-| Two lines made again (Bram, Corin) | 10 |
+| Lines made again to match better (Bram, Corin, Wenna, Mira) | 25 |
 
 Everything below is **not made and not approved**.
 

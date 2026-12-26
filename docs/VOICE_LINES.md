@@ -142,7 +142,7 @@ Voice: Grace, warm and soft. Recorded in one take; the words are those on the sc
 
 If a text on the screen changes, its line must be recorded again.
 
-## December 2026: 73 lines, 405 credits
+## December 2026: 73 lines, 420 credits
 
 The voices, found by comparing every recording: the hero is **Ryan** (boy) and **Diana** (girl). Raw takes: `hero_source/voices_2026_12/`.
 
