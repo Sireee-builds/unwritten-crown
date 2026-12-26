@@ -1,6 +1,6 @@
 # The Adventurers Guild: plan for a future update
 
-**Done:** the portraits, the figures (design A for all eight, Edda in the slim build of the heroes), their movements and the effects of their 24 skills, and step 2 below. The frames are in `hero_source/guild/frames/`, the effects in `hero_source/guild/effects/`. **Not built yet:** steps 3 to 5. The prices and numbers are first suggestions.
+**Done:** the portraits, the figures (design A for all eight, Edda in the slim build of the heroes), their movements and the effects of their 24 skills, and step 2 below. The frames are in `hero_source/guild/frames/`, the effects in `hero_source/guild/effects/`. **Not built yet:** steps 3 to 5, planned anew below with the owner's rules. The prices and numbers are first suggestions.
 
 **Also done:** an ultimate for each of the eight (movements in `hero_source/guild/frames`, effects by `tools/make_guild_ultimates.py` and `tools/polish_guild.py` and `tools/polish_guild_2.py`; when each picture shows is in `hero_source/guild/timing.json`), eight different voices with 48 lines and 24 cries. **Written down:** how they fight (one skill at a time, only when it is worth it) and 80 lines for battle, not recorded yet: `docs/GUILD_WORDS.md`.
 
@@ -26,33 +26,120 @@ Eight different people, each with their own class, look and skills. They form tw
 | 7 | Corvin | Storm caller | thin, serious man of thirty-five, long black hair, grey coat with silver thread | lightning from a short wand | **Chain Spark**: jumps from monster to monster. **Storm Cloud**: strikes one place again and again. **Gust**: pushes monsters away |
 | 8 | Edda | Alchemist | cheerful red-haired woman with goggles, long wine red coat, a belt full of bottles | throws bottles | **Fire Bottle**: burning ground. **Frost Bottle**: slows monsters. **Brave Brew**: the party moves and attacks faster |
 
-## What they do all day
+## In the guild hall
 
-- **They live in the city.** In the morning they stand at the guild's board and choose a contract. Then they walk out of a gate, alone, as a pair or as a team of four.
-- **They really hunt.** You meet them in the lands outside the city, fighting monsters with their own skills. In the evening they come back and sit in the guild hall or the tavern.
-- **They mix.** Mostly each team goes together, but Nyra also goes out with Halla, and Torren with Liora.
-- **You can help them** when you meet them in a fight. They thank you with a little gold, and that person likes you more.
+Samples: `docs/samples/guild/attendants.png` (three designs for each), `docs/samples/guild/attendants_in_the_hall.png`. **To be chosen by the owner.**
+
+| Who | Where | For what |
+|---|---|---|
+| Marshal Bronwen Ashdown, Guild Master | in the middle, as now | the story, the trials for silver and gold |
+| **Elspeth Marlow**, attendant (new) | behind the left table | takes and pays guild quests, guild ranks |
+| **Ravenna Pryce**, attendant (new) | behind the right table | recruiting the eight |
+
+The two are drawn in the style of the citizens, with different faces and different voices.
+
+## What the eight do all day
+
+- **They walk around in the guild hall** and in the city, alone, in twos or in threes. They stand at the board and by the tables and talk to each other.
+- **They take quests from the board.** Then they leave through a gate, walk to that land and hunt there with their own skills.
+- **Low on health, they go home:** back through the gate into the city, to the guild, rest, and out again with a new quest.
 - **They do not take your reward.** Monsters you hit first still give you everything.
 - **They help at the gates** when they are in the city during an attack.
-- **They do not die.** A beaten adventurer kneels down and gets up after the fight.
 
-## Hiring them
+## The quests on the board
 
-You talk to them in the guild hall or ask the Guild Master. You can hire **one, two or all four of a team**, depending on what you can pay.
+- **Many at once:** 10 sheets each morning, 4 new ones at noon. They are repeatable: the same kind comes back on another day with other monsters and numbers.
+- **First come, first served.** When one of the eight takes a sheet, it says "Taken by Halla" and you cannot have it. If they come home beaten, the sheet hangs there again.
+- At least 4 sheets are always left for the player, and what you have taken is yours until it is done.
+- **Kinds, each with its own icon:** hunt, great hunt, gather, deliver, lost item, patrol, rescue, clear a camp, defend the gate, trial.
+- You take them from Elspeth or at the board. Elspeth pays, and raises your rank.
 
-| Party | Price for one day in the game |
+## Recruiting them
+
+- **Open as soon as the player has reached the kingdom.** No quest and no rank is needed.
+- **Two at the most.** Their portraits with health bars are at the bottom left of the screen.
+- They go wherever you go, through gates and portals too, and fight at your side with their skills and ultimates.
+- **You pay once.** They stay until they fall, or until you send them home. No gold back.
+- **When they fall they are gone from your party.** They are carried to the guild, rest for one day in the game, and must be paid again.
+- Their strength follows your level. Bosses get more health for each one you bring. They wait outside in story scenes.
+- Whoever is out hunting or resting cannot be recruited at that moment.
+- **Not enough gold: the button stays grey** and shows how much is missing.
+
+**The recruiting page:** a list of the eight on the left with portrait, class, rank badge and price; on the right the chosen one in full, with health, attack, defense, the three skills, the ultimate, where they are now, and the button with the price.
+
+### Prices and strength (suggestion, to be checked)
+
+The price grows with the player's level: a price for each level, times the level (at least level 30). Health, attack and defense are in percent of the hero's own.
+
+| Who | Class | Rank | Health | Attack | Defense | Gold for each level | At level 30 | At level 50 | At level 80 |
+|---|---|---|---|---|---|---|---|---|---|
+| Garrick | Warrior | Gold | 120% | 100% | 110% | 130 | 3,900 | 6,500 | 10,400 |
+| Liora | Healer | Gold | 90% | 60% | 80% | 130 | 3,900 | 6,500 | 10,400 |
+| Torren | Shield knight | Gold | 150% | 60% | 150% | 120 | 3,600 | 6,000 | 9,600 |
+| Nyra | Assassin | Silver | 80% | 120% | 70% | 100 | 3,000 | 5,000 | 8,000 |
+| Corvin | Storm caller | Silver | 75% | 115% | 65% | 100 | 3,000 | 5,000 | 8,000 |
+| Kestrel | Archer | Silver | 80% | 105% | 70% | 90 | 2,700 | 4,500 | 7,200 |
+| Halla | Spear dancer | Bronze | 95% | 95% | 85% | 75 | 2,250 | 3,750 | 6,000 |
+| Edda | Alchemist | Bronze | 80% | 85% | 75% | 70 | 2,100 | 3,500 | 5,600 |
+
+For comparison: all quests of levels 30 to 39 together pay 11,910 gold, those of levels 50 to 59 pay 14,940, and the best staff costs 10,565.
+
+Guild rank makes it cheaper: bronze 5%, silver 10%, gold 15%.
+
+## Credits for this part
+
+| PixelLab | Credits |
 |---|---|
-| One adventurer | 250 gold |
-| Two | 450 gold |
-| Four | 800 gold |
+| Two attendants: all directions, standing, walking, working at the desk, talking (18 each) | 36 |
+| Two desks with their things: ledgers and sheets, contracts and coins | 4 |
+| 10 quest icons and 3 marks (open, taken, done) | 16 |
+| 8 class icons and 4 for health, attack, defense, speed | 13 |
+| Recruiting page: frame, cards, the two small portrait frames, the mark for a fallen one | 8 |
+| Drawing again what does not come out well | 18 |
+| **Together** | **about 95, at most 100** |
 
-- For comparison: the last big quest of Greenfield pays 1,000 gold.
-- You may mix people from both teams.
-- They follow you, fight on their own and use their skills when it makes sense: Liora heals when somebody is hurt, Torren stands in front.
-- Their strength follows your level, a little below your own, so you stay the hero of the fight.
-- The day ends at nightfall, or when you send them home. They cannot come into story scenes. Bosses get more health for each person you bring.
-- Somebody who is out hunting or already hired cannot be hired until they are back.
-- Whoever likes you a lot asks for less, and has a small quest of their own.
+The six samples cost 6 credits. The eight need nothing new: portraits, walking, skills and ultimates are finished.
+
+| VARCO | Credits |
+|---|---|
+| Elspeth Marlow: 12 lines | 70 |
+| Ravenna Pryce: 12 lines | 65 |
+| For lines that must be spoken again | 15 |
+| **Together** | **150** |
+
+### Elspeth Marlow, quests and ranks
+
+Voice: Mia, soft and friendly (nobody has it yet).
+
+- Welcome to the guild! Quests are on the board, ranks are with me.
+- Good morning! Fresh sheets, the ink is still wet.
+- Oh, you're back! And in one piece. I'll write that down.
+- This one is yours, then. Please read the small print.
+- Somebody was faster, I'm afraid. That sheet is taken.
+- All done? Wonderful. Here is your pay, please count it.
+- That is a lot of blood. None of it yours, I hope?
+- You have enough points! Shall we talk about your rank?
+- Congratulations! I sewed the new badge myself.
+- Not yet, I'm sorry. A few more quests and it's yours.
+- The others went out at dawn. Halla ran. Halla always runs.
+- Come home safe. I mean it.
+
+### Ravenna Pryce, hiring
+
+Voice: Ruby, relaxed and sure of herself (so far only one fish seller says one line with it).
+
+- Swords, spells, or somebody to carry you home?
+- My people are the best. That is why they cost so much.
+- Look all you like. Looking is free.
+- Good choice. Bring them back in one piece.
+- Two is the limit. More than that, and it's a war.
+- That purse is too light. Come back when it rattles.
+- They're out hunting. Try again this evening.
+- So, they fell. They will live. Your gold will not.
+- Resting. Even heroes need a bed and a hot soup.
+- Done with them already? They speak well of you.
+- Garrick snores. I don't give money back for that.
+- Off you go, then. Make me proud, and make me rich.
 
 ## Your rank in the guild
 
@@ -61,7 +148,7 @@ Ashbrook has no ranks. They begin when the Guild Master writes your name into th
 | Rank | Badge | How you get it | Extra health, mana, attack and defense | Also |
 |---|---|---|---|---|
 | Iron | iron shield | join the guild | +2% | daily contracts |
-| Bronze | bronze shield | 100 points | +4% | harder contracts, hiring is 5% cheaper |
+| Bronze | bronze shield | 100 points | +4% | harder contracts, recruiting is 5% cheaper |
 | Silver | silver shield, small wings | 300 points and a test: a fight against Garrick | +7% | rare contracts, 10% cheaper |
 | Gold | golden shield, large wings | 700 points and a test: a mini-boss, alone | +10% | the hardest contracts, 15% cheaper, a room in the guild |
 
@@ -87,5 +174,5 @@ To keep the faces the same, **Codex paints the portraits first** and PixelLab dr
 1. Codex's 8 portraits, then samples of the 8 people for you to check.
 2. The guild ranks, the board and the daily contracts.
 3. The eight people living in the city and hunting outside.
-4. Hiring one, two or four, with their skills.
+4. The two attendants, the big board, recruiting up to two.
 5. Friendship and their own small quests.
