@@ -2,8 +2,7 @@
 
     python3 tools/make_guild_ultimates.py
 
-Writes hero_source/guild/effects/<ultimate>.png, a strip of frames as wide as the number in SIZE says, and cleans the
-movements of the eight (hero_source/guild/frames/*/ultimate_*.png) of what still flies about them."""
+Writes hero_source/guild/effects/<ultimate>.png. Crownbreaker and Thousand Cuts are made by tools/polish_guild.py."""
 import os, random
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -40,15 +39,6 @@ def save(name, frames):
         s.paste(f, (i * w, 0))
     s.save(os.path.join(G, "effects", name + ".png"), optimize=True)
     print("%-18s %d frames of %d x %d" % (name, len(frames), w, h))
-
-
-def crownbreaker():
-    f = raw("crownbreaker")
-    blade, size = f[4], (224, 430)
-    at = 430 - 256
-    down = [on(size, (fade(blade, .5), 0, at - d + 60), (fade(blade, .25), 0, at - d - 40), (blade, 0, at - d)) if d < 300 else on(size, (blade, 0, at - d)) for d in (330, 230, 110)]
-    stand = [on(size, (x, 0, at)) for x in (f[0], f[0], f[1], f[2], f[3], f[4])]
-    save("crownbreaker", down + stand + [on(size, (fade(blade, k), 0, at)) for k in (.8, .5, .2)])
 
 
 def dawnlight():
@@ -137,44 +127,6 @@ def sun_spear():
     save("sun_spear", out)
 
 
-def thousand_cuts():
-    """Drawn here: thin curved cuts, white with a violet edge, from every side."""
-    dice, size, out, cuts = random.Random(4), 260, [], []
-    big = 3
-    for i in range(14):
-        if i < 11:
-            for _ in range(2 if i < 8 else 3):
-                turn = dice.uniform(0, 180)
-                cuts.append((i, turn, dice.uniform(-34, 34), dice.uniform(-26, 26), dice.uniform(150, 236), dice.uniform(14, 34)))
-        o = Image.new("RGBA", (size * big, size * big))
-        for born, turn, dx, dy, long, bend in cuts:
-            age = i - born
-            if age > 3:
-                continue
-            thick = (9, 7, 4, 2)[age]
-            one = Image.new("RGBA", o.size)
-            d = ImageDraw.Draw(one)
-            c, n = size * big / 2, 40
-            for colour, t in (((112, 52, 196, (230, 200, 130, 70)[age]), thick + 5), ((190, 130, 255, (255, 230, 160, 90)[age]), thick + 2), ((255, 252, 255, (255, 235, 150, 60)[age]), thick - 1)):
-                up, low = [], []
-                for q in range(n + 1):
-                    u = q / n * 2 - 1
-                    x, y, half = c + u * long / 2 * big, c + bend * (u * u - .5) * big, t / 2 * big * (1 - u * u) ** .7
-                    up.append((x, y - half))
-                    low.append((x, y + half))
-                d.polygon(up + low[::-1], fill=colour)
-            one = one.rotate(turn, Image.BICUBIC, center=(c, c), translate=(dx * big, dy * big))
-            o.alpha_composite(one)
-        o = o.resize((size, size), Image.LANCZOS)
-        d = ImageDraw.Draw(o)
-        for _ in range(16 if i < 12 else 5):
-            r, w = dice.uniform(30, 122), dice.uniform(0, 6.28)
-            x, y = size / 2 + r * np.cos(w), size / 2 + r * np.sin(w)
-            d.rectangle((x, y, x + dice.choice((1, 2)), y + dice.choice((1, 2))), fill=dice.choice(((214, 160, 255, 230), (255, 255, 255, 230), (130, 70, 210, 230))))
-        out.append(o)
-    save("thousand_cuts", out)
-
-
 def eye_of_the_storm():
     """Corvin's own thunderbolts in a ring, one after the other, under a turning dark sky."""
     s = Image.open(os.path.join(G, "effects", "storm_cloud.png")).convert("RGBA")
@@ -221,5 +173,5 @@ def the_big_one():
 
 
 if __name__ == "__main__":
-    for make in (crownbreaker, dawnlight, great_hunt, lions_bastion, sun_spear, thousand_cuts, eye_of_the_storm, the_big_one):
+    for make in (dawnlight, great_hunt, lions_bastion, sun_spear, eye_of_the_storm, the_big_one):
         make()
