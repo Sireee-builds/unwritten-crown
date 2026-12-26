@@ -3176,6 +3176,30 @@ func world_k_said(scene: Node) -> void:
 		page.add_child(a)
 
 
+func before_world_k_wheat() -> void:
+	AchievementManager.enabled = false
+	before_world_k_name()
+
+
+## The wheat of Golden Acres.
+func world_k_wheat(scene: Node) -> void:
+	scene.hud.visible = false
+	scene.player.position = Vector2(350, 3130)
+	scene.camera.position = scene.player.position
+
+
+func before_world_wheat() -> void:
+	before_world_village()
+	AchievementManager.enabled = false
+
+
+## The wheat beside Ashbrook, with the hero in it.
+func world_wheat(scene: Node) -> void:
+	scene.hud.visible = false
+	scene.player.position = Vector2(2770, 2110)
+	scene.camera.position = scene.player.position
+
+
 func before_world_k_notes() -> void:
 	AchievementManager.enabled = false
 	before_world_k_name()

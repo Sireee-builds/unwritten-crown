@@ -56,6 +56,7 @@ func _ready() -> void:
 	things.name = "Things"
 	things.build(self)
 	add_child(things)
+	add_child(WheatFields.create(self))
 	gates = VillageGates.new()
 	gates.name = "Gates"
 	gates.world = self

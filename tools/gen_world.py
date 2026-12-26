@@ -507,19 +507,13 @@ def dress_ground(g, types, items, props):
     shade_walls(g)
     decals.append(bridge_span())
     soft_ellipse(g, decals[0][1], decals[0][2] - 4, decals[0][3] * 0.6, 20, 0.4)
-    # crops in their rows, ripe clumps at the edge of the wheat
+    # crops in their rows; the wheat grows in scripts/world/wheat_fields.gd
     for x0, y0, x1, y1, kind in FIELDS:
         if kind == FARM_T:
             for row, y in enumerate(range(int(y0 * P) + 24, int(y1 * P) - 2, 22)):
                 for x in range(int(x0 * P) + 18, int(x1 * P) - 10, 24):
                     if rng.random() > 0.12:
                         decal(decals, "crop_cabbage" if row % 3 else "crop_turnip", x + rng.randint(-2, 2), y + rng.randint(-1, 1))
-        else:
-            for y in range(int(y0 * P) + 26, int(y1 * P) + 6, 15):
-                for x in range(int(x0 * P) + 10, int(x1 * P) - 6, 17):
-                    edge = x < x0 * P + 40 or x > x1 * P - 40 or y > y1 * P - 24 or y < y0 * P + 40
-                    if edge and rng.random() > 0.2:
-                        decal(decals, "wheat_clump", x + rng.randint(-4, 4), y + rng.randint(-3, 3))
     # lilies on still water, stones along the shores, a jetty on the lake
     for cx, cy, rx, ry, count in ((POND[0], POND[1], POND[2], POND[3], 9), (LAKE[0], LAKE[1], LAKE[2], LAKE[3], 22)):
         for _ in range(count):
@@ -556,9 +550,12 @@ def save_ground(g):
     for i, name in enumerate(LAYERS):
         tex = texture(name)
         packed = io.BytesIO()
+        if name == "wheat_field":  # the wheat itself stands on it: scripts/world/wheat_fields.gd
+            stands, tex = tex, np.asarray(Image.open(os.path.join(ART, "wheat_floor.png")).convert("RGB"), np.float32)
         Image.fromarray(tex.astype(np.uint8), "RGB").save(packed, "WEBP", lossless=True, quality=100, method=6)
         with open(os.path.join(OUT, "tex", f"{i:02d}.dat"), "wb") as f:
             f.write(packed.getvalue())
+        tex = stands if name == "wheat_field" else tex  # gold on the small maps
         small = np.asarray(Image.fromarray(tex.astype(np.uint8), "RGB").resize((256, 256), Image.BOX), np.float32)
         here = g.index == i
         x, y = X[here], Y[here]
@@ -1243,6 +1240,7 @@ def main():
         "sprites": sprites,
         "props": items,
         "decals": decals,
+        "wheat": [[round(v * P) for v in f[:4]] for f in FIELDS if f[4] == WHEAT_T],
         "gather": [{"kind": k, "x": round(x), "y": round(y)} for k, x, y in gather],
         "chests": [{"id": i, "x": round(x * P), "y": round(y * P)} for i, x, y in CHESTS],
         "water": water_colliders(types),

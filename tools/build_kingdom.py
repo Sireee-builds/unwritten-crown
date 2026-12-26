@@ -340,7 +340,9 @@ def save_textures():
             looks.append({"mode": mode, "src": 0, "tint": [round(c / 255, 4) for c in PLAIN[name]], "sat": 1, "mean": [0, 0, 0], "contrast": 1})
             continue
         src, (bright, sat, contrast), tint = gk.TEXTURES[SAME.get(name, name)]
-        src = "street_paving" if name == "paving" else src
+        src = {"paving": "street_paving", "wheat": "wheat_floor"}.get(name, src)  # the wheat itself stands on it: scripts/world/wheat_fields.gd
+        if name == "wheat":
+            bright, sat, contrast, tint = 1.0, 1.0, 1.0, (1, 1, 1)
         if name != "lava" and src not in sources and src not in FINE:
             sources.append(src)
         im = painting(src)
@@ -504,7 +506,7 @@ def write_things(t, index, light, land, stop):
         w, h = (900, 520) if name not in ("Bandits' Hold", "Orc Camp") else (1400, 1100)
         areas.append({"name": name, "rect": [round(x - w / 2), round(y + 40), w, h]})
     data = {"_comment": "Written by tools/build_kingdom.py.", "name": "Valedorn", "id": "kingdom", "size": [W, H], "chunk": CHUNK, "square": SQUARE, "cell": CELL, "player_start": [WEST + 40, round(near_road(WEST + 40))],
-            "west": round(near_road(0)), "sources": sources, "fine": len(FINE), "looks": looks, "bed": NUMBER["shallow"], "sprites": names, "tints": tints, "glow": glow, "gates": {"front": [[NORTH + SX, Y0 + 1], [SOUTH + SX, Y1 + 1]], "side": [[X0, WAY - 70, WAY + 190], [X1, WAY - 70, WAY + 190]]},
+            "west": round(near_road(0)), "sources": sources, "fine": len(FINE), "looks": looks, "bed": NUMBER["shallow"], "wheat": [list(f[:4]) + next(([round(q[2]), round(q[1])] for q in t.all if q[3] == "scarecrow" and f[0] < q[2] < f[2] and f[1] < q[1] < f[3]), []) for f in FIELDLIST if f[4] == "wheat"], "sprites": names, "tints": tints, "glow": glow, "gates": {"front": [[NORTH + SX, Y0 + 1], [SOUTH + SX, Y1 + 1]], "side": [[X0, WAY - 70, WAY + 190], [X1, WAY - 70, WAY + 190]]},
             "city": [X0, Y0, X1 - X0, Y1 - Y0], "lands": ["Royal Fields", "The Scorchlands", "Ironridge", "Shadowfen", "Forgotten Crownlands"], "land": ["".join(str(int(q)) for q in row) for row in lands], "areas": areas,
             "names": [[n, l, round(x), round(y)] for n, l, x, y in km.NAMES], "spots": [[n, round(x), round(y)] for n, x, y in km.SPOTS],
             "cliffs": sorted([int(q) for q in f[:-4].split("_")] for f in os.listdir(os.path.join(OUT, "cliffs"))), "walls": [[round(q) for q in r] for r in walls],

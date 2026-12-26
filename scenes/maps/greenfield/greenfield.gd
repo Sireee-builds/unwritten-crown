@@ -116,6 +116,7 @@ func _ready() -> void:
 	gates.world = self
 	add_child(gates)
 	Ambience.build(self)
+	add_child(WheatFields.create(self))
 	_build_people()
 	_build_enemies()
 	_build_player()

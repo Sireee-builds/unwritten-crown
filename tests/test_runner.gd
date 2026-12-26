@@ -2948,6 +2948,26 @@ func _test_autosave() -> void:
 	SaveManager.game_saved.disconnect(count)
 
 
+func _wheat(world: Node2D, p: Player) -> void:
+	var wheat: WheatFields = world.get_node("Wheat")
+	var kingdom: Array = GameData.world_map("kingdom").wheat
+	check(kingdom.size() == 36 and world.map.wheat.size() == 2, "both maps know their wheat fields")
+	check((kingdom + world.map.wheat).all(func(f: Array) -> bool: return WheatFields.LONG.any(func(l: float) -> bool: return absf((f[2] - f[0] - 2.0) / l - 1.0) < 0.18 and absf((f[2] - f[0] - 10.0) / l - 1.0) < 0.18)), "there are rows of wheat as long as every field is wide")
+	p.position = Vector2(1300, 900)
+	world.camera.reset_smoothing()
+	await _frames(60)
+	check(wheat.standing() == 0, "far from the fields no wheat is kept")
+	var before: int = world.entities.get_child_count()
+	p.position = Vector2(2770, 2100)
+	world.camera.reset_smoothing()
+	await _frames(60)
+	check(wheat.standing() == 1 and world.entities.get_child_count() > before + 15, "the wheat stands in rows where the hero is")
+	var who: Array = wheat._bent.get_shader_parameter("walkers")
+	check(who.any(func(w: Vector3) -> bool: return Vector2(w.x, w.y).distance_to(p.global_position) < 2.0), "and bends aside for the hero")
+	var bent: int = wheat._fields.values()[0].filter(func(r: Sprite2D) -> bool: return r.material == wheat._bent).size()
+	check(bent >= 2 and bent <= 5, "but only the rows beside them")
+
+
 func _test_guests() -> void:
 	print("Guests in Ashbrook")
 	var world := get_tree().current_scene
@@ -2955,6 +2975,8 @@ func _test_guests() -> void:
 	var was := p.position
 	p.position = Vector2(1840, 2040)
 	p.set_physics_process(false)
+	await _wheat(world, p)
+	p.position = Vector2(1840, 2040)
 	var party: TradeWagon = world.trader
 	var guests: Visitors = world.visitors
 	var words: Dictionary = GameData.load_json(Guest.WORDS)

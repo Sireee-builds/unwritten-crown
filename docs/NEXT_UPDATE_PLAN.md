@@ -1,6 +1,8 @@
 # Next update: seven new things
 
-Asked for by the owner. **Built: autosave, guild rank, achievements, collection book, the new announcements** (no credits). The portals and the festivals wait for the owner's yes, the house waits for Codex.
+Asked for by the owner. **Built: autosave, guild rank, achievements, collection book, the new announcements** (no credits). The portals and the two icons are approved (up to 24 PixelLab credits; 7 spent on designs: `docs/samples/portals.png`, `docs/samples/icons_greenfield_trophies.png`) and wait for the owner's choice. The festivals wait for a new estimate, the house waits for Codex.
+
+Also asked for: **new wheat, standing in rows and moving in the wind (built, no credits: `tools/make_wheat.py`, `scripts/world/wheat_fields.gd`)**, and **flying birds with bird sounds** (designs drawn in code, no credits: `tools/make_birds.py`, `docs/samples/birds.png`; the owner chooses first).
 
 | What | PixelLab | VARCO Sound | Codex |
 |---|---|---|---|
