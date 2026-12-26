@@ -267,6 +267,10 @@ def everything(land, clear):
     t = km.Things()
     t.dx, t.dy = SX, SY
     km.city(t, rng)
+    for i, q in enumerate(t.all):  # the hero's own house, where nobody lives: west of the town square
+        if q[3] == "city_house_blue" and abs(q[2] - 5016) < 2 and abs(q[1] - 5128) < 2:
+            t.all[i] = q[:3] + ("own_house_1",) + q[4:]
+    assert sum(q[3] == "own_house_1" for q in t.all) == 1
     rng = random.Random(41)
     rng.getrandbits(32 * 3929)  # so many the city took when the lands were laid out: whatever changes in it, they stay as they are
     t.dx = t.dy = 0

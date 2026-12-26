@@ -87,6 +87,10 @@ func _make(key: Vector2i) -> void:
 		var name: String = _names[int(t[0])]
 		var spec: Dictionary = map.sprites[name]
 		var s := Sprite2D.new()
+		if name == OwnHouse.PICTURE:
+			name = "own_house_%d" % maxi(OwnHouse.stage(), 1)
+			if OwnHouse.stage() == 0:
+				nodes.append(_for_sale(Vector2(t[1] + 40.0, t[2] + 12.0)))
 		s.texture = texture_of(name, spec)
 		s.centered = false
 		var parts := Vector2(1, 1)
@@ -191,6 +195,26 @@ func _shine(at: Vector2, reach: float, color: Color) -> Sprite2D:
 	s.material = _add
 	_flat.add_child(s)
 	return s
+
+
+func _for_sale(at: Vector2) -> Sprite2D:
+	var sign := Sprite2D.new()
+	sign.texture = load(KING + "house_for_sale.png")
+	sign.offset.y = -sign.texture.get_height() / 2.0
+	sign.position = at
+	sign.scale = Vector2.ONE * 40.0 / sign.texture.get_height()
+	sign.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	world.entities.add_child(sign)
+	return sign
+
+
+## Makes the squares again in which such a thing stands.
+func renew(name: String) -> void:
+	var which := _names.find(name)
+	for key: Vector2i in _here.keys():
+		if map.squares.get("%d,%d" % [key.x, key.y], {}).get("t", []).any(func(t: Array) -> bool: return not t[0] is String and int(t[0]) == which):
+			_clear(key)
+			_make(key)
 
 
 func _clear(key: Vector2i) -> void:

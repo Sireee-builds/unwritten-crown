@@ -113,6 +113,19 @@ add("harvest_pie", "Harvest Pie", "food", 150, "The first of the harvest goes in
 add("fen_soup", "Fen Fish Soup", "food", 260, "Ask for the spoon first, and for the fish later.", "a dark clay bowl of green fish soup with herbs and steam", level=50, where="valedorn", over={"hp": 750, "seconds": 15})
 add("ember_skewer", "Ember Skewer", "food", 320, "It is hot in both ways.", "a grilled meat and red pepper skewer with glowing charred edges", level=60, where="valedorn", over={"mp": 420, "seconds": 15})
 add("royal_roast", "Royal Roast", "food", 520, "Left over from the king's table. There is always something left over.", "a glazed roast on a silver plate with grapes and herbs", level=70, where="valedorn", over={"hp": 1100, "mp": 300, "seconds": 20})
+# at the tables of the festivals only ("feast": which ones). They give back a part of what the hero has.
+for id, name, price, desc, over, feast in (
+    ("elderflower_drink", "Elderflower Drink", 45, "Cold, sweet, and it smells like the first warm evening.", {"mp": 0.5}, ["flower", "ball"]),
+    ("pumpkin_pie", "Pumpkin Pie", 60, "The biggest pumpkin of the year is in it. It did not fit through the door.", {"hp": 0.5}, ["harvest"]),
+    ("apple_cider", "Hot Apple Cider", 45, "Careful, it is hot. Careful, it is also strong.", {"mp": 0.5}, ["harvest", "apple"]),
+    ("rose_candy", "Candied Roses", 60, "One is not supposed to eat the whole bowl. Everybody does.", {"hp": 0.5}, ["ball"]),
+    ("fire_sausage", "Fire Sausage", 60, "Held into the bonfire on a stick, until somebody shouts.", {"hp": 0.5}, ["crown"]),
+    ("berry_punch", "Berry Punch", 45, "It turns the tongue blue until morning.", {"mp": 0.5}, ["crown"]),
+    ("candied_apple", "Candied Apple", 60, "It sticks to teeth, gloves and beards.", {"hp": 0.5}, ["apple"]),
+    ("gingerbread", "Gingerbread Knight", 60, "Everybody begins with the head.", {"hp": 0.5}, ["lantern"]),
+    ("spiced_milk", "Spiced Milk", 45, "It warms the hands first, and then all the rest.", {"mp": 0.5}, ["lantern"])):
+    add(id, name, "food", price, desc, "", over=dict(over, seconds=12, part=True), feast=feast)
+items["honey_cake"]["feast"] = ["flower"]
 for id, name, price, desc, art in (
     ("wood", "Wood", 3, "Sound timber from the forest.", "two short cut logs tied together with cord"),
     ("medicinal_herb", "Medicinal Herb", 5, "Bitter leaves that close small wounds.", "a bundle of fresh green healing leaves tied with string"),

@@ -8,7 +8,7 @@ extends RefCounted
 const CHIMNEYS := {
 	"cottage": [[92, 8, 0.8]], "lodge": [[86, 10, 0.8]], "farmhouse": [[96, 10, 0.8]], "shop": [[112, 8, 0.7]],
 	"house_stone": [[86, 10, 0.8]], "house_tile": [[100, 10, 0.8]], "forge": [[392, 74, 1.0]],
-	"potion_shop": [[490, 50, 0.8]], "robe_maker": [[86, 8, 0.8]], "spellbook_shop": [[438, 90, 0.7]], "city_house_blue": [[74, 8, 0.8]],
+	"own_house_2": [[44, 6, 0.8]], "own_house_3": [[44, 6, 0.8]], "potion_shop": [[490, 50, 0.8]], "robe_maker": [[86, 8, 0.8]], "spellbook_shop": [[438, 90, 0.7]], "city_house_blue": [[74, 8, 0.8]],
 	"city_house_red": [[444, 8, 0.75]], "town_house_red": [[48, 8, 0.7]], "town_house_small": [[292, 56, 0.75]], "watermill": [[106, 8, 0.8]],
 	"tavern": [[112, 8, 0.85]], "witch_hut": [[150, 70, 0.8]], "great_forge": [[236, 124, 1.0], [538, 124, 1.0]]}
 

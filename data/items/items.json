@@ -52,7 +52,10 @@
    "over": {
     "mp": 80,
     "seconds": 15
-   }
+   },
+   "feast": [
+    "flower"
+   ]
   },
   "minor_health_potion": {
    "name": "Minor Health Potion",
@@ -330,6 +333,134 @@
     "mp": 300,
     "seconds": 20
    }
+  },
+  "elderflower_drink": {
+   "name": "Elderflower Drink",
+   "type": "food",
+   "price": 45,
+   "description": "Cold, sweet, and it smells like the first warm evening.",
+   "over": {
+    "mp": 0.5,
+    "seconds": 12,
+    "part": true
+   },
+   "feast": [
+    "flower",
+    "ball"
+   ]
+  },
+  "pumpkin_pie": {
+   "name": "Pumpkin Pie",
+   "type": "food",
+   "price": 60,
+   "description": "The biggest pumpkin of the year is in it. It did not fit through the door.",
+   "over": {
+    "hp": 0.5,
+    "seconds": 12,
+    "part": true
+   },
+   "feast": [
+    "harvest"
+   ]
+  },
+  "apple_cider": {
+   "name": "Hot Apple Cider",
+   "type": "food",
+   "price": 45,
+   "description": "Careful, it is hot. Careful, it is also strong.",
+   "over": {
+    "mp": 0.5,
+    "seconds": 12,
+    "part": true
+   },
+   "feast": [
+    "harvest",
+    "apple"
+   ]
+  },
+  "rose_candy": {
+   "name": "Candied Roses",
+   "type": "food",
+   "price": 60,
+   "description": "One is not supposed to eat the whole bowl. Everybody does.",
+   "over": {
+    "hp": 0.5,
+    "seconds": 12,
+    "part": true
+   },
+   "feast": [
+    "ball"
+   ]
+  },
+  "fire_sausage": {
+   "name": "Fire Sausage",
+   "type": "food",
+   "price": 60,
+   "description": "Held into the bonfire on a stick, until somebody shouts.",
+   "over": {
+    "hp": 0.5,
+    "seconds": 12,
+    "part": true
+   },
+   "feast": [
+    "crown"
+   ]
+  },
+  "berry_punch": {
+   "name": "Berry Punch",
+   "type": "food",
+   "price": 45,
+   "description": "It turns the tongue blue until morning.",
+   "over": {
+    "mp": 0.5,
+    "seconds": 12,
+    "part": true
+   },
+   "feast": [
+    "crown"
+   ]
+  },
+  "candied_apple": {
+   "name": "Candied Apple",
+   "type": "food",
+   "price": 60,
+   "description": "It sticks to teeth, gloves and beards.",
+   "over": {
+    "hp": 0.5,
+    "seconds": 12,
+    "part": true
+   },
+   "feast": [
+    "apple"
+   ]
+  },
+  "gingerbread": {
+   "name": "Gingerbread Knight",
+   "type": "food",
+   "price": 60,
+   "description": "Everybody begins with the head.",
+   "over": {
+    "hp": 0.5,
+    "seconds": 12,
+    "part": true
+   },
+   "feast": [
+    "lantern"
+   ]
+  },
+  "spiced_milk": {
+   "name": "Spiced Milk",
+   "type": "food",
+   "price": 45,
+   "description": "It warms the hands first, and then all the rest.",
+   "over": {
+    "mp": 0.5,
+    "seconds": 12,
+    "part": true
+   },
+   "feast": [
+    "lantern"
+   ]
   },
   "wood": {
    "name": "Wood",

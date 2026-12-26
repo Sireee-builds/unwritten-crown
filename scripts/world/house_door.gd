@@ -49,7 +49,7 @@ func interact_position() -> Vector2:
 
 
 func interact_prompt() -> String:
-	return "Enter"
+	return "For sale" if room == "own" and OwnHouse.stage() == 0 else "Enter"
 
 
 func can_interact() -> bool:
@@ -57,4 +57,7 @@ func can_interact() -> bool:
 
 
 func interact(w: Node) -> void:
-	w.enter(room, global_position)
+	if room == "own" and OwnHouse.stage() == 0:
+		w.hud.open_sale()
+		return
+	w.enter(OwnHouse.room() if room == "own" else room, global_position)

@@ -21,6 +21,7 @@ const CITY := {
 	"books": {"title": "Quill's Spellbooks", "keeper": "spellbook_keeper", "slots": ["book"]},
 	"potions": {"title": "Fenwick's Potions", "keeper": "potion_seller", "types": ["potion", "elixir"], "also": ["greater_health_potion", "supreme_health_potion", "greater_mana_potion", "supreme_mana_potion", "scroll_of_return"]},
 	"wagon": {"title": "The Travelling Wagon", "keeper": "trader"},
+	"feast": {"title": "The Festival Table", "keeper": ""},
 	"tavern": {"title": "The Gilded Goose", "keeper": "tavern_keeper", "types": ["food"], "also": ["bread", "meat_pie", "hunters_stew", "honey_cake"]},
 }
 const DEARER := 1.5  # what Ashbrook sells too costs half as much again in the city
@@ -44,6 +45,8 @@ static func _level() -> int:
 static func stock(kind: String) -> Array:
 	if kind == "wagon":
 		return _on_the_wagon()
+	if kind == "feast":  # what belongs to the festival of today
+		return GameData.item_ids().filter(func(id: String) -> bool: return GameData.item(id).get("feast", []).has(Festival.here()))
 	if CITY.has(kind):
 		return _city_stock(CITY[kind])
 	if kind != "smith":
@@ -163,7 +166,7 @@ static func take_apart(id: String) -> int:
 
 static func buy_price(id: String, kind := "shop") -> int:
 	var price := float(GameData.item(id).get("price", 0))
-	if CITY.has(kind) and not GameData.item(id).has("where"):
+	if CITY.has(kind) and kind != "feast" and not GameData.item(id).has("where"):
 		price *= DEARER if GameData.item(id).get("type", "") != "material" else 2.0
 	return maxi(1, int(round(price * (1.0 - Progression.modifier("shop_discount") - (Renown.discount() if CITY.has(kind) else 0.0)))))
 

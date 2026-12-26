@@ -92,11 +92,23 @@ def festivals(place):
             for n in [p[0] for p in f["pieces"]] + ["dance_" + c[0] for c in f["couples"]] + ["dance_solo_" + s[1] for s in f["solos"]]}
 
 
+def of_the_city():
+    """What else only the kingdom shows: portraits, the hero's house, the endings, the paintings of its festivals."""
+    people = json.load(open(os.path.join(HERE, "data", "npcs", "kingdom.json")))["npcs"]
+    names = {n for who, d in people.items() if who != "trader" for n in (who, d.get("portrait", ""), d.get("look", ""))}
+    art = os.path.join(HERE, "assets", "codex")
+    out = {"portraits/%s.png" % n for n in names if n and os.path.exists(os.path.join(art, "portraits", n + ".png"))}
+    out |= {"furniture/" + f for f in os.listdir(os.path.join(art, "furniture")) if f.startswith(("trophy_", "storage_trunk")) and f.endswith(".png") and f != "trophy_antlers.png"}
+    out |= {"story/" + f for f in os.listdir(os.path.join(art, "story")) if f.endswith(".png")}
+    out |= {"festivals/%s.png" % f["id"] for f in json.load(open(os.path.join(HERE, "data", "festivals.json")))["festivals"] if f["place"] == "kingdom"}
+    return {"assets/codex/" + f for f in out}
+
+
 def split(data):
     """Five packs: all that is small or needed before the world, the rest, the clothes of grown heroes, the kingdom, and its monsters."""
     menu = set(json.load(open(os.path.join(HERE, "data", "loading.json")))["menu"])
     files, head = read_pck(data)
-    city, village = rooms("city_rooms.gd"), rooms("interiors.gd")
+    city, village = rooms("city_rooms.gd") | of_the_city(), rooms("interiors.gd")
     lost = (city | village) - {f[0].replace("res://", "")[:-7] for f in files}
     assert len(city) > 50 and not lost, "left out by exclude_filter in export_presets.cfg: %s" % sorted(lost)
     city |= festivals("kingdom") - festivals("greenfield")

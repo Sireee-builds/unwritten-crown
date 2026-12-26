@@ -112,11 +112,18 @@ static func _bar(value: float, most: float, tall := 6.0) -> ProgressBar:
 	return bar
 
 
+## A picture beside the title, or "".
+func emblem() -> String:
+	return ""
+
+
 func _total() -> Control:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 5)
 	var all := count()
 	var line := HBoxContainer.new()
+	if emblem() != "":
+		line.add_child(_icon(emblem(), 40.0))
 	var words := UIBuild.label(title(), &"GoldLabel")
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(words)

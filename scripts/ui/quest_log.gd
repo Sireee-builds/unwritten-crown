@@ -338,9 +338,7 @@ func _framed(box: VBoxContainer, heading: String) -> VBoxContainer:
 ## The painted portrait of whoever gives the quest, or null.
 func _face_of(who: String) -> Control:
 	var def := GameData.npc(who)
-	var painted: Texture2D = Art.codex("portraits/%s.png" % def.portrait) if def.get("portrait", "") != "" else null
-	if painted == null:
-		painted = Art.codex("portraits/%s.png" % who)
+	var painted := Art.codex("portraits/%s.png" % Citizen.painting(who, def))
 	if painted == null:
 		return null
 	var frame := PanelContainer.new()

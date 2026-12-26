@@ -1,6 +1,6 @@
 # Codex art request 9: the festivals, 34 pictures
 
-**Status: waiting.** Only what is new. Everything of requests 1 to 8 is painted already and is not listed here.
+**Status: painted by Codex, cleaned and in the game** (`tools/import_codex8.py`). Kept for the next update in `hero_source/codex_waiting/`: the face of the Straw King and what the contests need.
 
 | Section | Pictures | What it is for |
 |---|---|---|

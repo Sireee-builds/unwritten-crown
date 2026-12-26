@@ -48,6 +48,18 @@ const ROOMS := {
 		["long_table", 100, 214], ["long_table", 348, 214], ["chair", 62, 172], ["chair", 104, 172], ["chair", 146, 172], ["chair", 306, 172], ["chair", 390, 172],
 		["map_table", 80, 272], ["weapon_rack", 398, 274], ["armor_stand", 26, 142], ["armor_stand", 422, 142], ["candle_stand", 178, 134], ["candle_stand", 272, 134]],
 		"spots": [["board", Vector2(300, 246)]], "folk": {"guild_master": [Vector2(224, 152), "down"]}, "guests": [[Vector2(60, 236), "up"], [Vector2(348, 236), "up"]]},
+	# --- the hero's own house: as it was bought, repaired, and made fine (OwnHouse)
+	"own_1": {"title": "Your House", "art": "own_1", "hearth": Vector2.ZERO, "items": [
+		["bed", 46, 190], ["storage_trunk", 398, 150], ["table", 324, 186], ["stool", 276, 190], ["bucket", 160, 136], ["sacks", 40, 268]],
+		"spots": [["own_bed", Vector2(84, 180)], ["trunk", Vector2(398, 160)], ["desk", Vector2(324, 194)]]},
+	"own_2": {"title": "Your House", "art": "own_2", "hearth": Vector2(225, 82), "fire": ["log_fire", 225, 87, 1.0], "items": [
+		["rug_green", 224, 230], ["bed_fine", 54, 208], ["bookshelf", 126, 134], ["arm_chair", 166, 170], ["mage_desk", 316, 166], ["storage_trunk", 404, 150], ["table", 372, 254],
+		["stool", 320, 258], ["plant_pot", 30, 266]],
+		"spots": [["own_bed", Vector2(98, 196)], ["trunk", Vector2(404, 160)], ["desk", Vector2(316, 176)]]},
+	"own_3": {"title": "Your House", "art": "own_3", "hearth": Vector2(225, 82), "fire": ["log_fire", 225, 87, 1.0], "items": [
+		["rug_red", 224, 230], ["trophy_shelf", 358, 83, "wall"], ["bed_fine", 54, 208], ["bookshelf", 126, 134], ["arm_chair", 166, 170], ["arm_chair", 284, 170], ["mage_desk", 384, 206], ["storage_trunk", 372, 146],
+		["candle_stand", 316, 138], ["candle_stand", 426, 138], ["long_table", 352, 270], ["plant_pot", 26, 268], ["plant_pot", 86, 272]],
+		"spots": [["own_bed", Vector2(98, 196)], ["trunk", Vector2(372, 156)], ["desk", Vector2(384, 216)], ["trophies", Vector2(336, 122)]]},
 	# --- the castle
 	"castle": {"title": "The Royal Castle", "art": "", "picture": "castle_hall", "hearth": Vector2.ZERO, "size": HALL, "top": 118.0, "items": [],
 		"ways": ["throne", "war", "chapel", "barracks", "treasury", "upstairs", "cells"], "folk": {"royal_guard_a": [Vector2(108, 150), "down"], "royal_guard_b": [Vector2(212, 150), "down"], "castle_maid": [Vector2(238, 380), "left"],

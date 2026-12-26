@@ -74,6 +74,12 @@ static func _span(minutes: int) -> String:
 	return " ".join(parts) if not parts.is_empty() else "less than an hour"
 
 
+## The festival that stands on the square now, "" if there is none.
+static func here() -> String:
+	var up: Array = Engine.get_main_loop().get_nodes_in_group("festival")
+	return up[0].spec.id if not up.is_empty() else ""
+
+
 static func dress(w: Node, id: String) -> Festival:
 	var f := Festival.new()
 	f.name = "Festival"
@@ -121,6 +127,7 @@ static func _tell(w: Node, today: Dictionary) -> void:
 
 
 func _ready() -> void:
+	add_to_group("festival")
 	middle = square_of(spec.place)
 	for p: Array in spec.pieces:
 		_place(p)
@@ -249,6 +256,9 @@ func _place(p: Array) -> void:
 		"tree":
 			_lamp(s.position + Vector2(0, -60), 1.7, 0.45)
 		"stall", "table":
+			var taste := RoomSpot.create("feast", s.position + Vector2(0, 8), spec.name)
+			world.entities.add_child.call_deferred(taste)
+			_things.append(taste)
 			_lamp(s.position + Vector2(0, -30), 0.8, 0.45 if spec.air == "snow" else 0.8)
 
 
@@ -361,6 +371,8 @@ func _process(delta: float) -> void:
 				else:
 					get_tree().create_timer(randf_range(0.5, 14.0)).timeout.connect(n._on_period.bind(TimeManager.period()))
 	_house_them()
+	if near and world.player.position.distance_to(middle) < 300.0:
+		_open()
 	if near and _danced and world.player.position.distance_to(middle) < 300.0 and AchievementManager.counted("fest:" + spec.id) == 0:
 		AchievementManager.note("fest:" + spec.id)
 	if spec.air != "fireworks" or world._dark < 0.35 or not near:
@@ -370,6 +382,18 @@ func _process(delta: float) -> void:
 		_next_burst = randf_range(0.5, 1.4)
 		var screen := get_viewport_rect().size
 		_burst(Vector2(randf_range(0.12, 0.88) * screen.x, randf_range(0.10, 0.34) * screen.y))
+
+
+## The first time the hero comes to the square, a painting of it. Once each time it is held.
+func _open() -> void:
+	var from := TimeManager.day
+	while not on(spec.place, from - 1).is_empty():
+		from -= 1
+	var mark := "%s %d" % [spec.id, from]
+	if GameManager.character.get("saw_feast", "") == mark or TimeManager.minute_of_day < 8 * 60 or world.hud.is_modal() or SceneManager.is_dark() or DisplayServer.get_name() == "headless" and not has_meta("show"):
+		return
+	GameManager.character.saw_feast = mark
+	world.hud.narrate("Valedorn" if spec.place == "kingdom" else "Ashbrook", [{"title": spec.name, "text": spec.about, "painting": "festivals/" + spec.id}], [["To the square", world.hud.close_dialogue]])
 
 
 func _burst(at: Vector2, age := 0.0) -> void:

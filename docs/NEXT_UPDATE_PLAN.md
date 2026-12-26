@@ -1,6 +1,6 @@
 # Next update: seven new things
 
-Asked for by the owner. **Built: autosave, fast travel, guild rank, achievements, collection book with its two icons, the new announcements, the new wheat, birds, and a new set of map signs.** The festivals are being made, the house waits for Codex.
+Asked for by the owner. **Built: autosave, fast travel, guild rank, achievements, collection book with its two icons, the new announcements, the new wheat, birds, and a new set of map signs, festivals, and your own house.** The festivals are being made, the house waits for Codex.
 
 PixelLab credits spent: 7 on the portal and the two icons, 19 on the map signs (18 pictures, one of them drawn twice; up to 22 were approved).
 
@@ -16,7 +16,7 @@ PixelLab credits spent: 7 on the portal and the two icons, 19 on the map signs (
 | Achievements | 0 | 0 | 62 pictures: 8 medals and 54 icons |
 | Collection book: icons for Greenfield and Trophies | 4 spent | 0 | 1 picture |
 | Festivals and seasonal events | **approved: up to 46**, 20 spent on the decorations and season signs | 200, spent: the song is made | 21 pictures |
-| Your own house | 0 | 0 | 20 pictures |
+| Your own house | 0 | 0 | 20 pictures, done |
 | New announcements, one design for each land and each kind | 0 | 0 | |
 | Birds, wheat | 0 | 0 | |
 | New map signs | 19 spent | 0 | |
@@ -87,7 +87,7 @@ The village and the city do not share a calendar: each has its own festivals, on
 
 **On the test link** there is a festival every other day, for one day, in both places, so that all six can be seen within a week of the game.
 
-**Still to come:** the contests (below, a proposal), the stall, the fight with the Straw King, the two songs in turns (`docs/samples/music/`), and Codex's pictures.
+**Still to come:** the contests (below, a proposal), the stall, the fight with the Straw King, and the two songs in turns (`docs/samples/music/`).
 
 ### The contests (proposal, not approved yet)
 
@@ -117,4 +117,19 @@ Approved (at most 180 credits), and the drawings are chosen: Mira B, Bram B, Osr
 
 ## 8. Your own house
 
-A run-down house in the city to buy with gold and improve twice: a storage trunk, a bed, a work table, a shelf for the boss trophies. Waits for Codex.
+**Built** (`scripts/world/own_house.gd`). A run-down house west of the town square, with a board before it. It costs 4,000 gold; repairing it costs 8,000 and making it fine 15,000, both at the desk inside.
+
+| | What is in it |
+|---|---|
+| Bought | a bed that costs nothing, a storage trunk, a table with the builder's plans |
+| Repaired | a fire, a good bed (after a night in it 15% more experience for 10 minutes), a desk, an arm chair, books |
+| Fine | carved beams, a stone floor, and the shelf with a trophy of every great boss you have beaten |
+
+The house, its trunk and its shelf are saved with the hero. Things a quest still asks for cannot be put into the trunk.
+
+## 9. Small things of the same update
+
+- **Festival food:** two things to taste at every festival, sold at its tables and stalls only. They give back half of your HP or MP (`tools/make_items.py`).
+- **A painting opens every festival** the first time you come to the square while it is held, and every ending of the story has its own.
+- **An arrow folds the row of menu buttons away**, on phones and computers. The keys go on working.
+- **Skill presets:** four of them on the Character tab. A preset keeps where each skill lies; it does not change what you have learned.

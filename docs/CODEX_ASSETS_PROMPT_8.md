@@ -1,6 +1,6 @@
 # Codex art request 8: everything still to paint, 126 pictures
 
-**Status: painted by Codex (126 pictures), waiting for the owner to look at them.** They are not in the repository yet. What came after them is in `CODEX_ASSETS_PROMPT_9.md`.
+**Status: painted by Codex, cleaned and in the game** (`tools/import_codex8.py`). Only the eight adventurers wait in `hero_source/codex_waiting/`, for the Adventurers Guild.
 
 | Section | Pictures | What it is for |
 |---|---|---|

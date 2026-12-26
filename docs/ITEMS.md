@@ -1,6 +1,6 @@
 # Equipment and items
 
-Made by `tools/make_items.py`. 146 pieces of equipment and 92 items.
+Made by `tools/make_items.py`. 146 pieces of equipment and 101 items.
 
 A piece cannot be worn below its level. Brannoc works up to level 30; everything above it is sold and made in Valedorn, for half as much again. What a smith sells is bought with gold and is about 60% as strong as what is found, crafted or dropped at the same level.
 
@@ -209,6 +209,15 @@ A piece cannot be worn below its level. Brannoc works up to level 30; everything
 | Fen Fish Soup | food | 50 | 260 |
 | Ember Skewer | food | 60 | 320 |
 | Royal Roast | food | 70 | 520 |
+| Elderflower Drink | food | 1 | 45 |
+| Pumpkin Pie | food | 1 | 60 |
+| Hot Apple Cider | food | 1 | 45 |
+| Candied Roses | food | 1 | 60 |
+| Fire Sausage | food | 1 | 60 |
+| Berry Punch | food | 1 | 45 |
+| Candied Apple | food | 1 | 60 |
+| Gingerbread Knight | food | 1 | 60 |
+| Spiced Milk | food | 1 | 45 |
 | Wood | material | 1 | 3 |
 | Medicinal Herb | material | 1 | 5 |
 | Copper Ore | material | 1 | 8 |

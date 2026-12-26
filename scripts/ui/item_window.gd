@@ -251,7 +251,11 @@ static func kind_line(id: String) -> String:
 static func effect(item: Dictionary) -> String:
 	if item.has("over"):
 		var o: Dictionary = item.over
-		return "Gives back %s over %d seconds." % ["%d HP" % int(o.hp) if o.has("hp") else "%d MP" % int(o.mp), int(o.seconds)]
+		var gives := []
+		for what: String in ["hp", "mp"]:
+			if o.has(what):
+				gives.append(("%d%% of your %s" % [roundi(o[what] * 100), what.to_upper()]) if o.has("part") else "%d %s" % [int(o[what]), what.to_upper()])
+		return "Gives back %s over %d seconds." % [" and ".join(gives), int(o.seconds)]
 	if item.has("buff"):
 		return "%s for %d minutes." % [str(item.buff.text)[0].to_upper() + str(item.buff.text).substr(1), int(item.buff.seconds) / 60]
 	if item.get("use", "") == "return":

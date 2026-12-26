@@ -13,7 +13,7 @@
    "id": "flower",
    "beds": {"farmer": ["forge", 2128, 1738]},
    "name": "The Flower Dance",
-   "place": "greenfield",
+   "about": "The maypole stands, and every door has flowers on it. There is honey cake on the table. Who can hold a ribbon can dance.", "place": "greenfield",
    "song": 1,
    "air": "petals",
    "pieces": [["maypole", 1786, 1996, 1.0, 0, 0], ["arch", 1773, 2076, 1.0, 0, 0], ["arch", 1583, 1868, 1.0, 0, 0], ["flags", 1794, 1812, 1.1, 0, 62], ["table", 1630, 1912, 1.0, 0, 0]],
@@ -25,7 +25,7 @@
    "id": "harvest",
    "beds": {"farmer": ["forge", 2128, 1738]},
    "name": "The Harvest Feast",
-   "place": "greenfield",
+   "about": "The barns are full, and the Straw King sits on his throne until the feast is over. Eat! What is left has to be carried home.", "place": "greenfield",
    "song": 2,
    "air": "leaves",
    "pieces": [["straw_king", 1786, 2004, 0.95, 0, 0], ["table", 1630, 1912, 1.0, 0, 0], ["table", 1640, 1956, 1.0, 1, 0], ["pumpkins", 1874, 2012, 0.85, 0, 0], ["pumpkins", 1700, 2014, 0.7, 1, 0], ["pumpkins", 1984, 1916, 0.8, 0, 0], ["tub", 1940, 1908, 0.8, 0, 0], ["flags", 1794, 1812, 1.1, 0, 62]],
@@ -36,7 +36,7 @@
   {
    "id": "ball",
    "name": "The Blossom Ball",
-   "place": "kingdom",
+   "about": "The bakers have swept the square, and the whole city has polished its shoes. Nobody asks who you are. They only ask whether you dance.", "place": "kingdom",
    "song": 1,
    "air": "petals",
    "pieces": [["arch", 5600, 4822, 1.0, 0, 0], ["arch", 5600, 5312, 1.0, 0, 0], ["table", 5462, 4836, 1.0, 0, 0], ["table", 5738, 4836, 1.0, 1, 0]],
@@ -47,7 +47,7 @@
   {
    "id": "crown",
    "name": "Crown Night",
-   "place": "kingdom",
+   "about": "Tonight the fire burns for everyone who ever wore the crown. The cooks hold their sausages into it. The sky does the rest.", "place": "kingdom",
    "song": 2,
    "air": "fireworks",
    "fire": [5600, 5222],
@@ -59,7 +59,7 @@
   {
    "id": "apple",
    "name": "The Apple Fair",
-   "place": "kingdom",
+   "about": "The first carts have come in from the orchards. The tub is full, the water is cold, and hands stay behind the back.", "place": "kingdom",
    "song": 1,
    "air": "leaves",
    "pieces": [["tub", 5600, 5222, 0.95, 0, 0], ["pumpkins", 5520, 5228, 0.8, 1, 0], ["pumpkins", 5682, 5228, 0.85, 0, 0], ["table", 5462, 4836, 1.0, 0, 0], ["table", 5738, 4836, 1.0, 1, 0]],
@@ -70,7 +70,7 @@
   {
    "id": "lantern",
    "name": "The Night of Lanterns",
-   "place": "kingdom",
+   "about": "The first snow has come. In every window there is a light, and on the square a tree, so that nobody has to walk home in the dark.", "place": "kingdom",
    "song": 2,
    "air": "snow",
    "pieces": [["tree", 5600, 5226, 1.0, 0, 0], ["snowman", 5690, 5250, 0.8, 0, 0], ["lantern", 5516, 5232, 1.0, 1, 0], ["lantern", 5500, 4900, 1.0, 1, 0], ["lantern", 5700, 4900, 1.0, 0, 0], ["table", 5462, 4836, 1.0, 0, 0], ["stall", 5738, 4844, 0.9, 1, 0]],

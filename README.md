@@ -87,6 +87,9 @@ To get a newer phase later, run `git pull` in the project folder.
 
 - **Character screen (C):** your hero, what they wear and what it adds up to.
 - **Achievements:** a tab beside it, 49 of them, nine of them secret. Each pays a little gold. The list: `docs/ACHIEVEMENTS.md`.
+- **Skill presets:** on the Character tab. Keep up to four ways of laying out your skills, and change with one press.
+- **Fold the buttons:** the arrow at the head of the menu buttons hides them, and brings them back.
+- **Your own house:** in Valedorn, west of the town square. Buy it, improve it twice, and keep things in its trunk.
 - **Collection:** the last tab: every monster you have beaten, what the bosses left behind, and rare treasures.
 - **Guild rank:** from level 33, contracts and gate defences lift you from Iron to Bronze, Silver and Gold. A rank makes you stronger and contracts pay more; Silver and Gold ask for a trial.
 - **Skills (K):** one big skill tree. New skills open as you level up.

@@ -40,6 +40,11 @@ static func grown_there() -> bool:
 	return _come_later(GROWN)
 
 
+## Whether pictures of the kingdom can be shown already; it fetches nothing.
+static func kingdom_there() -> bool:
+	return _there.get(KINGDOM[0], false) or _page(KINGDOM) == null
+
+
 ## The kingdom opens without its monsters; they wake when their pictures have come.
 static func foes_there() -> bool:
 	return _come_later(FOES)

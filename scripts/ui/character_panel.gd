@@ -180,6 +180,13 @@ func _build_character() -> void:
 
 	_festivals(columns)
 
+	var presets := _card(_box, "Skill presets", "Keep how your skills are laid out, and change with one press")
+	var four := HBoxContainer.new()
+	four.add_theme_constant_override("separation", 10)
+	presets.add_child(four)
+	for i in Progression.PRESETS:
+		four.add_child(_preset_tile(i))
+
 	var all := Looks.wardrobe()
 	var more := all.any(func(l): return not Looks.unlocked(l))
 	var wardrobe := _card(_box, "Look", "Better clothes as you grow" if more else "")
@@ -201,6 +208,71 @@ func _festivals(columns: Container) -> void:
 		if t.on:
 			(one.get_child(2) as Label).add_theme_color_override("font_color", Palette.GOLD)
 		box.add_child(one)
+
+
+## One kept arrangement: its skills as they lie on the keys, a row for each set of four.
+func _preset_tile(i: int) -> Control:
+	var kept := Progression.preset(i)
+	var used := Progression.preset_in_use(i)
+	var tile := PanelContainer.new()
+	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(Palette.GOLD, 0.1) if used else Color(0, 0, 0, 0.3)
+	style.border_color = Palette.GOLD if used else Color(Palette.ASHEN, 0.7)
+	style.set_border_width_all(2 if used else 1)
+	style.set_corner_radius_all(5)
+	style.set_content_margin_all(9)
+	tile.add_theme_stylebox_override("panel", style)
+	var across := HBoxContainer.new()
+	across.add_theme_constant_override("separation", 10)
+	tile.add_child(across)
+	var grid := GridContainer.new()
+	grid.columns = Progression.SLOTS
+	grid.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	for gap in ["h_separation", "v_separation"]:
+		grid.add_theme_constant_override(gap, 3)
+	across.add_child(grid)
+	for at in Progression.SLOTS * Progression.SETS:
+		var id: String = kept[at] if not kept.is_empty() else ""
+		var place := Panel.new()
+		place.custom_minimum_size = Vector2(25, 25)
+		place.mouse_filter = Control.MOUSE_FILTER_PASS
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color(0.10, 0.11, 0.14)
+		box.border_color = Color(Palette.ASHEN, 0.7)
+		box.set_border_width_all(1)
+		box.set_corner_radius_all(3)
+		place.add_theme_stylebox_override("panel", box)
+		if id != "":
+			var pic := _art(Art.skill_icon(id), 0)
+			pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 2)
+			pic.modulate = Color.WHITE if Progression.knows(id) else Color(0.35, 0.35, 0.4)
+			place.add_child(pic)
+			place.tooltip_text = str(Progression.node(id).get("name", ""))
+		grid.add_child(place)
+	var side := VBoxContainer.new()
+	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	side.alignment = BoxContainer.ALIGNMENT_CENTER
+	side.add_theme_constant_override("separation", 4)
+	across.add_child(side)
+	var title := UIBuild.label("Preset %d" % (i + 1), &"GoldLabel" if used else &"MutedLabel")
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	side.add_child(title)
+	var use := _button("In use" if used else "Use", "use_%d" % i, func() -> void:
+		if Progression.use_preset(i):
+			changed.emit()
+		_rebuild.call_deferred(), 84)
+	use.disabled = used or kept.is_empty()
+	var keep := _button("Save", "keep_%d" % i, func() -> void:
+		Progression.save_preset(i)
+		AudioManager.play_sfx(&"ui_confirm")
+		_rebuild.call_deferred(), 84)
+	keep.tooltip_text = "Keep your skills here as they lie on the keys now"
+	keep.disabled = used
+	for b: Button in [use, keep]:
+		b.custom_minimum_size.y = 32
+		side.add_child(b)
+	return tile
 
 
 ## The hero in one look. Pressing it changes clothes.

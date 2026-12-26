@@ -28,6 +28,8 @@ var _words: Label
 var _card: MarginContainer  # the goals and rewards of a quest, under the words
 var _choices: HBoxContainer
 var _dots: Dots
+var _painting: TextureRect  # behind a story page that has one
+var _middle: CenterContainer
 var _story: PanelContainer
 var _story_kicker: Label
 var _story_head: Label
@@ -93,6 +95,14 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	_painting = TextureRect.new()
+	_painting.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_painting.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_painting.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_painting.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_painting.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_painting.visible = false
+	add_child(_painting)
 	_shade = ColorRect.new()
 	_shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -187,6 +197,7 @@ func _build_story() -> void:
 	middle.set_anchors_preset(Control.PRESET_FULL_RECT)
 	middle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(middle)
+	_middle = middle
 	_story = PanelContainer.new()
 	_story.custom_minimum_size = Vector2(800, 440)  # tall enough for every page, so it never jumps
 	_story.add_theme_stylebox_override("panel", TalkFrame.talk(64, 40))
@@ -247,6 +258,7 @@ func show_talk(who: String, trade: String, words: String, page: int, pages: int,
 		_turning.kill()
 	_busy = false
 	_story.visible = false
+	_painting.visible = false
 	_talk.visible = true
 	_shade.color = Color(0, 0, 0, 0.28)
 	_name.text = who
@@ -278,8 +290,9 @@ func show_talk(who: String, trade: String, words: String, page: int, pages: int,
 
 
 ## One page of narration. `keys` lists [[key caps], what they do] for the last page.
-func show_story(kicker: String, heading: String, words: String, page: int, pages: int, choices: Array, keys := []) -> void:
+func show_story(kicker: String, heading: String, words: String, page: int, pages: int, choices: Array, keys := [], painting := "") -> void:
 	var fill := _fill_story.bind(kicker, heading, words, page, pages, choices, keys)
+	_paint(Art.codex(painting + ".png") if painting != "" else null)
 	if _turning != null:
 		_turning.kill()
 	_busy = false
@@ -293,14 +306,28 @@ func show_story(kicker: String, heading: String, words: String, page: int, pages
 		return
 	_talk.visible = false
 	_story.visible = true
-	_shade.color = Color(0.01, 0.01, 0.025, 0.66)
+	_shade.color = Color(0.01, 0.01, 0.025, 0.0 if _painting.visible else 0.66)
 	_page.modulate.a = 1.0
 	fill.call()
 	_rise(PANEL_FADE)
 
 
+## A painting fills the screen, and the page lies low, in the dark at its foot.
+func _paint(tex: Texture2D) -> void:
+	_painting.texture = tex
+	_painting.visible = tex != null
+	_story.custom_minimum_size = Vector2(800, 440) if tex == null else Vector2(960, 236)
+	_story.add_theme_stylebox_override("panel", TalkFrame.talk(64, 40) if tex == null else TalkFrame.talk(48, 20))
+	_story_head.add_theme_font_size_override("font_size", 34 if tex == null else 28)
+	_story_words.add_theme_font_size_override("font_size", 20 if tex == null else 18)
+	_story_words.custom_minimum_size.x = 0 if tex == null else 840
+	_story.reset_size()
+	_middle.anchor_top = 0.0 if tex == null else 0.62
+
+
 func _fill_story(kicker: String, heading: String, words: String, page: int, pages: int, choices: Array, keys: Array) -> void:
 	_story_kicker.text = kicker
+	_story_kicker.visible = not (_painting.visible and kicker == heading)
 	_story_head.text = heading
 	_story_words.text = words
 	_story_words.visible = keys.is_empty()

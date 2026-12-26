@@ -627,7 +627,8 @@ func _eat(item_id: String, over: Dictionary) -> bool:
 		return false
 	if not InventoryManager.remove_item(StringName(item_id)):
 		return false
-	_meal = {"hp": float(over.get("hp", 0)) / float(over.seconds), "mp": float(over.get("mp", 0)) / float(over.seconds), "left": int(over.seconds)}
+	var full := [max_hp(), max_mp()] if over.has("part") else [1, 1]  # a part of all the hero has, or so much
+	_meal = {"hp": float(over.get("hp", 0)) * full[0] / float(over.seconds), "mp": float(over.get("mp", 0)) * full[1] / float(over.seconds), "left": int(over.seconds)}
 	Fx.text(_fx_parent(), global_position + Vector2(0, -44), GameData.item_name(item_id), Color("8fd07a"))
 	AudioManager.play_sfx(&"heal")
 	return true
@@ -665,7 +666,7 @@ func _tick_brews(delta: float) -> void:
 		brews[kind].left -= delta
 		if brews[kind].left <= 0.0:
 			if world != null and world.get("hud") != null:
-				world.hud.toast("%s has worn off" % GameData.item_name(brews[kind].id))
+				world.hud.toast("%s has worn off" % brews[kind].get("name", GameData.item_name(brews[kind].id)))
 			brews.erase(kind)
 
 

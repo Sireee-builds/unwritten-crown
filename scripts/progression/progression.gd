@@ -15,6 +15,7 @@ const SIGNATURE_POWER := 0.3
 const SIGNATURE_COOLDOWN := 0.2
 const SLOTS := 4               # Q, R, F, V; the ultimate has a fifth of its own
 const SETS := 3                # the four keys hold this many sets of skills, one at a time
+const PRESETS := 4             # arrangements of all the places that can be kept
 const RESET_GOLD := 20         # a level, to start the tree over
 
 static var _nodes_of := ""     # the class _nodes was built for
@@ -295,8 +296,9 @@ static func _change_skills(ch: Dictionary) -> void:
 		if uses.has(old):
 			uses[now] = maxf(float(uses[old]), float(uses.get(now, 0.0)))
 			uses.erase(old)
-		if keys.has(old):
-			keys[keys.find(old)] = now
+		for places: Array in [keys] + ch.get("presets", []):
+			if places.has(old):
+				places[places.find(old)] = now
 		if ch.get("signature", "") == old:
 			ch.signature = now
 
@@ -386,6 +388,38 @@ static func set_slot(slot: int, id: String) -> bool:
 	slots[slot] = id
 	GameManager.character.loadout = slots
 	return true
+
+
+## A kept arrangement: the skill in every place, or [] while nothing is kept there.
+static func preset(i: int) -> Array:
+	var kept: Array = GameManager.character.get("presets", [])
+	return kept[i] if i >= 0 and i < kept.size() and kept[i].size() == SLOTS * SETS else []
+
+
+static func save_preset(i: int) -> void:
+	if i < 0 or i >= PRESETS:
+		return
+	var kept: Array = GameManager.character.get("presets", [])
+	while kept.size() < PRESETS:
+		kept.append([])
+	kept[i] = loadout().duplicate()
+	GameManager.character.presets = kept
+
+
+## Puts every skill where this preset has it. What is not learned (any more) leaves its
+## place empty, and what was learned since takes the first free ones.
+static func use_preset(i: int) -> bool:
+	if preset(i).is_empty():
+		return false
+	GameManager.character.loadout = preset(i).duplicate()
+	_place_skills()
+	GameManager.character.skill_set = 0
+	return true
+
+
+## Whether the skills lie as in this preset now.
+static func preset_in_use(i: int) -> bool:
+	return not preset(i).is_empty() and _places(preset(i)) == loadout()
 
 
 ## Is there something to spend or choose?

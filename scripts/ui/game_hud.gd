@@ -757,6 +757,8 @@ func _add_slot(bar: HBoxContainer, tex: Texture2D, key: StringName, index: int) 
 
 ## A key's name, short enough for a slot.
 static func _key(action: StringName) -> String:
+	if action == &"":
+		return ""
 	return InputManager.binding_label(action).replace("Left mouse", "LMB").replace("Right mouse", "RMB").replace("Middle mouse", "MMB").replace("Mouse ", "M").replace("Escape", "Esc")
 
 
@@ -1001,7 +1003,7 @@ func _show_dialogue(speaker: String, title: String, pages: Array, buttons: Array
 ## Story pages: each is {"title", "text"} or {"title", "keys"}.
 func narrate(kicker: String, pages: Array, choices_after := []) -> void:
 	_start_pages(pages, choices_after if not choices_after.is_empty() else [["Begin", close_dialogue]], func(page: Dictionary, n: int, choices: Array) -> void:
-		_dialogue.show_story(kicker, page.title, page.get("text", ""), n, _dlg_all, choices, page.get("keys", [])))
+		_dialogue.show_story(kicker, page.title, page.get("text", ""), n, _dlg_all, choices, page.get("keys", []), page.get("painting", "")))
 	_put_away([_skillbar, _toasts, _prompt, _status_panel, _buttons, _minimap_box, _tracker.get_parent(), _tracker_head])
 
 
@@ -1210,7 +1212,7 @@ func _turn_in(id: StringName, npc: Npc, choice := {}) -> void:
 	AudioManager.play_sfx(&"quest_complete")
 	show_area("Quest complete", str(QuestManager.definition(id).name), "done")
 	var def := QuestManager.definition(id)
-	var scene: Dictionary = {"title": choice.title, "pages": choice.scene} if choice.has("scene") else def.get("scene", {})
+	var scene: Dictionary = {"title": choice.title, "pages": choice.scene.map(func(p: Dictionary) -> Dictionary: return {"painting": "story/ending_" + str(choice.id)}.merged(p))} if choice.has("scene") else def.get("scene", {})
 	_show_dialogue(npc.display_name(), str(npc.def.get("title", "")),
 		[{"words": "Quest complete: %s" % def.name, "quest": id, "pay": {"exp": r.exp, "gold": r.gold}}], [["Continue", narrate.bind(scene.title, scene.pages, [["Go on playing", close_dialogue]])] if not scene.is_empty() else ["Farewell", close_dialogue]],
 		{"id": npc.npc_id, "appearance": npc.rig_appearance(), "class": str(npc.def.get("class", ""))})
@@ -1272,6 +1274,66 @@ func _rest_at_inn() -> void:
 	if InventoryManager.spend_gold(Shop.BED):
 		AchievementManager.note("inn")
 		_rest()
+
+
+# --- the hero's own house (OwnHouse) ----------------------------------------------
+func _afford(what: String, words: String, yes: String) -> Array:
+	var can := InventoryManager.gold >= OwnHouse.price()
+	return [words + " %s costs %d gold.%s" % [what, OwnHouse.price(), "" if can else " You have %d." % InventoryManager.gold], [yes, _build_house] if can else []]
+
+
+func open_sale() -> void:
+	var offer := _afford("It", "The board shows a house and a key. The roof leaks, the windows are broken, and the last to live here was an owl. But the walls are good, there is a chest for everything you carry, and a bed that costs nothing.", "Buy the house")
+	_show_dialogue("A house for sale", "", [offer[0]], ([offer[1]] if offer[1] else []) + [["Not now", close_dialogue]])
+
+
+## Bought, or made better.
+func _build_house() -> void:
+	close_dialogue()
+	if not OwnHouse.build():
+		return
+	AudioManager.play_sfx(&"coin" if OwnHouse.stage() == 1 else &"anvil")
+	await world.rebuild_house()
+	show_area(["Your own house", "The house is repaired", "A fine house"][OwnHouse.stage() - 1],
+		["The key turns. It is yours: go in.", "New windows, a fire, a good bed and a desk.", "And a shelf for what your enemies left behind."][OwnHouse.stage() - 1])
+	autosave.due = true
+
+
+func open_desk() -> void:
+	var words := "The table wobbles, but it will do." if OwnHouse.stage() == 1 else "Books, a candle, and nobody who wants anything. Here one can think."
+	var buttons := [["Skill presets", _desk_presets], ["Get up", close_dialogue]]
+	if OwnHouse.price() > 0:
+		var offer := _afford(["Repairing it", "Making a fine house of it"][OwnHouse.stage() - 1], words + [
+			" On it lie the plans of a builder: a tight roof, windows with glass in them, a fire, a good bed and a real desk.",
+			" The builder has left new plans: carved beams, coloured glass, a floor of stone, and a shelf for your trophies."][OwnHouse.stage() - 1], "Repair the house" if OwnHouse.stage() == 1 else "Make it fine")
+		words = offer[0]
+		if offer[1]:
+			buttons.push_front(offer[1])
+	_show_dialogue("Your desk" if OwnHouse.stage() > 1 else "Your table", "", [words], buttons)
+
+
+func _desk_presets() -> void:
+	close_dialogue()
+	toggle_character()
+
+
+func open_own_bed() -> void:
+	_show_dialogue("Your bed", "", ["Sleep until morning? You will wake at six, fully healed." + (" After a night in a bed like this you learn faster: 15%% more experience for %d minutes." % int(OwnHouse.RESTED / 60.0) if OwnHouse.stage() > 1 else " It is hard, and it is yours.")],
+		[["Sleep", _rest_at_home], ["Not now", close_dialogue]])
+
+
+func _rest_at_home() -> void:
+	OwnHouse.slept()
+	_rest()
+
+
+func open_trophies() -> void:
+	var beaten := OwnHouse.trophies()
+	var left := OwnHouse.TROPHIES.size() - beaten.size()
+	var words := "The shelf is empty. There is room on it for what the great ones leave behind when you beat them."
+	if not beaten.is_empty():
+		words = "What is left of %s.%s" % [", ".join(beaten.map(func(who: String) -> String: return str(GameData.enemy(who).get("name", who.capitalize())))), " There is room for %d more." % left if left > 0 else " The shelf is full. Nobody else in the kingdom has one like it."]
+	_show_dialogue("Your trophies", "", [words], [["Step back", close_dialogue]])
 
 
 func _rest() -> void:
@@ -1337,12 +1399,13 @@ func _build_menu_buttons() -> void:
 	_buttons.add_theme_constant_override("separation", 4)
 	_buttons.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_buttons)
-	for entry in [["bag", &"inventory", "Bag", toggle_bag], ["character", &"character", "Character", toggle_character],
+	for entry in [["fold", &"", "Fold", fold_buttons], ["bag", &"inventory", "Bag", toggle_bag], ["character", &"character", "Character", toggle_character],
 			["skills", &"skills", "Skills", toggle_character.bind(1)], ["map", &"world_map", "Map", toggle_map],
 			["journal", &"journal", "Quests", toggle_journal], ["menu", &"pause", "Menu", toggle_menu]]:
 		var b := Button.new()
 		b.name = str(entry[2])
-		b.tooltip_text = "%s (%s)" % ["Settings" if entry[0] == "menu" else entry[2], _key(entry[1])]
+		if entry[0] != "fold":
+			b.tooltip_text = "%s (%s)" % ["Settings" if entry[0] == "menu" else entry[2], _key(entry[1])]
 		b.custom_minimum_size = MENU_SLOT
 		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		b.focus_mode = Control.FOCUS_NONE
@@ -1365,6 +1428,7 @@ func _build_menu_buttons() -> void:
 ## In a column under the character panel, or for fingers in a row beside it:
 ## there the left side belongs to the joystick.
 func _place_buttons() -> void:
+	_show_fold()
 	var under := _status_panel.position + Vector2(0, _status_panel.size.y + 8)
 	_buttons.vertical = not InputManager.touch
 	_buttons.position = _status_panel.position + Vector2(_status_panel.size.x + 10, 0) if InputManager.touch else under
@@ -1373,6 +1437,30 @@ func _place_buttons() -> void:
 	if InputManager.touch:
 		_toasts.offset_top = under.y
 	_buttons.add_theme_constant_override("separation", 6 if InputManager.touch else 4)
+
+
+## Hides the row of buttons, or brings it back. The first one, with the arrow, stays;
+## the keys go on working. The settings remember it.
+func fold_buttons() -> void:
+	SettingsManager.set_value("game", "buttons_folded", not SettingsManager.get_value("game", "buttons_folded"))
+	AudioManager.play_sfx(&"ui_confirm")
+	_place_buttons()
+
+
+## The arrow points where the buttons will go.
+func _show_fold() -> void:
+	if _buttons.get_child_count() == 0:
+		return
+	var folded: bool = SettingsManager.get_value("game", "buttons_folded")
+	for b: Button in _buttons.get_children().slice(1):
+		b.visible = not folded
+	var fold: Button = _buttons.get_child(0)
+	fold.tooltip_text = "Show the buttons" if folded else "Hide the buttons"
+	var arrow: TextureRect = fold.get_child(0)
+	arrow.position = (fold.custom_minimum_size - arrow.size) / 2.0  # no key under it
+	arrow.pivot_offset = arrow.size / 2.0
+	arrow.rotation = (0.0 if InputManager.touch else PI / 2.0) + (PI if folded else 0.0)
+	_buttons.reset_size()
 
 
 ## Changes between fingers and keys.
@@ -1403,7 +1491,7 @@ func _fit_touch() -> void:
 
 ## Is a finger at `at` on one of the menu buttons?
 func has_button_at(at: Vector2) -> bool:
-	return _buttons.get_children().any(func(b: Button) -> bool: return b.get_global_rect().grow(4.0).has_point(at))
+	return _buttons.get_children().any(func(b: Button) -> bool: return b.visible and b.get_global_rect().grow(4.0).has_point(at))
 
 
 ## Whether an on-screen button can be used, and how much of its wait is left (0 to 1).

@@ -125,7 +125,17 @@ func _settle() -> void:
 
 func portrait() -> Dictionary:
 	var own := FACES % npc_id
-	return {"id": def.get("portrait", ""), "face": own if ResourceLoader.exists(own) else FACES % def.look, "appearance": {}, "royal": true}
+	return {"id": painting(npc_id, def), "face": own if ResourceLoader.exists(own) else FACES % def.look, "appearance": {}, "royal": true}
+
+
+## The painted portrait of somebody of Valedorn, or "". The guards of a gate share one.
+static func painting(id: String, about: Dictionary) -> String:
+	if id != "trader" and not GameParts.kingdom_there():  # his comes with the world
+		return ""
+	for name: String in [about.get("portrait", ""), id, about.get("look", "") if str(about.get("look", "")).begins_with("gate_guard_") else ""]:
+		if name != "" and Art.codex("portraits/%s.png" % name) != null:
+			return name
+	return ""
 
 
 ## Asked by everyone near, all the time, so it is looked up only now and then.

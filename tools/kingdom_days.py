@@ -34,7 +34,7 @@ NAMES = list(MAP["sprites"])
 PROPS = [(NAMES[t[0]], t[1], t[2], t[4]) for q in MAP["squares"].values() for t in q.get("t", []) if not isinstance(t[0], str)]
 X, Y, CW, CH = MAP["city"]
 CITY = [X - 460, Y - 420, CW + 920, CH + 900]  # and the ground in front of its gates
-VISIT = {"tavern": "tavern", "guild": "guild_hall", "potions": "potion_shop", "robes": "robe_maker", "jewels": "jeweller", "books": "spellbook_shop", "forge": "great_forge", "castle": "castle_front"}
+VISIT = {"tavern": "tavern", "guild": "guild_hall", "potions": "potion_shop", "robes": "robe_maker", "jewels": "jeweller", "books": "spellbook_shop", "forge": "great_forge", "castle": "castle_front", "own": "own_house_1"}
 STREETS = [4128, 4328, 4538, 4748, 4968, 5168, 5368]
 D, U, L, R = "down", "up", "left", "right"
 

@@ -42,6 +42,8 @@ func _columns() -> int:
 
 
 func _tabs() -> Array:
+	if kind == "trunk":  # the hero's own (OwnHouse)
+		return ["Put in", "Take out"]
 	if Shop.CITY.has(kind) and not Shop.CITY[kind].has("improves"):
 		return ["Buy", "Make", "Sell"] if _makes() else ["Buy", "Sell"]
 	return ["Buy", "Make", "Improve", "Sell"] if _makes() else ["Buy", "Sell"]
@@ -53,7 +55,7 @@ func mode() -> String:
 
 func _rebuild() -> void:
 	_clear()
-	_title(Shop.CITY[kind].title if Shop.CITY.has(kind) else "The Forge" if kind == "smith" else "Village Shop", _tabs())
+	_title("Your Trunk" if kind == "trunk" else Shop.CITY[kind].title if Shop.CITY.has(kind) else "The Forge" if kind == "smith" else "Village Shop", _tabs())
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 18)
 	_box.add_child(row)
@@ -68,13 +70,17 @@ func _rebuild() -> void:
 			list = Shop.craftable(kind)
 		"Sell":
 			list = InventoryManager.items().keys().map(func(k): return String(k)).filter(func(id): return Shop.sell_price(id, kind) > 0)
+		"Put in":
+			list = InventoryManager.items().keys().map(func(k): return String(k))
+		"Take out":
+			list = OwnHouse.trunk().keys()
 		"Improve":
 			for slot in Equipment.SLOTS:
 				if not Shop.upgrade_cost(Equipment.item_in(slot)).is_empty():
 					list.append(Equipment.item_in(slot))
 	if not list.has(selected):  # something is always picked, so nothing sits empty
 		selected = list[0] if not list.is_empty() else ""
-		amount = 1
+		amount = 1 << 20 if kind == "trunk" else 1  # all there are
 		_focus_key = "item0" if _focus_key == "" else _focus_key
 	for i in list.size():
 		var id: String = list[i]
@@ -92,6 +98,11 @@ func _rebuild() -> void:
 				dim = not Shop.can_craft(id)
 			"Sell":
 				corner = "x%d" % InventoryManager.count(StringName(id))
+			"Put in":
+				corner = "x%d" % InventoryManager.count(StringName(id))
+				dim = not OwnHouse.may_store(id)
+			"Take out":
+				corner = "x%d" % OwnHouse.stored(id)
 			"Improve":
 				corner = "+%d" % Equipment.upgrade_level(id)
 				dim = not Shop.can_upgrade(id)
@@ -103,12 +114,13 @@ func _rebuild() -> void:
 
 func _keeper() -> Control:
 	var box := VBoxContainer.new()
-	var portrait: Texture2D = load(Citizen.FACES % Shop.CITY[kind].keeper) if Shop.CITY.has(kind) else Art.codex("portraits/%s.png" % ("blacksmith" if kind == "smith" else "shopkeeper"))
+	var portrait: Texture2D = Art.codex("furniture/storage_trunk_open.png") if kind == "trunk" else Art.codex("festivals/%s.png" % Festival.here()) if kind == "feast" else load(Citizen.FACES % Shop.CITY[kind].keeper) if Shop.CITY.has(kind) else Art.codex("portraits/%s.png" % ("blacksmith" if kind == "smith" else "shopkeeper"))
 	if portrait != null:
 		var pic := TextureRect.new()
 		pic.texture = portrait
 		pic.texture_filter = Art.filter_for(portrait)
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED if kind == "trunk" else TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		pic.custom_minimum_size = Vector2(150, 150)
 		box.add_child(pic)
 	else:
@@ -133,6 +145,8 @@ func _build_details(list: Array) -> void:
 			hint = "Pick something you wear. The smith needs gold and ore: mine it in the hills, or take scrap from goblins."
 		if mode() == "Sell" and list.is_empty():
 			hint = "You have nothing to sell yet."
+		if kind == "trunk":
+			hint = "The trunk is empty." if mode() == "Take out" else "Your bag is empty."
 		_details("Nothing here", hint, Palette.MUTED_TEXT)
 		return
 	match mode():
@@ -155,6 +169,13 @@ func _build_details(list: Array) -> void:
 			_details("%s  ·  sells for %d" % [GameData.item_name(selected), Shop.sell_price(selected, kind) * amount],
 				describe(selected), color_of(selected), "Sell", _sell, true,
 				_apart_button() if kind in ["smith", "forge"] and GameData.item(selected).type == "gear" else _amount_row(mini(MOST, have)) if have > 1 else null)
+		"Put in", "Take out":
+			var here := mode() == "Put in"
+			var all := InventoryManager.count(StringName(selected)) if here else OwnHouse.stored(selected)
+			amount = clampi(amount, 1, all)
+			var may := not here or OwnHouse.may_store(selected)
+			_warning = "" if may else "You still need this: it stays in the bag."
+			_details(GameData.item_name(selected) + ("  ·  %d of %d" % [amount, all] if all > 1 else ""), describe(selected), color_of(selected), mode(), _move, may, _amount_row(all) if all > 1 else null)
 		"Improve":
 			var cost := Shop.upgrade_cost(selected)
 			var next := Equipment.stats_of(selected, Equipment.upgrade_level(selected) + 1)
@@ -230,8 +251,16 @@ func _amount_row(most: int) -> Control:
 	return row
 
 
+func _move() -> void:
+	if (OwnHouse.put if mode() == "Put in" else OwnHouse.take).call(selected, amount):
+		AudioManager.play_sfx(&"bag")
+		changed.emit()
+	amount = 1 << 20  # of the next one all, too
+	_rebuild()
+
+
 func _pick(id: String) -> void:
-	amount = 1
+	amount = 1 << 20 if kind == "trunk" else 1
 	selected = id
 	_rebuild()
 

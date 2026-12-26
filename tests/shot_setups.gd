@@ -3535,3 +3535,153 @@ func world_neighbours(scene: Node) -> void:
 	scene.camera.position = Vector2(1782, 1935)
 	scene.camera.reset_smoothing()
 	scene.hud.visible = false
+
+
+# --- the hero's own house --------------------------------------------------------
+func _before_house(stage: int) -> void:
+	before_world_k_west()
+	GameManager.character.level = 60
+	InventoryManager.gold = 9000
+	GameManager.character.house = {"stage": stage, "trunk": {}}
+	for who: String in ["goblin_lord", "ancient_beast", "bandit_captain", "troll_chief", "swamp_wraith", "flame_tyrant", "forgotten_king"]:
+		AchievementManager.note("kill:" + who)
+
+
+func before_world_k_sale() -> void:
+	_before_house(0)
+
+
+func world_k_sale(scene: Node) -> void:
+	_kingdom(scene, scene.door_at("own") + Vector2(0, 26))
+
+
+func before_world_k_house_2() -> void:
+	_before_house(2)
+
+
+func world_k_house_2(scene: Node) -> void:
+	_kingdom(scene, scene.door_at("own") + Vector2(0, 26))
+
+
+func before_world_k_house_3() -> void:
+	_before_house(3)
+
+
+func world_k_house_3(scene: Node) -> void:
+	_kingdom(scene, scene.door_at("own") + Vector2(0, 26))
+
+
+func before_world_k_own_1() -> void:
+	_before_house(1)
+
+
+func world_k_own_1(scene: Node) -> void:
+	await _in_the_city(scene, "own_1", scene.door_at("own"))
+
+
+func before_world_k_own_2() -> void:
+	_before_house(2)
+
+
+func world_k_own_2(scene: Node) -> void:
+	await _in_the_city(scene, "own_2", scene.door_at("own"))
+
+
+func before_world_k_own_3() -> void:
+	_before_house(3)
+
+
+func world_k_own_3(scene: Node) -> void:
+	await _in_the_city(scene, "own_3", scene.door_at("own"))
+
+
+func before_world_k_trunk() -> void:
+	_before_house(2)
+
+
+func world_k_trunk(scene: Node) -> void:
+	await world_k_own_2(scene)
+	scene.hud.open_shop("trunk", "")
+
+
+func before_world_k_desk() -> void:
+	_before_house(1)
+
+
+func world_k_desk(scene: Node) -> void:
+	await world_k_own_1(scene)
+	scene.hud.open_desk()
+
+
+# --- pages with a painting, the food of a festival, the folded buttons -----------
+func before_world_k_ending_art() -> void:
+	before_world_k_west()
+
+
+func world_k_ending_art(scene: Node) -> void:
+	var choices: Array = QuestManager.definition(&"k09_the_unwritten_crown").choices
+	var c: Dictionary = choices[1]
+	scene.hud.narrate(c.scene[0].get("title", ""), c.scene.map(func(p: Dictionary) -> Dictionary: return {"painting": "story/ending_" + str(c.id)}.merged(p)))
+
+
+func before_world_feast_page() -> void:
+	before_world_village()
+
+
+func world_feast_page(scene: Node) -> void:
+	var spec: Dictionary = GameData.load_json("res://data/festivals.json").festivals[0]
+	scene.hud.narrate("Ashbrook", [{"title": spec.name, "text": spec.about, "painting": "festivals/" + spec.id}], [["To the square", scene.hud.close_dialogue]])
+
+
+func before_world_unfolded() -> void:
+	before_world_village()
+	SettingsManager.set_value("game", "buttons_folded", false)
+
+
+func world_unfolded(scene: Node) -> void:
+	world_village(scene)
+
+
+func before_world_folded() -> void:
+	before_world_village()
+	SettingsManager.set_value("game", "buttons_folded", true)
+
+
+func world_folded(scene: Node) -> void:
+	world_village(scene)
+
+
+func before_world_f_table() -> void:
+	before_world_f_harvest()
+
+
+## What the festival's table has to taste.
+func world_f_table(scene: Node) -> void:
+	world_f_harvest(scene)
+	await scene.get_tree().create_timer(1.0).timeout
+	scene.hud.visible = true
+	scene.hud.open_shop("feast", "The Harvest Feast")
+
+
+## A painted portrait, and the loading picture of the kingdom.
+func before_world_k_painted() -> void:
+	before_world_k_west()
+
+
+func world_k_painted(scene: Node) -> void:
+	_kingdom(scene, Vector2(5600, 4760))
+	scene.hud.open_npc(scene.citizen("fen_witch"))
+
+
+func before_world_k_loading() -> void:
+	before_world_k_west()
+	GameManager.character.map = "kingdom"
+
+
+func world_k_loading(scene: Node) -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 90
+	scene.add_child(layer)
+	var screen: Node = load("res://scripts/ui/loading_screen.gd").new()
+	layer.add_child(screen)
+	screen._say(0.6, "Making the world ready  ·  60%")

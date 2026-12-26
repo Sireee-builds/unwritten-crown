@@ -74,6 +74,15 @@ func _run() -> void:
 			await _test_achievements()
 			_sum_up()
 			return
+		if "--house" in OS.get_cmdline_user_args():
+			_test_presets()
+			_test_food()
+			EventManager.set_flag(&"seen_valedorn")
+			get_tree().current_scene.travel("kingdom")
+			await _new_map(get_tree().current_scene.get_instance_id())
+			await _test_own_house(get_tree().current_scene)
+			_sum_up()
+			return
 		if "--feasts" in OS.get_cmdline_user_args():
 			for place: String in ["greenfield", "kingdom"]:  # --at=kingdom: only there
 				if not Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--at=") and a != "--at=" + place):
@@ -2007,7 +2016,15 @@ func _test_gear_and_shops() -> void:
 		if close != null:
 			close.pressed.emit()
 		check(close != null and not window.visible and not get_tree().paused, "the %s has an X that closes it" % name)
-	check(world.hud._buttons.get_child_count() == 6, "bag, character, skills, quests, map and menu have on-screen buttons")
+	check(world.hud._buttons.get_child_count() == 7, "bag, character, skills, quests, map and menu have on-screen buttons, and one folds them away")
+	var fold: Button = world.hud._buttons.get_child(0)
+	var others: Array = world.hud._buttons.get_children().slice(1)
+	var spot: Vector2 = world.hud._buttons.get_node("Quests").get_global_rect().get_center()
+	check(world.hud.has_button_at(spot), "a finger finds a button")
+	fold.pressed.emit()
+	check(fold.visible and others.all(func(b: Button) -> bool: return not b.visible) and SettingsManager.get_value("game", "buttons_folded") and not world.hud.has_button_at(spot), "the arrow folds the buttons away, and the settings remember it")
+	fold.pressed.emit()
+	check(others.all(func(b: Button) -> bool: return b.visible) and not SettingsManager.get_value("game", "buttons_folded"), "and brings them back")
 	world.hud._buttons.get_node("Quests").pressed.emit()
 	check(world.hud._journal.visible, "the Quests button opens the quest window")
 	world.hud.toggle_journal()
@@ -3346,9 +3363,10 @@ func _test_city_rooms(world: Node) -> void:
 	var p: Player = world.player
 	var before := p.position
 	var doors := get_tree().get_nodes_in_group("doors")
-	check(doors.size() == 8, "eight doors open in the city")
+	check(doors.size() == 9, "nine doors open in the city, one of them the hero's own")
+	GameManager.character.house = {"stage": 1, "trunk": {}}
 	for door: HouseDoor in doors:
-		var key := door.room
+		var key := OwnHouse.room() if door.room == "own" else door.room
 		check(ResourceLoader.exists("res://assets/codex/interiors/%s.png" % world.rooms.picture(key)), "the %s is painted" % key)
 		p.position = door.position + Vector2(0, 10)
 		check(world.is_walkable(p.position) or world.is_walkable(p.position + Vector2(0, 16)), "one can stand before the door of the %s" % key)
@@ -3376,6 +3394,7 @@ func _test_city_rooms(world: Node) -> void:
 		await get_tree().process_frame
 		check(world.hud._status_panel.visible and world.hud._tracker.get_parent().visible == not world.hud._quests_on_screen().is_empty(), "with the panels back on screen")
 		check(world._hosts.is_empty() and world.folk.all(func(n: Citizen) -> bool: return not n._hosted), "and those inside go about their day")
+	GameManager.character.erase("house")
 	# the castle: up the long hallway, and through every opening
 	var gate: Vector2 = world.door_at("castle")
 	await world.enter("castle", gate, false)
@@ -4943,3 +4962,150 @@ func _person(world: Node, id: String) -> Npc:
 func _seconds_at(fast: float, seconds: float) -> void:
 	for i in int(seconds * 60.0 / 1.0):
 		await get_tree().physics_frame
+
+
+# --- skill presets, the food of the festivals, the hero's own house ---------------
+func _test_presets() -> void:
+	print("Skill presets")
+	var places := Progression.loadout().duplicate()
+	var filled := places.filter(func(id: String) -> bool: return id != "")
+	check(filled.size() >= 1 and Progression.preset(0).is_empty() and not Progression.use_preset(0), "there is nothing in a preset at first")
+	Progression.save_preset(0)
+	check(Progression.preset_in_use(0), "how the skills lie can be kept")
+	var turned := places.duplicate()
+	turned.reverse()
+	GameManager.character.loadout = turned.duplicate()
+	Progression.save_preset(1)
+	check(Progression.preset_in_use(1) and not Progression.preset_in_use(0), "in another preset in another way")
+	check(Progression.use_preset(0) and Progression.loadout() == places, "one press lays them out again")
+	Progression.preset(1)[0] = "no_such_skill"
+	check(Progression.use_preset(1) and not Progression.loadout().has("no_such_skill") and filled.all(func(id: String) -> bool: return Progression.loadout().count(id) == 1), "a skill that is not learned stays out, and every other is there once")
+	var kept: Dictionary = JSON.parse_string(JSON.stringify(GameManager.character))
+	check(kept.presets.size() == Progression.PRESETS and kept.presets[0] == places, "they are saved with the hero")
+	Progression.use_preset(0)
+
+
+func _test_food() -> void:
+	print("The food of the festivals")
+	var p: Player = get_tree().current_scene.player
+	for spec: Dictionary in GameData.load_json("res://data/festivals.json").festivals:
+		var plates := GameData.item_ids().filter(func(id: String) -> bool: return GameData.item(id).get("feast", []).has(spec.id))
+		check(plates.size() == 2 and plates.all(func(id: String) -> bool: return ResourceLoader.exists("res://assets/ui/icons/item/%s.png" % id)) and Art.codex("festivals/%s.png" % spec.id) != null and str(spec.about).length() > 40, "%s: two things to taste, a painting and a few words %s" % [spec.name, plates])
+	InventoryManager.add_item(&"pumpkin_pie", 1)
+	p._set_hp(1)
+	check(p.use_item("pumpkin_pie") and is_equal_approx(p._meal.hp * 12.0, p.max_hp() * 0.5), "pumpkin pie gives back half of all HP")
+	check(ItemWindow.effect(GameData.item("pumpkin_pie")) == "Gives back 50% of your HP over 12 seconds.", "and says so")
+	p._meal = {}
+	p.revive()
+
+
+func _test_own_house(world: Node) -> void:
+	print("The hero's own house")
+	var hud: GameHud = world.hud
+	Autosave.enabled = false
+	var step: Vector2 = world.door_at("own")
+	var door: HouseDoor = null
+	for d: HouseDoor in get_tree().get_nodes_in_group("doors"):
+		if d.room == "own":
+			door = d
+	check(door != null and world.is_walkable(step + Vector2(0, 12)) and not world.route(world.door_at("tavern") + Vector2(0, 12), step + Vector2(0, 12)).is_empty(), "one can walk to its door")
+	check(world.folk.all(func(n: Citizen) -> bool: return n.door.distance_to(step) > 20.0), "nobody else lives there")
+	world._place_player(step + Vector2(0, 14))
+	await get_tree().process_frame
+	InventoryManager.from_dict({"gold": 100, "items": {}})
+	door.interact(world)
+	check(door.interact_prompt() == "For sale" and world.indoors == "" and hud._dialogue.visible, "it is for sale, and nobody walks in before")
+	check(hud._dlg_buttons.size() == 1, "without the gold it cannot be bought")
+	hud.close_dialogue()
+	var signs := func() -> int: return world.entities.get_children().filter(func(n: Node) -> bool: return n is Sprite2D and n.texture != null and n.texture.resource_path.ends_with("house_for_sale.png") and not n.is_queued_for_deletion()).size()
+	check(signs.call() == 1, "a board stands before it")
+	InventoryManager.add_gold(27000)
+	await hud._build_house()
+	check(OwnHouse.stage() == 1 and InventoryManager.gold == 23100 and signs.call() == 0, "it is bought for 4,000 gold, and the board is gone")
+	for stage in [1, 2, 3]:
+		var key := OwnHouse.room()
+		await world.enter(key, step, false)
+		var corner: Vector2 = world.rooms.room(key).position
+		check(world.indoors == key and key == "own_%d" % stage, "one goes into the room of stage %d" % stage)
+		var spots: Array = CityRooms.ROOMS[key].spots
+		check(_stands_apart(key), "nothing stands in anything else in %s" % key)
+		for s: Array in spots:  # walk there
+			world.player.position = world.rooms.entrance(key)
+			var there := false
+			for q: Vector2 in _room_way(world, key, world.rooms.entrance(key), corner + s[1]):
+				there = q.distance_to(corner + s[1]) < 26.0
+			check(there, "the %s in %s can be reached" % [s[0], key])
+		if stage < 3:
+			hud.open_desk()
+			check(hud._dlg_buttons.size() == 3, "the desk has the plans for the next step")
+			await hud._build_house()
+			check(OwnHouse.stage() == stage + 1 and world.indoors == OwnHouse.room(), "and the room is another one then")
+			world._moving = false
+		await world.leave(false)
+	check(OwnHouse.price() == 0 and InventoryManager.gold == 100 and not OwnHouse.build(), "after two improvements it is finished")
+	# the trunk
+	InventoryManager.add_item(&"iron_ore", 7)
+	check(OwnHouse.put("iron_ore", 5) and InventoryManager.count(&"iron_ore") == 2 and OwnHouse.stored("iron_ore") == 5, "things go into the trunk")
+	check(not OwnHouse.put("iron_ore", 3) and not OwnHouse.take("iron_ore", 6), "never more than there are")
+	GameManager.character = JSON.parse_string(JSON.stringify(GameManager.character))
+	check(OwnHouse.stage() == 3 and OwnHouse.stored("iron_ore") == 5, "the house and the trunk are saved with the hero")
+	hud.open_shop("trunk", "")
+	hud._shop._show_tab(1)
+	check(hud._shop.selected == "iron_ore" and hud._shop.amount == 5, "all of it is picked to be taken out")
+	hud._shop._move()
+	check(InventoryManager.count(&"iron_ore") == 7 and OwnHouse.trunk().is_empty(), "and comes back into the bag")
+	hud.close_shop()
+	# the bed and the shelf
+	var learns := Equipment.modifier("exp_gain")
+	OwnHouse.slept()
+	check(is_equal_approx(Equipment.modifier("exp_gain"), learns + 0.15), "after a night in the good bed one learns faster")
+	GameManager.character.brews.erase("scholar")
+	var before := OwnHouse.trophies().size()
+	AchievementManager.note("kill:troll_chief")
+	check(OwnHouse.trophies().size() == before + 1 and OwnHouse.trophies().has("troll_chief"), "a beaten boss leaves something for the shelf")
+	get_tree().call_group("trophies", "show_trophies")
+	await get_tree().process_frame
+	check(get_tree().get_nodes_in_group("trophies")[0].get_child_count() == OwnHouse.trophies().size(), "and it stands there")
+
+
+## No two pieces of furniture on the same floor.
+func _stands_apart(key: String) -> bool:
+	var feet: Array = []
+	for item: Array in CityRooms.ROOMS[key].items:
+		if item.size() > 3 or item[0] in Interiors.PASSABLE:
+			continue
+		var tex: Texture2D = load(Interiors.ART + "furniture/%s.png" % item[0])
+		var wide := float(tex.get_width()) / Hd.PX - 6.0
+		var high := minf(float(tex.get_height()) / Hd.PX, 22.0) - 3.0
+		var r := Rect2(item[1] - wide / 2.0, item[2] - high, wide, high)
+		if feet.any(func(o: Rect2) -> bool: return o.intersects(r)) or r.position.x < 4.0 or r.end.x > 444.0 or r.end.y > 284.0:
+			print("    ", item)
+			return false
+		feet.append(r)
+	return true
+
+
+## The places in a room one can get to from `from`, nearest to `to` last.
+func _room_way(world: Node, key: String, from: Vector2, to: Vector2) -> Array:
+	var space: PhysicsDirectSpaceState2D = world.get_world_2d().direct_space_state
+	var ask := PhysicsShapeQueryParameters2D.new()
+	var foot := CircleShape2D.new()
+	foot.radius = 6.0
+	ask.shape = foot
+	ask.collision_mask = Combat.LAYER_WORLD
+	var seen := {from: true}
+	var open := [from]
+	var best := from
+	while not open.is_empty():
+		var p: Vector2 = open.pop_front()
+		if p.distance_to(to) < best.distance_to(to):
+			best = p
+		for d: Vector2 in [Vector2(8, 0), Vector2(-8, 0), Vector2(0, 8), Vector2(0, -8)]:
+			var q := p + d
+			if seen.has(q) or not world.rooms.room(key).has_point(q):
+				continue
+			seen[q] = true
+			ask.transform = Transform2D(0.0, q)
+			if space.intersect_shape(ask, 1).is_empty():
+				open.append(q)
+	return [best]

@@ -14,7 +14,11 @@ const TIPS := [
 	"Sleep in your bed at home to let the night go by.",
 ]
 
+const PAINTED := "res://assets/codex/backgrounds/loading_valedorn.png"  # comes with the world
+
 var _tip: Label
+var _picture: TextureRect
+var _middle: CenterContainer
 var _title: Label
 var _words: Label
 var _bar: ProgressBar
@@ -36,9 +40,13 @@ func _ready() -> void:
 	picture.modulate = Color(0.42, 0.42, 0.46)
 	picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(picture)
+	_picture = picture
 	var middle := CenterContainer.new()
 	middle.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(middle)
+	_middle = middle
+	if not GameParts.missing():
+		_paint()
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 16)
 	middle.add_child(box)
@@ -77,6 +85,28 @@ func _ready() -> void:
 	box.add_child(_again)
 
 
+## The painting of Valedorn, for whoever goes there: as soon as it has been downloaded.
+## The words stand in the dark at its foot.
+func _paint() -> void:
+	if GameManager.character.get("map", "") != "kingdom" or _middle.anchor_top > 0.0:
+		return
+	_picture.texture = load(PAINTED)
+	_picture.modulate = Color(0.86, 0.86, 0.9)
+	_middle.anchor_top = 0.62
+	var shade := TextureRect.new()
+	var fall := GradientTexture2D.new()
+	fall.gradient = Gradient.new()
+	fall.gradient.set_color(0, Color(0.02, 0.02, 0.04, 0.0))
+	fall.gradient.set_color(1, Color(0.02, 0.02, 0.04, 0.94))
+	fall.gradient.set_offset(1, 0.45)
+	fall.fill_to = Vector2(0, 1)
+	shade.texture = fall
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.anchor_top = 0.5
+	_picture.add_child(shade)
+
+
 func run() -> void:
 	while GameParts.missing():
 		var got := GameParts.progress()
@@ -86,6 +116,7 @@ func run() -> void:
 		_say(got.x / maxf(got.y, 1.0), ("The game has been updated. Your heroes are safe." if GameParts.outdated() else "The connection was lost.") if lost else "Downloading the world  ·  %.1f of %.1f MB" % [got.x / 1e6, got.y / 1e6])
 		await get_tree().process_frame
 	_again.visible = false
+	_paint()
 	var since := Time.get_ticks_msec()
 	while not WorldLoader.step():
 		if Time.get_ticks_msec() - since > SLICE:

@@ -133,14 +133,25 @@ func _build_interiors() -> void:
 	add_child(rooms)
 	rooms.build(self, CityRooms.ROOMS)
 	for key: String in _doors:
-		entities.add_child(HouseDoor.create(key, rooms.title(key), _doors[key]))
+		entities.add_child(HouseDoor.create(key, rooms.title("own_1" if key == "own" else key), _doors[key]))
 	for key: String in CityRooms.ROOMS:
 		for spot: Array in CityRooms.ROOMS[key].get("spots", []):
 			var whose: String = Shop.CITY[spot[0]].keeper if Shop.CITY.has(spot[0]) else ""
 			entities.add_child(RoomSpot.create(spot[0], rooms.room(key).position + spot[1], citizen(whose).display_name() if whose != "" else ""))
 
 
+## The house looks different now, and so does the room if the hero stands in it.
+func rebuild_house() -> void:
+	things.renew(OwnHouse.PICTURE)
+	if indoors.begins_with("own_"):
+		await _step(true, func() -> void:
+			indoors = OwnHouse.room()
+			rooms.show_room(indoors)
+			_place_player(rooms.entrance(indoors) + Vector2(0, -40)))
+
+
 func _came_in(key: String) -> void:
+	get_tree().call_group("trophies", "show_trophies")
 	for k: String in rooms.together(key):
 		_receive(k)
 

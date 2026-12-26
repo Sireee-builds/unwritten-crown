@@ -16,6 +16,10 @@ func title() -> String:
 	return "Collection"
 
 
+func emblem() -> String:
+	return "achievements/collection_book"
+
+
 static func entries() -> Array:
 	return GameData.load_json(PATH).entries
 

@@ -32,7 +32,7 @@ func _dress() -> void:
 
 func portrait() -> Dictionary:
 	var own := Citizen.FACES % npc_id
-	return {"id": def.get("portrait", ""), "face": own if ResourceLoader.exists(own) else Citizen.FACES % def.look, "appearance": {}, "royal": true}
+	return {"id": Citizen.painting(npc_id, def), "face": own if ResourceLoader.exists(own) else Citizen.FACES % def.look, "appearance": {}, "royal": true}
 
 
 func quests() -> Array:
