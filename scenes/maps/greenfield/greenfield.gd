@@ -389,6 +389,15 @@ func _build_trails() -> void:
 		_trails.append(grid)
 
 
+## Is there room for a broad beast here, not only for its feet?
+func has_room(at: Vector2) -> bool:
+	for y in [-CELL, 0, CELL]:
+		for x in [-CELL, 0, CELL]:
+			if not is_walkable(at + Vector2(x, y)):
+				return false
+	return true
+
+
 ## Can another beast plan its way in this frame?
 func may_plan() -> bool:
 	return _trail_frame != Engine.get_physics_frames()

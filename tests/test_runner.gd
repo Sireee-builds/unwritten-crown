@@ -3878,6 +3878,8 @@ func _test_gate_attacks(world: Node) -> void:
 			var keepers: Array = world.folk.filter(func(c: Citizen) -> bool: return c.def.get("where", "") == which + " gate" and c.def.has("guard"))
 			check(a.guards.size() == 4 and keepers.size() == 4 and keepers.all(func(c: Citizen) -> bool: return not c.visible), "%s, level %d: four guards take up their weapons" % [which, level])
 			check(a.guards.all(func(g: GateGuard) -> bool: return world.is_walkable(g.position) and not world.village.has_point(g.position)), "outside, on free ground")
+			var narrow := range(300).map(func(_i: int) -> Vector2: return a._free(a._where_from())).filter(func(at: Vector2) -> bool: return not world.has_room(at))
+			check(narrow.is_empty(), "wherever they come from, even a golem has room to move (%d of 300 not)" % narrow.size())
 			p.position = a._free(Rect2(a.ground() - Vector2(40, 30), Vector2(80, 60)))
 			var gold := InventoryManager.gold
 			var named := Renown.points()
@@ -3910,8 +3912,6 @@ func _test_gate_attacks(world: Node) -> void:
 					if not near.is_empty():
 						near[0].take_hit(int(near[0].max_hp * 0.2) + 1, false, p.position, 5.0)
 						hurt += 1
-				if frames in [60 * 85, 60 * 110]:
-					print("    SLOW wave ", a.wave, " ", a.foes.filter(func(e: Variant) -> bool: return is_instance_valid(e) and e.is_alive()).map(func(e: Enemy) -> Array: return [e.data.id, e.position.round(), Enemy.State.keys()[e.state], e.hp, e.velocity.round(), "walk", world.is_walkable(e.position), "ground", a.ground().round(), "hero", p.position.round()]))
 				await get_tree().physics_frame
 			if a.step != GateAttack.Step.OVER:
 				print("    still in wave ", a.wave, ": ", a.foes.filter(func(e: Variant) -> bool: return is_instance_valid(e) and e.is_alive()).map(func(e: Enemy) -> Array: return [e.data.id, e.position.round(), Enemy.State.keys()[e.state], e.hp, "ground", a.ground().round(), "hero", p.position.round()]))

@@ -47,6 +47,13 @@ func _ready() -> void:
 		fire.material = _bright()
 		_things.append(fire)
 		world._add_lamp(at + Vector2(0, -40), 2.6, 1.3).color = Color(1.0, 0.62, 0.3)
+	for d: Array in spec.dancers:
+		var ring := Rect2()
+		if d.size() > 3:
+			ring = Rect2(d[1], d[2], d[3], d[4])
+		var dancer := Dancer.invite(world, d[0], Vector2(d[1], d[2]), ring, d[5] if d.size() > 5 else 0.0)
+		world.entities.add_child.call_deferred(dancer)
+		_things.append(dancer)
 	match str(spec.air):
 		"petals":
 			_litter([Color(0.86, 0.64, 0.72), Color(0.86, 0.82, 0.8)], 3600, 2.3)
@@ -82,6 +89,14 @@ func _place(p: Array) -> void:
 		shade.z_index = -7
 		add_child(shade)
 	match str(p[0]):
+		"maypole":
+			var cloth := Sprite2D.new()
+			cloth.texture = load(ART % "maypole_ribbons")
+			cloth.offset = s.offset
+			cloth.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			cloth.material = ShaderMaterial.new()
+			cloth.material.shader = load("res://scripts/world/ribbons.gdshader")
+			s.add_child(cloth)
 		"lantern":
 			world._add_lamp(s.position + Vector2(14 if s.flip_h else -14, -36), 0.95, 0.75 if spec.air == "snow" else 1.0)
 		"tree":

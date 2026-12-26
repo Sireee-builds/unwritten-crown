@@ -249,10 +249,7 @@ func _next_wave() -> void:
 
 
 func _send(id: String, special := {}) -> Enemy:
-	var out: Vector2 = outward()
-	var from := ground() + out * (FOES_AWAY if out.y == 0.0 else FOES_AWAY * 0.72)
-	var span := Vector2(60, 150) if out.y == 0.0 else Vector2(230, 50)
-	var e: Enemy = world.spawn_enemy(id, _level_for(id), _free(Rect2(from - span, span * 2.0)), Rect2(ground() - Vector2(200, 130), Vector2(400, 260)), special)
+	var e: Enemy = world.spawn_enemy(id, _level_for(id), _free(_where_from()), Rect2(ground() - Vector2(200, 130), Vector2(400, 260)), special)
 	e.respawns = false
 	e.home = ground()
 	e.killed.connect(func(who: Enemy) -> void:
@@ -263,10 +260,19 @@ func _send(id: String, special := {}) -> Enemy:
 	return e
 
 
+func _where_from() -> Rect2:
+	var out: Vector2 = outward()
+	var from := ground() + out * (FOES_AWAY if out.y == 0.0 else FOES_AWAY * 0.72)
+	var span := Vector2(60, 150) if out.y == 0.0 else Vector2(230, 50)
+	return Rect2(from - span, span * 2.0)
+
+
+## Somewhere in there with room for the broadest of them: in a gap between two trees
+## a golem could not move at all, and its wave would never end.
 func _free(r: Rect2) -> Vector2:
 	for i in 60:
 		var at := r.position + Vector2(randf() * r.size.x, randf() * r.size.y)
-		if world.is_walkable(at) and not world.village.has_point(at) and [Vector2(12, 0), Vector2(-12, 0), Vector2(0, 10), Vector2(0, -10)].all(func(o: Vector2) -> bool: return world.is_walkable(at + o)):
+		if world.has_room(at) and not world.village.has_point(at):
 			return at
 	return ground()
 

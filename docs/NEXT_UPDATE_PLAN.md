@@ -71,7 +71,22 @@ A season lasts seven days in the game, and its last day is a festival in Ashbroo
 
 **Achievements.** One for each festival (300 gold), and one for all four (1,500 gold). They are written, but hidden together with everything else until `Festival.OPEN` is true.
 
-**Made so far** (`docs/samples/festival_*.jpg`, `scripts/world/festival.gd`, `data/festivals.json`): the 12 decorations and four season signs by PixelLab for 20 credits; petals, fireworks, leaves, snow in the air and on the ground, and the lights, in code. **Still to come:** the maypole's ribbons waving and four citizens who dance (about 16 credits, at most 26 left of what was approved), the contests, the stall, the fight with the straw king (the Cursed Scarecrow's moves), Valedorn's market, the two songs in turns (`docs/samples/music/`), and Codex's 26 pictures.
+**Made so far** (`docs/samples/festival_*.jpg`, `scripts/world/festival.gd`, `data/festivals.json`): the 12 decorations and four season signs by PixelLab for 20 credits; petals, fireworks, leaves, snow in the air and on the ground, and the lights, in code. The maypole's ribbons move in code (no credits). Four people of the city dance alone (8 credits) and three pairs of villagers with each other (9 credits): Corin and Tansy, Bram and Wenna, Hale and Pell. 37 of the 46 credits are spent. **Still to come:** the contests, the stall, the fight with the straw king (the Cursed Scarecrow's moves), Valedorn's market, the two songs in turns (`docs/samples/music/`), and Codex's 26 pictures.
+
+**A dance of its own for each festival** (asked for; waits for the owner's yes, nothing of it is drawn):
+
+| Festival | The four who dance alone | The three pairs |
+|---|---|---|
+| The Flower Dance | the Ribbon Dance: each holds a ribbon of the maypole and skips around it | hand in hand in a circle, flowers in their hair |
+| Crown Night | the Fire Leap: high jumps, turns and a tambourine around the fire | fast spins, arms linked, clapping over their heads |
+| The Harvest Feast | the Straw Stomp: the four dances that exist now (kicks, claps, skirts) | arm in arm in a reel, stamping their boots |
+| The Night of Lanterns | the Lantern Waltz: slow steps, a glowing lantern held up | a slow, close waltz with a long turn |
+
+Three new sets for four people, 2 credits a dance: 24. Three pairs in four dances, 2 credits a dance and 1 for taking hold: 36. **Together about 60, at most 80 credits.**
+
+## 7. The villagers of Ashbrook in the look of the city
+
+The nine villagers (Mira, Bram, Elder Osric, Hale, Wenna, Corin, Pell, Tansy, Brannoc) are drawn smaller and coarser than the people of Valedorn: 2 picture dots for each dot of the game, the city 3.2. They are to be drawn again like the city's people, with the same face, hair and clothes as on their portraits, so that everybody still knows them. Two drawings of each to choose from: 18 credits. Standing, walking and their own habit from every side: about 14 credits each, as for the last people of the city. **Together about 145, at most 180 credits.** Waits for the owner's yes. The pairs dance in the new look, so the villagers come first.
 
 ## 7. Your own house
 

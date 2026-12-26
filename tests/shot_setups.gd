@@ -3422,18 +3422,21 @@ func _before_festival(minute: int) -> void:
 
 func _festival(scene: Node, id: String) -> void:
 	var feast := Festival.dress(scene, id)
+	for n: Node in scene.get_tree().get_nodes_in_group("npcs"):
+		if n.get("npc_id") in ["villager_1", "villager_2", "villager_3", "hunter", "farmer", "shopkeeper"]:
+			n.visible = false  # they dance
 	if id == "summer":
 		scene.get_tree().create_timer(1.9).timeout.connect(func() -> void:
 			feast._burst(Vector2(250, 190), 0.12)
 			feast._burst(Vector2(620, 120), 0.0)
 			feast._burst(Vector2(1010, 170), 0.35))
-	var spots := [Vector2(1742, 1990), Vector2(1830, 1984), Vector2(1756, 2030), Vector2(1822, 2032), Vector2(1912, 1938), Vector2(1690, 1902)]
-	for i in Visitors.POOL.size():
+	var spots := [Vector2(1690, 1902), Vector2(1830, 1984), Vector2(1756, 2030), Vector2(1822, 2032), Vector2(1912, 1938), Vector2(1690, 1902)]
+	for i in [0, 4]:  # the others would stand where the dancers are
 		var g := Guest.invite(Visitors.POOL[i], spots[i], scene)
 		scene.entities.add_child(g)
 		g.set_physics_process(false)
-	scene.player.position = Vector2(1838, 1906)
-	scene.player.rig.face(Vector2.LEFT)
+	scene.player.position = Vector2(1884, 1872)
+	scene.player.rig.face(Vector2.DOWN)
 	scene.camera.reset_smoothing()
 	scene.hud.visible = false
 
