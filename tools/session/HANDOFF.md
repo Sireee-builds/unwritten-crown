@@ -69,4 +69,4 @@ timeout 600 $G --headless --path . --import       # first import of everything: 
 - `python3 tools/deploy_vercel.py build/vercel unwrittencrown` and `… build/vercel_test unwrittencrown-test`, last line READY; then compare the md5 of the live `/` with each build's `index.html`.
 - `echo "message" > $S/msg.txt; bash commit.sh` commits as the owner's account and pushes to `main`; refuses if it finds a key.
 - After new art: `python3 tools/set_import.py`, then import again.
-- **New menus, waiting for the owner's yes:** title, credits, Create Your Character, settings, pause menu, story window and the tree buttons (PixelLab, 6 used, balance 1,193). The changed files are in `tools/session/menu_sample.tar.gz`; unpack it over the project, import, `python3 tools/set_import.py`, import again, full suite, then upload. The plans are `docs/VOICE_PLAN.md` and `docs/PIXELLAB_PLAN.md`; nothing on them is approved.
+- **New menus** (title, credits, Create Your Character, settings, pause menu, story window, tree buttons from PixelLab): approved by the owner. The plans `docs/VOICE_PLAN.md` and `docs/PIXELLAB_PLAN.md` are sent; nothing on them is approved yet.

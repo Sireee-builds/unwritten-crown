@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bpoq44kub1ao4"
-path="res://.godot/imported/icon_credits.png-30ce68b1852dc1b33f66b6e508d39951.ctex"
+uid="uid://bi6qtht8mpdy2"
+path="res://.godot/imported/button_tree_main.png-f6fba07aa740089ea19d8faeb25ae174.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/codex/menu_ui/icon_credits.png"
-dest_files=["res://.godot/imported/icon_credits.png-30ce68b1852dc1b33f66b6e508d39951.ctex"]
+source_file="res://assets/ui/kit/button_tree_main.png"
+dest_files=["res://.godot/imported/button_tree_main.png-f6fba07aa740089ea19d8faeb25ae174.ctex"]
 
 [params]
 

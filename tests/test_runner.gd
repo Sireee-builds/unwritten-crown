@@ -510,6 +510,10 @@ func _test_character_creation() -> void:
 		check(cc._figure.is_attacking() and cc._figure._sprite.frame > 0, "and throws a ball of light")
 	var shown: Array = cc._card.find_children("*", "Label", true, false).map(func(l): return l.text)
 	check(["Firebolt", "Ice Shard", "Mana Shield"].all(func(n): return n in shown), "the page shows the three first spells")
+	var told: Array = cc._card.find_children("*", "PanelContainer", true, false).filter(func(c): return c.tooltip_text != "")
+	check(told.size() == 5 and told.all(func(c): return c.tooltip_text.length() > 20), "the five numbers of the first day are explained")
+	await get_tree().process_frame
+	check(cc._card.get_combined_minimum_size().y <= cc._card.size.y + 0.5, "the page ends above the buttons")
 	check(not shown.any(func(t): return "Staff" in t or "Difficulty" in t or "Attributes" in t), "and no weapon, class or numbers")
 	for width: float in [1280.0, 1635.0, 1000.0]:
 		cc.size = Vector2(width, 720)
@@ -2141,7 +2145,7 @@ func _test_greenfield() -> void:
 
 ## The goblins' stockade: shut all round, open at its gate, its lord at home.
 func _check_camp(world: Node) -> void:
-	check(PlateBox.KINDS.values().all(func(k): return k[1].get_size() == k[0].get_size() + Vector2.ONE * PlateBox.HALO * 2.0), "every button's light has the button's own shape")
+	check(PlateBox.KINDS.values().all(func(k): return k[1].get_size() == k[0].get_size() / (3.0 if "tree" in k[0].resource_path else 1.0) + Vector2.ONE * PlateBox.HALO * 2.0), "every button's light has the button's own shape")
 	var d: DialogueBox = world.hud._dialogue
 	d.show_talk("Mira", "Your mother", "Hello.", 0, 1, [], {"id": "mira", "appearance": {}})
 	var village: TalkFrame = d._talk.get_theme_stylebox("panel")

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://uvul4t46ma5p"
-path="res://.godot/imported/button_walnut.png-76225a237ba7c716142f0080377c386d.ctex"
+uid="uid://c6pmhsi0g2yge"
+path="res://.godot/imported/archmage_boy.png-a84fee4db184d54f77ef89e18b0641d8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/kit/button_walnut.png"
-dest_files=["res://.godot/imported/button_walnut.png-76225a237ba7c716142f0080377c386d.ctex"]
+source_file="res://assets/ui/creation/archmage_boy.png"
+dest_files=["res://.godot/imported/archmage_boy.png-a84fee4db184d54f77ef89e18b0641d8.ctex"]
 
 [params]
 

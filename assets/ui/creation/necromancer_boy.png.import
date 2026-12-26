@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dmlchld3ml6v2"
-path="res://.godot/imported/menu_divider.png-e59ca368fc3faaba3feef3a317c85c74.ctex"
+uid="uid://dwvo5ctdsqvrj"
+path="res://.godot/imported/necromancer_boy.png-8a5ea1cb3f781c0c47e69409bd125654.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/codex/menu_ui/menu_divider.png"
-dest_files=["res://.godot/imported/menu_divider.png-e59ca368fc3faaba3feef3a317c85c74.ctex"]
+source_file="res://assets/ui/creation/necromancer_boy.png"
+dest_files=["res://.godot/imported/necromancer_boy.png-8a5ea1cb3f781c0c47e69409bd125654.ctex"]
 
 [params]
 

@@ -15,7 +15,7 @@ func _ready() -> void:
 	AudioManager.play_theme()
 	$Hint.visible = not InputManager.touch
 	InputManager.touch_changed.connect(func() -> void: $Hint.visible = not InputManager.touch)
-	_version.text = "v%s  ·  Phase 5: Greenfield, Gear and the Beast" % GameManager.version()
+	_version.text = "v%s  ·  The Adventurers Guild" % GameManager.version()
 
 	var has_save := SaveManager.has_any_save()
 	_continue.disabled = not has_save
@@ -41,37 +41,25 @@ func _ready() -> void:
 	_play_intro()
 
 
-## The painted plate (268x52, dark centre from y 15 to 41, a crown on top), a small picture
-## set just inside each end, and the name in the true middle of the plate.
+## Three large plates, the likeliest one in plum and gold, and the rest in a row below.
 func _dress_buttons() -> void:
-	var plates := {"normal": "menu_button", "hover": "menu_button_hover", "focus": "menu_button_hover",
-		"pressed": "menu_button_pressed", "hover_pressed": "menu_button_pressed", "disabled": "menu_button_disabled"}
-	for pair in [[_new_game, "icon_new_game"], [_continue, "icon_continue"], [_load_game, "icon_load"],
-			[_settings, "icon_settings"], [_credits, "icon_credits"], [_exit, "icon_exit"]]:
-		var b: Button = pair[0]
-		for state in plates:
-			var box := StyleBoxTexture.new()
-			box.texture = load("res://assets/codex/menu_ui/%s.png" % plates[state])
-			box.content_margin_top = 4  # the crown sits above the plate
-			b.add_theme_stylebox_override(state, box)
+	var likely := _new_game if _continue.disabled else _continue
+	if likely == _continue:
+		_continue.get_parent().move_child(_continue, 0)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 12)
+	_new_game.get_parent().add_child(row)
+	for b: Button in [_new_game, _continue, _load_game, _settings, _credits, _exit]:
+		var small := b in [_settings, _credits, _exit]
+		b.theme = UITheme.oak()
+		b.theme_type_variation = &"PrimaryButton" if b == likely else &"SecondaryButton"
 		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.add_theme_font_size_override("font_size", 15)
-		b.custom_minimum_size = Vector2(268, 52)
-		for x in [38.0, 214.0]:  # one inside each end, so the plate balances
-			_add_picture(b, pair[1], x)
-
-
-func _add_picture(b: Button, icon_name: String, x: float) -> void:
-	var picture := TextureRect.new()
-	picture.texture = load("res://assets/codex/menu_ui/%s.png" % icon_name)
-	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	picture.position = Vector2(x, 20)
-	picture.size = Vector2(16, 16)
-	picture.modulate = Color(1.0, 1.0, 1.0, 0.45) if b.disabled else Color.WHITE
-	b.add_child(picture)
+		b.add_theme_font_size_override("font_size", 16 if small else 21)
+		b.custom_minimum_size = Vector2(150, 42) if small else Vector2(330, 54)
+		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		if small:
+			b.reparent(row)
 
 
 func _on_continue() -> void:

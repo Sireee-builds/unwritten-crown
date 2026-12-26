@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://chvg8u4kpfpiq"
-path="res://.godot/imported/menu_button_hover.png-b1683a9083ce16097f9f5fcd2c493858.ctex"
+uid="uid://txgwpyl81x2u"
+path="res://.godot/imported/archmage_girl.png-c1264fe154ad8b21f75c06fcec592da7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/codex/menu_ui/menu_button_hover.png"
-dest_files=["res://.godot/imported/menu_button_hover.png-b1683a9083ce16097f9f5fcd2c493858.ctex"]
+source_file="res://assets/ui/creation/archmage_girl.png"
+dest_files=["res://.godot/imported/archmage_girl.png-c1264fe154ad8b21f75c06fcec592da7.ctex"]
 
 [params]
 

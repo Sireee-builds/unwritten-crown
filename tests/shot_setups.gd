@@ -4023,3 +4023,46 @@ func before_world_locked_bag() -> void:
 func world_locked_bag(scene: Node) -> void:
 	world_bag(scene)
 	scene.hud._bag._pick(BagWindow.LOCK, "")
+
+
+func before_world_pausemenu() -> void:
+	before_world_village()
+
+
+func world_pausemenu(scene: Node) -> void:
+	scene.hud.toggle_menu()
+
+
+func before_world_storypage() -> void:
+	before_world_village()
+
+
+func world_storypage(scene: Node) -> void:
+	scene.hud.narrate("Prologue", [{"title": "Dawn over Ashbrook", "text": "Smoke curls from the chimney of the small cottage your family calls home."}, {"title": "x", "text": "x"}])
+
+
+func before_world_talkpage() -> void:
+	before_world_village()
+
+
+func world_talkpage(scene: Node) -> void:
+	for n: Node in scene.get_tree().get_nodes_in_group("interactable"):
+		if n is Npc and n.npc_id == "elder":
+			scene.hud.open_npc(n)
+			return
+
+
+func creation_words(scene: Node) -> void:
+	var cell: Control = scene.find_children("*", "PanelContainer", true, false).filter(func(c: Control) -> bool: return c.tooltip_text.begins_with("Ward"))[0]
+	for i in 3:
+		var e := InputEventMouseMotion.new()
+		e.position = cell.get_global_rect().get_center() + Vector2(i, 0)
+		e.global_position = e.position
+		Input.parse_input_event(e)
+		if InputManager.touch:
+			var c := InputEventMouseButton.new()
+			c.button_index = MOUSE_BUTTON_LEFT
+			c.pressed = i == 0
+			c.position = e.position
+			c.global_position = e.position
+			Input.parse_input_event(c)

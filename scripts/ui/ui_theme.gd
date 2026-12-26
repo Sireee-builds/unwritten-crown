@@ -172,9 +172,9 @@ static func oak() -> Theme:
 	var t := Theme.new()
 	var iron := Color(0.44, 0.45, 0.48)
 	var board := Color(0.17, 0.115, 0.08)
-	_named_button(t, ["PrimaryButton", Color(0.80, 0.62, 0.32), board.lightened(0.06), iron, "plank"])
-	_named_button(t, ["SecondaryButton", iron, board, iron.lightened(0.2), "plank", Color(0.74, 0.72, 0.71)])
-	_named_button(t, ["SlotButton", iron, board, iron, "slot"])
+	_named_button(t, ["PrimaryButton", Color(0.80, 0.62, 0.32), board.lightened(0.06), iron, "tree_main"])
+	_named_button(t, ["SecondaryButton", iron, board, iron.lightened(0.2), "tree"])
+	_named_button(t, ["SlotButton", iron, board, iron, "tree"])
 	for kind in ["PrimaryButton", "SecondaryButton", "SlotButton"]:
 		t.set_color("font_outline_color", kind, Color(0.05, 0.03, 0.02, 0.92))
 		t.set_constant("outline_size", kind, 7)
@@ -183,7 +183,7 @@ static func oak() -> Theme:
 		t.set_color(state, "PrimaryButton", Color(1.0, 0.94, 0.76))
 	# the tabs are the same planks: the bright one is open
 	var none := StyleBoxEmpty.new()
-	for tab in [["tab_selected", "plank", Color.WHITE, 0.0], ["tab_unselected", "plank", Color(0.58, 0.56, 0.56), 0.0], ["tab_hovered", "plank", Color(0.85, 0.83, 0.8), 0.0]]:
+	for tab in [["tab_selected", "tree_main", Color.WHITE, 0.0], ["tab_unselected", "tree", Color(0.8, 0.8, 0.82), 0.0], ["tab_hovered", "tree", Color(1.15, 1.12, 1.05), 0.0]]:
 		var plate := PlateBox.create(tab[1], ButtonBox.create(iron, board, iron), tab[2], tab[3])
 		plate.gap = 5.0
 		plate.content_margin_left += 9
@@ -198,7 +198,8 @@ static func oak() -> Theme:
 	t.set_color("font_unselected_color", "TabContainer", Palette.BONE.darkened(0.12))
 	t.set_color("font_outline_color", "TabContainer", Color(0.05, 0.03, 0.02, 0.92))
 	t.set_constant("outline_size", "TabContainer", 7)
-	t.set_stylebox("panel", "PanelContainer", TalkFrame.talk(34.0, 28.0))
+	var frame := Art.frame("window", 24.0, 32.0)  # the same frame as the bag and the quests
+	t.set_stylebox("panel", "PanelContainer", frame if frame != null else TalkFrame.talk(34.0, 28.0))
 	_oak = t
 	return t
 
@@ -214,10 +215,10 @@ static func talk() -> Theme:
 	var t := Theme.new()
 	var iron := Color(0.44, 0.45, 0.48)
 	var board := Color(0.17, 0.115, 0.08)
-	_named_button(t, ["PrimaryButton", iron, board.lightened(0.06), iron, "plank"])
-	_named_button(t, ["SecondaryButton", iron, board, iron, "walnut"])
+	_named_button(t, ["PrimaryButton", iron, board.lightened(0.06), iron, "tree_main"])
+	_named_button(t, ["SecondaryButton", iron, board, iron, "tree"])
 	for kind in ["PrimaryButton", "SecondaryButton"]:
-		t.set_color("font_outline_color", kind, Color(0.07, 0.035, 0.015, 0.92))
+		t.set_color("font_outline_color", kind, Color(0.05, 0.02, 0.04, 0.92))
 		t.set_constant("outline_size", kind, 6)
 	t.set_color("font_color", "PrimaryButton", Color(1.0, 0.93, 0.76))
 	_talk = t

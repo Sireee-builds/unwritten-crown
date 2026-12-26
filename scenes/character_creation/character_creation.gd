@@ -10,6 +10,13 @@ extends Control
 const STEPS := ["Hero", "Traits", "Begin"]
 const PANEL_WIDTH := 708.0  # from the panel's left edge to the screen's right
 const CARD_FONT_SIZE := 15
+const VALUE_WORDS := {
+	"hp": "how much you can take. At 0 you fall.",
+	"mp": "every spell costs some. It comes back over time.",
+	"magic": "the higher it is, the harder your spells hit.",
+	"defence": "makes every hit you take weaker.",
+	"ward": "makes enemy spells weaker, on top of Defence.",
+}
 const FINGER_FONT := 1.3  # on a phone the letters are this much larger
 
 var step := 0
@@ -154,14 +161,19 @@ func _build_showcase() -> void:
 	add_child(shade)
 
 	var title := UIBuild.label("Create Your Character", &"HeadingLabel")
-	title.position = Vector2(48, 22)
+	title.add_theme_font_size_override("font_size", 34)
+	title.size = Vector2(520, 44)
+	title.position = Vector2(-260, 26)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	title.add_theme_constant_override("outline_size", 8)
-	add_child(title)
 
 	_stage = Control.new()
 	_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_stage)
+	_glow(Vector2(0, 320), Vector2(620, 640), Color(0.55, 0.42, 0.75, 0.30))  # moonlight behind the hero
+	_glow(Vector2(0, 520), Vector2(420, 120), Color(0.95, 0.72, 0.38, 0.34))  # and candlelight at their feet
+	_stage.add_child(title)
 	_shadow(Vector2(0, 516), Vector2(270, 46))
 	_figure = HeroPortrait.new()
 	_figure.position = Vector2(0, 522)
@@ -171,14 +183,16 @@ func _build_showcase() -> void:
 	_name_edit.placeholder_text = "Name your hero"
 	_name_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_name_edit.max_length = CharacterFactory.NAME_MAX
-	_name_edit.position = Vector2(-115, 572)
-	_name_edit.size = Vector2(230, 40)
+	_name_edit.position = Vector2(-150, 556)
+	_name_edit.size = Vector2(300, 46)
+	_name_edit.add_theme_font_override("font", UITheme.FONT_HEADING)
+	_name_edit.add_theme_font_size_override("font_size", 20)
 	_name_edit.text_changed.connect(_on_name_changed)
 	_name_edit.text_submitted.connect(func(_t): _on_next())
 	_stage.add_child(_name_edit)
 	PhonePage.lend_keyboard(_name_edit)
 	_class_plate = _outlined_label("", Palette.GOLD, 16)
-	_class_plate.position = Vector2(-115, 620)
+	_class_plate.position = Vector2(-115, 606)
 	_class_plate.size = Vector2(230, 24)
 	_class_plate.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stage.add_child(_class_plate)
@@ -190,10 +204,15 @@ func _build_showcase() -> void:
 		b.toggle_mode = true
 		b.button_group = group
 		b.button_pressed = who == hero
-		b.position = Vector2(-115 + i * 120, 652)
-		b.size = Vector2(110, 38)
+		b.position = Vector2(-154 + i * 158, 640)
+		b.size = Vector2(150, 44)
 		b.add_theme_font_override("font", UITheme.FONT_HEADING)
-		_style_card(b)
+		b.theme = UITheme.oak()
+		b.add_theme_font_size_override("font_size", 18)
+		b.theme_type_variation = &"SecondaryButton"
+		for state in ["pressed", "hover_pressed"]:
+			b.add_theme_stylebox_override(state, PlateBox.create("tree_main", ButtonBox.create(Palette.GOLD, Palette.OBSIDIAN, Palette.EMBER)))
+		b.add_theme_color_override("font_pressed_color", Color(1.0, 0.9, 0.66))
 		AudioManager.wire_button(b)
 		b.pressed.connect(_choose_hero.bind(who))
 		_stage.add_child(b)
@@ -207,6 +226,14 @@ func _place_stage() -> void:
 	var gap := size.x - PANEL_WIDTH
 	_stage.position.x = roundf(gap / 2.0)
 	_figure.scale = Vector2.ONE * clampf(gap / 540.0, 0.9, 1.06)
+
+
+func _glow(at: Vector2, size: Vector2, color: Color) -> void:
+	_shadow(at, size)
+	var spot: TextureRect = _stage.get_child(-1)
+	var g := Gradient.new()
+	g.colors = PackedColorArray([color, Color(color, 0.0)])
+	(spot.texture as GradientTexture2D).gradient = g
 
 
 func _outlined_label(text: String, color: Color, size: int) -> Label:
@@ -227,7 +254,7 @@ func _build_panel() -> void:
 	panel.offset_right = -28
 	panel.offset_top = 8 if InputManager.touch else 24
 	panel.offset_bottom = -8 if InputManager.touch else -24
-	var frame := Art.frame("panel", 24.0, 22.0)
+	var frame := Art.frame("window", 24.0, 28.0)
 	if frame != null:
 		panel.add_theme_stylebox_override("panel", frame)
 	else:
@@ -235,6 +262,7 @@ func _build_panel() -> void:
 		style.shadow_color = Color(0, 0, 0, 0.55)
 		style.shadow_size = 16
 		panel.add_theme_stylebox_override("panel", style)
+	panel.theme = UITheme.oak()
 	add_child(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6 if InputManager.touch else 12)
@@ -249,11 +277,11 @@ func _build_panel() -> void:
 		b.focus_mode = Control.FOCUS_NONE
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_override("font", UITheme.FONT_HEADING)
-		b.add_theme_font_size_override("font_size", _fs(16))
+		b.add_theme_font_size_override("font_size", _fs(17))
+		b.custom_minimum_size.y = 44
 		b.pressed.connect(_on_step_tab.bind(i))
 		steps.add_child(b)
 		_step_buttons.append(b)
-	box.add_child(HSeparator.new())
 
 	var pages := Control.new()
 	pages.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -265,7 +293,6 @@ func _build_panel() -> void:
 		pages.add_child(page)
 		_pages.append(page)
 
-	box.add_child(HSeparator.new())
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 12)
 	box.add_child(footer)
@@ -287,7 +314,7 @@ func _build_panel() -> void:
 # --- step 1: hero ------------------------------------------------------------
 func _build_hero() -> Control:
 	_card = VBoxContainer.new()
-	_card.add_theme_constant_override("separation", 10)
+	_card.add_theme_constant_override("separation", 7)
 	return _card
 
 
@@ -302,7 +329,7 @@ func _show_card() -> void:
 	var c := GameData.get_class_data(class_id)
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 16)
-	head.add_child(_icon(_emblem(class_id), 60 if InputManager.touch else 72))
+	head.add_child(_icon(_emblem(class_id), 60 if InputManager.touch else 58))
 	var titles := VBoxContainer.new()
 	titles.add_theme_constant_override("separation", 2)
 	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -311,20 +338,91 @@ func _show_card() -> void:
 	titles.add_child(_card_label("Magic answers your bare hands." if InputManager.touch else "Magic answers your bare hands. Nobody ever taught you why.", &"MutedLabel", true))
 	head.add_child(titles)
 	_card.add_child(head)
+	_card.add_child(_values(c.attributes))
 	_card.add_child(_card_label("Your first spells", &"GoldLabel"))
 	for a in c.abilities:
 		_card.add_child(_spell_row(a))
+	if InputManager.touch:
+		return
+	_card.add_child(_card_label("At level 10 you choose your path", &"GoldLabel"))
+	var ways := HBoxContainer.new()
+	ways.add_theme_constant_override("separation", 12)
+	_card.add_child(ways)
+	ways.add_child(_way("archmage", "Archmage", "Stars, lightning and light. Strikes many at once."))
+	ways.add_child(_way("necromancer", "Necromancer", "Bones, curses and stolen life. The dead fight at your side."))
+
+
+## The numbers of the first day, each with its sign.
+func _values(all: Dictionary) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	for v: Array in [["hp", "Health", all.hp], ["mp", "Mana", all.mp], ["magic", "Magic", all.magic_attack], ["defence", "Defence", all.defense], ["ward", "Ward", all.magic_defense]]:
+		var cell := PanelContainer.new()
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell.add_theme_stylebox_override("panel", _box(Color(0, 0, 0, 0.3), Color(Palette.GOLD, 0.28), 1, 4, 6.0))
+		var line := HBoxContainer.new()
+		line.alignment = BoxContainer.ALIGNMENT_CENTER
+		line.add_theme_constant_override("separation", 7)
+		line.add_child(UIBuild.icon("icons/" + v[0], 24))
+		if not InputManager.touch:  # the larger letters leave room for the sign and the number only
+			line.add_child(_card_label(v[1], &"MutedLabel"))
+		line.add_child(_card_label(str(int(v[2])), &"GoldLabel"))
+		cell.add_child(line)
+		_explain(cell, "%s: %s" % [v[1], VALUE_WORDS[v[0]]])
+		row.add_child(cell)
+	return row
+
+
+## What a number is good for: beside the mouse, or for a finger in the line at the page's foot.
+func _explain(cell: PanelContainer, words: String) -> void:
+	cell.tooltip_text = words
+	cell.mouse_filter = Control.MOUSE_FILTER_STOP
+	cell.mouse_default_cursor_shape = Control.CURSOR_HELP
+	var plain := cell.get_theme_stylebox("panel")
+	var lit := _box(Color(Palette.GOLD, 0.12), Palette.GOLD, 1, 4, 6.0)
+	cell.mouse_entered.connect(func() -> void: cell.add_theme_stylebox_override("panel", lit))
+	cell.mouse_exited.connect(func() -> void: cell.add_theme_stylebox_override("panel", plain))
+	cell.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.pressed:
+			_status.text = words
+			_status.add_theme_font_size_override("font_size", 15)
+			_status.add_theme_color_override("font_color", Palette.BONE))
+
+
+## One of the two paths, with the clothes that belong to it.
+func _way(art: String, title: String, words: String) -> Control:
+	var panel := PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.add_theme_stylebox_override("panel", _box(Color(0, 0, 0, 0.3), Color(Palette.ASHEN, 0.45), 1, 4, 6.0))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	panel.add_child(row)
+	var figure := AtlasTexture.new()
+	figure.atlas = load("res://assets/ui/creation/%s_%s.png" % [art, hero])
+	figure.region = Rect2(12, 4, 56, 100)
+	var picture := _icon(figure, 58)
+	picture.custom_minimum_size.y = 84
+	row.add_child(picture)
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(col)
+	col.add_child(_card_label(title, &"GoldLabel"))
+	var what := _card_label(words, &"MutedLabel", true)
+	what.add_theme_font_size_override("font_size", 14)
+	col.add_child(what)
+	return panel
 
 
 ## One spell: its picture, its name and price, and what it does.
 func _spell_row(a: Dictionary) -> Control:
 	var panel := PanelContainer.new()
 	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	panel.add_theme_stylebox_override("panel", _box(Color(0, 0, 0, 0.28), Color(Palette.ASHEN, 0.45), 1, 4, 8.0 if InputManager.touch else 14.0))
+	panel.add_theme_stylebox_override("panel", _box(Color(0, 0, 0, 0.28), Color(Palette.ASHEN, 0.45), 1, 4, 8.0 if InputManager.touch else 6.0))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 18)
 	panel.add_child(row)
-	row.add_child(_icon(Art.skill_icon(a.id), 76))
+	row.add_child(_icon(Art.skill_icon(a.id), 76 if InputManager.touch else 44))
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 4)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -334,7 +432,7 @@ func _spell_row(a: Dictionary) -> Control:
 	col.add_child(top)
 	var name := _card_label(a.name)
 	name.add_theme_font_override("font", UITheme.FONT_HEADING)
-	name.add_theme_font_size_override("font_size", _fs(20))
+	name.add_theme_font_size_override("font_size", _fs(18))
 	name.add_theme_color_override("font_color", Palette.GOLD.lightened(0.18))
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(name)
@@ -521,10 +619,10 @@ func _show_step(i: int) -> void:
 			btn.add_theme_color_override(state, color)
 		btn.disabled = b > _furthest_step()
 		btn.add_theme_color_override("font_disabled_color", Palette.DISABLED_TEXT)
-		var tab := _box(Color(0.20, 0.17, 0.13, 0.95) if b == i else Color(0, 0, 0, 0.0), Palette.GOLD if b == i else Color(Palette.ASHEN, 0.45), 0, 4, 6.0)
-		tab.border_width_bottom = 3 if b == i else 1
+		var plate := PlateBox.create("tree_main" if b == i else "tree", ButtonBox.create(Palette.GOLD, Palette.OBSIDIAN, Palette.EMBER),
+			Color.WHITE if b <= _furthest_step() or b == i else Color(0.6, 0.6, 0.64))
 		for state in ["normal", "hover", "pressed", "disabled"]:
-			btn.add_theme_stylebox_override(state, tab)
+			btn.add_theme_stylebox_override(state, plate)
 	_back.text = "Main Menu" if i == 0 else "Back"
 	_next.text = "Begin Your Story" if i == STEPS.size() - 1 else "Next"
 	_status.text = ""
@@ -617,6 +715,7 @@ func _choose_hero(who: String) -> void:
 	hero = who
 	_hero_buttons[who].button_pressed = true
 	appearance = GameData.hero_look(who)
+	_show_card()
 	_refresh_preview()
 
 

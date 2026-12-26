@@ -287,7 +287,7 @@ func _paint(tex: Texture2D) -> void:
 	_painting.texture = tex
 	_painting.visible = tex != null
 	_story.custom_minimum_size = Vector2(800, 440) if tex == null else Vector2(960, 236)
-	_story.add_theme_stylebox_override("panel", TalkFrame.talk(64, 40) if tex == null else TalkFrame.talk(48, 20))
+	_story.add_theme_stylebox_override("panel", Art.frame("window", 24.0, 64.0, 44.0) if tex == null else Art.frame("window", 24.0, 48.0, 24.0))
 	_story_head.add_theme_font_size_override("font_size", 34 if tex == null else 28)
 	_story_words.add_theme_font_size_override("font_size", 20 if tex == null else 18)
 	_story_words.custom_minimum_size.x = 0 if tex == null else 840

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bn52scjeuhpup"
-path="res://.godot/imported/slider_track.png-4028017550f9c0fe44be5a5e59a2b02a.ctex"
+uid="uid://dcaq5l1baa1hq"
+path="res://.godot/imported/necromancer_girl.png-d94bd27afeafdb0fabe0b436b8d61984.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/codex/menu_ui/slider_track.png"
-dest_files=["res://.godot/imported/slider_track.png-4028017550f9c0fe44be5a5e59a2b02a.ctex"]
+source_file="res://assets/ui/creation/necromancer_girl.png"
+dest_files=["res://.godot/imported/necromancer_girl.png-d94bd27afeafdb0fabe0b436b8d61984.ctex"]
 
 [params]
 

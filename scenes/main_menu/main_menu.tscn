@@ -34,7 +34,7 @@ grow_vertical = 2
 alignment = 1
 
 [node name="Logo" type="TextureRect" parent="Column"]
-custom_minimum_size = Vector2(330, 200)
+custom_minimum_size = Vector2(470, 268)
 layout_mode = 2
 size_flags_horizontal = 4
 texture_filter = 4
@@ -47,19 +47,19 @@ custom_minimum_size = Vector2(640, 0)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_type_variation = &"TaglineLabel"
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 text = "No bloodline defines you. No throne awaits you. Your legacy is yours to write."
 horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="Gap" type="Control" parent="Column"]
-custom_minimum_size = Vector2(0, 6)
+custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
 
 [node name="Buttons" type="VBoxContainer" parent="Column"]
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_constants/separation = 6
+theme_override_constants/separation = 10
 
 [node name="NewGame" type="Button" parent="Column/Buttons"]
 unique_name_in_owner = true
