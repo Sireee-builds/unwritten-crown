@@ -30,6 +30,8 @@ GUESTS = re.compile(r"assets/(kingdom_folk/(faces/)?(%s)(_parts)?|environments/k
     {name for who in json.load(open(os.path.join(HERE, "data", "npcs", "guests.json")))["guests"]
      for name in (who, json.load(open(os.path.join(HERE, "data", "npcs", "kingdom.json")))["npcs"][who]["look"])})))
 KINGDOM = re.compile(r"assets/(environments/kingdom|kingdom_folk)/")
+# the people of Ashbrook, drawn like those of the city, come with the world
+VILLAGE = {"assets/kingdom_folk/%s.png" % who["look"] for who in json.load(open(os.path.join(HERE, "data", "npcs", "npcs.json")))["npcs"].values() if "look" in who}
 FOES = re.compile(r"assets/foes/")
 WORLD_PART = 8 * 1024 * 1024  # each is unpacked by itself, so a lost one is cheap to fetch again
 
@@ -84,6 +86,12 @@ def rooms(script):
         | {"assets/codex/interiors/%s.png" % n for n in re.findall(r'"picture": "(\w+)"', text)}
 
 
+def festivals(place):
+    """The pictures for the festivals of "greenfield" or "kingdom"."""
+    return {"assets/environments/festivals/%s.png" % n for f in json.load(open(os.path.join(HERE, "data", "festivals.json")))["festivals"] if f["place"] == place
+            for n in [p[0] for p in f["pieces"]] + ["dance_" + c[0] for c in f["couples"]] + ["dance_solo_" + s[1] for s in f["solos"]]}
+
+
 def split(data):
     """Five packs: all that is small or needed before the world, the rest, the clothes of grown heroes, the kingdom, and its monsters."""
     menu = set(json.load(open(os.path.join(HERE, "data", "loading.json")))["menu"])
@@ -91,13 +99,14 @@ def split(data):
     city, village = rooms("city_rooms.gd"), rooms("interiors.gd")
     lost = (city | village) - {f[0].replace("res://", "")[:-7] for f in files}
     assert len(city) > 50 and not lost, "left out by exclude_filter in export_presets.cfg: %s" % sorted(lost)
+    city |= festivals("kingdom") - festivals("greenfield")
     first, grown, kingdom, foes = set(), set(), set(), set()
     for path, body, _ in files:
         if path.endswith(".import") and path[:-7].replace("res://", "") in {m[6:] for m in menu}:
             first |= set(re.findall(r"res://(\.godot/imported/[^\"\]]+)", body.decode()))
         elif path.endswith(".import") and (GROWN.match(path.replace("res://", "")) or GUESTS.match(path.replace("res://", ""))):
             grown |= set(re.findall(r"res://(\.godot/imported/[^\"\]]+)", body.decode()))
-        elif path.endswith(".import") and (KINGDOM.match(path.replace("res://", "")) or path.replace("res://", "")[:-7] in city - village):
+        elif path.endswith(".import") and ((KINGDOM.match(path.replace("res://", "")) and path.replace("res://", "")[:-7] not in VILLAGE) or path.replace("res://", "")[:-7] in city - village):
             kingdom |= set(re.findall(r"res://(\.godot/imported/[^\"\]]+)", body.decode()))
         elif path.endswith(".import") and FOES.match(path.replace("res://", "")):
             foes |= set(re.findall(r"res://(\.godot/imported/[^\"\]]+)", body.decode()))
@@ -110,6 +119,8 @@ def split(data):
         late = name.endswith(".dat") or (name.startswith(".godot/imported/") and name not in first)
         (five if name in foes else four if name in kingdom or (late and KINGDOM.match(name)) or name == "data/maps/kingdom.json" else three if name in grown else two if late else one).append(f)
     assert len(first) > 80 and len(two) > 300 and len(three) >= 12 and len(four) > 300 and len(five) > 80, (len(first), len(two), len(three), len(four), len(five))
+    here = "".join(f[0] for f in two)
+    assert VILLAGE and all("/%s-" % os.path.basename(p) in here for p in VILLAGE | festivals("greenfield")), "Ashbrook would open without its people"
     return tuple(write_pck(lot, head) for lot in (one, two, three, four, five))
 
 

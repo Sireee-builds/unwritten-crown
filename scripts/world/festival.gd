@@ -12,8 +12,6 @@ const UNSEEN := 640.0  # so far from the hero it is put up and taken down
 const FLAMES := 16  # pictures of the bonfire
 const STAY_AWAY := ["guard", "rounds", "follow", "walk", "still", "night"]  # those of Valedorn who have work to do (kingdom_days.json)
 
-static var open := false  # until all of it is finished: nothing shows in the game, not even the achievements
-
 var world: Node
 var spec: Dictionary
 var middle := Vector2.ZERO
@@ -32,34 +30,35 @@ static func all() -> Array:
 	return GameData.load_json(DATA).festivals
 
 
-## The festival held on this day in "greenfield" or in "kingdom", or {}.
-static func of_day(place: String, day: int) -> Dictionary:
+## When a place has its festivals: {first, every, lasts, order}. On the test link there is one
+## every other day, to see them all soon.
+static func plan(place: String) -> Dictionary:
 	var book := GameData.load_json(DATA)
-	var plan: Dictionary = book.calendar[place]
-	var since := day - int(plan.first)
-	if since < 0 or since % int(plan.every) >= int(book.lasts):
-		return {}
-	var which: String = plan.order[since / int(plan.every) % plan.order.size()]
-	return all().filter(func(f: Dictionary) -> bool: return f.id == which)[0]
+	var out: Dictionary = {"lasts": book.lasts}.merged(book.calendar[place])
+	return out.merged({"first": 1, "every": 2, "lasts": 1}, true) if TestHero.on() else out
 
 
-## The same, while festivals are open.
+## The festival held on this day in "greenfield" or in "kingdom", or {}.
 static func on(place: String, day := TimeManager.day) -> Dictionary:
-	return of_day(place, day) if open else {}
+	var when := plan(place)
+	var since := day - int(when.first)
+	if since < 0 or since % int(when.every) >= int(when.lasts):
+		return {}
+	var which: String = when.order[since / int(when.every) % when.order.size()]
+	return all().filter(func(f: Dictionary) -> bool: return f.id == which)[0]
 
 
 ## What the character window tells of a place: {name, on, words, part (0 to 1 of the wait, or of the festival)}.
 static func timer(place: String) -> Dictionary:
-	var book := GameData.load_json(DATA)
 	var today := TimeManager.day
-	var now := of_day(place, today)
+	var now := on(place, today)
 	var day := today
-	while of_day(place, day).is_empty() == now.is_empty():  # when it changes: it begins, or is over
+	while on(place, day).is_empty() == now.is_empty():  # when it changes: it begins, or is over
 		day += 1
 	var left := (day - today) * TimeManager.MINUTES_PER_DAY - TimeManager.minute_of_day
-	var plan: Dictionary = book.calendar[place]
-	var whole := int(book.lasts) if not now.is_empty() else mini(day - 1, int(plan.every) - int(book.lasts))
-	return {"name": (of_day(place, day) if now.is_empty() else now).name, "on": not now.is_empty(), "part": clampf(1.0 - left / float(whole * TimeManager.MINUTES_PER_DAY), 0.0, 1.0),
+	var when := plan(place)
+	var whole := int(when.lasts) if not now.is_empty() else mini(day - 1, int(when.every) - int(when.lasts))
+	return {"name": (on(place, day) if now.is_empty() else now).name, "on": not now.is_empty(), "part": clampf(1.0 - left / float(whole * TimeManager.MINUTES_PER_DAY), 0.0, 1.0),
 		"words": ("Begins in %s" if now.is_empty() else "Now! It lasts another %s") % _span(left)}
 
 
@@ -88,8 +87,6 @@ static func dress(w: Node, id: String) -> Festival:
 ## Asked a few times a second: puts up what today brings and takes down what is over, where
 ## the hero does not see it happen. Tells what is coming.
 static func look(w: Node, first := false) -> void:
-	if not open:
-		return
 	var today := on(w.map_id())
 	var up: Festival = w.festival
 	if (up.spec.id if up != null else "") != today.get("id", ""):

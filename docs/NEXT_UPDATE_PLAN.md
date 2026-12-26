@@ -81,11 +81,35 @@ The village and the city do not share a calendar: each has its own festivals, on
 
 **Nobody pops up.** At noon everybody walks to the square from where they are, on their own, and stands around it. A couple walks to its place, they face each other, take hands and only then begin to dance. Between two dances they let go and rest. At night they walk home. Whoever comes from far away walks into the picture from outside. Hale, whose farm lies outside the wall, sleeps at the forge as long as the festival lasts. No visitors and no trader come to Ashbrook then.
 
-**Achievements.** One for each of the six festivals (300 gold), and one for all six (1,500 gold). Hidden together with everything else until `Festival.open` is true.
+**Achievements.** One for each of the six festivals (450 gold), and one for all six (2,300 gold).
 
 **PixelLab.** The 80 credits approved for the dances are spent: six couples taking hands (6), their 18 dances (36), three dances each for the four who dance alone (24), and the fast dance of Crown Night drawn a second time, because the first had flames painted over the people (14). From the 46 credits approved before: 39 spent, the last 2 for the new bonfire, whose flames now rise out of the logs.
 
-**Still to come:** the contests, the stall, the fight with the straw king (the Cursed Scarecrow's moves), the two songs in turns (`docs/samples/music/`), and Codex's pictures.
+**On the test link** there is a festival every other day, for one day, in both places, so that all six can be seen within a week of the game.
+
+**Still to come:** the contests (below, a proposal), the stall, the fight with the Straw King, the two songs in turns (`docs/samples/music/`), and Codex's pictures.
+
+### The contests (proposal, not approved yet)
+
+One contest for each festival, each played in another way, each about a minute long.
+
+| Festival | Contest | What you do | Gold medal | Prize |
+|---|---|---|---|---|
+| The Flower Dance | Blossom Hunt | Fresh blossoms lie all over the village. Gather as many as you can and bring them to the maypole before the time is up. | 12 blossoms in 90 seconds | Flower Wreath |
+| The Harvest Feast | The Straw King | After dark he climbs down from his pole. Fight him on the square while the villagers step back to the edge. He is as strong as you are. | beat him without falling | Straw Crown |
+| The Blossom Ball | The Ball Dance | Arrows come in time with the music. Step the right way at the right moment. | 18 of 20 steps | Silver Mask |
+| Crown Night | Fireworks | Rockets climb into the sky. Press when one is inside the ring, and it bursts. | 9 of 10 rockets | Sun Brooch |
+| The Apple Fair | Apple Bobbing | Apples bob up and sink again. Grab the red ones, leave the green ones: they cost you time. | 10 red apples in 45 seconds | Golden Apple |
+| The Night of Lanterns | Light the Lanterns | Eight dark lanterns stand around the square. Light them all with one candle before it burns down. The wind blows, so do not dawdle. | all 8 before a third of the candle is left | Star Lantern |
+
+- **Where:** somebody on the square who is not dancing runs it. Walk up, press E, read the rules on one page, start. It is open whenever they dance, from noon until half past eleven at night. The Straw King comes only after dark.
+- **How often:** as often as one likes. Gold is paid once a day for the best medal of the day. The Straw King comes once in each festival.
+- **Gold:** bronze 4, silver 7 and gold 10 times your level, so it is worth it at level 5 and at level 80.
+- **The prize:** for the first gold medal in that contest. Nothing to wear, so it never takes the place of better gear: it stands in the collection book and gives a small bonus for good.
+- **On a phone:** walking and one button, or four large arrows for the dance. Nothing needs a keyboard.
+- **Leaving:** Escape or the X ends it at any time. Nothing is lost.
+- **Credits:** none. People, square, sounds and songs are there already. The Straw King uses the moves of the Cursed Scarecrow, larger.
+- **Codex:** the prizes and the food are in `CODEX_ASSETS_PROMPT_9.md` already. Until they come, pictures that are there already stand in.
 
 ## 7. The villagers of Ashbrook in the look of the city
 

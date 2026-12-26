@@ -23,7 +23,7 @@ func groups() -> Array:
 
 
 func all() -> Array:
-	return GameData.load_json(PATH).get("achievements", []).filter(func(a: Dictionary) -> bool: return Festival.open or not str(a.id).begins_with("fest_"))
+	return GameData.load_json(PATH).get("achievements", [])
 
 
 func in_group(group: String) -> Array:

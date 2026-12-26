@@ -106,7 +106,6 @@ func world_character(scene: Node) -> void:
 func before_world_k_character() -> void:
 	before_world_character()
 	_kingdom_story(36, ["k10_the_kings_harvest"], [])
-	Festival.open = true
 	TimeManager.day = 37
 
 

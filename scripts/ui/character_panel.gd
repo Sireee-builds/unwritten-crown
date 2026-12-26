@@ -178,8 +178,7 @@ func _build_character() -> void:
 	right.add_child(_stat("attack", "Critical", "%d%%" % roundi((float(a.crit_rate) + Progression.modifier("crit_bonus")) * 100)))
 	right.add_child(_stat("exp", "Crit hit", "%d%%" % roundi((float(a.crit_damage) + Progression.modifier("crit_damage_bonus")) * 100)))
 
-	if Festival.open:
-		_festivals(columns)
+	_festivals(columns)
 
 	var all := Looks.wardrobe()
 	var more := all.any(func(l): return not Looks.unlocked(l))

@@ -754,7 +754,7 @@
    "name": "Eight Ribbons",
    "text": "Be on the square in Ashbrook at the Flower Dance, while they dance",
    "gold": 450,
-   "icon": "herb",
+   "icon": "item:medicinal_herb",
    "need": 1,
    "count": "fest:flower"
   },
@@ -774,7 +774,7 @@
    "name": "May I Have This Dance",
    "text": "Be on the square in Valedorn at the Blossom Ball, while they dance",
    "gold": 450,
-   "icon": "herb",
+   "icon": "item:swamp_flower",
    "need": 1,
    "count": "fest:ball"
   },

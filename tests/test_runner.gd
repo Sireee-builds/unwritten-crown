@@ -2737,14 +2737,13 @@ func _test_achievements() -> void:
 	var began := {"greenfield": [], "kingdom": []}
 	for place: String in began:
 		for day in range(1, 160):
-			var f := Festival.of_day(place, day)
-			if not f.is_empty() and (began[place].is_empty() or Festival.of_day(place, day - 1).is_empty()):
+			var f := Festival.on(place, day)
+			if not f.is_empty() and (began[place].is_empty() or Festival.on(place, day - 1).is_empty()):
 				began[place].append([f.id, day])
 			if f.get("place", place) != place:
 				began[place].append("elsewhere")
 	check(began.greenfield == [["flower", 20], ["harvest", 80], ["flower", 140]] and began.kingdom.slice(0, 5) == [["ball", 35], ["crown", 65], ["apple", 95], ["lantern", 125], ["ball", 155]], "Ashbrook has two festivals and Valedorn four, each on its own calendar %s" % [began])
-	check(["greenfield", "kingdom"].all(func(place: String) -> bool: return range(1, 160).filter(func(d: int) -> bool: return Festival.of_day(place, d).get("id", "") in ["flower", "ball"]).size() >= 7 and range(1, 60).filter(func(d: int) -> bool: return not Festival.of_day(place, d).is_empty()).size() == 7), "each lasts a week")
-	Festival.open = true
+	check(["greenfield", "kingdom"].all(func(place: String) -> bool: return range(1, 160).filter(func(d: int) -> bool: return Festival.on(place, d).get("id", "") in ["flower", "ball"]).size() >= 7 and range(1, 60).filter(func(d: int) -> bool: return not Festival.on(place, d).is_empty()).size() == 7), "each lasts a week")
 	TimeManager.from_dict({"day": 8, "minute": 12 * 60})
 	var timer := Festival.timer("greenfield")
 	check(timer.name == "The Flower Dance" and not timer.on and timer.words == "Begins in 11 days 12 hours", "the timer tells how long it is until the next one: %s" % [timer])
@@ -2754,10 +2753,9 @@ func _test_achievements() -> void:
 	TimeManager.from_dict({"day": 87, "minute": 0})
 	check(Festival.timer("greenfield").name == "The Flower Dance" and Festival.timer("greenfield").part < 0.01, "after the last one the first comes again")
 	TimeManager.from_dict({"day": 1, "minute": 480})
-	Festival.open = false
 	check(Festival.all().all(func(f: Dictionary) -> bool: return f.pieces.all(func(piece: Array) -> bool: return ResourceLoader.exists(Festival.ART % piece[0]))), "everything on their squares has a picture")
 	var theirs := GameData.load_json(AchievementManager.PATH).achievements.filter(func(a: Dictionary) -> bool: return str(a.id).begins_with("fest_")) as Array
-	check(theirs.size() == 7 and list.any(func(a: Dictionary) -> bool: return a.id == "fest_all") == Festival.open, "seven achievements for them, shown once the festivals are open")
+	check(theirs.size() == 7 and list.any(func(a: Dictionary) -> bool: return a.id == "fest_all") , "seven achievements for them")
 	# somebody who has played before
 	GameManager.character.erase("deeds")
 	QuestManager._states[&"q002_first_blood"] = QuestManager.State.COMPLETED
@@ -3038,11 +3036,12 @@ func _test_guests() -> void:
 	var out := {}
 	for day in range(1, 60):
 		var who := Visitors.of_day(day)
-		if who.size() < 2 or who.size() > 3:
+		var feast := not Festival.on("greenfield", day).is_empty() or not Festival.on("kingdom", day).is_empty()
+		if who.size() < 2 and not feast or who.size() > (0 if feast else 3):
 			out["wrong"] = who
 		for id: String in who:
 			out[id] = true
-	check(out.size() == Visitors.POOL.size(), "two or three a day, and in time all of them")
+	check(out.size() == Visitors.POOL.size(), "two or three a day, none during a festival, and in time all of them")
 	# a day with everybody
 	Visitors.enabled = true
 	TradeWagon.enabled = true
@@ -4844,7 +4843,6 @@ func _signs_free(map: WorldMap, world: Node) -> bool:
 func _test_feast(place: String) -> void:
 	var city := place == "kingdom"
 	print("The festival in %s" % ("Valedorn" if city else "Ashbrook"))
-	Festival.open = true
 	if city:
 		TimeManager.from_dict({"day": 34, "minute": 11 * 60 + 40})
 		get_tree().change_scene_to_file("res://scenes/maps/kingdom/kingdom.tscn")
@@ -4929,7 +4927,6 @@ func _test_feast(place: String) -> void:
 	check(world.festival == null and world.is_walkable(Vector2(feast_spot(place))), "after a week the square is empty again")
 	if not city:
 		check(_person(world, "farmer").door == world.door_of("farmhouse", Vector2(3040, 2054)), "and Hale lives on his farm")
-	Festival.open = false
 
 
 func feast_spot(place: String) -> Vector2:

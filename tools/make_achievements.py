@@ -80,8 +80,8 @@ add("world", "castle", "Who Let You In?", "See every room of the royal castle", 
 add("world", "kingdom", "The Map Is Finished", "Visit all %d places in the kingdom" % len(king), 2500, "kit/markers/goal", len(king), of=king)
 add("world", "renown", "They Name Children after You", "Be called \"Hero of Valedorn\"", 2500, "kingdom/rep_5_hero", 4, fact="renown")
 
-for name, title, where, icon in (("flower", "Eight Ribbons", "in Ashbrook at the Flower Dance", "herb"), ("harvest", "Long Live the Straw King", "in Ashbrook at the Harvest Feast", "kit/icons/gold"),
-                                ("ball", "May I Have This Dance", "in Valedorn at the Blossom Ball", "herb"), ("crown", "Fire on the Square", "in Valedorn on Crown Night", "kit/icons/night"),
+for name, title, where, icon in (("flower", "Eight Ribbons", "in Ashbrook at the Flower Dance", "medicinal_herb"), ("harvest", "Long Live the Straw King", "in Ashbrook at the Harvest Feast", "kit/icons/gold"),
+                                ("ball", "May I Have This Dance", "in Valedorn at the Blossom Ball", "swamp_flower"), ("crown", "Fire on the Square", "in Valedorn on Crown Night", "kit/icons/night"),
                                 ("apple", "Hands Behind Your Back", "in Valedorn at the Apple Fair", "kit/icons/gold"), ("lantern", "A Light for the Long Snow", "in Valedorn on the Night of Lanterns", "kit/icons/night")):
     add("world", "fest_" + name, title, "Be on the square %s, while they dance" % where, 300, icon, count="fest:" + name)
 add("world", "fest_all", "Once Around the Sun", "Be there for all six festivals", 1500, "kit/markers/goal", 6, of=["fest:" + f["id"] for f in load("festivals.json")["festivals"]])
