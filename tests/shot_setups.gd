@@ -3280,3 +3280,122 @@ func before_world_k_saved() -> void:
 func world_k_saved(scene: Node) -> void:
 	scene.hud._news.clear()
 	scene.hud.show_saved()
+
+
+## In front of one of the travel portals.
+func _at_portal(scene: Node, id: String, off := Vector2(0, 60)) -> void:
+	scene.player.position = Portal.front(id) + off
+	scene.camera.position = scene.player.position + Vector2(0, -50)
+	scene.camera.reset_smoothing()
+	scene.hud.visible = false
+
+
+func before_world_p_ashbrook() -> void:
+	before_world_village()
+	EventManager.set_flag(&"portal_ashbrook")
+
+
+func world_p_ashbrook(scene: Node) -> void:
+	_at_portal(scene, "ashbrook")
+
+
+func _before_portal(id: String) -> void:
+	AchievementManager.enabled = false
+	before_world_k_name()
+	EventManager.set_flag(StringName("portal_" + id))
+
+
+func before_world_p_valedorn() -> void:
+	_before_portal("valedorn")
+
+
+func world_p_valedorn(scene: Node) -> void:
+	_at_portal(scene, "valedorn")
+
+
+func before_world_p_fields() -> void:
+	_before_portal("fields")
+
+
+func world_p_fields(scene: Node) -> void:
+	_at_portal(scene, "fields")
+
+
+func before_world_p_ironridge() -> void:
+	_before_portal("ironridge")
+
+
+func world_p_ironridge(scene: Node) -> void:
+	_at_portal(scene, "ironridge")
+
+
+func before_world_p_shadowfen() -> void:
+	_before_portal("shadowfen")
+
+
+func world_p_shadowfen(scene: Node) -> void:
+	_at_portal(scene, "shadowfen")
+
+
+func before_world_p_scorchlands() -> void:
+	_before_portal("scorchlands")
+
+
+func world_p_scorchlands(scene: Node) -> void:
+	_at_portal(scene, "scorchlands")
+
+
+func before_world_p_crownlands() -> void:
+	_before_portal("crownlands")
+
+
+func world_p_crownlands(scene: Node) -> void:
+	_at_portal(scene, "crownlands")
+
+
+func before_world_portals() -> void:
+	before_world_village()
+	for id in ["ashbrook", "valedorn", "fields", "ironridge", "crownlands"]:
+		EventManager.set_flag(StringName("portal_" + id))
+	InventoryManager.gold = 260
+
+
+## The window of the portals.
+func world_portals(scene: Node) -> void:
+	_at_portal(scene, "ashbrook", Vector2.ZERO)
+	scene.hud.visible = true
+	scene.hud.open_portal("ashbrook")
+
+
+func before_world_birds() -> void:
+	before_world_village()
+
+
+## The square with birds about, as they come and go.
+func world_birds(scene: Node) -> void:
+	scene.hud.visible = false
+	scene.hud._news.clear()
+	scene.player.position = Vector2(1830, 2050)
+	scene.camera.position = scene.player.position
+	scene.camera.reset_smoothing()
+	var birds: Birds = scene.get_node("Birds")
+	for s: Array in [["finch", 1985, 2085], ["finch", 2003, 2093], ["dove", 1700, 1960], ["dove", 1722, 1952], ["raven", 1990, 1985], ["heron", 1690, 2120]]:
+		birds.settle(s[0], {"at": Vector2(s[1], s[2]), "high": 0.0}, true)
+	birds.pass_over("swallow", 5)
+	for next: Array in [["hawk", 1.5], ["dove", 3.0], ["ember", 5.5]]:
+		scene.get_tree().create_timer(next[1]).timeout.connect(func() -> void: birds.pass_over(next[0], 4 if next[0] == "dove" else 1))
+	scene.get_tree().create_timer(5.0).timeout.connect(func() -> void:
+		scene.create_tween().tween_property(scene.player, "position", Vector2(1945, 2075), 1.2))
+
+
+func before_world_waking() -> void:
+	before_world_village()
+
+
+## The portal of Ashbrook wakes.
+func world_waking(scene: Node) -> void:
+	scene.hud.visible = false
+	scene.player.position = Portal.front("ashbrook") + Vector2(20, 95)
+	scene.camera.position = Portal.front("ashbrook")
+	scene.camera.reset_smoothing()
+	scene.create_tween().tween_property(scene.player, "position", Portal.front("ashbrook") + Vector2(0, 6), 1.6).set_delay(1.0)

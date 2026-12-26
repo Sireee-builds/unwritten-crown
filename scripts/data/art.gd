@@ -12,6 +12,7 @@ static func codex(path: String) -> Texture2D:
 
 
 static var _crests := {}
+static var _signs := {}
 
 const DRAWN := 96  # the item pictures from this size on are painted ones
 
@@ -26,6 +27,13 @@ static func item_icon(id: String) -> Texture2D:
 
 
 ## Crests of the kingdom's lands, marks of what ails one, badges of the city and the guild.
+## A sign of the map and its legend (tools/make_map_signs.py). Kept: see crest.
+static func sign(id: String) -> Texture2D:
+	if not _signs.has(id):
+		_signs[id] = load("res://assets/ui/map/%s.png" % id)
+	return _signs[id]
+
+
 static func crest(id: String) -> Texture2D:
 	if not _crests.has(id):  # kept, or it is gone before the map is painted
 		_crests[id] = load("res://assets/ui/kingdom/crest_%s.png" % id)

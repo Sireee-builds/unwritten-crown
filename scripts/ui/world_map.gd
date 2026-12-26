@@ -14,12 +14,12 @@ const UNLABELLED := ["Greenfield Forest", "Eastern Wilds", "Southern Reaches"]
 var world: Node
 var _view: Control
 var _size := Vector2.ZERO
+var _named: Array[Rect2] = []  # where the names stand
 var _where: Label
 var _quests: VBoxContainer
 # Held here: a texture dropped right after a draw call is freed and shows white.
 # Loaded when the map is first opened, for the sake of a phone's memory.
 var _painting: Texture2D
-var _icons := {}
 
 
 func _ready() -> void:
@@ -56,21 +56,21 @@ func _ready() -> void:
 	row.add_child(mat)
 	var side := VBoxContainer.new()
 	side.custom_minimum_size.x = 210
-	side.add_theme_constant_override("separation", 4)
+	side.add_theme_constant_override("separation", 2)
 	row.add_child(side)
 	side.add_child(UIBuild.label("Legend", &"GoldLabel"))
-	var there := ["player", "quest", "turnin", "goal"]  # the kingdom has none of the others yet
-	for entry in [["player", "You"], ["quest", "Quest to take"], ["turnin", "Quest to hand in"], ["goal", "Quest goal"], ["shop", "Shop"],
-			["smith", "Blacksmith"], ["boss", "A boss's lair"], ["royal", "The king's men"], ["door", "Open house"],
-			["copper", "Copper"], ["iron", "Iron"], ["wood", "Wood"], ["herb", "Herbs"], ["villager", "Villager"], ["chest", "Opened chest"]]:
-		if world.map_id() != "greenfield" and not entry[0] in there:
+	var only := ["copper", "iron", "wood", "herb", "chest", "villager"]  # these are found in Greenfield
+	for entry in [["player", "You"], ["quest", "Quest to take"], ["turnin", "Quest to hand in"], ["goal", "Quest goal"], ["portal", "Portal"], ["portal_asleep", "Sleeping portal"],
+			["shop", "Shop"], ["smith", "Blacksmith"], ["door", "Open house"], ["boss", "A boss's lair"], ["royal", "The king's men"], ["villager", "Villager"],
+			["copper", "Copper"], ["iron", "Iron"], ["wood", "Wood"], ["herb", "Herbs"], ["chest", "Opened chest"]]:
+		if world.map_id() != "greenfield" and entry[0] in only:
 			continue
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override("separation", 8)
 		var swatch := Control.new()
 		swatch.custom_minimum_size = Vector2(22, 22)
 		swatch.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		swatch.draw.connect(_marker.bind(swatch, entry[0], Vector2(11, 11)))
+		swatch.draw.connect(_marker.bind(swatch, entry[0], Vector2(11, 11), 0.0))
 		line.add_child(swatch)
 		var l := UIBuild.label(entry[1])
 		l.add_theme_font_size_override("font_size", 14)
@@ -103,6 +103,7 @@ func _draw_map() -> void:
 	_view.draw_rect(Rect2(Vector2.ZERO, _size), Color(Palette.GOLD, 0.8), false, 2.0)
 	var k: Vector2 = _size / Vector2(world.size)
 	var font: Font = UITheme.FONT_HEADING
+	_named.clear()
 	_minor_markers(k)
 	if world.map.has("names"):
 		_kingdom_names(k)
@@ -114,6 +115,8 @@ func _draw_map() -> void:
 		at.x = clampf(at.x, -40.0, _size.x - 160.0)
 		at.y = maxf(at.y, 16.0)
 		at += NUDGE.get(a.name, Vector2.ZERO)
+		var wide := font.get_string_size(a.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+		_named.append(Rect2(at.x + 100.0 - wide / 2.0, at.y - 12.0, wide, 15.0))
 		_view.draw_string_outline(font, at, a.name, HORIZONTAL_ALIGNMENT_CENTER, 200, 14, 6, Color(Palette.OBSIDIAN_DEEP, 0.95))
 		_view.draw_string(font, at, a.name, HORIZONTAL_ALIGNMENT_CENTER, 200, 14, Palette.BONE)
 	for c in get_tree().get_nodes_in_group("chests"):
@@ -137,14 +140,16 @@ func _draw_map() -> void:
 	if world.attack_at() != Vector2.INF:
 		var red: Vector2 = world.attack_at() * k
 		_view.draw_circle(red, 17.0, Color(0.86, 0.2, 0.12, 0.45))
-		_marker(_view, "boss", red)
+		_marker(_view, "attack", red)
 		_view.draw_string_outline(font, red + Vector2(-90, 32), "Under attack", HORIZONTAL_ALIGNMENT_CENTER, 180, 14, 6, Color(Palette.OBSIDIAN_DEEP, 0.95))
 		_view.draw_string(font, red + Vector2(-90, 32), "Under attack", HORIZONTAL_ALIGNMENT_CENTER, 180, 14, Color("f0866a"))
+	for p: Portal in get_tree().get_nodes_in_group("portals"):
+		_marker(_view, "portal" if Portal.is_awake(p.id) else "portal_asleep", beside_names(p.position * k, 24.0))
 	for at in world.quests.places():
 		_marker(_view, "goal", at * k)
 	for s in get_tree().get_nodes_in_group("soldiers"):
 		if s.is_alive() and s.position.x < world.size.x:
-			royal_dot(_view, s.position * k, 4.5)
+			_marker(_view, "royal", s.position * k)
 	_marker(_view, "player", world.map_position() * k)
 
 
@@ -175,6 +180,18 @@ func _kingdom_names(k: Vector2) -> void:
 				break
 		taken.append(best)
 		_word(best, p[0], 10, Palette.BONE)
+	_named = taken
+
+
+## The nearest place to `at` where a sign this large covers no name.
+func beside_names(at: Vector2, side: float) -> Vector2:
+	for far in range(0, 64, 4):
+		for turn in (16 if far > 0 else 1):
+			var to := at + Vector2.from_angle(TAU * turn / 16.0) * far
+			var box := Rect2(to - Vector2.ONE * side / 2.0, Vector2.ONE * side).grow(1.0)
+			if Rect2(Vector2.ZERO, _size).encloses(box) and not _named.any(func(r: Rect2) -> bool: return r.intersects(box)):
+				return to
+	return at
 
 
 ## Where a word goes that should have its middle at `at`, all of it on the map.
@@ -204,50 +221,11 @@ func _minor_markers(k: Vector2) -> void:
 			_marker(_view, "door" if group == "doors" else n.kind, at)
 
 
-## One legend symbol, centred on `at`.
-func _marker(c: Control, kind: String, at: Vector2) -> void:
-	match kind:
-		"wood", "herb", "copper", "iron", "door":
-			c.draw_texture_rect(_icon(kind), Rect2(at - Vector2(8, 8), Vector2(16, 16)), false)
-		"royal":
-			royal_dot(c, at, 5.0)
-		"villager":
-			c.draw_texture_rect(_icon(kind), Rect2(at - Vector2(6, 6), Vector2(12, 12)), false)
-		"player" when _icon("player") != null:
-			c.draw_set_transform(at, world.player.aim.angle() + PI / 2, Vector2.ONE)
-			c.draw_texture_rect(_icon("player"), Rect2(-10, -10, 20, 20), false)
-			c.draw_set_transform(Vector2.ZERO)
-		"quest" when _icon("quest_available") != null:
-			c.draw_texture_rect(_icon("quest_available"), Rect2(at - Vector2(11, 11), Vector2(22, 22)), false)
-		"turnin" when _icon("quest_turn_in") != null:
-			c.draw_texture_rect(_icon("quest_turn_in"), Rect2(at - Vector2(11, 11), Vector2(22, 22)), false)
-		"player":
-			var dir: Vector2 = world.player.aim
-			var tri := PackedVector2Array([at + dir * 10, at + dir.orthogonal() * 6 - dir * 5, at - dir.orthogonal() * 6 - dir * 5])
-			c.draw_colored_polygon(tri, Palette.BONE)
-			c.draw_polyline(PackedVector2Array([tri[0], tri[1], tri[2], tri[0]]), Palette.OBSIDIAN, 2.0)
-		"quest", "turnin":
-			c.draw_circle(at, 9.0, Palette.OBSIDIAN)
-			c.draw_circle(at, 7.5, Palette.GOLD)
-			c.draw_string(ThemeDB.fallback_font, at + Vector2(-6, 5), "!" if kind == "quest" else "?",
-				HORIZONTAL_ALIGNMENT_CENTER, 12, 14, Palette.OBSIDIAN)
-		_:
-			c.draw_texture_rect(_icon(kind), Rect2(at - Vector2(11, 11), Vector2(22, 22)), false)
-
-
-## One of the king's men.
-static func royal_dot(c: Control, at: Vector2, r: float) -> void:
-	c.draw_circle(at, r, Color("8e1f2b"), true, -1.0, true)
-	c.draw_circle(at, r, Palette.GOLD, false, 1.2, true)
-
-
-## A marker picture, or null for the ones only Codex draws. Cached: see _painting.
-func _icon(kind: String) -> Texture2D:
-	if not _icons.has(kind):
-		var painted := Art.codex("kit/markers/%s.png" % kind)
-		if painted == null:
-			painted = Art.codex("markers/%s.png" % kind)
-		if painted == null and ResourceLoader.exists("res://assets/ui/markers/%s.png" % kind):
-			painted = load("res://assets/ui/markers/%s.png" % kind)
-		_icons[kind] = painted
-	return _icons[kind]
+## One sign of the legend, centred on `at`.
+func _marker(c: Control, kind: String, at: Vector2, turned := INF) -> void:
+	var side: float = {"wood": 17.0, "herb": 17.0, "copper": 17.0, "iron": 17.0, "door": 18.0, "villager": 14.0, "royal": 18.0, "quest": 25.0, "turnin": 25.0, "portal": 25.0, "portal_asleep": 23.0}.get(kind, 23.0)
+	if kind == "player":
+		c.draw_set_transform(at, world.player.aim.angle() + PI / 2 if turned == INF else turned)
+		at = Vector2.ZERO
+	c.draw_texture_rect(Art.sign(kind), Rect2(at - Vector2.ONE * side / 2.0, Vector2.ONE * side), false)
+	c.draw_set_transform(Vector2.ZERO)

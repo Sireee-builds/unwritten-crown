@@ -51,6 +51,8 @@ const SFX := {
 	&"slam": preload("res://assets/audio/sfx/slam.wav"),
 	&"shockwave": preload("res://assets/audio/sfx/shockwave.wav"),
 	&"charge": preload("res://assets/audio/sfx/charge.wav"),
+	&"portal": preload("res://assets/audio/sfx/portal.wav"),
+	&"portal_wake": preload("res://assets/audio/sfx/portal_wake.wav"),
 }
 ## How many takes there are of each creature sound.
 const CREATURES := {"beast_call": 5, "beast_hurt": 3, "wolf_call": 5, "wolf_hurt": 4,
@@ -76,6 +78,7 @@ var _sfx_players: Array[AudioStreamPlayer] = []
 var _voice: AudioStreamPlayer
 var _voice_priority := 0
 var _others: AudioStreamPlayer  # soldiers and bosses: the hero's shouts do not cut them off
+var _birds: AudioStreamPlayer  # one bird at a time, softly
 var _voice_cache: Dictionary = {}
 var _last_variant: Dictionary = {}
 var _duck := 0.0
@@ -97,6 +100,9 @@ func _ready() -> void:
 	_others = AudioStreamPlayer.new()
 	_others.bus = BUS_VOICE
 	add_child(_others)
+	_birds = AudioStreamPlayer.new()
+	_birds.bus = BUS_SFX
+	add_child(_birds)
 	for i in 2:
 		var player := AudioStreamPlayer.new()
 		player.bus = BUS_MUSIC
@@ -261,6 +267,24 @@ func _variant(key: String, count: int) -> int:
 		i = (i + 1) % count
 	_last_variant[key] = i
 	return i
+
+
+## A bird's call, or the beat of its "wings" as it takes off (tools/gen_birds_sfx.py).
+## `loudness` 1 is right beside the hero, and soft even so.
+func play_bird(kind: String, loudness := 1.0) -> bool:
+	var path := "res://assets/audio/sfx/birds/%s_%d.wav" % [kind, _variant("bird_" + kind, 3) + 1]
+	if loudness <= 0.02 or _birds.playing or not ResourceLoader.exists(path):
+		return false
+	heard[kind] = int(heard.get(kind, 0)) + 1
+	if DisplayServer.get_name() == "headless":
+		return true
+	if not _voice_cache.has(path):
+		_voice_cache[path] = load(path)
+	_birds.stream = _voice_cache[path]
+	_birds.volume_db = linear_to_db(clampf(loudness, 0.0, 1.0) * 0.42)
+	_birds.pitch_scale = randf_range(0.94, 1.06)
+	_birds.play()
+	return true
 
 
 func play_swing() -> void:

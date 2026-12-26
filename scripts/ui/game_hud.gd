@@ -75,6 +75,7 @@ var _refused: Array[StringName] = []  # quests turned down
 var _dimmed: Array = []  # parts of the HUD put away while people talk
 var _journal: QuestLog
 var _map: WorldMap
+var _portals: PortalWindow
 var _buttons: BoxContainer
 var _touch: TouchControls
 var tutorial: Tutorial  # the first lesson, null when nobody is learning
@@ -118,6 +119,11 @@ func _ready() -> void:
 	_map.visible = false
 	_map.closed.connect(toggle_map)
 	_root.add_child(_map)
+	_portals = PortalWindow.new()
+	_portals.world = world
+	_portals.visible = false
+	_portals.closed.connect(close_portal)
+	_root.add_child(_portals)
 	_build_menu()
 	_character = CharacterPanel.new()
 	_character.world = world
@@ -171,7 +177,7 @@ func _ready() -> void:
 
 
 func is_modal() -> bool:
-	return _dialogue.visible or _journal.visible or _map.visible or _menu.visible or _character.visible or _bag.visible or _shop.visible
+	return _dialogue.visible or _journal.visible or _map.visible or _menu.visible or _character.visible or _bag.visible or _shop.visible or _portals.visible
 
 
 func _set_paused() -> void:
@@ -192,7 +198,7 @@ func _show_indoors(inside: bool) -> void:
 
 ## The quests on screen make room for a window, and are not shown indoors.
 func _show_tracker() -> void:
-	var there := not _inside and not _quests_on_screen().is_empty() and not (_journal.visible or _map.visible or _character.visible or _bag.visible or _shop.visible)
+	var there := not _inside and not _quests_on_screen().is_empty() and not (_journal.visible or _map.visible or _character.visible or _bag.visible or _shop.visible or _portals.visible)
 	_tracker.get_parent().visible = there
 	_tracker_head.visible = there
 
@@ -439,40 +445,39 @@ func _draw_minimap(c: Control) -> void:
 					or taken.any(func(t: Vector2) -> bool: return t.distance_to(at) < 13.0):
 				continue
 			taken.append(at)
-			_dot(c, "door" if group == "doors" else n.kind, at, 12.0)
+			_dot(c, "door" if group == "doors" else n.kind, at, 13.0)
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if e.is_alive() and e.position.distance_to(p) < 700:
 			_dot(c, "enemy", to_screen.call(e.position), 8.0)
 	for s in get_tree().get_nodes_in_group("soldiers"):
 		if s.is_alive():
-			WorldMap.royal_dot(c, to_screen.call(s.position), 4.0)
+			_dot(c, "royal", to_screen.call(s.position), 12.0)
+	for p2: Portal in get_tree().get_nodes_in_group("portals"):
+		_dot(c, "portal" if Portal.is_awake(p2.id) else "portal_asleep", to_screen.call(p2.position), 16.0)
 	if world.attack_at() != Vector2.INF:
 		var red: Vector2 = to_screen.call(world.attack_at()).clamp(Vector2(11, 11), c.size - Vector2(11, 11))
 		c.draw_circle(red, 11.0 + 3.0 * sin(Time.get_ticks_msec() / 160.0), Color(0.86, 0.2, 0.12, 0.4))
-		_dot(c, "enemy", red, 17.0)
+		_dot(c, "attack", red, 19.0)
 	for at in world.quests.places():
 		var on_map: Vector2 = to_screen.call(at)
 		_dot(c, "goal", on_map.clamp(Vector2(9, 9), c.size - Vector2(9, 9)), 15.0)
 	for who in people:
 		match who[0]:
 			"!":
-				_dot(c, "quest_available", who[1], 14.0)
+				_dot(c, "quest", who[1], 16.0)
 			"?":
-				_dot(c, "quest_turn_in", who[1], 14.0)
+				_dot(c, "turnin", who[1], 16.0)
 			_:
-				_dot(c, "villager", who[1], 8.0)
+				_dot(c, "villager", who[1], 10.0)
 	var dir: Vector2 = world.player.aim if world.player.velocity.length() < 5 else world.player.velocity.normalized()
 	c.draw_set_transform(to_screen.call(p), dir.angle() + PI / 2.0, Vector2.ONE)
-	_dot(c, "player_arrow", Vector2.ZERO, 15.0)
+	_dot(c, "player", Vector2.ZERO, 16.0)
 	c.draw_set_transform(Vector2.ZERO)
 
 
 ## A map badge, `side` pixels wide. Kept in hand: see WorldMap._painting.
 func _dot(c: Control, kind: String, at: Vector2, side: float) -> void:
-	if not _dots.has(kind):
-		var badge := Art.codex("kit/markers/%s.png" % kind)
-		_dots[kind] = badge if badge != null else Art.codex("markers/%s.png" % kind)
-	c.draw_texture_rect(_dots[kind], Rect2(at - Vector2.ONE * side / 2.0, Vector2.ONE * side), false)
+	c.draw_texture_rect(Art.sign(kind), Rect2(at - Vector2.ONE * side / 2.0, Vector2.ONE * side), false)
 
 
 # --- quest tracker --------------------------------------------------------------
@@ -1298,6 +1303,21 @@ func toggle_map() -> void:
 	_set_paused()
 
 
+## Where the portal the hero stands at leads.
+func open_portal(from: String) -> void:
+	if Portal.awake().any(func(id: String) -> bool: return Portal.places()[id].map == "kingdom"):
+		GameParts.fetch_kingdom()
+	_portals.open(from)
+	AudioManager.play_sfx(&"ui_confirm")
+	_set_paused()
+
+
+func close_portal() -> void:
+	_portals.visible = false
+	AudioManager.play_sfx(&"ui_back")
+	_set_paused()
+
+
 ## At the end of the road: to the other map, or not. Anyone may go.
 func ask_to_travel(to: String) -> void:
 	var go := func() -> void:
@@ -1749,6 +1769,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			toggle_bag()
 		elif _shop.visible:
 			close_shop()
+		elif _portals.visible:
+			close_portal()
 		elif _character.visible:
 			toggle_character()
 		elif _journal.visible:
@@ -1772,7 +1794,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()  # nothing to choose: the same key does it
 			if _dlg_buttons[0].size() < 3:  # but nobody starts a fight by leafing through
 				_dlg_buttons[0][1].call()
-	elif _menu.visible or _shop.visible:
+	elif _menu.visible or _shop.visible or _portals.visible:
 		return
 	elif event.is_action_pressed("inventory") and not _dialogue.visible and not _journal.visible and not _map.visible and not _character.visible:
 		get_viewport().set_input_as_handled()

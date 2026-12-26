@@ -1,0 +1,17 @@
+{
+ "_comment": "The seven travel portals: where the hero stands before them, what the way there costs, the colour of the light, the tint of the stones, and what grows around them [picture, right, down, how wide, turned].",
+ "ashbrook": {"name": "Ashbrook", "map": "greenfield", "at": [1344, 1656], "price": 50, "light": [96, 190, 110], "stone": [0.80, 0.86, 0.76], "under": "Greenfield, level 1 - 30",
+  "around": [["bush", -52, 3, 34, 0], ["ferns", 47, 7, 30, 1], ["tuft", 30, 17, 16, 0], ["blooms_1", -34, 17, 24, 0], ["rock_small", 56, 13, 18, 0]]},
+ "valedorn": {"name": "Valedorn", "map": "kingdom", "at": [4722, 5294], "price": 50, "light": [222, 178, 86], "stone": [0.86, 0.85, 0.82], "under": "The city",
+  "around": [["ferns", -48, 5, 28, 0], ["ferns", 46, 8, 26, 1], ["blooms_2", 32, 18, 22, 0], ["tuft", -42, 17, 15, 0]]},
+ "fields": {"name": "Royal Fields", "map": "kingdom", "at": [1860, 4664], "price": 100, "light": [220, 204, 104], "stone": [0.84, 0.86, 0.74], "under": "Level 30 - 40",
+  "around": [["bush_berry", -52, 4, 34, 0], ["ferns", 49, 7, 30, 1], ["tuft", -30, 18, 16, 0], ["blooms_3", 34, 17, 24, 0], ["tuft_b", 57, 14, 16, 0]]},
+ "ironridge": {"name": "Ironridge", "map": "kingdom", "at": [8436, 4180], "price": 150, "light": [128, 188, 224], "stone": [0.84, 0.90, 0.98], "under": "Level 40 - 50",
+  "around": [["rock", -52, 5, 32, 0], ["rock_small", 48, 9, 22, 1], ["rock_small", -33, 17, 18, 0], ["tuft_b", 34, 17, 15, 0]]},
+ "shadowfen": {"name": "Shadowfen", "map": "kingdom", "at": [5412, 6876], "price": 200, "light": [66, 146, 104], "stone": [0.66, 0.78, 0.66], "under": "Level 50 - 60",
+  "around": [["ferns", -51, 5, 34, 0], ["ferns", 48, 7, 30, 1], ["mushrooms", 34, 18, 20, 0], ["reeds", -36, 14, 20, 0], ["rock_small", 58, 14, 18, 0]]},
+ "scorchlands": {"name": "The Scorchlands", "map": "kingdom", "at": [5116, 2436], "price": 250, "light": [214, 84, 50], "stone": [0.68, 0.58, 0.56], "under": "Level 60 - 70",
+  "around": [["rock", -52, 5, 32, 0], ["rock_small", 48, 9, 22, 1], ["bones", 34, 18, 22, 0], ["rock_small", -34, 17, 17, 1]]},
+ "crownlands": {"name": "Forgotten Crownlands", "map": "kingdom", "at": [9564, 6768], "price": 300, "light": [150, 108, 214], "stone": [0.86, 0.82, 0.96], "under": "Level 70 - 80",
+  "around": [["ferns", -51, 5, 32, 0], ["rock_small", 48, 9, 22, 1], ["tuft_b", 33, 18, 16, 0], ["rock_small", -34, 17, 17, 0]]}
+}

@@ -74,6 +74,10 @@ func _run() -> void:
 			await _test_achievements()
 			_sum_up()
 			return
+		if "--portals" in OS.get_cmdline_user_args():
+			await _test_portals()
+			_sum_up()
+			return
 		if "--guests" in OS.get_cmdline_user_args():
 			await _test_guests()
 			_sum_up()
@@ -4668,3 +4672,121 @@ func _clean() -> void:
 		SaveManager.delete_slot(slot)
 	if FileAccess.file_exists(SettingsManager.path):
 		DirAccess.remove_absolute(SettingsManager.path)
+
+
+## The travel portals, their signs on the maps, and the birds.
+func _test_portals() -> void:
+	print("Portals and birds")
+	var world: Node = get_tree().current_scene
+	var p: Player = world.player
+	p.set_physics_process(false)
+	world.hud.close_dialogue()
+	var all := Portal.places()
+	check(all.size() == 7 and all.values().filter(func(d: Dictionary) -> bool: return d.map == "greenfield").size() == 1, "seven portals, one of them in Ashbrook")
+	check(all.values().map(func(d: Dictionary) -> int: return int(d.price)) == [50, 50, 100, 150, 200, 250, 300], "each has its price")
+	for id: String in all:
+		EventManager.set_flag(StringName("portal_" + id), false)
+	var here: Portal = world.portal("ashbrook")
+	check(here != null and not here.can_interact(), "the one in Ashbrook sleeps at first")
+	check(world.is_walkable(Portal.front("ashbrook")) and world.route(world.home_spot, Portal.front("ashbrook")).size() > 0, "one can walk to it")
+	p.controls_enabled = true
+	world._place_player(Portal.front("ashbrook"))
+	await _frames(10)
+	check(here.can_interact() and Portal.is_awake("ashbrook"), "it wakes when the hero walks up to it")
+	InventoryManager.gold = 500
+	here.interact(world)
+	check(world.hud._portals.visible and get_tree().paused, "it shows where it leads")
+	var rows: Array = world.hud._portals._rows.get_children()
+	check(rows.size() == 7 and rows.all(func(b: Button) -> bool: return b.disabled), "to nowhere yet, as all the others sleep")
+	world.hud.close_portal()
+	check(not get_tree().paused, "and closes again")
+	world.step_through("ashbrook", "valedorn")
+	check(InventoryManager.gold == 500, "nothing is paid for a portal that sleeps")
+	# signs
+	world.hud.toggle_map()
+	await _frames(3)
+	var map: WorldMap = world.hud._map
+	check(_signs_free(map, world), "no portal's sign lies on a name of the map")
+	world.hud.toggle_map()
+	# not in a fight
+	EventManager.set_flag(&"portal_valedorn")
+	EventManager.set_flag(&"portal_fields")
+	var foe: Enemy = world.spawn_enemy("green_slime", 1, p.position + Vector2(60, 60), Rect2(p.position, Vector2(90, 90)))
+	foe.state = Enemy.State.CHASE
+	check(not world.may_step_through(), "nobody slips away from a fight")
+	foe.free()
+	check(world.may_step_through(), "in peace one may go")
+	# birds
+	var birds: Birds = world.get_node("Birds")
+	TimeManager.minute_of_day = 9 * 60
+	birds.clear()
+	check(Birds.KINDS.size() == 7 and Birds.KINDS.keys().all(func(k: String) -> bool: return ResourceLoader.exists(Birds.ART % k) and ResourceLoader.exists(Birds.ART % (k + "_sit"))), "seven kinds of birds are drawn, flying and sitting")
+	check((Birds.KINDS.keys() + ["wings"]).all(func(k: String) -> bool: return [1, 2, 3].all(func(n: int) -> bool: return ResourceLoader.exists("res://assets/audio/sfx/birds/%s_%d.wav" % [k, n]))), "and each has calls of its own")
+	var homes := {}
+	for land: String in Birds.HOMES:
+		homes.merge(Birds.HOMES[land])
+	check(homes.size() == 7, "each kind lives somewhere")
+	world._place_player(Vector2(1790, 1960))
+	var nearest := INF
+	var most := 0
+	var sat := false
+	for i in 24:
+		if i % 4 == 0:
+			birds.pass_over(Birds.KINDS.keys()[i / 4], 4)
+		for j in 50:
+			await get_tree().physics_frame
+			for b in birds.flock:
+				if is_instance_valid(b) and b.state != Birds.Bird.SIT:
+					nearest = minf(nearest, b.seen_at().distance_to(p.position + Vector2(0, -20)))
+			most = maxi(most, birds.flock.size())
+			sat = sat or birds.sitting() > 0
+	check(nearest > 55.0, "none flies across the hero (%d away at the nearest)" % nearest)
+	check(most <= Birds.MOST and most > 3, "there are a few, never a cloud of them (%d at most)" % most)
+	check(sat, "some come down to sit")
+	birds.clear()
+	var b := birds.settle("dove", {"at": p.position + Vector2(130, 10), "high": 0.0}, true)
+	await _frames(5)
+	check(b.state == Birds.Bird.SIT, "a dove sits while the hero is some steps away")
+	p.position += Vector2(75, 10)
+	await _frames(30)
+	check(b.state == Birds.Bird.LEAVE and b.way.x > 0.0, "and flies up, away from them, when they come near")
+	check(b.find_children("*", "CollisionObject2D", true, false).is_empty(), "nobody ever bumps into a bird")
+	TimeManager.minute_of_day = 23 * 60
+	check(birds.asleep(), "at night they sleep")
+	TimeManager.minute_of_day = 10 * 60
+	# through to the kingdom
+	world._place_player(Portal.front("ashbrook"))
+	EventManager.set_flag(&"seen_valedorn")
+	var was := world.get_instance_id()
+	world.step_through("ashbrook", "valedorn")
+	check(InventoryManager.gold == 450, "the way to Valedorn costs 50 gold")
+	await _new_map(was)
+	world = get_tree().current_scene
+	p = world.player
+	check(world.map_id() == "kingdom" and p.position.distance_to(Portal.front("valedorn")) < 4.0, "one steps out of the portal in the city")
+	p.set_physics_process(false)
+	await _frames(40)
+	var lost := ""
+	for id: String in all:
+		if all[id].map != "kingdom":
+			continue
+		if not world.is_walkable(Portal.front(id)) or world.portal(id) == null:
+			lost += id + " "
+	check(lost == "", "the other six stand where one can walk " + lost)
+	world.step_through("valedorn", "fields")
+	await _frames(90)
+	check(p.position.distance_to(Portal.front("fields")) < 4.0 and InventoryManager.gold == 350, "from the city to the Royal Fields for 100 gold")
+	InventoryManager.gold = 20
+	world.step_through("fields", "valedorn")
+	await _frames(60)
+	check(p.position.distance_to(Portal.front("fields")) < 4.0 and InventoryManager.gold == 20, "without the gold one stays")
+	world.hud.toggle_map()
+	await _frames(3)
+	check(_signs_free(world.hud._map, world), "no portal's sign lies on a name of the kingdom's map")
+	world.hud.toggle_map()
+
+
+func _signs_free(map: WorldMap, world: Node) -> bool:
+	return map._named.size() > 5 and get_tree().get_nodes_in_group("portals").all(func(q: Portal) -> bool:
+		var at := map.beside_names(q.position * map._size / Vector2(world.size), 24.0)
+		return map._named.all(func(r: Rect2) -> bool: return not r.intersects(Rect2(at - Vector2(12, 12), Vector2(24, 24)))))

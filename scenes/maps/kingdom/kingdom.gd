@@ -52,11 +52,13 @@ func _ready() -> void:
 	add_child(fx_layer)
 	entities.add_child(BorderSpot.new(way_out().at, "Greenfield"))
 	_build_collision()
+	Portal.build(self)
 	things = KingdomThings.new()
 	things.name = "Things"
 	things.build(self)
 	add_child(things)
 	add_child(WheatFields.create(self))
+	add_child(Birds.create(self))
 	gates = VillageGates.new()
 	gates.name = "Gates"
 	gates.world = self

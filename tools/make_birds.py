@@ -3,8 +3,10 @@ beat, seen from above and a little from behind like everything else.
 
     python3 tools/make_birds.py
 
-docs/samples/birds/<name>.png   eight pictures side by side: one beat of the wings, flying to the right.
+assets/environments/birds/<name>.png   eight pictures side by side: one beat of the wings, flying to the right.
 The last one is the glide. Four pixels to a game pixel.
+assets/environments/birds/<name>_sit.png   four pictures from the side: standing, looking back, pecking, about to fly;
+the feet stand 8 pixels above the lower edge.
 """
 import math
 import os
@@ -14,7 +16,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "docs", "samples", "birds")  # designs only, until they are chosen
+OUT = os.path.join(ROOT, "assets", "environments", "birds")
 BIG = 6  # drawn so much larger first
 FRAMES = 8
 
@@ -155,7 +157,11 @@ def bird(k, frame):
     s.ball((hx, 0, lift + 2.0), hr * 1.02, hr * 0.8, lit(k["head"], 1.14))
     s.ball((hx + hr * 0.42, 0, lift + 0.2), 1.25, 1.25, (14, 12, 14, 255))
     wing(s, k, 1, up, bend, lift)
-    small = s.im.resize((side, side), Image.BOX)
+    return finish(s.im, side)
+
+
+def finish(big, side):
+    small = big.resize((side, side), Image.BOX)
     a = np.asarray(small, np.float32)
     solid = a[..., 3] > 110
     rgb = a[..., :3]
@@ -167,6 +173,91 @@ def bird(k, frame):
     rim = Image.new("RGBA", im.size, (18, 15, 20, 255))
     rim.putalpha(grown)
     return Image.alpha_composite(rim, im)
+
+
+# from the side: how long the body, how thick, how long the legs and the neck, how large the head, how upright
+SITTING = {"swallow": (30, 11, 3, 1, 9, 0.5), "finch": (25, 14, 5, 0, 11, 0.5), "dove": (40, 20, 7, 4, 12, 0.35), "raven": (54, 24, 11, 5, 17, 0.35),
+           "hawk": (56, 27, 9, 2, 18, 0.95), "heron": (58, 22, 40, 34, 13, 0.3), "ember": (48, 21, 10, 4, 15, 0.4)}
+
+
+def sit(name, pose):
+    k = KINDS[name]
+    long, thick, legs, neck, head, up = SITTING[name]
+    side = 4 * math.ceil((long * 1.9 + legs + neck + 24) / 4)
+    im = Image.new("RGBA", (side * BIG, side * BIG))
+    d = ImageDraw.Draw(im)
+
+    def at(x, y):
+        return ((side / 2 + x) * BIG, (side - 9 + y) * BIG)
+
+    def poly(pts, c):
+        d.polygon([at(*p) for p in pts], fill=c)
+
+    def ball(x, y, r, c, ry=None):
+        (x0, y0), (x1, y1) = at(x - r, y - (ry or r)), at(x + r, y + (ry or r))
+        d.ellipse((x0, y0, x1, y1), fill=c)
+    if pose == 2:
+        up = -0.45 if name != "heron" else 0.0
+    if pose == 3:
+        legs, up = legs * 0.6, up * 0.6
+    ax, ay = math.cos(up), -math.sin(up)  # along the body, towards the chest
+    nx, ny = ay, -ax  # towards the back
+    if ny > 0:
+        nx, ny = -nx, -ny
+    cx, cy = 0.0, -legs - thick * 0.42
+
+    def on(a, b):
+        """a along the body, b towards the back"""
+        return cx + ax * a + nx * b, cy + ay * a + ny * b
+    leg = k.get("legs", mix(k["bill"], (120, 92, 70), 0.5))
+    for o, shade in ((3.2, 0.7), (-1.2, 1.0)):
+        w = 1.0 if thick < 18 else 1.6
+        knee = legs * 0.5
+        poly([(o - w, -legs - thick * 0.2), (o + w, -legs - thick * 0.2), (o + w * 0.8 - legs * 0.05, -knee), (o + w * 0.8, 0), (o - w * 0.8, 0), (o - w * 0.8 - legs * 0.05, -knee)], lit(leg, shade))
+        poly([(o - 2.4 * w, 0.6), (o + 4.2 * w, 0.6), (o + w, -1.6)], lit(leg, shade))
+    tl, tw, fork = k["tail"]
+    for i, q in enumerate((0.9, 1.0)):  # tail
+        far = tl * (1 + max(0, fork) * 0.3) * q
+        b = thick * (0.10 - 0.18 * i)
+        poly([on(-long * 0.30, b + thick * 0.14), on(-long * 0.42 - far, b + tw * 0.10 - thick * 0.05), on(-long * 0.42 - far, b - tw * 0.16 - thick * 0.05), on(-long * 0.30, b - thick * 0.14)], lit(mix(k["wings"], k["tips"], 0.6), 0.85 + 0.25 * i))
+    n = 40
+    for c, bright, size, off in ((k["belly"], 0.80, 1.0, 0.0), (k["belly"], 1.0, 0.86, 0.03), (k["back"], 1.0, 0.80, 0.17)):
+        for i in range(n + 1):
+            t = i / n
+            r = thick / 2 * math.sin(math.pi * (0.10 + 0.80 * t)) ** 0.7 * size
+            x, y = on(long * (t * 0.80 - 0.42), off * thick)
+            ball(x, y, r, lit(c, bright))
+    hx, hy = on(long * 0.36, thick * 0.30)
+    if pose == 2:
+        tx, ty = hx + head * 0.35 + neck * 0.55, min(-head * 0.5 - k["beak"] * 0.4, hy + head * 0.5 + neck * 0.8)
+    else:
+        tx, ty = hx + (0.10 + 0.25 * (neck > 10)) * neck + head * 0.06, hy - neck * 0.95 - head * 0.30 + (2 if pose == 3 else 0)
+    for i in range(15):  # the neck, bent like an S when it is long
+        t = i / 14
+        bow = math.sin(t * math.tau) * neck * 0.12
+        x, y = hx + (tx - hx) * t - bow, hy + (ty - hy) * t
+        ball(x, y, (thick * 0.36 if neck < 10 else thick * 0.20) * (1 - t) + head * (0.46 if neck < 10 else 0.32) * t, lit(mix(k["belly"], k["throat"], min(1, t * 1.6)), 1.0))
+    look = -1 if pose == 1 else 1
+    drop = 0.75 if pose == 2 else 0.0
+    bx, by = math.cos(drop) * look, math.sin(drop) + 0.06
+    px, py = -by, bx
+    r = head / 2
+    poly([(tx + bx * r * 0.6 + px * r * 0.42, ty + by * r * 0.6 + py * r * 0.42), (tx + bx * (r + k["beak"] * 0.95), ty + by * (r + k["beak"] * 0.95) + 0.6), (tx + bx * r * 0.6 - px * r * 0.42, ty + by * r * 0.6 - py * r * 0.42)], lit(k["bill"], 1.1))
+    ball(tx, ty, r, lit(k["throat"], 0.95))
+    ball(tx - bx * r * 0.10, ty - r * 0.20, r * 0.93, lit(k["head"], 1.10), r * 0.80)
+    ball(tx + bx * r * 0.42, ty - r * 0.12 + by * r * 0.3, max(1.2, r * 0.17), (12, 10, 12, 255))
+    if thick > 13:
+        ball(tx + bx * r * 0.42 + 0.5, ty - r * 0.12 + by * r * 0.3 - 0.6, 0.6, (240, 236, 220, 255))
+    lift = thick * 0.35 if pose == 3 else 0.0  # the folded wing, feather over feather
+    for i in range(7):
+        t = i / 6
+        c = mix(k["tips"], k["wings"], t ** 0.8)
+        far = -long * (0.62 - 0.36 * t) - (4 if k["fingers"] else 6) * (1 - t)
+        poly([on(long * 0.22, thick * (0.30 - 0.1 * t) + lift), on(far, thick * (0.05 - 0.10 * t) + lift * 1.7), on(far + long * 0.10, thick * (-0.10 - 0.10 * t) + lift * 1.2), on(long * 0.20, thick * (0.02 - 0.05 * t) + lift * 0.4)], lit(c, 0.92 + (0.16 if i % 2 else 0) + 0.1 * t))
+    for i in range(round(long / 5)):
+        x, y = on(long * (0.17 - 0.44 * i / round(long / 5)), thick * 0.13 + lift * 0.6)
+        ball(x, y, 1.5, lit(k["wings"], 1.4))
+    return finish(im, side)
 
 
 def main():
@@ -184,6 +275,16 @@ def main():
         for i, p in enumerate(pics):
             strip.paste(p, (i * w, 0))
         strip.save(os.path.join(OUT, name + ".png"))
+        pics = [sit(name, i) for i in range(4)]
+        boxes = [p.getbbox() for p in pics]
+        wide = max(max(abs(b[0] - p.width / 2), abs(b[2] - p.width / 2)) for b, p in zip(boxes, pics))
+        half = math.ceil((wide + 2) / 2) * 2
+        high = math.ceil((pics[0].height - min(b[1] for b in boxes) + 2) / 2) * 2
+        strip = Image.new("RGBA", (half * 8, high))
+        for i, p in enumerate(pics):
+            assert min(b[1] for b in boxes) > 0
+            strip.paste(p.crop((p.width // 2 - half, p.height - high, p.width // 2 + half, p.height)), (i * half * 2, 0))
+        strip.save(os.path.join(OUT, name + "_sit.png"))
 
 
 if __name__ == "__main__":

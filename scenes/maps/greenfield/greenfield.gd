@@ -108,6 +108,7 @@ func _ready() -> void:
 	add_child(fx_layer)
 	entities.add_child(BorderSpot.new(Vector2(size.x - 34.0, map.border[1]), "Valedorn"))
 	_build_collision()
+	Portal.build(self)
 	_build_trails()
 	_build_props()
 	_build_interiors()
@@ -117,6 +118,7 @@ func _ready() -> void:
 	add_child(gates)
 	Ambience.build(self)
 	add_child(WheatFields.create(self))
+	add_child(Birds.create(self))
 	_build_people()
 	_build_enemies()
 	_build_player()
@@ -478,11 +480,20 @@ func _build_props() -> void:
 
 
 ## `s` turns see-through while the player is behind it.
-func cover(s: Sprite2D, rect: Rect2) -> void:
+func cover(s: Node2D, rect: Rect2) -> void:
 	var key := _bucket(s.position)
 	if not _tall.has(key):
 		_tall[key] = []
 	_tall[key].append([s, rect, s.position.y])
+
+
+## The trees of this part of the map, as `cover` keeps them.
+func trees_near(part: Vector2i) -> Array:
+	return _tall.get(part, []).filter(func(entry: Array) -> bool:
+		if not is_instance_valid(entry[0]) or not entry[0] is Sprite2D or entry[0].texture == null:
+			return false
+		var name: String = entry[0].texture.resource_path.get_file()
+		return name.contains("oak") or name.contains("pine") or name.contains("tree") or name.contains("birch"))
 
 
 ## Nothing in this part of the map is there any longer.
@@ -726,6 +737,11 @@ func _build_player() -> void:
 		start = _road_end()
 	GameManager.character.erase("came_by_road")
 	var ch := GameManager.character
+	var portal := str(ch.get("came_by_portal", ""))
+	ch.erase("came_by_portal")
+	if Portal.places().get(portal, {}).get("map", "") == map_id():
+		start = Portal.front(portal)
+		_step_out.call_deferred(portal)
 	var saved: Array = ch.get("position", [])
 	if ch.get("map", "greenfield") == map_id() and saved.size() == 2 and is_walkable(Vector2(saved[0], saved[1])):
 		start = Vector2(saved[0], saved[1])
@@ -939,6 +955,53 @@ func travel(to: String) -> void:
 	GameManager.character["position"] = []
 	GameManager.character["came_by_road"] = true
 	SceneManager.change_scene(SceneManager.world_path())
+
+
+## Nobody slips away through a portal from a fight, or from people who count on them.
+func may_step_through() -> bool:
+	if _moving or indoors != "":
+		return false
+	var why := ""
+	if attack_at() != Vector2.INF:
+		why = "Not while the gate is under attack."
+	elif get_tree().get_nodes_in_group("escorts").any(func(e: Escort) -> bool: return e.on_the_way):
+		why = "Not while somebody walks with you."
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e.is_alive() and e.global_position.distance_to(player.position) < 200.0 and not e.state in [Enemy.State.IDLE, Enemy.State.PATROL, Enemy.State.RETURN]:
+			why = "Not while something is after you."
+	if why != "":
+		hud.toast(why)
+	return why == ""
+
+
+## From one portal to another, on this map or the other one, for its price.
+func step_through(from: String, to: String) -> void:
+	var there: Dictionary = Portal.places().get(to, {})
+	if _moving or there.is_empty() or from == to or not Portal.is_awake(to) or not may_step_through() or not InventoryManager.spend_gold(int(there.price)):
+		return
+	guide.stop()
+	_moving = true
+	portal(from).flash()
+	await get_tree().create_timer(0.55).timeout
+	_moving = false
+	if there.map == map_id():
+		_step(true, func() -> void:
+			_place_player(Portal.front(to))
+			_step_out(to))
+		return
+	_moving = true
+	GameManager.character["map"] = there.map
+	GameManager.character["position"] = []
+	GameManager.character["came_by_portal"] = to
+	SceneManager.change_scene(SceneManager.world_path())
+
+
+func portal(id: String) -> Portal:
+	return entities.get_node_or_null("Portal_" + id)
+
+
+func _step_out(id: String) -> void:
+	portal(id).flash()
 
 
 ## Where the king's road leaves the map: the way to the other one.

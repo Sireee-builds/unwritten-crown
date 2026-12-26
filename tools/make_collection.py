@@ -16,8 +16,8 @@ ITEMS = load("items/items.json")["items"]
 FOES = {e["id"]: e for f in ("enemies", "kingdom") for e in load("enemies/%s.json" % f)["enemies"]}
 SPAWNS = {s["tag"]: s for q in load("quests/quests.json")["quests"].values() for s in q.get("spawns", [])}
 OUT = os.path.join(HERE, "assets/collection")
-PAGES = [["greenfield", "Greenfield", "kit/markers/villager"], ["fields", "Royal Fields", "kingdom/crest_fields"], ["ironridge", "Ironridge", "kingdom/crest_ironridge"], ["shadowfen", "Shadowfen", "kingdom/crest_shadowfen"],
-         ["scorchlands", "The Scorchlands", "kingdom/crest_scorchlands"], ["crownlands", "The Crownlands", "kingdom/crest_crownlands"], ["trophies", "Trophies", "markers/boss"], ["treasures", "Treasures", "markers/chest"]]
+PAGES = [["greenfield", "Greenfield", "kingdom/crest_greenfield"], ["fields", "Royal Fields", "kingdom/crest_fields"], ["ironridge", "Ironridge", "kingdom/crest_ironridge"], ["shadowfen", "Shadowfen", "kingdom/crest_shadowfen"],
+         ["scorchlands", "The Scorchlands", "kingdom/crest_scorchlands"], ["crownlands", "The Crownlands", "kingdom/crest_crownlands"], ["trophies", "Trophies", "kingdom/trophies"], ["treasures", "Treasures", "markers/chest"]]
 MONSTERS = {
     "greenfield": {
         "green_slime": "Harmless, unless you are a boot. It eats grass, rain and whatever falls into it.",

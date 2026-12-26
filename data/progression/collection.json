@@ -4,7 +4,7 @@
   {
    "id": "greenfield",
    "name": "Greenfield",
-   "icon": "kit/markers/villager"
+   "icon": "kingdom/crest_greenfield"
   },
   {
    "id": "fields",
@@ -34,7 +34,7 @@
   {
    "id": "trophies",
    "name": "Trophies",
-   "icon": "markers/boss"
+   "icon": "kingdom/trophies"
   },
   {
    "id": "treasures",
