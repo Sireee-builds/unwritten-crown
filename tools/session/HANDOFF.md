@@ -36,17 +36,21 @@ Live: https://unwrittencrown.sirebuilds.com (main) and https://unwrittencrown-te
 - The unsteady skill test: its foe was sometimes a boss that heals when the hero is far, or was gone because the hero had died. The test now brings its own foe. The skills were always right.
 - Strength of the hired: `GuildMoves.POWER`, and in `adventurer.gd` `TOUGH` (harm that reaches them) and `MENDS` (slow recovery after a fight). Following: `CALLED`, `LOST`.
 - The fish seller's higher shout (`val_fish.ogg`) is approved by the owner as it is.
-- The guild tests run in parts: `--guild --part=quests,skills,hiring,fights,parties,elspeth,places`, all in `check_bg.sh`.
+- The guild tests run in parts: `--guild --part=quests,skills,hiring,fights,parties,elspeth,places,bag`, all in `check_bg.sh`.
 - The bright green strip near (2500, 4215) in the kingdom is a clipped hedge along the wheat field, nothing broken.
 
+- Codex's batch 10 is in the game (`tools/import_codex10.py`): 54 of 70 pictures. The 16 quest things of its section 7 are left out on purpose: the owner wants all quest icons in the one PixelLab style. The big quest board stands behind Elspeth.
+- The bag has 32 slots, 16 are open. The others are bought: 10 gold, then twice as much each time (`InventoryManager`, "the slots of the bag"). What does not fit waits behind the locks and is never lost.
+
 ## Still open
+
+- The last bag slots are very dear (the 16th costs 327,680 gold, all together 655,350): the owner set the rule, tell them the numbers.
 
 - `fights`: Nyra with Halla, and Kestrel with Edda, win but come out badly hurt (Garrick with Liora and Torren with Corvin do not). Ask the owner how it feels in play before changing it.
 - Step 5 of the plan: friendship and their own small quests.
 
 ## Later, or waiting for the owner
 
-- Codex's batch 10 (`docs/CODEX_ASSETS_PROMPT_10.md`, 70 pictures): bring it in when the owner says it is on GitHub; also the stat icons into character panel, bag and HUD. Its 16 quest things repeat many of the new quest icons: ask whether to drop them.
 - Main quest voices, 28 more people, a festival stall; look at the "Festival prizes" page of the collection book.
 - Remind the owner to renew the PixelLab key when the art is finished, because it was once pasted in a chat.
 

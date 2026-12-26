@@ -2,121 +2,41 @@
 
 *No bloodline defines you. No throne awaits you. Your legacy is yours to write.*
 
-A 2D dark fantasy action RPG made in **Godot 4** with **GDScript**. You begin as a poor villager of Ashbrook in the kingdom of Valedorn and rise to change its fate.
+A 2D dark fantasy action RPG made in **Godot 4** with **GDScript**. You begin as a poor villager of Ashbrook, in the kingdom of Valedorn, and rise to change its fate.
 
-- You are a young mage, a boy or a girl, who casts with bare hands: worn-out clothes at first, a blue robe at level 5, and at level 10 the path of the **Archmage** or the **Necromancer**, each with its own outfit
-- The open region of Greenfield: a walled village whose gates shut at night, a farm, river, lake, hills, forest, ruins and a goblin camp, with villagers who live their own day
-- Houses you can walk into, a shop, a forge, and an inn-like bed at home
-- Real-time combat with a big skill tree, beasts that find their way around trees and rocks, and bosses such as the Goblin Lord and the Ancient Forest Beast
-- Quests up to level 30, gathering, crafting, 96 pieces of gear in five tiers, a world map and a mini map
+**Play it in the browser, on a computer or a phone: https://unwrittencrown.sirebuilds.com**
 
 ![Title screen](docs/screenshots/title.png)
 
-![Ashbrook](docs/screenshots/phase-5-village.png)
+| | |
+|---|---|
+| ![The city of Valedorn](docs/screenshots/valedorn.jpg) | ![The hall of the Adventurers Guild](docs/screenshots/guild-hall.jpg) |
+| ![The guild board](docs/screenshots/guild-board.jpg) | ![The Blossom Ball](docs/screenshots/blossom-ball.jpg) |
+| ![Hired companions, on a phone](docs/screenshots/companions-phone.jpg) | ![The bag](docs/screenshots/bag.jpg) |
 
-## Status
+## The game
 
-The game is built in phases (see [docs/ROADMAP.md](docs/ROADMAP.md)). Everything is on the `main` branch: the game, and in `codex_assets/` the original paintings its art was made from (not part of the build).
+- **A young mage, a boy or a girl,** who casts with bare hands: worn-out clothes at first, a blue robe at level 5, and at level 10 the path of the **Archmage** or the **Necromancer**, each with its own outfits up to level 70.
+- **Two lands.** *Greenfield* (levels 1 to 30): the walled village of Ashbrook, a farm, river, lake, hills, forest, ruins and a goblin camp. *Valedorn* (levels 30 to 80): one big map with the city, the castle and the lands around it, from the Royal Fields and Ironridge to the Forgotten Crownlands. Portals bring you back to places you know.
+- **Real-time fighting** with one big skill tree, beasts that show what they are about to do, and bosses with their own attacks.
+- **86 story and side quests,** with a main story in Valedorn that has three endings.
+- **A living world:** people who keep their own day, gates that shut at night, houses to walk into, a travelling trader, visitors from the city, and attacks on the city gates that need your help.
+- **146 pieces of gear** in five tiers, gathering, a shop and forges, your own house, 56 achievements and a collection of everything you have beaten.
 
-**Current: Phase 5, Greenfield complete.** A much larger map with a goblin camp, a guardian grove, hills, a lake and hidden chests; a shop and a forge in Ashbrook; gear in five tiers to buy, make and win; two paths of magic; and the region's boss, the Ancient Forest Beast.
+### The Adventurers Guild
 
-Phase 1 (project foundation) and Phase 2 (character creation) are complete.
+- **84 guild quests** in seven ranks, F to S, on the board in the guild hall in Valedorn, with new ones pinned up every day.
+- **Eight adventurers for hire,** each with their own fighting style: a swordsman, a healer, a shield bearer, a storm mage, a rogue, an archer, a spear fighter and an alchemist. Two can walk with you at a time. You pay once, and they stay until they fall in battle or you send them home.
+- They also have lives of their own: they go out on quests in parties, and can be met on the road.
+- **Your guild rank** climbs from Iron to Bronze, Silver and Gold. It makes you stronger and opens better quests.
 
-## Running the game
+### Festivals
 
-1. Install **Godot 4.4 or newer** (the standard build, not .NET) from [godotengine.org](https://godotengine.org/download).
-2. Clone this repository:
-   ```bash
-   git clone https://github.com/Sireee-builds/unwritten-crown
-   ```
-3. Open Godot, choose **Import**, and select `project.godot` in the cloned folder.
-4. Press **F5** (or the Play button) to run.
+The Flower Dance and the Harvest Feast in Ashbrook, and the Blossom Ball, Crown Night, the Apple Fair and the Night of Lanterns in Valedorn, each with its own contests and prizes.
 
-The first time you open the project, Godot imports the assets, which takes a few seconds.
+### The bag
 
-To get a newer phase later, run `git pull` in the project folder.
-
-### New: a city that needs you
-
-- **The travelling trader** comes down the king's road every third day with his horse, his wagon and two soldiers, and trades by the market of Ashbrook until the afternoon. He pays more for monster drops than anybody else.
-- **Visitors from the city** spend some days in Ashbrook, two or three at a time, look around and talk with the villagers.
-- **Attacks on the city gates.** A horn sounds, and you have two minutes to help the four guards of that gate against three waves. They pay with gold, experience and a chest.
-- **Your name in the city** grows from Stranger to Hero of Valedorn, with gifts, better prices and other greetings.
-- **Three guild contracts a day**, for your level, from the guild master or the board in the guild hall.
-
-### The quests of Valedorn
-
-- **51 quests from level 30 to 80**, 16 of them one story: who the hero is, who sits in the king's cells and what happened in the winter of the long snow. Three endings.
-- Search rooms, read notes, gather, hunt named monsters, and walk beside a wagon or a traveller who is attacked on the way.
-
-### New in Phase 5
-
-- **Bag (I):** eight gear slots (spellbook, hood, robe, gloves, boots, ring, necklace, bracelet) in five tiers, from common to legendary. Each piece has a level, and many have a trait. The clothes change with the level and the path, not with the gear. The full list is in `docs/ITEMS.md`, made by `tools/make_items.py`.
-- **Shop and forge:** Tansy sells food, potions, elixirs and curios. Brannoc sells his own plain gear, makes stronger pieces from materials, improves what you wear and takes gear apart for Arcane Dust. Bosses drop a piece of their own.
-- **A bigger Greenfield:** 168 × 108 tiles, with the Goblin Camp, Guardian Grove, Copper Hills, Broken Hamlet, Mirror Lake and nine treasure chests. Mine copper and iron.
-- **New enemies:** goblin scouts that throw stones, goblin warriors and forest guardians.
-- **The Ancient Forest Beast:** a slam, a charge, a roaring shockwave you can roll through, and a howl that calls wolves. It grows angrier below half health.
-- **New quests** from Elder Osric, Bram and Brannoc lead to the boss.
-
-### What to try first
-
-- **Create a character** as before (unchanged), then press **Begin Your Story**. You wake by the family cottage at dawn.
-- **Walk around.** Greenfield is large (about 30 screens) and the camera follows you. Movement speeds up and slows down smoothly, you collide with houses, trees, fences, rocks and the river, and you can cross the river by the bridge west of the village. Trees and roofs turn see-through when you walk behind them.
-- **Find the areas:** Ashbrook (the village and its square), Hale Farm to the east, the River Wend, the Southern Grasslands, Greenfield Forest, the Old Forest Ruins and Wolf Territory. A banner names each place as you enter it, and the minimap in the corner shows people (gold ones have work for you) and beasts (red).
-- **Take quests.** Villagers with a gold **!** have a quest; **?** means you can hand one in. Walk up and press **E**.
-  - **Mira, your mother** (by the cottage): gather 5 wood and 3 medicinal herbs.
-  - **Bram, the village hunter** (west of the square): defeat 5 green slimes and 2 young forest wolves.
-  - **Hale, the farmer** (east, at the farm): drive off 4 wild boars.
-  - **Elder Osric** (north of the square, after your mother's quest): scout the Old Forest Ruins and Wolf Territory.
-  - Press **J** for the quest window (active and completed quests, objectives, rewards, and which ones show on screen). The tracker under the minimap counts progress as you go.
-- **Fight.** Aim with the mouse and **left click** to throw a ball of light with your bare hands. **Q, R and F** are your three first spells (they cost MP and have cooldowns shown on the skill bar). Once you know more skills than fit, they go into two more sets: **Tab**, or the round arrow on a phone, turns to the next one. **Space** dodges, with a moment of invulnerability. **1** drinks a potion (or eats bread).
-- **Read the enemies.** Each beast flashes red and shows a warning shape before it strikes: slimes hop at you, boars lower their heads and charge in a straight line (step aside), and wolves crouch, then lunge. They chase you but give up if you run far enough or reach the village. Slimes live in the grasslands, boars in the east fields, wolves in the northern forest. Enemies come back a while after you defeat them.
-- **Gather** at the glowing log piles and herb patches (E). Each gather spends ten minutes of game time; the spot grows back later.
-- **Level up** with EXP from kills and quests: your HP and MP refill and your stats rise.
-- **Rest** at the cottage door to sleep until morning and fully heal. Time passes as you gather and rest; evening and night tint the world and light the street lamps.
-- **If you fall,** you wake at home with full health, minus a tenth of your gold.
-- **Walk there:** press a quest on screen (or **X**) and your hero walks to its next goal, or to whoever gave it. Any step of your own stops the walk.
-- **The first lesson** is offered after the prologue, and again under **Tutorial** in the pause menu.
-- **The king's road** runs from the east gate to the right edge of the map. The tax collectors come and go by it, and can be followed.
-- **M** opens the painted world map, with places, people, quest markers and a legend.
-- **Buttons** down the left side, under your character panel, open the bag, character, skills, map, quests and settings, and every window has an **X** to close it.
-- **Esc** opens the pause menu: Save Game (three slots), Main Menu or Quit. Continue on the main menu puts you back where you saved, with your quests intact.
-- **Autosave:** the game also saves itself to your slot after quests, new levels, a night's sleep, on reaching another map and every four minutes, never in a fight. Settings → Display turns it off.
-
-### New in Phase 4
-
-- **Character screen (C):** your hero, what they wear and what it adds up to.
-- **Achievements:** a tab beside it, 49 of them, nine of them secret. Each pays a little gold. The list: `docs/ACHIEVEMENTS.md`.
-- **Skill presets:** on the Character tab. Keep up to four ways of laying out your skills, and change with one press.
-- **Fold the buttons:** the arrow at the head of the menu buttons hides them, and brings them back.
-- **Your own house:** in Valedorn, west of the town square. Buy it, improve it twice, and keep things in its trunk.
-- **Collection:** the last tab: every monster you have beaten, what the bosses left behind, and rare treasures.
-- **Guild rank:** from level 33, contracts and gate defences lift you from Iron to Bronze, Silver and Gold. A rank makes you stronger and contracts pay more; Silver and Gold ask for a trial.
-- **Skills (K):** one big skill tree. New skills open as you level up.
-- **Level 10:** choose your path, Archmage or Necromancer.
-- **Music:** two background tunes. Pick **Theme 1** or **Theme 2** in Settings → Audio, or in the pause menu (Esc).
-- **Voices:** the villagers speak their everyday lines. Your character shouts when attacking and calls out skills. Masculine characters have one voice, others another. Settings has a voice volume, screen shake, impact pause and **Reduce motion blur** (the view stays locked on your hero, nothing shakes, the title picture stands still).
-
-## Play it in the browser
-
-**https://unwrittencrown.sirebuilds.com** (computer or phone, landscape)
-
-To put a new version there:
-
-```bash
-python3 tools/loading_lists.py godot   # after adding art or scripts, before the export
-godot --headless --export-release Web build/web/index.html
-python3 tools/pack_vercel.py build/web build/vercel
-python3 tools/deploy_vercel.py build/vercel unwrittencrown
-```
-
-The test link, where every new hero starts at level 80 with every item, is the same
-game with one switch in the page (its saves are its own):
-
-```bash
-python3 tools/test_link.py build/vercel build/vercel_test
-python3 tools/deploy_vercel.py build/vercel_test unwrittencrown-test
-```
+Sixteen slots are open from the start. The other sixteen are unlocked with gold: 10 for the first, then twice as much each time (20, 40, 80 …). Nothing is lost when the bag is full: what does not fit waits behind the locks.
 
 ## Controls
 
@@ -145,6 +65,45 @@ and pauses when the phone goes to another app.
 | X | Walk to the quest by yourself (or click the quest on screen) |
 | Esc | Pause menu |
 
+Good to know:
+
+- Villagers with a gold **!** have a quest, and **?** means you can hand one in. **X**, or a press on the quest on screen, makes your hero walk there.
+- Enemies show a warning shape before they strike: step aside, or dodge.
+- If you fall, you wake at home with full health, minus a tenth of your gold.
+- The game saves itself after quests, new levels, a night's sleep, on reaching another map and every four minutes. There are three save slots.
+- The first lesson can be repeated under **Tutorial** in the pause menu.
+
+## Running it from the source
+
+1. Install **Godot 4.4 or newer** (the standard build, not .NET) from [godotengine.org](https://godotengine.org/download).
+2. Clone this repository:
+   ```bash
+   git clone https://github.com/Sireee-builds/unwritten-crown
+   ```
+3. Open Godot, choose **Import**, and select `project.godot` in the cloned folder.
+4. Press **F5** (or the Play button) to run.
+
+The first time you open the project, Godot imports the art, which can take several minutes.
+
+## Putting a new version online
+
+```bash
+python3 tools/loading_lists.py godot   # after adding art or scripts, before the export
+godot --headless --export-release Web build/web/index.html
+python3 tools/pack_vercel.py build/web build/vercel
+python3 tools/deploy_vercel.py build/vercel unwrittencrown
+```
+
+The test link, where every new hero starts at level 80 with every item, is the same
+game with one switch in the page (its saves are its own):
+
+```bash
+python3 tools/test_link.py build/vercel build/vercel_test
+python3 tools/deploy_vercel.py build/vercel_test unwrittencrown-test
+```
+
+The web version comes in parts: the title loads first, and the kingdom, its monsters and the guild follow while you play.
+
 ## Running the tests
 
 From the project folder (with `godot` on your PATH, or the full path to the Godot executable):
@@ -153,7 +112,7 @@ From the project folder (with `godot` on your PATH, or the full path to the Godo
 godot --headless --path . res://tests/test_runner.tscn
 ```
 
-It prints each check and exits with code 0 when all pass. `res://tests/soak.tscn` is a longer run in which each class fights live enemies with every ability, to catch runtime errors. The tests use their own scratch settings and save files, so they never touch your real ones.
+It prints each check and exits with code 0 when all pass. `-- --new --guild` runs only the guild's checks (`tools/session/check_bg.sh` shows all the groups). `res://tests/soak.tscn` is a longer run in which each class fights live enemies with every ability, to catch runtime errors. The tests use their own settings and save files, so they never touch your real ones.
 
 ## Project layout
 
@@ -167,10 +126,22 @@ data/         Data definitions: classes, traits, appearance, enemies, items, que
 shaders/      Shaders (the character palette swap)
 tests/        Automated checks and a screenshot helper
 tools/        Python scripts that generate the game's art and audio
-docs/         Roadmap and screenshots
+docs/         Plans, word lists and screenshots
+codex_assets/ The original paintings (not part of the build)
+web/          The page around the browser version
 ```
 
 Each manager owns one system and talks to the others through signals; there is no single giant manager.
+
+### Where to read more
+
+| | |
+|---|---|
+| [ROADMAP.md](docs/ROADMAP.md) | How the game was built, phase by phase |
+| [FUTURE_UPDATES.md](docs/FUTURE_UPDATES.md) | What is planned next |
+| [KINGDOM_PLAN.md](docs/KINGDOM_PLAN.md), [KINGDOM_QUESTS.md](docs/KINGDOM_QUESTS.md) | Valedorn and its story (spoilers) |
+| [GUILD_PLAN.md](docs/GUILD_PLAN.md), [GUILD_QUESTS.md](docs/GUILD_QUESTS.md) | The Adventurers Guild |
+| [ITEMS.md](docs/ITEMS.md), [ACHIEVEMENTS.md](docs/ACHIEVEMENTS.md) | Every item and achievement |
 
 ## Assets
 
@@ -179,6 +150,7 @@ The world (ground textures, buildings, scenery, house interiors, effects), the t
 ```bash
 python3 -I tools/hero_sheet.py hero_source/boy_1.zip assets/hero/boy_1 # the painted hero with each weapon
 python3 -I tools/hero_portrait.py hero_source/portrait_boy_1 assets/hero/portrait_boy_1 # the large hero on the choose screen
+python3 -I tools/import_codex10.py # the guild: portraits, desks, seals, stat icons, from codex_assets/batch10 (branch codex-assets-batch10)
 python3 -I tools/import_codex4.py # buttons, icons, map markers and interface pieces, from codex_assets/batch4
 python3 -I tools/import_codex3.py # world, interiors, effects and title art, from codex_assets/batch3
 python3 tools/gen_audio.py       # main theme and interface sounds

@@ -61,19 +61,19 @@ func _title(text: String, tabs: Array) -> void:
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(spacer)
 	if _show_count:
-		head.add_child(_tally("bag_space", InventoryManager.items().size(), "Kinds of items you carry"))
-	head.add_child(_tally("gold", InventoryManager.gold, "Your gold"))
+		head.add_child(_tally("bag_space", "%d / %d" % [InventoryManager.items().size(), InventoryManager.open_slots()], "Kinds of items you carry, and open slots"))
+	head.add_child(_tally("gold", str(InventoryManager.gold), "Your gold"))
 	head.add_child(UIBuild.close_button(func() -> void: closed.emit()))
 	_box.add_child(head)
 
 
 ## A small icon with its number.
-func _tally(art: String, n: int, tip: String) -> Control:
+func _tally(art: String, n: String, tip: String) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 5)
 	row.tooltip_text = tip
 	row.add_child(UIBuild.icon("icons/" + art, 22))
-	row.add_child(UIBuild.label(str(n), &"GoldLabel"))
+	row.add_child(UIBuild.label(n, &"GoldLabel"))
 	return row
 
 

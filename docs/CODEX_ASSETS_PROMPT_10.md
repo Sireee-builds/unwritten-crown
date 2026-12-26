@@ -1,6 +1,6 @@
 # Codex art request 10: the Adventurers Guild and the hero's stats, 70 pictures
 
-**Status: to be painted.** This is the second edition of this list: it grew from 41 to 70 pictures. What you may have painted from the first edition keeps its folder and its file name and stays as it is.
+**Status: painted, and in the game since December 2026, except the 16 things of section 7: the quest icons there already have one style.** This is the second edition of this list: it grew from 41 to 70 pictures. What you may have painted from the first edition keeps its folder and its file name and stays as it is.
 
 | Section | Pictures | What it is for |
 |---|---|---|

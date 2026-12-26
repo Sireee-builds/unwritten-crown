@@ -45,9 +45,9 @@ const ROOMS := {
 		"folk": {"tavern_keeper": [Vector2(256, 160), "down"], "prisoner_knight": [Vector2(118, 206), "down"], "prisoner_thief": [Vector2(312, 160), "down"]}, "guests": [[Vector2(72, 200), "up"], [Vector2(150, 262), "up"], [Vector2(290, 206), "right"], [Vector2(370, 268), "up"], [Vector2(196, 150), "up"], [Vector2(44, 230), "right"]],
 		"spots": [["tavern", Vector2(352, 192)], ["inn", Vector2(256, 180)]]},
 	"guild": {"title": "The Adventurers Guild", "art": "guild", "hearth": Vector2.ZERO, "items": [
-		["long_table", 100, 214], ["long_table", 348, 214], ["chair", 62, 172], ["chair", 104, 172], ["chair", 146, 172], ["chair", 306, 172], ["chair", 390, 172],
+		["guild_desk_quests", 100, 214], ["guild_desk_recruiting", 348, 214], ["quest_board", 100, 152], ["chair", 306, 172], ["chair", 390, 172],
 		["map_table", 80, 272], ["weapon_rack", 398, 274], ["armor_stand", 26, 142], ["armor_stand", 422, 142], ["candle_stand", 178, 134], ["candle_stand", 272, 134]],
-		"spots": [["board", Vector2(300, 246)]], "folk": {"guild_master": [Vector2(224, 152), "down"], "guild_quests": [Vector2(100, 186), "down"], "guild_hiring": [Vector2(348, 186), "down"]}, "guests": [[Vector2(60, 236), "up"], [Vector2(348, 236), "up"]]},
+		"spots": [["board", Vector2(136, 160)]], "folk": {"guild_master": [Vector2(224, 152), "down"], "guild_quests": [Vector2(100, 186), "down"], "guild_hiring": [Vector2(348, 186), "down"]}, "guests": [[Vector2(60, 236), "up"], [Vector2(348, 236), "up"]]},
 	# --- the hero's own house: as it was bought, repaired, and made fine (OwnHouse)
 	"own_1": {"title": "Your House", "art": "own_1", "hearth": Vector2.ZERO, "items": [
 		["bed", 46, 190], ["storage_trunk", 398, 150], ["table", 324, 186], ["stool", 276, 190], ["bucket", 160, 136], ["sacks", 40, 268]],

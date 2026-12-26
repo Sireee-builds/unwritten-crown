@@ -27,7 +27,7 @@ const CRUMB := 14.0
 ## Places in the hall: the way there from the middle of the carpet, and where one looks.
 const HUB := Vector2(224, 238)
 const SPOTS := [
-	[[Vector2(258, 264), Vector2(300, 266)], Vector2.UP],  # the board
+	[[Vector2(188, 200), Vector2(172, 170), Vector2(142, 166)], Vector2.UP],  # the board
 	[[Vector2(150, 238), Vector2(124, 236)], Vector2.UP],  # Elspeth's table
 	[[Vector2(258, 262), Vector2(334, 262), Vector2(372, 238)], Vector2.UP],  # Ravenna's table
 	[[Vector2(150, 262), Vector2(130, 266)], Vector2.LEFT],  # the map

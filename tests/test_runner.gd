@@ -107,7 +107,7 @@ func _run() -> void:
 			EventManager.set_flag(&"seen_valedorn")
 			get_tree().current_scene.travel("kingdom")
 			await _new_map(get_tree().current_scene.get_instance_id())
-			var parts := {"quests": _test_guild_quests, "skills": _test_guild_people, "hiring": _test_guild_hiring, "fights": _test_guild_fights, "parties": _test_guild_parties, "elspeth": _test_elspeth, "places": _test_guild_places}
+			var parts := {"quests": _test_guild_quests, "skills": _test_guild_people, "hiring": _test_guild_hiring, "fights": _test_guild_fights, "parties": _test_guild_parties, "elspeth": _test_elspeth, "places": _test_guild_places, "bag": _test_bag_slots}
 			for part: String in parts:  # --part=skills,hiring: only those
 				if not Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--part=") and not part in a.trim_prefix("--part=").split(",")):
 					await parts[part].call(get_tree().current_scene)
@@ -3159,11 +3159,12 @@ func _test_guild_hiring(world: Node) -> void:
 				for id in ["garrick", "liora"]:
 					var b: Adventurer = g.bodies[id]
 					print("    %s %d behind, foe %s, acting '%s', stuck %.1f, speed %d of %d, way %d, clip %s" % [id, b.position.distance_to(world.player.position), b.foe, b.acting, b._stuck, b.velocity.length(), world.player.speed(), b._way.size(), b.fig.clip])
-	for i in 60:
+	for i in 150:  # time to end a blow and walk over
 		for e: Node in get_tree().get_nodes_in_group("enemies"):
 			e.queue_free()
 		await get_tree().physics_frame
-	check(worst < 250.0 and g.bodies.garrick.position.distance_to(world.player.position) < 70.0, "they keep up with the hero (at most %d behind)" % worst)
+	var last: Adventurer = g.bodies.garrick
+	check(worst < 250.0 and last.position.distance_to(world.player.position) < 70.0, "they keep up with the hero (at most %d behind, Garrick %d at the end, foe %s, acting '%s', stuck %.1f)" % [worst, last.position.distance_to(world.player.position), last.foe, last.acting, last._stuck])
 	await world.enter("tavern", world.door_at("tavern"), false)
 	await _frames(20)
 	check(g.bodies.garrick.position.distance_to(world.player.position) < 60.0, "and follow into a house (%d away)" % g.bodies.garrick.position.distance_to(world.player.position))
@@ -3249,6 +3250,46 @@ func _said_at_a_table(clip: String) -> bool:
 	return clip in ["val_elspeth_3", "val_elspeth_6", "val_elspeth_7", "val_elspeth_8", "val_elspeth_9", "val_elspeth_10"]  # heard in _test_elspeth
 
 
+## The locked slots of the bag: 10 gold for the first, then twice as much each time.
+func _test_bag_slots(world: Node) -> void:
+	print("The locked slots of the bag")
+	var ch := GameManager.character
+	var kept := InventoryManager.to_dict()
+	InventoryManager.reset()
+	ch.erase("bag_slots")
+	check(InventoryManager.open_slots() == 16 and InventoryManager.slot_price() == 10, "sixteen are open, the next costs 10")
+	check(not InventoryManager.buy_slot() and InventoryManager.open_slots() == 16, "not without gold")
+	InventoryManager.add_gold(655350)
+	var prices := []
+	while InventoryManager.slot_price() > 0:
+		prices.append(InventoryManager.slot_price())
+		InventoryManager.buy_slot()
+	check(prices.slice(0, 5) == [10, 20, 40, 80, 160] and prices.size() == 16 and InventoryManager.gold == 0 and InventoryManager.open_slots() == 32, "each costs twice the one before %s" % [prices])
+	ch.bag_slots = 16
+	var ids := GameData.item_ids()
+	for i in 20:
+		InventoryManager.add_item(StringName(ids[i]))
+	InventoryManager.add_item(&"wolf_pelt")
+	var away := InventoryManager.locked_away()
+	check(away.size() == InventoryManager.items().size() - 16 and away.all(func(id: String) -> bool: return InventoryManager.count(StringName(id)) > 0), "nothing is lost when the bag is full (%d wait)" % away.size())
+	InventoryManager.add_gold(35)
+	world.hud.toggle_bag()
+	world.hud._bag._pick(away[-1], "")
+	check(world.hud._bag._action.text.begins_with("Unlock") and not world.hud._bag._action.disabled, "what waits behind a lock cannot be used, but the slot can be bought")
+	world.hud._bag._unlock()
+	check(InventoryManager.open_slots() == 17 and InventoryManager.gold == 25 and InventoryManager.locked_away().size() == away.size() - 1, "the button opens one")
+	world.hud._bag._unlock()
+	world.hud._bag._unlock()
+	check(InventoryManager.open_slots() == 18 and InventoryManager.gold == 5, "and stops when the gold is gone")
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(ch))
+	check(int(saved.bag_slots) == 18, "it is kept with the hero")
+	ch.erase("bag_slots")
+	check(InventoryManager.open_slots() == InventoryManager.items().size(), "whoever carried more before keeps those slots")
+	world.hud.toggle_bag()
+	ch.bag_slots = 16
+	InventoryManager.from_dict(kept)
+
+
 ## Elspeth at her table: a quest handed in, a rank earned with it, and the trial that comes next.
 func _test_elspeth(world: Node) -> void:
 	print("Elspeth's table")
@@ -3263,6 +3304,21 @@ func _test_elspeth(world: Node) -> void:
 	var elspeth: Npc = get_tree().get_nodes_in_group("npcs").filter(func(n: Npc) -> bool: return n.npc_id == "guild_quests")[0]
 	var ravenna: Npc = get_tree().get_nodes_in_group("npcs").filter(func(n: Npc) -> bool: return n.npc_id == "guild_hiring")[0]
 	check(world.hud._service(elspeth).size() == 2 and world.hud._service(ravenna).size() == 1, "one can ask Elspeth for quests and rank, and Ravenna for adventurers")
+	var faceless: Array = world.folk.filter(func(c: Citizen) -> bool: return c.npc_id in ["guild_quests", "guild_hiring", "castle_cook", "home_noble", "market_baker", "market_fish", "market_flowers", "market_butcher", "market_toys", "city_scribe", "city_midwife", "fields_wife", "fields_miller_wife", "fields_watermiller", "fields_trader_woman", "ore_miner"] and c.portrait().id != c.npc_id)
+	check(faceless.is_empty(), "sixteen more people have a painted portrait %s" % [faceless.map(func(c: Citizen) -> String: return c.npc_id)])
+	var missing := []
+	for path: String in GuildLife.people().keys().map(func(who: String) -> String: return "ui/guild/class_" + who) + Contracts.RANKS.map(func(r: String) -> String: return "ui/guild/rank_" + r.to_lower()) + ["hp", "mp", "attack", "magic", "defence", "ward", "critical", "crit_hit", "exp", "speed", "strength", "agility", "intelligence", "vitality"].map(func(k: String) -> String: return "codex/kit/icons/" + k) + ["ui/guild/mark_resting", "ui/guild/mark_hunting", "ui/guild/quest_sheet", "guild/ui/mark_fallen", "guild/ui/companion_frame", "codex/furniture/quest_board"]:
+		if not ResourceLoader.exists("res://assets/%s.png" % path):
+			missing.append(path)
+	check(missing.is_empty(), "every sign, seal and icon is there %s" % [missing])
+	var board: RoomSpot = get_tree().get_nodes_in_group("interactable").filter(func(n: Node) -> bool: return n is RoomSpot and n.kind == "board")[0]
+	var step := PhysicsPointQueryParameters2D.new()
+	step.position = board.global_position + Vector2(8, 6)
+	step.collision_mask = world.player.collision_mask
+	check(world.get_world_2d().direct_space_state.intersect_point(step).all(func(h: Dictionary) -> bool: return not h.collider is StaticBody2D), "the hero can step up to the board")
+	board.interact(world)
+	check(world.hud._guild.visible, "and read it")
+	world.hud.close_board()
 	Contracts.renew()
 	var id := StringName(Contracts.today("F")[0])
 	QuestManager.start(id)

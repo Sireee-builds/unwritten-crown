@@ -16,13 +16,7 @@ static func create(what: String, at: Vector2, whose := "") -> RoomSpot:
 
 func _ready() -> void:
 	add_to_group("interactable")
-	if kind == "board":  # the guild's
-		var board := Sprite2D.new()
-		board.texture = load("res://assets/environments/greenfield/props/notice_board.png")
-		board.offset.y = -board.texture.get_height() / 2.0
-		Hd.fit(board)
-		add_child(board)
-	elif kind == "trophies":
+	if kind == "trophies":
 		add_to_group("trophies")
 		show_trophies()
 

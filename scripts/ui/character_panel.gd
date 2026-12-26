@@ -162,7 +162,7 @@ func _build_character() -> void:
 		var row := HBoxContainer.new()
 		row.custom_minimum_size.y = 34
 		row.add_theme_constant_override("separation", 10)
-		row.add_child(UIBuild.icon("icons/" + {"strength": "attack", "agility": "speed", "intelligence": "magic", "vitality": "hp"}[key], 24))
+		row.add_child(UIBuild.icon("icons/" + key, 26))
 		row.add_child(_wide(UIBuild.label(key.capitalize())))
 		row.add_child(UIBuild.label(str(int(a.get(key, 0))), &"GoldLabel"))
 		left.add_child(row)
@@ -173,10 +173,10 @@ func _build_character() -> void:
 	right.add_theme_constant_override("v_separation", 5)
 	_card(columns, "Stats", "").add_child(right)
 	for s in [["hp", "HP", "hp"], ["mp", "MP", "mp"], ["attack", "Attack", "attack"], ["magic", "Magic", "magic_attack"],
-			["defence", "Defence", "defense"], ["defence", "Ward", "magic_defense"]]:
+			["defence", "Defence", "defense"], ["ward", "Ward", "magic_defense"]]:
 		right.add_child(_stat(s[0], s[1], str(int(Equipment.stat(s[2])))))
-	right.add_child(_stat("attack", "Critical", "%d%%" % roundi((float(a.crit_rate) + Progression.modifier("crit_bonus")) * 100)))
-	right.add_child(_stat("exp", "Crit hit", "%d%%" % roundi((float(a.crit_damage) + Progression.modifier("crit_damage_bonus")) * 100)))
+	right.add_child(_stat("critical", "Critical", "%d%%" % roundi((float(a.crit_rate) + Progression.modifier("crit_bonus")) * 100)))
+	right.add_child(_stat("crit_hit", "Crit hit", "%d%%" % roundi((float(a.crit_damage) + Progression.modifier("crit_damage_bonus")) * 100)))
 
 	_festivals(columns)
 
@@ -348,7 +348,7 @@ func _stat(art: String, title: String, value: String) -> Control:
 	var row := HBoxContainer.new()
 	row.custom_minimum_size = Vector2(142, 31)
 	row.add_theme_constant_override("separation", 8)
-	row.add_child(UIBuild.icon("icons/" + art, 20))
+	row.add_child(UIBuild.icon("icons/" + art, 23))
 	row.add_child(_wide(UIBuild.label(title, &"MutedLabel")))
 	row.add_child(UIBuild.label(value))
 	return row

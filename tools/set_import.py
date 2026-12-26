@@ -11,7 +11,7 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FOLDERS = ["assets/environments/greenfield", "assets/environments/birds", "assets/environments/festivals", "assets/ui/map", "assets/environments/greenfield/props", "assets/environments/kingdom", "assets/environments/kingdom/props", "assets/environments/kingdom/flow",
            "assets/codex/furniture", "assets/codex/achievements", "assets/codex/story", "assets/codex/festivals", "assets/codex/contests",
-           "assets/codex/interiors", "assets/codex/menu", "assets/codex/menu_anim", "assets/codex/logo", "assets/codex/portraits", "assets/fx", "assets/ui/touch", "assets/ui/kingdom", "assets/kingdom_folk", "assets/kingdom_folk/faces", "assets/foes", "assets/foes/fx", "assets/foes/faces", "assets/collection", "assets/ui/banners", "assets/ui/guild", "assets/guild", "assets/guild/fx", "assets/guild/faces"]
+           "assets/codex/interiors", "assets/codex/menu", "assets/codex/menu_anim", "assets/codex/logo", "assets/codex/portraits", "assets/fx", "assets/ui/touch", "assets/ui/kingdom", "assets/kingdom_folk", "assets/kingdom_folk/faces", "assets/foes", "assets/foes/fx", "assets/foes/faces", "assets/collection", "assets/ui/banners", "assets/ui/guild", "assets/guild/ui", "assets/guild", "assets/guild/fx", "assets/guild/faces"]
 QUALITY = {"assets/guild": 0.78, "assets/guild/fx": 0.7}  # much of it, and none of it is looked at closely
 KEEP = ("dot.png", "shadow.png", "loading.png")
 

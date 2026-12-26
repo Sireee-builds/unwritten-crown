@@ -158,6 +158,7 @@ func _ready() -> void:
 	_character.changed.connect(_refresh_status)
 	_character.closed.connect(toggle_character)
 	_root.add_child(_character)
+	InventoryManager.open_slots()  # settled now, with what is carried at the start
 	_bag = BagWindow.new()
 	_shop = ShopWindow.new()
 	for w in [_bag, _shop]:

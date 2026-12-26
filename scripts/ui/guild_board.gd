@@ -100,20 +100,26 @@ func rebuild() -> void:
 
 
 func _tab(r: String) -> Button:
-	var b := UIBuild.button(r, 60)
+	var b := UIBuild.button(r if r == TRIAL else "", 60)
 	b.name = "Tab" + r
 	UIBuild.style_tab(b, r == rank)
 	b.custom_minimum_size.x = 96.0 if r == TRIAL else 64.0
 	if r != TRIAL:
-		for key in ["font_color", "font_hover_color", "font_focus_color"]:
-			b.add_theme_color_override(key, Contracts.COLORS[r])
-		b.add_theme_color_override("font_disabled_color", Contracts.COLORS[r].lightened(0.25))
+		b.tooltip_text = "Rank " + r
+		var seal := _seal(r, 30)
+		b.add_child(seal)
+		seal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 3)
 	AudioManager.wire_button(b)
 	b.pressed.connect(func() -> void:
 		rank = r
 		selected = &""
 		rebuild())
 	return b
+
+
+## The seal of a rank of quest, from F to S.
+static func _seal(r: String, side: float) -> TextureRect:
+	return _picture(load("res://assets/ui/guild/rank_%s.png" % r.to_lower()), side)
 
 
 ## One sheet: its picture, its name and how it stands.
@@ -158,6 +164,11 @@ func _card(id: StringName) -> Button:
 	note.add_theme_font_size_override("font_size", 13)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(note)
+	if rank != TRIAL:
+		var seal := _seal(rank, 38)
+		seal.position = Vector2(8, 8)
+		seal.size = Vector2(38, 38)
+		b.add_child(seal)
 	if state[2] != "":
 		var stamp := _picture(Contracts.mark(state[2]), 42)
 		stamp.position = Vector2(CARD.x - 50, 8)
@@ -205,18 +216,31 @@ func _empty() -> Control:
 func _details(side: VBoxContainer) -> void:
 	var id := selected
 	var def := QuestManager.definition(id)
+	# all of it is written in dark ink on an old sheet
+	var sheet := PanelContainer.new()
+	sheet.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var paper := StyleBoxTexture.new()
+	paper.texture = load("res://assets/ui/guild/quest_sheet.png")
+	paper.content_margin_left = 30
+	paper.content_margin_right = 26
+	paper.content_margin_top = 32
+	paper.content_margin_bottom = 28
+	sheet.add_theme_stylebox_override("panel", paper)
+	sheet.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	side.add_child(sheet)
 	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	side.add_child(scroll)
+	sheet.add_child(scroll)
 	var page := VBoxContainer.new()
 	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	page.add_theme_constant_override("separation", 9)
+	page.add_theme_constant_override("separation", 5)
 	scroll.add_child(page)
-	page.add_child(UIBuild.label(str(def.name), &"HeadingLabel", true))
+	var title := UIBuild.label(str(def.name), &"HeadingLabel", true)
+	title.add_theme_font_size_override("font_size", 25)
+	page.add_child(title)
 	var kind := "The trial" if def.has("trial") else str(Contracts.KINDS[def.kind])
 	page.add_child(_small("%s  ·  level %d  ·  %s" % [kind, QuestManager.level_of(id), def.land], Palette.GOLD, true))
-	page.add_child(UIBuild.label("\"%s\"" % def.summary if not def.has("trial") else str(def.summary), &"", true))
+	page.add_child(_small("\"%s\"" % def.summary if not def.has("trial") else str(def.summary), Palette.BONE, true))
 	if def.has("from"):
 		var from := _small(str(def.from), Palette.MUTED_TEXT, true)
 		from.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -227,6 +251,7 @@ func _details(side: VBoxContainer) -> void:
 	page.add_child(QuestCard.rewards(id))
 	if def.has("points"):
 		page.add_child(_small("%d points for your rank in the guild" % int(def.points), Palette.SILVER))
+	_in_ink(page)
 	var foot := HBoxContainer.new()
 	foot.add_theme_constant_override("separation", 12)
 	side.add_child(foot)
@@ -249,6 +274,22 @@ func _details(side: VBoxContainer) -> void:
 	for c in foot.get_children():
 		if c is Label:
 			c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+
+## Light words become dark ones: headings and gold in brown, the quiet ones greyer.
+static func _in_ink(of: Node) -> void:
+	for c in of.get_children():
+		if c is Label:
+			var was: Color = c.get_theme_color("font_color")
+			var ink := Color("2f2115")
+			if was.is_equal_approx(Palette.GOLD) or c.theme_type_variation in [&"HeadingLabel", &"GoldLabel"]:
+				ink = Color("7c2f16")
+			elif was.is_equal_approx(Palette.MUTED_TEXT) or was.is_equal_approx(Palette.ASHEN) or was.is_equal_approx(Palette.SILVER):
+				ink = Color("6b563c")
+			c.add_theme_color_override("font_color", ink)
+			c.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)
+			c.add_theme_constant_override("outline_size", 0)
+		_in_ink(c)
 
 
 static func _picture(texture: Texture2D, side: float) -> TextureRect:

@@ -49,6 +49,52 @@ func items() -> Dictionary:
 	return _items.duplicate()
 
 
+# --- the slots of the bag -----------------------------------------------------------
+const SLOTS := 32
+const FREE_SLOTS := 16  # open from the start; the others are bought one after the other
+const FIRST_PRICE := 10  # and each costs twice as much as the one before
+
+
+## How many slots are open. Whoever carried more before there were locks keeps that many.
+func open_slots() -> int:
+	var ch := GameManager.character
+	if not ch.has("bag_slots"):
+		if ch.is_empty():
+			return FREE_SLOTS
+		ch.bag_slots = clampi(_items.size(), FREE_SLOTS, SLOTS)
+	return int(ch.bag_slots)
+
+
+## What the next slot costs, or 0 when all are open.
+func slot_price() -> int:
+	var open := open_slots()
+	return 0 if open >= SLOTS else FIRST_PRICE << (open - FREE_SLOTS)
+
+
+func buy_slot() -> bool:
+	var price := slot_price()
+	if price == 0 or not spend_gold(price):
+		return false
+	GameManager.character.bag_slots = open_slots() + 1
+	return true
+
+
+## Everything carried in the order of the bag: what is used or worn first, then materials
+## and keepsakes. So these are the ones that wait behind the locks when the bag is full.
+func in_order() -> Array:
+	var place := GameData.item_ids()
+	var out: Array = _items.keys().map(func(id: StringName) -> String: return String(id))
+	var later := func(id: String) -> int: return int(str(GameData.item(id).get("type", "material")) in ["material", "key"])
+	out.sort_custom(func(a: String, b: String) -> bool: return [later.call(a), place.find(a)] < [later.call(b), place.find(b)])
+	return out
+
+
+## What is carried but lies behind a lock: it counts and can be sold, but not used or worn.
+func locked_away() -> Array:
+	var open := open_slots()
+	return [] if open >= SLOTS else in_order().slice(open)
+
+
 func to_dict() -> Dictionary:
 	var stacks := {}
 	for id in _items:

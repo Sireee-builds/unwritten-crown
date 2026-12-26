@@ -6,6 +6,8 @@ extends ItemWindow
 const FILTERS := ["All", "Gear", "Potions", "Materials"]
 const TYPES := [[], ["gear"], ["potion", "food", "elixir", "special"], ["material", "key"]]
 
+const LOCK := "*lock"  # selected instead of a thing: a slot that is still locked
+
 var selected_slot := ""  # set when a worn item is selected
 
 # Where each worn slot sits around the hero.
@@ -38,12 +40,10 @@ func _show_tab(i: int) -> void:
 
 func entries() -> Array:
 	var out: Array = []
-	for id in InventoryManager.items():
+	for id: String in InventoryManager.in_order():
 		var type := str(GameData.item(String(id)).get("type", "material"))
 		if TYPES[tab].is_empty() or type in TYPES[tab]:
-			out.append(String(id))
-	out.sort_custom(func(a: String, b: String) -> bool:
-		return GameData.item_ids().find(a) < GameData.item_ids().find(b))
+			out.append(id)
 	return out
 
 
@@ -59,15 +59,31 @@ func _rebuild() -> void:
 	var grid := _grid(8)
 	(grid.get_parent() as ScrollContainer).custom_minimum_size.y = 270  # four rows, no scroll bar
 	var list := entries()
-	for i in maxi(32, list.size()):
+	var locked := InventoryManager.locked_away()
+	var open := InventoryManager.open_slots()
+	for i in maxi(InventoryManager.SLOTS, list.size()):
+		if i >= open and i >= list.size():
+			grid.add_child(_locked_slot(i, i == maxi(open, list.size())))
+			continue
 		var id: String = list[i] if i < list.size() else ""
 		var n := InventoryManager.count(StringName(id)) if id != "" else 0
 		grid.add_child(_slot(id, "bag%d" % i, str(n) if n > 1 else "", _pick.bind(id, ""),
-			id != "" and GameData.item(id).get("type", "") == "gear" and Equipment.refusal(id) != ""))
+			id != "" and (id in locked or (GameData.item(id).get("type", "") == "gear" and Equipment.refusal(id) != ""))))
+		if id in locked:
+			(grid.get_child(-1) as Control).add_child(_lock(26.0))
 	right.add_child(grid.get_parent())
 	columns.add_child(right)
 	_detail_host = right
-	if selected == "":
+	if selected == LOCK or selected in locked:
+		var price := InventoryManager.slot_price()
+		var after := " The one after it costs %s." % BookPage._number(price * 2) if open + 1 < InventoryManager.SLOTS else " It is the last one."
+		var what := "Opens the next slot of your bag for %s gold.%s" % [BookPage._number(price), after]
+		if selected != LOCK:
+			what = "It is safe here, but it lies behind a lock: open another slot to use it, or sell something. " + what
+		if InventoryManager.gold < price:
+			_warning = "You need %s more gold." % BookPage._number(price - InventoryManager.gold)
+		_details("Locked slot" if selected == LOCK else Equipment.item_name(selected), what, Palette.GOLD if selected == LOCK else color_of(selected), "Unlock  %s" % BookPage._number(price), _unlock, InventoryManager.gold >= price)
+	elif selected == "":
 		_details("Pick something", "Gear makes you stronger. Better pieces need a higher level." + ("" if InputManager.touch else " I or Esc to close."), Palette.MUTED_TEXT)
 	elif selected_slot != "":
 		_details(Equipment.item_name(selected), describe(selected), color_of(selected), "Take off", _unequip)
@@ -79,6 +95,36 @@ func _rebuild() -> void:
 		_details(Equipment.item_name(selected), describe(selected), color_of(selected), action, call,
 			type != "gear" or Equipment.refusal(selected) == "")
 	_focus_saved()
+
+
+## A slot that is not open yet. The next one to be bought shows its price.
+func _locked_slot(i: int, next: bool) -> Button:
+	var b := _slot("", "bag%d" % i, "", _pick.bind(LOCK, ""), false, BookPage._number(InventoryManager.slot_price()) if next else "")
+	b.self_modulate = Color(1, 1, 1, 0.75) if next else Color(0.6, 0.6, 0.65, 0.6)
+	var lock := _lock(26.0 if next else 22.0)
+	lock.modulate = Color.WHITE if next else Color(0.6, 0.6, 0.65, 0.55)
+	b.add_child(lock)
+	b.tooltip_text = "Locked"
+	for c in b.get_children():
+		if c is Label:
+			c.add_theme_color_override("font_color", Palette.GOLD)
+	return b
+
+
+func _lock(side: float) -> TextureRect:
+	var lock := UIBuild.icon("icons/lock", side)
+	lock.position = Vector2(31.0 - side / 2.0, 25.0 - side / 2.0)
+	lock.size = Vector2(side, side)
+	return lock
+
+
+func _unlock() -> void:
+	if InventoryManager.buy_slot():
+		AudioManager.play_sfx(&"coin")
+		if selected == LOCK and InventoryManager.slot_price() == 0:
+			selected = ""
+		changed.emit()
+	_rebuild()
 
 
 func _worn_column() -> Control:
@@ -126,9 +172,9 @@ func _stats_card() -> Control:
 	grid.add_theme_constant_override("v_separation", 2)
 	card.add_child(grid)
 	var power := ["Magic", "magic_attack", "magic"]
-	var stats := [["HP", "hp", "hp"], ["Defence", "defense", "defence"], ["MP", "mp", "mp"], ["Ward", "magic_defense", "defence"], power]
+	var stats := [["HP", "hp", "hp"], ["Defence", "defense", "defence"], ["MP", "mp", "mp"], ["Ward", "magic_defense", "ward"], power]
 	for i in stats.size():
-		grid.add_child(UIBuild.icon("icons/" + stats[i][2], 17))
+		grid.add_child(UIBuild.icon("icons/" + stats[i][2], 19))
 		var name := UIBuild.label(stats[i][0], &"MutedLabel")
 		name.add_theme_font_size_override("font_size", 14)
 		grid.add_child(name)

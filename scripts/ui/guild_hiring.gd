@@ -120,13 +120,28 @@ func _card(id: String) -> Button:
 	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(words)
-	words.add_child(GuildBoard._small(GuildLife.name_of(id), Palette.BONE))
+	words.add_child(_with_class(id, GuildBoard._small(GuildLife.name_of(id), Palette.BONE), 24.0))
 	for line: Array in [[def.role, Palette.MUTED_TEXT], [def.rank, color],
 			["With you", Color("8fc27a")] if with else ["Resting", Color("d98a6a")] if GuildLife.recovers_in(id) > 0 else ["On a quest", Color("d98a6a")] if away else ["%s gold" % BookPage._number(GuildLife.price(id)), Palette.GOLD if InventoryManager.gold >= GuildLife.price(id) else Palette.MUTED_TEXT]]:
 		var l := GuildBoard._small(str(line[0]), line[1])
 		l.add_theme_font_size_override("font_size", 13)
 		words.add_child(l)
+	if away:
+		var mark := GuildBoard._picture(load("res://assets/ui/guild/mark_%s.png" % ("resting" if GuildLife.recovers_in(id) > 0 else "hunting")), 34)
+		mark.position = Vector2(66, 76)
+		mark.size = Vector2(34, 34)
+		b.add_child(mark)
 	return b
+
+
+## The sign of somebody's class, and beside it their name.
+func _with_class(id: String, name: Label, side: float) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(GuildBoard._picture(load("res://assets/ui/guild/class_%s.png" % id), side))
+	row.add_child(name)
+	return row
 
 
 func _details(side: VBoxContainer) -> void:
@@ -150,7 +165,7 @@ func _details(side: VBoxContainer) -> void:
 	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	names.add_theme_constant_override("separation", 4)
 	top.add_child(names)
-	names.add_child(UIBuild.label(GuildLife.name_of(id), &"HeadingLabel"))
+	names.add_child(_with_class(id, UIBuild.label(GuildLife.name_of(id), &"HeadingLabel"), 38.0))
 	names.add_child(GuildBoard._small("%s  ·  %s rank" % [def.role, def.rank], color))
 	names.add_child(GuildBoard._small(def.text, Palette.BONE, true))
 	var hero: Player = world.player
@@ -159,8 +174,9 @@ func _details(side: VBoxContainer) -> void:
 		row.add_theme_constant_override("separation", 10)
 		var name := GuildBoard._small(s[0], Palette.MUTED_TEXT)
 		name.custom_minimum_size.x = 66
+		row.add_child(UIBuild.icon("icons/" + s[1], 22))
 		row.add_child(name)
-		var bar: ProgressBar = world.hud._bar(s[3], 230.0, 11.0)
+		var bar: ProgressBar = world.hud._bar(s[3], 210.0, 11.0)
 		bar.value = 100.0 * def[s[1]] / FULL[s[1]]
 		row.add_child(bar)
 		row.add_child(GuildBoard._small(BookPage._number(s[2]), Palette.BONE))

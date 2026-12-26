@@ -3965,3 +3965,61 @@ func world_k_story(scene: Node) -> void:
 	await scene.get_tree().create_timer(2.0).timeout
 	scene.hud.narrate("The Kingdom of Valedorn", [{"title": "Beyond the Watchtowers", "text": "The hills open, and there is more land than you have ever seen."}])
 	await scene.get_tree().create_timer(1.0).timeout
+
+
+func before_world_k_hiring_marks() -> void:
+	before_world_k_board()
+	GameManager.character.guild = {"with": {"liora": 0.8}, "rest": {"garrick": TimeManager.day * 1440 + 3000}}
+
+
+## The recruiting page with somebody who rests and somebody who is out.
+func world_k_hiring_marks(scene: Node) -> void:
+	await scene.enter("guild", scene.door_at("guild"), false)
+	scene.guild._party_of(["halla", "corvin"], "hunt", [scene.door_at("guild") + Vector2(400, 40)])
+	scene.hud.open_hiring()
+
+
+func before_world_k_faces() -> void:
+	before_world_k_board()
+
+
+## Everybody whom Codex's batch 10 gave a face, as the conversation window shows them.
+func world_k_faces(scene: Node) -> void:
+	scene.hud._root.visible = false
+	var grid := GridContainer.new()
+	grid.columns = 8
+	scene.hud.add_child(grid)
+	for id: String in ["guild_quests", "guild_hiring", "castle_cook", "home_noble", "market_baker", "market_fish", "market_flowers", "market_butcher", "market_toys", "city_scribe", "city_midwife", "fields_wife", "fields_miller_wife", "fields_watermiller", "fields_trader_woman", "ore_miner"]:
+		var who: Citizen = scene.folk.filter(func(c: Citizen) -> bool: return c.npc_id == id)[0]
+		var box := VBoxContainer.new()
+		var found: Texture2D = Art.codex("portraits/%s.png" % who.portrait().id)
+		box.add_child(GuildBoard._picture(found, 150))
+		box.add_child(UIBuild.label(who.display_name()))
+		grid.add_child(box)
+
+
+func before_world_k_longest() -> void:
+	_kingdom_story(80, [], ["k01_the_gates_of_valedorn", "k02_a_name_in_the_guild_book"])
+
+
+## The board with the quest that has the most words.
+func world_k_longest(scene: Node) -> void:
+	await scene.enter("guild", scene.door_at("guild"), false)
+	Contracts.renew()
+	scene.hud.open_board()
+	var most := ""
+	for id: String in QuestManager.contracts:
+		if most == "" or str(QuestManager.definition(StringName(id)).get("summary", "")).length() > str(QuestManager.definition(StringName(most)).get("summary", "")).length():
+			most = id
+	scene.hud._guild.rank = most.get_slice("_", 1).to_upper()
+	scene.hud._guild.selected = StringName(most)
+	scene.hud._guild.rebuild()
+
+
+func before_world_locked_bag() -> void:
+	before_world_bag()
+
+
+func world_locked_bag(scene: Node) -> void:
+	world_bag(scene)
+	scene.hud._bag._pick(BagWindow.LOCK, "")
