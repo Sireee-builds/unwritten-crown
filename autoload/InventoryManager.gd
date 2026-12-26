@@ -53,6 +53,7 @@ func items() -> Dictionary:
 const SLOTS := 32
 const FREE_SLOTS := 16  # open from the start; the others are bought one after the other
 const FIRST_PRICE := 10  # and each costs twice as much as the one before
+const TOP_PRICE := 5000  # but never more than this
 
 
 ## How many slots are open. Whoever carried more before there were locks keeps that many.
@@ -65,10 +66,10 @@ func open_slots() -> int:
 	return int(ch.bag_slots)
 
 
-## What the next slot costs, or 0 when all are open.
-func slot_price() -> int:
-	var open := open_slots()
-	return 0 if open >= SLOTS else FIRST_PRICE << (open - FREE_SLOTS)
+## What the next slot costs (or the one `ahead` of it), or 0 when all are open.
+func slot_price(ahead := 0) -> int:
+	var open := open_slots() + ahead
+	return 0 if open >= SLOTS else mini(TOP_PRICE, FIRST_PRICE << (open - FREE_SLOTS))
 
 
 func buy_slot() -> bool:

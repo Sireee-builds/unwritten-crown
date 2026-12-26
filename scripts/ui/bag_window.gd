@@ -76,7 +76,7 @@ func _rebuild() -> void:
 	_detail_host = right
 	if selected == LOCK or selected in locked:
 		var price := InventoryManager.slot_price()
-		var after := " The one after it costs %s." % BookPage._number(price * 2) if open + 1 < InventoryManager.SLOTS else " It is the last one."
+		var after := " The one after it costs %s." % BookPage._number(InventoryManager.slot_price(1)) if open + 1 < InventoryManager.SLOTS else " It is the last one."
 		var what := "Opens the next slot of your bag for %s gold.%s" % [BookPage._number(price), after]
 		if selected != LOCK:
 			what = "It is safe here, but it lies behind a lock: open another slot to use it, or sell something. " + what
