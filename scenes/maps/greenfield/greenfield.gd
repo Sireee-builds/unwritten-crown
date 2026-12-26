@@ -628,12 +628,18 @@ func _place_player(at: Vector2) -> void:
 	player.velocity = Vector2.ZERO
 	if _gliding != null:
 		_gliding.kill()
-	_keep_camera_in(Rect2(Vector2.ZERO, size) if indoors == "" else rooms.frame(indoors))
+	_frame_view()
 	camera.position = at + Vector2(0, -16)
 	camera.reset_smoothing()
 	_particles.visible = indoors == ""
 	_light_up()
 	_update_area(false)
+
+
+## Outside the camera keeps to the map, in a house to its room.
+func _frame_view() -> void:
+	camera.zoom = Vector2.ONE * (ZOOM if indoors == "" else rooms.zoom(indoors))
+	_keep_camera_in(Rect2(Vector2.ZERO, size) if indoors == "" else rooms.frame(indoors))
 
 
 ## The player's spot on the map: the doorstep while they are indoors.
@@ -775,6 +781,9 @@ func _build_player() -> void:
 	camera.position = start + Vector2(0, -16)
 	add_child(camera)
 	camera.make_current()
+	get_viewport().size_changed.connect(func() -> void:
+		if indoors != "":
+			_frame_view())
 	camera.reset_smoothing()
 
 
@@ -907,7 +916,7 @@ func _physics_process(_delta: float) -> void:
 ## the hero, so walking looks even at any frame rate.
 func _draw_smoothly() -> void:
 	var part := clampf(Engine.get_physics_interpolation_fraction(), 0.0, 1.0)
-	var pixel := 1.0 / (ZOOM * maxf(0.1, get_viewport().get_final_transform().get_scale().x))
+	var pixel := 1.0 / (camera.zoom.x * maxf(0.1, get_viewport().get_final_transform().get_scale().x))
 	var hero := player.position
 	for n in _was:
 		if not is_instance_valid(n):

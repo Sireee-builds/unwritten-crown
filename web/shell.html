@@ -97,6 +97,13 @@ body {
 	to { opacity: 0.35; }
 }
 
+.load-words small {
+	display: block;
+	margin-top: 0.5em;
+	font-size: 0.8em;
+	opacity: 0.75;
+}
+
 #status-notice {
 	background-color: #5b3943;
 	border-radius: 0.5rem;
@@ -302,9 +309,17 @@ const engine = new Engine(GODOT_CONFIG);
 
 	const words = [document.getElementById('status-words'), document.getElementById('turn-words')];
 
+	// What comes after this download is told as well, so that nobody wonders at the second number.
+	const next = window.restOfGame ? 'The world comes next, ' + (window.restOfGame.total / 1e6).toFixed(1) + ' MB, while you are in the menu.' : '';
+
 	function say(text, starting) {
 		words.forEach(function (w) {
 			w.textContent = text;
+			if (next) {
+				const small = document.createElement('small');
+				small.textContent = next;
+				w.appendChild(small);
+			}
 			w.classList.toggle('starting', starting);
 		});
 	}
@@ -400,7 +415,7 @@ const engine = new Engine(GODOT_CONFIG);
 				statusProgress.value = real.got;
 				statusProgress.max = real.total;
 				if (real.got < real.total) {
-					say('Downloading the game  ·  ' + (real.got / 1e6).toFixed(1) + ' of ' + (real.total / 1e6).toFixed(1) + ' MB', false);
+					say('Download 1 of 2, the game  ·  ' + (real.got / 1e6).toFixed(1) + ' of ' + (real.total / 1e6).toFixed(1) + ' MB', false);
 				} else {
 					say('Starting the game...', true);
 				}

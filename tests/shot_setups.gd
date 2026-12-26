@@ -3685,3 +3685,19 @@ func world_k_loading(scene: Node) -> void:
 	var screen: Node = load("res://scripts/ui/loading_screen.gd").new()
 	layer.add_child(screen)
 	screen._say(0.6, "Making the world ready  ·  60%")
+
+
+func before_world_k_tavern_room() -> void:
+	before_world_k_west()
+
+
+func world_k_tavern_room(scene: Node) -> void:
+	await scene.enter("tavern", scene.door_at("tavern"), false)
+
+
+func before_world_in_forge() -> void:
+	before_world_dialogue()
+
+
+func world_in_forge(scene: Node) -> void:
+	await scene.enter("forge", Vector2(1000, 1000), false)

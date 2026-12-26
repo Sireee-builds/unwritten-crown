@@ -6,6 +6,9 @@ extends Node2D
 
 const ART := "res://assets/codex/"
 const SIZE := Vector2(448, 288)
+const NEAR := 2.0  # the camera, as outside
+const NEAREST := 2.6
+const SKILL_BAR := 72.0  # what it covers at the foot of the screen
 const FLOOR_TOP := 108.0  # where the back wall meets the floor
 const CASTLE := "res://assets/environments/kingdom/props/%s.png"
 const ORIGIN := Vector2(0, -1200)
@@ -105,12 +108,33 @@ func through_door(one: String, other: String) -> bool:
 	return joined(one, other) and together(one)[1] in [one, other]
 
 
-## What the camera shows of a room: all of it, and of a hallway what is around the hero.
+## How near the camera comes. A room that stands alone fills the screen from its top
+## down to the skill bar; in the castle, where rooms lie open to each other, it stays as outside.
+func zoom(key: String) -> float:
+	if not _stands_alone(key):
+		return NEAR
+	var view: Vector2 = world.get_viewport_rect().size
+	var foot := 0.0 if InputManager.touch else SKILL_BAR
+	return clampf(minf((view.y - foot) / (room(key).size.y + 4.0), view.x / (room(key).size.x + 60.0)), NEAR, NEAREST)
+
+
+func _stands_alone(key: String) -> bool:
+	return together(key).size() < 2 and room(key).size == SIZE
+
+
+## What the camera shows of a room: all of it, in the middle of the screen, and of a
+## hallway what is around the hero.
 func frame(key: String) -> Rect2:
-	var r := room(key).grow(20.0)
+	var half: Vector2 = world.get_viewport_rect().size / zoom(key) / 2.0
+	var r := room(key)
+	if _stands_alone(key):
+		var foot := 0.0 if InputManager.touch else SKILL_BAR / zoom(key)
+		return Rect2(r.get_center() - half + Vector2(0, foot / 2.0), half * 2.0)
+	r = r.grow(20.0)
 	if plan[key].has("ways"):
 		r = r.grow_side(SIDE_TOP, 30.0)
-	var half := Vector2(320, 180).max(r.size / 2.0) if r.size.y > 360.0 else Vector2(320, 180)
+	if r.size.y > half.y * 2.0:
+		half = half.max(r.size / 2.0)
 	return Rect2(r.get_center() - half, half * 2.0)
 
 

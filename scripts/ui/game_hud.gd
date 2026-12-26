@@ -188,11 +188,12 @@ func _set_paused() -> void:
 	_show_tracker()
 
 
-## In a house or a room the hero's own panel and the quests are put away, and the
-## buttons take the free corner.
+## In a house or a room the hero's own panel, the quests and the little map are put
+## away, and the buttons take the free corner.
 func _show_indoors(inside: bool) -> void:
 	_inside = inside
 	_status_panel.visible = not inside
+	_minimap_box.visible = not inside
 	_place_buttons()
 	_show_tracker()
 

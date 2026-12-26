@@ -113,7 +113,7 @@ func run() -> void:
 		var lost := GameParts.failed()
 		_again.visible = lost
 		_again.text = "Load the Update" if lost and GameParts.outdated() else "Try Again"
-		_say(got.x / maxf(got.y, 1.0), ("The game has been updated. Your heroes are safe." if GameParts.outdated() else "The connection was lost.") if lost else "Downloading the world  ·  %.1f of %.1f MB" % [got.x / 1e6, got.y / 1e6])
+		_say(got.x / maxf(got.y, 1.0), ("The game has been updated. Your heroes are safe." if GameParts.outdated() else "The connection was lost.") if lost else _what() + "  ·  %.1f of %.1f MB" % [got.x / 1e6, got.y / 1e6])
 		await get_tree().process_frame
 	_again.visible = false
 	_paint()
@@ -126,6 +126,11 @@ func run() -> void:
 	_say(1.0, "Opening the gates...")
 	await get_tree().process_frame
 	await get_tree().process_frame
+
+
+## The page before the title counts the first download (web/shell.html); this is the second.
+func _what() -> String:
+	return "Download 2 of 2, the world" if GameManager.character.get("map", "") != "kingdom" else "Downloading the world and Valedorn"
 
 
 func _say(part: float, text: String) -> void:

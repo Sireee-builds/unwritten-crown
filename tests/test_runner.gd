@@ -1630,7 +1630,9 @@ func _test_houses() -> void:
 		check(world.map_position() == door.position, "the maps keep showing the doorstep")
 		await get_tree().process_frame
 		await get_tree().process_frame
-		check(not world.hud._status_panel.visible and not world.hud._tracker.get_parent().visible and not world.hud._tracker_head.visible and world.hud._minimap_box.is_visible_in_tree(), "the hero's panel and the quests are put away indoors")
+		check(not world.hud._status_panel.visible and not world.hud._tracker.get_parent().visible and not world.hud._tracker_head.visible and not world.hud._minimap_box.visible, "the hero's panel, the quests and the little map are put away indoors")
+		var shown := Rect2(world.camera.limit_left, world.camera.limit_top, world.camera.limit_right - world.camera.limit_left, world.camera.limit_bottom - world.camera.limit_top)
+		check(world.camera.zoom.x > 2.1 and absf(shown.get_center().x - world.rooms.room(key).get_center().x) < 1.5 and shown.encloses(world.rooms.room(key)), "the %s fills the screen, in the middle" % key)
 		p.use_test_input = true
 		p.test_input = Vector2.DOWN
 		var until := Time.get_ticks_msec() + 15000  # the fades take real time
@@ -1638,6 +1640,7 @@ func _test_houses() -> void:
 			await get_tree().process_frame
 		p.test_input = Vector2.ZERO
 		check(world.indoors == "" and p.position.distance_to(door.position) < 40.0, "and walking out of the %s again" % key)
+		check(world.camera.zoom.x == 2.0, "and the camera is as before")
 		await get_tree().process_frame
 		await get_tree().process_frame
 		check(world.hud._status_panel.visible and world.hud._tracker.get_parent().visible == not world.hud._quests_on_screen().is_empty(), "with the panels back on screen")
@@ -3437,7 +3440,8 @@ func _test_city_rooms(world: Node) -> void:
 	check(world.indoors == "throne", "it leads straight to the throne room")
 	while world._gliding.is_running():
 		await get_tree().process_frame
-	check(Rect2(world.camera.limit_left, world.camera.limit_top, 640, 360) == world.rooms.frame("throne"), "and the picture has moved over to it")
+	check(Rect2(world.camera.limit_left, world.camera.limit_top, world.camera.limit_right - world.camera.limit_left, world.camera.limit_bottom - world.camera.limit_top) == world.rooms.frame("throne"), "and the picture has moved over to it")
+	check(world.camera.zoom.x == 2.0 and not world.hud._minimap_box.visible, "the castle keeps its size, and the little map is put away")
 	var seen := {"castle": true, "throne": true}
 	for hall: String in ["castle", "upstairs"]:
 		var ways: Array = CityRooms.ROOMS[hall].ways
