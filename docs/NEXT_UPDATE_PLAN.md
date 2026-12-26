@@ -67,7 +67,7 @@ A season lasts seven days in the game, and its last day is a festival in Ashbroo
 | Autumn | The Harvest Feast | bring food to the long table; hunt the straw king |
 | Winter | The Night of Lanterns | light the lanterns, remember the winter of the long snow |
 
-**Later, and only after the owner has approved it.** Codex does not paint anything for it: some of it has to move, so all of it is made together. It gets its own estimate then: 12 decorations (flower arch, maypole, fire, flags, pumpkins, long table, straw king, apple tub, lanterns, fir tree, snowman, gift stall), four season signs, the maypole's ribbons waving, 4 citizens who dance, and the festival song from VARCO Sound, which is already made (200 credits, `docs/samples/music/`). The fireworks, falling leaves, petals and snow are made in code, for nothing.
+**Later, and only after the owner has approved it.** Codex does not paint anything for it: some of it has to move, so all of it is made together. It gets its own estimate then: 12 decorations (flower arch, maypole, fire, flags, pumpkins, long table, straw king, apple tub, lanterns, fir tree, snowman, gift stall), four season signs, the maypole's ribbons waving, 4 citizens who dance, and the festival song from VARCO Sound, which is already made (200 credits, `docs/samples/music/`): two versions that take turns, another one at each festival. The fireworks, falling leaves, petals and snow are made in code, for nothing.
 
 ## 7. Your own house
 
