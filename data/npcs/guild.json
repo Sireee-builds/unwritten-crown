@@ -71,10 +71,10 @@
     ]
    ],
    "walk": [
-    "You're loud. Even your boots are loud.",
-    "I counted the exits. I always do.",
+    "You're loud. Even your boots.",
+    "I count the exits. Always.",
     "If you hear me, I wanted you to.",
-    "People lock the door and leave the window open.",
+    "They lock the door, never the window.",
     "Garrick snores. The whole forest knows.",
     "I don't steal any more. Mostly."
    ],
@@ -120,7 +120,7 @@
    "walk": [
     "Drink some water. Yes, you.",
     "The light is lovely this morning, isn't it?",
-    "I know a herb for that. I know a herb for most things.",
+    "I know a herb for that. And for most things.",
     "Every scar has a story. I prefer the short ones.",
     "Listen. Even the wind is resting.",
     "My staff was my mother's. It still scolds me."
@@ -168,8 +168,8 @@
     "Tracks. Two hours old. Heavy fellow.",
     "I never miss. I sometimes aim badly.",
     "See that bird? It has seen us too.",
-    "Cities smell of too many people.",
-    "Walk on the grass. It keeps secrets.",
+    "Cities smell of people.",
+    "Walk on grass. It keeps secrets.",
     "One day I'll name all my arrows."
    ],
    "start": [
@@ -260,8 +260,8 @@
    ],
    "walk": [
     "Race you to that tree!",
-    "I dance before breakfast. You should try it.",
-    "My grandmother fought better than this. In sandals.",
+    "I dance before breakfast. Try it.",
+    "Grandmother fought better. In sandals.",
     "Corvin smiled today. I have witnesses.",
     "Too much road, too little trouble!",
     "This sash? I won it. Twice."
@@ -353,12 +353,12 @@
     ]
    ],
    "walk": [
-    "Don't shake my bag. Really. Don't.",
+    "Don't shake my bag. Ever.",
     "This one is soup. Or that one is.",
     "My eyebrows grew back! Look!",
-    "Every good recipe starts with a mistake.",
+    "Good recipes start with a mistake.",
     "Do you smell burning? Good, so do I.",
-    "Torren carries my crates. He's a treasure."
+    "Torren carries my crates. A treasure."
    ],
    "start": [
     "Oh good, I have something new to test!",

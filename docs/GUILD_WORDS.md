@@ -1,29 +1,33 @@
 # The guild's adventurers: words, voices and how they fight
 
-Written by `tools/guild_words.py`. A proposal: nothing here is recorded yet.
+Written by `tools/guild_words.py`. The clips are cut by `tools/process_guild.py` into `hero_source/guild/sounds`.
 
-## What it costs at VARCO
+## Recorded, for 375 VARCO credits
 
-Speech costs 5 credits for every 50 letters, a short line as much as a long one. So each person speaks their lines in one take, which is cut apart afterwards; line by line it would be 770. A sound costs 50 credits and comes in up to 5 versions.
+| Part | How much |
+|---|---|
+| Words while walking or standing | 48 lines, eight voices |
+| Cries in battle, by the same voices | 24: two for blows and one of pain for each |
+| Sounds of weapons and skills | 3 sounds, 4 versions of each |
+
+## To be generated soon: 445 VARCO credits
 
 | Part | How much | Credits |
 |---|---|---|
-| 1. Words in battle | 80 lines | 245 |
-| 2. Cries in battle, by the same voices | 24, two for blows and one of pain for each | 40 |
-| 3. Words while walking or standing | 48 lines | 220 |
-| 4. Sounds of weapons and skills | 3 sounds | 150 |
-| 5. Sounds of the ultimates | 4 sounds | 200 |
-| **All of it** | | **855** |
+| Words in battle | 80 lines, written below | 245 |
+| Sounds of the ultimates | 4 sounds | 200 |
 
-| New sound for parts 4 and 5 | Who uses it |
+Speech costs 5 credits for every 50 letters, a short line as much as a long one. So several lines are spoken in one take and cut apart afterwards.
+
+| New sound | Who uses it |
 |---|---|
 | Daggers: quick cuts | Nyra, and her ultimate Thousand Cuts |
 | A blow on a great shield | Torren |
 | A bottle breaks and bursts | Edda, fire and frost |
-| A warm choir as the sun rises | Liora, Dawnlight |
-| A giant falcon cries and dives | Kestrel, The Great Hunt |
-| A golden dome closes with a lion's roar | Torren, Lion's Bastion |
-| A barrel hisses, a huge bang, then crackling colours | Edda, The Big One |
+| A warm choir as the sun rises (soon) | Liora, Dawnlight |
+| A giant falcon cries and dives (soon) | Kestrel, The Great Hunt |
+| A golden dome closes with a lion's roar (soon) | Torren, Lion's Bastion |
+| A barrel hisses, a huge bang, then crackling colours (soon) | Edda, The Big One |
 
 Taken from the game as it is, for nothing:
 
@@ -88,10 +92,10 @@ Voice: **Clara**, clear, cool and quick.
 
 | When | What is said |
 |---|---|
-| walking or standing | You're loud. Even your boots are loud. |
-| walking or standing | I counted the exits. I always do. |
+| walking or standing | You're loud. Even your boots. |
+| walking or standing | I count the exits. Always. |
 | walking or standing | If you hear me, I wanted you to. |
-| walking or standing | People lock the door and leave the window open. |
+| walking or standing | They lock the door, never the window. |
 | walking or standing | Garrick snores. The whole forest knows. |
 | walking or standing | I don't steal any more. Mostly. |
 | a fight begins | They haven't seen me. Good. |
@@ -123,7 +127,7 @@ Voice: **Emma**, soft and warm.
 |---|---|
 | walking or standing | Drink some water. Yes, you. |
 | walking or standing | The light is lovely this morning, isn't it? |
-| walking or standing | I know a herb for that. I know a herb for most things. |
+| walking or standing | I know a herb for that. And for most things. |
 | walking or standing | Every scar has a story. I prefer the short ones. |
 | walking or standing | Listen. Even the wind is resting. |
 | walking or standing | My staff was my mother's. It still scolds me. |
@@ -157,8 +161,8 @@ Voice: **Ryan**, young, dry and relaxed.
 | walking or standing | Tracks. Two hours old. Heavy fellow. |
 | walking or standing | I never miss. I sometimes aim badly. |
 | walking or standing | See that bird? It has seen us too. |
-| walking or standing | Cities smell of too many people. |
-| walking or standing | Walk on the grass. It keeps secrets. |
+| walking or standing | Cities smell of people. |
+| walking or standing | Walk on grass. It keeps secrets. |
 | walking or standing | One day I'll name all my arrows. |
 | a fight begins | I see them. More than I'd like. |
 | a fight begins | First arrow is mine. |
@@ -221,8 +225,8 @@ Voice: **Zoe**, bright and full of energy.
 | When | What is said |
 |---|---|
 | walking or standing | Race you to that tree! |
-| walking or standing | I dance before breakfast. You should try it. |
-| walking or standing | My grandmother fought better than this. In sandals. |
+| walking or standing | I dance before breakfast. Try it. |
+| walking or standing | Grandmother fought better. In sandals. |
 | walking or standing | Corvin smiled today. I have witnesses. |
 | walking or standing | Too much road, too little trouble! |
 | walking or standing | This sash? I won it. Twice. |
@@ -286,12 +290,12 @@ Voice: **Lily**, cheerful and bright.
 
 | When | What is said |
 |---|---|
-| walking or standing | Don't shake my bag. Really. Don't. |
+| walking or standing | Don't shake my bag. Ever. |
 | walking or standing | This one is soup. Or that one is. |
 | walking or standing | My eyebrows grew back! Look! |
-| walking or standing | Every good recipe starts with a mistake. |
+| walking or standing | Good recipes start with a mistake. |
 | walking or standing | Do you smell burning? Good, so do I. |
-| walking or standing | Torren carries my crates. He's a treasure. |
+| walking or standing | Torren carries my crates. A treasure. |
 | a fight begins | Oh good, I have something new to test! |
 | a fight begins | Goggles on, everyone! |
 | Fire Bottle | Hot, hot, hot! |
