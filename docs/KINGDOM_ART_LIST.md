@@ -57,7 +57,7 @@ The owner has picked the designs. Every animation of every monster (standing, wa
 | Map, boss bar and story pictures | 12 |
 | **All together** | **about 970, at most 1220** |
 
-You get samples and an exact number before each part. Sound is separate (VARCO credits): about 600 for six pieces of music (the monster voices are made, see SOUND_PLAN.md).
+You get samples and an exact number before each part. Sound is separate (VARCO credits): about 1,200 for six pieces of music, 200 each (the monster voices are made, see SOUND_PLAN.md).
 
 ## The size
 

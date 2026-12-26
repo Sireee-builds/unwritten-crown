@@ -1,25 +1,44 @@
-"""What one hears when stepping into each of the seven portals, made in code: the
-same pull of air in all of them, and in it the sound of the land they stand in.
+"""What one hears when stepping into each of the seven portals: the pull of air, by
+VARCO Sound, and in it, made in code, the sound of the land they stand in.
 
-    python3 tools/gen_portal_sfx.py
+    python3 tools/gen_portal_sfx.py <dir with portal_whoosh_1.wav to _5.wav>
 
 assets/audio/sfx/portals/<portal>.wav
 """
 import os
+import sys
 
 import numpy as np
 
 import gen_birds_sfx as g
-from gen_birds_sfx import air, band, put, save, smooth, t_of, tone
+from gen_birds_sfx import SR, air, band, put, save, smooth, t_of, tone
+from process_voice import RATE, read
 
 rng = np.random.default_rng(30)
 SEC = 2.2
 
 
 def pull(low, high, loud=0.7):
-    """Drawn in, and through."""
+    """A breath of air of the land's own, under the whoosh."""
     n = len(t_of(SEC))
-    return band(rng.normal(size=n), low, high) * smooth([(0, 0), (0.36, 1), (0.44, 0.5), (0.8, 0.08), (1, 0)], SEC) * loud
+    return band(rng.normal(size=n), low, high) * smooth([(0, 0), (0.36, 1), (0.44, 0.5), (0.8, 0.08), (1, 0)], SEC) * loud * 0.3
+
+
+# (take, where in it the pull is strongest, how much slower and deeper, how loud)
+WHOOSH = {"ashbrook": (5, 0.62, 1.0, 0.8), "valedorn": (1, 1.15, 1.0, 0.8), "fields": (5, 0.62, 0.86, 0.8), "ironridge": (2, 0.8, 1.0, 1.0),
+          "shadowfen": (3, 1.45, 1.15, 1.0), "scorchlands": (4, 0.78, 1.0, 1.1), "crownlands": (1, 1.15, 1.3, 0.9)}
+
+
+def whoosh(raw, take, peak, slow, loud):
+    """Laid so that the pull is strongest 0.8 s in, as the light takes the hero."""
+    x = read(os.path.join(raw, "portal_whoosh_%d.wav" % take))
+    x = np.interp(np.arange(0, len(x) - 1, RATE / SR / slow), np.arange(len(x)), x)
+    lead = int((0.8 - peak * slow) * SR)
+    x = np.pad(x, (lead, 0)) if lead > 0 else x[-lead:].copy()
+    x[:200] *= np.linspace(0, 1, 200)
+    x = x[:int(3.0 * SR)]
+    x[-SR // 3:] *= np.linspace(1, 0, SR // 3)
+    return x / np.abs(x).max() * loud
 
 
 def struck(f, sec, parts, fall):
@@ -93,4 +112,6 @@ def crownlands():  # voices that are not there
 
 if __name__ == "__main__":
     for make in (ashbrook, valedorn, fields, ironridge, shadowfen, scorchlands, crownlands):
-        save(os.path.join(g.OUT, "portals", make.__name__ + ".wav"), air(make(), 0.25, 0.4), 0.7)
+        land, pulled = make(), whoosh(sys.argv[1], *WHOOSH[make.__name__])
+        x = put(land / np.abs(land).max() * 0.75, pulled, 0)
+        save(os.path.join(g.OUT, "portals", make.__name__ + ".wav"), air(x, 0.2, 0.4), 0.75)

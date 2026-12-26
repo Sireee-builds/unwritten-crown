@@ -2626,7 +2626,12 @@ func _test_foes(world: Node) -> void:
 	var wraith: Enemy = world.spawn_enemy("swamp_wraith", 58, open + Vector2(-60, 0), Rect2(open - Vector2(100, 100), Vector2(200, 200)))
 	wraith.process_mode = Node.PROCESS_MODE_ALWAYS
 	await _frames(20)
-	check(AudioManager.heard.has("king_roar") and AudioManager.heard.has("banshee_roar"), "each of the two great ones with a roar of its own")
+	for who in [["troll_chief", 48], ["flame_tyrant", 68]]:
+		var other: Enemy = world.spawn_enemy(who[0], who[1], open + Vector2(-60, 0), Rect2(open - Vector2(100, 100), Vector2(200, 200)))
+		other.process_mode = Node.PROCESS_MODE_ALWAYS
+		await _frames(20)
+		other.queue_free()
+	check(["king_roar", "banshee_roar", "chief_roar", "tyrant_roar"].all(func(k: String) -> bool: return AudioManager.heard.has(k)), "each of the four great ones with a roar of its own")
 	wraith.queue_free()
 	king.take_hit(int(king.max_hp * 0.4), false, p.position)
 	for i in 400:

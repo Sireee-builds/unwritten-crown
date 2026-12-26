@@ -15,12 +15,12 @@ PixelLab credits spent: 7 on the portal and the two icons, 19 on the map signs (
 | Your guild rank | 0 | 0 | |
 | Achievements | 0 | 0 | 57 pictures: 8 medals and 49 icons |
 | Collection book: icons for Greenfield and Trophies | 4 spent | 0 | 1 picture |
-| Festivals and seasonal events | later: a new estimate, with the decorations | 100 | none |
+| Festivals and seasonal events | later: a new estimate, with the decorations | 200, spent: the song is made | none |
 | Your own house | 0 | 0 | 20 pictures |
 | New announcements, one design for each land and each kind | 0 | 0 | |
 | Birds, wheat | 0 | 0 | |
 | New map signs | 19 spent | 0 | |
-| **All together, without the festivals** | **26 spent** | **0** | **78 pictures** (`CODEX_ASSETS_PROMPT_8.md`, sections 1 to 3) |
+| **All together, without the festivals** | **26 spent** | **50 spent** (the portals' whoosh) | **78 pictures** (`CODEX_ASSETS_PROMPT_8.md`, sections 1 to 3) |
 
 ## 1. Autosave
 
@@ -42,7 +42,7 @@ An old stone portal stands in each part of the world, seven in all. It sleeps un
 
 For comparison: the first quest of the kingdom pays 1,200 gold.
 
-All seven are one drawing by PixelLab (the pointed arch with roots, the owner's choice). The turning light, the flash and the sounds are made in code. Where they stand and what they cost: `data/portals.json`. They are kept off the roads, between trees or stones, and glow only faintly until the hero stands before them. Stepping in sounds different at each: a flute, bells, a harp, ice, bubbles, fire, voices (`tools/gen_portal_sfx.py`).
+All seven are one drawing by PixelLab (the pointed arch with roots, the owner's choice). The turning light, the flash and the sounds are made in code. Where they stand and what they cost: `data/portals.json`. They are kept off the roads, between trees or stones, and glow only faintly until the hero stands before them. Stepping in sounds different at each: a flute, bells, a harp, ice, bubbles, fire, voices, made in code, over a whoosh by VARCO Sound (50 credits; `tools/gen_portal_sfx.py`).
 
 ## 3. Your guild rank
 
@@ -67,7 +67,7 @@ A season lasts seven days in the game, and its last day is a festival in Ashbroo
 | Autumn | The Harvest Feast | bring food to the long table; hunt the straw king |
 | Winter | The Night of Lanterns | light the lanterns, remember the winter of the long snow |
 
-**Later, and only after the owner has approved it.** Codex does not paint anything for it: some of it has to move, so all of it is made together. It gets its own estimate then: 12 decorations (flower arch, maypole, fire, flags, pumpkins, long table, straw king, apple tub, lanterns, fir tree, snowman, gift stall), four season signs, the maypole's ribbons waving, 4 citizens who dance, and one festival song from VARCO (100 credits). The fireworks, falling leaves, petals and snow are made in code, for nothing.
+**Later, and only after the owner has approved it.** Codex does not paint anything for it: some of it has to move, so all of it is made together. It gets its own estimate then: 12 decorations (flower arch, maypole, fire, flags, pumpkins, long table, straw king, apple tub, lanterns, fir tree, snowman, gift stall), four season signs, the maypole's ribbons waving, 4 citizens who dance, and the festival song from VARCO Sound, which is already made (200 credits, `docs/samples/music/`). The fireworks, falling leaves, petals and snow are made in code, for nothing.
 
 ## 7. Your own house
 

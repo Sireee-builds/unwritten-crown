@@ -23,7 +23,7 @@ BLOWS = [("Fire breath", "Fire wolf, demon, Flame Tyrant"), ("Stone slam", "Gole
 SKILLS_1 = [("Lightning crack", "Chain Lightning"), ("Ice forming and breaking", "Frozen Ring"), ("Crystal star hitting the ground", "Starfall, Astral Sage"), ("Huge star blast", "the last star of Starfall"),
             ("Humming beam", "Arcane Beam"), ("Draining life", "Life Drain"), ("Bones cracking", "Bone Spear, Corpse Explosion, the bone giant"), ("Ghostly whisper", "Wraith Form, Curse of Decay, Soul Sovereign, the liches")]
 # Left out to stay below MOST, and what is heard in their place.
-WITHOUT = [("Cries of pain of men, orcs, trolls, the undead and demons", "other versions of the same voice, pitched higher or cut short"), ("Roars of the Troll Chief and the Flame Tyrant", "the troll and demon voices, slower and deeper"),
+WITHOUT = [("Cries of pain of men, orcs, trolls, the undead and demons", "made later for 250 credits, and in the game"), ("Roars of the Troll Chief and the Flame Tyrant", "made later for 100 credits, and in the game"),
            ("A second layer for seven skills", "made later for 350 credits, and in the game: Starfall, Frozen Ring, Wall of Fire, Arcane Surge, Curse of Decay, Corpse Explosion, Army of the Dead")]
 MOST = 1600
 VOICES = [
@@ -70,7 +70,7 @@ def main():
     top += ["| %s | %d |\n" % p for p in parts]
     assert whole <= MOST
     top.append("| **Everything** | **%d** |\n| Kept for retakes, not used | %d |\n| **Never more than** | **%d** |\n" % (whole, MOST - whole, MOST))
-    out.append("\n## Left out to save credits\n\n| Left out | Heard instead |\n|---|---|\n")
+    out.append("\n## Left out to save credits\n\n| Left out then | What became of it |\n|---|---|\n")
     out.extend("| %s | %s |\n" % w for w in WITHOUT)
     with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "SOUND_PLAN.md"), "w") as f:
         f.write("".join(top + out))

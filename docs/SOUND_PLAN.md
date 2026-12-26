@@ -114,8 +114,8 @@ Written by `tools/sound_plan.py`. All of it has been made, for 1,505 credits, wi
 
 ## Left out to save credits
 
-| Left out | Heard instead |
+| Left out then | What became of it |
 |---|---|
-| Cries of pain of men, orcs, trolls, the undead and demons | other versions of the same voice, pitched higher or cut short |
-| Roars of the Troll Chief and the Flame Tyrant | the troll and demon voices, slower and deeper |
+| Cries of pain of men, orcs, trolls, the undead and demons | made later for 250 credits, and in the game |
+| Roars of the Troll Chief and the Flame Tyrant | made later for 100 credits, and in the game |
 | A second layer for seven skills | made later for 350 credits, and in the game: Starfall, Frozen Ring, Wall of Fire, Arcane Surge, Curse of Decay, Corpse Explosion, Army of the Dead |

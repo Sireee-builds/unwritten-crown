@@ -10,6 +10,10 @@ The first set of 8 (lightning, ice, crystal, star blast, beam, life drain, bones
 
 The second set of 7 (a star rushing down, ice shattering, a dragon's roar, power-up, deep growl, soul explosion, a stone gate rising) is made too and in the game. All 15 are done.
 
+## The festival song
+
+Made with VARCO Sound (200 credits, which is the price of one piece of music), in two versions, cut to go round without a gap: `docs/samples/music/festival_1.ogg` and `festival_2.ogg`. The owner picks one; it goes into the game together with the festivals, which are not built yet.
+
 ## Voices for the main quests
 
 - [ ] Spoken lines for the main quests: about 1,160 VARCO credits.

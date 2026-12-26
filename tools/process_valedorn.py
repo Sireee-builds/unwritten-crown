@@ -20,15 +20,15 @@ CUTS = {
     FOES: {
         # voices: what they shout when they strike, and when they are struck
         "men_call": (0.24, "warrior_shouts", [(1, 0.05, 0.9), (2, 1.6, 2.75), (3, 0, 1.2), (5, 0, 1.2), (5, 4.45, 5.4), (2, 0, 0.75)]),
-        "men_hurt": (0.17, "warrior_shouts", [(2, 3.4, 4.0), (5, 1.22, 1.8), (5, 3.4, 4.2), (5, 2.25, 3.1)]),
+        "men_hurt": (0.17, "fighter_pains", [(1, 0.04, 0.58), (1, 5.54, 6.06), (3, 2.84, 3.36), (4, 0.56, 1.06), (4, 3.06, 3.54), (5, 4.9, 5.2)]),
         "orc_call": (0.28, "orc_war_cry", [(1, 0, 1.0), (3, 0, 1.3), (5, 0, 1.8), (2, 0, 2.2)]),
-        "orc_hurt": (0.18, "orc_war_cry", [(1, 2.85, 3.85), (4, 0, 0.6), (5, 0.9, 1.75)]),
+        "orc_hurt": (0.18, "orc_pain", [(1, 0.06, 0.82), (1, 2.84, 3.42), (2, 0.58, 0.95), (2, 2.66, 3.24), (2, 5.86, 6.4)]),
         "troll_call": (0.42, "troll_roar", [(1, 0, 2.6), (2, 0, 2.6), (3, 0, 3.4), (5, 0, 2.5)]),
-        "troll_hurt": (0.28, "troll_roar", [(5, 0, 0.75), (2, 0, 0.8), (3, 2.3, 3.4)]),
+        "troll_hurt": (0.28, "troll_groans", [(3, 0.08, 0.8), (3, 1.4, 1.85), (5, 0.04, 1.1), (1, 0.08, 1.1)]),
         "undead_call": (0.24, "skeleton_growl", [(1, 2.4, 3.8), (2, 0, 1.5), (4, 0, 1.5), (5, 0, 1.3), (5, 2.2, 3.3)]),
-        "undead_hurt": (0.17, "skeleton_growl", [(2, 1.5, 2.6), (2, 2.6, 3.5), (5, 2.2, 2.85)]),
+        "undead_hurt": (0.17, "skeleton_hit", [(2, 0.74, 1.12), (2, 2.62, 2.95), (2, 3.52, 4), (4, 0.02, 0.65), (3, 7.76, 8.26)]),
         "demon_call": (0.4, "fire_demon", [(1, 0, 1.65), (2, 0.8, 2.8), (3, 0, 2.1), (5, 0.25, 2.0)]),
-        "demon_hurt": (0.27, "fire_demon", [(4, 2.1, 3.0), (5, 2.05, 3.0), (3, 0.9, 2.0)]),
+        "demon_hurt": (0.27, "demon_growl", [(1, 0.06, 0.9), (1, 1.18, 1.9), (1, 2.98, 3.7), (4, 1.16, 1.72), (3, 0.02, 1.2)]),
         "spirit_call": (0.27, "ghost_wail", [(1, 0, 1.3), (1, 2.3, 3.95), (3, 0, 1.4), (4, 0, 2.2)]),
         "spirit_hurt": (0.18, "ghost_wail", [(5, 0.1, 1.0), (5, 1.0, 2.2), (5, 4.45, 5.6)]),
         "crow_call": (0.2, "crow_caw", [(3, 0, 1.35), (5, 3.15, 4.0), (5, 5.0, 5.9), (4, 0, 1.0)]),
@@ -37,9 +37,11 @@ CUTS = {
         "crawler_hurt": (0.1, "beetle_click", [(5, 3.65, 4.4), (1, 6.0, 6.75), (2, 2.1, 2.9)]),
         "stone_call": (0.33, "golem_grind", [(3, 0, 2.2), (1, 0.55, 2.4), (5, 0, 1.9), (4, 0, 1.8)]),
         "stone_hurt": (0.22, "golem_grind", [(3, 1.2, 2.3), (4, 3.0, 4.0), (1, 3.2, 4.5)]),
-        # the two great ones
+        # the four great ones
         "banshee_roar": (0.42, "banshee_scream", [(4, 0, 4.3), (3, 0, 2.3), (1, 0, 4.4)]),
         "king_roar": (0.44, "undead_roar", [(3, 0, 4.2), (4, 0, 3.0), (5, 0, 4.3)]),
+        "chief_roar": (0.44, "chief_roar", [(2, 0.05, 3.95), (5, 0.05, 3.5), (1, 0, 2.6)]),
+        "tyrant_roar": (0.45, "tyrant_roar", [(1, 0.5, 4.8), (5, 0.1, 4.6), (3, 0.05, 2.6)]),
         # attacks
         "fire_breath": (0.32, "dragon_breath", [(3, 0, 2.5), (1, 0, 1.8), (2, 0, 2.2), (5, 0.2, 1.9)]),
         "stone_slam": (0.4, "stone_fist", [(1, 0, 2.3), (3, 0, 2.6), (4, 0.15, 2.0)]),
@@ -76,6 +78,8 @@ def loudness(x):
 def sounds(raw):
     for folder, groups in CUTS.items():
         for group, (loud, name, cuts) in groups.items():
+            if not os.path.exists(os.path.join(raw, name + "_1.wav")):
+                continue  # not among these takes: stays as it is
             for n, (take, start, end) in enumerate(cuts, 1):
                 whole = read(os.path.join(raw, "%s_%d.wav" % (name, take)))
                 x = trim(whole[int(start * RATE): int(end * RATE)].copy(), 0.025)

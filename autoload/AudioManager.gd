@@ -59,14 +59,14 @@ const CREATURES := {"beast_call": 5, "beast_hurt": 3, "wolf_call": 5, "wolf_hurt
 	"slime_call": 3, "slime_hurt": 4, "goblin_call": 4, "goblin_hurt": 4}
 ## The same for what is only fetched when it is needed (tools/process_valedorn.py):
 ## the voices and attacks of the kingdom's monsters, and the skills of a grown mage.
-const FOE_SOUNDS := {"men_call": 6, "men_hurt": 4, "orc_call": 4, "orc_hurt": 3, "troll_call": 4, "troll_hurt": 3,
-	"undead_call": 5, "undead_hurt": 3, "demon_call": 4, "demon_hurt": 3, "spirit_call": 4, "spirit_hurt": 3,
+const FOE_SOUNDS := {"men_call": 6, "men_hurt": 6, "orc_call": 4, "orc_hurt": 5, "troll_call": 4, "troll_hurt": 4,
+	"undead_call": 5, "undead_hurt": 5, "demon_call": 4, "demon_hurt": 5, "spirit_call": 4, "spirit_hurt": 3,
 	"crow_call": 4, "crow_hurt": 3, "crawler_call": 4, "crawler_hurt": 3, "stone_call": 4, "stone_hurt": 3,
-	"banshee_roar": 3, "king_roar": 3, "fire_breath": 4, "stone_slam": 3, "acid_spit": 3, "heavy_axe": 4, "dark_spell": 4, "lava_blast": 4}
+	"banshee_roar": 3, "king_roar": 3, "chief_roar": 3, "tyrant_roar": 3, "fire_breath": 4, "stone_slam": 3, "acid_spit": 3, "heavy_axe": 4, "dark_spell": 4, "lava_blast": 4}
 const SKILL_SOUNDS := {"lightning": 3, "ice_shatter": 4, "crystal": 4, "star_blast": 3, "beam": 2, "soul_drain": 3, "bone_snap": 5, "ghost_whisper": 3,
 	"star_fall": 4, "frost_ring": 3, "dragon_wall": 3, "power_up": 3, "curse_growl": 3, "soul_burst": 4, "gate_rise": 3}
 ## These go on for a while: one at a time.
-const LONG_BREATHS := ["ghost_whisper", "banshee_roar", "king_roar"]
+const LONG_BREATHS := ["ghost_whisper", "banshee_roar", "king_roar", "chief_roar", "tyrant_roar"]
 ## The background tunes the player picks from in the settings.
 const THEMES := ["res://assets/audio/music/theme_1.ogg", "res://assets/audio/music/theme_2.ogg"]
 
