@@ -21,7 +21,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "hero_source", "kingdom_people", "sheets")
 WAYS = ["south", "north", "east", "south-east", "north-east"]
-CLIPS = [("stand", 8), ("walk", 8), ("own", 12), ("two", 12), ("fight", 8), ("kneel", 8)]
+CLIPS = [("stand", 8), ("walk", 8), ("own", 12), ("two", 12), ("fight", 8), ("kneel", 8), ("talk", 12)]
 
 
 def tidy(im):

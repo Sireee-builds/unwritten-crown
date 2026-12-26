@@ -109,6 +109,7 @@ for y in STREETS:
 STALLS = {"market_baker": (5318, 4898), "market_fruit": (5318, 5032), "market_flowers": (5318, 5166), "market_butcher": (5318, 5300),
           "market_fish": (5882, 4898), "market_cloth": (5882, 5032), "market_toys": (5882, 5166), "trader": (5882, 5300)}
 SHOPS = {"guild_master": "guild", "tavern_keeper": "tavern", "potion_seller": "potions", "robe_maker": "robes", "jeweller": "jewels", "spellbook_keeper": "books", "master_smith": "forge"}
+DESKS = ("guild_quests", "guild_hiring")  # they stand behind the tables of the guild hall all day
 OWN = {  # where these go besides, or instead
     "town_crier": [(5560, 5110, D), (5640, 5110, D), (5600, 4740, D), (5110, 4730, D), (6100, 4760, D), (5600, 5200, D)],
     "city_scribe": [(5418, 5086, D), (5418, 5086, D), (5200, 4740, U), (5920, 4740, U)], "city_teacher": [(4700, 5150, D), (4640, 5236, D), (5782, 5086, D), (5920, 4740, U)],
@@ -253,6 +254,8 @@ def main():
             x, y = doors[SHOPS[who]]
             front = [spot(ground, (x + dx, y + 26, D), who) for dx in (-50, 46)]
             out[who] = {"door": doors[SHOPS[who]], "house": SHOPS[who], "day": front + front + [["home"]], "evening": front + [["home"]], "part": 0}
+        elif who in DESKS:
+            out[who] = {"door": doors["guild"], "house": "guild", "day": [["home"]], "evening": [["home"]], "part": 0}
         elif who in STALLS:
             x, y = STALLS[who]
             front = [spot(ground, (x + dx, y + 22, D), who, 50) for dx in (-22, 26)]

@@ -10,7 +10,7 @@ and so on, so that both wear colours of their own (people_dress.py, people_zones
 reads   assets/kingdom_people/LOOK.png and data/npcs/kingdom_sheets.json (not in the game)
 writes  assets/kingdom_folk/LOOK.png, faces/LOOK.png and faces/PERSON.png (head and shoulders, for the
         talk window) and data/npcs/kingdom_folk.json:
-        {LOOK: {"rows": [[[x, y, w, h, left, up], ...28 (a gate guard: 8 more of a blow, 8 of kneeling down)], ...5], "own": how many}, "dress":
+        {LOOK: {"rows": [[[x, y, w, h, left, up], ...28 (a gate guard: 8 more of a blow, 8 of kneeling down; the attendants of the guild: 12 more of talking)], ...5], "own": how many}, "dress":
         {PERSON: [[red, green, blue, how light the part is], ...]}}
 """
 import glob
@@ -31,7 +31,7 @@ DOTS, TALL = 3.2, 45.0  # texture pixels for a game pixel; how tall the villager
 WIDE = 1024
 HIGHER = {"king": 1.03, "guard_captain": 1.04, "gate_guard_north": 1.05, "gate_guard_west": 1.05, "gate_guard_east": 1.04, "gate_guard_south": 1.02,
           "brannoc": 1.05, "bram": 1.03, "corin": 1.02, "osric": 1.0, "tansy": 0.96, "pell": 1.0, "mira": 0.97, "wenna": 0.98, "hale": 0.97,
-          "master_smith": 1.05, "old_city_man": 0.97, "old_city_man_b": 0.97, "jeweller": 0.98}
+          "guild_quests": 0.97, "guild_hiring": 0.99, "master_smith": 1.05, "old_city_man": 0.97, "old_city_man_b": 0.97, "jeweller": 0.98}
 
 
 def small(cell, k):
@@ -91,20 +91,20 @@ def main():
                 for i in range(n):
                     cell = sheet.crop(((at + i) * w, row * h, (at + i + 1) * w, (row + 1) * h))
                     box = cell.getchannel("A").point(lambda q: 255 if q > 8 else 0).getbbox()
-                    if box is None and name in ("own", "fight", "kneel"):
+                    if box is None and name in ("own", "talk", "fight", "kneel"):
                         continue  # their habit is not painted from every side
                     if box is None:
                         raise SystemExit("%s: nothing painted in row %d, picture %d" % (look, row, at + i))
                     if box[0] == 0 or box[2] == w or box[1] == 0:
                         print("  cut off at the edge of its cell?", look, row, at + i, box)
                     part = small(cell.crop(box), k)
-                    to = {"stand": 0, "walk": 8, "own": 16, "fight": 28, "kneel": 36}[name] + i
+                    to = {"stand": 0, "walk": 8, "own": 16, "talk": 28, "fight": 28, "kneel": 36}[name] + i
                     if look in ZONES:
                         zone = Image.fromarray(mark(look, cell, spec["foot"], spec["tall"])).crop(box).resize(part.size, Image.NEAREST)
                     else:
                         zone = None
                     cells.append([row, to, part, zone, (box[0] - w / 2) * k, (box[1] - spec["foot"]) * k])
-        rows = [[None] * (44 if look.startswith("gate_guard_") else 28) for _ in range(5)]
+        rows = [[None] * (44 if look.startswith("gate_guard_") else 40 if "talk" in clips else 28) for _ in range(5)]
         x = y = line = 0
         for row, to, part, _z, left, up in sorted(cells, key=lambda c: -c[2].height):
             if x + part.width + 2 > WIDE:
