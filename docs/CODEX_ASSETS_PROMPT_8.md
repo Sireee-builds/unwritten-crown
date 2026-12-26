@@ -1,25 +1,22 @@
-# Codex art request 8: everything still to paint, 152 pictures
+# Codex art request 8: everything still to paint, 126 pictures
 
-**Status: waiting.** Nothing below is painted yet, and this is the whole list. All pictures of requests 1 to 7 are finished and in the game. The sections stand in the order in which the game needs them, so if there is only room for a few pictures, start at the top.
+**Status: painted by Codex (126 pictures), waiting for the owner to look at them.** They are not in the repository yet. What came after them is in `CODEX_ASSETS_PROMPT_9.md`.
 
 | Section | Pictures | What it is for |
 |---|---|---|
 | 1. The hero's own house | 20 | a house in the city to buy and improve twice |
 | 2. Medals and the collection book | 9 | the eight groups of achievements, and the book |
-| 3. The achievement icons | 54 | one for each achievement |
+| 3. The achievement icons | 49 | one for each achievement |
 | 4. The loading picture | 1 | now the game shows the picture from the character creator |
 | 5. The three endings | 3 | now the game shows the ending as text on a dark page |
 | 6. The eight adventurers | 8 | portraits for the Adventurers Guild (`GUILD_PLAN.md`); the walking people are drawn from them later |
 | 7. The nine bosses of the kingdom | 9 | painted faces for their health bars; now they show a small cut-out of the game figure |
 | 8. Guards and people who give quests | 27 | painted faces for their conversations; now they show a small cut-out of the game figure |
-| 9. The festivals | 21 | things sold and won on the four feast days, their opening pictures and the face of the Straw King |
-| **All together** | **152** | |
-
-**New since the first version of this list (126 pictures):** AI-50 to AI-54 at the end of section 3, and the whole of section 9. Nothing else has changed.
+| **All together** | **126** | |
 
 ---
 
-You are painting art for **The Unwritten Crown**, a 2D dark fantasy action RPG made in Godot. Your pictures from the earlier requests are finished: thank you, do not paint or change them again. This file lists **152 new images**. The portals for fast travel and what stands on the square at the festivals are **not** yours: they are made elsewhere, because they move. Neither are the banners of the announcements and the icons for Greenfield and Trophies.
+You are painting art for **The Unwritten Crown**, a 2D dark fantasy action RPG made in Godot. Your pictures from the earlier requests are finished: thank you, do not paint or change them again. This file lists **126 new images**. The portals for fast travel and everything for the festivals are **not** yours: they are made elsewhere, because they move. Neither are the banners of the announcements and the icons for Greenfield and Trophies.
 
 ## Rules (read first)
 
@@ -106,7 +103,7 @@ Final size **256x256** each (not times 4), transparent, the object in the middle
 |---|---|---|
 | AC-09 | `collection_book.png` | a thick old book of dark green leather, closed, seen a little from the side, with brass corners, a claw and a coin set into the cover |
 
-## 3. The achievement icons, 54 images: `batch8/achievements/`
+## 3. The achievement icons, 49 images: `batch8/achievements/`
 
 One icon for each achievement. Final size **256x256** each (not times 4), transparent, **one clear thing in the middle, filling about 90%**, without a rim, a disc or a background: only the medals of section 2 are round. They are shown about 40 pixels high, so use a bold shape and few small parts, and make every one look different from the others. Same painter as the item pictures in `assets/ui/icons/item/`. The secret ones are shown as a black shape until they are earned.
 
@@ -199,16 +196,6 @@ One icon for each achievement. Final size **256x256** each (not times 4), transp
 | AI-48 | `feat_cell.png` | Not Locked for Long (get out of the castle's cells) | an open cell door with a bent bar |
 | AI-49 | `feat_name.png` | The Unwritten Name (learn who you are) | a stone plate with a name scratched out and golden light behind it |
 
-**The festivals** (new)
-
-| No. | File | Achievement | Draws |
-|---|---|---|---|
-| AI-50 | `feat_fest_spring.png` | Eight Ribbons (be there for the Flower Dance) | the top of a maypole: a flower wreath with ribbons in red, white, yellow and green flying to both sides |
-| AI-51 | `feat_fest_summer.png` | Fire on the Square (be there on Crown Night) | a tall bonfire whose flames form a crown |
-| AI-52 | `feat_fest_autumn.png` | Long Live the Straw King (be there for the Harvest Feast) | a crown woven of wheat ears lying on an orange pumpkin |
-| AI-53 | `feat_fest_winter.png` | A Light for the Long Snow (be there on the Night of Lanterns) | one glowing orange paper lantern with snow on its top |
-| AI-54 | `feat_fest_all.png` | Once Around the Sun (be there for all four festivals) | a golden wheel with four spokes; in its four parts a pink blossom, a sun, an oak leaf and a snowflake |
-
 ## 4. The loading picture, 1 image: `batch8/story/`
 
 Final size **1920x1080**. Keep the lower quarter quiet and dark: the loading bar stands there. On a phone the left and right edges are cut off a little, so nothing important goes there.
@@ -298,50 +285,6 @@ The first four stand for all the guards who wear that armour.
 | PP-26 | `crown_scholar.png` | Dame Ysolde Marchmain, keeper of ruins | woman of fifty, short copper hair, olive coat with a pale fur collar and a silver star badge | broken columns |
 | PP-27 | `crown_ghost.png` | A Pale Voice, lady of the ruins | a ghost: a young lady with white skin and white hair in braids, a pale blue gown, faint cold light on her face; sad, not frightening. Opaque like the others | a moonlit ruined hall |
 
-## 9. The festivals, 21 images: `batch8/festivals/` (new)
-
-Four feasts are held in Ashbrook, one at the end of each season. How their square looks in the game: `docs/samples/festival_spring.jpg`, `festival_summer.jpg`, `festival_autumn.jpg` and `festival_winter.jpg`.
-
-**Things to buy, find and win**, 16 images. Final size **256x256** each (not times 4), transparent, one clear thing in the middle, filling about 90%, no rim and no background. Same painter as the item pictures in `assets/ui/icons/item/`.
-
-| No. | File | Feast | Draws |
-|---|---|---|---|
-| FE-01 | `spring_blossom.png` | The Flower Dance | a small bunch of fresh wild flowers, white, pink and yellow: what one collects for the maypole |
-| FE-02 | `honey_cake.png` | The Flower Dance | a round golden honey cake with an almond flower on top, one piece cut out |
-| FE-03 | `elderflower_drink.png` | The Flower Dance | a clay cup of pale yellow drink with small white flowers floating in it |
-| FE-04 | `flower_wreath.png` | The Flower Dance | a wreath of flowers to wear on the head, two ribbons hanging from it: the prize |
-| FE-05 | `firework_rocket.png` | Crown Night | a paper rocket with red and gold stripes on a thin stick, a short fuse |
-| FE-06 | `fire_sausage.png` | Crown Night | two grilled sausages on a wooden stick |
-| FE-07 | `berry_punch.png` | Crown Night | a pewter mug of dark red punch with berries and a mint leaf |
-| FE-08 | `sun_brooch.png` | Crown Night | a golden brooch in the shape of a sun with a calm face and an amber in the middle: the prize |
-| FE-09 | `harvest_basket.png` | The Harvest Feast | a wicker basket full of apples, corn, bread and grapes: what one brings to the long table |
-| FE-10 | `pumpkin_pie.png` | The Harvest Feast | a pumpkin pie with a leaf pattern in the crust, one piece cut out |
-| FE-11 | `apple_cider.png` | The Harvest Feast | a stoneware jug and a small cup of golden cider, an apple beside them |
-| FE-12 | `straw_crown.png` | The Harvest Feast | the Straw King's own crown: wheat ears standing up from a woven straw band. As in the reference of FE-21 |
-| FE-13 | `unlit_lantern.png` | The Night of Lanterns | a folded paper lantern on a short stick, not lit, plain cream paper |
-| FE-14 | `gingerbread.png` | The Night of Lanterns | a gingerbread man in a knight's helmet, white icing |
-| FE-15 | `spiced_milk.png` | The Night of Lanterns | a steaming wooden mug of milk with a cinnamon stick |
-| FE-16 | `star_lantern.png` | The Night of Lanterns | a small lantern in the shape of a star, gold and glass, warm light inside: the prize |
-
-**The opening pictures**, 4 images. Final size **1920x1080**. Each is shown for a few seconds when the feast begins. Keep the lower quarter quiet and dark: the name of the feast stands there. Same village as in the samples: grey cobbled square with a roofed well, half-timbered houses with red and yellow roofs, a grey stone hall with red banners, a palisade around it. People only small or from behind, never the hero.
-
-| No. | File | Draws |
-|---|---|---|
-| FE-17 | `open_spring.png` | morning light, villagers dancing in a ring around the tall maypole with its coloured ribbons, a flower arch in front, petals in the air |
-| FE-18 | `open_summer.png` | night, a great bonfire on the square with dark figures around it, fireworks in red, gold and blue above the roofs |
-| FE-19 | `open_autumn.png` | late golden afternoon, a long table full of food, pumpkins, the huge straw king with his wheat crown and red cloak standing behind it, leaves blowing |
-| FE-20 | `open_winter.png` | blue night, deep snow, a tall fir tree with candles and a golden star, paper lanterns glowing on their posts, one lantern rising into the sky |
-
-**The Straw King**, 1 image. The rules of section 7, final size **1024x1024**, opaque.
-
-| No. | File | Who | Behind him, dark and quiet |
-|---|---|---|---|
-| FE-21 | `straw_king.png` | **The Straw King**: a harvest scarecrow that comes to life on the feast. Reference: `docs/samples/portraits_8/straw_king.png`. A pale carved turnip face with a crooked smile and dark hollow eyes, straw hair, a crown of wheat ears, a dark red cloak with two clasps | a wheat field at dusk |
-
 ## The prompt to give Codex
 
-> Read `docs/CODEX_ASSETS_PROMPT_8.md` on the newest `main` of this repository and paint all 152 images it lists, in the order it gives, following its rules exactly. For sections 7 and 8 open the reference picture of each person in `docs/samples/portraits_8/` first and paint exactly that person. Save them under `codex_assets/batch8/`. **Do not commit and do not push anything: I will check the pictures first.** After each section make its preview sheet, show it to me here, and go on with the next section without waiting. When you are done, tell me which files you could not make. Commit and push only after I write that the pictures are approved.
-
-## The prompt if Codex has already begun with the shorter list
-
-> The list has grown by 26 pictures. Keep everything you have painted so far. First get the new list without losing anything: run `git fetch origin` and then `git merge --ff-only origin/main` on your branch `codex-assets-batch8`; your new files are not committed, so they stay where they are. If that is refused, change nothing and only read the new files with `git show origin/main:docs/CODEX_ASSETS_PROMPT_8.md`. Then read `docs/CODEX_ASSETS_PROMPT_8.md` again. New are AI-50 to AI-54 at the end of section 3 (`codex_assets/batch8/achievements/`) and the whole of section 9, the festivals (`codex_assets/batch8/festivals/`): 16 item icons, 4 opening pictures and the portrait of the Straw King. Look at `docs/samples/festival_spring.jpg`, `festival_summer.jpg`, `festival_autumn.jpg`, `festival_winter.jpg` and `docs/samples/portraits_8/straw_king.png` before you paint them. Finish the section you are working on, then paint these 26, then go on with the rest of the list. The same rules as before: **do not commit and do not push anything, I will check the pictures first.** Show me one preview sheet for the five new achievement icons and one for the festivals here in the chat.
+> Read `docs/CODEX_ASSETS_PROMPT_8.md` on the newest `main` of this repository and paint all 126 images it lists, in the order it gives, following its rules exactly. For sections 7 and 8 open the reference picture of each person in `docs/samples/portraits_8/` first and paint exactly that person. Save them under `codex_assets/batch8/`. **Do not commit and do not push anything: I will check the pictures first.** After each section make its preview sheet, show it to me here, and go on with the next section without waiting. When you are done, tell me which files you could not make. Commit and push only after I write that the pictures are approved.

@@ -20,7 +20,7 @@ PixelLab credits spent: 7 on the portal and the two icons, 19 on the map signs (
 | New announcements, one design for each land and each kind | 0 | 0 | |
 | Birds, wheat | 0 | 0 | |
 | New map signs | 19 spent | 0 | |
-| **All together, without the festivals** | **26 spent** | **50 spent** (the portals' whoosh) | **104 pictures** (`CODEX_ASSETS_PROMPT_8.md`, sections 1 to 3 and 9) |
+| **All together, without the festivals** | **26 spent** | **50 spent** (the portals' whoosh) | **104 pictures** (`CODEX_ASSETS_PROMPT_8.md`, sections 1 to 3, painted; `CODEX_ASSETS_PROMPT_9.md`) |
 
 ## 1. Autosave
 
