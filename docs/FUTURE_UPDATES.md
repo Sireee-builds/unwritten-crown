@@ -12,7 +12,7 @@ The second set of 7 (a star rushing down, ice shattering, a dragon's roar, power
 
 ## The festival song
 
-Made with VARCO Sound (200 credits, which is the price of one piece of music), in two versions, cut to go round without a gap: `docs/samples/music/festival_1.ogg` and `festival_2.ogg`. The owner keeps both: they take turns, so that each festival has the other song than the one before it. They go into the game together with the festivals, which are not built yet.
+Made with VARCO Sound (200 credits, which is the price of one piece of music), in two versions, cut to go round without a gap: `docs/samples/music/festival_1.ogg` and `festival_2.ogg`. The owner keeps both: they take turns, so that each festival has the other song than the one before it. In the game since the contests.
 
 ## Voices for the main quests
 
@@ -24,4 +24,4 @@ Made with VARCO Sound (200 credits, which is the price of one piece of music), i
 
 ## The Adventurers Guild
 
-- [ ] Eight adventurers with their own classes and skills, who hunt in teams and can be hired: `GUILD_PLAN.md`. About 275 PixelLab credits, at most 350, and 8 portraits by Codex.
+- [ ] Eight adventurers with their own classes and skills, who hunt in teams and can be hired: `GUILD_PLAN.md`. Portraits, figures, all movements and the effects of the 24 skills are drawn (`hero_source/guild/`). They still have to be brought to life: living in the city, hunting, hiring, friendship.

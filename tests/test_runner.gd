@@ -89,6 +89,12 @@ func _run() -> void:
 					await _test_feast(place)
 			_sum_up()
 			return
+		if "--contests" in OS.get_cmdline_user_args():
+			for place: String in ["greenfield", "kingdom"]:
+				if not Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--at=") and a != "--at=" + place):
+					await _test_contests(place)
+			_sum_up()
+			return
 		if "--portals" in OS.get_cmdline_user_args():
 			await _test_portals()
 			_sum_up()
@@ -4989,6 +4995,246 @@ func _test_feast(place: String) -> void:
 	check(world.festival == null and world.is_walkable(Vector2(feast_spot(place))), "after a week the square is empty again")
 	if not city:
 		check(_person(world, "farmer").door == world.door_of("farmhouse", Vector2(3040, 2054)), "and Hale lives on his farm")
+
+
+## The six contests: each is begun as a player would, played well, played badly and ended early.
+func _test_contests(place: String) -> void:
+	var city := place == "kingdom"
+	print("The contests in %s" % ("Valedorn" if city else "Ashbrook"))
+	GameManager.character.level = 12
+	for f: Dictionary in ([["ball", 35], ["crown", 65], ["apple", 95], ["lantern", 125]] if city else [["flower", 20], ["harvest", 80]]).map(func(x: Array) -> Dictionary: return {"id": x[0], "day": x[1]}):
+		var id: String = f.id
+		TimeManager.from_dict({"day": f.day, "minute": 11 * 60 + 40})
+		get_tree().change_scene_to_file("res://scenes/maps/%s/%s.tscn" % [place, place])
+		await _frames(30)
+		var world := get_tree().current_scene
+		var p: Player = world.player
+		var hud: GameHud = world.hud
+		hud.close_dialogue()
+		p.position = Festival.square_of(place) + Vector2(0, 960 if not city else 1000)
+		p.set_physics_process(false)
+		await _frames(40)
+		var feast: Festival = world.festival
+		check(feast != null and feast.spec.id == id, "%s: the festival stands" % id)
+		if feast == null:
+			continue
+		var s := Contests.spec(id)
+		var spot := Vector2(s.at[0], s.at[1])
+		check([-10.0, 0.0, 10.0].all(func(x: float) -> bool: return world.is_walkable(spot + Vector2(x, 0))), "%s: the host has room to stand" % id)
+		check(Contests.run_by(world, s.host) == "", "%s: no contest before they dance" % id)
+		TimeManager.from_dict({"day": f.day, "minute": 12 * 60 + 1})
+		await _seconds_at(6.0, 100.0)
+		var host: Npc = _person(world, s.host)
+		check(host != null and host.position.distance_to(spot) < 14.0, "%s: %s has come to the square %s" % [id, s.host, "" if host == null else [host.position, spot, host._goal]])
+		check(Contests.run_by(world, s.host) == id and Contests.run_by(world, "nobody") == "", "%s: and runs the contest" % id)
+		p.position = spot + Vector2(0, 26)
+		await _frames(5)
+		hud.open_npc(host)
+		var said := hud._dlg_buttons.map(func(b: Array) -> String: return b[0])
+		check("The contest" in said, "%s: they speak of it %s" % [id, said])
+		hud.close_dialogue()
+		hud.open_contest(id)
+		check(hud._contest.visible and get_tree().paused, "%s: the rules" % id)
+		if s.where == "world":
+			await call("_contest_" + id, world, s)
+		else:
+			await _contest_window(world, id, s)
+		hud.close_contest()
+		check(not get_tree().paused and world.contest == null, "%s: all is as before" % id)
+
+
+func _contest_window(world: Node, id: String, s: Dictionary) -> void:
+	var w: ContestWindow = world.hud._contest
+	for well in [true, false]:
+		var gold := InventoryManager.gold
+		w.begin()
+		var stage := w.stage
+		check(stage != null, "%s: begins" % id)
+		stage.set_meta("own_time", true)
+		Engine.time_scale = 1.0
+		var frames := 0
+		while is_instance_valid(stage) and w.stage == stage and frames < 60 * 90:
+			await get_tree().process_frame
+			frames += 1
+			if is_instance_valid(stage) and stage.running and well:
+				_play_well(stage, id)
+		var best := int(Contests.book(id).get("best", 0))
+		if well:
+			check(best == 3 and InventoryManager.gold - gold == 120, "%s: played well it is gold, and 120 pieces of it (%d, %d) after %d s" % [id, best, InventoryManager.gold - gold, frames / 60])
+			check(Contests.has_prize(id) and AchievementManager.counted("own:" + s.prize.id) > 0, "%s: with the prize" % id)
+			for key: String in s.prize.bonus:
+				check(is_equal_approx(Contests.bonus(key), s.prize.bonus[key]), "%s: which helps: %s" % [id, key])
+		else:
+			check(InventoryManager.gold == gold and best == 3, "%s: with no hand moved it brings nothing and takes nothing" % id)
+	w.begin()
+	await _frames(20)
+	world.hud.close_contest()
+	check(w.stage == null and not w.visible, "%s: it can be left at any time" % id)
+
+
+func _play_well(stage: ContestStage, id: String) -> void:
+	match id:
+		"ball":
+			for n: Array in stage.notes:
+				if n[2] == 0 and absf(n[1] - stage.now) < 0.02:
+					var e := InputEventKey.new()
+					e.pressed = true
+					e.physical_keycode = stage.KEYS[stage.WAYS[n[0]]][0]
+					stage.key(e)
+		"crown":
+			if stage._flying and stage.at.distance_to(stage.ring) < 12.0:
+				stage.touched(Vector2.ZERO)
+		"apple":
+			for i in stage.up.size():
+				if not stage.up[i].is_empty() and stage.up[i].red and not stage.up[i].taken and stage.up[i].age > 0.3:
+					stage.touched(stage.PLACES[i])
+
+
+func _contest_flower(world: Node, _s: Dictionary) -> void:
+	var p: Player = world.player
+	var pole := Festival.square_of("greenfield") + Vector2(0, 30)
+	for round_no in 5:
+		Contests.begin(world, "flower")
+		var hunt: Contest = world.contest
+		check(hunt.lying.size() >= 16, "flower: %d blossoms lie about" % hunt.lying.size())
+		var near := hunt.lying.map(func(b: Node2D) -> float: return b.position.distance_to(pole)).min() as float
+		check(near > 70.0 and hunt.lying.all(func(b: Node2D) -> bool: return world.is_walkable(b.position)), "flower: all on free ground, the nearest %d away" % near)
+		if round_no < 4:
+			hunt.stop()
+			await _frames(3)
+	world.hud.close_contest()
+	var c: Contest = world.contest
+	while not c.is_on():
+		await get_tree().physics_frame
+	var way := 0.0
+	var at := pole
+	var left: Array = c.lying.map(func(b: Node2D) -> Vector2: return b.position)
+	for i in 12:  # how far it is for somebody who always takes the nearest
+		left.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_to(at) < b.distance_to(at))
+		way += _length(world.route(at, left[0]), at)
+		at = left.pop_front()
+	way += _length(world.route(at, pole), at)
+	print("        twelve blossoms and back: %d px, %.0f s on foot" % [way, way / 88.0])
+	for i in 12:
+		p.position = c.lying[0].position
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+	check(c.carried == 12 and c.brought == 0, "flower: twelve in the arms")
+	p.position = pole
+	await _frames(4)
+	check(world.contest == null and world.hud._contest.visible and Contests.has_prize("flower"), "flower: twelve at the maypole is gold")
+	world.hud.close_contest()
+	Contests.begin(world, "flower")
+	world.contest.left = 0.2
+	await _seconds_at(6.0, 4.0)
+	check(world.contest == null and get_tree().get_nodes_in_group("contest").is_empty(), "flower: time runs out")
+
+
+func _length(way: Array[Vector2], from: Vector2) -> float:
+	var out := 0.0
+	var at := from
+	for s in way:
+		out += at.distance_to(s)
+		at = s
+	return out
+
+
+func _contest_lantern(world: Node, _s: Dictionary) -> void:
+	var p: Player = world.player
+	world.hud.close_contest()
+	Contests.begin(world, "lantern")
+	var c: Contest = world.contest
+	check(c.poles.size() == 8, "lantern: eight dark lanterns %s" % [c.poles.map(func(x: Node2D) -> Vector2: return x.position)])
+	while not c.is_on():
+		await get_tree().physics_frame
+	var way := 0.0
+	for i in c.poles.size():
+		var a: Vector2 = c.poles[i].position
+		var b: Vector2 = c.poles[(i + 1) % c.poles.size()].position
+		var r: Array[Vector2] = world.route(a + Vector2(0, 14), b + Vector2(0, 14))
+		check(not r.is_empty(), "lantern: a way from one to the next")
+		way += _length(r, a)
+	print("        round all eight: %d px, %.0f s on foot" % [way, way / 88.0])
+	c._next = 99.0
+	c.wind = 2.0
+	var before: float = c.left
+	await _seconds_at(1.0, 1.0)
+	check(before - c.left < 1.3, "lantern: standing still in the wind costs nothing more")
+	p.set_physics_process(false)
+	c.wind = 2.0
+	before = c.left
+	for i in 60:
+		p.velocity = Vector2(88, 0)
+		await get_tree().physics_frame
+	p.velocity = Vector2.ZERO
+	check(before - c.left > 4.0, "lantern: walking in it costs five times as much")
+	for pole: Node2D in c.poles.duplicate():
+		p.position = pole.position + Vector2(0, 14)
+		await _frames(2)
+		check(pole.can_interact() and world._find_interactable() == pole, "lantern: E lights it")
+		pole.interact(world)
+	await _frames(3)
+	check(world.contest == null and Contests.has_prize("lantern"), "lantern: all eight with a long candle is gold")
+	world.hud.close_contest()
+	Contests.begin(world, "lantern")
+	world.contest.left = 0.3
+	await _seconds_at(6.0, 5.0)
+	check(world.contest == null, "lantern: the candle burns down")
+
+
+func _contest_harvest(world: Node, s: Dictionary) -> void:
+	var p: Player = world.player
+	var hud: GameHud = world.hud
+	check(hud._contest.find_child("Begin", true, false) == null, "harvest: he sleeps by day")
+	hud.close_contest()
+	TimeManager.from_dict({"day": 80, "minute": 19 * 60 + 5})
+	check(Contests.closed(world, "harvest") == "", "harvest: and wakes after dark")
+	p.position = Festival.square_of("greenfield") + Vector2(0, 120)
+	p.set_physics_process(true)
+	Engine.time_scale = 1.0
+	Contests.begin(world, "harvest")
+	var c: Contest = world.contest
+	while not c.is_on():
+		await get_tree().physics_frame
+	await _frames(5)
+	var king: StrawKing = c.king
+	check(king != null and king.is_alive() and world.festival.statue.texture.resource_path.ends_with("straw_king_pole.png"), "harvest: he climbs down and leaves the pole empty")
+	print("        health %d, hero hits for %d; his blow is worth %d of %d" % [king.max_hp, Equipment.stat("magic_attack"), king.attack, p.max_hp()])
+	var hurt := 0
+	var health := p.hp()
+	var whole := health
+	var gold := InventoryManager.gold
+	var exp0: float = GameManager.character.get("exp", 0)
+	for i in 60 * 60:
+		await get_tree().physics_frame
+		if p.hp() < health:
+			hurt += 1
+			health = p.hp()
+		if world.contest == null:
+			break
+	check(hurt >= 3, "harvest: he strikes (%d times)" % hurt)
+	var near: Array = get_tree().get_nodes_in_group("npcs").filter(func(n: Npc) -> bool: return n.visible and n.room == "" and n.position.distance_to(Festival.square_of("greenfield") + Vector2(0, 20)) < 105.0).map(func(n: Npc) -> String: return n.npc_id)
+	check(near.is_empty(), "harvest: nobody stands in the way %s" % [near])
+	check(world.contest == null and p.is_alive() and p.hp() >= whole - 1, "harvest: whoever falls gets up as they came (%s, %d of %d)" % [world.contest, p.hp(), whole])
+	check(InventoryManager.gold == gold and hud._contest.visible, "harvest: and has lost nothing")
+	check(world.festival.statue.texture.resource_path.ends_with("straw_king.png") and not world.festival.cleared, "harvest: he is back on his pole")
+	hud.close_contest()
+	p.position = Festival.square_of("greenfield") + Vector2(0, 120)
+	Contests.begin(world, "harvest")
+	c = world.contest
+	while not c.is_on():
+		await get_tree().physics_frame
+	await _frames(5)
+	c.king.take_hit(int(c.king.max_hp * 0.55), false, p.position)
+	check(c.king.blows.stage == 1, "harvest: at half his strength he is angry")
+	c.king.take_hit(99999999, false, p.position)
+	for i in 200:
+		await get_tree().physics_frame
+		if world.contest == null:
+			break
+	check(Contests.has_prize("harvest") and hud._contest.visible, "harvest: beaten he gives up his crown")
+	check(float(GameManager.character.get("exp", 0)) == exp0, "harvest: no experience for a game")
+	check(Contests.closed(world, "harvest") != "", "harvest: and rests until next year")
 
 
 func feast_spot(place: String) -> Vector2:

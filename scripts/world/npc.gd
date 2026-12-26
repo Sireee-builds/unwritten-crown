@@ -23,6 +23,7 @@ var world: Node
 var rig: CharacterRig
 
 var pace := PACE
+var hurry := 1.0  # faster than they usually walk
 var dances: Couple  # who holds them now, at a festival
 var _marker: Label
 var _name_label: Label
@@ -241,7 +242,7 @@ func _physics_process(delta: float) -> void:
 		_move_to(GameData.npc(npc_id).house)
 	if gap > INTERACT_RANGE * (3.0 if _stood_by >= PATIENCE else 1.2):  # not before they are well past
 		_stood_by = 0.0
-	if gap < INTERACT_RANGE and (_path.is_empty() or _stood_by < PATIENCE):  # stops to talk
+	if gap < INTERACT_RANGE and hurry <= 1.0 and (_path.is_empty() or _stood_by < PATIENCE):  # stops to talk
 		if not world.hud.is_modal():
 			_stood_by += delta
 		rig.moving = false
@@ -265,7 +266,7 @@ func _physics_process(delta: float) -> void:
 ## One step along the way, past the others and never through them.
 func _walk(delta: float) -> void:
 	var to := _path[0] - position
-	var step := pace * delta
+	var step := pace * hurry * delta
 	_turn_for -= delta
 	_squeeze -= delta
 	var others := _others_near(SPACE + 34.0) if _squeeze <= 0.0 else []

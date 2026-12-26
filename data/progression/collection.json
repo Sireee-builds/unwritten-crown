@@ -40,6 +40,11 @@
    "id": "treasures",
    "name": "Treasures",
    "icon": "markers/chest"
+  },
+  {
+   "id": "prizes",
+   "name": "Festival prizes",
+   "icon": "contests/medal_3"
   }
  ],
  "entries": [
@@ -1038,6 +1043,66 @@
    "text": "It was never given to a name. Only to a deed.",
    "key": "own:the_unwritten_crown",
    "icon": "item:the_unwritten_crown"
+  },
+  {
+   "id": "flower_wreath",
+   "page": "prizes",
+   "name": "Flower Wreath",
+   "text": "Mira wound it herself. It has not wilted since, and nobody can say why.",
+   "key": "own:flower_wreath",
+   "icon": "contests/flower_wreath",
+   "contest": "Blossom Hunt",
+   "words": "+2% health"
+  },
+  {
+   "id": "straw_crown",
+   "page": "prizes",
+   "name": "Crown of Straw",
+   "text": "It weighs nothing and it scratches. He wore it better.",
+   "key": "own:straw_crown",
+   "icon": "contests/straw_crown",
+   "contest": "The Straw King",
+   "words": "+2% attack"
+  },
+  {
+   "id": "silver_mask",
+   "page": "prizes",
+   "name": "Silver Mask",
+   "text": "Everybody at the ball knew who you were. They were kind enough not to say so.",
+   "key": "own:silver_mask",
+   "icon": "contests/silver_mask",
+   "contest": "The Ball Dance",
+   "words": "+1% chance to evade a blow"
+  },
+  {
+   "id": "sun_brooch",
+   "page": "prizes",
+   "name": "Sun Brooch",
+   "text": "Given to whoever lights the sky on Crown Night. It is warm on cold mornings.",
+   "key": "own:sun_brooch",
+   "icon": "contests/sun_brooch",
+   "contest": "Fireworks",
+   "words": "+2% experience"
+  },
+  {
+   "id": "golden_apple",
+   "page": "prizes",
+   "name": "Golden Apple",
+   "text": "Clemence swears it grew like this. It is very hard to bite.",
+   "key": "own:golden_apple",
+   "icon": "contests/golden_apple",
+   "contest": "Apple Bobbing",
+   "words": "+3% gold"
+  },
+  {
+   "id": "star_lantern",
+   "page": "prizes",
+   "name": "Star Lantern",
+   "text": "Its light is small, but it has never gone out in the wind.",
+   "key": "own:star_lantern",
+   "icon": "contests/star_lantern",
+   "contest": "Light the Lanterns",
+   "words": "+2% mana"
   }
  ]
 }

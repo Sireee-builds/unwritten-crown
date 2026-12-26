@@ -61,7 +61,7 @@ static func _apply_growth(ch: Dictionary) -> void:
 ## A modifier from traits, specialisation and the tree (0.0 without).
 static func modifier(key: String) -> float:
 	var total := float(GameManager.character.get("modifiers", {}).get(key, 0.0))
-	return total + float(specialization().get("modifiers", {}).get(key, 0.0)) + tree_bonus("modifier", key) + Equipment.modifier(key)
+	return total + float(specialization().get("modifiers", {}).get(key, 0.0)) + tree_bonus("modifier", key) + Equipment.modifier(key) + Contests.bonus(key)
 
 
 static func gold_with_bonus(amount: int) -> int:

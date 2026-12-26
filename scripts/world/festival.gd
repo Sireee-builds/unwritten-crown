@@ -7,6 +7,7 @@ extends Node2D
 
 const DATA := "res://data/festivals.json"
 const ART := "res://assets/environments/festivals/%s.png"
+const SONG := "res://assets/audio/music/festival_%d.ogg"
 const BURSTS := [Color(1.0, 0.45, 0.35), Color(1.0, 0.82, 0.4), Color(0.5, 0.78, 1.0), Color(0.75, 0.55, 1.0), Color(0.6, 1.0, 0.6)]
 const UNSEEN := 640.0  # so far from the hero it is put up and taken down
 const FLAMES := 16  # pictures of the bonfire
@@ -23,7 +24,13 @@ var _solid: StaticBody2D
 var _next_burst := 0.4
 var _sky: CanvasLayer  # the night does not dim the fireworks
 var _comes := {}  # who goes there, as far as asked
+var _edges := {}  # who watches from where
+var _host: Npc
+var _sign: Sprite2D
+var _song := false  # its music is playing
 var _danced := false
+var statue: Sprite2D  # the Straw King on his pole
+var cleared := false  # everybody has stepped back to the edge of the square
 
 
 static func all() -> Array:
@@ -190,6 +197,10 @@ func is_dancing() -> bool:
 func stops(n: Npc) -> Array:
 	if not is_dancing():
 		return []
+	if n.npc_id == Contests.spec(spec.id).host:
+		return [_edge(n)] if cleared else [Contests.spec(spec.id).at]
+	if cleared and comes(n):
+		return [_edge(n)]
 	for c in couples:
 		if n.npc_id in c.who:
 			return [c.place_of(n.npc_id)]
@@ -200,17 +211,49 @@ func is_dancer(n: Npc) -> bool:
 	return couples.any(func(c: Couple) -> bool: return n.npc_id in c.who)
 
 
+## Room for a fight on the square, or back to the dance.
+func clear_square(yes: bool) -> void:
+	if cleared == yes:
+		return
+	cleared = yes
+	if yes:
+		for c in couples:
+			c.scatter()
+	for n: Node in get_tree().get_nodes_in_group("npcs"):
+		if comes(n):
+			n._wait = randf_range(0.0, 0.5) if yes else randf_range(1.0, 5.0)
+			n.hurry = 2.6 if yes else 1.0
+			if yes and n.room == "" and not n._leaving and n.dances == null:  # at once, whatever they were about to do
+				n._head_for(_edge(n))
+
+
+## Where this one watches from.
+func _edge(n: Npc) -> Array:
+	if not _edges.has(n.npc_id):
+		var best := middle + Vector2(0, 190)
+		for k in 40:
+			var i := _edges.size() + k * 5
+			var at := middle + Vector2(cos(i * 0.83) * 205.0, sin(i * 0.83) * 158.0).round()
+			if world.is_walkable(at) and world.is_walkable(at + Vector2(0, 8)) and _edges.values().all(func(o: Array) -> bool: return Vector2(o[0], o[1]).distance_to(at) > 30.0) \
+				and not world.route(middle + Vector2(0, 50), at).is_empty():
+				best = at
+				break
+		var way := middle - best
+		_edges[n.npc_id] = [best.x, best.y, ("right" if way.x > 0.0 else "left") if absf(way.x) > absf(way.y) else "down" if way.y > 0.0 else "up"]
+	return _edges[n.npc_id]
+
+
 ## Whether this one goes to festivals here: whoever lives in the village or in the city and is not on duty.
 func comes(n: Npc) -> bool:
 	if not _comes.has(n.npc_id):
-		_comes[n.npc_id] = is_dancer(n) or (not n is Guest and not STAY_AWAY.any(func(k: String) -> bool: return n.def.has(k)) \
+		_comes[n.npc_id] = is_dancer(n) or (n.npc_id == Contests.spec(spec.id).host and not n is Guest) or (not n is Guest and not STAY_AWAY.any(func(k: String) -> bool: return n.def.has(k)) \
 			and not n.npc_id in ["prisoner_knight", "prisoner_thief", "guard_captain"] and (spec.place == "greenfield" or world.village.has_point(n.home)))
 	return _comes[n.npc_id]
 
 
 ## Places others leave free: where couples dance, and where something stands.
 func holds(spot: Vector2, n: Npc) -> bool:
-	return is_dancing() and (couples.any(func(c: Couple) -> bool: return not n.npc_id in c.who and c.covers(spot)) \
+	return is_dancing() and (Vector2(Contests.spec(spec.id).at[0], Contests.spec(spec.id).at[1]).distance_to(spot) < 30.0 and n.npc_id != Contests.spec(spec.id).host or couples.any(func(c: Couple) -> bool: return not n.npc_id in c.who and c.covers(spot)) \
 		or spec.solid.any(func(r: Array) -> bool: return Rect2(r[0], r[1], r[2], r[3]).grow(14.0).has_point(spot)))
 
 
@@ -228,6 +271,8 @@ func _place(p: Array) -> void:
 	s.offset = Vector2(0, -s.texture.get_height() / 2.0 - float(p[5]) * Hd.PX / float(p[3]))
 	world.entities.add_child.call_deferred(s)
 	_things.append(s)
+	if p[0] == "straw_king":
+		statue = s
 	var high: float = s.texture.get_height() / Hd.PX * float(p[3])
 	if p[0] in ["tree", "straw_king", "stall", "arch"]:
 		var wide: float = _wide(s) / Hd.PX * float(p[3])
@@ -371,6 +416,8 @@ func _process(delta: float) -> void:
 				else:
 					get_tree().create_timer(randf_range(0.5, 14.0)).timeout.connect(n._on_period.bind(TimeManager.period()))
 	_house_them()
+	_play_song()
+	_show_host()
 	if near and world.player.position.distance_to(middle) < 300.0:
 		_open()
 	if near and _danced and world.player.position.distance_to(middle) < 300.0 and AchievementManager.counted("fest:" + spec.id) == 0:
@@ -382,6 +429,44 @@ func _process(delta: float) -> void:
 		_next_burst = randf_range(0.5, 1.4)
 		var screen := get_viewport_rect().size
 		_burst(Vector2(randf_range(0.12, 0.88) * screen.x, randf_range(0.10, 0.34) * screen.y))
+
+
+## Over whoever runs the contest hangs its prize, so that they are found in the crowd.
+func _show_host() -> void:
+	var who := Contests.spec(spec.id)
+	if _host == null or not is_instance_valid(_host):
+		_host = null
+		for n: Node in get_tree().get_nodes_in_group("npcs"):
+			if n.npc_id == who.host and not n is Guest:
+				_host = n
+	if _sign == null:
+		_sign = Sprite2D.new()
+		_sign.texture = Contests.picture(who.prize.id)
+		_sign.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_sign.scale = Vector2.ONE * 24.0 / _sign.texture.get_width()
+		_sign.material = _bright()
+		_things.append(_sign)
+		world.fx_layer.add_child(_sign)
+	_sign.visible = _host != null and _host.visible and _host.room == "" and Contests.run_by(world, who.host) != "" and not _host._bubble.visible and _host.position.distance_to(host_place()) < 40.0
+	if _sign.visible:
+		_sign.position = _host.position + Vector2(0, (-96.0 if _host.marker() in ["!", "?"] else -80.0) + 2.0 * sin(Time.get_ticks_msec() / 380.0))
+
+
+func host_place() -> Vector2:
+	var at: Array = Contests.spec(spec.id).at
+	return Vector2(at[0], at[1])
+
+
+## Its own song near the square while they dance; elsewhere the tune the player has chosen.
+func _play_song() -> void:
+	var far: float = world.player.position.distance_to(middle)
+	var wanted: bool = _danced and world.indoors == "" and far < (760.0 if _song else 620.0)
+	var path := SONG % int(spec.song)
+	if wanted and AudioManager.current_music() != path:
+		AudioManager.play_music(path, 2.0)
+	elif _song and not wanted:
+		AudioManager.play_theme(2.0)
+	_song = wanted
 
 
 ## The first time the hero comes to the square, a painting of it. Once each time it is held.
@@ -410,6 +495,8 @@ func _burst(at: Vector2, age := 0.0) -> void:
 
 
 func _exit_tree() -> void:
+	if _song:
+		AudioManager.play_theme(2.0)
 	if world.is_queued_for_deletion() or not world.is_inside_tree():
 		return
 	for c in couples:

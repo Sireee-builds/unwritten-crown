@@ -192,12 +192,19 @@ window.gameMusic = {
 		gain.gain.linearRampToValueAtTime(1, now + fade);
 		source.connect(gain).connect(this.loud);
 		source.start(0, 0.5);
-		this.on = { name: name, source: source, gain: gain };
+		this.on = { name: name, source: source, gain: gain, began: now, length: PLAN.music[name].length };
 		Object.keys(this.songs).forEach((other) => { // one song unpacked is 60 MB
 			if (other !== name) {
 				delete this.songs[other];
 			}
 		});
+	},
+	at: function () { // where the song is, as the ear hears it
+		if (!this.on || this.want !== this.on.name) {
+			return -1;
+		}
+		const late = this.sound.outputLatency || this.sound.baseLatency || 0;
+		return (0.25 + this.sound.currentTime - this.on.began - late) % this.on.length;
 	},
 	end: function (fade) {
 		if (this.on) {

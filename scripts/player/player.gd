@@ -805,7 +805,7 @@ func take_damage(attack: float, from_pos: Vector2, spell := false) -> int:
 		cooldowns["cheat_death"] = 180.0
 		amount = 0
 		_rise(Progression.modifier("cheat_death"), "The shroud holds")
-	elif amount >= hp() and InventoryManager.remove_item(&"phoenix_feather"):
+	elif amount >= hp() and (world == null or world.contest == null) and InventoryManager.remove_item(&"phoenix_feather"):
 		amount = 0
 		_rise(0.5, "Phoenix Feather")
 	_set_hp(hp() - amount)
@@ -842,6 +842,12 @@ func revive() -> void:
 	_set_mp(max_mp())
 	_invuln = 1.5
 	buffs.clear()
+
+
+## After a contest: as the hero was before it.
+func restore_to(health: int, mana: int) -> void:
+	_set_hp(mini(max_hp(), health))
+	_set_mp(mini(max_mp(), mana))
 
 
 func _fx_parent() -> Node:

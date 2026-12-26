@@ -44,6 +44,7 @@ var trader: TradeWagon
 var visitors: Visitors
 var quests: QuestWorld
 var festival: Festival  # on the square now
+var contest: Contest  # the hero takes part in
 var guide: QuestGuide  # walks the hero to a quest
 var gates: VillageGates  # the doors in the wall, shut at night
 var village := Rect2()  # inside the wall
@@ -1086,6 +1087,8 @@ func _find_interactable() -> Node:
 	var best: Node = null
 	var best_d := INTERACT_RANGE
 	for n in get_tree().get_nodes_in_group("interactable"):
+		if contest != null and n.get("of") != contest:
+			continue  # nobody talks to the hero while they play
 		var d: float = n.interact_position().distance_to(player.position)
 		if d < best_d and n.can_interact():
 			best = n
@@ -1170,6 +1173,8 @@ func on_enemy_killed(e: Enemy) -> void:
 
 
 func _on_player_died() -> void:
+	if contest != null and contest.takes_fall():
+		return
 	AchievementManager.note("fall")
 	hud.show_death()
 	await get_tree().create_timer(3.0).timeout

@@ -1,0 +1,24 @@
+{
+"_comment": "One contest for each festival (data/festivals.json). host: who runs it and where they stand. marks: what it takes for bronze, silver and gold. bonus: what the prize adds for good, as in Contests.bonus.",
+"gold": [0, 4, 7, 10],
+"contests": {
+"flower": {"name": "Blossom Hunt", "host": "mother", "at": [1786, 1908, "down"], "where": "world", "seconds": 90, "marks": [6, 9, 12], "of": 12, "counts": "%d blossoms",
+	"rules": "Blossoms are hidden all over Ashbrook. Gather them and bring them to the maypole before the time is up. Only what you bring to the maypole counts. Signs at the edge of the screen point to the nearest ones.",
+	"prize": {"id": "flower_wreath", "name": "Flower Wreath", "text": "Mira wound it herself. It has not wilted since, and nobody can say why.", "bonus": {"hp": 0.02}, "words": "+2% health"}},
+"harvest": {"name": "The Straw King", "host": "elder", "at": [1786, 1908, "down"], "where": "world", "from": 1140, "marks": [40, 70, 100], "of": 100, "counts": "%d%% beaten",
+	"rules": "After dark the Straw King climbs from his pole. The villagers step back, and you fight him on the square. He is always as strong as you are. If you fall, you lose nothing and may try again. Once he is beaten, he rests until the next harvest.",
+	"late": "He only stirs after dark. Come back when the lamps are lit, after 19:00.",
+	"prize": {"id": "straw_crown", "name": "Crown of Straw", "text": "It weighs nothing and it scratches. He wore it better.", "bonus": {"attack": 0.02, "magic_attack": 0.02}, "words": "+2% attack"}},
+"ball": {"name": "The Ball Dance", "host": "city_bard", "at": [5600, 5196, "down"], "where": "window", "marks": [10, 14, 18], "of": 20, "counts": "%d of 20 steps",
+	"rules": "Arrows come down in time with the music. Press the same arrow when it lies on the line: the arrow keys, W A S D, or the four large arrows on the screen.",
+	"prize": {"id": "silver_mask", "name": "Silver Mask", "text": "Everybody at the ball knew who you were. They were kind enough not to say so.", "bonus": {"evasion": 0.01}, "words": "+1% chance to evade a blow"}},
+"crown": {"name": "Fireworks", "host": "market_toys", "at": [5600, 5196, "down"], "where": "window", "marks": [5, 7, 9], "of": 10, "counts": "%d of 10 rockets",
+	"rules": "Ten rockets go up. Set each one off while it is inside its ring: press E, the space bar, or anywhere on the picture. They get faster.",
+	"prize": {"id": "sun_brooch", "name": "Sun Brooch", "text": "Given to whoever lights the sky on Crown Night. It is warm on cold mornings.", "bonus": {"exp_gain": 0.02}, "words": "+2% experience"}},
+"apple": {"name": "Apple Bobbing", "host": "market_fish", "at": [5530, 5046, "down"], "where": "window", "seconds": 45, "marks": [5, 8, 10], "of": 10, "counts": "%d red apples",
+	"rules": "Grab the red apples as they come up: touch or click them, or press the number written below. A green one is sour and costs you three seconds.",
+	"prize": {"id": "golden_apple", "name": "Golden Apple", "text": "Dorrit swears that she fished it out of the tub like this. It is very hard to bite.", "bonus": {"gold_gain": 0.03}, "words": "+3% gold"}},
+"lantern": {"name": "Light the Lanterns", "host": "city_midwife", "at": [5600, 5196, "down"], "where": "world", "seconds": 48, "marks": [6, 8, 9], "of": 9, "counts": "%d of 8 lanterns",
+	"rules": "Eight lanterns around the square are dark. Light them all with one candle before it burns down. When the wind blows, stand still and shelter the flame, or it burns away five times as fast. Gold needs all eight and a third of the candle left.",
+	"prize": {"id": "star_lantern", "name": "Star Lantern", "text": "Its light is small, but it has never gone out in the wind.", "bonus": {"mp": 0.02}, "words": "+2% mana"}}
+}}

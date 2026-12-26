@@ -158,6 +158,8 @@ func button_at(at: Vector2) -> String:
 func _shown(on: String) -> bool:
 	if on == "use":
 		return world.current_interactable != null
+	if hud.playing == "game":  # nobody casts spells at blossoms
+		return on == "dodge"
 	if on == "turn":
 		return Progression.sets_in_use().size() > 1
 	return not on.begins_with("skill_") or not world.player.ability(int(on.trim_prefix("skill_"))).is_empty()

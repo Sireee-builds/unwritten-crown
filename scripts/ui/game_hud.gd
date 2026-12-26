@@ -77,10 +77,12 @@ var _dimmed: Array = []  # parts of the HUD put away while people talk
 var _journal: QuestLog
 var _map: WorldMap
 var _portals: PortalWindow
+var _contest: ContestWindow
 var _buttons: BoxContainer
 var _touch: TouchControls
 var tutorial: Tutorial  # the first lesson, null when nobody is learning
 var _status_panel: PanelContainer
+var playing := ""  # see set_playing
 var _inside := false  # the hero is in a house
 var _tracker_head: TextureRect
 var _menu: CenterContainer
@@ -125,6 +127,11 @@ func _ready() -> void:
 	_portals.visible = false
 	_portals.closed.connect(close_portal)
 	_root.add_child(_portals)
+	_contest = ContestWindow.new()
+	_contest.world = world
+	_contest.visible = false
+	_contest.closed.connect(close_contest)
+	_root.add_child(_contest)
 	_build_menu()
 	_character = CharacterPanel.new()
 	_character.world = world
@@ -178,7 +185,7 @@ func _ready() -> void:
 
 
 func is_modal() -> bool:
-	return _dialogue.visible or _journal.visible or _map.visible or _menu.visible or _character.visible or _bag.visible or _shop.visible or _portals.visible
+	return _dialogue.visible or _journal.visible or _map.visible or _menu.visible or _character.visible or _bag.visible or _shop.visible or _portals.visible or _contest.visible
 
 
 func _set_paused() -> void:
@@ -192,15 +199,28 @@ func _set_paused() -> void:
 ## away, and the buttons take the free corner.
 func _show_indoors(inside: bool) -> void:
 	_inside = inside
-	_status_panel.visible = not inside
-	_minimap_box.visible = not inside
 	_place_buttons()
+	_show_parts()
+
+
+## While a contest is played only the contest is on the screen: "game" puts everything
+## else away, "fight" leaves the skills, "" brings it all back.
+func set_playing(what: String) -> void:
+	playing = what
+	_show_parts()
+
+
+func _show_parts() -> void:
+	_status_panel.visible = not _inside and playing == ""
+	_minimap_box.visible = not _inside and playing == ""
+	_buttons.visible = playing == ""
+	_skillbar.visible = not InputManager.touch and playing != "game"
 	_show_tracker()
 
 
 ## The quests on screen make room for a window, and are not shown indoors.
 func _show_tracker() -> void:
-	var there := not _inside and not _quests_on_screen().is_empty() and not (_journal.visible or _map.visible or _character.visible or _bag.visible or _shop.visible or _portals.visible)
+	var there := playing == "" and not _inside and not _quests_on_screen().is_empty() and not (_journal.visible or _map.visible or _character.visible or _bag.visible or _shop.visible or _portals.visible or _contest.visible)
 	_tracker.get_parent().visible = there
 	_tracker_head.visible = there
 
@@ -463,6 +483,14 @@ func _draw_minimap(c: Control) -> void:
 	for at in world.quests.places():
 		var on_map: Vector2 = to_screen.call(at)
 		_dot(c, "goal", on_map.clamp(Vector2(9, 9), c.size - Vector2(9, 9)), 15.0)
+	if world.festival != null and world.festival._sign != null and world.festival._sign.visible:
+		c.draw_texture_rect(world.festival._sign.texture, Rect2(to_screen.call(world.festival.host_place()) - Vector2(9, 9), Vector2(18, 18)), false)
+	if world.contest != null:
+		for m: Array in world.contest.marks():
+			var spot: Vector2 = to_screen.call(m[0])
+			spot = spot.clamp(Vector2(9, 9), c.size - Vector2(9, 9))
+			c.draw_circle(spot, 9.0, Color(0.05, 0.04, 0.06, 0.7), true, -1.0, true)
+			c.draw_texture_rect(m[1], Rect2(spot - Vector2(8, 8), Vector2(16, 16)), false)
 	for who in people:
 		match who[0]:
 			"!":
@@ -1179,9 +1207,33 @@ func open_tax(captain: String, due: int, answer: Callable) -> void:
 ## The "trade" button of a shopkeeper or smith.
 func _service(npc: Npc) -> Array:
 	var kind := str(npc.def.get("service", ""))
+	var contest := Contests.run_by(world, npc.npc_id)
+	var out := [] if contest == "" else [["The contest", open_contest.bind(contest)]]
 	if kind == "":
-		return []
-	return [["Open the forge" if kind in ["smith", "forge"] else "Trade", open_shop.bind(kind, npc.display_name())]]
+		return out
+	return out + [["Open the forge" if kind in ["smith", "forge"] else "Trade", open_shop.bind(kind, npc.display_name())]]
+
+
+## The rules of the contest at this festival, and the way into it.
+func open_contest(id: String) -> void:
+	close_dialogue()
+	_contest.open(id)
+	AudioManager.play_sfx(&"ui_confirm")
+	_set_paused()
+
+
+func show_contest_result(id: String, result: int) -> void:
+	close_windows()
+	_contest.show_result(id, result)
+	_set_paused()
+	_refresh_status()
+
+
+func close_contest() -> void:
+	_contest.shut()
+	set_playing("")
+	AudioManager.play_sfx(&"ui_back")
+	_set_paused()
 
 
 func open_shop(kind: String, keeper: String) -> void:
@@ -1494,7 +1546,7 @@ func _show_fold() -> void:
 ## Changes between fingers and keys.
 func _fit_touch() -> void:
 	var fingers := InputManager.touch
-	_skillbar.visible = not fingers
+	_skillbar.visible = not fingers and playing != "game"
 	for b: Button in _buttons.get_children():
 		b.custom_minimum_size = TOUCH_MENU_SLOT if fingers else MENU_SLOT
 		b.size = b.custom_minimum_size
@@ -1519,7 +1571,7 @@ func _fit_touch() -> void:
 
 ## Is a finger at `at` on one of the menu buttons?
 func has_button_at(at: Vector2) -> bool:
-	return _buttons.get_children().any(func(b: Button) -> bool: return b.visible and b.get_global_rect().grow(4.0).has_point(at))
+	return _buttons.visible and _buttons.get_children().any(func(b: Button) -> bool: return b.visible and b.get_global_rect().grow(4.0).has_point(at))
 
 
 ## Whether an on-screen button can be used, and how much of its wait is left (0 to 1).
@@ -1887,6 +1939,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			close_shop()
 		elif _portals.visible:
 			close_portal()
+		elif _contest.visible:
+			close_contest()
 		elif _character.visible:
 			toggle_character()
 		elif _journal.visible:
@@ -1898,6 +1952,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif _menu.visible and _settings_open:
 			AudioManager.play_sfx(&"ui_back")
 			_show_menu_page()
+		elif world.contest != null and not _menu.visible:
+			world.contest.stop()
 		else:
 			toggle_menu()
 	elif _dialogue.visible and (event.is_action_pressed("interact") or event.is_action_pressed("ui_accept")):
@@ -1910,7 +1966,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()  # nothing to choose: the same key does it
 			if _dlg_buttons[0].size() < 3:  # but nobody starts a fight by leafing through
 				_dlg_buttons[0][1].call()
-	elif _menu.visible or _shop.visible or _portals.visible:
+	elif _menu.visible or _shop.visible or _portals.visible or _contest.visible:
 		return
 	elif event.is_action_pressed("inventory") and not _dialogue.visible and not _journal.visible and not _map.visible and not _character.visible:
 		get_viewport().set_input_as_handled()

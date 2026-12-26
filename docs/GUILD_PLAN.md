@@ -1,6 +1,6 @@
 # The Adventurers Guild: plan for a future update
 
-Nothing here is drawn, built or paid for. It comes after the city of Valedorn can be entered (step 5 in `KINGDOM_PLAN.md`), because the guild stands there. The names, prices and numbers are first suggestions.
+**Done:** the portraits, the figures (design A for all eight, Edda in the slim build of the heroes), their movements and the effects of their 24 skills, and step 2 below. The frames are in `hero_source/guild/frames/`, the effects in `hero_source/guild/effects/`. **Not built yet:** steps 3 to 5. The prices and numbers are first suggestions.
 
 ## The eight adventurers
 
@@ -22,7 +22,7 @@ Eight different people, each with their own class, look and skills. They form tw
 | 5 | Torren | Shield knight | very tall man of fifty, grey beard, heavy blue plate | mace and wide shield | **Shield Wall**: protects the people behind him. **Challenge**: monsters attack him instead. **Shield Bash**: stuns one monster |
 | 6 | Halla | Spear dancer | quick woman of twenty-eight, dark skin, shaved sides, bright yellow sash | long spear | **Whirl**: spins the spear around her. **Leap**: jumps down onto a monster. **Flurry**: many fast stabs |
 | 7 | Corvin | Storm caller | thin, serious man of thirty-five, long black hair, grey coat with silver thread | lightning from a short wand | **Chain Spark**: jumps from monster to monster. **Storm Cloud**: strikes one place again and again. **Gust**: pushes monsters away |
-| 8 | Edda | Alchemist | short, cheerful woman of sixty, goggles, stained apron, a belt full of bottles | throws bottles | **Fire Bottle**: burning ground. **Frost Bottle**: slows monsters. **Brave Brew**: the party moves and attacks faster |
+| 8 | Edda | Alchemist | cheerful red-haired woman with goggles, long wine red coat, a belt full of bottles | throws bottles | **Fire Bottle**: burning ground. **Frost Bottle**: slows monsters. **Brave Brew**: the party moves and attacks faster |
 
 ## What they do all day
 

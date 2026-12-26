@@ -180,6 +180,17 @@ func current_music() -> String:
 	return _music_path
 
 
+## How far the song has come, in seconds; -1 when nobody can tell. The contest at the ball
+## keeps to its beat.
+func song_time() -> float:
+	if DisplayServer.get_name() == "headless" or _music_path == "":
+		return -1.0
+	if _page != null:
+		return float(_page.at())
+	var p := _music_players[_active_music]
+	return p.get_playback_position() + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency() if p.playing else -1.0
+
+
 func play_sfx(id: StringName, pitch_variance := 0.0) -> void:
 	var stream: AudioStream = SFX.get(id)
 	if stream == null:

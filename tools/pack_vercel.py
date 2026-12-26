@@ -32,7 +32,8 @@ GUESTS = re.compile(r"assets/(kingdom_folk/(faces/)?(%s)(_parts)?|environments/k
 KINGDOM = re.compile(r"assets/(environments/kingdom|kingdom_folk)/")
 # the people of Ashbrook, drawn like those of the city, come with the world
 VILLAGE = {"assets/kingdom_folk/%s.png" % who["look"] for who in json.load(open(os.path.join(HERE, "data", "npcs", "npcs.json")))["npcs"].values() if "look" in who}
-FOES = re.compile(r"assets/foes/")
+# the Straw King fights in Ashbrook, long before anybody has seen the kingdom
+FOES = re.compile(r"assets/foes/(?!straw_king\.png|fx/(slash|straw|feather|dust|spark|smoke)\.png|sounds/crow_)")
 WORLD_PART = 8 * 1024 * 1024  # each is unpacked by itself, so a lost one is cheap to fetch again
 
 
@@ -125,7 +126,7 @@ def split(data):
     one, two, three, four, five = [], [], [], [], []
     for f in files:
         name = f[0].replace("res://", "")
-        if name.endswith(".oggvorbisstr") and "theme_" in name:
+        if name.endswith(".oggvorbisstr") and re.search("theme_|festival_", name):
             continue  # the page plays these
         assert not name.startswith("build/"), name
         late = name.endswith(".dat") or (name.startswith(".godot/imported/") and name not in first)
@@ -166,7 +167,7 @@ def main(src, out):
     for lot, data, at in [(lot, data, at) for lot, data in (("world", world), ("grown", grown), ("kingdom", kingdom), ("foes", foes)) for at in range(0, len(data), WORLD_PART)]:
         tight = gzip.compress(data[at:at + WORLD_PART], 9, mtime=0)
         plan[lot]["parts"].append({"file": put(tight, "bin"), "size": len(tight), "at": at})
-    for n in ("theme_1", "theme_2"):
+    for n in ("theme_1", "theme_2", "festival_1", "festival_2"):
         mp3, length = song(os.path.join(HERE, "assets/audio/music", n + ".ogg"))
         plan["music"][n] = {"file": put(mp3, "mp3"), "length": length}
     for name in sorted(os.listdir(src)):

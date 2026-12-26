@@ -130,6 +130,8 @@ func tell(e: Dictionary) -> void:
 
 
 func _hint(e: Dictionary) -> String:
+	if e.has("contest"):
+		return "The prize for a gold medal in a festival contest: %s." % e.contest
 	if e.has("whose"):
 		return "Somebody great carries it. Beat them, and it is yours."
 	if e.page == "treasures":
@@ -138,6 +140,8 @@ func _hint(e: Dictionary) -> String:
 
 
 func _facts(e: Dictionary) -> String:
+	if e.has("contest"):
+		return "%s  ·  %s, for good" % [e.contest, e.words]
 	if e.has("whose"):
 		return "Taken from %s" % str(e.whose).replace("The ", "the ")
 	if e.page == "treasures":

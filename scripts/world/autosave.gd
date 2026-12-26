@@ -45,7 +45,7 @@ func _process(delta: float) -> void:
 
 func is_calm() -> bool:
 	var world: Node = hud.world
-	if not world.player.is_alive() or hud.is_modal() or SceneManager.is_dark() or world.attack_at() != Vector2.INF:
+	if not world.player.is_alive() or hud.is_modal() or world.contest != null or SceneManager.is_dark() or world.attack_at() != Vector2.INF:
 		return false
 	for e: Node in get_tree().get_nodes_in_group("enemies") + get_tree().get_nodes_in_group("boss"):
 		if e is Enemy and e.state in HUNTING and e.position.distance_to(world.player.position) < NEAR:

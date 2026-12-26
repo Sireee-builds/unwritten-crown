@@ -87,9 +87,11 @@ The village and the city do not share a calendar: each has its own festivals, on
 
 **On the test link** there is a festival every other day, for one day, in both places, so that all six can be seen within a week of the game.
 
-**Still to come:** the contests (below, a proposal), the stall, the fight with the Straw King, and the two songs in turns (`docs/samples/music/`).
+**The songs** take turns: each festival has the other one than the festival before it. **Still to come:** the stall.
 
-### The contests (proposal, not approved yet)
+### The contests
+
+**Built** (`scripts/world/contests.gd`, `data/contests.json`). While one is played, the map, the hero's panel, the quests and the menu buttons are put away. In the village and on the square, signs at the edge of the screen show the way instead.
 
 One contest for each festival, each played in another way, each about a minute long.
 
@@ -108,8 +110,8 @@ One contest for each festival, each played in another way, each about a minute l
 - **The prize:** for the first gold medal in that contest. Nothing to wear, so it never takes the place of better gear: it stands in the collection book and gives a small bonus for good.
 - **On a phone:** walking and one button, or four large arrows for the dance. Nothing needs a keyboard.
 - **Leaving:** Escape or the X ends it at any time. Nothing is lost.
-- **Credits:** none. People, square, sounds and songs are there already. The Straw King uses the moves of the Cursed Scarecrow, larger.
-- **Codex:** the prizes and the food are in `CODEX_ASSETS_PROMPT_9.md` already. Until they come, pictures that are there already stand in.
+- **Who runs them:** Mira (Blossom Hunt), the Elder (Straw King), Jory Pennywhistle (Ball Dance), Old Fennimore (Fireworks), Dorrit (Apple Bobbing), Goody Marrable (Lanterns).
+- **Drawings:** PixelLab, about 45 credits: tub, arrows, ring, rocket, bursts, splash, candle, and the Straw King as a figure of his own with seven movements (design C, chosen by the owner). `tools/make_contest_play.py`, `tools/make_contest_art.py`, `tools/make_straw_king.py`.
 
 ## 7. The villagers of Ashbrook in the look of the city
 

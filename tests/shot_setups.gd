@@ -3701,3 +3701,193 @@ func before_world_in_forge() -> void:
 
 func world_in_forge(scene: Node) -> void:
 	await scene.enter("forge", Vector2(1000, 1000), false)
+
+
+# --- the contests of the festivals --------------------------------------------------
+func _contest_day(day: int, minute: int) -> void:
+	before_world_village()
+	TimeManager.from_dict({"day": day, "minute": minute})
+	GameManager.character.level = 20
+
+
+func _contest_at(scene: Node, id: String, page := "") -> void:
+	var city: bool = scene.map_id() == "kingdom"
+	var at := Festival.square_of(scene.map_id())
+	scene.hud.close_dialogue()
+	scene.player.position = at + Vector2(0, 1000)
+	for i in 30:
+		await scene.get_tree().physics_frame
+	scene.player.position = at + Vector2(0, 100 if city else 70)
+	scene.camera.reset_smoothing()
+	for i in 20:
+		await scene.get_tree().physics_frame
+	scene.hud.close_dialogue()
+	Engine.time_scale = 12.0
+	for i in 420:
+		await scene.get_tree().physics_frame
+	Engine.time_scale = 1.0
+	scene.hud.close_dialogue()
+	if page == "rules":
+		scene.hud.open_contest(id)
+	elif page == "host":
+		scene.player.position = scene.festival.host_place() + Vector2(0, 34)
+	elif page == "result":
+		scene.hud.show_contest_result(id, 99)
+	elif page == "play":
+		scene.hud.open_contest(id)
+		scene.hud._contest.begin()
+	else:
+		Contests.begin(scene, id)
+
+
+func before_world_c_rules() -> void:
+	_contest_day(20, 13 * 60)
+
+
+func world_c_rules(scene: Node) -> void:
+	await _contest_at(scene, "flower", "rules")
+
+
+func before_world_c_result() -> void:
+	_contest_day(20, 13 * 60)
+
+
+func world_c_result(scene: Node) -> void:
+	await _contest_at(scene, "flower", "result")
+
+
+func before_world_c_flower() -> void:
+	_contest_day(20, 13 * 60)
+
+
+func world_c_flower(scene: Node) -> void:
+	await _contest_at(scene, "flower")
+	var c: Contest = scene.contest
+	c.wait = 0.1
+	scene.player.position = c.lying[0].position + Vector2(-60, 20)
+	scene.camera.reset_smoothing()
+
+
+func before_world_c_harvest() -> void:
+	_contest_day(80, 19 * 60 + 10)
+
+
+func world_c_harvest(scene: Node) -> void:
+	await _contest_at(scene, "harvest")
+	scene.player.position = Festival.square_of("greenfield") + Vector2(-90, 60)
+
+
+func before_world_k_c_ball() -> void:
+	_contest_day(35, 13 * 60)
+
+
+func world_k_c_ball(scene: Node) -> void:
+	await _contest_at(scene, "ball", "play")
+
+
+func before_world_k_c_crown() -> void:
+	_contest_day(65, 20 * 60)
+
+
+func world_k_c_crown(scene: Node) -> void:
+	await _contest_at(scene, "crown", "play")
+
+
+func before_world_k_c_apple() -> void:
+	_contest_day(95, 13 * 60)
+
+
+func world_k_c_apple(scene: Node) -> void:
+	await _contest_at(scene, "apple", "play")
+
+
+func before_world_k_c_lantern() -> void:
+	_contest_day(125, 20 * 60)
+
+
+func world_k_c_lantern(scene: Node) -> void:
+	await _contest_at(scene, "lantern")
+	scene.contest.wait = 0.1
+	await scene.get_tree().create_timer(0.4).timeout
+	for i in 3:
+		scene.contest.poles[i].interact(scene)
+	scene.contest.wind = 9.0
+
+
+func before_world_c_book() -> void:
+	_contest_day(20, 13 * 60)
+	GameManager.character.contests = {"flower": {"best": 3}}
+	AchievementManager.note("own:flower_wreath")
+
+
+func world_c_book(scene: Node) -> void:
+	scene.hud.toggle_character()
+
+
+func before_world_c_host() -> void:
+	_contest_day(20, 13 * 60)
+
+
+func world_c_host(scene: Node) -> void:
+	await _contest_at(scene, "flower", "host")
+
+
+func before_world_k_c_play() -> void:
+	_contest_day(95, 13 * 60)
+
+
+## The apples in full swing.
+func world_k_c_play(scene: Node) -> void:
+	await _contest_at(scene, "apple", "play")
+	var w: ContestWindow = scene.hud._contest
+	w._wait = 0.05
+	for i in 90:
+		await scene.get_tree().process_frame
+	for i in 5:
+		w.stage.up[i] = {"red": i % 2 == 0, "age": 0.0, "stays": 9.0, "taken": false}
+
+
+func before_world_k_c_rocket() -> void:
+	_contest_day(65, 20 * 60)
+
+
+func world_k_c_rocket(scene: Node) -> void:
+	await _contest_at(scene, "crown", "play")
+	var w: ContestWindow = scene.hud._contest
+	w._wait = 0.05
+	while not w.stage._flying or w.stage.at.distance_to(w.stage.ring) > 30.0:
+		await scene.get_tree().process_frame
+	w.stage.press()
+	while not w.stage._flying or w.stage.at.distance_to(w.stage.ring) > 40.0:
+		await scene.get_tree().process_frame
+	w.stage.running = false
+
+
+func before_world_c_king() -> void:
+	_contest_day(80, 19 * 60 + 10)
+
+
+func world_c_king(scene: Node) -> void:
+	await _contest_at(scene, "harvest")
+	scene.contest.wait = 1.0
+	scene.player.position = Festival.square_of("greenfield") + Vector2(-90, 60)
+	await scene.get_tree().create_timer(2.6).timeout
+
+
+func before_world_c_none() -> void:
+	_contest_day(20, 13 * 60)
+
+
+func world_c_none(scene: Node) -> void:
+	await _contest_at(scene, "flower")
+	scene.contest.stop()
+	scene.hud.show_contest_result("flower", 3)
+
+
+func before_world_k_c_rules() -> void:
+	_contest_day(125, 20 * 60)
+	GameManager.character.contests = {"lantern": {"best": 2}}
+
+
+func world_k_c_rules(scene: Node) -> void:
+	await _contest_at(scene, "lantern", "rules")

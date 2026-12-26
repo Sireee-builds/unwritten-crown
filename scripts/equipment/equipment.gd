@@ -77,7 +77,7 @@ static func stat(name: String) -> float:
 	var total := float(GameManager.character.get("attributes", {}).get(name, 0)) + bonus(name) + Progression.tree_bonus("stat", name)
 	if name == "hp":
 		total += bonus("vitality") * HP_OF_VITALITY
-	return total * (1.0 + GuildRank.bonus(name))
+	return total * (1.0 + GuildRank.bonus(name) + Contests.bonus(name))
 
 
 static func path() -> String:

@@ -17,7 +17,7 @@ FOES = {e["id"]: e for f in ("enemies", "kingdom") for e in load("enemies/%s.jso
 SPAWNS = {s["tag"]: s for q in load("quests/quests.json")["quests"].values() for s in q.get("spawns", [])}
 OUT = os.path.join(HERE, "assets/collection")
 PAGES = [["greenfield", "Greenfield", "kingdom/crest_greenfield"], ["fields", "Royal Fields", "kingdom/crest_fields"], ["ironridge", "Ironridge", "kingdom/crest_ironridge"], ["shadowfen", "Shadowfen", "kingdom/crest_shadowfen"],
-         ["scorchlands", "The Scorchlands", "kingdom/crest_scorchlands"], ["crownlands", "The Crownlands", "kingdom/crest_crownlands"], ["trophies", "Trophies", "kingdom/trophies"], ["treasures", "Treasures", "markers/chest"]]
+         ["scorchlands", "The Scorchlands", "kingdom/crest_scorchlands"], ["crownlands", "The Crownlands", "kingdom/crest_crownlands"], ["trophies", "Trophies", "kingdom/trophies"], ["treasures", "Treasures", "markers/chest"], ["prizes", "Festival prizes", "contests/medal_3"]]
 MONSTERS = {
     "greenfield": {
         "green_slime": "Harmless, unless you are a boot. It eats grass, rain and whatever falls into it.",
@@ -128,6 +128,8 @@ for id, item in ITEMS.items():
         entries.append({"id": id, "page": "trophies", "name": item["name"], "text": item["description"], "key": "own:" + id, "icon": "item:" + id, "from": boss, "whose": item["boss"]})
 for id in TREASURES:
     entries.append({"id": id, "page": "treasures", "name": ITEMS[id]["name"], "text": ITEMS[id]["description"], "key": "own:" + id, "icon": "item:" + id})
+for s in json.load(open(os.path.join(HERE, "data/contests.json")))["contests"].values():
+    entries.append({"id": s["prize"]["id"], "page": "prizes", "name": s["prize"]["name"], "text": s["prize"]["text"], "key": "own:" + s["prize"]["id"], "icon": "contests/" + s["prize"]["id"], "contest": s["name"], "words": s["prize"]["words"]})
 missing = set(FOES) - {e["id"] for e in entries}
 assert not missing, missing
 json.dump({"_comment": "Written by tools/make_collection.py.", "groups": [dict(zip(("id", "name", "icon"), p)) for p in PAGES], "entries": entries}, open(os.path.join(HERE, "data/progression/collection.json"), "w"), indent=1, ensure_ascii=False)
