@@ -287,6 +287,17 @@ func play_bird(kind: String, loudness := 1.0) -> bool:
 	return true
 
 
+## Stepping into a portal: each has its own sound (tools/gen_portal_sfx.py).
+func play_portal(id: String) -> bool:
+	var path := "res://assets/audio/sfx/portals/%s.wav" % id
+	if not ResourceLoader.exists(path):
+		return false
+	heard["portal_" + id] = int(heard.get("portal_" + id, 0)) + 1
+	if DisplayServer.get_name() != "headless":
+		_play_take(path, 1.0)
+	return true
+
+
 func play_swing() -> void:
 	if DisplayServer.get_name() == "headless":
 		return

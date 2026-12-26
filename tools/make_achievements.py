@@ -24,10 +24,16 @@ GROUPS = [["hero", "The Hero", "kit/icons/exp"], ["hunt", "The Hunt", "kit/icons
 out = []
 
 
+def pay(gold):
+    """Half as much again as is written here, in round numbers."""
+    step = 5 if gold < 60 else 25 if gold < 600 else 100
+    return int(gold * 1.5 / step + 0.5) * step
+
+
 def add(group, id, name, text, gold, icon, need=1, **how):
     assert len(how) == 1, id
     assert all(q in QUESTS for q in how.get("quests", [])), id
-    out.append(dict({"id": id, "group": group, "name": name, "text": text, "gold": gold, "icon": "item:" + icon if icon in ITEMS else icon, "need": need}, **how))
+    out.append(dict({"id": id, "group": group, "name": name, "text": text, "gold": pay(gold), "icon": "item:" + icon if icon in ITEMS else icon, "need": need}, **how))
 
 
 add("hero", "level_10", "A Path of Your Own", "Reach level 10", 100, "kit/icons/exp", 10, fact="level")

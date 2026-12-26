@@ -28,7 +28,7 @@ Saves to the game's own slot after a quest, a new level, a boss, a new map, slee
 
 ## 2. Fast travel: the portals
 
-An old stone portal stands in each part of the world, seven in all. It sleeps until the hero walks up to it once; from then on one can step from any open portal to any other, for gold. Not during a fight, a gate attack, an escort or a story scene. Walking stays free.
+An old stone portal stands in each part of the world, seven in all. It sleeps until the hero goes there and activates it; from then on one can step from any open portal to any other, for gold. Not during a fight, a gate attack, an escort or a story scene. Walking stays free.
 
 | Portal | Colour of its light | Price to go there  |
 |---|---|---|
@@ -42,7 +42,7 @@ An old stone portal stands in each part of the world, seven in all. It sleeps un
 
 For comparison: the first quest of the kingdom pays 1,200 gold.
 
-All seven are one drawing by PixelLab (the pointed arch with roots, the owner's choice). The turning light, the flash and the sounds are made in code. Where they stand and what they cost: `data/portals.json`. They are kept off the roads, between trees or stones, and glow only faintly until the hero stands before them.
+All seven are one drawing by PixelLab (the pointed arch with roots, the owner's choice). The turning light, the flash and the sounds are made in code. Where they stand and what they cost: `data/portals.json`. They are kept off the roads, between trees or stones, and glow only faintly until the hero stands before them. Stepping in sounds different at each: a flute, bells, a harp, ice, bubbles, fire, voices (`tools/gen_portal_sfx.py`).
 
 ## 3. Your guild rank
 

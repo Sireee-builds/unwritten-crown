@@ -41,7 +41,7 @@ func open(which: String) -> void:
 	visible = true
 	var all := Portal.places()
 	_here.text = "You stand in %s" % str(all[from].name).replace("The ", "the ")
-	_gold.text = "You carry %d gold. A portal wakes when you walk up to it." % InventoryManager.gold
+	_gold.text = "You carry %d gold. Go to a portal and activate it once to open the way there." % InventoryManager.gold
 	for c in _rows.get_children():
 		_rows.remove_child(c)
 		c.queue_free()
@@ -94,7 +94,7 @@ func _row(id: String, spec: Dictionary) -> Button:
 	var under := UIBuild.label(spec.under, &"MutedLabel")
 	under.add_theme_font_size_override("font_size", 12)
 	words.add_child(under)
-	var last := UIBuild.label("You are here" if id == from else "Still asleep" if not known else "%d gold" % int(spec.price))
+	var last := UIBuild.label("You are here" if id == from else "Not activated yet" if not known else "%d gold" % int(spec.price))
 	last.add_theme_font_size_override("font_size", 15)
 	last.add_theme_color_override("font_color", Palette.GOLD if can else Color("e0705a") if known and id != from else Palette.ASHEN)
 	row.add_child(last)

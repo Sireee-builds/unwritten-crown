@@ -2961,11 +2961,10 @@ func _wheat(world: Node2D, p: Player) -> void:
 	world.camera.reset_smoothing()
 	await _frames(60)
 	check(wheat.standing() == 0, "far from the fields no wheat is kept")
-	var before: int = world.entities.get_child_count()
 	p.position = Vector2(2770, 2100)
 	world.camera.reset_smoothing()
 	await _frames(60)
-	check(wheat.standing() == 1 and world.entities.get_child_count() > before + 15, "the wheat stands in rows where the hero is")
+	check(wheat.standing() == 1 and wheat._fields.values()[0].filter(func(r: Sprite2D) -> bool: return r.get_parent() == world.entities).size() > 15, "the wheat stands in rows where the hero is")
 	var who: Array = wheat._bent.get_shader_parameter("walkers")
 	check(who.any(func(w: Vector3) -> bool: return Vector2(w.x, w.y).distance_to(p.global_position) < 2.0), "and bends aside for the hero")
 	var bent: int = wheat._fields.values()[0].filter(func(r: Sprite2D) -> bool: return r.material == wheat._bent).size()
@@ -4687,12 +4686,14 @@ func _test_portals() -> void:
 	for id: String in all:
 		EventManager.set_flag(StringName("portal_" + id), false)
 	var here: Portal = world.portal("ashbrook")
-	check(here != null and not here.can_interact(), "the one in Ashbrook sleeps at first")
+	check(here != null and here.interact_prompt() == "Activate", "the one in Ashbrook sleeps at first")
 	check(world.is_walkable(Portal.front("ashbrook")) and world.route(world.home_spot, Portal.front("ashbrook")).size() > 0, "one can walk to it")
 	p.controls_enabled = true
 	world._place_player(Portal.front("ashbrook"))
 	await _frames(10)
-	check(here.can_interact() and Portal.is_awake("ashbrook"), "it wakes when the hero walks up to it")
+	check(not Portal.is_awake("ashbrook"), "coming near is not enough")
+	here.interact(world)
+	check(Portal.is_awake("ashbrook") and here.interact_prompt() == "Travel" and not world.hud._portals.visible, "it wakes when the hero activates it")
 	InventoryManager.gold = 500
 	here.interact(world)
 	check(world.hud._portals.visible and get_tree().paused, "it shows where it leads")
@@ -4701,7 +4702,7 @@ func _test_portals() -> void:
 	world.hud.close_portal()
 	check(not get_tree().paused, "and closes again")
 	world.step_through("ashbrook", "valedorn")
-	check(InventoryManager.gold == 500, "nothing is paid for a portal that sleeps")
+	check(InventoryManager.gold == 500 and not world._moving, "nobody gets to a portal they have not activated, and nothing is paid")
 	# signs
 	world.hud.toggle_map()
 	await _frames(3)
@@ -4760,6 +4761,8 @@ func _test_portals() -> void:
 	var was := world.get_instance_id()
 	world.step_through("ashbrook", "valedorn")
 	check(InventoryManager.gold == 450, "the way to Valedorn costs 50 gold")
+	check(AudioManager.heard.get("portal_ashbrook", 0) == 1, "it is heard when one steps in")
+	check(all.keys().all(func(id: String) -> bool: return ResourceLoader.exists("res://assets/audio/sfx/portals/%s.wav" % id)), "each portal has a sound of its own")
 	await _new_map(was)
 	world = get_tree().current_scene
 	p = world.player

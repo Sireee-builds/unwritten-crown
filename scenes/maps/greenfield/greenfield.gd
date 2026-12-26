@@ -981,7 +981,7 @@ func step_through(from: String, to: String) -> void:
 		return
 	guide.stop()
 	_moving = true
-	portal(from).flash()
+	portal(from).flash(true)
 	await get_tree().create_timer(0.55).timeout
 	_moving = false
 	if there.map == map_id():

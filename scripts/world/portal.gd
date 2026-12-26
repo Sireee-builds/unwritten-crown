@@ -1,13 +1,13 @@
 class_name Portal
 extends Node2D
 ## An old travel portal, one in each part of the world (data/portals.json). It
-## sleeps, dark and overgrown, until the hero walks up to it. From then on it leads
+## sleeps, dark and overgrown, until the hero goes there and activates it. From then on it leads
 ## to every other one that is awake, for gold. Its light is low, and grows only
 ## while the hero stands before it.
 
 const ART := "res://assets/environments/greenfield/props/travel_portal%s.png"
 const GREEN := "res://assets/environments/greenfield/props/%s.png"
-const WAKES := 62.0
+const NEAR := 62.0
 const IDLE := 0.26  # how much light there is with nobody near
 
 var id := ""
@@ -101,9 +101,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if world.player == null or not world.near(position):
 		return
-	var close: bool = world.indoors == "" and world.player.position.distance_to(position + Vector2(0, 14)) < WAKES
-	if close and not is_awake(id) and world.player.controls_enabled:
-		_wake()
+	var close: bool = world.indoors == "" and world.player.position.distance_to(position + Vector2(0, 14)) < NEAR
 	_burst = move_toward(_burst, 0.0, delta * 1.3)
 	_power = move_toward(_power, (0.9 if close else IDLE) if is_awake(id) else 0.0, delta * 0.8)
 	_shine()
@@ -119,13 +117,16 @@ func _wake() -> void:
 	AudioManager.play_sfx(&"portal_wake")
 	_burst = 0.9
 	var others := awake().size() - 1
-	world.hud.show_area("The portal of %s wakes" % str(spec.name).trim_prefix("The "), "Find another one, and you can step from one to the other." if others == 0 else "It leads to %d other%s." % [others, "" if others == 1 else "s"], world.region())
+	world.hud.show_area("The portal of %s wakes" % str(spec.name).trim_prefix("The "), "Activate another one, and you can step from one to the other." if others == 0 else "It leads to %d other%s." % [others, "" if others == 1 else "s"], world.region())
 
 
 ## Somebody steps in here, or out.
-func flash() -> void:
+func flash(going_in := false) -> void:
 	_burst = 1.0
-	AudioManager.play_sfx(&"portal")
+	if going_in:
+		AudioManager.play_portal(id)
+	else:
+		AudioManager.play_sfx(&"portal")
 
 
 func interact_position() -> Vector2:
@@ -133,13 +134,15 @@ func interact_position() -> Vector2:
 
 
 func interact_prompt() -> String:
-	return "Travel"
+	return "Travel" if is_awake(id) else "Activate"
 
 
 func can_interact() -> bool:
-	return is_awake(id)
+	return true
 
 
 func interact(w: Node) -> void:
-	if w.may_step_through():
+	if not is_awake(id):
+		_wake()
+	elif w.may_step_through():
 		w.hud.open_portal(id)

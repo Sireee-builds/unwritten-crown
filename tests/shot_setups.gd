@@ -3398,4 +3398,15 @@ func world_waking(scene: Node) -> void:
 	scene.player.position = Portal.front("ashbrook") + Vector2(20, 95)
 	scene.camera.position = Portal.front("ashbrook")
 	scene.camera.reset_smoothing()
-	scene.create_tween().tween_property(scene.player, "position", Portal.front("ashbrook") + Vector2(0, 6), 1.6).set_delay(1.0)
+	scene.create_tween().tween_property(scene.player, "position", Portal.front("ashbrook") + Vector2(0, 6), 1.6).set_delay(1.0).finished.connect(func() -> void: scene.portal("ashbrook").interact(scene))
+
+
+func before_world_asleep() -> void:
+	before_world_village()
+
+
+## Before a portal that has not been activated.
+func world_asleep(scene: Node) -> void:
+	_at_portal(scene, "ashbrook", Vector2.ZERO)
+	scene.hud._news.clear()
+	scene.hud.visible = true

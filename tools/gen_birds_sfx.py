@@ -3,6 +3,7 @@
     python3 tools/gen_birds_sfx.py
 
 assets/audio/sfx/birds/<bird>_<1-3>.wav, wings_<1-3>.wav; assets/audio/sfx/portal.wav, portal_wake.wav
+(stepping into each portal: gen_portal_sfx.py)
 """
 import os
 import wave

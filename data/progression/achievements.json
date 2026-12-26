@@ -48,7 +48,7 @@
    "group": "hero",
    "name": "A Path of Your Own",
    "text": "Reach level 10",
-   "gold": 100,
+   "gold": 150,
    "icon": "kit/icons/exp",
    "need": 10,
    "fact": "level"
@@ -58,7 +58,7 @@
    "group": "hero",
    "name": "The Edge of the Map",
    "text": "Reach level 30",
-   "gold": 500,
+   "gold": 750,
    "icon": "kit/icons/exp",
    "need": 30,
    "fact": "level"
@@ -68,7 +68,7 @@
    "group": "hero",
    "name": "Older Than the Songs",
    "text": "Reach level 50",
-   "gold": 1000,
+   "gold": 1500,
    "icon": "kit/icons/exp",
    "need": 50,
    "fact": "level"
@@ -78,7 +78,7 @@
    "group": "hero",
    "name": "Nothing Left to Learn",
    "text": "Reach level 80",
-   "gold": 2500,
+   "gold": 3800,
    "icon": "kit/icons/exp",
    "need": 80,
    "fact": "level"
@@ -88,7 +88,7 @@
    "group": "hero",
    "name": "Light or Bone",
    "text": "Choose your path: Archmage or Necromancer",
-   "gold": 100,
+   "gold": 150,
    "icon": "emblems/mage",
    "need": 1,
    "fact": "path"
@@ -98,7 +98,7 @@
    "group": "hero",
    "name": "The Last Word",
    "text": "Learn an ultimate skill",
-   "gold": 1000,
+   "gold": 1500,
    "icon": "kit/icons/magic",
    "need": 1,
    "fact": "ultimate"
@@ -108,7 +108,7 @@
    "group": "hunt",
    "name": "The First One",
    "text": "Defeat a monster",
-   "gold": 10,
+   "gold": 15,
    "icon": "kit/icons/attack",
    "need": 1,
    "count": "kill"
@@ -118,7 +118,7 @@
    "group": "hunt",
    "name": "A Name among Wolves",
    "text": "Defeat 100 monsters",
-   "gold": 150,
+   "gold": 225,
    "icon": "kit/icons/attack",
    "need": 100,
    "count": "kill"
@@ -128,7 +128,7 @@
    "group": "hunt",
    "name": "They Have Heard of You",
    "text": "Defeat 1,000 monsters",
-   "gold": 750,
+   "gold": 1100,
    "icon": "kit/icons/attack",
    "need": 1000,
    "count": "kill"
@@ -138,7 +138,7 @@
    "group": "hunt",
    "name": "Quiet Roads",
    "text": "Defeat 3,000 monsters",
-   "gold": 2500,
+   "gold": 3800,
    "icon": "kit/icons/attack",
    "need": 3000,
    "count": "kill"
@@ -148,7 +148,7 @@
    "group": "hunt",
    "name": "Everything That Bites",
    "text": "Defeat one of every kind of monster in Greenfield",
-   "gold": 250,
+   "gold": 375,
    "icon": "item:wolf_pelt",
    "need": 6,
    "of": [
@@ -165,7 +165,7 @@
    "group": "hunt",
    "name": "Everything That Remembers",
    "text": "Defeat one of every kind of monster in the kingdom",
-   "gold": 2000,
+   "gold": 3000,
    "icon": "kingdom/crest_valedorn",
    "need": 25,
    "of": [
@@ -201,7 +201,7 @@
    "group": "boss",
    "name": "The Camp Has No Lord",
    "text": "Defeat the Goblin Lord",
-   "gold": 150,
+   "gold": 225,
    "icon": "item:goblin_coin",
    "need": 1,
    "count": "kill:goblin_lord"
@@ -211,7 +211,7 @@
    "group": "boss",
    "name": "Older Than the Oaks",
    "text": "Defeat the Ancient Forest Beast",
-   "gold": 200,
+   "gold": 300,
    "icon": "item:ancient_beast_fang",
    "need": 1,
    "count": "kill:ancient_beast"
@@ -221,7 +221,7 @@
    "group": "boss",
    "name": "Mutiny",
    "text": "Defeat the Bandit Captain",
-   "gold": 750,
+   "gold": 1100,
    "icon": "item:captains_red_gloves",
    "need": 1,
    "count": "kill:bandit_captain"
@@ -231,7 +231,7 @@
    "group": "boss",
    "name": "The Mountain Is Quieter",
    "text": "Defeat the Ironhide Troll Chief",
-   "gold": 1000,
+   "gold": 1500,
    "icon": "item:troll_treads",
    "need": 1,
    "count": "kill:troll_chief"
@@ -241,7 +241,7 @@
    "group": "boss",
    "name": "Rest Now",
    "text": "Defeat the Swamp Wraith",
-   "gold": 1250,
+   "gold": 1900,
    "icon": "item:wraiths_red_hood",
    "need": 1,
    "count": "kill:swamp_wraith"
@@ -251,7 +251,7 @@
    "group": "boss",
    "name": "The Throne Is Cold",
    "text": "Defeat the Flame Tyrant",
-   "gold": 1500,
+   "gold": 2300,
    "icon": "item:tyrants_mantle",
    "need": 1,
    "count": "kill:flame_tyrant"
@@ -261,7 +261,7 @@
    "group": "boss",
    "name": "Remembered",
    "text": "Defeat the Forgotten King",
-   "gold": 2500,
+   "gold": 3800,
    "icon": "item:the_first_crowns_shard",
    "need": 1,
    "count": "kill:forgotten_king"
@@ -271,7 +271,7 @@
    "group": "quest",
    "name": "Somebody Had to Do It",
    "text": "Finish a quest",
-   "gold": 10,
+   "gold": 15,
    "icon": "markers/quest_turn_in",
    "need": 1,
    "quests": [
@@ -368,7 +368,7 @@
    "group": "quest",
    "name": "Ashbrook Will Miss You",
    "text": "Finish every quest of Ashbrook and Greenfield",
-   "gold": 750,
+   "gold": 1100,
    "icon": "kit/markers/villager",
    "need": 35,
    "quests": [
@@ -414,7 +414,7 @@
    "group": "quest",
    "name": "Sealed in Red Wax",
    "text": "Get a letter with a crown on it",
-   "gold": 500,
+   "gold": 750,
    "icon": "item:royal_letter",
    "need": 1,
    "quests": [
@@ -426,7 +426,7 @@
    "group": "quest",
    "name": "The Unwritten Crown",
    "text": "Decide what becomes of the crown",
-   "gold": 3000,
+   "gold": 4500,
    "icon": "item:the_unwritten_crown",
    "need": 1,
    "quests": [
@@ -438,7 +438,7 @@
    "group": "quest",
    "name": "Every Last One",
    "text": "Finish all 86 quests",
-   "gold": 3000,
+   "gold": 4500,
    "icon": "markers/quest_turn_in",
    "need": 86,
    "quests": [
@@ -535,7 +535,7 @@
    "group": "gear",
    "name": "Dressed for It",
    "text": "Wear something in all 8 places",
-   "gold": 100,
+   "gold": 150,
    "icon": "kit/icons/defence",
    "need": 8,
    "fact": "worn"
@@ -545,7 +545,7 @@
    "group": "gear",
    "name": "Made to Measure",
    "text": "Have a piece of gear made",
-   "gold": 100,
+   "gold": 150,
    "icon": "item:ashwood_grip",
    "need": 1,
    "count": "craft"
@@ -555,7 +555,7 @@
    "group": "gear",
    "name": "As Good as It Gets",
    "text": "Wear a piece improved to +3",
-   "gold": 250,
+   "gold": 375,
    "icon": "item:arcane_dust",
    "need": 1,
    "fact": "finished"
@@ -565,7 +565,7 @@
    "group": "gear",
    "name": "It Has a Name",
    "text": "Own a legendary piece",
-   "gold": 1000,
+   "gold": 1500,
    "icon": "item:the_first_spell",
    "need": 1,
    "of": [
@@ -595,7 +595,7 @@
    "group": "gear",
    "name": "People Kneel",
    "text": "Wear a legendary piece in all 8 places",
-   "gold": 3000,
+   "gold": 4500,
    "icon": "item:ring_of_the_last_queen",
    "need": 8,
    "fact": "worn_legendary"
@@ -605,7 +605,7 @@
    "group": "world",
    "name": "Every Stone of Greenfield",
    "text": "Visit all 24 places in Greenfield",
-   "gold": 300,
+   "gold": 450,
    "icon": "kit/markers/goal",
    "need": 24,
    "of": [
@@ -640,7 +640,7 @@
    "group": "world",
    "name": "Nothing Stays Hidden",
    "text": "Open all 15 treasure chests of Greenfield",
-   "gold": 400,
+   "gold": 600,
    "icon": "markers/chest",
    "need": 15,
    "of": [
@@ -666,7 +666,7 @@
    "group": "world",
    "name": "So Many Roofs",
    "text": "Walk into the city of Valedorn",
-   "gold": 300,
+   "gold": 450,
    "icon": "kingdom/crest_valedorn",
    "need": 1,
    "count": "visit:Valedorn"
@@ -676,7 +676,7 @@
    "group": "world",
    "name": "Who Let You In?",
    "text": "See every room of the royal castle",
-   "gold": 1000,
+   "gold": 1500,
    "icon": "kit/markers/door",
    "need": 13,
    "of": [
@@ -700,7 +700,7 @@
    "group": "world",
    "name": "The Map Is Finished",
    "text": "Visit all 32 places in the kingdom",
-   "gold": 2500,
+   "gold": 3800,
    "icon": "kit/markers/goal",
    "need": 32,
    "of": [
@@ -743,7 +743,7 @@
    "group": "world",
    "name": "They Name Children after You",
    "text": "Be called \"Hero of Valedorn\"",
-   "gold": 2500,
+   "gold": 3800,
    "icon": "kingdom/rep_5_hero",
    "need": 4,
    "fact": "renown"
@@ -753,7 +753,7 @@
    "group": "guild",
    "name": "Written in the Book",
    "text": "Join the Adventurers Guild",
-   "gold": 400,
+   "gold": 600,
    "icon": "item:guild_badge",
    "need": 1,
    "quests": [
@@ -765,7 +765,7 @@
    "group": "guild",
    "name": "Three before Breakfast",
    "text": "Finish 30 guild contracts",
-   "gold": 1500,
+   "gold": 2300,
    "icon": "kingdom/guild_2_bronze",
    "need": 30,
    "count": "contract"
@@ -775,7 +775,7 @@
    "group": "guild",
    "name": "Hold the Gate",
    "text": "Defend a gate of Valedorn",
-   "gold": 400,
+   "gold": 600,
    "icon": "kingdom/crest_fields",
    "need": 1,
    "count": "gate"
@@ -785,7 +785,7 @@
    "group": "guild",
    "name": "As Good as a Wall",
    "text": "Defend the city's gates 20 times",
-   "gold": 2000,
+   "gold": 3000,
    "icon": "kingdom/crest_valedorn",
    "need": 20,
    "count": "gate"
@@ -795,7 +795,7 @@
    "group": "guild",
    "name": "Everybody Goes Home",
    "text": "Defend a gate with all four guards standing",
-   "gold": 1000,
+   "gold": 1500,
    "icon": "kit/icons/hp",
    "need": 1,
    "count": "gate_all"
@@ -805,7 +805,7 @@
    "group": "secret",
    "name": "It Happens to Everyone",
    "text": "Fall in battle, and get up again",
-   "gold": 25,
+   "gold": 40,
    "icon": "item:phoenix_feather",
    "need": 1,
    "count": "fall"
@@ -815,7 +815,7 @@
    "group": "secret",
    "name": "Bigger Than You",
    "text": "Defeat a monster at least 4 levels above yours",
-   "gold": 150,
+   "gold": 225,
    "icon": "kit/icons/hp",
    "need": 1,
    "count": "kill_above"
@@ -825,7 +825,7 @@
    "group": "secret",
    "name": "No Taxation",
    "text": "Beat the tax collectors on the king's road",
-   "gold": 500,
+   "gold": 750,
    "icon": "item:royal_seal",
    "need": 1,
    "count": "kill:tax_collectors"
@@ -835,7 +835,7 @@
    "group": "secret",
    "name": "One Feather in the Pillow",
    "text": "Spend a night at the Gilded Goose",
-   "gold": 300,
+   "gold": 450,
    "icon": "kit/icons/night",
    "need": 1,
    "count": "inn"
@@ -845,7 +845,7 @@
    "group": "secret",
    "name": "Do Not Mix",
    "text": "Drink every kind of elixir",
-   "gold": 1000,
+   "gold": 1500,
    "icon": "item:elixir_of_power",
    "need": 7,
    "of": [
@@ -863,7 +863,7 @@
    "group": "secret",
    "name": "Richer Than the Taxman",
    "text": "Carry 50,000 gold at once",
-   "gold": 1000,
+   "gold": 1500,
    "icon": "kit/icons/gold",
    "need": 50000,
    "fact": "gold"
@@ -873,7 +873,7 @@
    "group": "secret",
    "name": "The Wall Has a Face",
    "text": "Turn the painting around",
-   "gold": 750,
+   "gold": 1100,
    "icon": "item:queens_portrait",
    "need": 1,
    "quests": [
@@ -885,7 +885,7 @@
    "group": "secret",
    "name": "Not Locked for Long",
    "text": "Get out of the castle's cells",
-   "gold": 1000,
+   "gold": 1500,
    "icon": "item:prison_key",
    "need": 1,
    "quests": [
@@ -897,7 +897,7 @@
    "group": "secret",
    "name": "The Unwritten Name",
    "text": "Learn who you are",
-   "gold": 1500,
+   "gold": 2300,
    "icon": "kingdom/crest_valedorn",
    "need": 1,
    "quests": [
