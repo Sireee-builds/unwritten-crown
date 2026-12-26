@@ -28,7 +28,7 @@ Eight different people, each with their own class, look and skills. They form tw
 
 ## In the guild hall
 
-Samples: `docs/samples/guild/attendants.png` (three designs for each), `docs/samples/guild/attendants_in_the_hall.png`. **To be chosen by the owner.**
+Samples: `docs/samples/guild/attendants.png` (three designs for each), `docs/samples/guild/attendants_in_the_hall.png`. **Chosen: A for quests and ranks, B for recruiting.** Codex paints their portraits, the desks, the board, the class icons and more: `docs/CODEX_ASSETS_PROMPT_10.md`.
 
 | Who | Where | For what |
 |---|---|---|
@@ -91,12 +91,11 @@ Guild rank makes it cheaper: bronze 5%, silver 10%, gold 15%.
 | PixelLab | Credits |
 |---|---|
 | Two attendants: all directions, standing, walking, working at the desk, talking (18 each) | 36 |
-| Two desks with their things: ledgers and sheets, contracts and coins | 4 |
 | 10 quest icons and 3 marks (open, taken, done) | 16 |
-| 8 class icons and 4 for health, attack, defense, speed | 13 |
-| Recruiting page: frame, cards, the two small portrait frames, the mark for a fallen one | 8 |
-| Drawing again what does not come out well | 18 |
-| **Together** | **about 95, at most 100** |
+| Drawing again what does not come out well | 13 |
+| **Together** | **about 65, at most 70** |
+
+Before, it was 95: the desks, the class icons and the frames are on Codex's list now, and the recruiting page is put together from frames the game has.
 
 The six samples cost 6 credits. The eight need nothing new: portraits, walking, skills and ultimates are finished.
 

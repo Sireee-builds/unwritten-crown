@@ -27,7 +27,8 @@ Everything is written down in `docs/GUILD_WORDS.md`.
 
 ## Pictures for Codex
 
-- [ ] 126 pictures, painted, waiting for the owner to look at them: the hero's own house, eight medals, an icon for each of the 49 first achievements, the collection book, the loading picture of the city, the three endings, and 44 portraits: the eight adventurers, the nine bosses of the kingdom, the four kinds of gate guard and 23 people who give quests (references in `docs/samples/portraits_8/`). Then 26 for the festivals (`CODEX_ASSETS_PROMPT_9.md`). The full list and the prompt: `CODEX_ASSETS_PROMPT_8.md`. Waiting for Codex's limit to reset.
+- [x] The 126 pictures of request 8 and the 34 of request 9: painted, cleaned and in the game.
+- [ ] 41 pictures for the Adventurers Guild: portraits of the two attendants and of 14 citizens, two desks, the quest board, class and stat icons, the frame for the hired, things for guild quests. List and prompt: `CODEX_ASSETS_PROMPT_10.md`, branch `codex-assets-batch10`.
 
 ## The Adventurers Guild
 
