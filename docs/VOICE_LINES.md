@@ -130,3 +130,14 @@ Already written in the game as text. Each villager keeps the voice they have now
 - (from level 1) Pell talks from sunrise to sunset. Some days I count the words. The forge would be very quiet without all that. Do not tell anyone I said so.
 - (from level 8) I have seen what you bring home from the forest, and I have seen what you wear when you go in. We should talk about that. Bring gold, and bring ore.
 - (from level 17) I was a master in the royal armoury, once. I made a mark for them, to stamp on every blade. I left when they stopped telling me who the blades were for.
+
+## The opening and the first lesson: 23 lines, 275 credits
+
+Voice: Grace, warm and soft. Recorded in one take; the words are those on the screen (`_intro_pages` in `greenfield.gd`, `_plan` in `tutorial.gd`).
+
+- The opening story: 4 lines, 65 credits (`lesson_story_1` to `4`)
+- The lesson for keys: 9 lines, 95 credits (`lesson_walk`, `dodge`, `attack`, `cast`, `quest`, `way`, `bag`, `map`, `end`)
+- The lesson for fingers: 9 lines, 110 credits (the same names with `_touch`)
+- "Well done.": 5 credits (`lesson_well`)
+
+If a text on the screen changes, its line must be recorded again.

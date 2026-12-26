@@ -1000,10 +1000,12 @@ func _show_dialogue(speaker: String, title: String, pages: Array, buttons: Array
 	_put_away([_skillbar, _toasts, _prompt])
 
 
-## Story pages: each is {"title", "text"} or {"title", "keys"}.
+## Story pages: each is {"title", "text"} or {"title", "keys"}, with "voice" when it is read aloud.
 func narrate(kicker: String, pages: Array, choices_after := []) -> void:
 	_start_pages(pages, choices_after if not choices_after.is_empty() else [["Begin", close_dialogue]], func(page: Dictionary, n: int, choices: Array) -> void:
-		_dialogue.show_story(kicker, page.title, page.get("text", ""), n, _dlg_all, choices, page.get("keys", []), page.get("painting", "")))
+		_dialogue.show_story(kicker, page.title, page.get("text", ""), n, _dlg_all, choices, page.get("keys", []), page.get("painting", ""))
+		if page.has("voice"):
+			AudioManager.play_npc_line(page.voice))
 	_put_away([_skillbar, _toasts, _prompt, _status_panel, _buttons, _minimap_box, _tracker.get_parent(), _tracker_head])
 
 

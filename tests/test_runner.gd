@@ -3773,6 +3773,16 @@ func _test_auto_quest() -> void:
 	await _frames(3)
 	var t: Tutorial = hud.tutorial
 	check(t != null and t.step == 0 and t._title.text == "Walk", "it begins with walking")
+	var unheard := []
+	for id: String in ["walk", "dodge", "attack", "cast", "quest", "way", "bag", "map", "end"]:  # some heroes are spared a card
+		for clip: String in ["lesson_" + id, "lesson_" + id + "_touch"]:
+			if not ResourceLoader.exists(AudioManager._npc_path(clip)):
+				unheard.append(clip)
+	for page: Dictionary in get_tree().current_scene._intro_pages() if get_tree().current_scene.map_id() == "greenfield" else []:
+		if not ResourceLoader.exists(AudioManager._npc_path(page.get("voice", "?"))):
+			unheard.append(page.title)
+	check(unheard.is_empty() and ResourceLoader.exists(AudioManager._npc_path("lesson_well")), "a voice reads the opening and every card, for keys and for fingers %s" % [unheard])
+	check(t._said, "and it reads the first one")
 	p.use_test_input = true
 	for i in 200:
 		p.test_input = Vector2.RIGHT if i % 60 < 30 else Vector2.LEFT

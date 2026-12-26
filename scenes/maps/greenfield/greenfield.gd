@@ -167,12 +167,16 @@ func map_id() -> String:
 func _intro_pages() -> Array:
 	var ch := GameManager.character
 	var cls: String = GameData.get_class_data(str(ch.get("class", ""))).get("name", "")
-	return [
+	var pages := [
 		{"title": "Dawn over Ashbrook", "text": "Smoke curls from the chimney of the small cottage your family calls home."},
 		{"title": "A Humble Beginning", "text": "Your family has little: a vegetable patch, a few coins and each other.\nYour mother never speaks of the years before Ashbrook.\nYou have a %s's training, and the will to change that." % cls.to_lower()},
 		{"title": "The First Steps", "text": "Your mother is waiting by the door. The village hunter, the farmer and the elder may have work for you too.\nLook for the gold marks over their heads."},
 		{"title": "Is This Your First Time Here?", "text": "A short lesson can show you how to walk, how to fight and how to take on a quest.\nYou learn it by doing it, one small thing after the other, and you can stop at any time."},
 	]
+	for i in pages.size():  # read aloud; the second page names the class
+		if i != 1 or ch.get("class", "") == "mage":
+			pages[i].voice = "lesson_story_%d" % (i + 1)
+	return pages
 
 
 # --- building ------------------------------------------------------------------

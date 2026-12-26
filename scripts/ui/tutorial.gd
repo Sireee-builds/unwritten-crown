@@ -6,6 +6,7 @@ extends PanelContainer
 
 const WIDE := 440.0
 const LAST_FOR := 16.0  # seconds the farewell stays
+const PRAISE_FOR := 1.4  # and "Well done."
 
 var world: Node2D
 var hud: GameHud
@@ -23,6 +24,7 @@ var _since := 0.0
 var _done_for := -1.0  # seconds since the step was done, -1 while it is not
 var _cast := false
 var _guided := false
+var _said := false  # the voice has read this card
 
 
 func _ready() -> void:
@@ -97,35 +99,35 @@ func _plan() -> Array:
 	var key := func(a: StringName) -> String: return GameHud._key(a)
 	var p: Player = world.player
 	var out := [
-		{"title": "Walk", "keys": [] if fingers else [&"move_up", &"move_left", &"move_down", &"move_right"].map(key),
+		{"id": "walk", "title": "Walk", "keys": [] if fingers else [&"move_up", &"move_left", &"move_down", &"move_right"].map(key),
 			"text": "Put your left thumb on the left half of the screen and push the way you want to go." if fingers else "Walk around a little.",
 			"done": func() -> bool: return _walked > 110.0},
-		{"title": "Dodge", "keys": [] if fingers else [key.call(&"dodge")],
+		{"id": "dodge", "title": "Dodge", "keys": [] if fingers else [key.call(&"dodge")],
 			"text": "Tap the small round button with the rolling figure. A roll takes you out of the way of a blow." if fingers else "Roll out of the way. While you roll, nothing can hurt you.",
 			"done": func() -> bool: return p.state == Player.State.DODGE},
-		{"title": "Attack", "keys": [] if fingers else [key.call(&"attack")],
+		{"id": "attack", "title": "Attack", "keys": [] if fingers else [key.call(&"attack")],
 			"text": "Hold the big round button with the light. You throw at the nearest foe by yourself." if fingers else "Click to throw a ball of light. It flies to where the mouse points.",
 			"done": func() -> bool: return p.cooldown_left("basic") > 0.0},
 	]
 	if not p.ability(0).is_empty():
-		out.append({"title": "Cast %s" % str(p.ability(0).name), "keys": [] if fingers else [key.call(&"skill_1")],
+		out.append({"id": "cast", "title": "Cast %s" % str(p.ability(0).name), "keys": [] if fingers else [key.call(&"skill_1")],
 			"text": "Tap a skill to use it on the nearest foe, or pull it to aim yourself, then let go. Skills cost blue mana." if fingers else "Your first skill. Skills hit harder, but they cost blue mana, and mana comes back slowly.",
 			"done": func() -> bool: return _cast})
 	if QuestManager.ids_in_state(QuestManager.State.ACTIVE).is_empty():
-		out.append({"title": "Take a quest", "keys": [] if fingers else [key.call(&"interact")],
+		out.append({"id": "quest", "title": "Take a quest", "keys": [] if fingers else [key.call(&"interact")],
 			"text": "A gold mark over somebody means a quest. Go close to them, tap the gold button, and accept." if fingers else "A gold mark over somebody means a quest. Go close to them, press the key, and accept.",
 			"done": func() -> bool: return not QuestManager.ids_in_state(QuestManager.State.ACTIVE).is_empty()})
 	out.append_array([
-		{"title": "Let your feet find the way", "keys": [] if fingers else [key.call(&"walk_to_quest")],
+		{"id": "way", "title": "Let your feet find the way", "keys": [] if fingers else [key.call(&"walk_to_quest")],
 			"text": "Your quest is on the right, under the small map. %s and you walk to it by yourself. To stop, just take a step of your own." % ("Tap it" if fingers else "Click it, or press the key,"),
 			"done": func() -> bool: return _guided},
-		{"title": "Your bag", "keys": [] if fingers else [key.call(&"inventory")],
+		{"id": "bag", "title": "Your bag", "keys": [] if fingers else [key.call(&"inventory")],
 			"text": "Open the bag, the first button at the top. What you find lands in it, and you change your equipment there." if fingers else "Open your bag. What you find lands in it, and you change your equipment there.",
 			"done": func() -> bool: return hud._bag.visible},
-		{"title": "The map", "keys": [] if fingers else [key.call(&"world_map")],
+		{"id": "map", "title": "The map", "keys": [] if fingers else [key.call(&"world_map")],
 			"text": "Open the map with its button at the top. Quests, shops and bosses are marked on it." if fingers else "Open the map. Quests, shops and bosses are marked on it.",
 			"done": func() -> bool: return hud._map.visible},
-		{"title": "Now you know enough", "keys": [] if fingers else [key.call(&"quick_heal")],
+		{"id": "end", "title": "Now you know enough", "keys": [] if fingers else [key.call(&"quick_heal")],
 			"text": "%s when you are hurt. The gates of the village shut at six in the evening, so be home by then. Good luck!" % ("Tap the flask" if fingers else "Drink a potion"),
 			"done": func() -> bool: return _since > LAST_FOR},
 	])
@@ -149,6 +151,7 @@ func _go_on() -> void:
 	_done_for = -1.0
 	_cast = false
 	_guided = false
+	_said = false
 	_show()
 
 
@@ -182,10 +185,13 @@ func _process(delta: float) -> void:
 	visible = not hud.is_modal() and world.player.is_alive()
 	if _done_for >= 0.0:
 		_done_for += delta
-		if _done_for > 0.9 and not hud.is_modal():
+		if _done_for > PRAISE_FOR and not hud.is_modal():
 			_go_on()
 		return
 	if visible:
+		if not _said:
+			_said = true
+			AudioManager.play_npc_line(clip(_steps[step].id))
 		_since += delta
 		_walked += minf(20.0, world.player.position.distance_to(_from)) if world.player.own_input() != Vector2.ZERO else 0.0
 		_from = world.player.position
@@ -195,7 +201,14 @@ func _process(delta: float) -> void:
 			_text.text = "Well done."
 			_text.add_theme_color_override("font_color", Palette.GOLD)
 			AudioManager.play_sfx(&"pickup")
+			AudioManager.play_npc_line("lesson_well")
+
+
+## The recording of a card: fingers are told other things than keys.
+static func clip(id: String) -> String:
+	return "lesson_%s%s" % [id, "_touch" if InputManager.touch else ""]
 
 
 func _close() -> void:
+	AudioManager.stop_voice()
 	queue_free()
